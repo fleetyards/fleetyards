@@ -1,5 +1,9 @@
 import {
   Box3,
+  DirectionalLight,
+  HemisphereLight,
+  type Material,
+  MeshStandardMaterial,
   type Object3D,
   OrthographicCamera,
   type Scene,
@@ -17,13 +21,8 @@ export const BLUEPRINT_VIEWS: BlueprintView[] = [
   "rear",
 ];
 
-// Where a mount sits on a view, from its left and top edges, as a share of the
-// view's width and height.
-export type BlueprintPoint = [x: number, y: number];
-
 export interface BlueprintCapture {
   url: string;
-  points: Record<string, BlueprintPoint>;
 }
 
 export type BlueprintCaptures = Record<BlueprintView, BlueprintCapture>;
@@ -76,48 +75,6 @@ export const blueprintCamera = (box: Box3, view: BlueprintView) => {
   return { camera, width, height };
 };
 
-// Every mount under the root, by its id, as seen through the camera.
-export const projectMounts = (
-  root: Object3D,
-  camera: OrthographicCamera,
-): Record<string, BlueprintPoint> => {
-  const points: Record<string, BlueprintPoint> = {};
-  const position = new Vector3();
-
-  root.updateMatrixWorld(true);
-  root.traverse((object) => {
-    const id = object.userData?.mountId;
-    if (typeof id !== "string") return;
-
-    object.getWorldPosition(position).project(camera);
-    points[id] = [(position.x + 1) / 2, (1 - position.y) / 2];
-  });
-
-  return points;
-};
-
-export type BlueprintLocalPoint = [x: number, y: number, z: number];
-
-// Places given in the model's own frame -- where a part the hull mesh draws
-// itself sits, which has no mount to read -- as seen through the camera.
-export const projectPoints = (
-  root: Object3D,
-  camera: OrthographicCamera,
-  points: Record<string, BlueprintLocalPoint>,
-): Record<string, BlueprintPoint> => {
-  const position = new Vector3();
-
-  root.updateMatrixWorld(true);
-
-  return Object.fromEntries(
-    Object.entries(points).map(([id, point]) => {
-      position.fromArray(point).applyMatrix4(root.matrixWorld).project(camera);
-
-      return [id, [(position.x + 1) / 2, (1 - position.y) / 2]];
-    }),
-  );
-};
-
 const isAncestor = (candidate: Object3D, object: Object3D) => {
   for (
     let current: Object3D | null = object;
@@ -130,32 +87,49 @@ const isAncestor = (candidate: Object3D, object: Object3D) => {
   return false;
 };
 
-// Draws the model alone -- no sky, grid or backdrop -- on a transparent
-// background, then puts the scene back as it was.
-const renderModelOnly = (
+// Every surface in one plain mid-grey material, so the views read as drawings
+// of the shape -- whatever the holo's own material, hologram or textured --
+// with light and shade the page's tint can work with. White, the tint burns
+// them out.
+const SHADED = new MeshStandardMaterial({
+  color: 0x8a9098,
+  roughness: 0.8,
+  metalness: 0.1,
+});
+
+// Draws what the scene shows of the model alone -- no sky, grid or backdrop --
+// in one material on a transparent background, lit from over the viewer's
+// shoulder, then puts the scene back as it was.
+const renderModel = (
   renderer: WebGLRenderer,
   scene: Scene,
   root: Object3D,
   camera: OrthographicCamera,
   width: number,
   height: number,
+  material: Material,
 ) => {
   const hidden = scene.children.filter(
-    (child) =>
-      child.visible &&
-      !isAncestor(child, root) &&
-      !(child as { isLight?: boolean }).isLight,
+    (child) => child.visible && !isAncestor(child, root),
   );
   const background = scene.background;
   const fog = scene.fog;
+  const override = scene.overrideMaterial;
   const previousTarget = renderer.getRenderTarget();
   const clearAlpha = renderer.getClearAlpha();
 
+  const key = new DirectionalLight(0xffffff, 1.6);
+  key.position
+    .copy(camera.position)
+    .add(camera.up.clone().multiplyScalar(camera.top));
+  const fill = new HemisphereLight(0xffffff, 0x2a2f36, 0.6);
   const target = new WebGLRenderTarget(width, height);
 
   hidden.forEach((child) => (child.visible = false));
   scene.background = null;
   scene.fog = null;
+  scene.overrideMaterial = material;
+  scene.add(key, fill);
 
   try {
     renderer.setClearAlpha(0);
@@ -168,8 +142,12 @@ const renderModelOnly = (
 
     return pixels;
   } finally {
+    scene.remove(key, fill);
+    key.dispose();
+    fill.dispose();
     renderer.setRenderTarget(previousTarget);
     renderer.setClearAlpha(clearAlpha);
+    scene.overrideMaterial = override;
     scene.background = background;
     scene.fog = fog;
     hidden.forEach((child) => (child.visible = true));
@@ -229,13 +207,12 @@ export const captureSize = (width: number, height: number) => {
   };
 };
 
-// The four orthographic views of the model with the mounts on each, drawn one
-// after another through the viewer's own renderer.
+// The four orthographic views of the model, drawn one after another through
+// the viewer's own renderer.
 export const renderBlueprintViews = (
   renderer: WebGLRenderer,
   scene: Scene,
   root: Object3D,
-  points: Record<string, BlueprintLocalPoint> = {},
 ): BlueprintCaptures => {
   const box = new Box3().setFromObject(root);
 
@@ -243,24 +220,19 @@ export const renderBlueprintViews = (
     BLUEPRINT_VIEWS.map((view) => {
       const { camera, width, height } = blueprintCamera(box, view);
       const size = captureSize(width, height);
-      const pixels = renderModelOnly(
+      const pixels = renderModel(
         renderer,
         scene,
         root,
         camera,
         size.width,
         size.height,
+        SHADED,
       );
 
       return [
         view,
-        {
-          url: pixelsToUrl(encodeSrgb(pixels), size.width, size.height),
-          points: {
-            ...projectMounts(root, camera),
-            ...projectPoints(root, camera, points),
-          },
-        },
+        { url: pixelsToUrl(encodeSrgb(pixels), size.width, size.height) },
       ];
     }),
   ) as BlueprintCaptures;

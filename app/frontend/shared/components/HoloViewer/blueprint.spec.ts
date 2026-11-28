@@ -1,29 +1,19 @@
-import { Box3, Group, Vector3 } from "three";
-import {
-  blueprintCamera,
-  captureSize,
-  encodeSrgb,
-  projectMounts,
-  projectPoints,
-} from "./blueprint";
+import { Box3, Vector3 } from "three";
+import { blueprintCamera, captureSize, encodeSrgb } from "./blueprint";
 
 // A ship 100 long on z (nose at -50), 40 wide on x and 10 tall on y.
 const box = new Box3(new Vector3(-20, -5, -50), new Vector3(20, 5, 50));
 
-const mountAt = (id: string, position: [number, number, number]) => {
-  const mount = new Group();
-  mount.position.fromArray(position);
-  mount.userData.mountId = id;
-  return mount;
-};
+const projected = (
+  view: "top" | "side" | "front" | "rear",
+  point: number[],
+) => {
+  const position = new Vector3()
+    .fromArray(point)
+    .project(blueprintCamera(box, view).camera);
 
-const root = new Group();
-root.add(
-  mountAt("nose", [0, 0, -50]),
-  mountAt("tail", [0, 0, 50]),
-  mountAt("starboard", [20, 0, 0]),
-  mountAt("roof", [0, 5, 0]),
-);
+  return [(position.x + 1) / 2, (1 - position.y) / 2];
+};
 
 describe("blueprintCamera", () => {
   it("frames the top view to the length and the beam", () => {
@@ -44,36 +34,21 @@ describe("blueprintCamera", () => {
     expect(blueprintCamera(box, "front").width).toBeCloseTo(40);
     expect(blueprintCamera(box, "rear").height).toBeCloseTo(10);
   });
-});
 
-describe("projectMounts", () => {
   it("puts the nose on the left of the top and side views", () => {
-    const top = projectMounts(root, blueprintCamera(box, "top").camera);
-    const side = projectMounts(root, blueprintCamera(box, "side").camera);
-
-    expect(top.nose[0]).toBeCloseTo(0);
-    expect(top.tail[0]).toBeCloseTo(1);
-    expect(side.nose[0]).toBeCloseTo(0);
+    expect(projected("top", [0, 0, -50])[0]).toBeCloseTo(0);
+    expect(projected("top", [0, 0, 50])[0]).toBeCloseTo(1);
+    expect(projected("side", [0, 0, -50])[0]).toBeCloseTo(0);
   });
 
-  it("puts starboard at the top of the top view", () => {
-    const top = projectMounts(root, blueprintCamera(box, "top").camera);
-
-    expect(top.starboard[1]).toBeCloseTo(0);
-  });
-
-  it("puts the roof at the top of the side view", () => {
-    const side = projectMounts(root, blueprintCamera(box, "side").camera);
-
-    expect(side.roof[1]).toBeCloseTo(0);
+  it("puts starboard at the top of the top view and the roof on top of the side", () => {
+    expect(projected("top", [20, 0, 0])[1]).toBeCloseTo(0);
+    expect(projected("side", [0, 5, 0])[1]).toBeCloseTo(0);
   });
 
   it("shows starboard on the left from the front and on the right from behind", () => {
-    const front = projectMounts(root, blueprintCamera(box, "front").camera);
-    const rear = projectMounts(root, blueprintCamera(box, "rear").camera);
-
-    expect(front.starboard[0]).toBeCloseTo(0);
-    expect(rear.starboard[0]).toBeCloseTo(1);
+    expect(projected("front", [20, 0, 0])[0]).toBeCloseTo(0);
+    expect(projected("rear", [20, 0, 0])[0]).toBeCloseTo(1);
   });
 });
 
@@ -88,19 +63,5 @@ describe("encodeSrgb", () => {
     const pixels = encodeSrgb(Uint8Array.from([0, 64, 255, 128]));
 
     expect(Array.from(pixels)).toEqual([0, 137, 255, 128]);
-  });
-});
-
-describe("projectPoints", () => {
-  it("carries a point in the model's frame through its scale", () => {
-    const scaled = new Group();
-    scaled.scale.setScalar(2);
-
-    const top = projectPoints(scaled, blueprintCamera(box, "top").camera, {
-      nose: [0, 0, -25],
-    });
-
-    expect(top.nose[0]).toBeCloseTo(0);
-    expect(top.nose[1]).toBeCloseTo(0.5);
   });
 });

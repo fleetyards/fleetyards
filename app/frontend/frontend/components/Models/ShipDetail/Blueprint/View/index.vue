@@ -5,12 +5,6 @@ export default {
 </script>
 
 <script lang="ts" setup>
-export interface BlueprintMarker {
-  id: string;
-  x: number;
-  y: number;
-}
-
 type Props = {
   caption: string;
   url: string;
@@ -20,12 +14,9 @@ type Props = {
   // The dimension along the bottom edge and the one up the right edge.
   horizontal: string;
   vertical: string;
-  markers?: BlueprintMarker[];
 };
 
-withDefaults(defineProps<Props>(), {
-  markers: () => [],
-});
+defineProps<Props>();
 </script>
 
 <template>
@@ -40,13 +31,6 @@ withDefaults(defineProps<Props>(), {
     <div class="blueprint-view__drawing">
       <div class="blueprint-view__frame">
         <img :src="url" :alt="alt" class="blueprint-view__image" />
-        <span
-          v-for="marker in markers"
-          :key="marker.id"
-          class="blueprint-view__marker"
-          :style="{ left: `${marker.x * 100}%`, top: `${marker.y * 100}%` }"
-          data-test="ship-blueprint-marker"
-        />
       </div>
       <div class="blueprint-view__dimension blueprint-view__dimension--y">
         <span>{{ vertical }}</span>
@@ -96,18 +80,6 @@ withDefaults(defineProps<Props>(), {
   filter: grayscale(1) sepia(1) hue-rotate(170deg) saturate(2.2)
     brightness(1.05);
   opacity: 0.9;
-}
-
-.blueprint-view__marker {
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  margin: -7px 0 0 -7px;
-  border: 2px solid $primary;
-  border-radius: 50%;
-  background: rgba($primary, 0.35);
-  box-shadow: 0 0 0 5px rgba($primary, 0.18);
-  pointer-events: none;
 }
 
 .blueprint-view__dimension {

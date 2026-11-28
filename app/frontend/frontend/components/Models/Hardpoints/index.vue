@@ -70,8 +70,6 @@ type Props = {
   crafted?: Set<string>;
   // Whose fitting it is, to remember the reader's folded cards against.
   loadoutId?: string;
-  // The ids of hardpoints the page points at from elsewhere.
-  highlighted?: Set<string>;
   // A selector the summary figures move to when a layout shows them apart from
   // the hardpoint cards.
   summaryTarget?: string;
@@ -83,7 +81,6 @@ const props = withDefaults(defineProps<Props>(), {
   changed: undefined,
   crafted: undefined,
   loadoutId: undefined,
-  highlighted: undefined,
   summaryTarget: undefined,
 });
 
@@ -143,11 +140,6 @@ const metricsAdvanced = computed(() => modelsStore.shipMetricsAdvanced);
 provide(
   "hardpointsChanged",
   computed(() => props.changed),
-);
-
-provide(
-  "hardpointsHighlighted",
-  computed(() => props.highlighted),
 );
 
 provide(

@@ -8,7 +8,6 @@
         "sourceHolo": "aus dem 3D-Modell gerendert",
         "sourceFleetchart": "aus den Flottenbildern",
         "rendering": "wird aus dem 3D-Modell gerendert …",
-        "show": "Zeigen",
         "buyFor": "Kaufen für: %{price}",
         "loadout": "Loadout",
         "stock": "Serie",
@@ -20,12 +19,6 @@
           "rear": "Hinten",
           "store": "Shop",
           "angled": "Schräg"
-        },
-        "markers": {
-          "guns": "Waffen",
-          "missiles": "Raketen",
-          "countermeasures": "Gegenmaßnahmen",
-          "thrusters": "Triebwerke"
         }
       },
       "enlist": {

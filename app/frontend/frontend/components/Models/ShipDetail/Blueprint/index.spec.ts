@@ -138,7 +138,6 @@ describe("ShipDetailBlueprint", () => {
       false,
     );
     expect(wrapper.text()).toContain("labels.shipDetail.sourceFleetchart");
-    expect(wrapper.emitted("update:highlighted")?.at(-1)).toEqual([new Set()]);
   });
 
   describe("rendered from the 3D model", () => {
@@ -159,20 +158,15 @@ describe("ShipDetailBlueprint", () => {
         ]),
         slot("thruster", HardpointCategoryEnum.MAIN_THRUSTERS),
       ];
-      const points = {
-        "turret/gun_left": [0.4, 0.1],
-        "turret/gun_right": [0.4, 0.9],
-        thruster: [1, 0.5],
-      };
       data.captures = Object.fromEntries(
         ["top", "side", "front", "rear"].map((key) => [
           key,
-          { url: `data:image/png;base64,${key}`, points },
+          { url: `data:image/png;base64,${key}` },
         ]),
       );
     });
 
-    it("shows the captured views and marks the guns", async () => {
+    it("shows the captured views", async () => {
       const wrapper = await mountBlueprint(true);
 
       expect(
@@ -181,42 +175,6 @@ describe("ShipDetailBlueprint", () => {
           .attributes("src"),
       ).toBe("data:image/png;base64,top");
       expect(wrapper.text()).toContain("labels.shipDetail.sourceHolo");
-      expect(
-        wrapper.find("[data-test='ship-blueprint-show-guns']").text(),
-      ).toContain("2");
-      expect(
-        wrapper.findAll(
-          "[data-test='ship-blueprint-view-top'] [data-test='ship-blueprint-marker']",
-        ),
-      ).toHaveLength(2);
-      expect(wrapper.emitted("update:highlighted")?.at(-1)).toEqual([
-        new Set(["hp-turret", "hp-gun_left", "hp-gun_right"]),
-      ]);
-    });
-
-    it("drops a kind's markers and rows when it is toggled off", async () => {
-      const wrapper = await mountBlueprint(true);
-
-      await wrapper
-        .find("[data-test='ship-blueprint-show-guns']")
-        .trigger("click");
-
-      expect(
-        wrapper.findAll("[data-test='ship-blueprint-marker']"),
-      ).toHaveLength(0);
-      expect(wrapper.emitted("update:highlighted")?.at(-1)).toEqual([
-        new Set(),
-      ]);
-
-      await wrapper
-        .find("[data-test='ship-blueprint-show-thrusters']")
-        .trigger("click");
-
-      expect(
-        wrapper.findAll(
-          "[data-test='ship-blueprint-view-top'] [data-test='ship-blueprint-marker']",
-        ),
-      ).toHaveLength(1);
     });
 
     it("keeps the stock drawing and its controls for a vehicle without a loadout of ours", async () => {
@@ -225,8 +183,6 @@ describe("ShipDetailBlueprint", () => {
 
       const wrapper = await mountBlueprint(true, true);
       const select = wrapper.find("[data-test='ship-blueprint-loadout']");
-
-      expect(select.exists()).toBe(true);
 
       await select.setValue("vehicle-1");
       await flushPromises();
@@ -245,6 +201,14 @@ describe("ShipDetailBlueprint", () => {
             .element as HTMLSelectElement
         ).value,
       ).toBe("vehicle-1");
+    });
+
+    it("offers the stock loadout alone to a reader without the ship", async () => {
+      const wrapper = await mountBlueprint(true);
+      const select = wrapper.find("[data-test='ship-blueprint-loadout']");
+
+      expect(select.attributes("disabled")).toBeDefined();
+      expect(select.findAll("option")).toHaveLength(1);
     });
 
     it("keeps the fleetchart views when the capture fails", async () => {

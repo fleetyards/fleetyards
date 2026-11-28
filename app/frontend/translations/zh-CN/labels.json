@@ -8,7 +8,6 @@
         "sourceHolo": "由 3D 模型渲染",
         "sourceFleetchart": "来自舰队图",
         "rendering": "正在由 3D 模型渲染…",
-        "show": "显示",
         "buyFor": "购买价：%{price}",
         "loadout": "配装",
         "stock": "原厂",
@@ -20,12 +19,6 @@
           "rear": "后视",
           "store": "商店",
           "angled": "斜视"
-        },
-        "markers": {
-          "guns": "武器",
-          "missiles": "导弹",
-          "countermeasures": "干扰弹",
-          "thrusters": "推进器"
         }
       },
       "enlist": {

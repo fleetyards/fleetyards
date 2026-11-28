@@ -87,29 +87,6 @@ describe("Hardpoints with a loadout's fitting", () => {
     wrapper.unmount();
   });
 
-  it("lights up the rows a page points at from elsewhere", async () => {
-    const swapped = {
-      ...moduleSlot,
-      id: "rear",
-      name: "hardpoint_rear_module",
-      component: { id: "m2", name: "Living Module" },
-    } as unknown as Hardpoint;
-
-    const wrapper = await mountWithDefaults(Component, {
-      props: {
-        model,
-        fitting: [moduleSlot, swapped],
-        highlighted: new Set([swapped.id]),
-      },
-    });
-
-    const lit = wrapper.findAll("[data-highlighted]");
-    expect(lit).toHaveLength(1);
-    expect(lit[0].text()).toContain("Living Module");
-
-    wrapper.unmount();
-  });
-
   it("moves the summary figures to the target a layout gives it", async () => {
     const target = document.createElement("div");
     target.id = "summary-target";

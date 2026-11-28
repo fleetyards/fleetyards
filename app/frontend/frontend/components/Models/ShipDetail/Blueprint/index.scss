@@ -80,8 +80,7 @@
   border-top: 0;
 }
 
-.blueprint__select,
-.blueprint__chip {
+.blueprint__select {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -102,28 +101,6 @@
     background: transparent;
     color: var(--color-lifted);
     font-size: 0.8125rem;
-  }
-}
-
-.blueprint__chip {
-  cursor: pointer;
-  white-space: nowrap;
-
-  &--on {
-    border-color: $primary;
-    color: var(--color-lifted);
-  }
-}
-
-.blueprint__chip-dot {
-  width: 9px;
-  height: 9px;
-  border: 2px solid rgba($gray-light, 0.8);
-  border-radius: 50%;
-
-  .blueprint__chip--on & {
-    border-color: $primary;
-    background: rgba($primary, 0.35);
   }
 }
 

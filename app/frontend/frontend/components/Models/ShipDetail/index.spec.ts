@@ -201,17 +201,4 @@ describe("ShipDetail", () => {
         .map((image) => image.props("src")),
     ).toEqual(["https://example.test/store.jpg"]);
   });
-
-  it("lights up the hardpoint rows the blueprint marks", async () => {
-    const wrapper = await mountDetail();
-
-    wrapper
-      .findComponent({ name: "ShipDetailBlueprint" })
-      .vm.$emit("update:highlighted", new Set(["hp-1"]));
-    await flushPromises();
-
-    expect(
-      wrapper.findComponent({ name: "Hardpoints" }).props("highlighted"),
-    ).toEqual(new Set(["hp-1"]));
-  });
 });

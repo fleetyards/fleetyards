@@ -44,13 +44,6 @@ import {
   blueprintVariant,
 } from "./layout";
 import BlueprintView from "./View/index.vue";
-import { slotPositions } from "./ports";
-import {
-  MARKER_KINDS,
-  type MarkerKind,
-  markedSlots,
-  markerCounts,
-} from "./markers";
 
 type Props = {
   model: ModelExtended;
@@ -67,10 +60,6 @@ const props = withDefaults(defineProps<Props>(), {
   bandHeight: 346,
   renderable: false,
 });
-
-const emit = defineEmits<{
-  "update:highlighted": [ids: Set<string>];
-}>();
 
 const HoloViewer = defineAsyncComponent(
   () => import("@/shared/components/HoloViewer/index.vue"),
@@ -190,9 +179,9 @@ const captureModel = computed<HoloModel | undefined>(() => {
   };
 });
 
-// What the views were last drawn from, so the markers always match the
-// pictures: a newer loadout only takes over once its own capture is in.
-const captured = ref<{ views: BlueprintCaptures; slots: LoadoutSlot[] }>();
+// The views last drawn: a newer loadout only takes over once its own capture
+// is in.
+const captured = ref<BlueprintCaptures>();
 const capturing = ref(false);
 const capturer = ref<InstanceType<typeof HoloViewer>>();
 
@@ -200,15 +189,12 @@ let captureRequest = 0;
 
 const capture = async () => {
   const request = ++captureRequest;
-  const drawnSlots = slots.value;
   await nextTick();
 
-  const result = await capturer.value?.captureBlueprint(
-    slotPositions(preview.value?.ports ?? [], drawnSlots),
-  );
+  const result = await capturer.value?.captureBlueprint();
   if (request !== captureRequest) return;
 
-  if (result) captured.value = { views: result, slots: drawnSlots };
+  if (result) captured.value = result;
   capturing.value = false;
 };
 
@@ -240,46 +226,9 @@ watch(
   },
 );
 
-const captures = computed(() => captured.value?.views);
+const captures = computed(() => captured.value);
 
 const rendered = computed(() => !!captures.value);
-
-const marked = computed(() =>
-  captured.value ? markedSlots(captured.value.slots) : [],
-);
-
-const counts = computed(() => markerCounts(marked.value));
-
-const offeredKinds = computed(() =>
-  MARKER_KINDS.filter((kind) => counts.value[kind] > 0),
-);
-
-const shownKinds = ref<Set<MarkerKind>>(new Set(["guns"]));
-
-const toggleKind = (kind: MarkerKind) => {
-  const next = new Set(shownKinds.value);
-  if (next.has(kind)) {
-    next.delete(kind);
-  } else {
-    next.add(kind);
-  }
-  shownKinds.value = next;
-};
-
-const shownSlots = computed(() =>
-  marked.value.filter((slot) => shownKinds.value.has(slot.kind)),
-);
-
-watch(
-  shownSlots,
-  (shown) => {
-    emit(
-      "update:highlighted",
-      new Set(shown.flatMap((slot) => slot.hardpointIds)),
-    );
-  },
-  { immediate: true },
-);
 
 // What the views are drawn at: the fleetchart's own length and beam, which is
 // what its pictures and the holo span.
@@ -375,13 +324,6 @@ const columns = computed<BlueprintViewKey[][][]>(() =>
     : [[["top"]], [["side"]], [["front", "rear"]]],
 );
 
-const markersOn = (key: BlueprintViewKey) =>
-  shownSlots.value.flatMap((slot) => {
-    const point = captures.value?.[key]?.points[slot.path];
-
-    return point ? [{ id: slot.path, x: point[0], y: point[1] }] : [];
-  });
-
 const tenMetres = computed(() => Math.round(10 * layout.value.pxPerMetre));
 
 const scaleLabel = computed(() =>
@@ -439,11 +381,15 @@ const bandStyle = {
         class="blueprint__controls"
         data-test="ship-blueprint-controls"
       >
-        <label v-if="ownVehicles.length" class="blueprint__select">
+        <label class="blueprint__select">
           <span class="blueprint__label">
             {{ t("labels.shipDetail.loadout") }}
           </span>
-          <select v-model="vehicleId" data-test="ship-blueprint-loadout">
+          <select
+            v-model="vehicleId"
+            :disabled="!ownVehicles.length"
+            data-test="ship-blueprint-loadout"
+          >
             <option value="">{{ t("labels.shipDetail.stock") }}</option>
             <option
               v-for="vehicle in ownVehicles"
@@ -454,22 +400,6 @@ const bandStyle = {
             </option>
           </select>
         </label>
-        <span v-if="offeredKinds.length" class="blueprint__label">
-          {{ t("labels.shipDetail.show") }}
-        </span>
-        <button
-          v-for="kind in offeredKinds"
-          :key="kind"
-          type="button"
-          class="blueprint__chip"
-          :class="{ 'blueprint__chip--on': shownKinds.has(kind) }"
-          :aria-pressed="shownKinds.has(kind)"
-          :data-test="`ship-blueprint-show-${kind}`"
-          @click="toggleKind(kind)"
-        >
-          <span class="blueprint__chip-dot" aria-hidden="true" />
-          {{ t(`labels.shipDetail.markers.${kind}`) }} · {{ counts[kind] }}
-        </button>
       </div>
     </header>
 
@@ -492,7 +422,6 @@ const bandStyle = {
                 :height="view.height"
                 :horizontal="view.horizontal"
                 :vertical="view.vertical"
-                :markers="markersOn(view.key)"
                 :data-test="`ship-blueprint-view-${view.key}`"
               />
             </div>

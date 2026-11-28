@@ -8,7 +8,6 @@
         "sourceHolo": "由 3D 模型渲染",
         "sourceFleetchart": "來自艦隊圖",
         "rendering": "正在由 3D 模型渲染…",
-        "show": "顯示",
         "buyFor": "購買價：%{price}",
         "loadout": "配裝",
         "stock": "原廠",
@@ -20,12 +19,6 @@
           "rear": "後視",
           "store": "商店",
           "angled": "斜視"
-        },
-        "markers": {
-          "guns": "武器",
-          "missiles": "飛彈",
-          "countermeasures": "干擾彈",
-          "thrusters": "推進器"
         }
       },
       "enlist": {

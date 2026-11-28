@@ -230,9 +230,6 @@ const closedQuickLook = () => {
 
 const ownersVisible = computed(() => sessionStore.isAuthenticated);
 
-// The hardpoint rows the blueprint marks.
-const highlighted = ref<Set<string>>(new Set());
-
 const advanced = computed(() => modelsStore.shipMetricsAdvanced);
 
 const PERFORMANCE_TARGET = "ship-detail-performance";
@@ -424,7 +421,6 @@ useResizeObserver(
         :state="activeState"
         :renderable="!lowPower"
         class="ship-detail__blueprint"
-        @update:highlighted="highlighted = $event"
       />
     </div>
 
@@ -444,7 +440,6 @@ useResizeObserver(
       <Hardpoints
         :model="model"
         :cargo-holds="cargoHolds"
-        :highlighted="highlighted"
         :summary-target="`#${PERFORMANCE_TARGET}`"
         class="ship-detail__hardpoints"
       />

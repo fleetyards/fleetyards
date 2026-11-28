@@ -8,7 +8,6 @@
         "sourceHolo": "rendered from the 3D model",
         "sourceFleetchart": "from fleetchart images",
         "rendering": "rendering from the 3D model…",
-        "show": "Show",
         "buyFor": "Buy for: %{price}",
         "loadout": "Loadout",
         "stock": "Stock",
@@ -20,12 +19,6 @@
           "rear": "Rear",
           "store": "Store",
           "angled": "Angled"
-        },
-        "markers": {
-          "guns": "Guns",
-          "missiles": "Missiles",
-          "countermeasures": "Countermeasures",
-          "thrusters": "Thrusters"
         }
       },
       "enlist": {
