@@ -112,6 +112,31 @@ describe("Hardpoints with a loadout's fitting", () => {
     target.remove();
   });
 
+  it("moves the combat card to the target in advanced mode", async () => {
+    const target = document.createElement("div");
+    target.id = "advanced-target";
+    document.body.appendChild(target);
+
+    const wrapper = await mountWithDefaults(Component, {
+      props: {
+        model: { ...model, metrics: { hullHealth: 1000 } },
+        fitting: [moduleSlot],
+        summaryTarget: "#advanced-target",
+      },
+      initialState: { models: { shipMetricsAdvanced: true } },
+      attachTo: document.body,
+    });
+
+    // The card renders nothing without weapons; where its node lands is still
+    // where it is drawn.
+    const combat = wrapper.findComponent({ name: "ModelCombatMetrics" });
+    expect(combat.exists()).toBe(true);
+    expect(combat.element.parentNode).toBe(target);
+
+    wrapper.unmount();
+    target.remove();
+  });
+
   it("shows the fitting's figures whatever the model's in-game flag", async () => {
     const wrapper = await mountWithDefaults(Component, {
       props: {
