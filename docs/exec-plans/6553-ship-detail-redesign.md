@@ -59,11 +59,13 @@ With `ship_detail_redesign` on, `/ships/:slug` shows the approved stage-first la
 
 ## Discovery Log
 
+- **2026-11-28** Collapsed hardpoint groups list summary rows (`Summary/Row`), not `BaseItem`. Both now take the highlighted set, so a marked part lights up either way.
+- **2026-11-28** `Hardpoints` keeps computing the summary figures and teleports them (`Teleport defer`) into the layout's performance slot. Advanced cards stay inside `Hardpoints`, in the rail.
 - **2026-11-28** Initial research and plan. Holos keep the game frame: length on z, nose towards -Z, up +Y. Mount groups carry `userData.mountId` (the slot path) under the framed model scene. Saved loadouts belong to hangar vehicles, so the picker lists the reader's vehicles of this model.
 
 ## Progress
 
-- [ ] Phase 1
-- [ ] Phase 2
-- [ ] Phase 3
-- [ ] Phase 4
+- [x] Phase 1
+- [x] Phase 2
+- [x] Phase 3
+- [ ] Phase 4 (specs and lint done; review and an in-browser check outstanding)
