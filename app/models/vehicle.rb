@@ -927,15 +927,33 @@ class Vehicle < ApplicationRecord
   def update_bundled_snub_crafts
     return if loaner? || bundled?
 
+    remove_swapped_snub_crafts if saved_change_to_snub_craft_swaps?
     add_bundled_snub_crafts
   end
 
   def add_bundled_snub_crafts
     return if loaner? || bundled?
 
-    model.snub_crafts.each do |snub_craft_model|
+    bundled_snub_craft_models.each do |snub_craft_model|
       create_bundled_snub_craft(snub_craft_model)
     end
+  end
+
+  # The model's snub crafts, with each one this ship's pledge replaced swapped
+  # for the one it came with.
+  def bundled_snub_craft_models
+    swaps = snub_craft_swaps.presence || {}
+    return model.snub_crafts.to_a if swaps.empty?
+
+    Model.where(id: model.snub_craft_ids.map { |id| swaps.fetch(id, id) }).to_a
+  end
+
+  private def remove_swapped_snub_crafts
+    previous, current = saved_change_to_snub_craft_swaps.map { |swaps| swaps.presence || {} }
+    stale = (previous.values + current.keys) - bundled_snub_craft_models.map(&:id)
+    return if stale.empty?
+
+    Vehicle.where(bundled: true, vehicle_id: id, user_id:, model_id: stale).destroy_all
   end
 
   def remove_bundled_snub_crafts

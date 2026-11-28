@@ -81,6 +81,43 @@ class VehicleBundledSnubCraftsTest < ActiveSupport::TestCase
   end
 end
 
+class VehicleSnubCraftSwapsTest < ActiveSupport::TestCase
+  setup do
+    @user = create(:user)
+    @stock = create(:model)
+    @swapped_in = create(:model)
+    @kept = create(:model)
+    @parent_model = create(:model).tap { |m| m.snub_crafts << [@stock, @kept] }
+  end
+
+  test "a ship whose pledge came with another snub craft bundles that one instead" do
+    parent = create(:vehicle, user: @user, model: @parent_model, snub_craft_swaps: {@stock.id => @swapped_in.id})
+
+    assert_equal [@kept.id, @swapped_in.id].sort, bundled_model_ids(parent).sort
+  end
+
+  test "a swap read later replaces the snub craft the ship already bundled" do
+    parent = create(:vehicle, user: @user, model: @parent_model)
+    assert_equal [@kept.id, @stock.id].sort, bundled_model_ids(parent).sort
+
+    parent.update!(snub_craft_swaps: {@stock.id => @swapped_in.id})
+
+    assert_equal [@kept.id, @swapped_in.id].sort, bundled_model_ids(parent).sort
+  end
+
+  test "a swap dropped later brings the model's snub craft back" do
+    parent = create(:vehicle, user: @user, model: @parent_model, snub_craft_swaps: {@stock.id => @swapped_in.id})
+
+    parent.update!(snub_craft_swaps: nil)
+
+    assert_equal [@kept.id, @stock.id].sort, bundled_model_ids(parent).sort
+  end
+
+  private def bundled_model_ids(parent)
+    Vehicle.where(bundled: true, vehicle_id: parent.id).pluck(:model_id)
+  end
+end
+
 class VehicleLoanersTest < ActiveSupport::TestCase
   setup do
     @user = create(:user)
