@@ -40,6 +40,7 @@ import { Html } from "@tresjs/cientos";
 import StarmapLabel from "./Label.vue";
 import { sun, surfaceTexture, type StarmapSun } from "./bodies";
 import { disposeMarkers, markerOf, markerTexture } from "./icons";
+import { silhouette } from "./screen";
 import type {
   StarmapItem,
   StarmapRole,
@@ -380,6 +381,7 @@ const sphere = new SphereGeometry(1, 64, 32);
 const dot = new SphereGeometry(1, 12, 8);
 const meshes = new Map<string, Object3D>();
 const fades = new Map<string, number>();
+
 const lineMaterials: LineMaterial[] = [];
 const orbitLines: {
   body: string;
@@ -703,9 +705,15 @@ const armisticeMaterial = () => {
 // clouds painted in -- Bloom's in coarse blocks -- so the layer drifts to and
 // fro over them rather than round the body, which would uncover them.
 const cloudShells = new Map<string, Mesh>();
+// How far above the ground the cloud is drawn.
+const CLOUD_LIFT = 1.012;
 const CLOUD_SWAY = 0.12;
 const CLOUD_SWAY_SECONDS = 40;
 let cloudTime = 0;
+
+// The radius a body is drawn at, its cloud included.
+const drawnRadius = (key: string, mesh: Object3D) =>
+  mesh.scale.x * (cloudShells.has(key) ? CLOUD_LIFT : 1);
 
 const disposeBodies = () => {
   generation += 1;
@@ -1658,7 +1666,7 @@ onBeforeRender(({ delta, elapsed }) => {
       x: ((projected.x + 1) / 2) * (element?.clientWidth ?? 1),
       y: ((1 - projected.y) / 2) * height,
       across: Math.max(
-        entry.radius / (perPixel * away),
+        silhouette(entry.radius, away) / perPixel,
         minPixelsOf(entry) / 2,
       ),
       away,
@@ -1802,7 +1810,7 @@ onBeforeRender(({ delta, elapsed }) => {
 
     const shell = cloudShells.get(entry.key);
     if (shell) {
-      shell.scale.copy(mesh.scale).multiplyScalar(1.012);
+      shell.scale.copy(mesh.scale).multiplyScalar(CLOUD_LIFT);
       // Thinner as the camera comes down to the surface, where the places
       // under the cloud are what the reader came for.
       (shell.material as MeshLambertMaterial).opacity =
@@ -1838,9 +1846,14 @@ onBeforeRender(({ delta, elapsed }) => {
     selectedItem.role !== "star" &&
     selectedItem.role !== "system";
   if (selection.visible && selected && selectedItem) {
+    const away = cameraWorld.distanceTo(selected.position);
+    const pixel = perPixel * away;
+    // The ring lies flat through the body's centre, so it is sized to where
+    // the body's edge is seen, past the cloud over it.
     const drawn =
-      selected instanceof Sprite ? selected.scale.x / 2 : selected.scale.x;
-    const pixel = perPixel * cameraWorld.distanceTo(selected.position);
+      selected instanceof Sprite
+        ? selected.scale.x / 2
+        : silhouette(drawnRadius(selectedItem.key, selected), away) * away;
 
     selectionMaterial.opacity = occluded(point.set(...selectedItem.position))
       ? BEHIND_OPACITY
@@ -1984,9 +1997,11 @@ const reportHover = (cam: PerspectiveCamera, element: HTMLCanvasElement) => {
   // Clear of the thing itself: above the edge it is drawn with.
   const height = element.clientHeight || 1;
   const perPixel = (2 * Math.tan((cam.fov * Math.PI) / 360)) / height;
-  const drawn = mesh instanceof Sprite ? mesh.scale.x / 2 : mesh.scale.x;
+  const away = cameraWorld.distanceTo(mesh.position);
   const lift = Math.round(
-    drawn / (perPixel * cameraWorld.distanceTo(mesh.position)),
+    mesh instanceof Sprite
+      ? mesh.scale.x / 2 / (perPixel * away)
+      : silhouette(drawnRadius(entry.key, mesh), away) / perPixel,
   );
 
   const signature = `${entry.key}|${x}|${y - lift}`;
@@ -2216,9 +2231,11 @@ const declutter = (cam: PerspectiveCamera, element: HTMLCanvasElement) => {
     const drop =
       mesh && !(mesh instanceof Sprite) && entry.role !== "system"
         ? Math.round(
-            (mesh.scale.x /
-              (lifts.get(entry.key) ?? 1) /
-              (perPixel * cameraWorld.distanceTo(point)) +
+            (silhouette(
+              drawnRadius(entry.key, mesh) / (lifts.get(entry.key) ?? 1),
+              cameraWorld.distanceTo(point),
+            ) /
+              perPixel +
               LABEL_BELOW_PIXELS) *
               10,
           ) / 10
