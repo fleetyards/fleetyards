@@ -80,11 +80,12 @@ module Api
 
     # `nil` when the reader gets no answer at all, which is what lets a jbuilder
     # leave the field out rather than assert `false` — an absence and a claim
-    # that somebody is offline are not the same thing.
+    # that somebody is offline are not the same thing. Hiding one's status
+    # hides it from others; the reader still sees their own.
     def online_status_for(user)
       return if user.blank?
 
-      user.show_online_status? && online_user_ids.include?(user.id)
+      (user.show_online_status? || user.id == current_resource_owner&.id) && online_user_ids.include?(user.id)
     end
 
     def access_confirmed?
