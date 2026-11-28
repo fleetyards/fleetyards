@@ -8,6 +8,13 @@
 service: fleetyards
 deploy_timeout: 120
 
+# Without this Kamal boots every host at once, so both web hosts swap to a cold
+# container in the same moment. One host at a time keeps the other serving the
+# old release until the first is healthy and has had a moment to warm up.
+boot:
+  limit: 1
+  wait: 15
+
 image: fleetyards/app
 
 servers:
