@@ -101,7 +101,7 @@ export const blueprintLayout = (
 
 // The band once it is wide enough to hold the top view beside the side view at
 // a readable size; narrower frames stack.
-export const BAND_MIN_WIDTH = 1100;
+export const BAND_MIN_WIDTH = 900;
 
 export const blueprintVariant = (width: number): BlueprintVariant =>
   width >= BAND_MIN_WIDTH ? "band" : "stack";
