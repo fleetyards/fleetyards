@@ -156,31 +156,37 @@ const angledImage = computed(() => {
   return colored?.largeUrl ?? regular?.largeUrl;
 });
 
+// The 3D model where there is one; the angled still wherever the stage starts
+// on it, so it can be picked again; the store image always.
 const stageViews = computed<StageView[]>(() => {
   const views: StageView[] = [];
 
-  if (holoModel.value && holoAvailable.value) {
-    views.push("holo");
-  } else if (angledImage.value) {
-    views.push("angled");
-  }
-
+  if (holoModel.value && holoAvailable.value) views.push("holo");
+  if (angledImage.value && !holoByDefault.value) views.push("angled");
   views.push("store");
 
   return views;
 });
 
+const defaultStageView = (): StageView => {
+  if (holoByDefault.value) return "holo";
+
+  return angledImage.value ? "angled" : "store";
+};
+
+// A new ship starts on its default; a state switch keeps the reader's pick
+// unless the new state has nothing to show for it.
 watch(
-  () => [props.model.slug, holoByDefault.value, angledImage.value],
+  () => props.model.slug,
   () => {
-    if (holoByDefault.value) {
-      stageView.value = "holo";
-    } else {
-      stageView.value = angledImage.value ? "angled" : "store";
-    }
+    stageView.value = defaultStageView();
   },
   { immediate: true },
 );
+
+watch(stageViews, (views) => {
+  if (!views.includes(stageView.value)) stageView.value = defaultStageView();
+});
 
 const stageViewLabel = (view: StageView) =>
   view === "holo" ? t("labels.3dView") : t(`labels.shipDetail.views.${view}`);

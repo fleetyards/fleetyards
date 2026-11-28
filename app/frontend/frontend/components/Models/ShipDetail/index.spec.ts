@@ -166,6 +166,27 @@ describe("ShipDetail", () => {
     ).toBe(false);
   });
 
+  it("offers the angled still beside a holo too large to start on", async () => {
+    device.lowPower = true;
+
+    const wrapper = await mountDetail({
+      model: {
+        ...model,
+        media: {
+          ...model.media,
+          holo: { url: "https://example.test/holo.glb", size: 60_000_000 },
+        },
+      } as unknown as ModelExtended,
+    });
+
+    expect(wrapper.findComponent({ name: "HoloViewer" }).exists()).toBe(false);
+    expect(
+      ["holo", "angled", "store"].map((view) =>
+        wrapper.find(`[data-test='ship-detail-stage-view-${view}']`).exists(),
+      ),
+    ).toEqual([true, true, true]);
+  });
+
   it("switches the stage to the store image", async () => {
     const wrapper = await mountDetail();
 
