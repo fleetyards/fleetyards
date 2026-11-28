@@ -5,9 +5,8 @@
 .ship-detail {
   --ship-detail-gap: 16px;
   --ship-detail-inset: 18px;
-  // The room the figure strip takes at the bottom of the stage, which the stage
-  // controls sit above.
-  --ship-detail-figures-space: 150px;
+  // The figure strip's height, measured, which the stage controls sit above.
+  --ship-detail-figures-height: 0px;
 
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -121,7 +120,9 @@
 
   .ship-detail__controls {
     right: var(--ship-detail-inset);
-    bottom: calc(var(--ship-detail-figures-space) + 12px);
+    bottom: calc(
+      var(--ship-detail-inset) + var(--ship-detail-figures-height) + 12px
+    );
     left: var(--ship-detail-inset);
   }
 
@@ -198,11 +199,9 @@
   }
 }
 
-// One row of figures from here, so the controls sit lower.
 @media (min-width: map-get($grid-breakpoints, lg)) {
   .ship-detail {
     --ship-detail-inset: 24px;
-    --ship-detail-figures-space: 76px;
   }
 }
 

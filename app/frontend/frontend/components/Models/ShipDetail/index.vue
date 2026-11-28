@@ -43,6 +43,7 @@ import { useLowPowerDevice } from "@/shared/composables/useLowPowerDevice";
 import { useWebpCheck } from "@/shared/composables/useWebpCheck";
 import { LOW_POWER_HOLO_SIZE_LIMIT } from "@/shared/components/HoloViewer/limits";
 import { storeToRefs } from "pinia";
+import { useResizeObserver } from "@vueuse/core";
 import fallbackImageJpg from "@/images/fallback/store_image.jpg";
 import fallbackImage from "@/images/fallback/store_image.webp";
 import adiIcon from "@/images/adi_icon.png";
@@ -235,12 +236,29 @@ const highlighted = ref<Set<string>>(new Set());
 const advanced = computed(() => modelsStore.shipMetricsAdvanced);
 
 const PERFORMANCE_TARGET = "ship-detail-performance";
+
+// The strip wraps to a second row on narrower stages, so the controls above it
+// follow its measured height.
+const figures = ref<InstanceType<typeof ShipDetailFigureStrip>>();
+const figuresHeight = ref(0);
+
+useResizeObserver(
+  () => figures.value?.$el as HTMLElement | undefined,
+  (entries) => {
+    figuresHeight.value = Math.ceil(
+      entries[0]?.borderBoxSize?.[0]?.blockSize ??
+        entries[0]?.contentRect.height ??
+        0,
+    );
+  },
+);
 </script>
 
 <template>
   <div
     class="ship-detail"
     :class="{ 'ship-detail--advanced': advanced }"
+    :style="{ '--ship-detail-figures-height': `${figuresHeight}px` }"
     data-test="ship-detail"
   >
     <div class="ship-detail__hero">
@@ -383,6 +401,7 @@ const PERFORMANCE_TARGET = "ship-detail-performance";
       />
 
       <ShipDetailFigureStrip
+        ref="figures"
         :model="model"
         :state="activeState"
         class="ship-detail__figures"
