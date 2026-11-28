@@ -4,6 +4,7 @@
       "starmap": "Carte stellaire",
       "calendar": "Calendrier",
       "cart": "Panier",
+      "friends": "Amis",
       "locations": {
         "index": "Lieux",
         "places": "Tous les lieux"
@@ -179,8 +180,7 @@
           "enable": "Activer l'authentification à deux étapes",
           "disable": "Désactiver l'authentification en deux étapes",
           "backupCodes": "Générer des codes de sauvegarde"
-        },
-        "friends": "Amis"
+        }
       },
       "compare": {
         "ships": "Comparer les vaisseaux",

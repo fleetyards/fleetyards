@@ -51,16 +51,19 @@ const { data: unreadCount } = useNotificationsUnreadCountQuery({
 
 const unread = computed(() => unreadCount.value?.count || 0);
 
-// Friend requests are answered two levels in, under settings, so the settings
-// row carries their count.
 const { count: pendingFriendRequests } = usePendingFriendRequests();
 
-// What wants the reader's attention while the menu is shut. A full cart is not
-// that, so its count stays on its own row.
-const attention = computed(() => unread.value + pendingFriendRequests.value);
+// The number on the avatar is unread notifications alone, so it reads the same
+// as the notifications row. A request already arrives as a notification, but
+// one turned off in the app arrives read; a dot marks a waiting request while
+// nothing is unread, so it still shows while the menu is shut. A full cart
+// wants nobody's attention and keeps its count on its own row.
+const unreadLabel = computed(() =>
+  unread.value > 99 ? "99+" : String(unread.value),
+);
 
-const attentionLabel = computed(() =>
-  attention.value > 99 ? "99+" : String(attention.value),
+const showFriendRequestDot = computed(
+  () => !unread.value && pendingFriendRequests.value > 0,
 );
 
 // Shares the cart page's query, so an edit there or an item added from a
@@ -68,6 +71,10 @@ const attentionLabel = computed(() =>
 const { data: cart } = useCart();
 
 const cartCount = computed(() => cart.value?.totals.quantity || 0);
+
+const friendsActive = computed(() =>
+  String(route.name ?? "").startsWith("friends"),
+);
 
 const settingsActive = computed(() =>
   String(route.name ?? "").startsWith("settings"),
@@ -96,20 +103,31 @@ const logout = () => {
           {{ currentUser.username.charAt(0) }}
         </span>
         <span
-          v-if="attention"
+          v-if="unread"
           class="account-menu__badge"
           aria-hidden="true"
           data-test="user-menu-badge"
         >
-          {{ attentionLabel }}
+          {{ unreadLabel }}
         </span>
+        <span
+          v-else-if="showFriendRequestDot"
+          class="account-menu__badge account-menu__badge-dot"
+          aria-hidden="true"
+          data-test="user-menu-friend-requests"
+        />
       </span>
       <span class="sr-only">{{ t("nav.account.menu") }}:</span>
       <span class="account-menu__name" :class="{ 'sr-only': slim }">
         {{ currentUser.username }}
       </span>
-      <span v-if="attention" class="sr-only">
-        ({{ t("nav.account.unread", { count: attention }) }})
+      <span v-if="unread" class="sr-only">
+        ({{ t("nav.account.unread", { count: unread }) }})
+      </span>
+      <span v-if="showFriendRequestDot" class="sr-only">
+        ({{
+          t("nav.account.friendRequests", { count: pendingFriendRequests })
+        }})
       </span>
       <i
         v-if="!slim"
@@ -127,6 +145,14 @@ const logout = () => {
       data-test="nav-notifications"
     />
     <NavMenuItem
+      :to="{ name: 'friends' }"
+      :label="t('nav.friends')"
+      icon="fa-light fa-user-group"
+      :badge="pendingFriendRequests"
+      :active="friendsActive"
+      data-test="nav-friends"
+    />
+    <NavMenuItem
       :to="{ name: 'cart' }"
       :label="t('nav.cart')"
       icon="fa-light fa-cart-shopping"
@@ -139,7 +165,6 @@ const logout = () => {
       :to="{ name: 'settings' }"
       :label="t('nav.settings.index')"
       icon="fa-light fa-cog"
-      :badge="pendingFriendRequests"
       :active="settingsActive"
       data-test="nav-settings"
     />

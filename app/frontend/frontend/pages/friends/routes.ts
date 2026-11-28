@@ -10,12 +10,10 @@ export const routes: RouteRecordRaw[] = [
   "ignored/",
 ].map((suffix) => ({
   path: suffix,
-  name: suffix
-    ? `settings-friends-${suffix.replace("/", "")}`
-    : "settings-friends",
-  component: () => import("@/frontend/pages/settings/friends/index.vue"),
+  name: suffix ? `friends-${suffix.replace("/", "")}` : "friends",
+  component: () => import("@/frontend/pages/friends/index.vue"),
   meta: {
-    title: "settings.friends",
+    title: "friends",
     needsAuthentication: true,
   },
 }));

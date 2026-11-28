@@ -4,6 +4,7 @@
       "starmap": "Starmap",
       "calendar": "Calendar",
       "cart": "Shopping Cart",
+      "friends": "Friends",
       "locations": {
         "index": "Locations",
         "places": "All places"
@@ -179,8 +180,7 @@
           "enable": "Enable Two-factor Authentication",
           "disable": "Disable Two-factor Authentication",
           "backupCodes": "Generate Two-Factor Backup Codes"
-        },
-        "friends": "Friends"
+        }
       },
       "compare": {
         "ships": "Compare Ships",

@@ -31,7 +31,7 @@ class Relationships::NotifierTest < ActiveSupport::TestCase
     notification = notifications_for(@target).sole
 
     assert_includes notification.title, @sender.username
-    assert_equal "/settings/friends/incoming/", notification.link
+    assert_equal "/friends/incoming/", notification.link
     assert_equal Friendship.between(@sender, @target), notification.record
   end
 
@@ -41,7 +41,7 @@ class Relationships::NotifierTest < ActiveSupport::TestCase
     friendship = request.relationship
     Relationships::Answerer.new(friendship, actor: @target).accept(@target)
 
-    assert_equal "/settings/friends/", notifications_for(@sender, type: :friend_request_accepted).sole.link
+    assert_equal "/friends/", notifications_for(@sender, type: :friend_request_accepted).sole.link
   end
 
   test "accepting tells the person who asked" do

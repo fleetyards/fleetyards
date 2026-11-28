@@ -43,7 +43,7 @@ export const SEARCH_GROUPS: Record<string, SearchGroupConfig> = {
     "hangar-wishlist",
     "searchCont",
   ),
-  Friend: group("nav.settings.friends", "settings-friends", undefined),
+  Friend: group("nav.friends", "friends", undefined),
   OwnedBlueprint: group(
     "nav.hangar.blueprints",
     "hangar-blueprints",

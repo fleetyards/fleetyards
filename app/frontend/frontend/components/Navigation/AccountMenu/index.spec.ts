@@ -45,9 +45,14 @@ const Stub = { render: () => null };
 const mountMenu = async (props: Record<string, unknown> = {}) => {
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: ["home", "notifications", "cart", "settings", "login"].map(
-      (name) => ({ path: `/${name}`, name, component: Stub }),
-    ),
+    routes: [
+      "home",
+      "notifications",
+      "friends",
+      "cart",
+      "settings",
+      "login",
+    ].map((name) => ({ path: `/${name}`, name, component: Stub })),
   });
 
   await router.push("/home");
@@ -80,14 +85,40 @@ describe("AccountMenu", () => {
     expect(trigger(menu).text()).toContain("torlek");
   });
 
-  // Both are waiting on the reader, and both are only reachable from inside.
-  it("adds unread notifications and friend requests on the avatar", async () => {
+  it("counts unread notifications alone on the avatar", async () => {
     unread.value = 3;
     pending.value = 1;
 
     const menu = await mountMenu();
 
-    expect(menu.get('[data-test="user-menu-badge"]').text()).toBe("4");
+    expect(menu.get('[data-test="user-menu-badge"]').text()).toBe("3");
+    expect(trigger(menu).text()).not.toContain("friend request");
+    expect(menu.find('[data-test="user-menu-friend-requests"]').exists()).toBe(
+      false,
+    );
+  });
+
+  it("marks a friend request on the avatar when nothing is unread", async () => {
+    pending.value = 2;
+
+    const menu = await mountMenu();
+
+    expect(menu.find('[data-test="user-menu-badge"]').exists()).toBe(false);
+    expect(menu.find('[data-test="user-menu-friend-requests"]').exists()).toBe(
+      true,
+    );
+    expect(trigger(menu).text()).toContain("2 friend requests");
+  });
+
+  it("puts the friend request count on the friends row", async () => {
+    pending.value = 2;
+
+    const menu = await mountMenu();
+
+    await openMenu(menu);
+
+    expect(menu.get('[data-test="nav-friends"]').text()).toContain("2");
+    expect(menu.get('[data-test="nav-settings"]').text()).not.toContain("2");
   });
 
   it("leaves the cart out of the avatar's count", async () => {
@@ -109,6 +140,7 @@ describe("AccountMenu", () => {
 
     for (const id of [
       "nav-notifications",
+      "nav-friends",
       "cart-nav",
       "nav-settings",
       "nav-logout",

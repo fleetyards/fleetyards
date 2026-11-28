@@ -46,35 +46,33 @@ describe("frontend routes", () => {
     useSessionStore().currentUser = { username: "me" } as User;
   });
 
-  // `resolve` stops at the record that matched; only a navigation follows the
-  // redirect it holds, which is the thing under test.
   it.each([
-    ["/friends/", "settings-friends"],
-    ["/friends/incoming/", "settings-friends-incoming"],
-    ["/friends/outgoing/", "settings-friends-outgoing"],
-    ["/friends/ignored/", "settings-friends-ignored"],
-  ])("sends %s to %s", async (path, name) => {
-    await router.push(path);
-
-    expect(router.currentRoute.value.name).toBe(name);
-  });
-
-  // Every list is its own page: a tab is somewhere a reader can be sent and
-  // somewhere a reload lands, which is also what lets a notification point at
-  // the one list its request is in.
-  it.each([
-    ["/settings/friends/", "settings-friends"],
-    ["/settings/friends/incoming/", "settings-friends-incoming"],
-    ["/settings/friends/outgoing/", "settings-friends-outgoing"],
-    ["/settings/friends/ignored/", "settings-friends-ignored"],
+    ["/friends/", "friends"],
+    ["/friends/incoming/", "friends-incoming"],
+    ["/friends/outgoing/", "friends-outgoing"],
+    ["/friends/ignored/", "friends-ignored"],
   ])("opens %s as %s", async (path, name) => {
     await router.push(path);
 
     expect(router.currentRoute.value.name).toBe(name);
   });
 
+  // `resolve` stops at the record that matched; only a navigation follows the
+  // redirect it holds, which is the thing under test.
+  it.each([
+    ["/settings/friends/", "friends"],
+    ["/settings/friends/incoming/", "friends-incoming"],
+    ["/settings/friends/outgoing/", "friends-outgoing"],
+    ["/settings/friends/ignored/", "friends-ignored"],
+    ["/friends/accepted/", "friends"],
+  ])("sends %s to %s", async (path, name) => {
+    await router.push(path);
+
+    expect(router.currentRoute.value.name).toBe(name);
+  });
+
   it("keeps what the link carried", async () => {
-    await router.push("/friends/incoming/?page=2");
+    await router.push("/settings/friends/incoming/?page=2");
 
     expect(router.currentRoute.value.query).toEqual({ page: "2" });
   });

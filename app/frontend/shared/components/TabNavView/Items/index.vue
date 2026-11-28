@@ -7,7 +7,7 @@ export default {
 <script lang="ts" setup>
 import { useI18n } from "@/shared/composables/useI18n";
 import BetaBadge from "@/shared/components/BetaBadge/index.vue";
-import { type RouteRecordName, type RouteRecordRaw } from "vue-router";
+import { type RouteRecordRaw } from "vue-router";
 import { checkAccess } from "@/shared/utils/Access";
 import {
   isTabRoute,
@@ -24,27 +24,13 @@ type Props = {
   // Mirrors AccessCheck: the flag sits beside the privilege list rather than
   // inside it, so a tab gated on one is only reachable by checking both.
   superAdmin?: boolean;
-  // Counts to show beside a tab, by route name. The nav badge's cap, so a tab
-  // cannot be widened by a number nobody reads precisely anyway.
-  badges?: Record<string, number>;
 };
 
 const props = withDefaults(defineProps<Props>(), {
   links: undefined,
   resourceAccess: undefined,
   superAdmin: false,
-  badges: undefined,
 });
-
-const badgeFor = (name?: RouteRecordName) => {
-  const count = name ? props.badges?.[String(name)] : undefined;
-
-  if (!count) {
-    return undefined;
-  }
-
-  return count > 99 ? "99+" : String(count);
-};
 
 const filteredRoutes = computed(() => {
   return props.routes
@@ -85,9 +71,6 @@ const { isActive } = useActiveTab(filteredRoutes);
     >
       <a :href="linkHref">
         {{ t(`nav.${item.meta?.title}`) }}
-        <span v-if="badgeFor(routeName(item))" class="tabs-badge">
-          {{ badgeFor(routeName(item)) }}
-        </span>
         <BetaBadge
           v-if="item.meta?.feature"
           :feature="item.meta.feature"

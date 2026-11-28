@@ -3,6 +3,7 @@
     "nav": {
       "starmap": "星圖",
       "cart": "購物車",
+      "friends": "好友",
       "locations": "地點",
       "home": "首頁",
       "back": "返回",
@@ -175,8 +176,7 @@
         "features": "功能",
         "connections": "連線",
         "oauthApplications": "OAuth 應用",
-        "verify": "RSI 帳戶驗證",
-        "friends": "好友"
+        "verify": "RSI 帳戶驗證"
       },
       "reload": "有可用更新！",
       "visualTests": {
@@ -421,7 +421,11 @@
       },
       "account": {
         "menu": "帳戶選單",
-        "unread": "%{count} 則未讀"
+        "unread": "%{count} 則未讀",
+        "friendRequests": {
+          "one": "%{count} 個好友請求",
+          "other": "%{count} 個好友請求"
+        }
       }
     }
   }

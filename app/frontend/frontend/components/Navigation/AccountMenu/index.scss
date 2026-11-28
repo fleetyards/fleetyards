@@ -41,6 +41,15 @@
   text-align: center;
 }
 
+.account-menu__badge-dot {
+  top: -3px;
+  right: -3px;
+  min-width: 12px;
+  height: 12px;
+  padding: 0;
+  border-radius: 50%;
+}
+
 .account-menu__name {
   flex: 1;
   min-width: 0;
