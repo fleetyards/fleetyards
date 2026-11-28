@@ -169,18 +169,24 @@
 // panels; the actions move onto the stage; the blueprint runs the full width
 // under both.
 @media (min-width: $desktop-breakpoint) {
-  // The side column runs beside the stage and the row grows with it; the
-  // stage and what lies over it keep the stage's own height.
+  // The side column runs beside the stage with the blueprint stacked under it,
+  // so a reader without panels of their own -- signed out, no circle -- still
+  // has the column filled. The rows grow when the column runs past the stage;
+  // the stage and what lies over it keep the stage's own height.
   .ship-detail {
     --ship-detail-stage-height: clamp(620px, calc(100vh - 160px), 1000px);
 
     grid-template-columns: minmax(0, 1fr) clamp(360px, 32vw, 640px);
-    grid-template-rows: minmax(var(--ship-detail-stage-height), auto) auto auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
     grid-template-areas:
       "stage side"
-      "blueprint blueprint"
+      "stage blueprint"
       "hardpoints hardpoints";
     gap: 20px 24px;
+  }
+
+  .ship-detail__blueprint {
+    align-self: start;
   }
 
   .ship-detail__side {
