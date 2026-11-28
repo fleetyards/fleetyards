@@ -2243,8 +2243,10 @@ const declutter = (cam: PerspectiveCamera, element: HTMLCanvasElement) => {
     // Where the name is drawn, which is what has to stay clear of the rest.
     const labelY = y + (drop ?? LABEL_DROPS[entry.role]);
 
-    // Clear of the other names, and of every disc but its own: a name over
-    // the sun or over another planet reads as that one's.
+    // Clear of the other names, and of every disc but its own and the one it
+    // stands on: a name over the sun or over another planet reads as that
+    // one's.
+    const ground = bodyFor(entry)?.key;
     const overlaps =
       placed.some(
         (other) =>
@@ -2252,7 +2254,7 @@ const declutter = (cam: PerspectiveCamera, element: HTMLCanvasElement) => {
           Math.abs(other.y - labelY) < LABEL_HEIGHT,
       ) ||
       discs.some((disc) => {
-        if (disc.key === entry.key) return false;
+        if (disc.key === entry.key || disc.key === ground) return false;
         const nearestX = Math.min(Math.max(disc.x, x - half), x + half);
         const nearestY = Math.min(
           Math.max(disc.y, labelY - LABEL_HEIGHT / 2),
