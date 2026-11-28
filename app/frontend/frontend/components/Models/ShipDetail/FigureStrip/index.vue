@@ -1,0 +1,188 @@
+<script lang="ts">
+export default {
+  name: "ShipDetailFigureStrip",
+};
+</script>
+
+<script lang="ts" setup>
+import type { Model } from "@/services/fyApi";
+import {
+  ModelStateEnum,
+  modelStateMetrics,
+} from "@/frontend/composables/useModelStates";
+import { useI18n } from "@/shared/composables/useI18n";
+
+type Props = {
+  model: Model;
+  state?: ModelStateEnum;
+};
+
+const props = withDefaults(defineProps<Props>(), {
+  state: ModelStateEnum.FLIGHT,
+});
+
+const { t, toNumber } = useI18n();
+
+const stateMetrics = computed(() =>
+  modelStateMetrics(props.model, props.state),
+);
+
+const maxCargo = computed(
+  () => props.model.metrics.maxCargo ?? props.model.metrics.cargo,
+);
+
+const cargoNeedsModules = computed(
+  () => (maxCargo.value ?? 0) > (props.model.metrics.cargo ?? 0),
+);
+
+interface Figure {
+  key: string;
+  label: string;
+  value: string | number;
+  unit?: string;
+}
+
+// The figures a reader checks first, one per fact, for the state shown.
+const figures = computed<Figure[]>(() => {
+  const { metrics, crew } = props.model;
+  const list: Figure[] = [
+    {
+      key: "length",
+      label: t("model.length"),
+      value: toNumber(stateMetrics.value.length || "", "distance"),
+    },
+    {
+      key: "beam",
+      label: t("model.beam"),
+      value: toNumber(stateMetrics.value.beam || "", "distance"),
+    },
+    {
+      key: "height",
+      label: t("model.height"),
+      value: toNumber(stateMetrics.value.height || "", "distance"),
+    },
+    {
+      key: "mass",
+      label: t("model.mass"),
+      value: toNumber(metrics.mass || "", "weight"),
+    },
+    {
+      key: "crew",
+      label: t("model.crew"),
+      value: toNumber(crew.value || "", "people"),
+      unit: metrics.beds
+        ? `· ${t("model.beds", { count: metrics.beds })}`
+        : undefined,
+    },
+  ];
+
+  if (metrics.personalInventory) {
+    list.push({
+      key: "inventory",
+      label: t("model.personalInventory"),
+      value: toNumber(metrics.personalInventory),
+      unit: "SCU",
+    });
+  }
+
+  list.push({
+    key: "cargo",
+    label: t("model.cargo"),
+    value: toNumber(maxCargo.value || "", "integer"),
+    unit: cargoNeedsModules.value
+      ? `SCU · ${t("model.cargoWithModules")}`
+      : "SCU",
+  });
+
+  return list;
+});
+</script>
+
+<template>
+  <dl
+    class="figure-strip"
+    :aria-label="t('labels.shipDetail.figures')"
+    data-test="ship-detail-figures"
+  >
+    <div
+      v-for="figure in figures"
+      :key="figure.key"
+      class="figure-strip__figure"
+      :data-test="`ship-detail-figure-${figure.key}`"
+    >
+      <dt class="figure-strip__label">{{ figure.label }}</dt>
+      <dd class="figure-strip__value">
+        {{ figure.value }}
+        <small v-if="figure.unit" class="figure-strip__unit">
+          {{ figure.unit }}
+        </small>
+      </dd>
+    </div>
+  </dl>
+</template>
+
+<style lang="scss" scoped>
+// Three to a row on a phone with the last figure across it, four on a tablet,
+// all in one row from a desktop up.
+.figure-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-edge-soft);
+  border-radius: 12px;
+  background: rgba(18, 20, 23, 0.82);
+
+  @media (min-width: 576px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  @media (min-width: map-get($grid-breakpoints, lg)) {
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  }
+}
+
+.figure-strip__figure {
+  min-width: 0;
+  padding: 12px 16px;
+  border-top: 1px solid var(--color-edge-faint);
+  border-left: 1px solid var(--color-edge-faint);
+  margin: -1px 0 0 -1px;
+
+  &:last-child {
+    grid-column: 1 / -1;
+
+    @media (min-width: map-get($grid-breakpoints, lg)) {
+      grid-column: auto;
+    }
+  }
+}
+
+.figure-strip__label {
+  font-family: "Orbitron", tahoma, sans-serif;
+  font-size: 0.625rem;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-text-dim);
+}
+
+.figure-strip__value {
+  margin: 4px 0 0;
+  font-family: "Orbitron", tahoma, sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-lifted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.figure-strip__unit {
+  font-family: "Open Sans", sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--color-text-dim);
+}
+</style>
