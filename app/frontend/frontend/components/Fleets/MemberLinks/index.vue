@@ -8,10 +8,10 @@ export default {
 import { useI18n } from "@/shared/composables/useI18n";
 import RsiProfileLink from "@/shared/components/RsiProfileLink/index.vue";
 import { handleVerifiedViaProfile } from "@/frontend/utils/rsiHandle";
-import type { FleetMember } from "@/services/fyApi";
+import type { MemberProfileLinks } from "@/frontend/components/Fleets/MemberLinks/types";
 
 type Props = {
-  member: FleetMember;
+  member: MemberProfileLinks;
 };
 
 const props = defineProps<Props>();

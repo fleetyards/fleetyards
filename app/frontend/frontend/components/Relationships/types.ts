@@ -1,5 +1,6 @@
 import type { RouteLocationRaw } from "vue-router";
 import type { MediaFile } from "@/services/fyApi";
+import type { MemberProfileLinks } from "@/frontend/components/Fleets/MemberLinks/types";
 import type {
   RelationshipDirectionEnum,
   RelationshipStateEnum,
@@ -14,7 +15,11 @@ export type RelationshipRow = {
   // in any of the routes.
   handle: string;
   label: string;
+  // Shown under the label when the label is a display name.
+  secondaryLabel?: string;
   to?: RouteLocationRaw;
+  // A person's public profile; a fleet has none.
+  profile?: MemberProfileLinks;
   avatar?: MediaFile;
   // Optional on purpose: the same row renders a fleet on the alliances view,
   // and a fleet is not online. Left unset there, and unset as well for a

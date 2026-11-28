@@ -8,6 +8,11 @@ vi.mock("@/frontend/composables/useFeatures", () => ({
   useFeatures: () => ({ isFeatureEnabled: () => true }),
 }));
 
+vi.mock("@/shared/composables/useMobile", async () => {
+  const { ref } = await import("vue");
+  return { useMobile: () => ref(false) };
+});
+
 vi.mock("@/shared/composables/useI18n", () => ({
   useI18n: () => ({
     t: (key: string) => key,
@@ -118,6 +123,40 @@ describe("RelationshipTable", () => {
     expect(
       wrapper.get('[data-test="relationship-link"]').attributes("href"),
     ).toContain("/hangar/gustav");
+  });
+
+  it("shows a friend's RSI handle, display name and profile links", async () => {
+    const wrapper = await mountWithDefaults(Component, {
+      props: {
+        rows: [
+          {
+            ...friendRow,
+            label: "Gustav the Great",
+            secondaryLabel: "gustav",
+            profile: {
+              username: "gustav",
+              rsiHandle: "gustav_rsi",
+              youtube: "youtube.com/@gustav",
+            },
+          },
+        ],
+        kind: "user",
+      },
+    });
+
+    expect(wrapper.text()).toContain("Gustav the Great");
+    expect(wrapper.get(".relationship-party__secondary").text()).toBe("gustav");
+    expect(wrapper.text()).toContain("gustav_rsi");
+    expect(wrapper.find(".member-links .fa-youtube").exists()).toBe(true);
+  });
+
+  it("gives a fleet no profile columns", async () => {
+    const wrapper = await mountWithDefaults(Component, {
+      props: { rows: [allyRow], kind: "fleet" },
+    });
+
+    expect(wrapper.find(".member-links").exists()).toBe(false);
+    expect(wrapper.text()).not.toContain("labels.user.rsiHandle");
   });
 
   it("leaves a row without a page unlinked", async () => {

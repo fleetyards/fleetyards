@@ -7,6 +7,9 @@ export default {
 <script lang="ts" setup>
 import { FLEET_GLYPH } from "@/shared/glyphs/fleets";
 import LocationName from "@/frontend/components/LocationName/index.vue";
+import MemberLinks from "@/frontend/components/Fleets/MemberLinks/index.vue";
+import RsiProfileLink from "@/shared/components/RsiProfileLink/index.vue";
+import { handleVerifiedViaProfile } from "@/frontend/utils/rsiHandle";
 import BaseTable from "@/shared/components/base/Table/index.vue";
 import type { BaseTableCol } from "@/shared/components/base/Table/types";
 import Avatar from "@/shared/components/Avatar/index.vue";
@@ -42,25 +45,55 @@ const emit = defineEmits<{
   remove: [RelationshipRow];
 }>();
 
-const { t, l } = useI18n();
+const { t, l, timeDistance } = useI18n();
 
-const { onlineFor } = useMemberPresence();
+const { onlineFor, lastActiveAtFor } = useMemberPresence();
 
 // A fleet is not online. `kind` is what tells the two apart, and the alliances
 // view shares this table.
 const rowOnline = (row: RelationshipRow) =>
   props.kind === "user" ? onlineFor(row) : undefined;
 
-const columns = computed<BaseTableCol<RelationshipRow>[]>(() => [
-  { name: "label", label: t("labels.relationships.party"), flexGrow: 2 },
-  {
-    name: "createdAt",
-    label: t("labels.relationships.since"),
-    width: "170px",
-    mobile: false,
-  },
-  { name: "actions", label: "", width: "260px" },
-]);
+const columns = computed<BaseTableCol<RelationshipRow>[]>(() => {
+  const person = props.kind === "user";
+
+  return [
+    { name: "label", label: t("labels.relationships.party"), flexGrow: 2 },
+    ...(person
+      ? [
+          {
+            name: "rsiHandle",
+            label: t("labels.user.rsiHandle"),
+            width: "15%",
+            mobile: false,
+          },
+        ]
+      : []),
+    {
+      name: "createdAt",
+      label: t("labels.relationships.since"),
+      width: "170px",
+      mobile: false,
+    },
+    ...(person
+      ? [
+          {
+            name: "lastActiveAt",
+            label: t("labels.user.lastActiveAt"),
+            width: "15%",
+            mobile: false,
+          },
+          {
+            name: "links",
+            label: "",
+            mobile: false,
+            alignment: "right" as const,
+          },
+        ]
+      : []),
+    { name: "actions", label: "", width: "260px" },
+  ];
+});
 
 // Only a request you were sent can be answered. A request you sent can be
 // withdrawn, and an accepted relationship ended -- both of which the API serves
@@ -102,6 +135,12 @@ const canEnd = (row: RelationshipRow) => row.state === "accepted";
           <span v-else class="relationship-party__label">
             {{ (record as RelationshipRow).label }}
           </span>
+          <span
+            v-if="(record as RelationshipRow).secondaryLabel"
+            class="relationship-party__secondary"
+          >
+            {{ (record as RelationshipRow).secondaryLabel }}
+          </span>
           <LocationName
             v-if="
               (record as RelationshipRow).currentSystem ||
@@ -113,6 +152,35 @@ const canEnd = (row: RelationshipRow) => row.state === "accepted";
           />
         </span>
       </span>
+    </template>
+
+    <template #col-rsiHandle="{ record }">
+      <RsiProfileLink
+        v-if="(record as RelationshipRow).profile?.rsiHandle"
+        :handle="(record as RelationshipRow).profile!.rsiHandle!"
+        :citizenid-profile-url="
+          (record as RelationshipRow).profile?.citizenidProfileUrl
+        "
+        :verified="
+          handleVerifiedViaProfile((record as RelationshipRow).profile!)
+        "
+      />
+    </template>
+
+    <template #col-lastActiveAt="{ record }">
+      <span
+        v-if="lastActiveAtFor(record as RelationshipRow)"
+        v-tooltip="l(lastActiveAtFor(record as RelationshipRow) as string)"
+      >
+        {{ timeDistance(lastActiveAtFor(record as RelationshipRow) as string) }}
+      </span>
+    </template>
+
+    <template #col-links="{ record }">
+      <MemberLinks
+        v-if="(record as RelationshipRow).profile"
+        :member="(record as RelationshipRow).profile!"
+      />
     </template>
 
     <template #col-createdAt="{ record }">
@@ -193,6 +261,7 @@ const canEnd = (row: RelationshipRow) => row.state === "accepted";
   white-space: nowrap;
 }
 
+.relationship-party__secondary,
 .relationship-party__location {
   font-size: 0.75rem;
   color: var(--color-text-dim, #959595);
