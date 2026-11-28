@@ -69,7 +69,10 @@ import {
   type PortraitOptions,
   renderPortrait,
 } from "@/shared/components/HoloViewer/portrait";
-import { renderBlueprintViews } from "@/shared/components/HoloViewer/blueprint";
+import {
+  type BlueprintLocalPoint,
+  renderBlueprintViews,
+} from "@/shared/components/HoloViewer/blueprint";
 import type { HoloBox } from "@/shared/components/HoloViewer/boxes";
 import type { HoloCargoGrid } from "@/shared/components/HoloViewer/cargo";
 import type { HoloDoor } from "@/shared/components/HoloViewer/doors";
@@ -1131,11 +1134,18 @@ const capturePortrait = async (options: PortraitOptions = {}) => {
 
 // The model from above, the port side, the front and the rear, at one scale,
 // with where each mount sits on every view.
-const captureBlueprint = async () => {
+const captureBlueprint = async (
+  points: Record<string, BlueprintLocalPoint> = {},
+) => {
   const settled = await settledScene();
   if (!settled) return null;
 
-  return renderBlueprintViews(settled.renderer, settled.scene, settled.model);
+  return renderBlueprintViews(
+    settled.renderer,
+    settled.scene,
+    settled.model,
+    points,
+  );
 };
 
 defineExpose({

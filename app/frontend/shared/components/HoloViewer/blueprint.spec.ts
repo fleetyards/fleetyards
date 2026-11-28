@@ -4,6 +4,7 @@ import {
   captureSize,
   encodeSrgb,
   projectMounts,
+  projectPoints,
 } from "./blueprint";
 
 // A ship 100 long on z (nose at -50), 40 wide on x and 10 tall on y.
@@ -87,5 +88,19 @@ describe("encodeSrgb", () => {
     const pixels = encodeSrgb(Uint8Array.from([0, 64, 255, 128]));
 
     expect(Array.from(pixels)).toEqual([0, 137, 255, 128]);
+  });
+});
+
+describe("projectPoints", () => {
+  it("carries a point in the model's frame through its scale", () => {
+    const scaled = new Group();
+    scaled.scale.setScalar(2);
+
+    const top = projectPoints(scaled, blueprintCamera(box, "top").camera, {
+      nose: [0, 0, -25],
+    });
+
+    expect(top.nose[0]).toBeCloseTo(0);
+    expect(top.nose[1]).toBeCloseTo(0.5);
   });
 });

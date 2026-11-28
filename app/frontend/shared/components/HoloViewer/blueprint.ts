@@ -96,6 +96,28 @@ export const projectMounts = (
   return points;
 };
 
+export type BlueprintLocalPoint = [x: number, y: number, z: number];
+
+// Places given in the model's own frame -- where a part the hull mesh draws
+// itself sits, which has no mount to read -- as seen through the camera.
+export const projectPoints = (
+  root: Object3D,
+  camera: OrthographicCamera,
+  points: Record<string, BlueprintLocalPoint>,
+): Record<string, BlueprintPoint> => {
+  const position = new Vector3();
+
+  root.updateMatrixWorld(true);
+
+  return Object.fromEntries(
+    Object.entries(points).map(([id, point]) => {
+      position.fromArray(point).applyMatrix4(root.matrixWorld).project(camera);
+
+      return [id, [(position.x + 1) / 2, (1 - position.y) / 2]];
+    }),
+  );
+};
+
 const isAncestor = (candidate: Object3D, object: Object3D) => {
   for (
     let current: Object3D | null = object;
@@ -213,6 +235,7 @@ export const renderBlueprintViews = (
   renderer: WebGLRenderer,
   scene: Scene,
   root: Object3D,
+  points: Record<string, BlueprintLocalPoint> = {},
 ): BlueprintCaptures => {
   const box = new Box3().setFromObject(root);
 
@@ -233,7 +256,10 @@ export const renderBlueprintViews = (
         view,
         {
           url: pixelsToUrl(encodeSrgb(pixels), size.width, size.height),
-          points: projectMounts(root, camera),
+          points: {
+            ...projectMounts(root, camera),
+            ...projectPoints(root, camera, points),
+          },
         },
       ];
     }),

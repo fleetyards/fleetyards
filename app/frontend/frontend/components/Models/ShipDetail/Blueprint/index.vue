@@ -44,6 +44,7 @@ import {
   blueprintVariant,
 } from "./layout";
 import BlueprintView from "./View/index.vue";
+import { slotPositions } from "./ports";
 import {
   MARKER_KINDS,
   type MarkerKind,
@@ -202,7 +203,9 @@ const capture = async () => {
   const drawnSlots = slots.value;
   await nextTick();
 
-  const result = await capturer.value?.captureBlueprint();
+  const result = await capturer.value?.captureBlueprint(
+    slotPositions(preview.value?.ports ?? [], drawnSlots),
+  );
   if (request !== captureRequest) return;
 
   if (result) captured.value = { views: result, slots: drawnSlots };
