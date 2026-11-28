@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 module Locations
-  # The reader's friends and fleet mates whose current location is the place or
-  # somewhere inside it. Nobody turns up here who is not already shown with
+  # The reader, their friends and their fleet mates whose current location is
+  # the place or somewhere inside it. Nobody turns up here who is not already shown with
   # their location elsewhere: a friend once the friendship is accepted, as the
   # friends list shows them, and a fleet mate only from a fleet whose roster
   # the reader may read, as the roster shows them.
@@ -21,18 +21,19 @@ module Locations
       @online = online
     end
 
-    # Online first, then by name, so a cut keeps who the reader can meet now. A
-    # 400-member fleet can all be in one system; the count says how many more.
+    # The reader first, then online, then by name, so a cut keeps who the
+    # reader can meet now. A 400-member fleet can all be in one system; the
+    # count says how many more.
     def call(limit:)
       friend_ids = friends_here
       fleet_ids_by_user = fleet_mates
 
-      ids = (friend_ids.to_a + fleet_ids_by_user.keys).uniq - [@reader.id]
-      return Result.new([], 0) if ids.empty?
+      ids = (friend_ids.to_a + fleet_ids_by_user.keys + [@reader.id]).uniq
 
       ranked = User.where(id: ids, current_location_id: subtree_ids)
         .select(:id, :normalized_username, :show_online_status)
-        .sort_by { |user| [@online.call(user) ? 0 : 1, user.normalized_username] }
+        .sort_by { |user| [(user.id == @reader.id) ? 0 : 1, @online.call(user) ? 0 : 1, user.normalized_username] }
+      return Result.new([], 0) if ranked.empty?
       shown_ids = ranked.first(limit).map(&:id)
 
       fleets = Fleet.where(id: shown_ids.flat_map { Array.wrap(fleet_ids_by_user[it]) }.uniq).index_by(&:id)

@@ -45,7 +45,7 @@ class Api::V1::LocationsPeopleTest < ActionDispatch::IntegrationTest
     @clinic = create(:location, name: "Lorville Clinic", kind: "clinic", parent: @lorville, system: @stanton)
     @arccorp = create(:location, name: "ArcCorp", kind: "planet", parent: @stanton, system: @stanton)
 
-    @reader = create(:user, current_location: @lorville)
+    @reader = create(:user)
     @fleet = create(:fleet, name: "Ninetails Hunters")
     create(:fleet_membership, :accepted, fleet: @fleet, user: @reader)
   end
@@ -105,7 +105,27 @@ class Api::V1::LocationsPeopleTest < ActionDispatch::IntegrationTest
     UserPresence.reset!
   end
 
-  test "GET /locations/{slug}/people leaves out the reader and anyone not already shown to them" do
+  test "GET /locations/{slug}/people lists the reader first when they are there" do
+    @reader.update!(username: "zulu", current_location: @lorville)
+    friend = create(:user, username: "alpha", current_location: @lorville)
+    create(:friendship, :accepted, requester: @reader, addressee: friend)
+
+    sign_in @reader
+
+    assert_api_response :get, 200, params: {slug: @hurston.slug} do
+      assert_equal %w[zulu alpha], parsed_body["people"].pluck("username")
+      reader = parsed_body["people"].first
+
+      refute reader["friend"]
+      assert_equal ["Ninetails Hunters"], reader["fleets"].pluck("name")
+    end
+
+    assert_api_response :get, 200, params: {slug: @arccorp.slug} do
+      assert_empty parsed_body["people"]
+    end
+  end
+
+  test "GET /locations/{slug}/people leaves out anyone not already shown to the reader" do
     pending = create(:user, current_location: @lorville)
     create(:friendship, requester: pending, addressee: @reader)
 

@@ -4,7 +4,8 @@ module Api
   module V1
     # Who in the fleet is around right now, for the dashboard. Read off the
     # presence set like every other online dot, and as private as they are: a
-    # member who hides their status is left out rather than shown as offline.
+    # member who hides their status is left out rather than shown as offline,
+    # except to themselves.
     class FleetOnlineMembersController < ::Api::BaseController
       LIMIT = 24
 
@@ -24,20 +25,27 @@ module Api
         # pushes, so this runs on a visit rather than on a timer.
         members = @fleet.fleet_memberships.kept.accepted
         online_ids = members.pluck(:user_id).to_set & online_user_ids
-        online_ids.delete(current_resource_owner.id)
+        reader_id = current_resource_owner.id
 
         online = members
           .joins(:user)
-          .where(user_id: online_ids.to_a, users: {show_online_status: true})
+          .where(user_id: online_ids.to_a)
+          .merge(User.where(show_online_status: true).or(User.where(id: reader_id)))
           .includes(user: User::AVATAR_PRELOADS)
           .to_a
 
-        # The reader's friends first: the people they would go and find.
+        # The reader first, then their friends: the people they would go and find.
         @friend_ids = current_resource_owner.friends.where(id: online.map(&:user_id)).pluck(:id).to_set
         @total_count = online.size
         @members = online
-          .sort_by { |membership| [@friend_ids.include?(membership.user_id) ? 0 : 1, shown_name(membership).downcase] }
+          .sort_by { |membership| [rank(membership, reader_id), shown_name(membership).downcase] }
           .first(LIMIT)
+      end
+
+      private def rank(membership, reader_id)
+        return 0 if membership.user_id == reader_id
+
+        @friend_ids.include?(membership.user_id) ? 1 : 2
       end
 
       # Sorted by the name the panel shows, or the order reads as random.

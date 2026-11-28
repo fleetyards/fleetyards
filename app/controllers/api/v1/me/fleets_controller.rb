@@ -42,15 +42,16 @@ module Api
             .where(recipient_fleet_id: @transfer_fleet_ids.to_a).group(:recipient_fleet_id).count
         end
 
-        # Somebody online who hides it counts nowhere, and the reader is not
-        # someone they need told about.
+        # Somebody online who hides it counts nowhere but for themselves, the
+        # same as the dashboard's list of who is online.
         private def online_counts(fleet_ids)
-          online = online_user_ids.to_a - [current_resource_owner.id]
+          online = online_user_ids.to_a
           return {} if online.empty?
 
           FleetMembership.kept.accepted
             .joins(:user)
-            .where(fleet_id: fleet_ids, user_id: online, users: {show_online_status: true})
+            .where(fleet_id: fleet_ids, user_id: online)
+            .merge(User.where(show_online_status: true).or(User.where(id: current_resource_owner.id)))
             .group(:fleet_id).count
         end
 
