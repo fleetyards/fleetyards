@@ -150,6 +150,15 @@ const LIFT_EASE = 14;
 // How much smaller a minor place's marker is than its kind's.
 const MINOR_MARKER = 0.65;
 
+const markerSizeOf = (entry: StarmapItem) =>
+  markerOf(entry.kind).size * (entry.minor ? MINOR_MARKER : 1);
+
+// How a place round the far side of its body is drawn: faint and small.
+const FAR_SIDE_OPACITY = 0.3;
+const FAR_SIDE_SCALE = 0.7;
+// How far from its body's centre, in radii, the camera has to be for that.
+const FAR_SIDE_FROM_RADII = 2.5;
+
 // How long a flight takes, in seconds.
 const FLIGHT_SECONDS = 1.8;
 
@@ -381,6 +390,9 @@ const sphere = new SphereGeometry(1, 64, 32);
 const dot = new SphereGeometry(1, 12, 8);
 const meshes = new Map<string, Object3D>();
 const fades = new Map<string, number>();
+
+// The places drawn as ghosts round the far side of their body this frame.
+const farSide = new Set<string>();
 
 const lineMaterials: LineMaterial[] = [];
 const orbitLines: {
@@ -1545,6 +1557,24 @@ const occluded = (point: Vector3) =>
 
 const scratchCentre = new Vector3();
 
+// Hidden by the body it stands on, and by nothing else, while the body is
+// seen whole. Down near the ground a ghost would sit on the ground in view
+// and read as a place there.
+const onFarSide = (entry: StarmapItem, at: Vector3) => {
+  const body = bodyFor(entry);
+  if (!body?.radius || (fades.get(body.key) ?? 1) <= 0.02) return false;
+  const away = cameraWorld.distanceTo(scratchCentre.set(...body.position));
+  if (away < body.radius * FAR_SIDE_FROM_RADII) return false;
+  if (!behindBody(at, body)) return false;
+
+  return !solids.value.some(
+    (other) =>
+      other.key !== body.key &&
+      (fades.get(other.key) ?? 1) > 0.02 &&
+      behindBody(at, other),
+  );
+};
+
 // --- Per frame ---
 
 const discs: {
@@ -1645,6 +1675,7 @@ onBeforeRender(({ delta, elapsed }) => {
   }
 
   const perPixel = (2 * Math.tan((cam.fov * Math.PI) / 360)) / height;
+  farSide.clear();
 
   // Where each body sits on screen and how wide it is drawn: a marker that
   // is not the body's own and lands on it gives way, so a planet is not
@@ -1725,7 +1756,7 @@ onBeforeRender(({ delta, elapsed }) => {
       starPixel;
     const drawn =
       entry.role === "place"
-        ? (markerOf(entry.kind).size * (entry.minor ? MINOR_MARKER : 1)) / 2
+        ? markerSizeOf(entry) / 2
         : Math.max((entry.radius ?? 0) / starPixel, minPixelsOf(entry) / 2) *
           (lifts.get(entry.key) ?? 1);
     const gap = apart - starDrawn - drawn;
@@ -1772,19 +1803,30 @@ onBeforeRender(({ delta, elapsed }) => {
       const kept =
         hidden &&
         (entry.key === props.focusKey || entry.key === hoverKey.value);
-      mesh.visible = fade > 0.02 && (!hidden || kept);
+      // What is round the far side of the body it stands on shows as a
+      // faint, small ghost of itself: enough to tell there is more there,
+      // never mistaken for what faces the reader. Behind another body it is
+      // simply out of sight.
+      const ghost = hidden && !kept && onFarSide(entry, point);
+      mesh.visible = fade > 0.02 && (!hidden || kept || ghost);
       if (!mesh.visible) continue;
 
-      if (shell && !kept) {
+      if (shell && !hidden) {
         shell.visible =
           cameraWorld.distanceTo(shell.position) > shell.scale.x * 1.02;
         (shell.material as MeshBasicMaterial).opacity = fade;
       }
 
-      mesh.material.opacity = fade * (kept ? BEHIND_OPACITY : 1);
+      if (ghost) {
+        farSide.add(entry.key);
+        fades.set(entry.key, 0);
+      }
+
+      mesh.material.opacity =
+        fade * (ghost ? FAR_SIDE_OPACITY : kept ? BEHIND_OPACITY : 1);
       mesh.scale.setScalar(
-        markerOf(entry.kind).size *
-          (entry.minor ? MINOR_MARKER : 1) *
+        markerSizeOf(entry) *
+          (ghost ? FAR_SIDE_SCALE : 1) *
           perPixel *
           away *
           lifted,
