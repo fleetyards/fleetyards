@@ -112,7 +112,7 @@ describe("Hardpoints with a loadout's fitting", () => {
     target.remove();
   });
 
-  it("moves the combat card to the target in advanced mode", async () => {
+  it("keeps the moved summary figures in advanced mode", async () => {
     const target = document.createElement("div");
     target.id = "advanced-target";
     document.body.appendChild(target);
@@ -127,11 +127,14 @@ describe("Hardpoints with a loadout's fitting", () => {
       attachTo: document.body,
     });
 
-    // The card renders nothing without weapons; where its node lands is still
-    // where it is drawn.
-    const combat = wrapper.findComponent({ name: "ModelCombatMetrics" });
-    expect(combat.exists()).toBe(true);
-    expect(combat.element.parentNode).toBe(target);
+    expect(
+      target.querySelector("[data-test='hardpoints-summary-figures']"),
+    ).not.toBeNull();
+    expect(
+      wrapper
+        .findComponent({ name: "ModelCombatMetrics" })
+        .element.parentElement?.closest(".metrics-grid"),
+    ).not.toBeNull();
 
     wrapper.unmount();
     target.remove();

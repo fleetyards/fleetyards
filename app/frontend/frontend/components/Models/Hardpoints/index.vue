@@ -73,7 +73,7 @@ type Props = {
   // Whose fitting it is, to remember the reader's folded cards against.
   loadoutId?: string;
   // A selector the summary figures move to when a layout shows them apart from
-  // the hardpoint cards -- in advanced mode, the combat card in their place.
+  // the hardpoint cards; there they stay in advanced mode too.
   summaryTarget?: string;
   // Count the crew positions among the figures and give them a card in
   // advanced mode, where the page has no list of its own for them.
@@ -480,7 +480,7 @@ useMetricsMasonry(metricsGrid);
       </div>
       <Teleport :to="summaryTarget || 'body'" :disabled="!summaryTarget" defer>
         <SummaryFigures
-          v-if="showMetrics && !metricsAdvanced"
+          v-if="showMetrics && (!metricsAdvanced || summaryTarget)"
           :model="model"
           :cargo-holds="cargoHolds"
           :dps="summaryCombat.dps.total"
@@ -497,19 +497,11 @@ useMetricsMasonry(metricsGrid);
         ref="metricsGrid"
         class="metrics-grid"
       >
-        <!-- In advanced mode the combat card stands in for the summary
-             figures, so a layout that shows those apart gets it there. -->
-        <Teleport
-          :to="summaryTarget || 'body'"
-          :disabled="!summaryTarget"
-          defer
-        >
-          <ModelCombatMetrics
-            :hardpoints="loadoutHardpoints"
-            :model-name="model.name"
-            :loading="loadingHardpoints"
-          />
-        </Teleport>
+        <ModelCombatMetrics
+          :hardpoints="loadoutHardpoints"
+          :model-name="model.name"
+          :loading="loadingHardpoints"
+        />
         <ModelPowerDistribution
           v-model="powerOverrides"
           v-model:splits="powerSplits"
