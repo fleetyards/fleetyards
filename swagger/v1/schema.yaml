@@ -52547,6 +52547,8 @@ components:
           type: string
         avatar:
           "$ref": "#/components/schemas/MediaFile"
+        hangarVisible:
+          type: boolean
         displayName:
           type: string
         rsiHandle:
@@ -52562,8 +52564,6 @@ components:
         youtube:
           type: string
         twitch:
-          type: string
-        discordProfileUrl:
           type: string
         lastActiveAt:
           type:
@@ -52584,6 +52584,7 @@ components:
       required:
       - id
       - username
+      - hangarVisible
       title: RelationshipUser
     RsiBuybackDetailInput:
       type: object
