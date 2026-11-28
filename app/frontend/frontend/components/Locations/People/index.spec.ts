@@ -57,6 +57,42 @@ const person = (overrides: Partial<LocationPerson>): LocationPerson => ({
 });
 
 describe("LocationPeople", () => {
+  it("marks the reader's own row", async () => {
+    const wrapper = await mountWithDefaults(Component, {
+      props: {
+        people: [
+          person({ id: "me", username: "mortimer", online: false }),
+          person({ id: "b", username: "bravo", online: false }),
+        ],
+        totalCount: 2,
+        locationId: lorville.id,
+      },
+      plugins: [await router()],
+      initialState: {
+        session: {
+          authenticated: true,
+          currentUser: {
+            id: "me",
+            username: "mortimer",
+            showOnlineStatus: true,
+          },
+        },
+      },
+    });
+
+    const rows = wrapper.findAll("[data-test='location-person']");
+
+    expect(rows[0].find("[data-test='location-person-self']").exists()).toBe(
+      true,
+    );
+    expect(rows[0].find(".presence-dot-online").exists()).toBe(true);
+    expect(rows[0].find(".presence-dot-hidden").exists()).toBe(false);
+    expect(rows[1].find("[data-test='location-person-self']").exists()).toBe(
+      false,
+    );
+    expect(rows[1].find(".presence-dot-offline").exists()).toBe(true);
+  });
+
   it("names a place only where it is one inside the page's", async () => {
     const wrapper = await mountWithDefaults(Component, {
       props: {

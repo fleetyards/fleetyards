@@ -13,6 +13,14 @@
     background-color: $success;
   }
 
+  // Hollow: online, but nobody else sees it.
+  &.presence-dot-hidden {
+    background-color: $background;
+    box-shadow:
+      inset 0 0 0 2px $success,
+      0 0 0 2px $background;
+  }
+
   &.presence-dot-offline {
     background-color: $gray;
   }

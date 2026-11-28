@@ -23,10 +23,18 @@ const props = defineProps<Props>();
 
 const { t, l } = useI18n();
 
-const { onlineFor, lastActiveAtFor } = useMemberPresence();
+const { onlineFor, lastActiveAtFor, hiddenFor } = useMemberPresence();
 
 const online = computed(() => onlineFor(props.member));
 const lastActiveAt = computed(() => lastActiveAtFor(props.member));
+
+const onlineLabel = computed(() => {
+  if (!online.value) return t("labels.user.offline");
+
+  return hiddenFor(props.member.userId)
+    ? t("labels.user.onlineHidden")
+    : t("labels.user.online");
+});
 
 const joinedDate = computed(() => {
   if (props.member.status === "invited" && props.member.invitedAt) {
@@ -79,6 +87,7 @@ const roleDisplay = computed(() => {
           :avatar="props.member.avatar?.smallUrl"
           size="small"
           :online="online"
+          :presence-hidden="hiddenFor(props.member.userId)"
         />
         <MemberName :member="props.member" />
       </div>
@@ -109,7 +118,7 @@ const roleDisplay = computed(() => {
       <template v-if="online !== undefined">
         <dt>{{ t("labels.user.onlineStatus") }}</dt>
         <dd>
-          {{ online ? t("labels.user.online") : t("labels.user.offline") }}
+          {{ onlineLabel }}
         </dd>
       </template>
 

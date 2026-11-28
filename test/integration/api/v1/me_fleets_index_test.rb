@@ -60,6 +60,7 @@ class Api::V1::MeFleetsIndexTest < ActionDispatch::IntegrationTest
 
       assert_equal @fleet.slug, summary["slug"]
       assert_equal 3, summary["memberCount"]
+      assert_equal 1, summary["onlineCount"]
       assert_equal "Hauling rates change on Friday.", summary.dig("latestAnnouncement", "excerpt")
     end
   end

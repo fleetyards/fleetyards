@@ -22,7 +22,7 @@ const props = defineProps<Props>();
 
 const { t } = useI18n();
 
-const { onlineFor } = useMemberPresence();
+const { onlineFor, isSelf, hiddenFor } = useMemberPresence();
 
 // The list arrives online first, so the few shown are who the reader can meet
 // now.
@@ -68,6 +68,7 @@ const placeBelow = (person: LocationPerson) =>
           :avatar="person.avatar?.smallUrl"
           size="small"
           :online="onlineFor({ userId: person.id, online: person.online })"
+          :presence-hidden="hiddenFor(person.id)"
         />
         <span class="location-people__body">
           <span class="location-people__name">{{ person.username }}</span>
@@ -77,6 +78,13 @@ const placeBelow = (person: LocationPerson) =>
             :linked="placeBelow(person)"
           />
           <span class="location-people__ties">
+            <span
+              v-if="isSelf(person.id)"
+              class="location-people__tie"
+              data-test="location-person-self"
+            >
+              {{ t("labels.user.you") }}
+            </span>
             <span
               v-if="person.friend"
               class="location-people__tie"

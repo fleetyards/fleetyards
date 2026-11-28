@@ -41,6 +41,13 @@ class OnlineStatusPayloadTest < ActionDispatch::IntegrationTest
     assert_equal false, roster_row_for(@reader)["online"]
   end
 
+  test "the reader sees themselves online while they hide it from others" do
+    @reader.update!(show_online_status: false)
+    UserPresence.connect(@reader.id, "tab-reader")
+
+    assert_equal true, roster_row_for(@reader)["online"]
+  end
+
   test "a co-member who opted out reads offline" do
     @member.update!(show_online_status: false)
 

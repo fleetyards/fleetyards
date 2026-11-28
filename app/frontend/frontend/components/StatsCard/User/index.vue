@@ -12,6 +12,7 @@ import Avatar from "@/shared/components/Avatar/index.vue";
 import SupporterBadge from "@/shared/components/SupporterBadge/index.vue";
 import { SUPPORTER_TOP_TIER } from "@/shared/components/SupporterBadge/types";
 import { useI18n } from "@/shared/composables/useI18n";
+import { useMemberPresence } from "@/frontend/composables/useMemberPresence";
 import { type StatsCardStatus } from "@/frontend/components/StatsCard/types";
 import { type UserPublic } from "@/services/fyApi";
 
@@ -32,6 +33,8 @@ const props = withDefaults(defineProps<Props>(), {
 const emit = defineEmits<{ navigate: [] }>();
 
 const { t } = useI18n();
+
+const { hiddenForUsername } = useMemberPresence();
 
 const subtitle = computed(() =>
   props.user?.rsiHandle
@@ -73,6 +76,7 @@ const discordUrl = computed(() =>
           :avatar="user.avatar?.mediumUrl ?? user.avatar?.smallUrl"
           size="medium"
           :online="user.online"
+          :presence-hidden="hiddenForUsername(user.username)"
         />
         <!-- Where a member's avatar carries their squadron: a user has none,
              and the corner mirrors the presence dot's. -->

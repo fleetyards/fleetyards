@@ -38,7 +38,7 @@ class Api::V1::FleetOnlineMembersTest < ActionDispatch::IntegrationTest
   setup do
     UserPresence.reset!
 
-    @reader = create(:user)
+    @reader = create(:user, username: "mortimer")
     @friend = create(:user, username: "zulu")
     @other = create(:user, username: "alpha")
     @hidden = create(:user, show_online_status: false)
@@ -53,15 +53,29 @@ class Api::V1::FleetOnlineMembersTest < ActionDispatch::IntegrationTest
     UserPresence.reset!
   end
 
-  # The reader's friends first even where the alphabet would put them last, and
-  # nobody who asked not to be seen.
-  test "GET online-members lists who is online, friends first" do
+  # The reader, then their friends, even where the alphabet would put them
+  # last, and nobody who asked not to be seen.
+  test "GET online-members lists who is online, the reader and friends first" do
     sign_in @reader
 
     assert_api_response :get, 200, path_params: {fleetSlug: @fleet.slug} do
+      assert_equal %w[mortimer zulu alpha], parsed_body["items"].map { |row| row["username"] }
+      assert_equal [false, true, false], parsed_body["items"].map { |row| row["friend"] }
+      assert_equal 3, parsed_body["totalCount"]
+    end
+  end
+
+  test "GET online-members lists a reader who hides their status to themselves" do
+    @reader.update!(show_online_status: false)
+
+    sign_in @reader
+    assert_api_response :get, 200, path_params: {fleetSlug: @fleet.slug} do
+      assert_equal %w[mortimer zulu alpha], parsed_body["items"].map { |row| row["username"] }
+    end
+
+    sign_in @friend
+    assert_api_response :get, 200, path_params: {fleetSlug: @fleet.slug} do
       assert_equal %w[zulu alpha], parsed_body["items"].map { |row| row["username"] }
-      assert_equal [true, false], parsed_body["items"].map { |row| row["friend"] }
-      assert_equal 2, parsed_body["totalCount"]
     end
   end
 
@@ -73,7 +87,7 @@ class Api::V1::FleetOnlineMembersTest < ActionDispatch::IntegrationTest
 
     sign_in @reader
     assert_api_response :get, 200, path_params: {fleetSlug: @fleet.slug} do
-      assert_equal %w[zulu mike alpha], parsed_body["items"].map { |row| row["username"] }
+      assert_equal %w[mortimer zulu mike alpha], parsed_body["items"].map { |row| row["username"] }
     end
   end
 
@@ -84,7 +98,7 @@ class Api::V1::FleetOnlineMembersTest < ActionDispatch::IntegrationTest
 
     sign_in @reader
     assert_api_response :get, 200, path_params: {fleetSlug: @fleet.slug} do
-      assert_equal %w[zulu alpha], parsed_body["items"].map { |row| row["username"] }
+      assert_equal %w[mortimer zulu alpha], parsed_body["items"].map { |row| row["username"] }
     end
   end
 

@@ -12,6 +12,7 @@ import Avatar from "@/shared/components/Avatar/index.vue";
 import { liveQuery } from "@/shared/components/Dashboard/liveQuery";
 import { useI18n } from "@/shared/composables/useI18n";
 import { usePresence } from "@/shared/composables/usePresence";
+import { useMemberPresence } from "@/frontend/composables/useMemberPresence";
 import { useQueryClient } from "@tanstack/vue-query";
 import {
   fleetOnlineMembers,
@@ -87,10 +88,14 @@ const askAgain = () => {
 
 const { isOnline, knownOnlineIds, resets } = usePresence();
 
+const { isSelf, hiddenFor } = useMemberPresence();
+
 const listed = computed(() => data.value?.items ?? []);
 
 const members = computed(() =>
-  listed.value.filter((member) => isOnline(member.userId, true)),
+  listed.value.filter(
+    (member) => isSelf(member.userId) || isOnline(member.userId, true),
+  ),
 );
 
 const total = computed(() =>
@@ -170,9 +175,21 @@ watch(resets, () => {
         class="online-members__member"
         :data-test="`fleet-dashboard-online-${member.username}`"
       >
-        <Avatar :avatar="member.avatar?.smallUrl" size="small" :online="true" />
+        <Avatar
+          :avatar="member.avatar?.smallUrl"
+          size="small"
+          :online="true"
+          :presence-hidden="hiddenFor(member.userId)"
+        />
         <span class="online-members__name">
           {{ member.nickname || member.username }}
+        </span>
+        <span
+          v-if="isSelf(member.userId)"
+          class="online-members__self"
+          data-test="fleet-dashboard-online-self"
+        >
+          {{ t("labels.user.you") }}
         </span>
         <i
           v-if="member.friend"
@@ -224,6 +241,12 @@ watch(resets, () => {
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.online-members__self {
+  flex-shrink: 0;
+  color: var(--color-muted, #7a8288);
+  font-size: 0.8125rem;
 }
 
 .online-members__friend {
