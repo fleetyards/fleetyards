@@ -70,6 +70,26 @@ module Rsi
       "Mustang Alpha Vindicator" => "Mustang Alpha"
     }.freeze
 
+    # Ships sold with a different snub craft than the one their model carries,
+    # keyed by the names RSI and the hangar tools give that pledge: the snub
+    # craft the model carries, and the one this pledge came with instead.
+    SNUB_CRAFT_SWAPS = {
+      "Carrack with Pisces Expedition" => {"C8 Pisces" => "C8X Pisces Expedition"},
+      "Carrack Expedition with Pisces Expedition" => {"C8 Pisces" => "C8X Pisces Expedition"},
+      "Carrack w/C8X" => {"C8 Pisces" => "C8X Pisces Expedition"},
+      "Carrack Expedition w/C8X" => {"C8 Pisces" => "C8X Pisces Expedition"}
+    }.freeze
+
+    # The snub crafts the first of `names` that came with a different one swaps,
+    # as `{model id => model id}`, or nil when none did.
+    def self.snub_craft_swaps(*names)
+      swaps = names.filter_map { |name| SNUB_CRAFT_SWAPS[name.to_s.tr("–", "-").strip] }.first
+      return if swaps.nil?
+
+      ids = Model.where(name: swaps.keys + swaps.values).pluck(:name, :id).to_h
+      swaps.filter_map { |from, to| [ids[from], ids[to]] if ids[from] && ids[to] }.to_h.presence
+    end
+
     # Every name an RSI pledge page may give a ship we call one of `names`,
     # downcased, the names themselves included.
     def self.aliases(names)

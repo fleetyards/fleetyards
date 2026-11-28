@@ -87,7 +87,8 @@ class HangarImporter
           sale_notify: item[:sale_notify] || false,
           hangar_group_ids: hangar_group_ids_for(item),
           model_module_ids: ModelModule.where(name: (item[:modules] || []) + (legacy_module_mapping[item[:name]] || [])).pluck(:id),
-          model_upgrade_ids: ModelUpgrade.where(name: item[:upgrades]).pluck(:id)
+          model_upgrade_ids: ModelUpgrade.where(name: item[:upgrades]).pluck(:id),
+          snub_craft_swaps: Rsi::ShipNames.snub_craft_swaps(item[:matrix], item[:name])
         }
 
         model, model_paint = find_model_or_paint(names, slug)

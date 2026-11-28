@@ -370,6 +370,7 @@ class HangarSync < HangarImporter
       original_vehicle.update!(
         **imported_vehicle.slice(:rsi_pledge_name, :rsi_pledge_melt_value, :rsi_pledge_meltable, :rsi_pledge_item_count,
           :rsi_pledge_lifetime_insurance, :rsi_pledge_insurance_months).compact.symbolize_keys,
+        snub_craft_swaps: imported_vehicle.snub_craft_swaps,
         rsi_pledge_id: imported_vehicle.rsi_pledge_id,
         rsi_pledge_synced_at: imported_vehicle.rsi_pledge_synced_at,
         wanted: false
@@ -813,6 +814,7 @@ class HangarSync < HangarImporter
       details[:rsi_pledge_lifetime_insurance] = ActiveModel::Type::Boolean.new.cast(item[:lifetime_insurance]) || false
     end
     details[:rsi_pledge_insurance_months] = item[:insurance_months].presence if item.key?(:insurance_months)
+    details[:snub_craft_swaps] = Rsi::ShipNames.snub_craft_swaps(item[:name])
     details
   end
 
