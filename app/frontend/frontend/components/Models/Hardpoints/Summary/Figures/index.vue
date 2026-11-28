@@ -152,6 +152,15 @@ const figures = computed<Figure[]>(() => {
     });
   }
 
+  if (props.inventory) {
+    list.push({
+      key: "inventory",
+      label: t("labels.shipDetail.inventory"),
+      value: String(toNumber(props.inventory)),
+      unit: "SCU",
+    });
+  }
+
   if (props.landingServices?.length) {
     list.push({
       key: "services",
@@ -159,15 +168,6 @@ const figures = computed<Figure[]>(() => {
       value: "",
       icons: props.landingServices,
       tooltip: props.servicingArea,
-    });
-  }
-
-  if (props.inventory) {
-    list.push({
-      key: "inventory",
-      label: t("labels.shipDetail.inventory"),
-      value: String(toNumber(props.inventory)),
-      unit: "SCU",
     });
   }
 
