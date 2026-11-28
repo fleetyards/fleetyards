@@ -240,6 +240,10 @@ const PERFORMANCE_TARGET = "ship-detail-performance";
 const STAGE_AZIMUTH = -135;
 const SIDE_AZIMUTH = -90;
 
+// The loadout holo also looks down on the ship, as its angled render does, so
+// the parts on its back show; raised along the orbit, it keeps its zoom.
+const LOADOUT_ELEVATION = 35;
+
 // The strip wraps to a second row on narrower stages, so the controls above it
 // follow its measured height.
 const figures = ref<InstanceType<typeof ShipDetailFigureStrip>>();
@@ -274,6 +278,7 @@ useResizeObserver(
           :model-slug="model.slug"
           :azimuth="STAGE_AZIMUTH"
           :framing-azimuth="SIDE_AZIMUTH"
+          :orbit-elevation="LOADOUT_ELEVATION"
           class="ship-detail__visual"
           @unavailable="loadoutHolo = false"
         />

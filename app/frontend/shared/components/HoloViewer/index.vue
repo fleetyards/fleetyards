@@ -69,10 +69,7 @@ import {
   type PortraitOptions,
   renderPortrait,
 } from "@/shared/components/HoloViewer/portrait";
-import {
-  type BlueprintLocalPoint,
-  renderBlueprintViews,
-} from "@/shared/components/HoloViewer/blueprint";
+import { renderBlueprintViews } from "@/shared/components/HoloViewer/blueprint";
 import type { HoloBox } from "@/shared/components/HoloViewer/boxes";
 import type { HoloCargoGrid } from "@/shared/components/HoloViewer/cargo";
 import type { HoloDoor } from "@/shared/components/HoloViewer/doors";
@@ -152,6 +149,10 @@ type Props = {
   // starts somewhere else: a stage that opens on the ship from an angle can
   // keep the zoom it has seen side on.
   framingAzimuth?: number;
+  // How far above the model the camera starts, in degrees, raised along its
+  // orbit: unlike `elevation`, it keeps the camera as far from the model as
+  // the fit put it, so looking down does not zoom out.
+  orbitElevation?: number;
   // How far above the model the camera starts, in degrees. Without it the
   // camera stays low, under a cap that keeps every holo framed alike.
   elevation?: number;
@@ -205,6 +206,7 @@ const props = withDefaults(defineProps<Props>(), {
   zoomable: false,
   azimuth: -90,
   framingAzimuth: undefined,
+  orbitElevation: undefined,
   elevation: undefined,
   contain: false,
   hologram: false,
@@ -935,11 +937,19 @@ const frameModel = (size: Vector3, scene: Object3D, keepView = false) => {
         )
       : Math.tan((props.elevation * Math.PI) / 180) * distance;
 
-  const position: [number, number, number] = [
-    Math.sin(azimuth) * distance,
-    height,
-    Math.cos(azimuth) * distance,
-  ];
+  const orbit =
+    props.orbitElevation === undefined
+      ? undefined
+      : (props.orbitElevation * Math.PI) / 180;
+
+  const position: [number, number, number] =
+    orbit === undefined
+      ? [Math.sin(azimuth) * distance, height, Math.cos(azimuth) * distance]
+      : [
+          Math.sin(azimuth) * Math.cos(orbit) * distance,
+          Math.sin(orbit) * distance,
+          Math.cos(azimuth) * Math.cos(orbit) * distance,
+        ];
 
   cameraPosition.value = position;
   poseDistance = distance;
@@ -1138,20 +1148,12 @@ const capturePortrait = async (options: PortraitOptions = {}) => {
   });
 };
 
-// The model from above, the port side, the front and the rear, at one scale,
-// with where each mount sits on every view.
-const captureBlueprint = async (
-  points: Record<string, BlueprintLocalPoint> = {},
-) => {
+// The model from above, the port side, the front and the rear, at one scale.
+const captureBlueprint = async () => {
   const settled = await settledScene();
   if (!settled) return null;
 
-  return renderBlueprintViews(
-    settled.renderer,
-    settled.scene,
-    settled.model,
-    points,
-  );
+  return renderBlueprintViews(settled.renderer, settled.scene, settled.model);
 };
 
 defineExpose({
