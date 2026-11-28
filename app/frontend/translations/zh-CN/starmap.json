@@ -65,6 +65,14 @@
         "title": "停战区",
         "text": "%{name} 周围的武器已锁定。"
       },
+      "group": {
+        "title": {
+          "one": "此处还有 %{count} 个地点",
+          "other": "此处还有 %{count} 个地点"
+        },
+        "more": "还有 %{count} 个",
+        "hint": "点击放大，直到它们彼此分开。"
+      },
       "groups": {
         "system": "星系",
         "star": "恒星",

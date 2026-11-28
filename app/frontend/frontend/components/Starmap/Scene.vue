@@ -38,9 +38,10 @@ import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import { useLoop, useTres } from "@tresjs/core";
 import { Html } from "@tresjs/cientos";
 import StarmapLabel from "./Label.vue";
+import StarmapGroupBadge from "./GroupBadge.vue";
 import { sun, surfaceTexture, type StarmapSun } from "./bodies";
 import { disposeMarkers, markerOf, markerTexture } from "./icons";
-import { silhouette } from "./screen";
+import { groupMarkers, silhouette, type ScreenMarker } from "./screen";
 import type {
   StarmapHover,
   StarmapItem,
@@ -159,6 +160,10 @@ const FAR_SIDE_OPACITY = 0.3;
 const FAR_SIDE_SCALE = 0.7;
 // How far from its body's centre, in radii, the camera has to be for that.
 const FAR_SIDE_FROM_RADII = 2.5;
+
+// How close a group has to be zoomed for its places to stand apart, in
+// pixels from their middle to the farthest of them.
+const GROUP_SPREAD_PIXELS = 48;
 
 // How long a flight takes, in seconds.
 const FLIGHT_SECONDS = 1.8;
@@ -394,6 +399,13 @@ const fades = new Map<string, number>();
 
 // The places drawn as ghosts round the far side of their body this frame.
 const farSide = new Set<string>();
+
+// Markers that touch on screen, by the one drawn for them all: the places it
+// stands for, which are not drawn.
+let groups = new Map<string, string[]>();
+// How many places each group's marker stands for, itself included, for the
+// count on it. Only replaced when a count changes.
+const groupCounts = shallowRef<Map<string, number>>(new Map());
 
 const lineMaterials: LineMaterial[] = [];
 const orbitLines: {
@@ -732,6 +744,8 @@ const disposeBodies = () => {
   generation += 1;
   cloudShells.clear();
   armisticeShells.clear();
+  groups.clear();
+  groupCounts.value = new Map();
   gameSurfaces.clear();
   bodies.traverse((object) => {
     // A marker's texture is shared across scenes; only its material is its own.
@@ -1578,6 +1592,104 @@ const onFarSide = (entry: StarmapItem, at: Vector3) => {
 
 // --- Per frame ---
 
+const gatherGroups = (
+  cam: PerspectiveCamera,
+  width: number,
+  height: number,
+) => {
+  const markers: (ScreenMarker & { entry: StarmapItem })[] = [];
+
+  for (const entry of items.value) {
+    if (entry.role !== "place" || farSide.has(entry.key)) continue;
+    const mesh = meshes.get(entry.key);
+    if (!(mesh instanceof Sprite) || !mesh.visible) continue;
+    if ((fades.get(entry.key) ?? 1) < 0.5) continue;
+
+    projected.copy(mesh.position).sub(origin).project(cam);
+    if (projected.z > 1) continue;
+
+    markers.push({
+      key: entry.key,
+      x: ((projected.x + 1) / 2) * width,
+      y: ((1 - projected.y) / 2) * height,
+      size: markerSizeOf(entry),
+      entry,
+    });
+  }
+
+  // What the reader is on or pointing at is never folded into another, and
+  // otherwise what matters more stands for the rest.
+  const important = (entry: StarmapItem) =>
+    entry.key === props.focusKey || entry.key === hoverKey.value;
+  markers.sort((a, b) => {
+    if (important(a.entry) !== important(b.entry)) {
+      return important(a.entry) ? -1 : 1;
+    }
+    return a.entry.rank - b.entry.rank || a.key.localeCompare(b.key);
+  });
+
+  groups = groupMarkers(markers);
+
+  for (const members of groups.values()) {
+    for (const key of members) {
+      const mesh = meshes.get(key);
+      if (mesh) mesh.visible = false;
+      fades.set(key, 0);
+      const shell = armisticeShells.get(key);
+      if (shell) shell.visible = false;
+    }
+  }
+
+  const counts = groupCounts.value;
+  const changed =
+    counts.size !== groups.size ||
+    [...groups].some(
+      ([key, members]) => counts.get(key) !== members.length + 1,
+    );
+  if (changed) {
+    groupCounts.value = new Map(
+      [...groups].map(([key, members]) => [key, members.length + 1]),
+    );
+    // What was folded into a group loses its name, and what came out of one
+    // may take its own.
+    dirty = true;
+  }
+};
+
+// Zooms in on a group until its places stand apart. False where the camera
+// is already as close as it goes, and the group is picked as its marker.
+const spreadGroup = (head: StarmapItem, members: string[]) => {
+  const places = [
+    head,
+    ...members.flatMap((key) => byKey.value.get(key) ?? []),
+  ];
+  const middle = new Vector3();
+  for (const place of places) middle.add(point.set(...place.position));
+  middle.divideScalar(places.length);
+
+  const spread = Math.max(
+    ...places.map((place) => middle.distanceTo(point.set(...place.position))),
+  );
+  const before = zoom.goal;
+  const previousOrigin = originGoal.clone();
+
+  originGoal.copy(middle);
+  zoom.goal = Math.min(
+    zoom.distance * 0.5,
+    spread / (GROUP_SPREAD_PIXELS * framePerPixel),
+  );
+  clampGoal();
+
+  if (zoom.goal < zoom.distance * 0.9) {
+    flight.active = false;
+    return true;
+  }
+
+  zoom.goal = before;
+  originGoal.copy(previousOrigin);
+  return false;
+};
+
 // The angle one pixel of the canvas covers, as of the last frame.
 let framePerPixel = 1;
 
@@ -1875,6 +1987,8 @@ onBeforeRender(({ delta, elapsed }) => {
     }
   }
 
+  if (element) gatherGroups(cam, element.clientWidth, height);
+
   for (const link of linkLines) {
     lineColor(link.base * curtain.value, link.material.color);
   }
@@ -2078,7 +2192,7 @@ const reportHover = (cam: PerspectiveCamera, element: HTMLCanvasElement) => {
     if (signature === reported) return;
     reported = signature;
 
-    emit("hover", { item: entry, x, y, zone: true });
+    emit("hover", { item: entry, x, y, group: [], zone: true });
     return;
   }
 
@@ -2102,11 +2216,14 @@ const reportHover = (cam: PerspectiveCamera, element: HTMLCanvasElement) => {
       : silhouette(drawnRadius(entry.key, mesh), away) / perPixel,
   );
 
-  const signature = `${entry.key}|${x}|${y - lift}`;
+  const group = (groups.get(entry.key) ?? []).flatMap(
+    (key) => byKey.value.get(key) ?? [],
+  );
+  const signature = `${entry.key}|${x}|${y - lift}|${group.length}`;
   if (signature === reported) return;
   reported = signature;
 
-  emit("hover", { item: entry, x, y: y - lift, zone: false });
+  emit("hover", { item: entry, x, y: y - lift, group, zone: false });
 };
 
 // A drag turns the view; only a click picks.
@@ -2144,6 +2261,9 @@ const onPointerUp = (event: PointerEvent) => {
     entering = entry;
     return;
   }
+
+  const members = groups.get(entry.key);
+  if (members && spreadGroup(entry, members)) return;
 
   flyTo(entry);
   emit("focus", entry);
@@ -2391,6 +2511,13 @@ const declutter = (cam: PerspectiveCamera, element: HTMLCanvasElement) => {
   }
 };
 
+const groupBadges = computed(() =>
+  [...groupCounts.value].flatMap(([key, count]) => {
+    const item = byKey.value.get(key);
+    return item ? [{ item, count }] : [];
+  }),
+);
+
 const labelled = computed(() =>
   items.value.filter((entry) => shown.value.has(entry.key)),
 );
@@ -2428,6 +2555,19 @@ defineExpose({ reframe: () => flyTo(focused.value), zoomStep, leave });
         :data-starmap-label="entry.key"
         :selected="entry.key === focusKey || entry.key === hoverKey"
         :behind="behind.has(entry.key)"
+      />
+    </Html>
+    <Html
+      v-for="badge in groupBadges"
+      :key="`group-${badge.item.key}`"
+      :position="badge.item.position"
+      center
+      pointer-events="none"
+      :z-index-range="[1, 10]"
+    >
+      <StarmapGroupBadge
+        :count="badge.count"
+        :size="markerSizeOf(badge.item)"
       />
     </Html>
   </primitive>

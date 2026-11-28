@@ -65,6 +65,14 @@
         "title": "Armistice zone",
         "text": "Weapons are locked around %{name}."
       },
+      "group": {
+        "title": {
+          "one": "%{count} more place here",
+          "other": "%{count} more places here"
+        },
+        "more": "and %{count} more",
+        "hint": "Click to zoom in until they stand apart."
+      },
       "groups": {
         "system": "Systems",
         "star": "Stars",

@@ -507,14 +507,18 @@ const tooltip = computed(() => {
   const target = hovered.value;
   if (!target || target.item.role === "system") return null;
 
+  // The places under a group's marker are listed even when it is focused:
+  // the card does not name them.
   const card = !target.zone && target.item.key !== focusKey.value;
-  if (!card && !target.zone) return null;
+  if (!card && !target.zone && !target.group.length) return null;
 
   // Below the place where above it would run off the top of the map.
   return { ...target, card, below: target.y < HOVER_CARD_ROOM };
 });
 
 const HOVER_CARD_ROOM = 300;
+// The most places a group's tooltip names; the rest are counted.
+const GROUP_NAMES = 8;
 
 // The hover card every place link in the app opens, for what is under the
 // pointer. Fetched once the pointer rests on a place, so sweeping across the
@@ -889,6 +893,34 @@ watch(
             :location="hoverLocation"
             :loading="hoverPending"
           />
+          <div
+            v-if="tooltip.group.length"
+            class="starmap__hover-note"
+            data-test="starmap-group-tooltip"
+          >
+            <strong>
+              {{ t("starmap.group.title", { count: tooltip.group.length }) }}
+            </strong>
+            <ul class="starmap__group-list">
+              <li
+                v-for="place in tooltip.group.slice(0, GROUP_NAMES)"
+                :key="place.key"
+              >
+                <KindIcon :kind="place.kind" />
+                {{ place.name }}
+              </li>
+            </ul>
+            <span v-if="tooltip.group.length > GROUP_NAMES">
+              {{
+                t("starmap.group.more", {
+                  count: tooltip.group.length - GROUP_NAMES,
+                })
+              }}
+            </span>
+            <span class="starmap__hover-hint">
+              {{ t("starmap.group.hint") }}
+            </span>
+          </div>
         </div>
 
         <p v-if="!systemSlug" class="starmap__footnote">
@@ -1314,6 +1346,25 @@ $bottom: var(--starmap-bottom);
     &:not(:first-child) {
       border-top: 1px solid var(--color-edge);
     }
+  }
+
+  &__group-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+  }
+
+  &__hover-hint {
+    color: var(--color-text-dim);
   }
 
   &__footnote {

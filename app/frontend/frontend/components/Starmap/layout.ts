@@ -72,6 +72,8 @@ export interface StarmapHover {
   item: StarmapItem;
   x: number;
   y: number;
+  // The places drawn under its marker, where it stands for a group.
+  group: StarmapItem[];
   // The pointer is on the armistice zone around the item, not on the item.
   zone: boolean;
 }
