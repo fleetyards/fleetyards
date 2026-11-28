@@ -98,6 +98,7 @@ const nameParts = computed(() => {
     <MemberAvatar
       v-else-if="person"
       :member="{
+        username: result.slug,
         avatar: result.image,
         squadrons: result.squadron ? [result.squadron] : [],
       }"

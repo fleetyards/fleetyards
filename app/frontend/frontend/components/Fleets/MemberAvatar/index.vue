@@ -15,7 +15,11 @@ type Props = {
   member: Partial<
     Pick<
       FleetMember,
-      "userId" | "avatar" | "verifiedOrgSid" | "verificationCheckedAt"
+      | "userId"
+      | "username"
+      | "avatar"
+      | "verifiedOrgSid"
+      | "verificationCheckedAt"
     >
   > & {
     squadrons?: (
@@ -41,7 +45,12 @@ const avatarUrl = computed(() =>
     : props.member.avatar?.smallUrl,
 );
 
-const { hiddenFor } = useMemberPresence();
+const { hiddenFor, hiddenForUsername } = useMemberPresence();
+
+const presenceHidden = computed(
+  () =>
+    hiddenFor(props.member.userId) || hiddenForUsername(props.member.username),
+);
 
 const verifiedOrgLabel = useVerifiedOrgLabel();
 
@@ -64,7 +73,7 @@ const squadronNames = computed(() =>
       :avatar="avatarUrl"
       :size="size"
       :online="online"
-      :presence-hidden="hiddenFor(member.userId)"
+      :presence-hidden="presenceHidden"
     />
     <span
       v-if="orgBadgeLabel"

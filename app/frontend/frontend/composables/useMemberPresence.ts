@@ -24,6 +24,13 @@ export const useMemberPresence = () => {
   const hiddenFor = (userId?: string | null) =>
     isSelf(userId) && sessionStore.currentUser?.showOnlineStatus === false;
 
+  // For payloads that name a user without their id: a search result, a public
+  // profile.
+  const hiddenForUsername = (username?: string | null) =>
+    !!username &&
+    username === sessionStore.currentUser?.username &&
+    sessionStore.currentUser?.showOnlineStatus === false;
+
   /*
    * `undefined` means no dot. A row whose payload carried no `online` is one
    * the API declined to answer for — a fleet on the shared alliance view — and
@@ -49,6 +56,7 @@ export const useMemberPresence = () => {
   return {
     isSelf,
     hiddenFor,
+    hiddenForUsername,
     onlineFor,
     lastActiveAtFor,
   };

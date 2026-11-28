@@ -56,6 +56,15 @@ describe("useMemberPresence", () => {
     expect(hiddenFor(READER)).toBe(false);
   });
 
+  it("matches the reader by username where a payload has no id", () => {
+    signIn({ username: "mortimer", showOnlineStatus: false });
+    const { hiddenForUsername } = useMemberPresence();
+
+    expect(hiddenForUsername("mortimer")).toBe(true);
+    expect(hiddenForUsername("zulu")).toBe(false);
+    expect(hiddenForUsername(undefined)).toBe(false);
+  });
+
   it("takes the timestamp a transition carried", () => {
     const { lastActiveAtFor } = useMemberPresence();
 
