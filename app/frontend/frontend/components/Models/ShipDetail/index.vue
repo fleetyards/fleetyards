@@ -270,9 +270,12 @@ useResizeObserver(
           class="ship-detail__visual"
           @unavailable="loadoutHolo = false"
         />
+        <!-- Held still: it sits under the header and the figures, and a
+             model that keeps turning pulls the eye off both. -->
         <HoloViewer
           v-else-if="holoOpen && holoModel"
           :models="[holoModel]"
+          :auto-rotate="false"
           class="ship-detail__visual"
         />
         <LazyImage
