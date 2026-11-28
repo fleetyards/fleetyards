@@ -429,18 +429,20 @@ useResizeObserver(
     </div>
 
     <div class="ship-detail__rail">
-      <div :id="PERFORMANCE_TARGET" class="ship-detail__performance" />
-      <ShipDetailServices :model="model" class="ship-detail__services" />
-      <OwnersList
-        v-if="ownersVisible"
-        :model="model"
-        class="ship-detail__owners"
-      />
-      <CrewPositions :model="model" class="ship-detail__crew" />
-      <ReferralHint
-        v-if="!sessionStore.isAuthenticated"
-        class="ship-detail__referral"
-      />
+      <div class="ship-detail__side">
+        <div :id="PERFORMANCE_TARGET" class="ship-detail__performance" />
+        <ShipDetailServices :model="model" class="ship-detail__services" />
+        <OwnersList
+          v-if="ownersVisible"
+          :model="model"
+          class="ship-detail__owners"
+        />
+        <CrewPositions :model="model" class="ship-detail__crew" />
+        <ReferralHint
+          v-if="!sessionStore.isAuthenticated"
+          class="ship-detail__referral"
+        />
+      </div>
       <Hardpoints
         :model="model"
         :cargo-holds="cargoHolds"

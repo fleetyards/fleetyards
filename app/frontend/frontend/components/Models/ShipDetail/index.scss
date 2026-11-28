@@ -15,7 +15,8 @@
 }
 
 .ship-detail__hero,
-.ship-detail__rail {
+.ship-detail__rail,
+.ship-detail__side {
   display: contents;
 }
 
@@ -99,13 +100,18 @@
     order: 0;
   }
 
+  .ship-detail {
+    --ship-detail-stage-height: 640px;
+  }
+
   .ship-detail__stage {
     --holo-viewer-actions-bottom: calc(
       var(--ship-detail-inset) + var(--ship-detail-figures-height) + 12px
     );
 
     grid-area: stage;
-    height: 640px;
+    align-self: start;
+    height: var(--ship-detail-stage-height);
   }
 
   .ship-detail__header {
@@ -115,11 +121,18 @@
     margin: var(--ship-detail-inset);
   }
 
+  // Placed from the stage's own height rather than the foot of its grid area,
+  // which a tall side column can stretch past the stage.
   .ship-detail__figures {
     z-index: 1;
     grid-area: stage;
-    align-self: end;
-    margin: var(--ship-detail-inset);
+    align-self: start;
+    margin: calc(
+        var(--ship-detail-stage-height) - var(
+            --ship-detail-figures-height
+          ) - var(--ship-detail-inset)
+      )
+      var(--ship-detail-inset) 0;
   }
 
   .ship-detail__controls {
@@ -167,23 +180,26 @@
 // panels; the actions move onto the stage; the blueprint runs the full width
 // under both.
 @media (min-width: $desktop-breakpoint) {
+  // The side column runs beside the stage and the row grows with it; the
+  // stage and what lies over it keep the stage's own height.
   .ship-detail {
+    --ship-detail-stage-height: clamp(620px, calc(100vh - 160px), 1000px);
+
     grid-template-columns: minmax(0, 1fr) clamp(360px, 32vw, 640px);
-    grid-template-rows: repeat(5, auto) 1fr auto auto;
+    grid-template-rows: minmax(var(--ship-detail-stage-height), auto) auto auto;
     grid-template-areas:
-      "stage performance"
-      "stage services"
-      "stage owners"
-      "stage crew"
-      "stage referral"
-      "stage ."
+      "stage side"
       "blueprint blueprint"
       "hardpoints hardpoints";
     gap: 20px 24px;
   }
 
-  .ship-detail__stage {
-    height: clamp(620px, calc(100vh - 160px), 1000px);
+  .ship-detail__side {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    grid-area: side;
+    min-width: 0;
   }
 
   .ship-detail__actions {
@@ -228,8 +244,11 @@
       "blueprint";
   }
 
+  .ship-detail {
+    --ship-detail-stage-height: max(620px, calc(100vh - 160px - 480px));
+  }
+
   .ship-detail__stage {
-    height: max(620px, calc(100vh - 160px - 480px));
     border-bottom-right-radius: 0;
     border-bottom-left-radius: 0;
   }
@@ -238,6 +257,11 @@
     border-top: 0;
     border-top-left-radius: 0;
     border-top-right-radius: 0;
+  }
+
+  // The panels lay themselves out in the rail's own grid here.
+  .ship-detail__side {
+    display: contents;
   }
 
   .ship-detail__rail {
