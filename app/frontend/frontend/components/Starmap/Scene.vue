@@ -38,9 +38,12 @@ import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import { useLoop, useTres } from "@tresjs/core";
 import { Html } from "@tresjs/cientos";
 import StarmapLabel from "./Label.vue";
+import StarmapGroupBadge from "./GroupBadge.vue";
 import { sun, surfaceTexture, type StarmapSun } from "./bodies";
 import { disposeMarkers, markerOf, markerTexture } from "./icons";
+import { groupMarkers, silhouette, type ScreenMarker } from "./screen";
 import type {
+  StarmapHover,
   StarmapItem,
   StarmapRole,
   StarmapScene,
@@ -87,7 +90,7 @@ const emit = defineEmits<{
   release: [];
   // What is under the pointer and where it is on the canvas, in CSS pixels,
   // for the tooltip over it; null once nothing is.
-  hover: [hovered: { item: StarmapItem; x: number; y: number } | null];
+  hover: [hovered: StarmapHover | null];
 }>();
 
 const { camera, controls, renderer } = useTres();
@@ -148,6 +151,19 @@ const LIFT_EASE = 14;
 
 // How much smaller a minor place's marker is than its kind's.
 const MINOR_MARKER = 0.65;
+
+const markerSizeOf = (entry: StarmapItem) =>
+  markerOf(entry.kind).size * (entry.minor ? MINOR_MARKER : 1);
+
+// How a place round the far side of its body is drawn: faint and small.
+const FAR_SIDE_OPACITY = 0.3;
+const FAR_SIDE_SCALE = 0.7;
+// How far from its body's centre, in radii, the camera has to be for that.
+const FAR_SIDE_FROM_RADII = 2.5;
+
+// How close a group has to be zoomed for its places to stand apart, in
+// pixels from their middle to the farthest of them.
+const GROUP_SPREAD_PIXELS = 48;
 
 // How long a flight takes, in seconds.
 const FLIGHT_SECONDS = 1.8;
@@ -380,6 +396,17 @@ const sphere = new SphereGeometry(1, 64, 32);
 const dot = new SphereGeometry(1, 12, 8);
 const meshes = new Map<string, Object3D>();
 const fades = new Map<string, number>();
+
+// The places drawn as ghosts round the far side of their body this frame.
+const farSide = new Set<string>();
+
+// Markers that touch on screen, by the one drawn for them all: the places it
+// stands for, which are not drawn.
+let groups = new Map<string, string[]>();
+// How many places each group's marker stands for, itself included, for the
+// count on it. Only replaced when a count changes.
+const groupCounts = shallowRef<Map<string, number>>(new Map());
+
 const lineMaterials: LineMaterial[] = [];
 const orbitLines: {
   body: string;
@@ -703,14 +730,22 @@ const armisticeMaterial = () => {
 // clouds painted in -- Bloom's in coarse blocks -- so the layer drifts to and
 // fro over them rather than round the body, which would uncover them.
 const cloudShells = new Map<string, Mesh>();
+// How far above the ground the cloud is drawn.
+const CLOUD_LIFT = 1.012;
 const CLOUD_SWAY = 0.12;
 const CLOUD_SWAY_SECONDS = 40;
 let cloudTime = 0;
+
+// The radius a body is drawn at, its cloud included.
+const drawnRadius = (key: string, mesh: Object3D) =>
+  mesh.scale.x * (cloudShells.has(key) ? CLOUD_LIFT : 1);
 
 const disposeBodies = () => {
   generation += 1;
   cloudShells.clear();
   armisticeShells.clear();
+  groups.clear();
+  groupCounts.value = new Map();
   gameSurfaces.clear();
   bodies.traverse((object) => {
     // A marker's texture is shared across scenes; only its material is its own.
@@ -1537,7 +1572,146 @@ const occluded = (point: Vector3) =>
 
 const scratchCentre = new Vector3();
 
+// Hidden by the body it stands on, and by nothing else, while the body is
+// seen whole. Down near the ground a ghost would sit on the ground in view
+// and read as a place there.
+const onFarSide = (entry: StarmapItem, at: Vector3) => {
+  const body = bodyFor(entry);
+  if (!body?.radius || (fades.get(body.key) ?? 1) <= 0.02) return false;
+  const away = cameraWorld.distanceTo(scratchCentre.set(...body.position));
+  if (away < body.radius * FAR_SIDE_FROM_RADII) return false;
+  if (!behindBody(at, body)) return false;
+
+  return !solids.value.some(
+    (other) =>
+      other.key !== body.key &&
+      (fades.get(other.key) ?? 1) > 0.02 &&
+      behindBody(at, other),
+  );
+};
+
 // --- Per frame ---
+
+const gatherGroups = (
+  cam: PerspectiveCamera,
+  width: number,
+  height: number,
+) => {
+  const markers: (ScreenMarker & { entry: StarmapItem })[] = [];
+
+  for (const entry of items.value) {
+    if (entry.role !== "place" || farSide.has(entry.key)) continue;
+    const mesh = meshes.get(entry.key);
+    if (!(mesh instanceof Sprite) || !mesh.visible) continue;
+    if ((fades.get(entry.key) ?? 1) < 0.5) continue;
+    // What is kept in view behind a body is drawn faintly and stands alone.
+    if (occluded(point.set(...entry.position))) continue;
+
+    projected.copy(mesh.position).sub(origin).project(cam);
+    if (projected.z > 1) continue;
+
+    markers.push({
+      key: entry.key,
+      x: ((projected.x + 1) / 2) * width,
+      y: ((1 - projected.y) / 2) * height,
+      size: markerSizeOf(entry),
+      entry,
+    });
+  }
+
+  // What matters more stands for the rest. Grouped in the same order
+  // whatever is hovered, so pointing at a group does not regroup it.
+  markers.sort(
+    (a, b) => a.entry.rank - b.entry.rank || a.key.localeCompare(b.key),
+  );
+
+  // What the reader is on is never folded into another: it stands for its
+  // group instead.
+  groups = new Map(
+    [...groupMarkers(markers)].map(([head, members]) => {
+      const focused = members.find((key) => key === props.focusKey);
+      if (!focused) return [head, members];
+      return [focused, [head, ...members.filter((key) => key !== focused)]];
+    }),
+  );
+
+  for (const members of groups.values()) {
+    for (const key of members) {
+      const mesh = meshes.get(key);
+      if (mesh) mesh.visible = false;
+      fades.set(key, 0);
+      const shell = armisticeShells.get(key);
+      if (shell) shell.visible = false;
+    }
+  }
+
+  const counts = groupCounts.value;
+  const changed =
+    counts.size !== groups.size ||
+    [...groups].some(
+      ([key, members]) => counts.get(key) !== members.length + 1,
+    );
+  if (changed) {
+    groupCounts.value = new Map(
+      [...groups].map(([key, members]) => [key, members.length + 1]),
+    );
+    // What was folded into a group loses its name, and what came out of one
+    // may take its own.
+    dirty = true;
+  }
+};
+
+// Zooms in on a group until its places stand apart. False where the camera
+// is already as close as it goes, and the group is picked as its marker.
+const spreadGroup = (head: StarmapItem, members: string[]) => {
+  const cam = camera.value;
+  const element = canvas();
+  if (!(cam instanceof PerspectiveCamera) || !element) return false;
+
+  const places = [
+    head,
+    ...members.flatMap((key) => byKey.value.get(key) ?? []),
+  ];
+  const middle = new Vector3();
+  for (const place of places) middle.add(point.set(...place.position));
+  middle.divideScalar(places.length);
+
+  // Measured on screen, not in space: places lined up along the view are
+  // far apart in space and still on top of each other.
+  const onScreen = (at: Vector3) => {
+    projected.copy(at).sub(origin).project(cam);
+    return new Vector2(
+      ((projected.x + 1) / 2) * element.clientWidth,
+      ((1 - projected.y) / 2) * element.clientHeight,
+    );
+  };
+  const centre = onScreen(middle);
+  const spread = Math.max(
+    ...places.map((place) =>
+      onScreen(point.set(...place.position)).distanceTo(centre),
+    ),
+    1,
+  );
+
+  const before = zoom.goal;
+  const previousOrigin = originGoal.clone();
+
+  originGoal.copy(middle);
+  zoom.goal = zoom.distance * Math.min(0.5, spread / GROUP_SPREAD_PIXELS);
+  clampGoal();
+
+  if (zoom.goal < zoom.distance * 0.9) {
+    flight.active = false;
+    return true;
+  }
+
+  zoom.goal = before;
+  originGoal.copy(previousOrigin);
+  return false;
+};
+
+// The angle one pixel of the canvas covers, as of the last frame.
+let framePerPixel = 1;
 
 const discs: {
   key: string;
@@ -1637,6 +1811,8 @@ onBeforeRender(({ delta, elapsed }) => {
   }
 
   const perPixel = (2 * Math.tan((cam.fov * Math.PI) / 360)) / height;
+  framePerPixel = perPixel;
+  farSide.clear();
 
   // Where each body sits on screen and how wide it is drawn: a marker that
   // is not the body's own and lands on it gives way, so a planet is not
@@ -1658,7 +1834,7 @@ onBeforeRender(({ delta, elapsed }) => {
       x: ((projected.x + 1) / 2) * (element?.clientWidth ?? 1),
       y: ((1 - projected.y) / 2) * height,
       across: Math.max(
-        entry.radius / (perPixel * away),
+        silhouette(entry.radius, away) / perPixel,
         minPixelsOf(entry) / 2,
       ),
       away,
@@ -1717,7 +1893,7 @@ onBeforeRender(({ delta, elapsed }) => {
       starPixel;
     const drawn =
       entry.role === "place"
-        ? (markerOf(entry.kind).size * (entry.minor ? MINOR_MARKER : 1)) / 2
+        ? markerSizeOf(entry) / 2
         : Math.max((entry.radius ?? 0) / starPixel, minPixelsOf(entry) / 2) *
           (lifts.get(entry.key) ?? 1);
     const gap = apart - starDrawn - drawn;
@@ -1764,19 +1940,30 @@ onBeforeRender(({ delta, elapsed }) => {
       const kept =
         hidden &&
         (entry.key === props.focusKey || entry.key === hoverKey.value);
-      mesh.visible = fade > 0.02 && (!hidden || kept);
+      // What is round the far side of the body it stands on shows as a
+      // faint, small ghost of itself: enough to tell there is more there,
+      // never mistaken for what faces the reader. Behind another body it is
+      // simply out of sight.
+      const ghost = hidden && !kept && onFarSide(entry, point);
+      mesh.visible = fade > 0.02 && (!hidden || kept || ghost);
       if (!mesh.visible) continue;
 
-      if (shell && !kept) {
+      if (shell && !hidden) {
         shell.visible =
           cameraWorld.distanceTo(shell.position) > shell.scale.x * 1.02;
         (shell.material as MeshBasicMaterial).opacity = fade;
       }
 
-      mesh.material.opacity = fade * (kept ? BEHIND_OPACITY : 1);
+      if (ghost) {
+        farSide.add(entry.key);
+        fades.set(entry.key, 0);
+      }
+
+      mesh.material.opacity =
+        fade * (ghost ? FAR_SIDE_OPACITY : kept ? BEHIND_OPACITY : 1);
       mesh.scale.setScalar(
-        markerOf(entry.kind).size *
-          (entry.minor ? MINOR_MARKER : 1) *
+        markerSizeOf(entry) *
+          (ghost ? FAR_SIDE_SCALE : 1) *
           perPixel *
           away *
           lifted,
@@ -1802,7 +1989,7 @@ onBeforeRender(({ delta, elapsed }) => {
 
     const shell = cloudShells.get(entry.key);
     if (shell) {
-      shell.scale.copy(mesh.scale).multiplyScalar(1.012);
+      shell.scale.copy(mesh.scale).multiplyScalar(CLOUD_LIFT);
       // Thinner as the camera comes down to the surface, where the places
       // under the cloud are what the reader came for.
       (shell.material as MeshLambertMaterial).opacity =
@@ -1819,6 +2006,8 @@ onBeforeRender(({ delta, elapsed }) => {
       mesh.rotation.y += (delta / TURN_SECONDS) * Math.PI * 2;
     }
   }
+
+  if (element) gatherGroups(cam, element.clientWidth, height);
 
   for (const link of linkLines) {
     lineColor(link.base * curtain.value, link.material.color);
@@ -1838,9 +2027,14 @@ onBeforeRender(({ delta, elapsed }) => {
     selectedItem.role !== "star" &&
     selectedItem.role !== "system";
   if (selection.visible && selected && selectedItem) {
+    const away = cameraWorld.distanceTo(selected.position);
+    const pixel = perPixel * away;
+    // The ring lies flat through the body's centre, so it is sized to where
+    // the body's edge is seen, past the cloud over it.
     const drawn =
-      selected instanceof Sprite ? selected.scale.x / 2 : selected.scale.x;
-    const pixel = perPixel * cameraWorld.distanceTo(selected.position);
+      selected instanceof Sprite
+        ? selected.scale.x / 2
+        : silhouette(drawnRadius(selectedItem.key, selected), away) * away;
 
     selectionMaterial.opacity = occluded(point.set(...selectedItem.position))
       ? BEHIND_OPACITY
@@ -1856,6 +2050,10 @@ onBeforeRender(({ delta, elapsed }) => {
     const entry = pick(pointer.x, pointer.y);
     hoverKey.value = entry?.key ?? null;
     if (element) element.style.cursor = entry ? "pointer" : "";
+    zoneKey = entry ? null : (pickZone(pointer.x, pointer.y)?.key ?? null);
+  } else if (zoneKey) {
+    // The view moves under a still pointer as it zooms or flies.
+    zoneKey = pickZone(pointer.x, pointer.y)?.key ?? null;
   }
 
   // The camera has moved since the last render, and its matrices with it:
@@ -1874,6 +2072,10 @@ const canvas = (): HTMLCanvasElement | null => {
 };
 
 const hoverKey = shallowRef<string | null>(null);
+// The place whose armistice zone is under the pointer, where no marker is.
+// Kept apart from the hovered marker: the zone is not its place, which is
+// not raised or named for it.
+let zoneKey: string | null = null;
 
 const pick = (clientX: number, clientY: number): StarmapItem | null => {
   const element = canvas();
@@ -1911,6 +2113,46 @@ const pick = (clientX: number, clientY: number): StarmapItem | null => {
   }
 
   return best;
+};
+
+// The armistice zone under the pointer, as the place it is around: the
+// smallest, where one lies inside another.
+const pickZone = (clientX: number, clientY: number): StarmapItem | null => {
+  const element = canvas();
+  const cam = camera.value;
+  if (!element || !cam) return null;
+
+  const rect = element.getBoundingClientRect();
+  let best: string | null = null;
+  let bestRadius = Infinity;
+
+  for (const [key, shell] of armisticeShells) {
+    if (!shell.visible) continue;
+
+    projected.copy(shell.position).sub(origin).project(cam);
+    if (projected.z > 1) continue;
+
+    const x = ((projected.x + 1) / 2) * rect.width + rect.left;
+    const y = ((1 - projected.y) / 2) * rect.height + rect.top;
+    const away = cameraWorld.distanceTo(shell.position);
+    const radius = silhouette(shell.scale.x, away) / framePerPixel;
+    if (Math.hypot(x - clientX, y - clientY) >= radius) continue;
+
+    // A body in front of the zone hides it where the pointer is over it.
+    const inFront = discs.some(
+      (disc) =>
+        disc.away < away &&
+        Math.hypot(disc.x + rect.left - clientX, disc.y + rect.top - clientY) <
+          disc.across,
+    );
+
+    if (!inFront && radius < bestRadius) {
+      best = key;
+      bestRadius = radius;
+    }
+  }
+
+  return best ? (byKey.value.get(best) ?? null) : null;
 };
 
 const pointer = { x: 0, y: 0, moved: false, downX: 0, downY: 0 };
@@ -1960,6 +2202,7 @@ const onPointerEnd = (event: PointerEvent) => {
 
 const onPointerLeave = () => {
   hoverKey.value = null;
+  zoneKey = null;
 };
 
 // Where the hovered thing sits on screen, sent on whenever it moves by a
@@ -1970,6 +2213,21 @@ const hovered = new Vector3();
 const reportHover = (cam: PerspectiveCamera, element: HTMLCanvasElement) => {
   const entry = hoverKey.value ? byKey.value.get(hoverKey.value) : undefined;
   const mesh = entry ? meshes.get(entry.key) : undefined;
+
+  // Over the zone the tooltip follows the pointer: the zone has no one
+  // point to sit over.
+  const zoned = zoneKey ? byKey.value.get(zoneKey) : undefined;
+  if (zoned) {
+    const rect = element.getBoundingClientRect();
+    const x = Math.round(pointer.x - rect.left);
+    const y = Math.round(pointer.y - rect.top);
+    const signature = `zone|${zoned.key}|${x}|${y}`;
+    if (signature === reported) return;
+    reported = signature;
+
+    emit("hover", { item: zoned, x, y, group: [], zone: true });
+    return;
+  }
 
   if (!entry || !mesh?.visible) {
     if (reported) emit("hover", null);
@@ -1984,16 +2242,26 @@ const reportHover = (cam: PerspectiveCamera, element: HTMLCanvasElement) => {
   // Clear of the thing itself: above the edge it is drawn with.
   const height = element.clientHeight || 1;
   const perPixel = (2 * Math.tan((cam.fov * Math.PI) / 360)) / height;
-  const drawn = mesh instanceof Sprite ? mesh.scale.x / 2 : mesh.scale.x;
+  const away = cameraWorld.distanceTo(mesh.position);
   const lift = Math.round(
-    drawn / (perPixel * cameraWorld.distanceTo(mesh.position)),
+    mesh instanceof Sprite
+      ? mesh.scale.x / 2 / (perPixel * away)
+      : silhouette(drawnRadius(entry.key, mesh), away) / perPixel,
   );
 
-  const signature = `${entry.key}|${x}|${y - lift}`;
+  const group = (groups.get(entry.key) ?? []).flatMap(
+    (key) => byKey.value.get(key) ?? [],
+  );
+  const signature = [
+    entry.key,
+    x,
+    y - lift,
+    ...group.map((place) => place.key),
+  ].join("|");
   if (signature === reported) return;
   reported = signature;
 
-  emit("hover", { item: entry, x, y: y - lift });
+  emit("hover", { item: entry, x, y: y - lift, group, zone: false });
 };
 
 // A drag turns the view; only a click picks.
@@ -2031,6 +2299,9 @@ const onPointerUp = (event: PointerEvent) => {
     entering = entry;
     return;
   }
+
+  const members = groups.get(entry.key);
+  if (members && spreadGroup(entry, members)) return;
 
   flyTo(entry);
   emit("focus", entry);
@@ -2216,9 +2487,11 @@ const declutter = (cam: PerspectiveCamera, element: HTMLCanvasElement) => {
     const drop =
       mesh && !(mesh instanceof Sprite) && entry.role !== "system"
         ? Math.round(
-            (mesh.scale.x /
-              (lifts.get(entry.key) ?? 1) /
-              (perPixel * cameraWorld.distanceTo(point)) +
+            (silhouette(
+              drawnRadius(entry.key, mesh) / (lifts.get(entry.key) ?? 1),
+              cameraWorld.distanceTo(point),
+            ) /
+              perPixel +
               LABEL_BELOW_PIXELS) *
               10,
           ) / 10
@@ -2226,8 +2499,10 @@ const declutter = (cam: PerspectiveCamera, element: HTMLCanvasElement) => {
     // Where the name is drawn, which is what has to stay clear of the rest.
     const labelY = y + (drop ?? LABEL_DROPS[entry.role]);
 
-    // Clear of the other names, and of every disc but its own: a name over
-    // the sun or over another planet reads as that one's.
+    // Clear of the other names, and of every disc but its own and, for a
+    // place, the one it stands on: a name over the sun or over another body
+    // reads as that one's, a moon's over its planet included.
+    const ground = entry.role === "place" ? bodyFor(entry)?.key : undefined;
     const overlaps =
       placed.some(
         (other) =>
@@ -2235,7 +2510,7 @@ const declutter = (cam: PerspectiveCamera, element: HTMLCanvasElement) => {
           Math.abs(other.y - labelY) < LABEL_HEIGHT,
       ) ||
       discs.some((disc) => {
-        if (disc.key === entry.key) return false;
+        if (disc.key === entry.key || disc.key === ground) return false;
         const nearestX = Math.min(Math.max(disc.x, x - half), x + half);
         const nearestY = Math.min(
           Math.max(disc.y, labelY - LABEL_HEIGHT / 2),
@@ -2274,6 +2549,13 @@ const declutter = (cam: PerspectiveCamera, element: HTMLCanvasElement) => {
   }
 };
 
+const groupBadges = computed(() =>
+  [...groupCounts.value].flatMap(([key, count]) => {
+    const item = byKey.value.get(key);
+    return item ? [{ item, count }] : [];
+  }),
+);
+
 const labelled = computed(() =>
   items.value.filter((entry) => shown.value.has(entry.key)),
 );
@@ -2311,6 +2593,19 @@ defineExpose({ reframe: () => flyTo(focused.value), zoomStep, leave });
         :data-starmap-label="entry.key"
         :selected="entry.key === focusKey || entry.key === hoverKey"
         :behind="behind.has(entry.key)"
+      />
+    </Html>
+    <Html
+      v-for="badge in groupBadges"
+      :key="`group-${badge.item.key}`"
+      :position="badge.item.position"
+      center
+      pointer-events="none"
+      :z-index-range="[1, 10]"
+    >
+      <StarmapGroupBadge
+        :count="badge.count"
+        :size="markerSizeOf(badge.item)"
       />
     </Html>
   </primitive>

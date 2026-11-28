@@ -61,6 +61,18 @@
       "zoom": "Zoom",
       "zoomIn": "Hineinzoomen",
       "zoomOut": "Herauszoomen",
+      "armistice": {
+        "title": "Waffenstillstandszone",
+        "text": "Rund um %{name} sind Waffen gesperrt."
+      },
+      "group": {
+        "title": {
+          "one": "%{count} weiterer Ort hier",
+          "other": "%{count} weitere Orte hier"
+        },
+        "more": "und %{count} weitere",
+        "hint": "Klicken, um heranzuzoomen, bis sie einzeln zu sehen sind."
+      },
       "groups": {
         "system": "Systeme",
         "star": "Sterne",
