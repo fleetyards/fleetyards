@@ -59,6 +59,15 @@ const changed = computed(() =>
   props.row.relatedIds.some((id) => changedHardpoints.value?.has(id)),
 );
 
+const highlightedHardpoints = inject<Ref<Set<string> | undefined>>(
+  "hardpointsHighlighted",
+  ref(undefined),
+);
+
+const highlighted = computed(() =>
+  props.row.relatedIds.some((id) => highlightedHardpoints.value?.has(id)),
+);
+
 const crafted = computed(() =>
   props.row.relatedIds.some((id) => craftedHardpoints.value?.has(id)),
 );
@@ -137,8 +146,12 @@ const unit = computed(() => {
 <template>
   <div
     class="minimal-row"
-    :class="{ 'minimal-row--changed': changed }"
+    :class="{
+      'minimal-row--changed': changed,
+      'minimal-row--highlighted': highlighted && !changed,
+    }"
     :data-changed="changed || undefined"
+    :data-highlighted="highlighted || undefined"
     data-test="hardpoints-summary-row"
   >
     <span v-if="size" class="minimal-row__size"> S{{ size }} </span>
@@ -200,6 +213,16 @@ const unit = computed(() => {
     padding: 0 6px;
     border: 1px solid var(--color-warning);
     border-radius: var(--radius-control-bare);
+  }
+
+  // A part the page points at from elsewhere, as the blueprint does, framed like
+  // a changed slot in the selection colour.
+  &--highlighted {
+    margin: 2px -7px;
+    padding: 0 6px;
+    border: 1px solid var(--color-primary);
+    border-radius: var(--radius-control-bare);
+    background: rgba($primary, 0.08);
   }
 
   &__crafted {

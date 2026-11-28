@@ -210,6 +210,7 @@ const hardpointNames = computed(() => {
       'hardpoint-item--changed': changed,
     }"
     :data-changed="changed || undefined"
+    :data-highlighted="highlighted || undefined"
     @click="onRowClick"
   >
     <template v-if="loadout.length" #actions>
