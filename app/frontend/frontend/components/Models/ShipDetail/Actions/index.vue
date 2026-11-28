@@ -121,6 +121,13 @@ const openAvailability = () => {
         <i class="fa-light fa-video" />
         <span>{{ t("nav.videos") }}</span>
       </Btn>
+      <Btn
+        :to="{ name: 'ship-views', params: { slug: model.slug } }"
+        data-test="ship-detail-views"
+      >
+        <i class="fa-light fa-cube" />
+        <span>{{ t("nav.shipViews") }}</span>
+      </Btn>
       <Btn :to="{ name: 'ship-history', params: { slug: model.slug } }">
         <i class="fa-light fa-clock-rotate-left" />
         <span>{{ t("nav.shipHistory") }}</span>

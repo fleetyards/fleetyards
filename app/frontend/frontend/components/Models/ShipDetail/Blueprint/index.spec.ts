@@ -1,4 +1,4 @@
-import { mount } from "@vue/test-utils";
+import { mount, RouterLinkStub } from "@vue/test-utils";
 import type { ModelExtended } from "@/services/fyApi";
 
 vi.mock("@vueuse/core", async (importOriginal) => ({
@@ -48,6 +48,7 @@ const mountBlueprint = (
 ) =>
   mount(Blueprint, {
     props: { model: { ...model, media } as unknown as ModelExtended },
+    global: { stubs: { RouterLink: RouterLinkStub } },
   });
 
 const drawn = (wrapper: ReturnType<typeof mountBlueprint>) =>
@@ -66,6 +67,10 @@ describe("ShipDetailBlueprint", () => {
         .attributes("src"),
     ).toBe("https://example.test/top.png");
     expect(wrapper.text()).toContain("labels.shipDetail.scale");
+    expect(wrapper.findComponent(RouterLinkStub).props("to")).toEqual({
+      name: "ship-views",
+      params: { slug: "galaxy" },
+    });
   });
 
   it("leaves out the rear view of a ship without one", () => {

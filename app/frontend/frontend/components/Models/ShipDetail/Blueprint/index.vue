@@ -195,6 +195,14 @@ const bandStyle = {
         />
         <span class="blueprint__caption">{{ scaleLabel }}</span>
       </div>
+      <RouterLink
+        :to="{ name: 'ship-views', params: { slug: model.slug } }"
+        class="blueprint__link"
+        data-test="ship-blueprint-views"
+      >
+        {{ t("nav.shipViews") }}
+        <i class="fa-light fa-arrow-right" aria-hidden="true" />
+      </RouterLink>
     </header>
 
     <div ref="views" class="blueprint__views">
