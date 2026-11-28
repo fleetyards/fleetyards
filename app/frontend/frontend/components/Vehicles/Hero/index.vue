@@ -19,6 +19,12 @@ import Specs from "@/frontend/components/Vehicles/Overview/Specs/index.vue";
 import { useVehicleViewStore } from "@/frontend/stores/vehicleView";
 import { ModelStateEnum } from "@/frontend/composables/useModelStates";
 import { useModelHolo } from "@/frontend/composables/useModelHolo";
+import { useVehicleHoloPaint } from "@/frontend/composables/useVehicleHoloPaint";
+import {
+  LOADOUT_ELEVATION,
+  STAGE_AZIMUTH,
+  STAGE_FRAMING_AZIMUTH,
+} from "@/shared/components/HoloViewer/stagePose";
 import { useLoadoutHolo } from "@/frontend/composables/useLoadoutHolo";
 import BetaBadge from "@/shared/components/BetaBadge/index.vue";
 import { useI18n } from "@/shared/composables/useI18n";
@@ -97,7 +103,16 @@ const {
   holoPaintId,
   holoPaint,
   holoModel,
-} = useModelHolo(() => props.vehicle.model, ModelStateEnum.FLIGHT);
+} = useModelHolo(() => props.vehicle.model, ModelStateEnum.FLIGHT, {
+  // In colour where the ship has a painted export: it is the reader's own.
+  textured: true,
+});
+
+const { ownHoloPaints, pickHoloPaint } = useVehicleHoloPaint(
+  () => props.vehicle.modelPaintIds,
+  holoPaints,
+  holoPaintId,
+);
 
 const { cargoLabel } = useVehicleCargo();
 
@@ -219,6 +234,9 @@ const openImageModal = () =>
         ref="loadoutHoloViewer"
         :model-slug="vehicle.model.slug"
         :slots="loadoutHoloSlots"
+        :azimuth="STAGE_AZIMUTH"
+        :framing-azimuth="STAGE_FRAMING_AZIMUTH"
+        :orbit-elevation="LOADOUT_ELEVATION"
         class="vehicle-hero__holo"
         test-id="vehicle-hero-loadout-holo"
         @unavailable="loadoutHolo = false"
@@ -229,6 +247,8 @@ const openImageModal = () =>
         "
         :key="holoModel.path"
         :models="[holoModel]"
+        :azimuth="STAGE_AZIMUTH"
+        :framing-azimuth="STAGE_FRAMING_AZIMUTH"
         class="vehicle-hero__holo"
       />
       <img
@@ -412,7 +432,7 @@ const openImageModal = () =>
                 holoVisible &&
                 texturedHoloAvailable &&
                 texturedHolo &&
-                holoPaints.length
+                ownHoloPaints.length
               "
               expand-top
               data-test="vehicle-hero-holo-paint"
@@ -423,14 +443,14 @@ const openImageModal = () =>
                 }}</span>
                 <i class="fa-light fa-chevron-up" />
               </template>
-              <Btn :active="!holoPaint" @click="holoPaintId = undefined">
+              <Btn :active="!holoPaint" @click="pickHoloPaint()">
                 {{ t("labels.texturedHoloOwnPaint") }}
               </Btn>
               <Btn
-                v-for="paint in holoPaints"
+                v-for="paint in ownHoloPaints"
                 :key="paint.id"
                 :active="holoPaint?.id === paint.id"
-                @click="holoPaintId = paint.id"
+                @click="pickHoloPaint(paint.id)"
               >
                 {{ paint.name }}
               </Btn>
