@@ -5,12 +5,7 @@
         "services": "Servicios",
         "blueprint": "Plano",
         "scale": "%{distance} · todas las vistas a escala",
-        "sourceHolo": "renderizado del modelo 3D",
-        "sourceFleetchart": "de las imágenes de flota",
-        "rendering": "renderizando desde el modelo 3D…",
         "buyFor": "Comprar por: %{price}",
-        "loadout": "Equipamiento",
-        "stock": "De serie",
         "figures": "Datos clave",
         "views": {
           "top": "Superior",

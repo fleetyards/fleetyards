@@ -5,12 +5,7 @@
         "services": "Services",
         "blueprint": "Blueprint",
         "scale": "%{distance} · all views to scale",
-        "sourceHolo": "rendered from the 3D model",
-        "sourceFleetchart": "from fleetchart images",
-        "rendering": "rendering from the 3D model…",
         "buyFor": "Buy for: %{price}",
-        "loadout": "Loadout",
-        "stock": "Stock",
         "figures": "Key figures",
         "views": {
           "top": "Top",

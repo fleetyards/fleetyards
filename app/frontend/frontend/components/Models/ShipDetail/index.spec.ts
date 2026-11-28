@@ -159,11 +159,6 @@ describe("ShipDetail", () => {
     expect(
       wrapper.find("[data-test='ship-detail-stage-view-holo']").exists(),
     ).toBe(false);
-    expect(
-      wrapper
-        .findComponent({ name: "ShipDetailBlueprint" })
-        .props("renderable"),
-    ).toBe(false);
   });
 
   it("offers the angled still beside a holo too large to start on", async () => {

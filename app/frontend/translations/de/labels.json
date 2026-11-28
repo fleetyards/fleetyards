@@ -5,12 +5,7 @@
         "services": "Services",
         "blueprint": "Bauplan",
         "scale": "%{distance} · alle Ansichten maßstabsgetreu",
-        "sourceHolo": "aus dem 3D-Modell gerendert",
-        "sourceFleetchart": "aus den Flottenbildern",
-        "rendering": "wird aus dem 3D-Modell gerendert …",
         "buyFor": "Kaufen für: %{price}",
-        "loadout": "Loadout",
-        "stock": "Serie",
         "figures": "Eckdaten",
         "views": {
           "top": "Oben",

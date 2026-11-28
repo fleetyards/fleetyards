@@ -424,7 +424,6 @@ useResizeObserver(
       <ShipDetailBlueprint
         :model="model"
         :state="activeState"
-        :renderable="!lowPower"
         class="ship-detail__blueprint"
       />
     </div>

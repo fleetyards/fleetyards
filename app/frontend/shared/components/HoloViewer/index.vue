@@ -69,7 +69,6 @@ import {
   type PortraitOptions,
   renderPortrait,
 } from "@/shared/components/HoloViewer/portrait";
-import { renderBlueprintViews } from "@/shared/components/HoloViewer/blueprint";
 import type { HoloBox } from "@/shared/components/HoloViewer/boxes";
 import type { HoloCargoGrid } from "@/shared/components/HoloViewer/cargo";
 import type { HoloDoor } from "@/shared/components/HoloViewer/doors";
@@ -1103,9 +1102,9 @@ const PORTRAIT_SETTLE_MS = 800;
 
 const PORTRAIT_TIMEOUT_MS = 60_000;
 
-// The renderer and scene once the model and everything on it have landed and
-// faded in; nothing when that never happens.
-const settledScene = async () => {
+// A head-and-shoulders picture of the figure once everything on it has
+// loaded; nothing when it never does.
+const capturePortrait = async (options: PortraitOptions = {}) => {
   try {
     await until(
       () =>
@@ -1132,33 +1131,15 @@ const settledScene = async () => {
   const scene = context?.scene?.value as Scene | undefined;
   if (!renderer?.domElement || !scene || !framed.value) return null;
 
-  return { renderer, scene, model: framed.value.scene };
-};
-
-// A head-and-shoulders picture of the figure once everything on it has
-// loaded; nothing when it never does.
-const capturePortrait = async (options: PortraitOptions = {}) => {
-  const settled = await settledScene();
-  if (!settled) return null;
-
-  return renderPortrait(settled.renderer, settled.scene, settled.model, {
+  return renderPortrait(renderer, scene, framed.value.scene, {
     azimuth: props.azimuth,
     elevation: props.elevation,
     ...options,
   });
 };
 
-// The model from above, the port side, the front and the rear, at one scale.
-const captureBlueprint = async () => {
-  const settled = await settledScene();
-  if (!settled) return null;
-
-  return renderBlueprintViews(settled.renderer, settled.scene, settled.model);
-};
-
 defineExpose({
   capturePortrait,
-  captureBlueprint,
   fullscreen: internalFullscreen,
   enableFullscreen,
   disableFullscreen,

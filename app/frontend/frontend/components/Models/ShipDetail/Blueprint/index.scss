@@ -31,8 +31,7 @@
   gap: 12px 24px;
 }
 
-.blueprint__title,
-.blueprint__controls {
+.blueprint__title {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -55,53 +54,11 @@
   color: #d6e6f5;
 }
 
-// While the views are drawn from the 3D model, which takes a while on a large
-// ship, the caption says so.
-.blueprint__caption--busy {
-  animation: blueprint-busy 1.6s ease-in-out infinite;
-}
-
-@keyframes blueprint-busy {
-  50% {
-    opacity: 0.45;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .blueprint__caption--busy {
-    animation: none;
-  }
-}
-
 .blueprint__scale-bar {
   display: inline-block;
   height: 8px;
   border: 1px solid rgba(150, 190, 230, 0.7);
   border-top: 0;
-}
-
-.blueprint__select {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 30px;
-  padding: 0 11px;
-  border: 1px solid rgba($gray-light, 0.28);
-  border-radius: 8px;
-  background: rgba(18, 20, 23, 0.85);
-  color: $text-color;
-  font-size: 0.8125rem;
-}
-
-.blueprint__select {
-  padding-right: 4px;
-
-  select {
-    border: 0;
-    background: transparent;
-    color: var(--color-lifted);
-    font-size: 0.8125rem;
-  }
 }
 
 .blueprint__views {
@@ -127,15 +84,4 @@
 .blueprint__row {
   display: flex;
   gap: var(--blueprint-end-gap);
-}
-
-// Drawn where nothing shows: the viewer only needs a canvas to render the views
-// through, and leaves once they are taken.
-.blueprint__capture {
-  position: fixed;
-  top: 0;
-  left: -10000px;
-  width: 640px;
-  height: 400px;
-  pointer-events: none;
 }

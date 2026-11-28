@@ -5,12 +5,7 @@
         "services": "服務",
         "blueprint": "藍圖",
         "scale": "%{distance} · 所有視圖按比例",
-        "sourceHolo": "由 3D 模型渲染",
-        "sourceFleetchart": "來自艦隊圖",
-        "rendering": "正在由 3D 模型渲染…",
         "buyFor": "購買價：%{price}",
-        "loadout": "配裝",
-        "stock": "原廠",
         "figures": "關鍵數據",
         "views": {
           "top": "俯視",
