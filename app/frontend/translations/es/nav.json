@@ -421,7 +421,11 @@
       },
       "account": {
         "menu": "Menú de la cuenta",
-        "unread": "%{count} sin leer"
+        "unread": "%{count} sin leer",
+        "friendRequests": {
+          "one": "%{count} solicitud de amistad",
+          "other": "%{count} solicitudes de amistad"
+        }
       }
     }
   }

@@ -53,12 +53,17 @@ const unread = computed(() => unreadCount.value?.count || 0);
 
 const { count: pendingFriendRequests } = usePendingFriendRequests();
 
-// What wants the reader's attention while the menu is shut. A full cart is not
-// that, so its count stays on its own row.
-const attention = computed(() => unread.value + pendingFriendRequests.value);
+// The number on the avatar is unread notifications alone, so it reads the same
+// as the notifications row. A request already arrives as a notification, except
+// for somebody who turned those off in the app; they get a dot instead, so a
+// request still shows while the menu is shut. A full cart wants nobody's
+// attention and keeps its count on its own row.
+const unreadLabel = computed(() =>
+  unread.value > 99 ? "99+" : String(unread.value),
+);
 
-const attentionLabel = computed(() =>
-  attention.value > 99 ? "99+" : String(attention.value),
+const showFriendRequestDot = computed(
+  () => !unread.value && pendingFriendRequests.value > 0,
 );
 
 // Shares the cart page's query, so an edit there or an item added from a
@@ -98,20 +103,31 @@ const logout = () => {
           {{ currentUser.username.charAt(0) }}
         </span>
         <span
-          v-if="attention"
+          v-if="unread"
           class="account-menu__badge"
           aria-hidden="true"
           data-test="user-menu-badge"
         >
-          {{ attentionLabel }}
+          {{ unreadLabel }}
         </span>
+        <span
+          v-else-if="showFriendRequestDot"
+          class="account-menu__badge account-menu__badge-dot"
+          aria-hidden="true"
+          data-test="user-menu-friend-requests"
+        />
       </span>
       <span class="sr-only">{{ t("nav.account.menu") }}:</span>
       <span class="account-menu__name" :class="{ 'sr-only': slim }">
         {{ currentUser.username }}
       </span>
-      <span v-if="attention" class="sr-only">
-        ({{ t("nav.account.unread", { count: attention }) }})
+      <span v-if="unread" class="sr-only">
+        ({{ t("nav.account.unread", { count: unread }) }})
+      </span>
+      <span v-if="pendingFriendRequests" class="sr-only">
+        ({{
+          t("nav.account.friendRequests", { count: pendingFriendRequests })
+        }})
       </span>
       <i
         v-if="!slim"

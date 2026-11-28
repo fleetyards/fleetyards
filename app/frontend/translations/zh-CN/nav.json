@@ -421,7 +421,11 @@
       },
       "account": {
         "menu": "账户菜单",
-        "unread": "%{count} 条未读"
+        "unread": "%{count} 条未读",
+        "friendRequests": {
+          "one": "%{count} 个好友请求",
+          "other": "%{count} 个好友请求"
+        }
       }
     }
   }

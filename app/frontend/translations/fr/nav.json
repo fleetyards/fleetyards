@@ -421,7 +421,11 @@
       },
       "account": {
         "menu": "Menu du compte",
-        "unread": "%{count} non lus"
+        "unread": "%{count} non lus",
+        "friendRequests": {
+          "one": "%{count} demande d'ami",
+          "other": "%{count} demandes d'ami"
+        }
       }
     }
   }
