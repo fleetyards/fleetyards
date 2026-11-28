@@ -11,7 +11,6 @@ import { useVehicleRoute } from "@/frontend/composables/useVehicleRoute";
 import { useVehicleModals } from "@/frontend/composables/useVehicleModals";
 import Btn from "@/shared/components/base/Btn/index.vue";
 import BtnGroup from "@/shared/components/base/BtnGroup/index.vue";
-import BtnDropdown from "@/shared/components/base/BtnDropdown/index.vue";
 import ModelLoadoutHolo from "@/frontend/components/Models/LoadoutHolo/index.vue";
 import LocationName from "@/frontend/components/LocationName/index.vue";
 import VehicleContextMenu from "@/frontend/components/Vehicles/ContextMenu/index.vue";
@@ -101,18 +100,10 @@ const {
   toggleTexturedHolo,
   holoPaints,
   holoPaintId,
-  holoPaint,
   holoModel,
-} = useModelHolo(() => props.vehicle.model, ModelStateEnum.FLIGHT, {
-  // In colour where the ship has a painted export: it is the reader's own.
-  textured: true,
-});
+} = useModelHolo(() => props.vehicle.model, ModelStateEnum.FLIGHT);
 
-const { ownHoloPaints, pickHoloPaint } = useVehicleHoloPaint(
-  () => props.vehicle.modelPaintIds,
-  holoPaints,
-  holoPaintId,
-);
+useVehicleHoloPaint(() => props.vehicle.modelPaintIds, holoPaints, holoPaintId);
 
 const { cargoLabel } = useVehicleCargo();
 
@@ -427,34 +418,6 @@ const openImageModal = () =>
                 compact
               />
             </Btn>
-            <BtnDropdown
-              v-if="
-                holoVisible &&
-                texturedHoloAvailable &&
-                texturedHolo &&
-                ownHoloPaints.length
-              "
-              expand-top
-              data-test="vehicle-hero-holo-paint"
-            >
-              <template #label>
-                <span>{{
-                  holoPaint?.name ?? t("labels.texturedHoloOwnPaint")
-                }}</span>
-                <i class="fa-light fa-chevron-up" />
-              </template>
-              <Btn :active="!holoPaint" @click="pickHoloPaint()">
-                {{ t("labels.texturedHoloOwnPaint") }}
-              </Btn>
-              <Btn
-                v-for="paint in ownHoloPaints"
-                :key="paint.id"
-                :active="holoPaint?.id === paint.id"
-                @click="pickHoloPaint(paint.id)"
-              >
-                {{ paint.name }}
-              </Btn>
-            </BtnDropdown>
             <Btn
               v-if="holoVisible && loadoutHoloAvailable"
               :active="loadoutHoloShown"
