@@ -113,6 +113,56 @@ class Api::V1::FriendshipsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "GET shows a friend's profile with a public hangar" do
+    friend = create(:user, rsi_handle: "gustav_rsi", youtube: "youtube.com/@gustav")
+    stranger = create(:user, rsi_handle: "stranger_rsi")
+    create(:friendship, :accepted, requester: @user, addressee: friend)
+    create(:friendship, requester: stranger, addressee: @user)
+    sign_in @user
+
+    assert_api_response :get, 200, api_path: "/friends" do
+      user = parsed_body["items"].sole["user"]
+
+      assert user["hangarVisible"]
+      assert_equal "gustav_rsi", user["rsiHandle"]
+      assert_equal friend.reload.youtube, user["youtube"]
+      assert_predicate user["youtube"], :present?
+    end
+
+    assert_api_response :get, 200, api_path: "/friends", params: {state: "pending", direction: "incoming"} do
+      user = parsed_body["items"].sole["user"]
+
+      assert user["hangarVisible"]
+      assert_equal "stranger_rsi", user["rsiHandle"]
+    end
+  end
+
+  test "GET hides a private profile, and opens a friends-only one once accepted" do
+    friend = create(:user, rsi_handle: "gustav_rsi", public_hangar: false, friends_hangar: true)
+    stranger = create(:user, rsi_handle: "stranger_rsi", public_hangar: false, friends_hangar: true)
+    closed = create(:user, rsi_handle: "closed_rsi", public_hangar: false, friends_hangar: false)
+    create(:friendship, :accepted, requester: @user, addressee: friend)
+    create(:friendship, :accepted, requester: @user, addressee: closed)
+    create(:friendship, requester: @user, addressee: stranger)
+    sign_in @user
+
+    assert_api_response :get, 200, api_path: "/friends" do
+      users = parsed_body["items"].to_h { |item| [item.dig("user", "username"), item["user"]] }
+
+      assert users[friend.username]["hangarVisible"]
+      assert_equal "gustav_rsi", users[friend.username]["rsiHandle"]
+      assert_not users[closed.username]["hangarVisible"]
+      assert_not users[closed.username].key?("rsiHandle")
+    end
+
+    assert_api_response :get, 200, api_path: "/friends", params: {state: "pending", direction: "outgoing"} do
+      user = parsed_body["items"].sole["user"]
+
+      assert_not user["hangarVisible"]
+      assert_not user.key?("rsiHandle")
+    end
+  end
+
   test "GET lists requests in each direction" do
     incoming = create(:user)
     create(:friendship, requester: incoming, addressee: @user)

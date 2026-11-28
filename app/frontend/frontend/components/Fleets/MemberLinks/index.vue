@@ -8,13 +8,17 @@ export default {
 import { useI18n } from "@/shared/composables/useI18n";
 import RsiProfileLink from "@/shared/components/RsiProfileLink/index.vue";
 import { handleVerifiedViaProfile } from "@/frontend/utils/rsiHandle";
-import type { FleetMember } from "@/services/fyApi";
+import type { MemberProfileLinks } from "@/frontend/components/Fleets/MemberLinks/types";
 
 type Props = {
-  member: FleetMember;
+  member: MemberProfileLinks;
+  // Off where the member's name already links to their hangar.
+  hangar?: boolean;
 };
 
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), {
+  hangar: true,
+});
 
 const { t } = useI18n();
 </script>
@@ -22,6 +26,7 @@ const { t } = useI18n();
 <template>
   <div class="member-links">
     <a
+      v-if="props.hangar"
       v-tooltip="t('labels.hangar')"
       :aria-label="t('labels.hangar')"
       :href="`/hangar/${props.member.username}`"

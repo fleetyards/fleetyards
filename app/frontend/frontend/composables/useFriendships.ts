@@ -37,8 +37,18 @@ export const useFriendships = (
     (query.data.value?.items ?? []).map((friendship: Friendship) => ({
       id: friendship.id,
       handle: friendship.user.username,
-      label: friendship.user.username,
+      label: friendship.user.displayName || friendship.user.username,
+      secondaryLabel: friendship.user.displayName
+        ? friendship.user.username
+        : undefined,
+      to: friendship.user.hangarVisible
+        ? {
+            name: "hangar-public",
+            params: { username: friendship.user.username },
+          }
+        : undefined,
       avatar: friendship.user.avatar,
+      profile: friendship.user,
       userId: friendship.user.id,
       online: friendship.user.online,
       lastActiveAt: friendship.user.lastActiveAt,
