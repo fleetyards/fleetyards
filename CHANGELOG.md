@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.72.0](https://github.com/fleetyards/fleetyards/compare/v9.71.0...v9.72.0) (2026-11-28)
+
+
+### Features
+
+* **admin:** rework the OAuth applications list ([#6542](https://github.com/fleetyards/fleetyards/issues/6542)) ([422218f](https://github.com/fleetyards/fleetyards/commit/422218f319ccdd05e67aae1aed3c8c564191c073))
+* friends page at /friends, notification-only avatar badge ([#6549](https://github.com/fleetyards/fleetyards/issues/6549)) ([29d1f81](https://github.com/fleetyards/fleetyards/commit/29d1f81f14aeca9f3d3dba4fc4cebedab1f3ec46))
+* **presence:** include yourself in the lists of who is around ([#6550](https://github.com/fleetyards/fleetyards/issues/6550)) ([e5f0957](https://github.com/fleetyards/fleetyards/commit/e5f0957ba1a8f0a755597c875e6b99f45caba0a9))
+
+
+### Bug Fixes
+
+* **hangar:** bundle the C8X with a Carrack sold with one ([#6548](https://github.com/fleetyards/fleetyards/issues/6548)) ([c739e63](https://github.com/fleetyards/fleetyards/commit/c739e63d88d1f9ad1b831eb15b05e4ed826438f2))
+* **sc-data:** give the F7C Hornet Mk II its centre module slot ([#6544](https://github.com/fleetyards/fleetyards/issues/6544)) ([0f46cf9](https://github.com/fleetyards/fleetyards/commit/0f46cf920e01dcbcf539db2912677e57f5fdc02e))
+
 ## [9.71.0](https://github.com/fleetyards/fleetyards/compare/v9.70.1...v9.71.0) (2026-11-27)
 
 
