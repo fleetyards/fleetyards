@@ -3,6 +3,7 @@
     "labels": {
       "shipDetail": {
         "services": "Servicios",
+        "inventory": "Inventario",
         "blueprint": "Plano",
         "scale": "%{distance} · todas las vistas a escala",
         "buyFor": "Comprar por: %{price}",

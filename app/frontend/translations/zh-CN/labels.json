@@ -3,6 +3,7 @@
     "labels": {
       "shipDetail": {
         "services": "服务",
+        "inventory": "库存",
         "blueprint": "蓝图",
         "scale": "%{distance} · 所有视图按比例",
         "buyFor": "购买价：%{price}",

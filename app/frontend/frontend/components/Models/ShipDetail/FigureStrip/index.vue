@@ -11,6 +11,9 @@ import {
   modelStateMetrics,
 } from "@/frontend/composables/useModelStates";
 import { useI18n } from "@/shared/composables/useI18n";
+import LandingServiceIcons from "@/shared/components/LandingServiceIcons/index.vue";
+import { useLandingServiceIcons } from "@/frontend/composables/useLandingServiceIcons";
+import { servicingAreaSize } from "@/shared/utils/LandingServices";
 
 type Props = {
   model: Model;
@@ -26,6 +29,32 @@ const { t, toNumber } = useI18n();
 const stateMetrics = computed(() =>
   modelStateMetrics(props.model, props.state),
 );
+
+const { iconsFor } = useLandingServiceIcons();
+
+// What a ship landed on it can get, each icon naming its service on hover,
+// both fuels as one refuel, as the site's one-line summary has them.
+const landingServices = computed(() => {
+  const icons = iconsFor(props.model.landingServices);
+  const quantum = icons.find((icon) => icon.key === "quantum_refuel");
+  const hydrogen = icons.find((icon) => icon.key === "hydrogen_refuel");
+
+  if (!quantum || !hydrogen) return icons;
+
+  return icons
+    .filter((icon) => icon !== quantum)
+    .map((icon) =>
+      icon === hydrogen
+        ? { ...icon, label: t("model.landingService.refuel") }
+        : icon,
+    );
+});
+
+const servicingArea = computed(() => {
+  const [area] = props.model.servicingAreas ?? [];
+
+  return area ? servicingAreaSize(area, { toNumber }) : undefined;
+});
 
 const maxCargo = computed(
   () => props.model.metrics.maxCargo ?? props.model.metrics.cargo,
@@ -79,7 +108,7 @@ const figures = computed<Figure[]>(() => {
   if (metrics.personalInventory) {
     list.push({
       key: "inventory",
-      label: t("model.personalInventory"),
+      label: t("labels.shipDetail.inventory"),
       value: toNumber(metrics.personalInventory),
       unit: "SCU",
     });
@@ -118,12 +147,23 @@ const figures = computed<Figure[]>(() => {
         </small>
       </dd>
     </div>
+    <div
+      v-if="landingServices.length"
+      v-tooltip="servicingArea"
+      class="figure-strip__figure"
+      data-test="ship-detail-figure-services"
+    >
+      <dt class="figure-strip__label">{{ t("labels.shipDetail.services") }}</dt>
+      <dd class="figure-strip__value figure-strip__value--icons">
+        <LandingServiceIcons :services="landingServices" />
+      </dd>
+    </div>
   </dl>
 </template>
 
 <style lang="scss" scoped>
-// Three to a row on a phone with the last figure across it, four on a tablet,
-// all in one row from a desktop up.
+// Three to a row on a phone, four on a tablet, all in one row from a desktop
+// up.
 .figure-strip {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -148,14 +188,6 @@ const figures = computed<Figure[]>(() => {
   border-top: 1px solid var(--color-edge-faint);
   border-left: 1px solid var(--color-edge-faint);
   margin: -1px 0 0 -1px;
-
-  &:last-child {
-    grid-column: 1 / -1;
-
-    @media (min-width: map-get($grid-breakpoints, lg)) {
-      grid-column: auto;
-    }
-  }
 }
 
 .figure-strip__label {
@@ -175,11 +207,18 @@ const figures = computed<Figure[]>(() => {
   color: var(--color-lifted);
 }
 
-// On a line of its own, so a long one -- "SCU · with modules" -- never cuts
-// the figure short.
+// One row of icons at the height of a figure.
+.figure-strip__value--icons {
+  --landing-service-icon-size: 18px;
+
+  display: flex;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+// Beside the figure, wrapping under it only where a long one -- "SCU · with
+// modules" -- runs out of room, never cut short.
 .figure-strip__unit {
-  display: block;
-  margin-top: 2px;
   font-family: "Open Sans", sans-serif;
   font-size: 0.6875rem;
   font-weight: 600;

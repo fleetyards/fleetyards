@@ -15,7 +15,6 @@ import BtnGroup from "@/shared/components/base/BtnGroup/index.vue";
 import LazyImage from "@/shared/components/LazyImage/index.vue";
 import BetaBadge from "@/shared/components/BetaBadge/index.vue";
 import Hardpoints from "@/frontend/components/Models/Hardpoints/index.vue";
-import CrewPositions from "@/frontend/components/Models/CrewPositions/index.vue";
 import OwnersList from "@/frontend/components/Models/OwnersList/index.vue";
 import ReferralHint from "@/frontend/components/ReferralHint/index.vue";
 import ViewInArBtn from "@/frontend/components/Models/ViewInArBtn/index.vue";
@@ -24,7 +23,6 @@ import ModelHoloPaintMenu from "@/frontend/components/Models/HoloPaintMenu/index
 import ShipDetailHeader from "./Header/index.vue";
 import ShipDetailActions from "./Actions/index.vue";
 import ShipDetailFigureStrip from "./FigureStrip/index.vue";
-import ShipDetailServices from "./Services/index.vue";
 import ShipDetailBlueprint from "./Blueprint/index.vue";
 import { useFeatures } from "@/frontend/composables/useFeatures";
 import { useModelHolo } from "@/frontend/composables/useModelHolo";
@@ -431,13 +429,11 @@ useResizeObserver(
     <div class="ship-detail__rail">
       <div class="ship-detail__side">
         <div :id="PERFORMANCE_TARGET" class="ship-detail__performance" />
-        <ShipDetailServices :model="model" class="ship-detail__services" />
         <OwnersList
           v-if="ownersVisible"
           :model="model"
           class="ship-detail__owners"
         />
-        <CrewPositions :model="model" class="ship-detail__crew" />
         <ReferralHint
           v-if="!sessionStore.isAuthenticated"
           class="ship-detail__referral"
@@ -447,6 +443,7 @@ useResizeObserver(
         :model="model"
         :cargo-holds="cargoHolds"
         :summary-target="`#${PERFORMANCE_TARGET}`"
+        crew-positions
         class="ship-detail__hardpoints"
       />
     </div>

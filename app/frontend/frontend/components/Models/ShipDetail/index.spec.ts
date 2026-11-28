@@ -103,15 +103,13 @@ describe("ShipDetail", () => {
       "ShipDetailActions",
       "ShipDetailFigureStrip",
       "ShipDetailBlueprint",
-      "ShipDetailServices",
-      "CrewPositions",
     ].forEach((name) => {
       expect(wrapper.findComponent({ name }).exists(), name).toBe(true);
     });
     expect(wrapper.find("#ship-detail-performance").exists()).toBe(true);
-    expect(
-      wrapper.findComponent({ name: "Hardpoints" }).props("summaryTarget"),
-    ).toBe("#ship-detail-performance");
+    const hardpoints = wrapper.findComponent({ name: "Hardpoints" });
+    expect(hardpoints.props("summaryTarget")).toBe("#ship-detail-performance");
+    expect(hardpoints.props("crewPositions")).toBe(true);
   });
 
   it("puts the 3D model on the stage of a ship that has one", async () => {

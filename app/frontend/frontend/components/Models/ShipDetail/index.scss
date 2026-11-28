@@ -20,9 +20,7 @@
   display: contents;
 }
 
-// A phone: everything in one column, the crew and the referral hint after the
-// hardpoints.
-.ship-detail__crew,
+// A phone: everything in one column, the referral hint after the hardpoints.
 .ship-detail__referral {
   order: 1;
 }
@@ -79,23 +77,21 @@
 }
 
 // A tablet: the header and the figures over the stage, the actions under it,
-// performance beside services.
+// the summary figures across under them.
 @media (min-width: 576px) {
   .ship-detail {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas:
       "stage stage"
       "actions actions"
-      "performance services"
-      "performance owners"
-      "performance crew"
-      "performance referral"
+      "performance performance"
+      "owners owners"
+      "referral referral"
       "blueprint blueprint"
       "hardpoints hardpoints";
     align-items: start;
   }
 
-  .ship-detail__crew,
   .ship-detail__referral {
     order: 0;
   }
@@ -108,6 +104,7 @@
     --holo-viewer-actions-bottom: calc(
       var(--ship-detail-inset) + var(--ship-detail-figures-height) + 12px
     );
+    --holo-viewer-actions-right: var(--ship-detail-inset);
 
     grid-area: stage;
     align-self: start;
@@ -151,16 +148,8 @@
     grid-area: performance;
   }
 
-  .ship-detail__services {
-    grid-area: services;
-  }
-
   .ship-detail__owners {
     grid-area: owners;
-  }
-
-  .ship-detail__crew {
-    grid-area: crew;
   }
 
   .ship-detail__referral {
@@ -269,8 +258,8 @@
     grid-area: rail;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas:
-      "performance services"
-      "owners crew"
+      "performance performance"
+      "owners owners"
       "referral referral"
       "hardpoints hardpoints";
     gap: 20px;
