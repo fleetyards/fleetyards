@@ -100,6 +100,10 @@
   }
 
   .ship-detail__stage {
+    --holo-viewer-actions-bottom: calc(
+      var(--ship-detail-inset) + var(--ship-detail-figures-height) + 12px
+    );
+
     grid-area: stage;
     height: 640px;
   }

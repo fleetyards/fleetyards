@@ -84,7 +84,8 @@
   &__actions {
     position: absolute;
     right: 15px;
-    bottom: 10px;
+    // A layout that lays something over the viewer's foot lifts them clear.
+    bottom: var(--holo-viewer-actions-bottom, 10px);
     z-index: 1000;
     margin-right: 0;
     opacity: 0;
