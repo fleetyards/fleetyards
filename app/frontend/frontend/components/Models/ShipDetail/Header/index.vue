@@ -57,12 +57,6 @@ const { expanded, overflows } = useClampedText(descriptionEl, () => [
 
 <template>
   <header class="ship-header" data-test="ship-detail-header">
-    <RouterLink
-      :to="{ name: 'ships', hash: `#${model.slug}` }"
-      class="ship-header__crumb"
-    >
-      {{ t("nav.ships.index") }}
-    </RouterLink>
     <div class="ship-header__title">
       <img
         v-if="manufacturerLogo"
@@ -75,6 +69,13 @@ const { expanded, overflows } = useClampedText(descriptionEl, () => [
           {{ model.name }}
         </h1>
         <div class="ship-header__manufacturer">
+          <RouterLink
+            :to="{ name: 'ships', hash: `#${model.slug}` }"
+            class="ship-header__crumb"
+          >
+            {{ t("nav.ships.index") }}
+          </RouterLink>
+          <span class="ship-header__crumb-separator" aria-hidden="true">›</span>
           {{ model.manufacturer?.name }}
         </div>
       </div>
@@ -133,15 +134,19 @@ const { expanded, overflows } = useClampedText(descriptionEl, () => [
   }
 }
 
+// The way back to the list, in the manufacturer's line under the name rather
+// than on its own above it.
 .ship-header__crumb {
-  align-self: flex-start;
-  font-size: 0.9375rem;
-  color: $text-color;
+  color: inherit;
   text-decoration: none;
 
   &:hover {
     color: var(--color-lifted);
   }
+}
+
+.ship-header__crumb-separator {
+  margin: 0 6px;
 }
 
 .ship-header__title {

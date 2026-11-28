@@ -124,6 +124,13 @@ const openAvailability = () => {
       <Btn :to="{ name: 'ship-history', params: { slug: model.slug } }">
         <i class="fa-light fa-clock-rotate-left" />
         <span>{{ t("nav.shipHistory") }}</span>
+        <small
+          v-if="model.lastUpdatedAt"
+          class="ship-actions__hint"
+          data-test="ship-detail-updated"
+        >
+          {{ model.lastUpdatedAtLabel }}
+        </small>
       </Btn>
       <Btn v-if="model.media.brochure?.url" :href="model.media.brochure.url">
         <i class="fa-light fa-download" />
