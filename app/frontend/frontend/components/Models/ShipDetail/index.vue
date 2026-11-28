@@ -40,6 +40,11 @@ import { useMobile } from "@/shared/composables/useMobile";
 import { useLowPowerDevice } from "@/shared/composables/useLowPowerDevice";
 import { useWebpCheck } from "@/shared/composables/useWebpCheck";
 import { LOW_POWER_HOLO_SIZE_LIMIT } from "@/shared/components/HoloViewer/limits";
+import {
+  LOADOUT_ELEVATION,
+  STAGE_AZIMUTH,
+  STAGE_FRAMING_AZIMUTH,
+} from "@/shared/components/HoloViewer/stagePose";
 import { storeToRefs } from "pinia";
 import { useResizeObserver } from "@vueuse/core";
 import fallbackImageJpg from "@/images/fallback/store_image.jpg";
@@ -232,16 +237,6 @@ const advanced = computed(() => modelsStore.shipMetricsAdvanced);
 
 const PERFORMANCE_TARGET = "ship-detail-performance";
 
-// Where the stage's 3D model starts, in the viewer's degrees from +Z: ahead on
-// the port side, the direction of the ship's angled render. The viewer's own
-// default, side on, is what it is framed from.
-const STAGE_AZIMUTH = -135;
-const SIDE_AZIMUTH = -90;
-
-// The loadout holo also looks down on the ship, as its angled render does, so
-// the parts on its back show; raised along the orbit, it keeps its zoom.
-const LOADOUT_ELEVATION = 35;
-
 // The strip wraps to a second row on narrower stages, so the controls above it
 // follow its measured height.
 const figures = ref<InstanceType<typeof ShipDetailFigureStrip>>();
@@ -275,7 +270,7 @@ useResizeObserver(
           ref="loadoutHoloViewer"
           :model-slug="model.slug"
           :azimuth="STAGE_AZIMUTH"
-          :framing-azimuth="SIDE_AZIMUTH"
+          :framing-azimuth="STAGE_FRAMING_AZIMUTH"
           :orbit-elevation="LOADOUT_ELEVATION"
           class="ship-detail__visual"
           @unavailable="loadoutHolo = false"
@@ -284,7 +279,7 @@ useResizeObserver(
           v-else-if="holoOpen && holoModel"
           :models="[holoModel]"
           :azimuth="STAGE_AZIMUTH"
-          :framing-azimuth="SIDE_AZIMUTH"
+          :framing-azimuth="STAGE_FRAMING_AZIMUTH"
           class="ship-detail__visual"
         />
         <LazyImage
