@@ -69,7 +69,7 @@ const figures = computed<Figure[]>(() => {
     {
       key: "crew",
       label: t("model.crew"),
-      value: toNumber(crew.value || "", "people"),
+      value: crew.value ? toNumber(crew.value) : toNumber(""),
       unit: metrics.beds
         ? `· ${t("model.beds", { count: metrics.beds })}`
         : undefined,
@@ -173,12 +173,13 @@ const figures = computed<Figure[]>(() => {
   font-size: 1rem;
   font-weight: 600;
   color: var(--color-lifted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
+// On a line of its own, so a long one -- "SCU · with modules" -- never cuts
+// the figure short.
 .figure-strip__unit {
+  display: block;
+  margin-top: 2px;
   font-family: "Open Sans", sans-serif;
   font-size: 0.6875rem;
   font-weight: 600;
