@@ -103,6 +103,52 @@ module Oauth
       assert_equal "/oauth-applications/?aasmStateEq=pending", notification.link
     end
 
+    test "approving the last pending application archives the review notification" do
+      admin_user = create(:admin_user, :super_admin)
+      application = create(:oauth_application, :pending)
+
+      application.approve
+      application.save!
+
+      notification = AdminNotification.find_by!(admin_user:, notification_type: "oauth_application_review")
+      assert_predicate notification, :archived?
+    end
+
+    test "rejecting one of several pending applications recounts the review notification" do
+      admin_user = create(:admin_user, :super_admin)
+      older = create(:oauth_application, :pending, name: "Older")
+      newer = create(:oauth_application, :pending, name: "Newer")
+
+      newer.reject
+      newer.rejection_reason = "Not a real client"
+      newer.save!
+
+      notification = AdminNotification.find_by!(admin_user:, notification_type: "oauth_application_review")
+      assert_not notification.archived?
+      assert_equal "1 OAuth application awaiting review", notification.title
+      assert_match older.name, notification.body
+      assert_equal 2, notification.occurrences
+    end
+
+    test "deleting the last pending application archives the review notification" do
+      admin_user = create(:admin_user, :super_admin)
+      application = create(:oauth_application, :pending)
+
+      application.destroy!
+
+      assert_predicate AdminNotification.find_by!(admin_user:, notification_type: "oauth_application_review"), :archived?
+    end
+
+    test "an approved application sent back to review reports itself again" do
+      admin_user = create(:admin_user, :super_admin)
+      application = create(:oauth_application)
+
+      application.update!(redirect_uri: "https://elsewhere.example/callback")
+
+      notification = AdminNotification.find_by!(admin_user:, notification_type: "oauth_application_review")
+      assert_equal "1 OAuth application awaiting review", notification.title
+    end
+
     test "counts each person holding an unrevoked token once" do
       application = create(:oauth_application)
       person = create(:user)

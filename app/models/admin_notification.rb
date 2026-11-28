@@ -279,6 +279,24 @@ class AdminNotification < ApplicationRecord
   end
   private_class_method :upsert_for
 
+  # For a report whose subject changed without anything new happening: the
+  # unread row is corrected in place, with no toast and no extra occurrence.
+  def self.revise!(type:, dedupe_key:, title:, body: nil)
+    inbox.unread.where(notification_type: type, dedupe_key:).find_each do |notification|
+      notification.update!(title:, body:)
+    end
+  end
+
+  # For a report that no longer holds, such as a queue that has emptied: the
+  # unread row is archived rather than left to promise work that is gone.
+  def self.withdraw!(type:, dedupe_key:)
+    inbox.unread.where(notification_type: type, dedupe_key:).group_by(&:admin_user).each do |admin_user, notifications|
+      notifications.each(&:archive!)
+
+      broadcast_settled(admin_user, notifications.map(&:id))
+    end
+  end
+
   def self.resolve_body(body, earlier_body)
     body.respond_to?(:call) ? body.call(earlier_body) : body
   end
