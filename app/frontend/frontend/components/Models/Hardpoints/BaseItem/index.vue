@@ -80,6 +80,16 @@ const changed = computed(() =>
   props.hardpoints.some((hp) => changedHardpoints.value?.has(hp.id)),
 );
 
+// Rows the page points at from elsewhere, such as the parts a blueprint marks.
+const highlightedHardpoints = inject<Ref<Set<string> | undefined>>(
+  "hardpointsHighlighted",
+  ref(undefined),
+);
+
+const highlighted = computed(() =>
+  props.hardpoints.some((hp) => highlightedHardpoints.value?.has(hp.id)),
+);
+
 const craftedHardpoints = inject<Ref<Set<string> | undefined>>(
   "hardpointsCrafted",
   ref(undefined),
@@ -194,6 +204,7 @@ const hardpointNames = computed(() => {
     v-show="!stackExpanded"
     :count="count"
     :intended="intended"
+    :highlighted="highlighted"
     :class="{
       'hardpoint-item--clickable': isGroup || collapsible,
       'hardpoint-item--changed': changed,

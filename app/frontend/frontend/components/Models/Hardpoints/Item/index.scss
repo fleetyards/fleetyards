@@ -55,6 +55,11 @@
   }
 }
 
+.hardpoint-item__inner--highlighted {
+  border-color: $primary;
+  background: rgba($primary, 0.08);
+}
+
 // The row content wraps, so a narrow card (a phone, or a metrics card at
 // three-up) drops the gold headline onto its own line instead of squeezing the
 // component name down to a few clipped characters. Each part declares a

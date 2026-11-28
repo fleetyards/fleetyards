@@ -11,11 +11,14 @@ import HardpointQuantity from "@/frontend/components/Models/Hardpoints/Quantity/
 type Props = {
   count?: number;
   intended?: boolean;
+  // Picked out from outside the list, as the blueprint does for a part shown on it.
+  highlighted?: boolean;
 };
 
 withDefaults(defineProps<Props>(), {
   count: undefined,
   intended: false,
+  highlighted: false,
 });
 
 const inner = ref<HTMLElement>();
@@ -93,7 +96,10 @@ const wrappedStyle = computed(() =>
       <div
         ref="inner"
         class="hardpoint-item__inner"
-        :class="{ 'hardpoint-item__inner--wrapped': wrapped }"
+        :class="{
+          'hardpoint-item__inner--wrapped': wrapped,
+          'hardpoint-item__inner--highlighted': highlighted,
+        }"
         :style="wrappedStyle"
       >
         <div ref="content" class="hardpoint-item__content">

@@ -70,6 +70,11 @@ type Props = {
   crafted?: Set<string>;
   // Whose fitting it is, to remember the reader's folded cards against.
   loadoutId?: string;
+  // The ids of hardpoints the page points at from elsewhere.
+  highlighted?: Set<string>;
+  // A selector the summary figures move to when a layout shows them apart from
+  // the hardpoint cards.
+  summaryTarget?: string;
 };
 
 const props = withDefaults(defineProps<Props>(), {
@@ -78,6 +83,8 @@ const props = withDefaults(defineProps<Props>(), {
   changed: undefined,
   crafted: undefined,
   loadoutId: undefined,
+  highlighted: undefined,
+  summaryTarget: undefined,
 });
 
 const modelsStore = useModelsStore();
@@ -136,6 +143,11 @@ const metricsAdvanced = computed(() => modelsStore.shipMetricsAdvanced);
 provide(
   "hardpointsChanged",
   computed(() => props.changed),
+);
+
+provide(
+  "hardpointsHighlighted",
+  computed(() => props.highlighted),
 );
 
 provide(
@@ -459,17 +471,23 @@ useMetricsMasonry(metricsGrid);
           @toggle="modelsStore.toggleShipMetricsAdvanced()"
         />
       </div>
-      <SummaryFigures
-        v-if="showMetrics && !metricsAdvanced"
-        :model="model"
-        :cargo-holds="cargoHolds"
-        :dps="summaryCombat.dps.total"
-        :missile-damage="summaryCombat.missileDamage"
-        :shield-hp="summaryShield.totalHp"
-        :fitted-holds="!!fitting"
-        :loading="loadingHardpoints"
-        :pending="isLoading"
-      />
+      <Teleport
+        :to="summaryTarget || 'body'"
+        :disabled="!summaryTarget"
+        defer
+      >
+        <SummaryFigures
+          v-if="showMetrics && !metricsAdvanced"
+          :model="model"
+          :cargo-holds="cargoHolds"
+          :dps="summaryCombat.dps.total"
+          :missile-damage="summaryCombat.missileDamage"
+          :shield-hp="summaryShield.totalHp"
+          :fitted-holds="!!fitting"
+          :loading="loadingHardpoints"
+          :pending="isLoading"
+        />
+      </Teleport>
       <div
         v-if="showMetrics && metricsAdvanced"
         ref="metricsGrid"
