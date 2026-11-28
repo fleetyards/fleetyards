@@ -2028,10 +2028,12 @@ onBeforeRender(({ delta, elapsed }) => {
   if (pointer.moved) {
     pointer.moved = false;
     const entry = pick(pointer.x, pointer.y);
-    const zone = entry ? null : pickZone(pointer.x, pointer.y);
-    hoverKey.value = entry?.key ?? zone?.key ?? null;
-    hoverZone = !!zone;
+    hoverKey.value = entry?.key ?? null;
     if (element) element.style.cursor = entry ? "pointer" : "";
+    zoneKey = entry ? null : (pickZone(pointer.x, pointer.y)?.key ?? null);
+  } else if (zoneKey) {
+    // The view moves under a still pointer as it zooms or flies.
+    zoneKey = pickZone(pointer.x, pointer.y)?.key ?? null;
   }
 
   // The camera has moved since the last render, and its matrices with it:
@@ -2050,9 +2052,10 @@ const canvas = (): HTMLCanvasElement | null => {
 };
 
 const hoverKey = shallowRef<string | null>(null);
-// The pointer is on the armistice zone of the place it hovers, not on the
-// place.
-let hoverZone = false;
+// The place whose armistice zone is under the pointer, where no marker is.
+// Kept apart from the hovered marker: the zone is not its place, which is
+// not raised or named for it.
+let zoneKey: string | null = null;
 
 const pick = (clientX: number, clientY: number): StarmapItem | null => {
   const element = canvas();
@@ -2113,8 +2116,17 @@ const pickZone = (clientX: number, clientY: number): StarmapItem | null => {
     const y = ((1 - projected.y) / 2) * rect.height + rect.top;
     const away = cameraWorld.distanceTo(shell.position);
     const radius = silhouette(shell.scale.x, away) / framePerPixel;
+    if (Math.hypot(x - clientX, y - clientY) >= radius) continue;
 
-    if (Math.hypot(x - clientX, y - clientY) < radius && radius < bestRadius) {
+    // A body in front of the zone hides it where the pointer is over it.
+    const inFront = discs.some(
+      (disc) =>
+        disc.away < away &&
+        Math.hypot(disc.x + rect.left - clientX, disc.y + rect.top - clientY) <
+          disc.across,
+    );
+
+    if (!inFront && radius < bestRadius) {
       best = key;
       bestRadius = radius;
     }
@@ -2170,7 +2182,7 @@ const onPointerEnd = (event: PointerEvent) => {
 
 const onPointerLeave = () => {
   hoverKey.value = null;
-  hoverZone = false;
+  zoneKey = null;
 };
 
 // Where the hovered thing sits on screen, sent on whenever it moves by a
@@ -2184,15 +2196,16 @@ const reportHover = (cam: PerspectiveCamera, element: HTMLCanvasElement) => {
 
   // Over the zone the tooltip follows the pointer: the zone has no one
   // point to sit over.
-  if (entry && hoverZone) {
+  const zoned = zoneKey ? byKey.value.get(zoneKey) : undefined;
+  if (zoned) {
     const rect = element.getBoundingClientRect();
     const x = Math.round(pointer.x - rect.left);
     const y = Math.round(pointer.y - rect.top);
-    const signature = `zone|${entry.key}|${x}|${y}`;
+    const signature = `zone|${zoned.key}|${x}|${y}`;
     if (signature === reported) return;
     reported = signature;
 
-    emit("hover", { item: entry, x, y, group: [], zone: true });
+    emit("hover", { item: zoned, x, y, group: [], zone: true });
     return;
   }
 
