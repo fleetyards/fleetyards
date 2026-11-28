@@ -56,6 +56,8 @@ module Oauth
       if: -> { approved? && (redirect_uri_changed? || scopes_changed?) }
 
     after_create_commit :report_for_review, if: :pending?
+    after_commit :sync_review_report, on: %i[update destroy],
+      if: -> { destroyed? ? pending? : saved_change_to_aasm_state&.include?("pending") }
 
     # `whiny_transitions: false` matches the other state machines here, and
     # timestamps fill `approved_at` / `rejected_at`. Both events transition with
@@ -118,17 +120,41 @@ module Oauth
     # registration spree into an inbox nobody can read — and since anyone can
     # sign up, a per-user cap would not prevent that.
     private def report_for_review
-      waiting = self.class.pending_review.count
-
       AdminNotification.notify!(
         type: :oauth_application_review,
-        title: "#{waiting} OAuth #{"application".pluralize(waiting)} awaiting review",
-        body: owner.is_a?(User) ? "Most recent: #{name}, registered by #{owner.username}" : "Most recent: #{name}",
+        **review_report,
         severity: :info,
         link: "/oauth-applications/?aasmStateEq=pending",
-        record: self,
         dedupe_key: "oauth_application_review"
       )
+    end
+
+    # A review that leaves the notification counting it sends the operator to
+    # a filtered list that no longer holds the application.
+    private def sync_review_report
+      return report_for_review if pending? && !destroyed?
+
+      as_of = Time.current
+      report = review_report
+
+      if report[:record]
+        AdminNotification.revise!(
+          type: :oauth_application_review, dedupe_key: "oauth_application_review", as_of:, **report
+        )
+      else
+        AdminNotification.withdraw!(type: :oauth_application_review, dedupe_key: "oauth_application_review", as_of:)
+      end
+    end
+
+    private def review_report
+      waiting = self.class.pending_review.count
+      latest = self.class.pending_review.includes(:owner).order(created_at: :desc).first
+
+      {
+        record: latest,
+        title: "#{waiting} OAuth #{"application".pluralize(waiting)} awaiting review",
+        body: latest&.owner.is_a?(User) ? "Most recent: #{latest.name}, registered by #{latest.owner.username}" : "Most recent: #{latest&.name}"
+      }
     end
   end
 end
