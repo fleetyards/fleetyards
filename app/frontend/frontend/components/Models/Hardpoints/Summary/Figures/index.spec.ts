@@ -76,4 +76,12 @@ describe("HardpointsSummaryFigures", () => {
 
     expect(wrapper.find(figure("crew")).exists()).toBe(false);
   });
+
+  it("counts the ship's inventory when it is given", async () => {
+    const wrapper = await mountWithDefaults(Component, {
+      props: { model, inventory: 8.9 },
+    });
+
+    expect(wrapper.find(figure("inventory")).text()).toContain("SCU");
+  });
 });

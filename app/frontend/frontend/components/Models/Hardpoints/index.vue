@@ -78,6 +78,8 @@ type Props = {
   // Count the crew positions among the figures and give them a card in
   // advanced mode, where the page has no list of its own for them.
   crewPositions?: boolean;
+  // Count the ship's own inventory among the figures, beside its cargo.
+  inventory?: boolean;
 };
 
 const props = withDefaults(defineProps<Props>(), {
@@ -88,6 +90,7 @@ const props = withDefaults(defineProps<Props>(), {
   loadoutId: undefined,
   summaryTarget: undefined,
   crewPositions: false,
+  inventory: false,
 });
 
 const modelsStore = useModelsStore();
@@ -490,6 +493,11 @@ useMetricsMasonry(metricsGrid);
           :loading="loadingHardpoints"
           :pending="isLoading"
           :crew-positions="crewPositionList"
+          :inventory="
+            inventory
+              ? (model.metrics.personalInventory ?? undefined)
+              : undefined
+          "
         />
       </Teleport>
       <div

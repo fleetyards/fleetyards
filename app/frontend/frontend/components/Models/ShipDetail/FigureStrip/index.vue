@@ -18,10 +18,13 @@ import { servicingAreaSize } from "@/shared/utils/LandingServices";
 type Props = {
   model: Model;
   state?: ModelStateEnum;
+  // The cargo and inventory are on the page's summary figures already.
+  holdsElsewhere?: boolean;
 };
 
 const props = withDefaults(defineProps<Props>(), {
   state: ModelStateEnum.FLIGHT,
+  holdsElsewhere: false,
 });
 
 const { t, toNumber } = useI18n();
@@ -104,6 +107,8 @@ const figures = computed<Figure[]>(() => {
         : undefined,
     },
   ];
+
+  if (props.holdsElsewhere) return list;
 
   if (metrics.personalInventory) {
     list.push({

@@ -110,6 +110,7 @@ describe("ShipDetail", () => {
     const hardpoints = wrapper.findComponent({ name: "Hardpoints" });
     expect(hardpoints.props("summaryTarget")).toBe("#ship-detail-performance");
     expect(hardpoints.props("crewPositions")).toBe(true);
+    expect(hardpoints.props("inventory")).toBe(true);
   });
 
   it("puts the 3D model on the stage of a ship that has one", async () => {

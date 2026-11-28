@@ -34,6 +34,8 @@ interface Props {
   // The crew positions to count, where the page shows them here rather than
   // on their own.
   crewPositions?: ModelPosition[];
+  // The ship's own inventory, where the page shows it here beside the cargo.
+  inventory?: number;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -45,6 +47,7 @@ const props = withDefaults(defineProps<Props>(), {
   loading: false,
   pending: false,
   crewPositions: undefined,
+  inventory: undefined,
 });
 
 interface Figure {
@@ -156,6 +159,15 @@ const figures = computed<Figure[]>(() => {
       key: "cargo",
       label: t("model.cargo"),
       value: number(cargo),
+      unit: "SCU",
+    });
+  }
+
+  if (props.inventory) {
+    list.push({
+      key: "inventory",
+      label: t("labels.shipDetail.inventory"),
+      value: String(toNumber(props.inventory)),
       unit: "SCU",
     });
   }
