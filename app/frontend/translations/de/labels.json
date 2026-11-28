@@ -1,6 +1,31 @@
 {
   "de": {
     "labels": {
+      "shipDetail": {
+        "services": "Services",
+        "blueprint": "Bauplan",
+        "scale": "%{distance} · alle Ansichten maßstabsgetreu",
+        "sourceHolo": "aus dem 3D-Modell gerendert",
+        "sourceFleetchart": "aus den Flottenbildern",
+        "show": "Zeigen",
+        "loadout": "Loadout",
+        "stock": "Serie",
+        "figures": "Eckdaten",
+        "views": {
+          "top": "Oben",
+          "side": "Seite",
+          "front": "Vorne",
+          "rear": "Hinten",
+          "store": "Shop",
+          "angled": "Schräg"
+        },
+        "markers": {
+          "guns": "Waffen",
+          "missiles": "Raketen",
+          "countermeasures": "Gegenmaßnahmen",
+          "thrusters": "Triebwerke"
+        }
+      },
       "enlist": {
         "code": "Referral-Code"
       },

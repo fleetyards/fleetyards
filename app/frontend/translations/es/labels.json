@@ -1,6 +1,31 @@
 {
   "es": {
     "labels": {
+      "shipDetail": {
+        "services": "Servicios",
+        "blueprint": "Plano",
+        "scale": "%{distance} · todas las vistas a escala",
+        "sourceHolo": "renderizado del modelo 3D",
+        "sourceFleetchart": "de las imágenes de flota",
+        "show": "Mostrar",
+        "loadout": "Equipamiento",
+        "stock": "De serie",
+        "figures": "Datos clave",
+        "views": {
+          "top": "Superior",
+          "side": "Lateral",
+          "front": "Frontal",
+          "rear": "Trasera",
+          "store": "Tienda",
+          "angled": "En ángulo"
+        },
+        "markers": {
+          "guns": "Armas",
+          "missiles": "Misiles",
+          "countermeasures": "Contramedidas",
+          "thrusters": "Propulsores"
+        }
+      },
       "enlist": {
         "code": "Código de referido"
       },

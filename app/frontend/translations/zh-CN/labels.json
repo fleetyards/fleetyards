@@ -1,6 +1,31 @@
 {
   "zh-CN": {
     "labels": {
+      "shipDetail": {
+        "services": "服务",
+        "blueprint": "蓝图",
+        "scale": "%{distance} · 所有视图按比例",
+        "sourceHolo": "由 3D 模型渲染",
+        "sourceFleetchart": "来自舰队图",
+        "show": "显示",
+        "loadout": "配装",
+        "stock": "原厂",
+        "figures": "关键数据",
+        "views": {
+          "top": "俯视",
+          "side": "侧视",
+          "front": "前视",
+          "rear": "后视",
+          "store": "商店",
+          "angled": "斜视"
+        },
+        "markers": {
+          "guns": "武器",
+          "missiles": "导弹",
+          "countermeasures": "干扰弹",
+          "thrusters": "推进器"
+        }
+      },
       "enlist": {
         "code": "邀请码"
       },

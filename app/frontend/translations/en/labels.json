@@ -1,6 +1,31 @@
 {
   "en": {
     "labels": {
+      "shipDetail": {
+        "services": "Services",
+        "blueprint": "Blueprint",
+        "scale": "%{distance} · all views to scale",
+        "sourceHolo": "rendered from the 3D model",
+        "sourceFleetchart": "from fleetchart images",
+        "show": "Show",
+        "loadout": "Loadout",
+        "stock": "Stock",
+        "figures": "Key figures",
+        "views": {
+          "top": "Top",
+          "side": "Side",
+          "front": "Front",
+          "rear": "Rear",
+          "store": "Store",
+          "angled": "Angled"
+        },
+        "markers": {
+          "guns": "Guns",
+          "missiles": "Missiles",
+          "countermeasures": "Countermeasures",
+          "thrusters": "Thrusters"
+        }
+      },
       "enlist": {
         "code": "Referral code"
       },
