@@ -32142,6 +32142,7 @@ components:
       - oauth-patreon
       - oauth-twitch
       - paint_booth
+      - ship_detail_redesign
       - starmap
       x-enumNames:
       - DRESSING_ROOM
@@ -32166,6 +32167,7 @@ components:
       - OAUTH_PATREON
       - OAUTH_TWITCH
       - PAINT_BOOTH
+      - SHIP_DETAIL_REDESIGN
       - STARMAP
       title: FeatureFlagName
     FeatureNamesList:
