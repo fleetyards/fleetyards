@@ -61,6 +61,10 @@
       "zoom": "Zoom",
       "zoomIn": "Zoom in",
       "zoomOut": "Zoom out",
+      "armistice": {
+        "title": "Armistice zone",
+        "text": "Weapons are locked around %{name}."
+      },
       "groups": {
         "system": "Systems",
         "star": "Stars",

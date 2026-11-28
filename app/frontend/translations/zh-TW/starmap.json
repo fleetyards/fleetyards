@@ -61,6 +61,10 @@
       "zoom": "縮放",
       "zoomIn": "放大",
       "zoomOut": "縮小",
+      "armistice": {
+        "title": "停戰區",
+        "text": "%{name} 周圍的武器已鎖定。"
+      },
       "groups": {
         "system": "星系",
         "star": "恆星",

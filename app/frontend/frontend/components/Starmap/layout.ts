@@ -64,6 +64,18 @@ export interface StarmapItem {
   armistice: StarmapSphere | null;
 }
 
+/**
+ * What is under the pointer, and where on the canvas the tooltip about it
+ * goes, in CSS pixels.
+ */
+export interface StarmapHover {
+  item: StarmapItem;
+  x: number;
+  y: number;
+  // The pointer is on the armistice zone around the item, not on the item.
+  zone: boolean;
+}
+
 export interface StarmapSphere {
   position: StarmapVector;
   radius: number;

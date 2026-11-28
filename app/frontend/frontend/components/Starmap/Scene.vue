@@ -42,6 +42,7 @@ import { sun, surfaceTexture, type StarmapSun } from "./bodies";
 import { disposeMarkers, markerOf, markerTexture } from "./icons";
 import { silhouette } from "./screen";
 import type {
+  StarmapHover,
   StarmapItem,
   StarmapRole,
   StarmapScene,
@@ -88,7 +89,7 @@ const emit = defineEmits<{
   release: [];
   // What is under the pointer and where it is on the canvas, in CSS pixels,
   // for the tooltip over it; null once nothing is.
-  hover: [hovered: { item: StarmapItem; x: number; y: number } | null];
+  hover: [hovered: StarmapHover | null];
 }>();
 
 const { camera, controls, renderer } = useTres();
@@ -1577,6 +1578,9 @@ const onFarSide = (entry: StarmapItem, at: Vector3) => {
 
 // --- Per frame ---
 
+// The angle one pixel of the canvas covers, as of the last frame.
+let framePerPixel = 1;
+
 const discs: {
   key: string;
   x: number;
@@ -1675,6 +1679,7 @@ onBeforeRender(({ delta, elapsed }) => {
   }
 
   const perPixel = (2 * Math.tan((cam.fov * Math.PI) / 360)) / height;
+  framePerPixel = perPixel;
   farSide.clear();
 
   // Where each body sits on screen and how wide it is drawn: a marker that
@@ -1909,7 +1914,9 @@ onBeforeRender(({ delta, elapsed }) => {
   if (pointer.moved) {
     pointer.moved = false;
     const entry = pick(pointer.x, pointer.y);
-    hoverKey.value = entry?.key ?? null;
+    const zone = entry ? null : pickZone(pointer.x, pointer.y);
+    hoverKey.value = entry?.key ?? zone?.key ?? null;
+    hoverZone = !!zone;
     if (element) element.style.cursor = entry ? "pointer" : "";
   }
 
@@ -1929,6 +1936,9 @@ const canvas = (): HTMLCanvasElement | null => {
 };
 
 const hoverKey = shallowRef<string | null>(null);
+// The pointer is on the armistice zone of the place it hovers, not on the
+// place.
+let hoverZone = false;
 
 const pick = (clientX: number, clientY: number): StarmapItem | null => {
   const element = canvas();
@@ -1966,6 +1976,37 @@ const pick = (clientX: number, clientY: number): StarmapItem | null => {
   }
 
   return best;
+};
+
+// The armistice zone under the pointer, as the place it is around: the
+// smallest, where one lies inside another.
+const pickZone = (clientX: number, clientY: number): StarmapItem | null => {
+  const element = canvas();
+  const cam = camera.value;
+  if (!element || !cam) return null;
+
+  const rect = element.getBoundingClientRect();
+  let best: string | null = null;
+  let bestRadius = Infinity;
+
+  for (const [key, shell] of armisticeShells) {
+    if (!shell.visible) continue;
+
+    projected.copy(shell.position).sub(origin).project(cam);
+    if (projected.z > 1) continue;
+
+    const x = ((projected.x + 1) / 2) * rect.width + rect.left;
+    const y = ((1 - projected.y) / 2) * rect.height + rect.top;
+    const away = cameraWorld.distanceTo(shell.position);
+    const radius = silhouette(shell.scale.x, away) / framePerPixel;
+
+    if (Math.hypot(x - clientX, y - clientY) < radius && radius < bestRadius) {
+      best = key;
+      bestRadius = radius;
+    }
+  }
+
+  return best ? (byKey.value.get(best) ?? null) : null;
 };
 
 const pointer = { x: 0, y: 0, moved: false, downX: 0, downY: 0 };
@@ -2015,6 +2056,7 @@ const onPointerEnd = (event: PointerEvent) => {
 
 const onPointerLeave = () => {
   hoverKey.value = null;
+  hoverZone = false;
 };
 
 // Where the hovered thing sits on screen, sent on whenever it moves by a
@@ -2025,6 +2067,20 @@ const hovered = new Vector3();
 const reportHover = (cam: PerspectiveCamera, element: HTMLCanvasElement) => {
   const entry = hoverKey.value ? byKey.value.get(hoverKey.value) : undefined;
   const mesh = entry ? meshes.get(entry.key) : undefined;
+
+  // Over the zone the tooltip follows the pointer: the zone has no one
+  // point to sit over.
+  if (entry && hoverZone) {
+    const rect = element.getBoundingClientRect();
+    const x = Math.round(pointer.x - rect.left);
+    const y = Math.round(pointer.y - rect.top);
+    const signature = `zone|${entry.key}|${x}|${y}`;
+    if (signature === reported) return;
+    reported = signature;
+
+    emit("hover", { item: entry, x, y, zone: true });
+    return;
+  }
 
   if (!entry || !mesh?.visible) {
     if (reported) emit("hover", null);
@@ -2050,7 +2106,7 @@ const reportHover = (cam: PerspectiveCamera, element: HTMLCanvasElement) => {
   if (signature === reported) return;
   reported = signature;
 
-  emit("hover", { item: entry, x, y: y - lift });
+  emit("hover", { item: entry, x, y: y - lift, zone: false });
 };
 
 // A drag turns the view; only a click picks.

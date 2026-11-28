@@ -61,6 +61,10 @@
       "zoom": "缩放",
       "zoomIn": "放大",
       "zoomOut": "缩小",
+      "armistice": {
+        "title": "停战区",
+        "text": "%{name} 周围的武器已锁定。"
+      },
       "groups": {
         "system": "星系",
         "star": "恒星",

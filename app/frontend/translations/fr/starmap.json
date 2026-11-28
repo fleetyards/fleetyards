@@ -61,6 +61,10 @@
       "zoom": "Zoom",
       "zoomIn": "Zoomer",
       "zoomOut": "Dézoomer",
+      "armistice": {
+        "title": "Zone d'armistice",
+        "text": "Les armes sont verrouillées autour de %{name}."
+      },
       "groups": {
         "system": "Systèmes",
         "star": "Étoiles",

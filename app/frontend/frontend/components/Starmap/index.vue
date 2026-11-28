@@ -37,6 +37,7 @@ import {
   chainOf,
   systemScene,
   systemsScene,
+  type StarmapHover,
   type StarmapItem,
   type StarmapScene as Scene,
 } from "./layout";
@@ -500,17 +501,17 @@ const facts = computed(() => factsOf(focused.value));
 
 // What is under the pointer, for the tooltip over it. Not shown for what is
 // focused: the card already says all of it.
-const hovered = shallowRef<{ item: StarmapItem; x: number; y: number } | null>(
-  null,
-);
+const hovered = shallowRef<StarmapHover | null>(null);
 
 const tooltip = computed(() => {
   const target = hovered.value;
-  if (!target || target.item.key === focusKey.value) return null;
-  if (target.item.role === "system") return null;
+  if (!target || target.item.role === "system") return null;
+
+  const card = !target.zone && target.item.key !== focusKey.value;
+  if (!card && !target.zone) return null;
 
   // Below the place where above it would run off the top of the map.
-  return { ...target, below: target.y < HOVER_CARD_ROOM };
+  return { ...target, card, below: target.y < HOVER_CARD_ROOM };
 });
 
 const HOVER_CARD_ROOM = 300;
@@ -518,7 +519,9 @@ const HOVER_CARD_ROOM = 300;
 // The hover card every place link in the app opens, for what is under the
 // pointer. Fetched once the pointer rests on a place, so sweeping across the
 // map does not ask for every marker it passes.
-const hoveredSlug = computed(() => tooltip.value?.item.slug ?? "");
+const hoveredSlug = computed(() =>
+  tooltip.value?.card ? tooltip.value.item.slug : "",
+);
 const restingSlug = refDebounced(hoveredSlug, 250);
 
 const { data: hoverLocation, isPending: hoverPending } = useLocation(
@@ -526,8 +529,18 @@ const { data: hoverLocation, isPending: hoverPending } = useLocation(
   { query: { enabled: computed(() => !!restingSlug.value) } },
 );
 
+// The zone note waits for the pointer to rest as the card does: zoomed onto
+// a city, its zone fills the view and every sweep across it would open one.
+const hoveredTarget = computed(() =>
+  tooltip.value ? `${tooltip.value.zone}|${tooltip.value.item.key}` : "",
+);
+const restingTarget = refDebounced(hoveredTarget, 250);
+
 const hoverCardReady = computed(
-  () => !!tooltip.value && restingSlug.value === hoveredSlug.value,
+  () =>
+    !!tooltip.value &&
+    restingTarget.value === hoveredTarget.value &&
+    (!tooltip.value.card || restingSlug.value === hoveredSlug.value),
 );
 
 watch(
@@ -859,7 +872,18 @@ watch(
           :style="{ left: `${tooltip.x}px`, top: `${tooltip.y}px` }"
           data-test="starmap-tooltip"
         >
+          <div
+            v-if="tooltip.zone"
+            class="starmap__hover-note"
+            data-test="starmap-armistice-tooltip"
+          >
+            <strong>{{ t("starmap.armistice.title") }}</strong>
+            <span>
+              {{ t("starmap.armistice.text", { name: tooltip.item.name }) }}
+            </span>
+          </div>
           <LocationStatsCard
+            v-else-if="tooltip.card"
             :to="false"
             :name="tooltip.item.name"
             :location="hoverLocation"
@@ -1270,6 +1294,25 @@ $bottom: var(--starmap-bottom);
 
     &--below {
       transform: translate(-50%, 36px);
+    }
+  }
+
+  &__hover-note {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 12px;
+    font-size: 0.75rem;
+    line-height: 1.35;
+    color: var(--color-text);
+
+    strong {
+      font-weight: 600;
+      color: var(--color-lifted);
+    }
+
+    &:not(:first-child) {
+      border-top: 1px solid var(--color-edge);
     }
   }
 

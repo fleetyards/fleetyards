@@ -61,6 +61,10 @@
       "zoom": "Zoom",
       "zoomIn": "Acercar",
       "zoomOut": "Alejar",
+      "armistice": {
+        "title": "Zona de armisticio",
+        "text": "Las armas están bloqueadas alrededor de %{name}."
+      },
       "groups": {
         "system": "Sistemas",
         "star": "Estrellas",
