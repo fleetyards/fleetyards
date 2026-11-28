@@ -69,6 +69,7 @@ import {
   type PortraitOptions,
   renderPortrait,
 } from "@/shared/components/HoloViewer/portrait";
+import { renderBlueprintViews } from "@/shared/components/HoloViewer/blueprint";
 import type { HoloBox } from "@/shared/components/HoloViewer/boxes";
 import type { HoloCargoGrid } from "@/shared/components/HoloViewer/cargo";
 import type { HoloDoor } from "@/shared/components/HoloViewer/doors";
@@ -1085,7 +1086,9 @@ const PORTRAIT_TIMEOUT_MS = 60_000;
 
 // A head-and-shoulders picture of the figure once everything on it has
 // loaded; nothing when it never does.
-const capturePortrait = async (options: PortraitOptions = {}) => {
+// The renderer and scene once the model and everything on it have landed and
+// faded in; nothing when that never happens.
+const settledScene = async () => {
   try {
     await until(
       () =>
@@ -1112,15 +1115,32 @@ const capturePortrait = async (options: PortraitOptions = {}) => {
   const scene = context?.scene?.value as Scene | undefined;
   if (!renderer?.domElement || !scene || !framed.value) return null;
 
-  return renderPortrait(renderer, scene, framed.value.scene, {
+  return { renderer, scene, model: framed.value.scene };
+};
+
+const capturePortrait = async (options: PortraitOptions = {}) => {
+  const settled = await settledScene();
+  if (!settled) return null;
+
+  return renderPortrait(settled.renderer, settled.scene, settled.model, {
     azimuth: props.azimuth,
     elevation: props.elevation,
     ...options,
   });
 };
 
+// The model from above, the port side, the front and the rear, at one scale,
+// with where each mount sits on every view.
+const captureBlueprint = async () => {
+  const settled = await settledScene();
+  if (!settled) return null;
+
+  return renderBlueprintViews(settled.renderer, settled.scene, settled.model);
+};
+
 defineExpose({
   capturePortrait,
+  captureBlueprint,
   fullscreen: internalFullscreen,
   enableFullscreen,
   disableFullscreen,
