@@ -2769,6 +2769,7 @@
         "online": "En línea",
         "offline": "Desconectado",
         "onlineHidden": "En línea, oculto para los demás",
+        "you": "Tú",
         "lastActiveAt": "Última actividad",
         "confirmedAt": "Confirmado el",
         "dateFormat": "Formato de fecha",

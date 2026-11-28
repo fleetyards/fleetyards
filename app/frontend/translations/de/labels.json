@@ -2769,6 +2769,7 @@
         "online": "Online",
         "offline": "Offline",
         "onlineHidden": "Online, für andere verborgen",
+        "you": "Du",
         "lastActiveAt": "Zuletzt aktiv",
         "confirmedAt": "Bestätigt am",
         "dateFormat": "Datumsformat",

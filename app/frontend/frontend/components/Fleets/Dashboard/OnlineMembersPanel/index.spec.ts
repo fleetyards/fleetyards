@@ -39,7 +39,7 @@ vi.mock("@/services/fyApi", async () => {
 
 const Stub = defineComponent({ render: () => h("div") });
 
-const mount = async () => {
+const mount = async (currentUser?: Record<string, unknown>) => {
   const router = createRouter({
     history: createWebHashHistory(),
     routes: [
@@ -53,6 +53,9 @@ const mount = async () => {
   const mounted = await mountWithDefaults<typeof Component>(Component, {
     props: { fleet: { slug: "maru" } as Fleet },
     plugins: [router],
+    initialState: currentUser
+      ? { session: { authenticated: true, currentUser } }
+      : undefined,
   });
   wrapper = mounted;
 
@@ -139,6 +142,31 @@ describe("FleetDashboardOnlineMembersPanel", () => {
       subject.findAll("[data-test='fleet-dashboard-online-friend']"),
     ).toHaveLength(1);
     expect(subject.find(".online-members__more").text()).toContain("1");
+  });
+
+  it("marks the reader and keeps them while the cable says otherwise", async () => {
+    online = {
+      totalCount: 2,
+      items: [
+        { userId: "me", username: "mortimer", friend: false },
+        { userId: "z", username: "zulu", friend: true },
+      ],
+    };
+
+    const subject = await mount({
+      id: "me",
+      username: "mortimer",
+      showOnlineStatus: false,
+    });
+
+    applyPresence({ userId: "me", online: false });
+    await nextTick();
+
+    expect(names(subject)).toEqual(["mortimer", "zulu"]);
+    expect(
+      subject.findAll("[data-test='fleet-dashboard-online-self']"),
+    ).toHaveLength(1);
+    expect(subject.findAll(".presence-dot-hidden")).toHaveLength(1);
   });
 
   // Pushes carry presence, so the panel follows them rather than polling.
