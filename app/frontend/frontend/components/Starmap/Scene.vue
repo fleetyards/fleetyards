@@ -1604,6 +1604,8 @@ const gatherGroups = (
     const mesh = meshes.get(entry.key);
     if (!(mesh instanceof Sprite) || !mesh.visible) continue;
     if ((fades.get(entry.key) ?? 1) < 0.5) continue;
+    // What is kept in view behind a body is drawn faintly and stands alone.
+    if (occluded(point.set(...entry.position))) continue;
 
     projected.copy(mesh.position).sub(origin).project(cam);
     if (projected.z > 1) continue;
@@ -1617,18 +1619,21 @@ const gatherGroups = (
     });
   }
 
-  // What the reader is on or pointing at is never folded into another, and
-  // otherwise what matters more stands for the rest.
-  const important = (entry: StarmapItem) =>
-    entry.key === props.focusKey || entry.key === hoverKey.value;
-  markers.sort((a, b) => {
-    if (important(a.entry) !== important(b.entry)) {
-      return important(a.entry) ? -1 : 1;
-    }
-    return a.entry.rank - b.entry.rank || a.key.localeCompare(b.key);
-  });
+  // What matters more stands for the rest. Grouped in the same order
+  // whatever is hovered, so pointing at a group does not regroup it.
+  markers.sort(
+    (a, b) => a.entry.rank - b.entry.rank || a.key.localeCompare(b.key),
+  );
 
-  groups = groupMarkers(markers);
+  // What the reader is on is never folded into another: it stands for its
+  // group instead.
+  groups = new Map(
+    [...groupMarkers(markers)].map(([head, members]) => {
+      const focused = members.find((key) => key === props.focusKey);
+      if (!focused) return [head, members];
+      return [focused, [head, ...members.filter((key) => key !== focused)]];
+    }),
+  );
 
   for (const members of groups.values()) {
     for (const key of members) {
@@ -1659,6 +1664,10 @@ const gatherGroups = (
 // Zooms in on a group until its places stand apart. False where the camera
 // is already as close as it goes, and the group is picked as its marker.
 const spreadGroup = (head: StarmapItem, members: string[]) => {
+  const cam = camera.value;
+  const element = canvas();
+  if (!(cam instanceof PerspectiveCamera) || !element) return false;
+
   const places = [
     head,
     ...members.flatMap((key) => byKey.value.get(key) ?? []),
@@ -1667,17 +1676,28 @@ const spreadGroup = (head: StarmapItem, members: string[]) => {
   for (const place of places) middle.add(point.set(...place.position));
   middle.divideScalar(places.length);
 
+  // Measured on screen, not in space: places lined up along the view are
+  // far apart in space and still on top of each other.
+  const onScreen = (at: Vector3) => {
+    projected.copy(at).sub(origin).project(cam);
+    return new Vector2(
+      ((projected.x + 1) / 2) * element.clientWidth,
+      ((1 - projected.y) / 2) * element.clientHeight,
+    );
+  };
+  const centre = onScreen(middle);
   const spread = Math.max(
-    ...places.map((place) => middle.distanceTo(point.set(...place.position))),
+    ...places.map((place) =>
+      onScreen(point.set(...place.position)).distanceTo(centre),
+    ),
+    1,
   );
+
   const before = zoom.goal;
   const previousOrigin = originGoal.clone();
 
   originGoal.copy(middle);
-  zoom.goal = Math.min(
-    zoom.distance * 0.5,
-    spread / (GROUP_SPREAD_PIXELS * framePerPixel),
-  );
+  zoom.goal = zoom.distance * Math.min(0.5, spread / GROUP_SPREAD_PIXELS);
   clampGoal();
 
   if (zoom.goal < zoom.distance * 0.9) {
@@ -2232,7 +2252,12 @@ const reportHover = (cam: PerspectiveCamera, element: HTMLCanvasElement) => {
   const group = (groups.get(entry.key) ?? []).flatMap(
     (key) => byKey.value.get(key) ?? [],
   );
-  const signature = `${entry.key}|${x}|${y - lift}|${group.length}`;
+  const signature = [
+    entry.key,
+    x,
+    y - lift,
+    ...group.map((place) => place.key),
+  ].join("|");
   if (signature === reported) return;
   reported = signature;
 

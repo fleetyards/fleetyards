@@ -5,11 +5,11 @@ export default {
 </script>
 
 <script lang="ts" setup>
-type Props = {
+interface Props {
   count: number;
   // Across, in pixels, of the marker it sits on.
   size: number;
-};
+}
 
 const props = defineProps<Props>();
 
@@ -34,9 +34,9 @@ const offset = computed(() => `${Math.round(props.size * 0.45)}px`);
   min-width: 15px;
   height: 15px;
   padding: 0 4px;
-  border: 1px solid rgb(238 238 238 / 55%);
+  border: 1px solid var(--color-edge-strong);
   border-radius: 8px;
-  background: rgb(18 20 23 / 92%);
+  background: var(--color-field);
   transform: translate(
     var(--starmap-group-offset),
     calc(var(--starmap-group-offset) * -1)
@@ -47,6 +47,6 @@ const offset = computed(() => `${Math.round(props.size * 0.45)}px`);
   text-align: center;
   white-space: nowrap;
   pointer-events: none;
-  color: #eee;
+  color: var(--color-lifted);
 }
 </style>
