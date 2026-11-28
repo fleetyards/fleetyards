@@ -237,6 +237,12 @@ const advanced = computed(() => modelsStore.shipMetricsAdvanced);
 
 const PERFORMANCE_TARGET = "ship-detail-performance";
 
+// Where the stage's 3D model starts, in the viewer's degrees from +Z: ahead on
+// the port side, the direction of the ship's angled render. The viewer's own
+// default, side on, is what it is framed from.
+const STAGE_AZIMUTH = -135;
+const SIDE_AZIMUTH = -90;
+
 // The strip wraps to a second row on narrower stages, so the controls above it
 // follow its measured height.
 const figures = ref<InstanceType<typeof ShipDetailFigureStrip>>();
@@ -263,16 +269,22 @@ useResizeObserver(
   >
     <div class="ship-detail__hero">
       <div class="ship-detail__stage" data-test="ship-detail-stage">
+        <!-- Both open on the ship from ahead on its port side, as its angled
+             render shows it, at the zoom a side-on start gives. -->
         <ModelLoadoutHolo
           v-if="holoOpen && loadoutHoloShown"
           ref="loadoutHoloViewer"
           :model-slug="model.slug"
+          :azimuth="STAGE_AZIMUTH"
+          :framing-azimuth="SIDE_AZIMUTH"
           class="ship-detail__visual"
           @unavailable="loadoutHolo = false"
         />
         <HoloViewer
           v-else-if="holoOpen && holoModel"
           :models="[holoModel]"
+          :azimuth="STAGE_AZIMUTH"
+          :framing-azimuth="SIDE_AZIMUTH"
           class="ship-detail__visual"
         />
         <LazyImage
