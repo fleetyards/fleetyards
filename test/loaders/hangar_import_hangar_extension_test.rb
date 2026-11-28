@@ -39,6 +39,18 @@ class HangarImportHangarExtensionTest < ActiveSupport::TestCase
     assert_empty Vehicle.where(user_id: @user.id, model: [ursa, pisces], loaner: false, bundled: false)
   end
 
+  test "a Carrack sold with the C8X bundles the C8X in place of the C8" do
+    carrack = Model.find_by!(name: "Carrack")
+    c8x = Model.find_by!(name: "C8X Pisces Expedition")
+    ModelSnubCraft.create!(model: carrack, snub_craft: Model.find_by!(name: "C8 Pisces"))
+
+    result = ::HangarImporter.new(import_of_example).run
+
+    vehicle = Vehicle.find_by!(user_id: @user.id, model: carrack, bundled: false)
+    assert_equal [c8x.id], Vehicle.where(bundled: true, vehicle_id: vehicle.id).pluck(:model_id)
+    assert_not_includes result[:imported], "C8X Pisces Expedition"
+  end
+
   test "imports an included craft its parent does not create" do
     result = ::HangarImporter.new(import_of_example).run
 

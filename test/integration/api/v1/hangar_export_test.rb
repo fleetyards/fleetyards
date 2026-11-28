@@ -54,6 +54,20 @@ class Api::V1::HangarExportTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "GET /hangar/export names the snub craft a ship came with in place of its model's" do
+    user = create(:user)
+    stock = create(:model, name: "C8 Pisces")
+    swapped_in = create(:model, name: "C8X Pisces Expedition")
+    model = create(:model).tap { |m| m.snub_crafts << stock }
+    create(:vehicle, user:, model:, wanted: false, snub_craft_swaps: {stock.id => swapped_in.id})
+    sign_in user
+
+    assert_api_response :get, 200 do
+      exported = parsed_body.find { |item| item["name"] == model.name }
+      assert_equal([{"replaces" => "C8 Pisces", "with" => "C8X Pisces Expedition"}], exported["snubCraftSwaps"])
+    end
+  end
+
   test "GET /hangar/export lists the paints a ship owns" do
     user = create(:user)
     vehicle = create(:vehicle, user:, wanted: false)

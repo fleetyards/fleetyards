@@ -927,14 +927,51 @@ class Vehicle < ApplicationRecord
   def update_bundled_snub_crafts
     return if loaner? || bundled?
 
+    swap_bundled_snub_crafts if saved_change_to_snub_craft_swaps?
     add_bundled_snub_crafts
   end
 
   def add_bundled_snub_crafts
     return if loaner? || bundled?
 
-    model.snub_crafts.each do |snub_craft_model|
+    bundled_snub_craft_models.each do |snub_craft_model|
       create_bundled_snub_craft(snub_craft_model)
+    end
+  end
+
+  # The model's snub crafts, with each one this ship's pledge replaced swapped
+  # for the one it came with.
+  def bundled_snub_craft_models
+    swaps = snub_craft_swaps.presence || {}
+    return model.snub_crafts.to_a if swaps.empty?
+
+    Model.where(id: model.snub_craft_ids.map { |id| swaps.fetch(id, id) }).to_a
+  end
+
+  # The swaps by model name, which an export carries to another hangar.
+  def snub_craft_swap_names
+    return if snub_craft_swaps.blank?
+
+    names = Model.where(id: snub_craft_swaps.keys + snub_craft_swaps.values).pluck(:id, :name).to_h
+    snub_craft_swaps.filter_map { |from, to| [names[from], names[to]] if names[from] && names[to] }.to_h.presence
+  end
+
+  # The bundled craft a swap replaces becomes the one swapped in, rather than a
+  # new row, so whatever the owner set on it stays -- and a sync that creates
+  # no bundled craft still leaves the ship with one.
+  private def swap_bundled_snub_crafts
+    previous, current = saved_change_to_snub_craft_swaps.map { |swaps| swaps.presence || {} }
+    replacements = (previous.keys | current.keys)
+      .map { |stock| [previous.fetch(stock, stock), current.fetch(stock, stock)] }
+      .reject { |from, to| from == to }
+    ownable = Model.where(id: replacements.map(&:last)).select(&:player_ownable?).map(&:id)
+
+    replacements.each do |from, to|
+      next unless ownable.include?(to)
+
+      Vehicle.where(bundled: true, vehicle_id: id, user_id:, model_id: from).find_each do |bundled|
+        bundled.update!(model_id: to)
+      end
     end
   end
 
