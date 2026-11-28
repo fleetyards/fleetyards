@@ -105,6 +105,11 @@ const canWithdraw = (row: RelationshipRow) =>
   row.state === "pending" && row.direction === "outgoing";
 
 const canEnd = (row: RelationshipRow) => row.state === "accepted";
+
+// The live presence map also knows people from shared fleets, so it would date
+// a request the API deliberately says nothing about until it is accepted.
+const lastActiveFor = (row: RelationshipRow) =>
+  row.state === "accepted" ? lastActiveAtFor(row) : undefined;
 </script>
 
 <template>
@@ -169,10 +174,10 @@ const canEnd = (row: RelationshipRow) => row.state === "accepted";
 
     <template #col-lastActiveAt="{ record }">
       <span
-        v-if="lastActiveAtFor(record as RelationshipRow)"
-        v-tooltip="l(lastActiveAtFor(record as RelationshipRow) as string)"
+        v-if="lastActiveFor(record as RelationshipRow)"
+        v-tooltip="l(lastActiveFor(record as RelationshipRow) as string)"
       >
-        {{ timeDistance(lastActiveAtFor(record as RelationshipRow) as string) }}
+        {{ timeDistance(lastActiveFor(record as RelationshipRow) as string) }}
       </span>
     </template>
 

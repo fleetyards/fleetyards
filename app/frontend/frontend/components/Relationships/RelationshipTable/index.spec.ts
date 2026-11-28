@@ -163,6 +163,31 @@ describe("RelationshipTable", () => {
     ).toBe(false);
   });
 
+  it("dates only an accepted friend, whatever the live map knows", async () => {
+    usePresence().applyPresence({
+      userId: USER,
+      online: false,
+      lastActiveAt: "2026-11-28T09:00:00Z",
+    });
+
+    const wrapper = await mountWithDefaults(Component, {
+      props: {
+        rows: [
+          friendRow,
+          {
+            ...friendRow,
+            id: "row-3",
+            state: "pending",
+            direction: "outgoing",
+          } as RelationshipRow,
+        ],
+        kind: "user",
+      },
+    });
+
+    expect(wrapper.text().match(/2026-11-28T09:00:00Z/g)).toHaveLength(1);
+  });
+
   it("gives a fleet no profile columns", async () => {
     const wrapper = await mountWithDefaults(Component, {
       props: { rows: [allyRow], kind: "fleet" },
