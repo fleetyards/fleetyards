@@ -83,8 +83,13 @@ module Rsi
     # The snub crafts the first of `names` that came with a different one swaps,
     # as `{model id => model id}`, or nil when none did.
     def self.snub_craft_swaps(*names)
-      swaps = names.filter_map { |name| SNUB_CRAFT_SWAPS[name.to_s.tr("–", "-").strip] }.first
-      return if swaps.nil?
+      snub_craft_swap_ids(names.filter_map { |name| SNUB_CRAFT_SWAPS[name.to_s.tr("–", "-").strip] }.first)
+    end
+
+    # `{model name => model name}` as `{model id => model id}`, leaving out any
+    # pair that names a model we do not have.
+    def self.snub_craft_swap_ids(swaps)
+      return unless swaps.is_a?(Hash) && swaps.present?
 
       ids = Model.where(name: swaps.keys + swaps.values).pluck(:name, :id).to_h
       swaps.filter_map { |from, to| [ids[from], ids[to]] if ids[from] && ids[to] }.to_h.presence

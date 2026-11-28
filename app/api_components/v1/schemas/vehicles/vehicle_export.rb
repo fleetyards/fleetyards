@@ -25,7 +25,16 @@ module V1
             nameVisible: {type: :boolean},
             groups: {type: :array, items: {type: :string}},
             modules: {type: :array, items: {type: :string}},
-            upgrades: {type: :array, items: {type: :string}}
+            upgrades: {type: :array, items: {type: :string}},
+            snubCraftSwaps: {
+              type: :array,
+              items: {
+                type: :object,
+                properties: {replaces: {type: :string}, with: {type: :string}},
+                additionalProperties: false,
+                required: %w[replaces with]
+              }
+            }
           },
           additionalProperties: false,
           required: %w[

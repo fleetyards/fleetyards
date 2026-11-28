@@ -14,6 +14,19 @@ class HangarImporterTest < ActiveSupport::TestCase
     @model = Model.order(:name).first
   end
 
+  test "an exported ship keeps the snub craft it came with in place of its model's" do
+    carrack = Model.find_by!(name: "Carrack")
+    c8x = Model.find_by!(name: "C8X Pisces Expedition")
+    ModelSnubCraft.create!(model: carrack, snub_craft: Model.find_by!(name: "C8 Pisces"))
+
+    ::HangarImporter.new(import_for([
+      {name: "Carrack", slug: carrack.slug, snub_craft_swaps: [{"replaces" => "C8 Pisces", "with" => "C8X Pisces Expedition"}]}
+    ])).run
+
+    vehicle = Vehicle.find_by!(user_id: @user.id, model: carrack, bundled: false)
+    assert_equal [c8x.id], Vehicle.where(bundled: true, vehicle_id: vehicle.id).pluck(:model_id)
+  end
+
   test "imports all data" do
     result = ::HangarImporter.new(@import).run
     assert_equal({missing: [], imported: HangarImportFixtures::IMPORTED_SHIPS, success: true}, result)

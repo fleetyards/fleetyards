@@ -88,7 +88,8 @@ class HangarImporter
           hangar_group_ids: hangar_group_ids_for(item),
           model_module_ids: ModelModule.where(name: (item[:modules] || []) + (legacy_module_mapping[item[:name]] || [])).pluck(:id),
           model_upgrade_ids: ModelUpgrade.where(name: item[:upgrades]).pluck(:id),
-          snub_craft_swaps: Rsi::ShipNames.snub_craft_swaps(item[:matrix], item[:name])
+          snub_craft_swaps: Rsi::ShipNames.snub_craft_swap_ids(exported_snub_craft_swaps(item)) ||
+            Rsi::ShipNames.snub_craft_swaps(item[:matrix], item[:name])
         }
 
         model, model_paint = find_model_or_paint(names, slug)
@@ -236,6 +237,11 @@ class HangarImporter
     children.where(loaner: true).or(children.where(bundled: true)).pluck(:model_id).each do |model_id|
       created[model_id] += 1
     end
+  end
+
+  # Our own export names each swap as `{replaces:, with:}`.
+  private def exported_snub_craft_swaps(item)
+    Array(item[:snub_craft_swaps]).grep(Hash).to_h { |swap| [swap["replaces"], swap["with"]] }
   end
 
   private def mapped_name(name)

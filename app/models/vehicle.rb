@@ -948,6 +948,14 @@ class Vehicle < ApplicationRecord
     Model.where(id: model.snub_craft_ids.map { |id| swaps.fetch(id, id) }).to_a
   end
 
+  # The swaps by model name, which an export carries to another hangar.
+  def snub_craft_swap_names
+    return if snub_craft_swaps.blank?
+
+    names = Model.where(id: snub_craft_swaps.keys + snub_craft_swaps.values).pluck(:id, :name).to_h
+    snub_craft_swaps.filter_map { |from, to| [names[from], names[to]] if names[from] && names[to] }.to_h.presence
+  end
+
   # The bundled craft a swap replaces becomes the one swapped in, rather than a
   # new row, so whatever the owner set on it stays -- and a sync that creates
   # no bundled craft still leaves the ship with one.

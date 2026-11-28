@@ -17,3 +17,6 @@ json.sale_notify vehicle.sale_notify
 json.groups vehicle.hangar_groups.map(&:name)
 json.modules vehicle.model_modules.map(&:name)
 json.upgrades vehicle.model_upgrades.map(&:name)
+if (swaps = vehicle.snub_craft_swap_names)
+  json.snub_craft_swaps swaps.map { |replaces, with| {replaces:, with:} }
+end
