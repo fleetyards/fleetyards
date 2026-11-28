@@ -9,6 +9,7 @@
         "sourceFleetchart": "來自艦隊圖",
         "rendering": "正在由 3D 模型渲染…",
         "show": "顯示",
+        "buyFor": "購買價：%{price}",
         "loadout": "配裝",
         "stock": "原廠",
         "figures": "關鍵數據",

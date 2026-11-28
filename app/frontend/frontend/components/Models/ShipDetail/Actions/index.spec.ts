@@ -4,7 +4,12 @@ import type { ModelExtended } from "@/services/fyApi";
 
 vi.mock("@/shared/composables/useI18n", () => ({
   useI18n: () => ({
-    t: (key: string) => (key === "number.units.uec" ? "aUEC" : key),
+    t: (key: string, options?: { price?: string }) => {
+      if (key === "number.units.uec") return "aUEC";
+      if (key === "labels.shipDetail.buyFor")
+        return `Buy for: ${options?.price}`;
+      return key;
+    },
     toDollar: (value: number) => `$${value}`,
     toUEC: (value: number) => `${value} aUEC`,
     currentLocale: () => "en",
@@ -37,13 +42,13 @@ const mountActions = (extra: Partial<ModelExtended> = {}) =>
   });
 
 describe("ShipDetailActions", () => {
-  it("shows the in-game price in short on the availability button", () => {
+  it("offers the ship for its in-game price, in short", () => {
     const wrapper = mountActions({
       price: 9_634_500,
     } as Partial<ModelExtended>);
 
     expect(wrapper.find("[data-test='ship-detail-price-in-game']").text()).toBe(
-      "9.6M aUEC",
+      "Buy for: 9.6M aUEC",
     );
   });
 
@@ -54,8 +59,8 @@ describe("ShipDetailActions", () => {
       wrapper.find("[data-test='ship-detail-price-in-game']").exists(),
     ).toBe(false);
     expect(
-      wrapper.find("[data-test='ship-detail-availability']").exists(),
-    ).toBe(true);
+      wrapper.find("[data-test='ship-detail-availability']").text(),
+    ).toContain("labels.base.availability");
   });
 
   it("only links a sale where there is a store page", () => {

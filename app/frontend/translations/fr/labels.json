@@ -9,6 +9,7 @@
         "sourceFleetchart": "d'après les images de flotte",
         "rendering": "rendu à partir du modèle 3D…",
         "show": "Afficher",
+        "buyFor": "Acheter pour : %{price}",
         "loadout": "Équipement",
         "stock": "D'origine",
         "figures": "Chiffres clés",

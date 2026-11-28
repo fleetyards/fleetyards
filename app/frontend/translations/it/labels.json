@@ -9,6 +9,7 @@
         "sourceFleetchart": "dalle immagini della flotta",
         "rendering": "rendering dal modello 3D…",
         "show": "Mostra",
+        "buyFor": "Acquista per: %{price}",
         "loadout": "Equipaggiamento",
         "stock": "Di serie",
         "figures": "Dati principali",

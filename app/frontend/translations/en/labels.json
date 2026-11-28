@@ -9,6 +9,7 @@
         "sourceFleetchart": "from fleetchart images",
         "rendering": "rendering from the 3D model…",
         "show": "Show",
+        "buyFor": "Buy for: %{price}",
         "loadout": "Loadout",
         "stock": "Stock",
         "figures": "Key figures",

@@ -34,8 +34,9 @@ const wikiUrl = computed(
   () => `https://starcitizen.tools/${props.model.rsiName}`,
 );
 
-// The in-game price at a glance, beside where it can be bought; the exact
-// figure is in the tooltip.
+// The in-game price at a glance on the button that lists where to buy it; the
+// exact figure is in the tooltip. A ship the game does not sell keeps the plain
+// availability label, as it may still be rented.
 const shortPrice = computed(() => {
   if (!props.model.price) return undefined;
 
@@ -91,14 +92,10 @@ const openAvailability = () => {
       @click="openAvailability"
     >
       <i class="fa-light fa-store" />
-      {{ t("labels.base.availability") }}
-      <small
-        v-if="shortPrice"
-        class="ship-actions__hint"
-        data-test="ship-detail-price-in-game"
-      >
-        {{ shortPrice }}
-      </small>
+      <span v-if="shortPrice" data-test="ship-detail-price-in-game">
+        {{ t("labels.shipDetail.buyFor", { price: shortPrice }) }}
+      </span>
+      <template v-else>{{ t("labels.base.availability") }}</template>
     </Btn>
 
     <AddToHangar :model="model" />
