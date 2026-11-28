@@ -2768,6 +2768,7 @@
         "onlineStatus": "Statut en ligne",
         "online": "En ligne",
         "offline": "Hors ligne",
+        "onlineHidden": "En ligne, masqué pour les autres",
         "lastActiveAt": "Dernière activité",
         "confirmedAt": "Confirmé le",
         "dateFormat": "Format de date",

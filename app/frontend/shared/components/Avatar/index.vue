@@ -26,6 +26,7 @@ type Props = {
    * offline, which is a different thing.
    */
   online?: boolean;
+  presenceHidden?: boolean;
 };
 
 const props = withDefaults(defineProps<Props>(), {
@@ -37,6 +38,7 @@ const props = withDefaults(defineProps<Props>(), {
   transparent: false,
   round: true,
   online: undefined,
+  presenceHidden: false,
 });
 
 const { t } = useI18n();
@@ -109,6 +111,7 @@ const emitClick = () => {
     <PresenceDot
       v-if="online !== undefined"
       :online="online"
+      :hidden-from-others="presenceHidden"
       variant="on-avatar"
     />
   </div>

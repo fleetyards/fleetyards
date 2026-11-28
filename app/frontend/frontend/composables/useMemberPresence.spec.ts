@@ -1,12 +1,22 @@
 import { describe, expect, it, beforeEach } from "vitest";
+import { createPinia, setActivePinia } from "pinia";
+import type { User } from "@/services/fyApi";
 import { usePresence } from "@/shared/composables/usePresence";
+import { useSessionStore } from "@/frontend/stores/session";
 import { useMemberPresence } from "./useMemberPresence";
 
 const USER = "11111111-1111-1111-1111-111111111111";
 
+const READER = "22222222-2222-2222-2222-222222222222";
+
 beforeEach(() => {
+  setActivePinia(createPinia());
   usePresence().resetPresence();
 });
+
+const signIn = (user: Partial<User>) => {
+  useSessionStore().currentUser = { id: READER, ...user } as User;
+};
 
 describe("useMemberPresence", () => {
   it("draws no dot for a row the API declined to answer for", () => {
@@ -21,6 +31,29 @@ describe("useMemberPresence", () => {
     usePresence().applyPresence({ userId: USER, online: false });
 
     expect(onlineFor({ userId: USER, online: true })).toBe(false);
+  });
+
+  it("reads the reader online whatever the payload or the cable said", () => {
+    signIn({ showOnlineStatus: false });
+    const { onlineFor } = useMemberPresence();
+
+    usePresence().applyPresence({ userId: READER, online: false });
+
+    expect(onlineFor({ userId: READER, online: false })).toBe(true);
+    expect(onlineFor({ userId: READER })).toBeUndefined();
+  });
+
+  it("says the reader's status is hidden only for the reader", () => {
+    signIn({ showOnlineStatus: false });
+    const { hiddenFor, isSelf } = useMemberPresence();
+
+    expect(isSelf(READER)).toBe(true);
+    expect(hiddenFor(READER)).toBe(true);
+    expect(hiddenFor(USER)).toBe(false);
+
+    signIn({ showOnlineStatus: true });
+
+    expect(hiddenFor(READER)).toBe(false);
   });
 
   it("takes the timestamp a transition carried", () => {

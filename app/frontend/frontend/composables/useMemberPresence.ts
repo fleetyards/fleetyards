@@ -1,4 +1,5 @@
 import { usePresence } from "@/shared/composables/usePresence";
+import { useSessionStore } from "@/frontend/stores/session";
 
 /** Anything a row knows about the person in it. */
 export interface PresenceSubject {
@@ -15,6 +16,14 @@ export interface PresenceSubject {
 export const useMemberPresence = () => {
   const { isOnline, lastActiveAt } = usePresence();
 
+  const sessionStore = useSessionStore();
+
+  const isSelf = (userId?: string | null) =>
+    !!userId && userId === sessionStore.currentUser?.id;
+
+  const hiddenFor = (userId?: string | null) =>
+    isSelf(userId) && sessionStore.currentUser?.showOnlineStatus === false;
+
   /*
    * `undefined` means no dot. A row whose payload carried no `online` is one
    * the API declined to answer for — a fleet on the shared alliance view — and
@@ -25,6 +34,12 @@ export const useMemberPresence = () => {
       return undefined;
     }
 
+    // Whoever reads the page is on it, so their own dot is green even before
+    // the cable has said so, and while they hide it from everybody else.
+    if (isSelf(subject.userId)) {
+      return true;
+    }
+
     return isOnline(subject.userId, subject.online);
   };
 
@@ -32,6 +47,8 @@ export const useMemberPresence = () => {
     lastActiveAt(subject.userId, subject.lastActiveAt);
 
   return {
+    isSelf,
+    hiddenFor,
     onlineFor,
     lastActiveAtFor,
   };

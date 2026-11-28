@@ -9,10 +9,14 @@ import Avatar from "@/shared/components/Avatar/index.vue";
 import SquadronEmblem from "@/frontend/components/Fleets/Squadrons/SquadronEmblem/index.vue";
 import type { FleetMember, SearchSquadron } from "@/services/fyApi";
 import { useVerifiedOrgLabel } from "@/frontend/composables/useVerifiedOrgLabel";
+import { useMemberPresence } from "@/frontend/composables/useMemberPresence";
 
 type Props = {
   member: Partial<
-    Pick<FleetMember, "avatar" | "verifiedOrgSid" | "verificationCheckedAt">
+    Pick<
+      FleetMember,
+      "userId" | "avatar" | "verifiedOrgSid" | "verificationCheckedAt"
+    >
   > & {
     squadrons?: (
       NonNullable<FleetMember["squadrons"]>[number] | SearchSquadron
@@ -37,6 +41,8 @@ const avatarUrl = computed(() =>
     : props.member.avatar?.smallUrl,
 );
 
+const { hiddenFor } = useMemberPresence();
+
 const verifiedOrgLabel = useVerifiedOrgLabel();
 
 const orgBadgeLabel = computed(() => verifiedOrgLabel(props.member));
@@ -54,7 +60,12 @@ const squadronNames = computed(() =>
 
 <template>
   <span class="member-avatar">
-    <Avatar :avatar="avatarUrl" :size="size" :online="online" />
+    <Avatar
+      :avatar="avatarUrl"
+      :size="size"
+      :online="online"
+      :presence-hidden="hiddenFor(member.userId)"
+    />
     <span
       v-if="orgBadgeLabel"
       v-tooltip="orgBadgeLabel"
