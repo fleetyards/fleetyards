@@ -1,6 +1,7 @@
 import type { RouteRecordRaw } from "vue-router";
 import { routes as compareRoutes } from "@/frontend/pages/compare/routes";
 import { routes as fleetsRoutes } from "@/frontend/pages/fleets/routes";
+import { routes as friendsRoutes } from "@/frontend/pages/friends/routes";
 import { routes as hangarRoutes } from "@/frontend/pages/hangar/routes";
 import { routes as locationsRoutes } from "@/frontend/pages/locations/routes";
 import { routes as settingsRoutes } from "@/frontend/pages/settings/routes";
@@ -217,16 +218,26 @@ export const routes: RouteRecordRaw[] = [
       nav: "main",
     },
   },
-  // The list moved under settings. Notifications written before it did carry
-  // `/friends` as their link, and those rows outlive the move -- as do the tab
-  // links somebody was sent, so each one lands on the list it named.
+  {
+    path: "/friends/",
+    component: () => import("@/frontend/pages/friends.vue"),
+    children: friendsRoutes,
+    meta: {
+      title: "friends",
+      needsAuthentication: true,
+      nav: "sub",
+      mobileBack: true,
+    },
+  },
+  // The list used to live under settings, and the links somebody was sent from
+  // there still land on the tab they named.
   ...(["incoming", "outgoing", "ignored"].map((tab) => ({
-    path: `/friends/${tab}/`,
-    redirect: { name: `settings-friends-${tab}` },
+    path: `/settings/friends/${tab}/`,
+    redirect: { name: `friends-${tab}` },
   })) as RouteRecordRaw[]),
   {
-    path: "/friends/:tab*",
-    redirect: { name: "settings-friends" },
+    path: "/settings/friends/:tab*",
+    redirect: { name: "friends" },
   },
   {
     path: "/notifications/",

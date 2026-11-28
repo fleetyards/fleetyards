@@ -150,13 +150,13 @@ namespace :frontend, **frontend_options do
   get "raffles/preview/:token", to: "base#index", as: :raffle_preview
   get "raffles/:id", to: "base#index", as: :raffle
   get "raffle-claims/:token", to: "base#index", as: :raffle_claim
+  get "friends", to: "base#index", as: :friends
+  # The list a request is answered on. A notification that dropped the reader on
+  # the accepted friends is pointing at the one list the request is not in.
+  get "friends/incoming", to: "base#index", as: :incoming_friends
   get "settings", to: "base#index", as: :settings_account
   get "settings/notifications", to: "base#index"
   get "settings/profile", to: "base#index", as: :profile_settings
-  get "settings/friends", to: "base#index", as: :friends
-  # The list a request is answered on. A notification that dropped the reader on
-  # the accepted friends is pointing at the one list the request is not in.
-  get "settings/friends/incoming", to: "base#index", as: :incoming_friends
   get "settings/connections", to: "base#index", as: :connections_settings
   get "settings/security", to: "base#index", as: :security_settings
 

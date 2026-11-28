@@ -3,6 +3,7 @@
     "nav": {
       "starmap": "Starmap",
       "cart": "Cart",
+      "friends": "Friends",
       "locations": "Locations",
       "home": "Home",
       "back": "Back",
@@ -175,8 +176,7 @@
         "features": "Features",
         "connections": "Connections",
         "oauthApplications": "OAuth Apps",
-        "verify": "RSI Account Verification",
-        "friends": "Friends"
+        "verify": "RSI Account Verification"
       },
       "reload": "Update available!",
       "visualTests": {

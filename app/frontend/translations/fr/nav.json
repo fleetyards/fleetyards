@@ -3,6 +3,7 @@
     "nav": {
       "starmap": "Carte stellaire",
       "cart": "Panier",
+      "friends": "Amis",
       "locations": "Lieux",
       "home": "Accueil",
       "back": "Retour",
@@ -175,8 +176,7 @@
         "features": "Fonctionnalités",
         "connections": "Connexions",
         "oauthApplications": "Apps OAuth",
-        "verify": "Vérification du compte RSI",
-        "friends": "Amis"
+        "verify": "Vérification du compte RSI"
       },
       "reload": "Mise à jour disponible!",
       "visualTests": {

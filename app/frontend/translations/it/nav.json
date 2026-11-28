@@ -3,6 +3,7 @@
     "nav": {
       "starmap": "Mappa stellare",
       "cart": "Carrello",
+      "friends": "Amici",
       "locations": "Luoghi",
       "home": "Home",
       "back": "Indietro",
@@ -175,8 +176,7 @@
         "features": "Funzionalità",
         "connections": "Connessioni",
         "oauthApplications": "App OAuth",
-        "verify": "Verifica dell'account RSI",
-        "friends": "Amici"
+        "verify": "Verifica dell'account RSI"
       },
       "reload": "Aggiornamento disponibile!",
       "visualTests": {

@@ -1,11 +1,10 @@
 <script lang="ts">
 export default {
-  name: "SettingsFriendsPage",
+  name: "FriendsPage",
 };
 </script>
 
 <script lang="ts" setup>
-import type { Crumb } from "@/shared/components/BreadCrumbs/types";
 import RelationshipView from "@/frontend/components/Relationships/RelationshipView/index.vue";
 import { useRelationshipTab } from "@/frontend/composables/useRelationshipTab";
 import { useFriendships } from "@/frontend/composables/useFriendships";
@@ -14,10 +13,10 @@ import { useI18n } from "@/shared/composables/useI18n";
 const { t } = useI18n();
 
 const { tab, tabs, state, direction } = useRelationshipTab({
-  accepted: "settings-friends",
-  incoming: "settings-friends-incoming",
-  outgoing: "settings-friends-outgoing",
-  ignored: "settings-friends-ignored",
+  accepted: "friends",
+  incoming: "friends-incoming",
+  outgoing: "friends-outgoing",
+  ignored: "friends-ignored",
 });
 
 const {
@@ -31,15 +30,10 @@ const {
   onIgnore,
   onRemove,
 } = useFriendships(state, direction);
-
-const crumbs = computed<Crumb[]>(() => [
-  { to: { name: "settings" }, label: t("nav.settings.index") },
-]);
 </script>
 
 <template>
   <RelationshipView
-    :crumbs="crumbs"
     :heading="t('headlines.relationships.user.index')"
     kind="user"
     :tab="tab"

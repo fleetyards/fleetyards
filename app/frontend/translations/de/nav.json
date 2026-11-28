@@ -3,6 +3,7 @@
     "nav": {
       "starmap": "Sternenkarte",
       "cart": "Warenkorb",
+      "friends": "Freunde",
       "locations": "Orte",
       "home": "Startseite",
       "back": "Zurück",
@@ -175,8 +176,7 @@
         "features": "Funktionen",
         "connections": "Verbindungen",
         "oauthApplications": "OAuth-Apps",
-        "verify": "RSI-Kontoverifizierung",
-        "friends": "Freunde"
+        "verify": "RSI-Kontoverifizierung"
       },
       "reload": "Update verfügbar!",
       "visualTests": {

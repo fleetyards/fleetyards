@@ -57,7 +57,7 @@ const friends = computed(() =>
     :fetching="isFetching"
     :failed="isLoadingError"
     :empty="!friends.length && !pendingCount"
-    :more="{ name: 'settings-friends' }"
+    :more="{ name: 'friends' }"
     data-test="home-friends"
   >
     <div class="home-friends">
@@ -87,10 +87,7 @@ const friends = computed(() =>
         </template>
       </RowListItem>
       <div v-if="pendingCount" class="home-friends__pending">
-        <Btn
-          :size="BtnSizesEnum.SM"
-          :to="{ name: 'settings-friends-incoming' }"
-        >
+        <Btn :size="BtnSizesEnum.SM" :to="{ name: 'friends-incoming' }">
           <i class="fa-light fa-user-plus" />
           {{ t("home.dashboard.friends.pending", { count: pendingCount }) }}
         </Btn>
