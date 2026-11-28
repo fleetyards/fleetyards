@@ -41,10 +41,12 @@ export const useFriendships = (
       secondaryLabel: friendship.user.displayName
         ? friendship.user.username
         : undefined,
-      to: {
-        name: "hangar-public",
-        params: { username: friendship.user.username },
-      },
+      to: friendship.user.hangarVisible
+        ? {
+            name: "hangar-public",
+            params: { username: friendship.user.username },
+          }
+        : undefined,
       avatar: friendship.user.avatar,
       profile: friendship.user,
       userId: friendship.user.id,
