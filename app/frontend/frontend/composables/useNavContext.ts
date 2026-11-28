@@ -6,7 +6,9 @@ import { useNavContextStore } from "@/frontend/stores/navContext";
 const ACCOUNT_ROUTES = new Set(["notifications", "cart"]);
 
 export const isAccountRoute = (name: string) =>
-  name.startsWith("settings") || ACCOUNT_ROUTES.has(name);
+  name.startsWith("settings") ||
+  name.startsWith("friends") ||
+  ACCOUNT_ROUTES.has(name);
 
 /**
  * Which fleet the navigation is in, if any. A fleet's pages put it there and
