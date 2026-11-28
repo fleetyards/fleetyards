@@ -150,6 +150,19 @@ describe("RelationshipTable", () => {
     expect(wrapper.find(".member-links .fa-youtube").exists()).toBe(true);
   });
 
+  it("leaves the hangar to the name rather than a second link", async () => {
+    const wrapper = await mountWithDefaults(Component, {
+      props: {
+        rows: [{ ...friendRow, profile: { username: "gustav" } }],
+        kind: "user",
+      },
+    });
+
+    expect(
+      wrapper.find('.member-links a[href="/hangar/gustav"]').exists(),
+    ).toBe(false);
+  });
+
   it("gives a fleet no profile columns", async () => {
     const wrapper = await mountWithDefaults(Component, {
       props: { rows: [allyRow], kind: "fleet" },

@@ -180,6 +180,7 @@ const canEnd = (row: RelationshipRow) => row.state === "accepted";
       <MemberLinks
         v-if="(record as RelationshipRow).profile"
         :member="(record as RelationshipRow).profile!"
+        :hangar="false"
       />
     </template>
 
