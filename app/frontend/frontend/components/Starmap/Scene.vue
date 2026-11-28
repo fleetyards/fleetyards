@@ -2461,10 +2461,10 @@ const declutter = (cam: PerspectiveCamera, element: HTMLCanvasElement) => {
     // Where the name is drawn, which is what has to stay clear of the rest.
     const labelY = y + (drop ?? LABEL_DROPS[entry.role]);
 
-    // Clear of the other names, and of every disc but its own and the one it
-    // stands on: a name over the sun or over another planet reads as that
-    // one's.
-    const ground = bodyFor(entry)?.key;
+    // Clear of the other names, and of every disc but its own and, for a
+    // place, the one it stands on: a name over the sun or over another body
+    // reads as that one's, a moon's over its planet included.
+    const ground = entry.role === "place" ? bodyFor(entry)?.key : undefined;
     const overlaps =
       placed.some(
         (other) =>
