@@ -155,8 +155,12 @@ const { data: stockSlots } = useModelLoadoutSlots(() => props.model.slug, {
   query: { enabled: () => !!hullUrl.value },
 });
 
+// The picked vehicle's loadout once it is loaded; until then, and for a vehicle
+// with no loadout of ours, the stock one stays drawn.
 const slots = computed<LoadoutSlot[]>(() =>
-  vehicleId.value ? (vehicleSlots.value ?? []) : (stockSlots.value ?? []),
+  vehicleId.value && vehicleLoadout.value && vehicleSlots.value
+    ? vehicleSlots.value
+    : (stockSlots.value ?? []),
 );
 
 const previewSlots = (list: LoadoutSlot[], prefix = ""): PreviewSlot[] =>
@@ -185,7 +189,9 @@ const captureModel = computed<HoloModel | undefined>(() => {
   };
 });
 
-const captures = ref<BlueprintCaptures>();
+// What the views were last drawn from, so the markers always match the
+// pictures: a newer loadout only takes over once its own capture is in.
+const captured = ref<{ views: BlueprintCaptures; slots: LoadoutSlot[] }>();
 const capturing = ref(false);
 const capturer = ref<InstanceType<typeof HoloViewer>>();
 
@@ -193,38 +199,51 @@ let captureRequest = 0;
 
 const capture = async () => {
   const request = ++captureRequest;
+  const drawnSlots = slots.value;
   await nextTick();
 
   const result = await capturer.value?.captureBlueprint();
   if (request !== captureRequest) return;
 
-  captures.value = result ?? undefined;
+  if (result) captured.value = { views: result, slots: drawnSlots };
   capturing.value = false;
 };
 
 const captureKey = computed(() =>
   captureModel.value
-    ? `${captureModel.value.path}|${vehicleId.value}|${vehicleLoadout.value?.id ?? ""}`
+    ? `${captureModel.value.path}|${slots.value === stockSlots.value ? "stock" : vehicleLoadout.value?.id}`
     : "",
 );
 
+// A new key mounts a new viewer for it (keyed below), and any capture still
+// running for the old one is dropped.
 watch(
   captureKey,
   (key) => {
-    captures.value = undefined;
+    captureRequest += 1;
     capturing.value = !!key;
   },
   { immediate: true },
 );
 
-// The viewer mounts once it is asked for; the capture starts when it is there.
 watch(capturer, (viewer) => {
   if (viewer && capturing.value) void capture();
 });
 
+watch(
+  () => props.model.slug,
+  () => {
+    captured.value = undefined;
+  },
+);
+
+const captures = computed(() => captured.value?.views);
+
 const rendered = computed(() => !!captures.value);
 
-const marked = computed(() => (rendered.value ? markedSlots(slots.value) : []));
+const marked = computed(() =>
+  captured.value ? markedSlots(captured.value.slots) : [],
+);
 
 const counts = computed(() => markerCounts(marked.value));
 
@@ -473,6 +492,7 @@ const bandStyle = {
 
     <div v-if="capturing && captureModel" class="blueprint__capture">
       <HoloViewer
+        :key="captureKey"
         ref="capturer"
         :models="[captureModel]"
         :controllable="false"

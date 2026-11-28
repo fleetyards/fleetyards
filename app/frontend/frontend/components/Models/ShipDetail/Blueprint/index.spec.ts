@@ -11,6 +11,8 @@ const data = vi.hoisted(() => ({
   preview: undefined as unknown,
   stockSlots: undefined as unknown,
   captures: null as unknown,
+  owners: undefined as unknown,
+  vehicleLoadouts: undefined as unknown,
 }));
 
 const capturer = vi.hoisted(() => ({
@@ -38,8 +40,8 @@ vi.mock("@/services/fyApi", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/services/fyApi")>()),
   useModelLoadoutPreview: () => ({ data: computed(() => data.preview) }),
   useModelLoadoutSlots: () => ({ data: computed(() => data.stockSlots) }),
-  useModelOwners: () => ({ data: ref(undefined) }),
-  useVehicleLoadouts: () => ({ data: ref(undefined) }),
+  useModelOwners: () => ({ data: computed(() => data.owners) }),
+  useVehicleLoadouts: () => ({ data: computed(() => data.vehicleLoadouts) }),
   useVehicleLoadoutSlots: () => ({ data: ref(undefined) }),
 }));
 
@@ -91,11 +93,16 @@ const slot = (
     slots,
   }) as LoadoutSlot;
 
-const mountBlueprint = async (renderable: boolean) => {
+const mountBlueprint = async (renderable: boolean, signedIn = false) => {
   const wrapper = mount(Blueprint, {
     props: { model, renderable },
     global: {
-      plugins: [createTestingPinia(), VueQueryPlugin],
+      plugins: [
+        createTestingPinia({
+          initialState: { session: { authenticated: signedIn } },
+        }),
+        VueQueryPlugin,
+      ],
       stubs: { HoloViewer: capturer },
     },
   });
@@ -106,6 +113,8 @@ const mountBlueprint = async (renderable: boolean) => {
 };
 
 beforeEach(() => {
+  data.owners = undefined;
+  data.vehicleLoadouts = undefined;
   data.preview = undefined;
   data.stockSlots = undefined;
   data.captures = null;
@@ -208,6 +217,34 @@ describe("ShipDetailBlueprint", () => {
           "[data-test='ship-blueprint-view-top'] [data-test='ship-blueprint-marker']",
         ),
       ).toHaveLength(1);
+    });
+
+    it("keeps the stock drawing and its controls for a vehicle without a loadout of ours", async () => {
+      data.owners = { vehicles: [{ id: "vehicle-1", name: "Wanderer" }] };
+      data.vehicleLoadouts = [];
+
+      const wrapper = await mountBlueprint(true, true);
+      const select = wrapper.find("[data-test='ship-blueprint-loadout']");
+
+      expect(select.exists()).toBe(true);
+
+      await select.setValue("vehicle-1");
+      await flushPromises();
+
+      expect(
+        wrapper.find("[data-test='ship-blueprint-controls']").exists(),
+      ).toBe(true);
+      expect(
+        wrapper
+          .find("[data-test='ship-blueprint-view-top'] img")
+          .attributes("src"),
+      ).toBe("data:image/png;base64,top");
+      expect(
+        (
+          wrapper.find("[data-test='ship-blueprint-loadout']")
+            .element as HTMLSelectElement
+        ).value,
+      ).toBe("vehicle-1");
     });
 
     it("keeps the fleetchart views when the capture fails", async () => {
