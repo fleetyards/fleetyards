@@ -127,7 +127,32 @@ module Oauth
       assert_not notification.archived?
       assert_equal "1 OAuth application awaiting review", notification.title
       assert_match older.name, notification.body
+      assert_equal older, notification.record
       assert_equal 2, notification.occurrences
+    end
+
+    test "a review notification already read is archived once the queue empties" do
+      admin_user = create(:admin_user, :super_admin)
+      application = create(:oauth_application, :pending)
+      AdminNotification.find_by!(admin_user:, notification_type: "oauth_application_review").mark_as_read!
+
+      application.approve
+      application.save!
+
+      assert_predicate AdminNotification.find_by!(admin_user:, notification_type: "oauth_application_review"), :archived?
+    end
+
+    test "rejecting an approved application leaves the review notification alone" do
+      admin_user = create(:admin_user, :super_admin)
+      create(:oauth_application, :pending)
+      approved = create(:oauth_application)
+      notification = AdminNotification.find_by!(admin_user:, notification_type: "oauth_application_review")
+
+      assert_no_changes -> { notification.reload.updated_at } do
+        approved.reject
+        approved.rejection_reason = "Abused"
+        approved.save!
+      end
     end
 
     test "deleting the last pending application archives the review notification" do

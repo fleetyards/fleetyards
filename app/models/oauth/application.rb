@@ -57,7 +57,7 @@ module Oauth
 
     after_create_commit :report_for_review, if: :pending?
     after_commit :sync_review_report, on: %i[update destroy],
-      if: -> { destroyed? ? pending? : saved_change_to_aasm_state? }
+      if: -> { destroyed? ? pending? : saved_change_to_aasm_state&.include?("pending") }
 
     # `whiny_transitions: false` matches the other state machines here, and
     # timestamps fill `approved_at` / `rejected_at`. Both events transition with
@@ -125,7 +125,6 @@ module Oauth
         **review_report,
         severity: :info,
         link: "/oauth-applications/?aasmStateEq=pending",
-        record: self,
         dedupe_key: "oauth_application_review"
       )
     end
@@ -135,12 +134,15 @@ module Oauth
     private def sync_review_report
       return report_for_review if pending? && !destroyed?
 
-      if self.class.pending_review.exists?
+      as_of = Time.current
+      report = review_report
+
+      if report[:record]
         AdminNotification.revise!(
-          type: :oauth_application_review, dedupe_key: "oauth_application_review", **review_report
+          type: :oauth_application_review, dedupe_key: "oauth_application_review", as_of:, **report
         )
       else
-        AdminNotification.withdraw!(type: :oauth_application_review, dedupe_key: "oauth_application_review")
+        AdminNotification.withdraw!(type: :oauth_application_review, dedupe_key: "oauth_application_review", as_of:)
       end
     end
 
@@ -149,6 +151,7 @@ module Oauth
       latest = self.class.pending_review.includes(:owner).order(created_at: :desc).first
 
       {
+        record: latest,
         title: "#{waiting} OAuth #{"application".pluralize(waiting)} awaiting review",
         body: latest&.owner.is_a?(User) ? "Most recent: #{latest.name}, registered by #{latest.owner.username}" : "Most recent: #{latest&.name}"
       }

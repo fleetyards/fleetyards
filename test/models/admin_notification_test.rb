@@ -207,4 +207,28 @@ class AdminNotificationTest < ActiveSupport::TestCase
     assert_includes AdminNotification.active, active
     assert_includes AdminNotification.expired, expired
   end
+
+  test "withdraw! leaves a row reported after the caller looked" do
+    admin_user = create(:admin_user, :super_admin)
+    as_of = 1.minute.ago
+    notification = AdminNotification.create!(
+      admin_user:, notification_type: "oauth_application_review", title: "1 waiting", dedupe_key: "oauth_application_review"
+    )
+
+    AdminNotification.withdraw!(type: :oauth_application_review, dedupe_key: "oauth_application_review", as_of:)
+
+    assert_not notification.reload.archived?
+  end
+
+  test "revise! leaves a row reported after the caller looked" do
+    admin_user = create(:admin_user, :super_admin)
+    as_of = 1.minute.ago
+    notification = AdminNotification.create!(
+      admin_user:, notification_type: "oauth_application_review", title: "2 waiting", dedupe_key: "oauth_application_review"
+    )
+
+    AdminNotification.revise!(type: :oauth_application_review, dedupe_key: "oauth_application_review", as_of:, title: "1 waiting")
+
+    assert_equal "2 waiting", notification.reload.title
+  end
 end
