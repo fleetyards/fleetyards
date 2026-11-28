@@ -6,15 +6,9 @@ export default {
 
 <script lang="ts" setup>
 import { type EquippedModules } from "@/frontend/composables/useEquippedHardpoints";
-import {
-  type CargoHold,
-  type Model,
-  type ModelPosition,
-} from "@/services/fyApi";
-import {
-  crewPositionIcon,
-  groupCrewPositions,
-} from "@/frontend/utils/crewPositions";
+import { type CargoHold, type Model } from "@/services/fyApi";
+import LandingServiceIcons from "@/shared/components/LandingServiceIcons/index.vue";
+import type { LandingServiceIcon } from "@/shared/utils/LandingServices";
 import PanelBody from "@/shared/components/base/Panel/Body/index.vue";
 import Panel from "@/shared/components/base/Panel/index.vue";
 import { useI18n } from "@/shared/composables/useI18n";
@@ -31,9 +25,10 @@ interface Props {
   loading?: boolean;
   // No answer yet, so the figures read off the hardpoints have nothing to show.
   pending?: boolean;
-  // The crew positions to count, where the page shows them here rather than
-  // on their own.
-  crewPositions?: ModelPosition[];
+  // The landing services, where the page shows them here.
+  landingServices?: LandingServiceIcon[];
+  // The size of the area they reach, for their tooltip.
+  servicingArea?: string;
   // The ship's own inventory, where the page shows it here beside the cargo.
   inventory?: number;
 }
@@ -46,7 +41,8 @@ const props = withDefaults(defineProps<Props>(), {
   fittedHolds: false,
   loading: false,
   pending: false,
-  crewPositions: undefined,
+  landingServices: undefined,
+  servicingArea: undefined,
   inventory: undefined,
 });
 
@@ -56,6 +52,7 @@ interface Figure {
   value: string;
   unit?: string;
   tooltip?: string;
+  icons?: LandingServiceIcon[];
 }
 
 const { t, toNumber } = useI18n();
@@ -64,14 +61,6 @@ const equippedModules = inject<Ref<EquippedModules>>(
   "equippedModules",
   ref({}),
 );
-
-// The tooltip is markup; a position's name is text.
-const escapeHtml = (text: string) =>
-  text
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
 
 const number = (value: number) =>
   String(toNumber(Math.round(value), "integer"));
@@ -163,28 +152,22 @@ const figures = computed<Figure[]>(() => {
     });
   }
 
+  if (props.landingServices?.length) {
+    list.push({
+      key: "services",
+      label: t("labels.shipDetail.services"),
+      value: "",
+      icons: props.landingServices,
+      tooltip: props.servicingArea,
+    });
+  }
+
   if (props.inventory) {
     list.push({
       key: "inventory",
       label: t("labels.shipDetail.inventory"),
       value: String(toNumber(props.inventory)),
       unit: "SCU",
-    });
-  }
-
-  if (props.crewPositions?.length) {
-    list.push({
-      key: "crew",
-      label: t("labels.model.crewPositions"),
-      value: number(props.crewPositions.length),
-      tooltip: groupCrewPositions(props.crewPositions)
-        .map(({ position, count }) => {
-          const name = escapeHtml(position.name);
-          const label = count > 1 ? `${count}× ${name}` : name;
-
-          return `<i class="${crewPositionIcon(position.positionType)}"></i> ${label}`;
-        })
-        .join("<br>"),
     });
   }
 
@@ -223,7 +206,13 @@ const figuresPerRow = computed(() => {
           :data-test="`hardpoints-summary-figure-${figure.key}`"
         >
           <div class="metrics-card__tile__label">{{ figure.label }}</div>
-          <div class="metrics-card__tile__value">
+          <div
+            v-if="figure.icons"
+            class="metrics-card__tile__value summary-figures__icons"
+          >
+            <LandingServiceIcons :services="figure.icons" />
+          </div>
+          <div v-else class="metrics-card__tile__value">
             {{ figure.value }}
             <span v-if="figure.unit" class="metrics-card__tile__unit">
               {{ figure.unit }}
@@ -240,6 +229,13 @@ const figuresPerRow = computed(() => {
 
 .summary-figures {
   margin-bottom: 20px;
+
+  &__icons {
+    --landing-service-icon-size: 20px;
+
+    display: flex;
+    flex-wrap: nowrap;
+  }
 
   .metrics-card__hero {
     margin-bottom: 0;

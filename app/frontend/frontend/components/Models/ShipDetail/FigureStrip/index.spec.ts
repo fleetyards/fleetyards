@@ -10,6 +10,16 @@ vi.mock("@/shared/composables/useI18n", () => ({
   }),
 }));
 
+vi.mock("@/services/fyApi", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/services/fyApi")>()),
+  useModelPositions: () => ({
+    data: ref([
+      { positionType: "pilot", name: "Pilot" },
+      { positionType: "copilot", name: "Copilot" },
+    ]),
+  }),
+}));
+
 import FigureStrip from "./index.vue";
 
 const model = {
@@ -26,9 +36,9 @@ const model = {
   landingServices: [],
 } as unknown as Model;
 
-const mountStrip = (holdsElsewhere: boolean) =>
+const mountStrip = (summarized: boolean) =>
   mount(FigureStrip, {
-    props: { model, holdsElsewhere },
+    props: { model, summarized },
     global: {
       plugins: [createTestingPinia(), VueQueryPlugin],
       directives: { Tooltip: {} },
@@ -52,6 +62,7 @@ describe("ShipDetailFigureStrip", () => {
       "crew",
       "inventory",
       "cargo",
+      "crew-positions",
     ]);
   });
 
@@ -62,6 +73,7 @@ describe("ShipDetailFigureStrip", () => {
       "height",
       "mass",
       "crew",
+      "crew-positions",
     ]);
   });
 });

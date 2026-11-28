@@ -411,7 +411,7 @@ useResizeObserver(
         ref="figures"
         :model="model"
         :state="activeState"
-        :holds-elsewhere="model.inGame"
+        :summarized="model.inGame"
         class="ship-detail__figures"
       />
 
@@ -441,6 +441,7 @@ useResizeObserver(
         :summary-target="`#${PERFORMANCE_TARGET}`"
         crew-positions
         inventory
+        landing-services
         class="ship-detail__hardpoints"
       />
     </div>

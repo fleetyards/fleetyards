@@ -28,6 +28,8 @@ import ModelCargoMetrics from "@/frontend/components/Models/CargoMetrics/index.v
 import ModelPowerDistribution from "@/frontend/components/Models/PowerDistribution/index.vue";
 import ModelRefuelBoom from "@/frontend/components/Models/RefuelBoom/index.vue";
 import ModelCrewMetrics from "@/frontend/components/Models/CrewMetrics/index.vue";
+import { useLandingServiceIcons } from "@/frontend/composables/useLandingServiceIcons";
+import { servicingAreaSize } from "@/shared/utils/LandingServices";
 import ModelExternalFuelTanks from "@/frontend/components/Models/ExternalFuelTanks/index.vue";
 import ModelStorageContainers from "@/frontend/components/Models/StorageContainers/index.vue";
 import ModelWeaponRacks from "@/frontend/components/Models/WeaponRacks/index.vue";
@@ -75,9 +77,11 @@ type Props = {
   // A selector the summary figures move to when a layout shows them apart from
   // the hardpoint cards; there they stay in advanced mode too.
   summaryTarget?: string;
-  // Count the crew positions among the figures and give them a card in
-  // advanced mode, where the page has no list of its own for them.
+  // Give the crew positions a card in advanced mode, where the page has no
+  // list of its own for them.
   crewPositions?: boolean;
+  // Show the landing services among the figures.
+  landingServices?: boolean;
   // Count the ship's own inventory among the figures, beside its cargo.
   inventory?: boolean;
 };
@@ -90,6 +94,7 @@ const props = withDefaults(defineProps<Props>(), {
   loadoutId: undefined,
   summaryTarget: undefined,
   crewPositions: false,
+  landingServices: false,
   inventory: false,
 });
 
@@ -176,7 +181,7 @@ provide(
   computed(() => props.model.metrics?.quantumFuelTankSize),
 );
 
-const { t } = useI18n();
+const { t, toNumber } = useI18n();
 
 // The angled view, coloured where there is one, as the loadout editor shows it.
 const backdrop = computed(() => {
@@ -247,6 +252,22 @@ const {
     query: { enabled: () => !!props.model && !props.fitting },
   },
 );
+
+const { compactIconsFor } = useLandingServiceIcons();
+
+const summaryServices = computed(() =>
+  props.landingServices
+    ? compactIconsFor(props.model.landingServices)
+    : undefined,
+);
+
+const summaryServicingArea = computed(() => {
+  const [area] = props.model.servicingAreas ?? [];
+
+  return props.landingServices && area
+    ? servicingAreaSize(area, { toNumber })
+    : undefined;
+});
 
 const { data: crewPositionsData } = useModelPositionsQuery(
   computed(() => props.model.slug),
@@ -492,7 +513,8 @@ useMetricsMasonry(metricsGrid);
           :fitted-holds="!!fitting"
           :loading="loadingHardpoints"
           :pending="isLoading"
-          :crew-positions="crewPositionList"
+          :landing-services="summaryServices"
+          :servicing-area="summaryServicingArea"
           :inventory="
             inventory
               ? (model.metrics.personalInventory ?? undefined)

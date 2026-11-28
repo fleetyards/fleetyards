@@ -33,6 +33,26 @@ export const useLandingServiceIcons = () => {
       }),
     );
 
+  // As few icons as tell the services: both fuels as one refuel, as the
+  // site's one-line summary has them.
+  const compactIconsFor = (
+    services?: LandingServiceEnum[] | null,
+  ): LandingServiceIcon[] => {
+    const icons = iconsFor(services);
+    const quantum = icons.find((icon) => icon.key === "quantum_refuel");
+    const hydrogen = icons.find((icon) => icon.key === "hydrogen_refuel");
+
+    if (!quantum || !hydrogen) return icons;
+
+    return icons
+      .filter((icon) => icon !== quantum)
+      .map((icon) =>
+        icon === hydrogen
+          ? { ...icon, label: t("model.landingService.refuel") }
+          : icon,
+      );
+  };
+
   const options = computed(() =>
     iconsFor(LANDING_SERVICE_ORDER).map((service) => ({
       value: service.key,
@@ -41,5 +61,5 @@ export const useLandingServiceIcons = () => {
     })),
   );
 
-  return { iconsFor, options };
+  return { iconsFor, compactIconsFor, options };
 };

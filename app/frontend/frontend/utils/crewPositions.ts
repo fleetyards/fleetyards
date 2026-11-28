@@ -38,3 +38,22 @@ export const groupCrewPositions = (positions: ModelPosition[] = []) => {
 
   return Object.values(groups);
 };
+
+// The tooltip is markup; a position's name is text.
+const escapeHtml = (text: string) =>
+  text
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+
+// Every position, with its icon and how many there are, one to a line.
+export const crewPositionsTooltip = (positions: ModelPosition[] = []) =>
+  groupCrewPositions(positions)
+    .map(({ position, count }) => {
+      const name = escapeHtml(position.name);
+      const label = count > 1 ? `${count}× ${name}` : name;
+
+      return `<i class="${crewPositionIcon(position.positionType)}"></i> ${label}`;
+    })
+    .join("<br>");

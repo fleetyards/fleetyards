@@ -5,7 +5,10 @@ export default {
 </script>
 
 <script lang="ts" setup>
-import type { Model } from "@/services/fyApi";
+import {
+  type Model,
+  useModelPositions as useModelPositionsQuery,
+} from "@/services/fyApi";
 import {
   ModelStateEnum,
   modelStateMetrics,
@@ -14,17 +17,19 @@ import { useI18n } from "@/shared/composables/useI18n";
 import LandingServiceIcons from "@/shared/components/LandingServiceIcons/index.vue";
 import { useLandingServiceIcons } from "@/frontend/composables/useLandingServiceIcons";
 import { servicingAreaSize } from "@/shared/utils/LandingServices";
+import { crewPositionsTooltip } from "@/frontend/utils/crewPositions";
 
 type Props = {
   model: Model;
   state?: ModelStateEnum;
-  // The cargo and inventory are on the page's summary figures already.
-  holdsElsewhere?: boolean;
+  // The cargo, inventory and landing services are on the page's summary
+  // figures already.
+  summarized?: boolean;
 };
 
 const props = withDefaults(defineProps<Props>(), {
   state: ModelStateEnum.FLIGHT,
-  holdsElsewhere: false,
+  summarized: false,
 });
 
 const { t, toNumber } = useI18n();
@@ -33,25 +38,22 @@ const stateMetrics = computed(() =>
   modelStateMetrics(props.model, props.state),
 );
 
-const { iconsFor } = useLandingServiceIcons();
+const { compactIconsFor } = useLandingServiceIcons();
 
-// What a ship landed on it can get, each icon naming its service on hover,
-// both fuels as one refuel, as the site's one-line summary has them.
-const landingServices = computed(() => {
-  const icons = iconsFor(props.model.landingServices);
-  const quantum = icons.find((icon) => icon.key === "quantum_refuel");
-  const hydrogen = icons.find((icon) => icon.key === "hydrogen_refuel");
+// What a ship landed on it can get, each icon naming its service on hover --
+// here only where the page has no summary figures to carry them.
+const landingServices = computed(() =>
+  props.summarized ? [] : compactIconsFor(props.model.landingServices),
+);
 
-  if (!quantum || !hydrogen) return icons;
+// The ship's crew positions, counted, every one with its icon on hover.
+const { data: crewPositions } = useModelPositionsQuery(() => props.model.slug);
 
-  return icons
-    .filter((icon) => icon !== quantum)
-    .map((icon) =>
-      icon === hydrogen
-        ? { ...icon, label: t("model.landingService.refuel") }
-        : icon,
-    );
-});
+const crewPositionCount = computed(() => crewPositions.value?.length ?? 0);
+
+const crewPositionsList = computed(() =>
+  crewPositionsTooltip(crewPositions.value ?? []),
+);
 
 const servicingArea = computed(() => {
   const [area] = props.model.servicingAreas ?? [];
@@ -108,7 +110,7 @@ const figures = computed<Figure[]>(() => {
     },
   ];
 
-  if (props.holdsElsewhere) return list;
+  if (props.summarized) return list;
 
   if (metrics.personalInventory) {
     list.push({
@@ -151,6 +153,17 @@ const figures = computed<Figure[]>(() => {
           {{ figure.unit }}
         </small>
       </dd>
+    </div>
+    <div
+      v-if="crewPositionCount"
+      v-tooltip="{ content: crewPositionsList, html: true }"
+      class="figure-strip__figure"
+      data-test="ship-detail-figure-crew-positions"
+    >
+      <dt class="figure-strip__label">
+        {{ t("labels.model.crewPositions") }}
+      </dt>
+      <dd class="figure-strip__value">{{ crewPositionCount }}</dd>
     </div>
     <div
       v-if="landingServices.length"
