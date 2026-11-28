@@ -35,6 +35,7 @@ import { useVehicleCargo } from "@/frontend/composables/useVehicleCargo";
 import {
   FeatureFlagName,
   type Vehicle,
+  useModel as useModelQuery,
   useVehicleLoadoutSlots,
 } from "@/services/fyApi";
 
@@ -93,6 +94,13 @@ const pictureUrl = computed(
 
 const title = computed(() => props.vehicle.name || props.vehicle.model.name);
 
+// The ship's full record, which alone carries its textured holo: a vehicle's
+// own payload stays light for the hangar's lists. The ship page asks for the
+// same record, so it is often in the cache already.
+const { data: modelDetail } = useModelQuery(() => props.vehicle.model.slug, {
+  query: { enabled: () => !props.compact },
+});
+
 // The ship in flight, the way the ship page opens it.
 const {
   texturedHolo,
@@ -101,7 +109,10 @@ const {
   holoPaints,
   holoPaintId,
   holoModel,
-} = useModelHolo(() => props.vehicle.model, ModelStateEnum.FLIGHT);
+} = useModelHolo(
+  () => modelDetail.value ?? props.vehicle.model,
+  ModelStateEnum.FLIGHT,
+);
 
 useVehicleHoloPaint(() => props.vehicle.modelPaintIds, holoPaints, holoPaintId);
 
