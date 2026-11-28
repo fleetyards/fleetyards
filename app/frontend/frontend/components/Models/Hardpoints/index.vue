@@ -471,11 +471,7 @@ useMetricsMasonry(metricsGrid);
           @toggle="modelsStore.toggleShipMetricsAdvanced()"
         />
       </div>
-      <Teleport
-        :to="summaryTarget || 'body'"
-        :disabled="!summaryTarget"
-        defer
-      >
+      <Teleport :to="summaryTarget || 'body'" :disabled="!summaryTarget" defer>
         <SummaryFigures
           v-if="showMetrics && !metricsAdvanced"
           :model="model"
