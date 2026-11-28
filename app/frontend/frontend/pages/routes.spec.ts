@@ -64,6 +64,7 @@ describe("frontend routes", () => {
     ["/settings/friends/incoming/", "friends-incoming"],
     ["/settings/friends/outgoing/", "friends-outgoing"],
     ["/settings/friends/ignored/", "friends-ignored"],
+    ["/friends/accepted/", "friends"],
   ])("sends %s to %s", async (path, name) => {
     await router.push(path);
 

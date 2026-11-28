@@ -229,6 +229,10 @@ export const routes: RouteRecordRaw[] = [
       mobileBack: true,
     },
   },
+  {
+    path: "/friends/:tab+",
+    redirect: { name: "friends" },
+  },
   // The list used to live under settings, and the links somebody was sent from
   // there still land on the tab they named.
   ...(["incoming", "outgoing", "ignored"].map((tab) => ({
