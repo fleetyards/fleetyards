@@ -927,7 +927,7 @@ class Vehicle < ApplicationRecord
   def update_bundled_snub_crafts
     return if loaner? || bundled?
 
-    remove_swapped_snub_crafts if saved_change_to_snub_craft_swaps?
+    swap_bundled_snub_crafts if saved_change_to_snub_craft_swaps?
     add_bundled_snub_crafts
   end
 
@@ -948,12 +948,23 @@ class Vehicle < ApplicationRecord
     Model.where(id: model.snub_craft_ids.map { |id| swaps.fetch(id, id) }).to_a
   end
 
-  private def remove_swapped_snub_crafts
+  # The bundled craft a swap replaces becomes the one swapped in, rather than a
+  # new row, so whatever the owner set on it stays -- and a sync that creates
+  # no bundled craft still leaves the ship with one.
+  private def swap_bundled_snub_crafts
     previous, current = saved_change_to_snub_craft_swaps.map { |swaps| swaps.presence || {} }
-    stale = (previous.values + current.keys) - bundled_snub_craft_models.map(&:id)
-    return if stale.empty?
+    replacements = (previous.keys | current.keys)
+      .map { |stock| [previous.fetch(stock, stock), current.fetch(stock, stock)] }
+      .reject { |from, to| from == to }
+    ownable = Model.where(id: replacements.map(&:last)).select(&:player_ownable?).map(&:id)
 
-    Vehicle.where(bundled: true, vehicle_id: id, user_id:, model_id: stale).destroy_all
+    replacements.each do |from, to|
+      next unless ownable.include?(to)
+
+      Vehicle.where(bundled: true, vehicle_id: id, user_id:, model_id: from).find_each do |bundled|
+        bundled.update!(model_id: to)
+      end
+    end
   end
 
   def remove_bundled_snub_crafts

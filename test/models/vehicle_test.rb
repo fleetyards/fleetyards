@@ -105,6 +105,26 @@ class VehicleSnubCraftSwapsTest < ActiveSupport::TestCase
     assert_equal [@kept.id, @swapped_in.id].sort, bundled_model_ids(parent).sort
   end
 
+  test "a swap read later keeps what the owner set on the bundled craft" do
+    parent = create(:vehicle, user: @user, model: @parent_model)
+    bundled = Vehicle.find_by!(bundled: true, vehicle_id: parent.id, model_id: @stock.id)
+    bundled.update!(name: "Scout")
+
+    parent.update!(snub_craft_swaps: {@stock.id => @swapped_in.id})
+
+    assert_equal [@swapped_in.id, "Scout"], [bundled.reload.model_id, bundled.name]
+  end
+
+  test "a swap read while bundled craft are not added still swaps the one the ship has" do
+    parent = create(:vehicle, user: @user, model: @parent_model)
+
+    Vehicle.with_bundled_snub_crafts(false) do
+      parent.update!(snub_craft_swaps: {@stock.id => @swapped_in.id})
+    end
+
+    assert_equal [@kept.id, @swapped_in.id].sort, bundled_model_ids(parent).sort
+  end
+
   test "a swap dropped later brings the model's snub craft back" do
     parent = create(:vehicle, user: @user, model: @parent_model, snub_craft_swaps: {@stock.id => @swapped_in.id})
 
