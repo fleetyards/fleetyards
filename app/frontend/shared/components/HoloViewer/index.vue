@@ -1084,8 +1084,6 @@ const PORTRAIT_SETTLE_MS = 800;
 
 const PORTRAIT_TIMEOUT_MS = 60_000;
 
-// A head-and-shoulders picture of the figure once everything on it has
-// loaded; nothing when it never does.
 // The renderer and scene once the model and everything on it have landed and
 // faded in; nothing when that never happens.
 const settledScene = async () => {
@@ -1118,6 +1116,8 @@ const settledScene = async () => {
   return { renderer, scene, model: framed.value.scene };
 };
 
+// A head-and-shoulders picture of the figure once everything on it has
+// loaded; nothing when it never does.
 const capturePortrait = async (options: PortraitOptions = {}) => {
   const settled = await settledScene();
   if (!settled) return null;

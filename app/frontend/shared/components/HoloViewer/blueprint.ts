@@ -3,7 +3,6 @@ import {
   type Object3D,
   OrthographicCamera,
   type Scene,
-  SRGBColorSpace,
   Vector3,
   type WebGLRenderer,
   WebGLRenderTarget,
@@ -11,7 +10,12 @@ import {
 
 export type BlueprintView = "top" | "side" | "front" | "rear";
 
-export const BLUEPRINT_VIEWS: BlueprintView[] = ["top", "side", "front", "rear"];
+export const BLUEPRINT_VIEWS: BlueprintView[] = [
+  "top",
+  "side",
+  "front",
+  "rear",
+];
 
 // Where a mount sits on a view, from its left and top edges, as a share of the
 // view's width and height.
@@ -93,7 +97,11 @@ export const projectMounts = (
 };
 
 const isAncestor = (candidate: Object3D, object: Object3D) => {
-  for (let current: Object3D | null = object; current; current = current.parent) {
+  for (
+    let current: Object3D | null = object;
+    current;
+    current = current.parent
+  ) {
     if (current === candidate) return true;
   }
 
@@ -122,7 +130,6 @@ const renderModelOnly = (
   const clearAlpha = renderer.getClearAlpha();
 
   const target = new WebGLRenderTarget(width, height);
-  target.texture.colorSpace = SRGBColorSpace;
 
   hidden.forEach((child) => (child.visible = false));
   scene.background = null;
@@ -146,6 +153,28 @@ const renderModelOnly = (
     hidden.forEach((child) => (child.visible = true));
     target.dispose();
   }
+};
+
+// three only converts to sRGB when it draws to the screen; a render target
+// holds linear values, which read as far too dark once shown as a picture.
+const SRGB = Uint8Array.from({ length: 256 }, (_, value) => {
+  const linear = value / 255;
+  const encoded =
+    linear <= 0.0031308
+      ? linear * 12.92
+      : 1.055 * Math.pow(linear, 1 / 2.4) - 0.055;
+
+  return Math.round(Math.min(1, Math.max(0, encoded)) * 255);
+});
+
+export const encodeSrgb = (pixels: Uint8Array) => {
+  for (let index = 0; index < pixels.length; index += 4) {
+    pixels[index] = SRGB[pixels[index]];
+    pixels[index + 1] = SRGB[pixels[index + 1]];
+    pixels[index + 2] = SRGB[pixels[index + 2]];
+  }
+
+  return pixels;
 };
 
 // WebGL reads bottom row first; a canvas wants the top row first.
@@ -203,7 +232,7 @@ export const renderBlueprintViews = (
       return [
         view,
         {
-          url: pixelsToUrl(pixels, size.width, size.height),
+          url: pixelsToUrl(encodeSrgb(pixels), size.width, size.height),
           points: projectMounts(root, camera),
         },
       ];

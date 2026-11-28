@@ -1,5 +1,10 @@
 import { Box3, Group, Vector3 } from "three";
-import { blueprintCamera, captureSize, projectMounts } from "./blueprint";
+import {
+  blueprintCamera,
+  captureSize,
+  encodeSrgb,
+  projectMounts,
+} from "./blueprint";
 
 // A ship 100 long on z (nose at -50), 40 wide on x and 10 tall on y.
 const box = new Box3(new Vector3(-20, -5, -50), new Vector3(20, 5, 50));
@@ -74,5 +79,13 @@ describe("projectMounts", () => {
 describe("captureSize", () => {
   it("keeps the view's proportions with its longest side at full size", () => {
     expect(captureSize(100, 40)).toEqual({ width: 2048, height: 819 });
+  });
+});
+
+describe("encodeSrgb", () => {
+  it("lifts linear colour to sRGB and leaves alpha alone", () => {
+    const pixels = encodeSrgb(Uint8Array.from([0, 64, 255, 128]));
+
+    expect(Array.from(pixels)).toEqual([0, 137, 255, 128]);
   });
 });
