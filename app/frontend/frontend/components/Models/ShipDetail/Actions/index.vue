@@ -98,7 +98,7 @@ const openAvailability = () => {
       <template v-else>{{ t("labels.base.availability") }}</template>
     </Btn>
 
-    <AddToHangar :model="model" />
+    <AddToHangar :model="model" :size="BtnSizesEnum.SM" />
 
     <BtnDropdown expand-left data-test="model-dropdown">
       <ShareBtn

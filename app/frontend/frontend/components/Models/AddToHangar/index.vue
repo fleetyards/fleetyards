@@ -22,6 +22,8 @@ type Props = {
   model: Model;
   variant?: "default" | "panel" | "menu";
   label?: boolean;
+  // To match the buttons beside it; the variant decides otherwise.
+  size?: BtnSizesEnum;
 };
 
 const props = withDefaults(defineProps<Props>(), {
@@ -63,6 +65,8 @@ const btnVariant = computed(() => {
 });
 
 const btnSize = computed(() => {
+  if (props.size) return props.size;
+
   if (["panel", "menu"].includes(props.variant)) {
     return BtnSizesEnum.SM;
   }
