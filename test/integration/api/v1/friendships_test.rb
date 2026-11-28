@@ -113,6 +113,32 @@ class Api::V1::FriendshipsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "GET shows a friend's public profile, and their Discord account once accepted" do
+    friend = create(:user, rsi_handle: "gustav_rsi", youtube: "youtube.com/@gustav")
+    create(:omniauth_connection, user: friend, provider: "discord", uid: "1234")
+    stranger = create(:user, rsi_handle: "stranger_rsi")
+    create(:omniauth_connection, user: stranger, provider: "discord", uid: "5678")
+    create(:friendship, :accepted, requester: @user, addressee: friend)
+    create(:friendship, requester: stranger, addressee: @user)
+    sign_in @user
+
+    assert_api_response :get, 200, api_path: "/friends" do
+      user = parsed_body["items"].sole["user"]
+
+      assert_equal "gustav_rsi", user["rsiHandle"]
+      assert_equal friend.reload.youtube, user["youtube"]
+      assert_predicate user["youtube"], :present?
+      assert_equal "https://discord.com/users/1234", user["discordProfileUrl"]
+    end
+
+    assert_api_response :get, 200, api_path: "/friends", params: {state: "pending", direction: "incoming"} do
+      user = parsed_body["items"].sole["user"]
+
+      assert_equal "stranger_rsi", user["rsiHandle"]
+      assert_not user.key?("discordProfileUrl")
+    end
+  end
+
   test "GET lists requests in each direction" do
     incoming = create(:user)
     create(:friendship, requester: incoming, addressee: @user)

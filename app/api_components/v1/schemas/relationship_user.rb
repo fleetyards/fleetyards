@@ -15,6 +15,16 @@ module V1
           id: {type: :string, format: :uuid},
           username: {type: :string},
           avatar: ::Shared::V1::Schemas::MediaFile,
+          displayName: {type: :string},
+          rsiHandle: {type: :string},
+          rsiHandleVerifiedVia: ::V1::Schemas::Enums::RsiHandleVerifiedViaEnum,
+          citizenidProfileUrl: {type: :string},
+          homepage: {type: :string},
+          discord: {type: :string},
+          youtube: {type: :string},
+          twitch: {type: :string},
+          # Only once accepted, like everything below.
+          discordProfileUrl: {type: :string},
           # Both only once the friendship is accepted, so neither is required:
           # the same shape carries a request nobody has answered yet.
           lastActiveAt: {type: [:string, :null], format: "date-time"},

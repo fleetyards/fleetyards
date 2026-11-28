@@ -52547,6 +52547,24 @@ components:
           type: string
         avatar:
           "$ref": "#/components/schemas/MediaFile"
+        displayName:
+          type: string
+        rsiHandle:
+          type: string
+        rsiHandleVerifiedVia:
+          "$ref": "#/components/schemas/RsiHandleVerifiedViaEnum"
+        citizenidProfileUrl:
+          type: string
+        homepage:
+          type: string
+        discord:
+          type: string
+        youtube:
+          type: string
+        twitch:
+          type: string
+        discordProfileUrl:
+          type: string
         lastActiveAt:
           type:
           - string
