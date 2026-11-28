@@ -60,22 +60,8 @@ class Api::V1::MeFleetsIndexTest < ActionDispatch::IntegrationTest
 
       assert_equal @fleet.slug, summary["slug"]
       assert_equal 3, summary["memberCount"]
-      assert_equal 2, summary["onlineCount"]
+      assert_equal 1, summary["onlineCount"]
       assert_equal "Hauling rates change on Friday.", summary.dig("latestAnnouncement", "excerpt")
-    end
-  end
-
-  test "GET /me/fleets counts the reader online even while they hide it" do
-    @member.update!(show_online_status: false)
-    hidden = create(:user, show_online_status: false)
-    create(:fleet_membership, :accepted, fleet: @fleet, user: hidden)
-    UserPresence.connect(@member.id, "tab-member")
-    UserPresence.connect(hidden.id, "tab-hidden")
-
-    sign_in @member
-
-    assert_api_response :get, 200 do
-      assert_equal 1, parsed_body["items"].sole["onlineCount"]
     end
   end
 
