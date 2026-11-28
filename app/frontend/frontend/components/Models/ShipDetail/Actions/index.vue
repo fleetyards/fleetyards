@@ -24,7 +24,7 @@ const props = withDefaults(defineProps<Props>(), {
   shareTitle: "",
 });
 
-const { t, toDollar } = useI18n();
+const { t, toDollar, toUEC, currentLocale } = useI18n();
 
 const comlink = useComlink();
 
@@ -33,6 +33,19 @@ const shareUrl = computed(() => window.location.href);
 const wikiUrl = computed(
   () => `https://starcitizen.tools/${props.model.rsiName}`,
 );
+
+// The in-game price at a glance, beside where it can be bought; the exact
+// figure is in the tooltip.
+const shortPrice = computed(() => {
+  if (!props.model.price) return undefined;
+
+  const amount = new Intl.NumberFormat(currentLocale(), {
+    notation: "compact",
+    maximumFractionDigits: 1,
+  }).format(props.model.price);
+
+  return `${amount} ${t("number.units.uec")}`;
+});
 
 const openAvailability = () => {
   comlink.emit("open-modal", {
@@ -55,7 +68,7 @@ const openAvailability = () => {
       data-test="ship-detail-price"
     >
       {{ t("actions.model.onSale", { price: toDollar(model.pledgePrice) }) }}
-      <small class="ship-actions__tax">{{ t("labels.taxExcluded") }}</small>
+      <small class="ship-actions__hint">{{ t("labels.taxExcluded") }}</small>
     </Btn>
     <Btn
       v-else
@@ -70,9 +83,22 @@ const openAvailability = () => {
       <template v-else>{{ t("actions.model.store") }}</template>
     </Btn>
 
-    <Btn data-test="ship-detail-availability" @click="openAvailability">
+    <Btn
+      v-tooltip="
+        model.price ? { content: toUEC(model.price), html: true } : undefined
+      "
+      data-test="ship-detail-availability"
+      @click="openAvailability"
+    >
       <i class="fa-light fa-store" />
       {{ t("labels.base.availability") }}
+      <small
+        v-if="shortPrice"
+        class="ship-actions__hint"
+        data-test="ship-detail-price-in-game"
+      >
+        {{ shortPrice }}
+      </small>
     </Btn>
 
     <AddToHangar :model="model" />
@@ -143,7 +169,7 @@ const openAvailability = () => {
   }
 }
 
-.ship-actions__tax {
+.ship-actions__hint {
   margin-left: 6px;
   color: var(--color-text-dim);
 }

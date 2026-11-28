@@ -21,7 +21,7 @@ type Props = {
 
 const props = defineProps<Props>();
 
-const { t, toNumber, toUEC } = useI18n();
+const { t, toNumber } = useI18n();
 
 const { iconsFor } = useLandingServiceIcons();
 
@@ -30,10 +30,7 @@ const landingServices = computed(() => iconsFor(props.model.landingServices));
 const servicingAreas = computed(() => props.model.servicingAreas ?? []);
 
 const hasContent = computed(
-  () =>
-    landingServices.value.length > 0 ||
-    !!props.model.price ||
-    !!props.model.lastUpdatedAt,
+  () => landingServices.value.length > 0 || !!props.model.lastUpdatedAt,
 );
 </script>
 
@@ -70,21 +67,6 @@ const hasContent = computed(
         </div>
       </div>
     </template>
-
-    <div v-if="model.price" class="metrics-card__rows">
-      <div class="metrics-card__row">
-        <span class="metrics-card__row__label">
-          {{ t("labels.base.priceInGame") }}
-        </span>
-        <!-- eslint-disable vue/no-v-html -->
-        <span
-          v-tooltip="{ content: toUEC(model.price), html: true }"
-          class="metrics-card__row__value"
-          v-html="toUEC(model.price)"
-        />
-        <!-- eslint-enable vue/no-v-html -->
-      </div>
-    </div>
 
     <div v-if="model.lastUpdatedAt" class="metrics-card__footer">
       <span class="ship-services__updated">
