@@ -55,6 +55,24 @@
   color: #d6e6f5;
 }
 
+// While the views are drawn from the 3D model, which takes a while on a large
+// ship, the caption says so.
+.blueprint__caption--busy {
+  animation: blueprint-busy 1.6s ease-in-out infinite;
+}
+
+@keyframes blueprint-busy {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blueprint__caption--busy {
+    animation: none;
+  }
+}
+
 .blueprint__scale-bar {
   display: inline-block;
   height: 8px;

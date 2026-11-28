@@ -7,6 +7,7 @@
         "scale": "%{distance} · 所有视图按比例",
         "sourceHolo": "由 3D 模型渲染",
         "sourceFleetchart": "来自舰队图",
+        "rendering": "正在由 3D 模型渲染…",
         "show": "显示",
         "loadout": "配装",
         "stock": "原厂",

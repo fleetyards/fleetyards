@@ -387,7 +387,9 @@ const scaleLabel = computed(() =>
     t(
       rendered.value
         ? "labels.shipDetail.sourceHolo"
-        : "labels.shipDetail.sourceFleetchart",
+        : capturing.value
+          ? "labels.shipDetail.rendering"
+          : "labels.shipDetail.sourceFleetchart",
     ),
   ].join(" · "),
 );
@@ -421,7 +423,13 @@ const bandStyle = {
           :style="{ width: `${tenMetres}px` }"
           aria-hidden="true"
         />
-        <span class="blueprint__caption">{{ scaleLabel }}</span>
+        <span
+          class="blueprint__caption"
+          :class="{ 'blueprint__caption--busy': capturing }"
+          data-test="ship-blueprint-source"
+        >
+          {{ scaleLabel }}
+        </span>
       </div>
       <div
         v-if="rendered"

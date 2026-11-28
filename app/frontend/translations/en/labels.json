@@ -7,6 +7,7 @@
         "scale": "%{distance} · all views to scale",
         "sourceHolo": "rendered from the 3D model",
         "sourceFleetchart": "from fleetchart images",
+        "rendering": "rendering from the 3D model…",
         "show": "Show",
         "loadout": "Loadout",
         "stock": "Stock",

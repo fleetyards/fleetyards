@@ -7,6 +7,7 @@
         "scale": "%{distance} · toutes les vues à l'échelle",
         "sourceHolo": "rendu à partir du modèle 3D",
         "sourceFleetchart": "d'après les images de flotte",
+        "rendering": "rendu à partir du modèle 3D…",
         "show": "Afficher",
         "loadout": "Équipement",
         "stock": "D'origine",
