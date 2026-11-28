@@ -51,8 +51,6 @@ const { data: unreadCount } = useNotificationsUnreadCountQuery({
 
 const unread = computed(() => unreadCount.value?.count || 0);
 
-// Friend requests are answered two levels in, under settings, so the settings
-// row carries their count.
 const { count: pendingFriendRequests } = usePendingFriendRequests();
 
 // What wants the reader's attention while the menu is shut. A full cart is not
@@ -68,6 +66,10 @@ const attentionLabel = computed(() =>
 const { data: cart } = useCart();
 
 const cartCount = computed(() => cart.value?.totals.quantity || 0);
+
+const friendsActive = computed(() =>
+  String(route.name ?? "").startsWith("friends"),
+);
 
 const settingsActive = computed(() =>
   String(route.name ?? "").startsWith("settings"),
@@ -127,6 +129,14 @@ const logout = () => {
       data-test="nav-notifications"
     />
     <NavMenuItem
+      :to="{ name: 'friends' }"
+      :label="t('nav.friends')"
+      icon="fa-light fa-user-group"
+      :badge="pendingFriendRequests"
+      :active="friendsActive"
+      data-test="nav-friends"
+    />
+    <NavMenuItem
       :to="{ name: 'cart' }"
       :label="t('nav.cart')"
       icon="fa-light fa-cart-shopping"
@@ -139,7 +149,6 @@ const logout = () => {
       :to="{ name: 'settings' }"
       :label="t('nav.settings.index')"
       icon="fa-light fa-cog"
-      :badge="pendingFriendRequests"
       :active="settingsActive"
       data-test="nav-settings"
     />

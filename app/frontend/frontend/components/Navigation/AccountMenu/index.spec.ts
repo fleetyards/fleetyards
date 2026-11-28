@@ -45,9 +45,14 @@ const Stub = { render: () => null };
 const mountMenu = async (props: Record<string, unknown> = {}) => {
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: ["home", "notifications", "cart", "settings", "login"].map(
-      (name) => ({ path: `/${name}`, name, component: Stub }),
-    ),
+    routes: [
+      "home",
+      "notifications",
+      "friends",
+      "cart",
+      "settings",
+      "login",
+    ].map((name) => ({ path: `/${name}`, name, component: Stub })),
   });
 
   await router.push("/home");
@@ -90,6 +95,17 @@ describe("AccountMenu", () => {
     expect(menu.get('[data-test="user-menu-badge"]').text()).toBe("4");
   });
 
+  it("puts the friend request count on the friends row", async () => {
+    pending.value = 2;
+
+    const menu = await mountMenu();
+
+    await openMenu(menu);
+
+    expect(menu.get('[data-test="nav-friends"]').text()).toContain("2");
+    expect(menu.get('[data-test="nav-settings"]').text()).not.toContain("2");
+  });
+
   it("leaves the cart out of the avatar's count", async () => {
     cartQuantity.value = 2;
 
@@ -109,6 +125,7 @@ describe("AccountMenu", () => {
 
     for (const id of [
       "nav-notifications",
+      "nav-friends",
       "cart-nav",
       "nav-settings",
       "nav-logout",
