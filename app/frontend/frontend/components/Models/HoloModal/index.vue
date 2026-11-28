@@ -5,6 +5,10 @@ export default {
 </script>
 
 <script lang="ts" setup>
+import {
+  STAGE_AZIMUTH,
+  STAGE_FRAMING_AZIMUTH,
+} from "@/shared/components/HoloViewer/stagePose";
 import Btn from "@/shared/components/base/Btn/index.vue";
 import HoloViewerModal from "@/shared/components/HoloViewer/Modal/index.vue";
 import { FeatureFlagName, type Model } from "@/services/fyApi";
@@ -82,6 +86,8 @@ const quickLookOpen = ref(false);
 <template>
   <HoloViewerModal
     :models="holoModel ? [holoModel] : []"
+    :azimuth="STAGE_AZIMUTH"
+    :framing-azimuth="STAGE_FRAMING_AZIMUTH"
     :suspended="quickLookOpen"
     @unavailable="holoUnavailable"
   >

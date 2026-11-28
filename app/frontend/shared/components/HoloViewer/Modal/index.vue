@@ -20,11 +20,17 @@ type Props = {
   // The 3D view is taken down while Quick Look converts the holo: a phone
   // does not hold both copies.
   suspended?: boolean;
+  // Where the camera starts and the side its zoom is fitted from, in the
+  // viewer's degrees; without them, the viewer's own side-on start.
+  azimuth?: number;
+  framingAzimuth?: number;
 };
 
 withDefaults(defineProps<Props>(), {
   grid: true,
   suspended: false,
+  azimuth: undefined,
+  framingAzimuth: undefined,
 });
 
 const emit = defineEmits<{ unavailable: [] }>();
@@ -51,6 +57,8 @@ const close = () => {
       v-if="!suspended"
       :models="models"
       :autoRotate="false"
+      :azimuth="azimuth"
+      :framing-azimuth="framingAzimuth"
       zoomable
       panable
       :grid="grid"
