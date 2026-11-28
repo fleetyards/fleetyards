@@ -23,8 +23,6 @@ type Props = {
   // inside it, so a tab gated on one is only reachable by checking both.
   superAdmin?: boolean;
   activeKey?: string;
-  // Counts to show beside a tab, by route name.
-  badges?: Record<string, number>;
   // In-page tabs that switch content without navigating, in place of routes.
   // The active one is `activeKey`.
   anchors?: TabNavViewAnchorItem[];
@@ -45,7 +43,6 @@ const props = withDefaults(defineProps<Props>(), {
   resourceAccess: undefined,
   superAdmin: false,
   activeKey: undefined,
-  badges: undefined,
   anchors: undefined,
   horizontal: false,
   inline: false,
@@ -113,7 +110,6 @@ watch(
       :authenticated="props.authenticated"
       :resource-access="props.resourceAccess"
       :super-admin="props.superAdmin"
-      :badges="props.badges"
       @update:active-id="emit('update:activeKey', $event)"
     >
       <template v-if="$slots['nav-after']" #after>
@@ -142,7 +138,6 @@ watch(
           :authenticated="props.authenticated"
           :resource-access="props.resourceAccess"
           :super-admin="props.superAdmin"
-          :badges="props.badges"
         />
       </slot>
       <slot name="nav-after" />
@@ -167,7 +162,6 @@ watch(
         :authenticated="props.authenticated"
         :resource-access="props.resourceAccess"
         :super-admin="props.superAdmin"
-        :badges="props.badges"
         @update:active-id="emit('update:activeKey', $event)"
       >
         <template v-if="$slots['nav-after']" #after>
@@ -195,7 +189,6 @@ watch(
             :authenticated="props.authenticated"
             :resource-access="props.resourceAccess"
             :super-admin="props.superAdmin"
-            :badges="props.badges"
           />
         </slot>
         <slot name="nav-after" />
