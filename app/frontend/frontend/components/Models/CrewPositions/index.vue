@@ -9,15 +9,22 @@ import Loader from "@/shared/components/Loader/index.vue";
 import { useI18n } from "@/shared/composables/useI18n";
 import {
   useModelPositions as useModelPositionsQuery,
-  type ModelPosition,
   type Model,
 } from "@/services/fyApi";
+import {
+  crewPositionIcon,
+  groupCrewPositions,
+} from "@/frontend/utils/crewPositions";
 
 type Props = {
   model: Model;
+  // Without its own heading, inside a card that has one.
+  headless?: boolean;
 };
 
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), {
+  headless: false,
+});
 
 const { t } = useI18n();
 
@@ -28,45 +35,7 @@ const { isLoading, data: positions } = useModelPositionsQuery(
   },
 );
 
-const positionIcon = (positionType: string) => {
-  switch (positionType) {
-    case "pilot":
-      return "fa-duotone fa-plane";
-    case "copilot":
-      return "fa-duotone fa-plane-up";
-    case "turret_gunner":
-      return "fa-duotone fa-crosshairs";
-    case "engineer":
-      return "fa-duotone fa-wrench";
-    case "gunner":
-      return "fa-duotone fa-gun";
-    case "loadmaster":
-      return "fa-duotone fa-boxes-stacked";
-    case "passenger":
-      return "fa-duotone fa-person-seat-reclined";
-    case "operator":
-      return "fa-duotone fa-desktop";
-    default:
-      return "fa-duotone fa-user";
-  }
-};
-
-const groupedPositions = computed(() => {
-  if (!positions.value?.length) return [];
-
-  const groups: Record<string, { position: ModelPosition; count: number }> = {};
-
-  positions.value.forEach((pos) => {
-    const key = `${pos.positionType}-${pos.name}`;
-    if (groups[key]) {
-      groups[key].count++;
-    } else {
-      groups[key] = { position: pos, count: 1 };
-    }
-  });
-
-  return Object.values(groups);
-});
+const groupedPositions = computed(() => groupCrewPositions(positions.value));
 </script>
 
 <template>
@@ -75,7 +44,7 @@ const groupedPositions = computed(() => {
     class="crew-positions"
     :class="{ 'crew-positions--loading': isLoading }"
   >
-    <h2 class="crew-positions__label">
+    <h2 v-if="!headless" class="crew-positions__label">
       {{ t("labels.model.crewPositions") }}
     </h2>
     <div v-if="positions?.length" class="crew-positions__list">
@@ -87,7 +56,7 @@ const groupedPositions = computed(() => {
         <span class="crew-positions__count" v-if="group.count > 1">
           {{ group.count }}x
         </span>
-        <i :class="positionIcon(group.position.positionType)" />
+        <i :class="crewPositionIcon(group.position.positionType)" />
         <span class="crew-positions__name">{{ group.position.name }}</span>
         <span
           class="crew-positions__source"

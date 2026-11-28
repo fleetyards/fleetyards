@@ -27,6 +27,7 @@ import ModelFlightMetrics from "@/frontend/components/Models/FlightMetrics/index
 import ModelCargoMetrics from "@/frontend/components/Models/CargoMetrics/index.vue";
 import ModelPowerDistribution from "@/frontend/components/Models/PowerDistribution/index.vue";
 import ModelRefuelBoom from "@/frontend/components/Models/RefuelBoom/index.vue";
+import ModelCrewMetrics from "@/frontend/components/Models/CrewMetrics/index.vue";
 import ModelExternalFuelTanks from "@/frontend/components/Models/ExternalFuelTanks/index.vue";
 import ModelStorageContainers from "@/frontend/components/Models/StorageContainers/index.vue";
 import ModelWeaponRacks from "@/frontend/components/Models/WeaponRacks/index.vue";
@@ -48,6 +49,7 @@ import {
 } from "@/frontend/composables/useEquippedHardpoints";
 import {
   useModelHardpoints as useModelHardpointsQuery,
+  useModelPositions as useModelPositionsQuery,
   HardpointCategoryEnum,
   HardpointGroupEnum,
   HardpointSourceEnum,
@@ -73,6 +75,9 @@ type Props = {
   // A selector the summary figures move to when a layout shows them apart from
   // the hardpoint cards.
   summaryTarget?: string;
+  // Count the crew positions among the figures and give them a card in
+  // advanced mode, where the page has no list of its own for them.
+  crewPositions?: boolean;
 };
 
 const props = withDefaults(defineProps<Props>(), {
@@ -82,6 +87,7 @@ const props = withDefaults(defineProps<Props>(), {
   crafted: undefined,
   loadoutId: undefined,
   summaryTarget: undefined,
+  crewPositions: false,
 });
 
 const modelsStore = useModelsStore();
@@ -237,6 +243,15 @@ const {
   {
     query: { enabled: () => !!props.model && !props.fitting },
   },
+);
+
+const { data: crewPositionsData } = useModelPositionsQuery(
+  computed(() => props.model.slug),
+  { query: { enabled: () => props.crewPositions } },
+);
+
+const crewPositionList = computed(() =>
+  props.crewPositions ? crewPositionsData.value : undefined,
 );
 
 // Cards that read the hardpoints query render right away and spin while it is
@@ -474,6 +489,7 @@ useMetricsMasonry(metricsGrid);
           :fitted-holds="!!fitting"
           :loading="loadingHardpoints"
           :pending="isLoading"
+          :crew-positions="crewPositionList"
         />
       </Teleport>
       <div
@@ -518,6 +534,10 @@ useMetricsMasonry(metricsGrid);
         <ModelStorageContainers :model="model" />
         <ModelWeaponRacks :model="model" />
         <ModelRefuelBoom :model="model" />
+        <ModelCrewMetrics
+          v-if="crewPositions && crewPositionList?.length"
+          :model="model"
+        />
       </div>
       <div v-if="showMetrics && metricsAdvanced" class="hardpoints__credit">
         <a

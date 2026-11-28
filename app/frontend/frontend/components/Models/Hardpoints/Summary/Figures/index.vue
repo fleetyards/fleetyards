@@ -6,7 +6,15 @@ export default {
 
 <script lang="ts" setup>
 import { type EquippedModules } from "@/frontend/composables/useEquippedHardpoints";
-import { type CargoHold, type Model } from "@/services/fyApi";
+import {
+  type CargoHold,
+  type Model,
+  type ModelPosition,
+} from "@/services/fyApi";
+import {
+  crewPositionIcon,
+  groupCrewPositions,
+} from "@/frontend/utils/crewPositions";
 import PanelBody from "@/shared/components/base/Panel/Body/index.vue";
 import Panel from "@/shared/components/base/Panel/index.vue";
 import { useI18n } from "@/shared/composables/useI18n";
@@ -23,6 +31,9 @@ interface Props {
   loading?: boolean;
   // No answer yet, so the figures read off the hardpoints have nothing to show.
   pending?: boolean;
+  // The crew positions to count, where the page shows them here rather than
+  // on their own.
+  crewPositions?: ModelPosition[];
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -33,6 +44,7 @@ const props = withDefaults(defineProps<Props>(), {
   fittedHolds: false,
   loading: false,
   pending: false,
+  crewPositions: undefined,
 });
 
 interface Figure {
@@ -40,6 +52,7 @@ interface Figure {
   label: string;
   value: string;
   unit?: string;
+  tooltip?: string;
 }
 
 const { t, toNumber } = useI18n();
@@ -48,6 +61,14 @@ const equippedModules = inject<Ref<EquippedModules>>(
   "equippedModules",
   ref({}),
 );
+
+// The tooltip is markup; a position's name is text.
+const escapeHtml = (text: string) =>
+  text
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
 
 const number = (value: number) =>
   String(toNumber(Math.round(value), "integer"));
@@ -139,6 +160,22 @@ const figures = computed<Figure[]>(() => {
     });
   }
 
+  if (props.crewPositions?.length) {
+    list.push({
+      key: "crew",
+      label: t("labels.model.crewPositions"),
+      value: number(props.crewPositions.length),
+      tooltip: groupCrewPositions(props.crewPositions)
+        .map(({ position, count }) => {
+          const name = escapeHtml(position.name);
+          const label = count > 1 ? `${count}× ${name}` : name;
+
+          return `<i class="${crewPositionIcon(position.positionType)}"></i> ${label}`;
+        })
+        .join("<br>"),
+    });
+  }
+
   return list;
 });
 
@@ -167,6 +204,9 @@ const figuresPerRow = computed(() => {
         <div
           v-for="figure in figures"
           :key="figure.key"
+          v-tooltip="
+            figure.tooltip ? { content: figure.tooltip, html: true } : undefined
+          "
           class="metrics-card__tile"
           :data-test="`hardpoints-summary-figure-${figure.key}`"
         >

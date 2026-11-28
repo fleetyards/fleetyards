@@ -55,4 +55,25 @@ describe("HardpointsSummaryFigures", () => {
 
     expect(wrapper.find(figure("cargo")).text()).toContain("696");
   });
+
+  it("counts the crew positions it is given", async () => {
+    const wrapper = await mountWithDefaults(Component, {
+      props: {
+        model,
+        crewPositions: [
+          { positionType: "pilot", name: "Pilot" },
+          { positionType: "copilot", name: "Copilot" },
+          { positionType: "copilot", name: "Copilot" },
+        ] as never,
+      },
+    });
+
+    expect(wrapper.find(figure("crew")).text()).toContain("3");
+  });
+
+  it("leaves the crew out unless the page asks for it", async () => {
+    const wrapper = await mountWithDefaults(Component, { props: { model } });
+
+    expect(wrapper.find(figure("crew")).exists()).toBe(false);
+  });
 });
