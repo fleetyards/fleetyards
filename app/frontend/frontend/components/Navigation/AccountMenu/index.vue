@@ -54,10 +54,10 @@ const unread = computed(() => unreadCount.value?.count || 0);
 const { count: pendingFriendRequests } = usePendingFriendRequests();
 
 // The number on the avatar is unread notifications alone, so it reads the same
-// as the notifications row. A request already arrives as a notification, except
-// for somebody who turned those off in the app; they get a dot instead, so a
-// request still shows while the menu is shut. A full cart wants nobody's
-// attention and keeps its count on its own row.
+// as the notifications row. A request already arrives as a notification, but
+// one turned off in the app arrives read; a dot marks a waiting request while
+// nothing is unread, so it still shows while the menu is shut. A full cart
+// wants nobody's attention and keeps its count on its own row.
 const unreadLabel = computed(() =>
   unread.value > 99 ? "99+" : String(unread.value),
 );
@@ -124,7 +124,7 @@ const logout = () => {
       <span v-if="unread" class="sr-only">
         ({{ t("nav.account.unread", { count: unread }) }})
       </span>
-      <span v-if="pendingFriendRequests" class="sr-only">
+      <span v-if="showFriendRequestDot" class="sr-only">
         ({{
           t("nav.account.friendRequests", { count: pendingFriendRequests })
         }})

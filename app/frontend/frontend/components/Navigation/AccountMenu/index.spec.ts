@@ -92,6 +92,7 @@ describe("AccountMenu", () => {
     const menu = await mountMenu();
 
     expect(menu.get('[data-test="user-menu-badge"]').text()).toBe("3");
+    expect(trigger(menu).text()).not.toContain("friend request");
     expect(menu.find('[data-test="user-menu-friend-requests"]').exists()).toBe(
       false,
     );
