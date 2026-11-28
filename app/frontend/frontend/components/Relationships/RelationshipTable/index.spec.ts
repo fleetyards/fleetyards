@@ -87,6 +87,50 @@ describe("RelationshipTable", () => {
     ).toContain("/locations/lorville");
   });
 
+  it("links a row that names a page to it", async () => {
+    const router = createRouter({
+      history: createWebHashHistory(),
+      routes: [
+        { path: "/", name: "home", component: { template: "<div />" } },
+        {
+          path: "/hangar/:username",
+          name: "hangar-public",
+          component: { template: "<div />" },
+        },
+      ],
+    });
+    await router.push({ name: "home" });
+    await router.isReady();
+
+    const wrapper = await mountWithDefaults(Component, {
+      props: {
+        rows: [
+          {
+            ...friendRow,
+            to: { name: "hangar-public", params: { username: "gustav" } },
+          },
+        ],
+        kind: "user",
+      },
+      plugins: [router],
+    });
+
+    expect(
+      wrapper.get('[data-test="relationship-link"]').attributes("href"),
+    ).toContain("/hangar/gustav");
+  });
+
+  it("leaves a row without a page unlinked", async () => {
+    const wrapper = await mountWithDefaults(Component, {
+      props: { rows: [allyRow], kind: "fleet" },
+    });
+
+    expect(wrapper.find('[data-test="relationship-link"]').exists()).toBe(
+      false,
+    );
+    expect(wrapper.text()).toContain("ACME");
+  });
+
   it("draws no dot on the alliances view, which shares this table", async () => {
     const wrapper = await mountWithDefaults(Component, {
       props: { rows: [{ ...friendRow, ...allyRow }], kind: "fleet" },

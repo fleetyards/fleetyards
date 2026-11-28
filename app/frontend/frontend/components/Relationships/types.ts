@@ -1,3 +1,4 @@
+import type { RouteLocationRaw } from "vue-router";
 import type { MediaFile } from "@/services/fyApi";
 import type {
   RelationshipDirectionEnum,
@@ -13,6 +14,7 @@ export type RelationshipRow = {
   // in any of the routes.
   handle: string;
   label: string;
+  to?: RouteLocationRaw;
   avatar?: MediaFile;
   // Optional on purpose: the same row renders a fleet on the alliances view,
   // and a fleet is not online. Left unset there, and unset as well for a

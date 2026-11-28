@@ -38,6 +38,10 @@ export const useFriendships = (
       id: friendship.id,
       handle: friendship.user.username,
       label: friendship.user.username,
+      to: {
+        name: "hangar-public",
+        params: { username: friendship.user.username },
+      },
       avatar: friendship.user.avatar,
       userId: friendship.user.id,
       online: friendship.user.online,

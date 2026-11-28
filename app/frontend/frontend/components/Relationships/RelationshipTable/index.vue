@@ -91,7 +91,15 @@ const canEnd = (row: RelationshipRow) => row.state === "accepted";
           :online="rowOnline(record as RelationshipRow)"
         />
         <span class="relationship-party__body">
-          <span class="relationship-party__label">
+          <RouterLink
+            v-if="(record as RelationshipRow).to"
+            :to="(record as RelationshipRow).to!"
+            class="relationship-party__label"
+            data-test="relationship-link"
+          >
+            {{ (record as RelationshipRow).label }}
+          </RouterLink>
+          <span v-else class="relationship-party__label">
             {{ (record as RelationshipRow).label }}
           </span>
           <LocationName
