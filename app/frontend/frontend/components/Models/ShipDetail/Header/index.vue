@@ -6,11 +6,6 @@ export default {
 
 <script lang="ts" setup>
 import { ModelProductionStatusEnum, type Model } from "@/services/fyApi";
-import Btn from "@/shared/components/base/Btn/index.vue";
-import {
-  BtnSizesEnum,
-  BtnVariantsEnum,
-} from "@/shared/components/base/Btn/types";
 import { useI18n } from "@/shared/composables/useI18n";
 import { useClampedText } from "@/shared/composables/useClampedText";
 import { fociText } from "@/shared/utils/Foci";
@@ -53,6 +48,13 @@ const { expanded, overflows } = useClampedText(descriptionEl, () => [
   props.model.slug,
   props.model.description,
 ]);
+
+// The text's full height, so opening it can ease to it rather than jump.
+const fullHeight = ref(0);
+
+watch(expanded, () => {
+  fullHeight.value = descriptionEl.value?.scrollHeight ?? 0;
+});
 </script>
 
 <template>
@@ -101,19 +103,36 @@ const { expanded, overflows } = useClampedText(descriptionEl, () => [
       <p
         ref="descriptionEl"
         :class="{ 'ship-header__text--clamped': !expanded }"
+        :style="{ maxHeight: expanded ? `${fullHeight}px` : undefined }"
         class="ship-header__text"
         v-html="model.description"
       />
-      <Btn
+    </div>
+    <div
+      v-if="overflows || expanded || model.lastUpdatedAt"
+      class="ship-header__meta"
+    >
+      <button
         v-if="overflows || expanded"
-        :variant="BtnVariantsEnum.BARE"
-        :size="BtnSizesEnum.SM"
+        type="button"
         :aria-expanded="expanded"
         class="ship-header__more"
         @click="expanded = !expanded"
       >
         {{ expanded ? t("actions.readLess") : t("actions.readMore") }}
-      </Btn>
+        <i
+          class="fa-solid"
+          :class="expanded ? 'fa-chevron-up' : 'fa-chevron-down'"
+          aria-hidden="true"
+        />
+      </button>
+      <span
+        v-if="model.lastUpdatedAt"
+        class="ship-header__updated"
+        data-test="ship-detail-updated"
+      >
+        {{ t("model.lastUpdatedAt") }} {{ model.lastUpdatedAtLabel }}
+      </span>
     </div>
   </header>
 </template>
@@ -248,17 +267,64 @@ const { expanded, overflows } = useClampedText(descriptionEl, () => [
   color: $text-color;
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
 
+  max-height: 3rem;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+
+  // Two lines, the second fading out where the text goes on.
   &--clamped {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    overflow: hidden;
+    mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
   }
 }
 
+// Across the header, the date against its right edge like the actions under
+// it.
+.ship-header__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  align-self: stretch;
+}
+
+.ship-header__updated {
+  margin-left: auto;
+  font-size: 0.75rem;
+  color: var(--color-text-dim);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
+}
+
+// A quiet toggle under the text it opens, not a button that competes with
+// the actions.
 .ship-header__more {
-  margin-top: 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-dim);
+  font-size: 0.8125rem;
+  cursor: pointer;
+
+  i {
+    font-size: 0.625rem;
+  }
+
+  &:hover {
+    color: var(--color-lifted);
+  }
+
+  &:focus-visible {
+    outline: 1px solid $primary;
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
 }
 </style>
