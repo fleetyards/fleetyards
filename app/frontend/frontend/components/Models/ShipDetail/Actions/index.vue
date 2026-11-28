@@ -49,7 +49,7 @@ const openAvailability = () => {
 <template>
   <div class="ship-actions" data-test="ship-detail-actions">
     <Btn
-      v-if="model.onSale && model.pledgePrice"
+      v-if="model.onSale && model.pledgePrice && model.links?.storeUrl"
       :href="`${model.links?.storeUrl}#buying-options`"
       class="ship-actions__price"
       data-test="ship-detail-price"

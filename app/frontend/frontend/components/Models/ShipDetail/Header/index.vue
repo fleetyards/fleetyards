@@ -92,6 +92,9 @@ const { expanded, overflows } = useClampedText(descriptionEl, () => [
         {{ tag }}
       </li>
     </ul>
+    <p v-if="model.productionNote" class="ship-header__note">
+      {{ model.productionNote }}
+    </p>
     <div v-if="model.description" class="ship-header__description">
       <!-- eslint-disable-next-line vue/no-v-html -->
       <p
@@ -219,6 +222,14 @@ const { expanded, overflows } = useClampedText(descriptionEl, () => [
   &--ready {
     background: $success;
   }
+}
+
+.ship-header__note {
+  max-width: 480px;
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--color-text-dim);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
 }
 
 .ship-header__description {
