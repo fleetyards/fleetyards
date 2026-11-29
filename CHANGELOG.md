@@ -2,6 +2,34 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.73.0](https://github.com/fleetyards/fleetyards/compare/v9.72.0...v9.73.0) (2026-11-29)
+
+
+### Features
+
+* **friends:** link friends to their hangar and show their profile ([#6555](https://github.com/fleetyards/fleetyards/issues/6555)) ([68fdee2](https://github.com/fleetyards/fleetyards/commit/68fdee228889ebbb54a54409a1278475a10a3bab))
+* **ship-detail:** redesign the ship page behind a feature flag ([#6556](https://github.com/fleetyards/fleetyards/issues/6556)) ([d388de1](https://github.com/fleetyards/fleetyards/commit/d388de1382f606c0b1b609db19f62eb5862052b4))
+
+
+### Bug Fixes
+
+* account deletion, OAuth token revocation and non-ASCII signup emails ([#6558](https://github.com/fleetyards/fleetyards/issues/6558)) ([172f143](https://github.com/fleetyards/fleetyards/commit/172f143165eba4eb23544a5beb282115a03c45cc))
+* **contracts:** land on the saved slug after renaming a contract ([#6559](https://github.com/fleetyards/fleetyards/issues/6559)) ([7669711](https://github.com/fleetyards/fleetyards/commit/7669711ca217b712e2d6f726eab41c2c16ab5073))
+* **deploy:** boot one host at a time ([#6551](https://github.com/fleetyards/fleetyards/issues/6551)) ([34a9713](https://github.com/fleetyards/fleetyards/commit/34a97136a8d3c5e96898fac924267401b7a55161))
+* **deploy:** run two puma workers per live web container ([#6560](https://github.com/fleetyards/fleetyards/issues/6560)) ([40bf3e4](https://github.com/fleetyards/fleetyards/commit/40bf3e44f6cc14e6ed361961233dc4f710f4291b))
+* drop dead API OAuth routes and tolerate squadrons without filter lists ([#6565](https://github.com/fleetyards/fleetyards/issues/6565)) ([5bc674e](https://github.com/fleetyards/fleetyards/commit/5bc674e8208e8e98de87f13ef950f7100d4f68a4))
+* **fleet-vehicles:** stable order in list, chart and export; hide hidden names from the export ([#6568](https://github.com/fleetyards/fleetyards/issues/6568)) ([7fdea13](https://github.com/fleetyards/fleetyards/commit/7fdea13ea38bce1222ab765103b1f483ca9c9547))
+* **hangar:** resolve MOLE editions and painted pledges through one RSI name map ([#6566](https://github.com/fleetyards/fleetyards/issues/6566)) ([2580700](https://github.com/fleetyards/fleetyards/commit/2580700839eeab01e19a353eb4bb8b06c10ace81))
+* **oauth-applications:** keep the review notification in step with the queue ([#6552](https://github.com/fleetyards/fleetyards/issues/6552)) ([694585f](https://github.com/fleetyards/fleetyards/commit/694585f602b3bdb6be119c3259a44b39f43f0498))
+* **starmap:** readable markers on and around a focused planet ([#6557](https://github.com/fleetyards/fleetyards/issues/6557)) ([82693ef](https://github.com/fleetyards/fleetyards/commit/82693efa7b07f2a08e4e84dfe33ddfa3ced45664))
+* **storage:** retry mirror copies through a busy store, and report once ([#6564](https://github.com/fleetyards/fleetyards/issues/6564)) ([7b1e16f](https://github.com/fleetyards/fleetyards/commit/7b1e16f692dd3b53b3218681cb191193c009fc6b))
+
+
+### Chores
+
+* add device and connection context to holo and chunk-load error reports ([#6569](https://github.com/fleetyards/fleetyards/issues/6569)) ([e984c1c](https://github.com/fleetyards/fleetyards/commit/e984c1c209256eee6e67ffa7d4c4e9db26e512af))
+* **storage:** drop Hetzner Object Storage ([#6567](https://github.com/fleetyards/fleetyards/issues/6567)) ([63a478c](https://github.com/fleetyards/fleetyards/commit/63a478ce9dda76138df21db338f5cd4862a3a80f))
+
 ## [9.72.0](https://github.com/fleetyards/fleetyards/compare/v9.71.0...v9.72.0) (2026-11-28)
 
 
