@@ -79,7 +79,7 @@ class Api::V1::FleetsVehiclesExportTest < ActionDispatch::IntegrationTest
 
   test "GET /fleets/:slug/vehicles/export lists ships of one model by their name" do
     model = create(:model)
-    %w[Charlie Alpha Bravo].each { |name| create(:vehicle, user: @admin, model:, name:) }
+    %w[Charlie Alpha Bravo].each { |name| create(:vehicle, user: @admin, model:, name:, name_visible: true) }
     sign_in @admin
 
     assert_api_response :get, 200, path_params: {fleetSlug: @fleet.slug} do
