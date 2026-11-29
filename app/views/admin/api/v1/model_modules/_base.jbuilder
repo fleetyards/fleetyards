@@ -52,7 +52,7 @@ json.cargo model_module.cargo&.to_f
 json.cargo_holds model_module.cargo_holds
 
 json.hardpoints do
-  json.array! model_module.hardpoints.in_build.includes(Hardpoint::RENDERED), partial: "api/v1/hardpoints/hardpoint", as: :hardpoint
+  json.array! model_module.hardpoints_in_build, partial: "api/v1/hardpoints/hardpoint", as: :hardpoint
 end
 
 json.partial! "api/shared/dates", record: model_module

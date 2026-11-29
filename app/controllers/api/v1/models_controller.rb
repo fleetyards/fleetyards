@@ -145,14 +145,11 @@ module Api
         model = find_model_by_slug!
         return if performed?
 
-        # `in_build` narrows to what this build describes. The nested levels are
-        # narrowed and preloaded by the partial: `in_build` on a child list is a
-        # fresh query, so a nested preload here would be loaded and discarded.
         scope = model.hardpoints.in_build.includes(Hardpoint::RENDERED)
 
         scope = scope.where(source: params[:source]) if params[:source].present?
 
-        @hardpoints = scope
+        @hardpoints = HardpointTree.attach(scope.to_a)
 
         render "api/v1/models/hardpoints"
       end

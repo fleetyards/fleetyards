@@ -3,7 +3,7 @@
 component_key = Component.touched_cache_key
 
 json.items do
-  json.array! @model_modules do |model_module|
+  json.array! HardpointTree.attach(@model_modules.to_a) do |model_module|
     # Prices too, the module's and its hardpoints' components': a price sync
     # touches neither the module nor its slots. The components themselves, whose
     # pictures change without touching either. The locale, because the
