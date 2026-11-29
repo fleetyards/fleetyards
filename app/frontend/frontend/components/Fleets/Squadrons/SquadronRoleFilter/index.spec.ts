@@ -48,6 +48,17 @@ describe("SquadronRoleFilter", () => {
     expect(subject.find(".squadron-role-filter__none").exists()).toBe(true);
   });
 
+  it("treats a squadron sent without its filter lists as having no filter", async () => {
+    const subject = await mount({
+      classifications: undefined,
+      foci: undefined,
+      fociLabels: undefined,
+    });
+
+    expect(subject.findAll(".base-pill")).toHaveLength(0);
+    expect(subject.find(".squadron-role-filter__none").exists()).toBe(true);
+  });
+
   it("names the classifications and foci the filter allows", async () => {
     const subject = await mount({
       classifications: ["combat"],
