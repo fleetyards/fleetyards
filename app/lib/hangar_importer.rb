@@ -246,7 +246,7 @@ class HangarImporter
 
   private def mapped_name(name)
     hangar_extension_mapping[name].presence ||
-      hangar_xplor_mapping[name].presence ||
+      Rsi::ShipNames::MAPPING[name].presence ||
       starship_42_mapping[name].presence ||
       legacy_mapping[name].presence ||
       name
@@ -323,74 +323,6 @@ class HangarImporter
       "retaliator bomber" => "Retaliator",
       "ursa rover" => "Ursa",
       "ursa rover fortuna" => "Ursa Fortuna"
-    }
-  end
-
-  private def hangar_xplor_mapping
-    {
-      "X1 Base" => "X1",
-      "315p Explorer" => "315p",
-      "325a Fighter" => "325a",
-      "350r Racer" => "350r",
-      "600i" => "600i Explorer",
-      "600i Exploration Module" => "600i Explorer",
-      "600i Touring Module" => "600i Touring",
-      "Mercury Star Runner" => "Mercury",
-      "Captured Vanduul Scythe" => "Scythe",
-      "Caterpillar 2949 Best in Show" => "Caterpillar",
-      "Cutlass 2949 Best In Show" => "Cutlass Black",
-      "Dragonfly" => "Dragonfly Black",
-      "F8C Lightning Civilian" => "F8C Lightning",
-      "Hammerhead 2949 Best in Show" => "Hammerhead",
-      "Hammerhead Best In Show Edition" => "Hammerhead",
-      "Hercules Starlifter A2" => "A2 Hercules",
-      "Hercules Starlifter C2" => "C2 Hercules",
-      "Hercules Starlifter M2" => "M2 Hercules",
-      "Genesis Starliner" => "Genesis",
-      "Caterpillar Best In Show Edition" => "Caterpillar",
-      "Cutlass Black Best In Show Edition" => "Cutlass Black",
-      "F7C Hornet" => "F7C Hornet Mk I",
-      "F7C-M Super Hornet Heartseeker" => "F7C-M Super Hornet Heartseeker Mk I",
-      "F7A Hornet" => "F7A Hornet Mk I",
-      "F7C Hornet Wildfire" => "F7C Hornet Wildfire Mk I",
-      "F7C-M Super Hornet" => "F7C-M Super Hornet Mk I",
-      "F7C-R Hornet Tracker" => "F7C-R Hornet Tracker Mk I",
-      "F7C-S Hornet Ghost" => "F7C-S Hornet Ghost Mk I",
-      "Hornet F7C" => "F7C Hornet Mk I",
-      "Hornet F7C-M Heartseeker" => "F7C-M Super Hornet Heartseeker Mk I",
-      "Idris-M Frigate" => "Idris-M",
-      "Idris-P Frigate" => "Idris-P",
-      "Idris-K Frigate" => "Idris-P",
-      "Greycat PTV" => "PTV",
-      "GRIN ROC DS" => "ROC DS",
-      "Greycat Industrial - ROC" => "ROC",
-      "Gatac Railen" => "Railen",
-      "Carrack Expedition with Pisces Expedition" => "Carrack Expedition",
-      "Carrack with Pisces Expedition" => "Carrack",
-      "Mustang Omega : AMD Edition" => "Mustang Omega",
-      "Nova Tank" => "Nova",
-      "Pisces" => "C8 Pisces",
-      "Pisces - Expedition" => "C8X Pisces Expedition",
-      "Reclaimer 2949 Best in Show" => "Reclaimer",
-      "Reclaimer Best In Show Edition" => "Reclaimer",
-      "Reliant Kore - Mini Hauler" => "Reliant Kore",
-      "Reliant Mako - News Van" => "Reliant Mako",
-      "Reliant Sen - Researcher" => "Reliant Sen",
-      "Reliant Tana - Skirmisher" => "Reliant Tana",
-      "Rover" => "G12a",
-      "Retaliator Base" => "Retaliator",
-      "Retaliator Bomber" => "Retaliator",
-      "Ursa Rover" => "Ursa",
-      "Ursa Rover Fortuna" => "Ursa Fortuna",
-      "Argo Mole - Carbon Edition" => "Argo Mole Carbon Edition",
-      "Argo Mole - Talus Edition" => "Argo Mole Talus Edition",
-      "Crusader A1 Spirit" => "A1 Spirit",
-      "Crusader C1 Spirit" => "C1 Spirit",
-      "Crusader E1 Spirit" => "E1 Spirit",
-      "MOLE - Carbon Edition" => "Argo Mole Carbon Edition",
-      "MOLE - Talus Edition" => "Argo Mole Talus Edition",
-      "Gladius Dunlevy" => "Dunlevy",
-      "Constellation Mk IV Phoenix Emerald" => "Constellation Phoenix Emerald"
     }
   end
 

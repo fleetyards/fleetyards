@@ -2,7 +2,8 @@
 
 module Rsi
   # The names RSI's pledge pages give ships whose names differ from ours, mapped
-  # to the name or RSI name of our model.
+  # to the name or RSI name of our model or paint. The hangar sync and the
+  # hangar import both resolve through it.
   module ShipNames
     MAPPING = {
       "A.T.L.S" => "ATLS",
@@ -27,10 +28,23 @@ module Rsi
       "Dragonfly" => "Dragonfly Black",
       "F8C Lightning Civilian" => "F8C Lightning",
       "Hammerhead 2949 Best in Show" => "Hammerhead Best In Show Edition 2949",
+      "Caterpillar Best In Show Edition" => "Caterpillar Best In Show Edition 2949",
+      "Cutlass Black Best In Show Edition" => "Cutlass Black Best In Show Edition 2949",
+      "Hammerhead Best In Show Edition" => "Hammerhead Best In Show Edition 2949",
+      "Reclaimer Best In Show Edition" => "Reclaimer Best In Show Edition 2949",
       "Hercules Starlifter A2" => "A2 Hercules",
       "Hercules Starlifter C2" => "C2 Hercules",
       "Hercules Starlifter M2" => "M2 Hercules",
       "Genesis Starliner" => "Genesis",
+      "F7A Hornet" => "F7A Hornet Mk I",
+      "F7C Hornet" => "F7C Hornet Mk I",
+      "F7C Hornet Wildfire" => "F7C Hornet Wildfire Mk I",
+      "F7C-M Super Hornet" => "F7C-M Super Hornet Mk I",
+      "F7C-M Super Hornet Heartseeker" => "F7C-M Super Hornet Heartseeker Mk I",
+      "F7C-R Hornet Tracker" => "F7C-R Hornet Tracker Mk I",
+      "F7C-S Hornet Ghost" => "F7C-S Hornet Ghost Mk I",
+      "Hornet F7C" => "F7C Hornet Mk I",
+      "Hornet F7C-M Heartseeker" => "F7C-M Super Hornet Heartseeker Mk I",
       "Hornet F7C Mk I" => "F7C Hornet Mk I",
       "F7A Hornet Mk 1" => "F7A Hornet Mk I",
       "F7C-M Hornet Heartseeker Mk I" => "F7C-M Super Hornet Heartseeker Mk I",
