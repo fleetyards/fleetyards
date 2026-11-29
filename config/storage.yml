@@ -1,9 +1,9 @@
 <%
   creds = Rails.app.creds
 
-  # `cloud` is what production stores uploads in, so a missing zone fails the
-  # boot rather than the first upload.
-  raise "the bunny_s3 upload store is not configured" if Rails.env.production? && creds.option(:bunny_s3, :endpoint).blank?
+  # `cloud` is what production and staging store uploads in, so a missing zone
+  # fails as soon as ActiveStorage loads rather than on the first upload.
+  raise "the bunny_s3 upload store is not configured" if %w[production staging].include?(Rails.env) && creds.option(:bunny_s3, :endpoint).blank?
 %>
 test:
   service: Disk

@@ -29,7 +29,7 @@ Live upload bucket on 2026-11-17: 362,659 objects / 96 GB.
 
 ## Hetzner dropped (2026-11-29)
 
-`cloud` is now the Bunny zone itself; the mirror, `STORAGE_PRIMARY`, the Hetzner service, the `uploads-copy` accessory and the Hetzner `db-backup` accessory are gone. Blobs still name `cloud`, so nothing in the database changed. Database dumps go to R2 only (`db-backup-r2`). The section below records how the move ran.
+`cloud` is now the Bunny zone itself; the mirror, `STORAGE_PRIMARY`, the Hetzner service, the `uploads-copy` accessory and the Hetzner `db-backup` accessory are gone. Blobs still name `cloud`, so nothing in the database changed. Database dumps go to R2 only (`db-backup-r2`). The storage pull zones (`storage.fltyrd.net`, `storage.fltyrd.dev`) already pull from the Bunny zones: a key they have not cached comes back as Bunny Storage's 404 page, without Hetzner's `x-amz-request-id`. Objects they cached from Hetzner before the switch age out within the 30-day cache. The section below records how the move ran.
 
 ## The mirror (during the move)
 
