@@ -284,17 +284,18 @@
     grid-area: header;
   }
 
+  // Beside the header, level with its top.
   .ship-detail__actions {
     grid-area: actions;
+    align-self: start;
   }
 
   .ship-detail__rail {
     display: grid;
     grid-area: rail;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
-      "header header"
-      "actions actions"
+      "header actions"
       "performance performance"
       "owners owners"
       "referral referral"

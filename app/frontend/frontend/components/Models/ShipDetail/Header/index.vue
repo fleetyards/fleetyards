@@ -326,6 +326,22 @@ const descriptionEased = () => {
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
 }
 
+// An ultrawide rail has the room for the whole text.
+@media (min-width: map-get($grid-breakpoints, xxl)) {
+  .ship-header__description {
+    max-width: none;
+  }
+
+  .ship-header__text {
+    max-height: none;
+    mask-image: none;
+  }
+
+  .ship-header__more {
+    display: none;
+  }
+}
+
 // A quiet toggle under the text it opens, not a button that competes with
 // the actions.
 .ship-header__more {
