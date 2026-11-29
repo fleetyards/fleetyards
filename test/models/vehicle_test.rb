@@ -1020,4 +1020,11 @@ class VehicleModelImageTest < ActiveSupport::TestCase
 
     assert_not ActiveStorage::Attachment.exists?(record_type: "Vehicle", record_id: vehicle.id, name: "plaque_image")
   end
+
+  test "a destroyed ship is announced as destroyed, and not updated after it" do
+    vehicle = create(:vehicle, user: create(:user), notify: true)
+    ActionCable.server.expects(:broadcast).with(regexp_matches(/\Ahangar_destroy:/), anything).once
+
+    vehicle.destroy!
+  end
 end

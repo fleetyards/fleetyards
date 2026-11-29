@@ -68,6 +68,7 @@ class User < ApplicationRecord
   before_destroy :capture_discord_member_roles_revoke, prepend: true
   after_destroy_commit :revoke_discord_member_roles
 
+  before_destroy :delete_vehicles
   has_many :vehicles, dependent: :destroy
   has_many :purchased_vehicles,
     -> { where(wanted: false) },
@@ -1109,6 +1110,14 @@ class User < ApplicationRecord
     return if @discord_member_roles_revoke.blank?
 
     ::Discord::RevokeMemberRolesJob.perform_async(*@discord_member_roles_revoke)
+  end
+
+  # The bulk path the hangar's delete-all takes, before the dependent destroy
+  # reaches the ships: a statement per dependent table, rather than a destroy,
+  # its broadcasts and its reads for every ship.
+  private def delete_vehicles
+    Vehicle.delete_with_dependents(vehicles.ids)
+    vehicles.reset
   end
 
   private def check_fleet_memberships
