@@ -22,3 +22,22 @@ Marcel::MimeType.extend "model/vnd.usdz+zip", extensions: %w[usdz], parents: "ap
 # type it is compressed.
 Marcel::MimeType.extend "model/gltf-binary", extensions: %w[glb], magic: [[0, "glTF"]]
 Marcel::MimeType.extend "model/gltf+json", extensions: %w[gltf], parents: "application/json"
+
+# A storage endpoint answers in bursts of 503s and timeouts, each already
+# retried by the SDK. A mirror copy or a purge can wait: back off over a few
+# hours and report only one that never goes through, rather than every attempt.
+Rails.application.config.to_prepare do
+  require "aws-sdk-s3"
+
+  transient = [
+    Seahorse::Client::NetworkingError,
+    Aws::S3::Errors::Http503Error,
+    Aws::S3::Errors::ServiceUnavailable,
+    Aws::S3::Errors::SlowDown,
+    Aws::S3::Errors::GatewayTimeout,
+    Aws::S3::Errors::InternalError
+  ]
+
+  ActiveStorage::MirrorJob.retry_on(*transient, attempts: 10, wait: :polynomially_longer)
+  ActiveStorage::PurgeJob.retry_on(*transient, attempts: 10, wait: :polynomially_longer)
+end
