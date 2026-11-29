@@ -73,7 +73,9 @@ vi.mock("@/shared/composables/useComlink", () => ({
   useComlink: () => ({ emit: vi.fn(), on: vi.fn() }),
 }));
 
-vi.mock("vue-router", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+const routerPush = vi.hoisted(() => vi.fn());
+
+vi.mock("vue-router", () => ({ useRouter: () => ({ push: routerPush }) }));
 
 const session = vi.hoisted(() => ({ currentUser: { id: "reader" } }));
 
@@ -578,5 +580,30 @@ describe("ContractForm mission", () => {
     expect(data.gameMissionId).toBe("mission-1");
     expect(data.destinationFleetInventoryId).toBeNull();
     expect(data.destinationInventoryId).toBeNull();
+  });
+});
+
+describe("ContractForm save", () => {
+  // A new title moves the slug, so the one the form was opened with no
+  // longer finds the contract -- publishing from the page it lands on 404s.
+  it("lands on the contract under the slug the save returned", async () => {
+    updateMutation.mockResolvedValueOnce({ slug: "renamed-job" });
+    routerPush.mockClear();
+    const wrapper = mountForm({
+      slug: "job-1",
+      kind: "procurement",
+      rewardType: "none",
+    });
+
+    await wrapper.find("form").trigger("submit");
+    await flushPromises();
+
+    expect(updateMutation).toHaveBeenLastCalledWith(
+      expect.objectContaining({ slug: "job-1" }),
+    );
+    expect(routerPush).toHaveBeenCalledWith({
+      name: "fleet-contract",
+      params: { slug: "black-sun", contract: "renamed-job" },
+    });
   });
 });
