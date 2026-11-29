@@ -117,13 +117,14 @@
 .blueprint__views {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: var(--blueprint-row-gap);
   min-width: 0;
 
   .blueprint--band & {
     flex-direction: row;
     justify-content: center;
-    align-items: flex-start;
+    align-items: center;
     gap: var(--blueprint-column-gap);
   }
 }
@@ -131,6 +132,7 @@
 .blueprint__column {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: var(--blueprint-row-gap);
 }
 
