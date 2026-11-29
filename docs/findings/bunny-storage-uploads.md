@@ -27,7 +27,11 @@ Over 30 days with comparable origin pull counts (~930k vs ~900k), the Bunny Stor
 
 Live upload bucket on 2026-11-17: 362,659 objects / 96 GB.
 
-## The mirror
+## Hetzner dropped (2026-11-29)
+
+`cloud` is now the Bunny zone itself; the mirror, `STORAGE_PRIMARY`, the Hetzner service, the `uploads-copy` accessory and the Hetzner `db-backup` accessory are gone. Blobs still name `cloud`, so nothing in the database changed. Database dumps go to R2 only (`db-backup-r2`). The section below records how the move ran.
+
+## The mirror (during the move)
 
 With `BUNNY_S3__*` set, `cloud` is a `Mirror` of the `hetzner` and `bunny` services; `STORAGE_PRIMARY` picks the primary. Without them, `cloud` is plain Hetzner.
 

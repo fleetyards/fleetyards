@@ -1,19 +1,9 @@
 <%
   creds = Rails.app.creds
 
-  hetzner_protocol = creds.option(:s3_protocol)
-  hetzner_host = creds.option(:s3_endpoint)
-  hetzner_endpoint = "#{hetzner_protocol}://#{hetzner_host}" if hetzner_protocol.present? && hetzner_host.present?
-
-  bunny_configured = creds.option(:bunny_s3, :endpoint).present?
-
-  # While the uploads move between providers, `cloud` writes to both: uploads
-  # and variants go to the primary, ActiveStorage::MirrorJob copies them to the
-  # other store, and reads and URLs come from the primary. STORAGE_PRIMARY says
-  # which store that is.
-  primary = creds.option(:storage_primary, default: "hetzner")
-  raise "storage_primary must be hetzner or bunny, not #{primary.inspect}" unless %w[hetzner bunny].include?(primary)
-  raise "storage_primary is bunny, but the bunny_s3 store is not configured" if primary == "bunny" && !bunny_configured
+  # `cloud` is what production stores uploads in, so a missing zone fails the
+  # boot rather than the first upload.
+  raise "the bunny_s3 upload store is not configured" if Rails.env.production? && creds.option(:bunny_s3, :endpoint).blank?
 %>
 test:
   service: Disk
@@ -26,22 +16,10 @@ local:
   root: <%= Rails.root.join("storage") %>
   origin: <%= ENV.fetch("STORAGE_ORIGIN", "https://storage.fltyrd.net").to_json %>
 
-hetzner: &hetzner
-  service: S3
-  endpoint: <%= hetzner_endpoint %>
-  access_key_id: <%= creds.option(:s3_access_key) %>
-  secret_access_key: <%= creds.option(:s3_secret_key) %>
-  bucket: <%= creds.option(:s3_bucket) %>
-  region: <%= creds.option(:s3_region, default: "unused") %>
-  public: true
-  upload:
-    acl: "public-read"
-  # The SDK's standard mode backs a throttled request off with jitter, which
-  # the legacy default does not; Hetzner answers a busy bucket with SlowDown.
-  retry_mode: standard
-  retry_limit: 5
-
-bunny:
+# A Bunny Storage zone with S3 compatibility; docs/findings/bunny-storage-uploads.md
+# has what its API does and does not do. Blobs keep the `cloud` service name it
+# took over from the Hetzner bucket.
+cloud:
   service: S3
   endpoint: <%= creds.option(:bunny_s3, :endpoint) %>
   access_key_id: <%= creds.option(:bunny_s3, :access_key_id) %>
@@ -53,14 +31,3 @@ bunny:
     acl: "public-read"
   retry_mode: standard
   retry_limit: 5
-
-<% if bunny_configured %>
-cloud:
-  service: Mirror
-  primary: <%= primary %>
-  mirrors:
-    - <%= (primary == "hetzner") ? "bunny" : "hetzner" %>
-<% else %>
-cloud:
-  <<: *hetzner
-<% end %>
