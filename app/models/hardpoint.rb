@@ -1,4 +1,6 @@
 class Hardpoint < ApplicationRecord
+  include HardpointParent
+
   paginates_per 24
 
   GAME_FILE_CATEGORIES = %w[thrusters].freeze
@@ -35,9 +37,16 @@ class Hardpoint < ApplicationRecord
 
   # What rendering a slot reads: its component, from the build row or from the
   # slot itself for a matrix slot, with that component's prices and shops.
+  RENDERED_COMPONENT = [
+    :build,
+    ItemViews::DISPLAY_IMAGE_PRELOAD,
+    {manufacturer: {logo_attachment: :blob, icon_attachment: :blob}},
+    {item_prices: {shop: {location: [:build, :last_build, :parent]}}}
+  ].freeze
+
   RENDERED = {
-    component: {item_prices: ItemPrice::SHOP_LINK},
-    build: {component: {item_prices: ItemPrice::SHOP_LINK}}
+    component: RENDERED_COMPONENT,
+    build: {component: RENDERED_COMPONENT}
   }.freeze
 
   enum :source,
