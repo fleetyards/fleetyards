@@ -103,6 +103,17 @@ class OmniauthCallbacksTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a provider address the account cannot hold falls back to a placeholder" do
+    mock_omniauth(:google, uid: UID, email: "pilot.lo\u00f9mbardo@example.com", nickname: NICKNAME)
+
+    assert_difference -> { User.count }, 1 do
+      post "/users/auth/google/callback"
+    end
+
+    assert_redirected_to frontend_hangar_url
+    assert_equal "#{UID}@#{User::PLACEHOLDER_EMAIL_DOMAIN}", User.last.email
+  end
+
   # A storage outage while the provider's picture is uploaded must not cost
   # the sign-in, so the picture is left to a job.
   test "the provider's avatar is fetched after the sign in rather than during it" do
