@@ -127,6 +127,26 @@ class UserTest < ActiveSupport::TestCase
     end
   end
 
+  class EmailTest < UserTest
+    test "refuses a mailbox name outside ASCII" do
+      user = build(:user, email: "pilot.lo\u00f9mbardo@example.com")
+
+      refute user.valid?
+      assert user.errors.of_kind?(:email, :invalid)
+    end
+
+    test "accepts a plain address" do
+      assert build(:user, email: "pilot+fleet@example.com").valid?
+    end
+
+    test "leaves an existing address alone when it is not changed" do
+      user = create(:user)
+      user.update_column(:email, "pilot.lo\u00f9mbardo@example.com")
+
+      assert user.reload.valid?
+    end
+  end
+
   class SupporterTest < UserTest
     setup do
       @user = create(:user)
