@@ -9861,7 +9861,7 @@ model_rsi_constellation_phoenix:
   max_speed: '0.0'
   model_paints_count: 1
   module_hardpoints_count: 0
-  name: Constellation Phoenix
+  name: Constellation Mk IV Phoenix
   notified: false
   on_sale: false
   player_ownable: true
@@ -9881,16 +9881,16 @@ model_rsi_constellation_phoenix:
   rsi_mass: '417510.0'
   rsi_crew: 4
   rsi_max_speed: '0.0'
-  rsi_name: Constellation Phoenix
+  rsi_name: Constellation Mk IV Phoenix
   rsi_pledge_slug: mbwojtsz3ej0w
   rsi_pledge_value: 35000
   rsi_scm_speed: '0.0'
   rsi_size: large
-  rsi_slug: constellation-phoenix
+  rsi_slug: constellation-mk-iv-phoenix
   rsi_store_url: "/pledge/ships/rsi-constellation/Constellation-Phoenix"
   scm_speed: '0.0'
   size: large
-  slug: rsi-constellation-phoenix
+  slug: rsi-constellation-mk-iv-phoenix
   store_url: "/pledge/ships/rsi-constellation/Constellation-Phoenix"
   upgrade_kits_count: 0
   videos_count: 0

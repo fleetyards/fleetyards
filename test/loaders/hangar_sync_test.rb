@@ -477,6 +477,39 @@ class HangarSyncTest < ActiveSupport::TestCase
       assert_equal "99999", existing.vehicle_paints.sole.rsi_pledge_id
     end
 
+    %w[Carbon Talus].product(["Argo Mole - %s Edition", "MOLE - %s Edition"]).each do |edition, format|
+      name = format % edition
+
+      test "matches #{name} to the MOLE's own #{edition} paint" do
+        paint = ModelPaint.find_by!(rsi_name: "Argo Mole #{edition} Edition")
+        create(:model_paint, model: Model.where.not(id: paint.model_id).first!, name: edition)
+        paint.update!(name: edition)
+
+        result = ::HangarSync.new([{"id" => "99999", "type" => "ship", "name" => name}]).run(@user.id)
+
+        assert_empty result[:missing_models]
+        vehicle = Vehicle.find_by!(user: @user)
+        assert_equal paint.model_id, vehicle.model_id
+        assert_equal [paint.id], vehicle.model_paint_ids
+      end
+    end
+
+    test "records the paint of a pledge named after its hull and paint" do
+      paint = ModelPaint.find_by!(rsi_name: "Mustang Alpha Vindicator")
+
+      result = ::HangarSync.new([{"id" => "99999", "type" => "ship", "name" => "Mustang Alpha Vindicator"}]).run(@user.id)
+
+      assert_empty result[:missing_models]
+      assert_equal [paint.id], Vehicle.find_by!(user: @user).model_paint_ids
+    end
+
+    test "matches the G12a RSI's hangar lists as Rover" do
+      result = ::HangarSync.new([{"id" => "99999", "type" => "ship", "name" => "Rover"}]).run(@user.id)
+
+      assert_empty result[:missing_models]
+      assert_equal "G12a", Vehicle.find_by!(user: @user).model.name
+    end
+
     test "keeps a pledge its owner relabelled instead of creating it again" do
       gladius = Model.find_by!(slug: "aegs-gladius")
       relabelled = create(:vehicle, user: @user, model: gladius, bought_via: :reward_or_loot, rsi_pledge_id: "11111")
