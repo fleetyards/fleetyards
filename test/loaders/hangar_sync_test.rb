@@ -503,6 +503,13 @@ class HangarSyncTest < ActiveSupport::TestCase
       assert_equal [paint.id], Vehicle.find_by!(user: @user).model_paint_ids
     end
 
+    test "matches the G12a RSI's hangar lists as Rover" do
+      result = ::HangarSync.new([{"id" => "99999", "type" => "ship", "name" => "Rover"}]).run(@user.id)
+
+      assert_empty result[:missing_models]
+      assert_equal "G12a", Vehicle.find_by!(user: @user).model.name
+    end
+
     test "keeps a pledge its owner relabelled instead of creating it again" do
       gladius = Model.find_by!(slug: "aegs-gladius")
       relabelled = create(:vehicle, user: @user, model: gladius, bought_via: :reward_or_loot, rsi_pledge_id: "11111")

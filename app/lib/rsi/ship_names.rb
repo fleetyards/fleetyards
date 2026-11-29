@@ -53,7 +53,7 @@ module Rsi
       "Reliant Mako - News Van" => "Reliant Mako",
       "Reliant Sen - Researcher" => "Reliant Sen",
       "Reliant Tana - Skirmisher" => "Reliant Tana",
-      "Rover" => "G12a Rover",
+      "Rover" => "G12a",
       "Retaliator Base" => "Retaliator",
       "Retaliator Bomber" => "Retaliator",
       "Crusader A1 Spirit" => "A1 Spirit",
