@@ -68,6 +68,60 @@ class UserTest < ActiveSupport::TestCase
       assert fleet.fleet_memberships.where(user: co_admin).exists?
     end
 
+    test "destroys a co-admin who leads a squadron" do
+      co_admin = create(:user)
+      fleet = create(:fleet, admins: [@user, co_admin])
+      membership = fleet.fleet_memberships.find_by!(user: @user)
+      squadron = create(:fleet_squadron, fleet:)
+      create(:fleet_squadron_membership, fleet_squadron: squadron, fleet_membership: membership)
+
+      assert @user.destroy
+      refute User.exists?(@user.id)
+      refute FleetSquadronMembership.exists?(fleet_membership_id: membership.id)
+    end
+
+    test "records the co-admin's departure in the membership history" do
+      co_admin = create(:user)
+      fleet = create(:fleet, admins: [@user, co_admin])
+      membership = fleet.fleet_memberships.find_by!(user: @user)
+
+      assert @user.destroy
+
+      assert PaperTrail::Version.exists?(item_type: "FleetMembership", item_id: membership.id, event: "destroy")
+    end
+
+    test "destroys a sole admin whose fleet has squadron members" do
+      fleet = create(:fleet, admins: [@user])
+      membership = fleet.fleet_memberships.find_by!(user: @user)
+      squadron = create(:fleet_squadron, fleet:)
+      create(:fleet_squadron_membership, fleet_squadron: squadron, fleet_membership: membership)
+
+      assert @user.destroy
+      refute Fleet.exists?(fleet.id)
+    end
+
+    test "destroys a co-admin signed up for an event" do
+      co_admin = create(:user)
+      fleet = create(:fleet, admins: [@user, co_admin])
+      membership = fleet.fleet_memberships.find_by!(user: @user)
+      slot = create(:fleet_event_slot, slottable: create(:fleet_event_team, fleet_event: create(:fleet_event, fleet:)))
+      create(:fleet_event_signup, fleet_event_slot: slot, fleet_membership: membership)
+
+      assert @user.destroy
+      refute FleetEventSignup.exists?(fleet_membership_id: membership.id)
+    end
+
+    test "destroys a member signed up for an event" do
+      admin = create(:user)
+      fleet = create(:fleet, admins: [admin], members: [@user])
+      membership = fleet.fleet_memberships.find_by!(user: @user)
+      slot = create(:fleet_event_slot, slottable: create(:fleet_event_team, fleet_event: create(:fleet_event, fleet:)))
+      create(:fleet_event_signup, fleet_event_slot: slot, fleet_membership: membership)
+
+      assert @user.destroy
+      refute FleetEventSignup.exists?(fleet_membership_id: membership.id)
+    end
+
     test "blocks only on fleets where the user is the sole admin" do
       co_admin = create(:user)
       other_member = create(:user)
@@ -80,6 +134,26 @@ class UserTest < ActiveSupport::TestCase
       assert_equal "SoleAdmin", error.options[:fleets]
       assert Fleet.exists?(shared_admin_fleet.id)
       assert Fleet.exists?(sole_admin_fleet.id)
+    end
+  end
+
+  class EmailTest < UserTest
+    test "refuses a mailbox name outside ASCII" do
+      user = build(:user, email: "pilot.lo\u00f9mbardo@example.com")
+
+      refute user.valid?
+      assert user.errors.of_kind?(:email, :invalid)
+    end
+
+    test "accepts a plain address" do
+      assert build(:user, email: "pilot+fleet@example.com").valid?
+    end
+
+    test "leaves an existing address alone when it is not changed" do
+      user = create(:user)
+      user.update_column(:email, "pilot.lo\u00f9mbardo@example.com")
+
+      assert user.reload.valid?
     end
   end
 

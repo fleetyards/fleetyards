@@ -1,7 +1,7 @@
 namespace :oauth do
-  post :token, to: "tokens#create", as: :token
-  post :revoke, to: "tokens#destroy", as: :revoke
-  post :introspect, to: "tokens#introspect", as: :introspect
+  post :token, to: "/doorkeeper/tokens#create", as: :token
+  post :revoke, to: "/doorkeeper/tokens#revoke", as: :revoke
+  post :introspect, to: "/doorkeeper/tokens#introspect", as: :introspect
   get :applications, to: "applications#index", as: :applications
   get "applications/:id", to: "applications#show", as: :application
   post :applications, to: "applications#create", as: :create_application

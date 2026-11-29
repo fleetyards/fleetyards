@@ -1141,12 +1141,17 @@ class User < ApplicationRecord
       throw(:abort)
     end
 
-    memberships_to_delete.each(&:delete)
+    memberships_to_delete.each { |membership| leave_with_account(membership) }
     fleets_to_destroy.each do |membership, fleet|
-      membership.delete
+      leave_with_account(membership)
       fleet.destroy!
     end
     fleet_memberships.reload if memberships_to_delete.any? || fleets_to_destroy.any?
+  end
+
+  private def leave_with_account(membership)
+    membership.leaving_with_account = true
+    membership.destroy!
   end
 
   # Members whose text names a system we carry and nothing more -- "Stanton",

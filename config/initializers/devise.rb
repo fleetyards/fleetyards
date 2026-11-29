@@ -163,6 +163,10 @@ Devise.setup do |config|
   # one (and only one) @ exists in the given string. This is mainly
   # to give user feedback and not to assert the e-mail validity.
   # config.email_regexp = /\A[^@]+@[^@]+\z/
+  #
+  # Postmark refuses a mailbox name outside ASCII, so an address like that
+  # could never receive its confirmation mail.
+  config.email_regexp = /\A[\p{ASCII}&&[^@\s]]+@[^@\s]+\z/
 
   # ==> Configuration for :timeoutable
   # The time you want to timeout the user session without activity. After this

@@ -114,13 +114,13 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
 
       user = if connection.present?
         User.find_by(id: connection.user_id)
-      elsif auth.info.email.present? && email_verified_by_provider?
-        User.find_by(normalized_email: auth.info.email.downcase)
+      elsif provider_email.present? && email_verified_by_provider?
+        User.find_by(normalized_email: provider_email.downcase)
       end
 
       if user.nil?
         password = Devise.friendly_token[0, 60]
-        email = auth.info.email.presence || "#{auth.uid}@#{User::PLACEHOLDER_EMAIL_DOMAIN}"
+        email = provider_email || "#{auth.uid}@#{User::PLACEHOLDER_EMAIL_DOMAIN}"
         user = User.new(
           email: email,
           username: sanitize_username(auth.info.nickname || auth.info.name),
@@ -132,7 +132,7 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
       extract_citizenid_claims(user) if citizenid_provider?
 
       if user.new_record?
-        if auth.info.email.blank? || email_verified_by_provider?
+        if provider_email.blank? || email_verified_by_provider?
           user.skip_confirmation!
         end
       else
@@ -166,6 +166,13 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
 
   private def auth
     request.env["omniauth.auth"]
+  end
+
+  # An address the account could not be saved with counts as none, so the
+  # sign-up goes through on a placeholder instead of failing.
+  private def provider_email
+    email = auth.info.email.presence
+    email if email&.match?(Devise.email_regexp)
   end
 
   # The origin comes from a request parameter or the Referer, so only a page of

@@ -13,7 +13,7 @@ namespace :oauth, **oauth_options do
   delete :authorize, to: "/oauth/authorizations#destroy"
 
   post :token, to: "/doorkeeper/tokens#create"
-  post :revoke, to: "/doorkeeper/tokens#destroy"
+  post :revoke, to: "/doorkeeper/tokens#revoke"
   post :introspect, to: "/doorkeeper/tokens#introspect"
 
   scope format: true, constraints: {format: "yaml"} do

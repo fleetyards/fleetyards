@@ -10,6 +10,10 @@ class FleetMembership < ApplicationRecord
   # views are told about each: the sweep refreshes the views once at the end.
   attr_accessor :quiet
 
+  # Set when the member deletes their account: a permanent role guards against
+  # being removed by others, not against its holder leaving.
+  attr_accessor :leaving_with_account
+
   AVAILABLE_PRIVILEGES = [
     "fleet:memberships:read",
     "fleet:memberships:create",
@@ -38,7 +42,9 @@ class FleetMembership < ApplicationRecord
   has_many :fleet_squadron_memberships, dependent: :destroy
   has_many :fleet_squadrons, through: :fleet_squadron_memberships
   has_many :fleet_squadron_requests, dependent: :destroy
-  has_many :fleet_event_signups
+  # Each destroyed signup touches its event, so they go in a fixed order or two
+  # removals at once deadlock.
+  has_many :fleet_event_signups, -> { order(:fleet_event_id, :id) }, dependent: :destroy
 
   # A squadron membership can be added after this association was loaded, so
   # make the dependent destroy callback read the current rows before deleting
@@ -285,6 +291,7 @@ class FleetMembership < ApplicationRecord
   end
 
   def check_if_can_be_destroyed
+    return if leaving_with_account
     return unless fleet_role&.permanent?
 
     errors.add(:base, I18n.t("activerecord.errors.models.fleet_membership.attributes.base.cannot_destroy_from_permanent_role"))
