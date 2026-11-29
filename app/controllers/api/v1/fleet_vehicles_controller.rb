@@ -113,6 +113,9 @@ module Api
           Vehicle.arel_table[:id].in(@q.result(distinct: true).reorder(nil).select(:id).arel)
         )
           .order(@q.result.order_values)
+          # Ships of one model would otherwise come out in a different order on
+          # every export.
+          .order(Vehicle.arel_table[:name], Vehicle.arel_table[:id])
           .includes(
             :model_paints,
             :model_modules,
