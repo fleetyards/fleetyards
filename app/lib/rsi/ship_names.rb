@@ -85,13 +85,25 @@ module Rsi
       "X1 - VELOCITY" => "X1 Velocity"
     }.freeze
 
-    # Pledges of a hull in a paint we keep as a paint of that hull. A hangar
-    # sync finds the paint by the pledge's own name and records it; anything
-    # that wants only the ship, such as a buy-back or an upgrade, takes the hull.
+    # The hull each painted pledge stands for. The hangar sync and import record
+    # the paint, found by the pledge's own name or through MAPPING; a buy-back
+    # or an upgrade wants only the ship, so for those these win over MAPPING.
     PAINTED_HULLS = {
       "Ballista Dunestalker" => "Ballista",
       "Ballista Snowblind" => "Ballista",
-      "Mustang Alpha Vindicator" => "Mustang Alpha"
+      "Mustang Alpha Vindicator" => "Mustang Alpha",
+      "Argo Mole - Carbon Edition" => "MOLE",
+      "Argo Mole - Talus Edition" => "MOLE",
+      "MOLE - Carbon Edition" => "MOLE",
+      "MOLE - Talus Edition" => "MOLE",
+      "Caterpillar 2949 Best in Show" => "Caterpillar",
+      "Caterpillar Best In Show Edition" => "Caterpillar",
+      "Cutlass 2949 Best In Show" => "Cutlass Black",
+      "Cutlass Black Best In Show Edition" => "Cutlass Black",
+      "Hammerhead 2949 Best in Show" => "Hammerhead",
+      "Hammerhead Best In Show Edition" => "Hammerhead",
+      "Reclaimer 2949 Best in Show" => "Reclaimer",
+      "Reclaimer Best In Show Edition" => "Reclaimer"
     }.freeze
 
     MODEL_MAPPING = MAPPING.merge(PAINTED_HULLS).freeze
