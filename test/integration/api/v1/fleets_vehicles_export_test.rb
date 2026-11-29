@@ -60,6 +60,23 @@ class Api::V1::FleetsVehiclesExportTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "GET /fleets/:slug/vehicles/export gives every ship of a member their avatar, and none for a hidden owner" do
+    @admin.avatar.attach(io: file_fixture("test.png").open, filename: "test.png", content_type: "image/png")
+    @member.update!(hide_owner: true)
+    sign_in @admin
+
+    assert_api_response :get, 200, path_params: {fleetSlug: @fleet.slug} do
+      by_owner = parsed_body.group_by { |entry| entry["username"] }
+      admin_avatars = by_owner.fetch(@admin.username).map { |entry| entry["userAvatar"] }
+
+      assert_equal 2, admin_avatars.size
+      assert_not_nil admin_avatars.first
+      assert_match %r{/representations/}, admin_avatars.first
+      assert_equal 1, admin_avatars.uniq.size
+      assert_equal [nil], by_owner.fetch(nil).map { |entry| entry["userAvatar"] }
+    end
+  end
+
   test "GET /fleets/:slug/vehicles/export filters by modelNameCont" do
     sign_in @admin
 
