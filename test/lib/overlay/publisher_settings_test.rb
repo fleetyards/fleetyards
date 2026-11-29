@@ -4,11 +4,7 @@ require "test_helper"
 
 module Overlay
   class PublisherSettingsTest < ActiveSupport::TestCase
-    HETZNER = {
-      "service" => "S3", "endpoint" => "https://fsn1.example", "access_key_id" => "h-key",
-      "secret_access_key" => "h-secret", "bucket" => "uploads", "region" => "unused", "public" => true
-    }.freeze
-    BUNNY = {
+    STORE = {
       "service" => "S3", "endpoint" => "https://de-s3.example", "access_key_id" => "zone",
       "secret_access_key" => "b-secret", "bucket" => "zone", "region" => "de", "public" => true
     }.freeze
@@ -18,27 +14,17 @@ module Overlay
       Rails.configuration.active_storage.stubs(:service_configurations).returns(configs)
     end
 
-    test ".settings follows a plain cloud service" do
-      service_configurations("cloud" => HETZNER)
+    test ".settings follows the cloud service" do
+      service_configurations("cloud" => STORE)
 
       assert_equal [
-        {endpoint: "https://fsn1.example", access_key_id: "h-key", secret_access_key: "h-secret", bucket: "uploads", region: "unused"}
+        {endpoint: "https://de-s3.example", access_key_id: "zone", secret_access_key: "b-secret", bucket: "zone", region: "de"}
       ], Publisher.settings
     end
 
-    test ".settings lists a mirror's primary first, then its mirrors" do
-      service_configurations(
-        "hetzner" => HETZNER, "bunny" => BUNNY,
-        "cloud" => {"service" => "Mirror", "primary" => "bunny", "mirrors" => ["hetzner"]}
-      )
-
-      assert_equal %w[zone uploads], Publisher.settings.pluck(:bucket)
-      assert_equal %w[de unused], Publisher.settings.pluck(:region)
-    end
-
     test ".configured? needs every value of every store" do
-      assert Publisher.configured?([HETZNER.symbolize_keys, BUNNY.symbolize_keys])
-      refute Publisher.configured?([HETZNER.symbolize_keys, BUNNY.symbolize_keys.merge(endpoint: nil)])
+      assert Publisher.configured?([STORE.symbolize_keys])
+      refute Publisher.configured?([STORE.symbolize_keys.merge(endpoint: nil)])
       refute Publisher.configured?([])
     end
 

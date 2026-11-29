@@ -11,9 +11,8 @@ module Overlay
   # files the manifest no longer names are kept for a day, so a client that
   # read the previous manifest can still download what it named.
   #
-  # Writes to every store ActiveStorage's `cloud` service writes to, so the
-  # exports are wherever the uploads are while they move between providers.
-  # Reads come from the first, the primary.
+  # Writes to the store ActiveStorage's `cloud` service uses, so the exports
+  # are wherever the uploads are.
   class Publisher
     PREFIX = "overlay"
 
@@ -27,17 +26,14 @@ module Overlay
 
     Store = Data.define(:client, :bucket)
 
-    # One settings hash per store, primary first, as `config/storage.yml`
-    # defines `cloud`: a mirror's primary and mirrors, or the service itself.
+    # The settings of the `cloud` store, as a list of stores to write to.
     def self.settings
       # Loading the Blob class is what reads config/storage.yml into
       # service_configurations.
       ActiveStorage::Blob.services
       configs = Rails.configuration.active_storage.service_configurations.to_h.with_indifferent_access
-      cloud = configs.fetch(:cloud, {})
-      names = (cloud[:service] == "Mirror") ? [cloud[:primary], *cloud[:mirrors]] : [:cloud]
 
-      names.map { |name| configs.fetch(name, {}).slice(*SETTING_KEYS).symbolize_keys }
+      [configs.fetch(:cloud, {}).slice(*SETTING_KEYS).symbolize_keys]
     end
 
     def self.configured?(settings = self.settings)
@@ -49,7 +45,7 @@ module Overlay
     end
 
     # Behind the storage CDN where there is one, as ActiveStorage's redirects
-    # are; otherwise straight from the primary's bucket.
+    # are; otherwise straight from the bucket.
     def self.public_url(channel, file)
       cdn = Rails.configuration.app.storage_cdn_endpoint
       return "#{cdn.chomp("/")}/#{key(channel, file)}" if cdn.present?
