@@ -28,7 +28,9 @@ proxy:
 env:
   clear:
     RAILS_ENV: production
-    WORKER_COUNT: "3"
+    # The master and two workers fit the 4g web container; a third pushed it
+    # over and the kernel killed a worker every hour or two, mid-request.
+    WORKER_COUNT: "2"
     MAX_THREADS: "8"
     DOMAIN: fleetyards.net
     SHORT_DOMAIN: fltyrd.net
