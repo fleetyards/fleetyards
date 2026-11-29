@@ -1141,12 +1141,21 @@ class User < ApplicationRecord
       throw(:abort)
     end
 
-    memberships_to_delete.each(&:delete)
+    memberships_to_delete.each { |membership| delete_permanent_membership(membership) }
     fleets_to_destroy.each do |membership, fleet|
-      membership.delete
+      delete_permanent_membership(membership)
       fleet.destroy!
     end
     fleet_memberships.reload if memberships_to_delete.any? || fleets_to_destroy.any?
+  end
+
+  # A permanent role refuses destroy, so the membership is deleted instead and
+  # the rows its dependent rules would have removed are removed here.
+  private def delete_permanent_membership(membership)
+    membership.fleet_squadron_memberships.destroy_all
+    membership.fleet_squadron_requests.destroy_all
+    membership.fleet_event_signups.destroy_all
+    membership.delete
   end
 
   # Members whose text names a system we carry and nothing more -- "Stanton",

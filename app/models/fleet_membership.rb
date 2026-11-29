@@ -38,7 +38,7 @@ class FleetMembership < ApplicationRecord
   has_many :fleet_squadron_memberships, dependent: :destroy
   has_many :fleet_squadrons, through: :fleet_squadron_memberships
   has_many :fleet_squadron_requests, dependent: :destroy
-  has_many :fleet_event_signups
+  has_many :fleet_event_signups, dependent: :destroy
 
   # A squadron membership can be added after this association was loaded, so
   # make the dependent destroy callback read the current rows before deleting
