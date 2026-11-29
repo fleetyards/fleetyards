@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class Component < ApplicationRecord
+  include HardpointParent
   include ActiveStorageVariants
   include AttachmentRansackers
   include ItemPriceConcern

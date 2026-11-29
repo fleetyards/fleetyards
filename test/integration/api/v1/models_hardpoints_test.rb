@@ -141,6 +141,20 @@ class Api::V1::ModelsHardpointsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "GET /models/:slug/hardpoints nests the ports of the part in a slot, without the retired ones" do
+    model = create(:model)
+    gun = create(:component, name: "Turret Gun")
+    create(:hardpoint, parent: model, sc_name: "hardpoint_turret", source: :game_files, component: gun)
+    create(:hardpoint, parent: gun, sc_name: "gun_barrel", source: :game_files)
+    create(:hardpoint, :without_build, parent: gun, sc_name: "retired_barrel", source: :game_files)
+
+    assert_api_response :get, 200, path_params: {slug: model.slug} do
+      ports = parsed_body.sole.dig("component", "hardpoints")
+
+      assert_equal ["gun_barrel"], ports.map { |entry| entry["name"] }
+    end
+  end
+
   # A turret's guns sit a slot below the hardpoint the fragment is keyed on, and
   # a price sync touches neither the slot nor the gun.
   test "GET /models/:slug/hardpoints serves a nested component's new price after the payload was cached" do

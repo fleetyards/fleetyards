@@ -287,4 +287,33 @@ class Api::V1::ListEndpointQueryCountsTest < ActionDispatch::IntegrationTest
     assert_equal for_one, for_many,
       "squadron requests queries grew from #{for_one} to #{for_many} between 1 and 9 requests"
   end
+
+  # Each slot nests its own ports and those of the part sitting in it, and every
+  # level used to be a query per slot: a Bengal rendered 14,017 of them.
+  test "a ship's hardpoints issue the same number of queries for one turret as for many" do
+    model = create(:model)
+
+    add_turret = lambda do
+      turret = create(:hardpoint, parent: model, source: :game_files, component: create(:component))
+      gun = create(:component, manufacturer: create(:manufacturer))
+      create(:hardpoint, parent: turret, source: :game_files, component: gun)
+      create(:hardpoint, parent: gun, source: :game_files, component: create(:component))
+      create(:item_price, item: gun, price_type: :sell, price: 100, location: "Admin - Area18")
+    end
+
+    path = "/api/v1/models/#{model.slug}/hardpoints"
+
+    add_turret.call
+    get path
+    assert_response :success
+    for_one = count_queries { get path }
+
+    4.times { add_turret.call }
+    for_many = count_queries { get path }
+
+    assert_response :success
+    assert_equal 5, response.parsed_body.size
+    assert_equal for_one, for_many,
+      "hardpoint queries grew from #{for_one} to #{for_many} between 1 and 5 turrets"
+  end
 end
