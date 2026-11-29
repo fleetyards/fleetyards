@@ -17,8 +17,9 @@ json.array! vehicles do |vehicle|
   json.manufacturer_name vehicle.model.manufacturer.name
   json.manufacturer_code vehicle.model.manufacturer.code
   json.paint_slugs vehicle.model_paints.map(&:slug)
-  json.ship_name vehicle.name
-  json.ship_serial vehicle.serial
+  # Shown to the fleet only where the owner shows them, as in the fleet list.
+  json.ship_name(vehicle.name_visible? ? vehicle.name : nil)
+  json.ship_serial(vehicle.name_visible? ? vehicle.serial : nil)
   json.wanted vehicle.wanted
   json.flagship vehicle.flagship
   json.public vehicle.public

@@ -77,6 +77,33 @@ class Api::V1::FleetsVehiclesExportTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "GET /fleets/:slug/vehicles/export lists ships of one model by their name" do
+    model = create(:model)
+    %w[Charlie Alpha Bravo].each { |name| create(:vehicle, user: @admin, model:, name:, name_visible: true) }
+    sign_in @admin
+
+    assert_api_response :get, 200, path_params: {fleetSlug: @fleet.slug} do
+      names = parsed_body.select { |entry| entry["slug"] == model.slug }.map { |entry| entry["shipName"] }
+
+      assert_equal %w[Alpha Bravo Charlie], names
+    end
+  end
+
+  test "GET /fleets/:slug/vehicles/export neither shows nor orders by a name its owner hides" do
+    model = create(:model)
+    create(:vehicle, user: @member, model:, name: "Zeta", name_visible: true)
+    create(:vehicle, user: @member, model:, name: "Alpha", serial: "L8-4261-HA", name_visible: false)
+    create(:vehicle, user: @member, model:, name: "Mike", name_visible: true)
+    sign_in @admin
+
+    assert_api_response :get, 200, path_params: {fleetSlug: @fleet.slug} do
+      ships = parsed_body.select { |entry| entry["slug"] == model.slug }
+
+      assert_equal ["Mike", "Zeta", nil], ships.map { |entry| entry["shipName"] }
+      assert_nil ships.last["shipSerial"]
+    end
+  end
+
   test "GET /fleets/:slug/vehicles/export filters by modelNameCont" do
     sign_in @admin
 

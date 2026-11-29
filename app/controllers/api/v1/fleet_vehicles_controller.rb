@@ -42,6 +42,7 @@ module Api
             Vehicle.arel_table[:id].in(@q.result(distinct: true).reorder(nil).select(:id).arel)
           )
             .order(@q.result.order_values)
+            .then { |relation| in_stable_order(relation) }
             .includes(VEHICLE_RENDER_INCLUDES).preload(Vehicle::PICTURE_PRELOADS).joins(model: :manufacturer)
 
           @vehicles = result_with_pagination(result, per_page(FleetVehicle))
@@ -72,6 +73,7 @@ module Api
           Vehicle.arel_table[:id].in(@q.result(distinct: true).reorder(nil).select(:id).arel)
         )
           .order(@q.result.order_values)
+          .then { |relation| in_stable_order(relation) }
           .joins(model: :manufacturer)
           .includes(:user)
           .to_a
@@ -113,6 +115,7 @@ module Api
           Vehicle.arel_table[:id].in(@q.result(distinct: true).reorder(nil).select(:id).arel)
         )
           .order(@q.result.order_values)
+          .then { |relation| in_stable_order(relation) }
           .includes(
             :model_paints,
             :model_modules,
@@ -122,6 +125,14 @@ module Api
             {user: User::AVATAR_PRELOADS}
           )
           .joins(:model)
+      end
+
+      # Ships the chosen sorts tie on -- one model, or every unnamed ship -- would
+      # otherwise come back in any order: reshuffled on each load, repeated or
+      # skipped across pages. The name only where its owner shows it, so the
+      # order gives no hidden one away.
+      private def in_stable_order(relation)
+        relation.order(Arel.sql("CASE WHEN vehicles.name_visible THEN vehicles.name END"), Vehicle.arel_table[:id])
       end
 
       # The ordinary squadron each member flies in. Teams are left out: a member
