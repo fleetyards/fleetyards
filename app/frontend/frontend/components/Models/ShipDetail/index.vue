@@ -388,14 +388,6 @@ useResizeObserver(
         </div>
       </div>
 
-      <ShipDetailHeader :model="model" class="ship-detail__header" />
-
-      <ShipDetailActions
-        :model="model"
-        :share-title="shareTitle"
-        class="ship-detail__actions"
-      />
-
       <ShipDetailFigureStrip
         ref="figures"
         :model="model"
@@ -416,6 +408,12 @@ useResizeObserver(
 
     <div class="ship-detail__rail">
       <div class="ship-detail__side">
+        <ShipDetailHeader :model="model" class="ship-detail__header" />
+        <ShipDetailActions
+          :model="model"
+          :share-title="shareTitle"
+          class="ship-detail__actions"
+        />
         <div :id="PERFORMANCE_TARGET" class="ship-detail__performance" />
         <OwnersList
           v-if="ownersVisible"

@@ -20,7 +20,22 @@
   display: contents;
 }
 
-// A phone: everything in one column, the referral hint after the hardpoints.
+// A phone: everything in one column -- the header and the actions sit with the
+// panels in the markup, so the order puts them back around the stage -- and
+// the referral hint after the hardpoints.
+.ship-detail__header {
+  order: -3;
+}
+
+.ship-detail__stage {
+  order: -2;
+}
+
+.ship-detail__figures,
+.ship-detail__actions {
+  order: -1;
+}
+
 .ship-detail__referral {
   order: 1;
 }
@@ -179,24 +194,19 @@
   }
 }
 
-// A desktop: the stage fills the first screen beside a column of the key
-// panels; the actions move onto the stage; the blueprint runs the full width
-// under both.
+// A desktop: the stage fills the first screen beside the side column -- the
+// ship's name, tags and description at its head, the actions under them, then
+// the panels, so a reader without panels of their own still has the column
+// filled and the description can open up without covering the model. The
+// blueprint runs the full width under both. The rows grow when the column
+// runs past the stage; the stage and what lies over it keep its own height.
 @media (min-width: $desktop-breakpoint) {
-  // The side column runs beside the stage: the ship's name, tags and
-  // description at its head with the actions under them, then the panels, so
-  // a reader without panels of their own -- signed out, no circle -- still has
-  // the column filled, and the description can open up without covering the
-  // model. The blueprint runs the full width under both. The rows grow when the column runs past the stage;
-  // the stage and what lies over it keep the stage's own height.
   .ship-detail {
     --ship-detail-stage-height: clamp(620px, calc(100vh - 160px), 1000px);
 
     grid-template-columns: minmax(0, 1fr) clamp(360px, 32vw, 640px);
-    grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
     grid-template-areas:
-      "stage header"
-      "stage actions"
       "stage side"
       "stage ."
       "blueprint blueprint"
@@ -213,12 +223,7 @@
   }
 
   .ship-detail__header {
-    grid-area: header;
     margin: 0;
-  }
-
-  .ship-detail__actions {
-    grid-area: actions;
   }
 
   // The header has left the stage, so its controls take the top.
@@ -235,44 +240,15 @@
   }
 }
 
-// An ultrawide screen: the stage with the blueprint under it on the left, the
-// panels and every hardpoint group beside them, so one screen holds the ship.
+// An ultrawide screen: the stage with the blueprint under it on the left; the
+// ship's name and actions, the panels and every hardpoint group beside them,
+// so one screen holds the ship.
 @media (min-width: map-get($grid-breakpoints, xxl)) {
   .ship-detail {
     grid-template-columns: minmax(0, 1fr) 1660px;
     grid-template-rows: auto;
     grid-template-areas: "hero rail";
     align-items: start;
-  }
-
-  // The stage is large enough here to carry the name and the actions again,
-  // and the rail beside it is full.
-  .ship-detail__header {
-    z-index: 1;
-    grid-area: stage;
-    align-self: start;
-    max-width: 50%;
-    margin: var(--ship-detail-inset);
-  }
-
-  .ship-detail__actions {
-    z-index: 1;
-    grid-area: stage;
-    align-self: start;
-    justify-self: end;
-    margin: var(--ship-detail-inset);
-  }
-
-  // The actions take the top right corner here, so the toggle sits under them.
-  .ship-detail__holo-toggle {
-    top: calc(var(--ship-detail-inset) + 52px);
-  }
-
-  .ship-detail__controls {
-    top: auto;
-    bottom: calc(
-      var(--ship-detail-inset) + var(--ship-detail-figures-height) + 12px
-    );
   }
 
   .ship-detail__hero {
@@ -304,11 +280,21 @@
     display: contents;
   }
 
+  .ship-detail__header {
+    grid-area: header;
+  }
+
+  .ship-detail__actions {
+    grid-area: actions;
+  }
+
   .ship-detail__rail {
     display: grid;
     grid-area: rail;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas:
+      "header header"
+      "actions actions"
       "performance performance"
       "owners owners"
       "referral referral"
