@@ -122,6 +122,35 @@ class UserTest < ActiveSupport::TestCase
       refute FleetEventSignup.exists?(fleet_membership_id: membership.id)
     end
 
+    test "tells nobody about each ship when the whole account goes" do
+      create_list(:vehicle, 3, user: @user)
+      create(:vehicle, user: @user, wanted: true)
+      ActionCable.server.expects(:broadcast).never
+
+      assert_no_difference -> { Updater::FleetVehicleUpdateJob.jobs.size } do
+        assert @user.destroy
+      end
+      refute Vehicle.exists?(user_id: @user.id)
+    end
+
+    # Two ships of a model with a loaner leave one of the two loaners hidden, and
+    # destroying the parent of the shown one would reveal the other.
+    test "deletes an account's loaners without revealing any of them first" do
+      loaner_model = create(:model)
+      parent_model = create(:model).tap { |model| model.loaners << loaner_model }
+      create_list(:vehicle, 2, user: @user, model: parent_model)
+      assert_equal({false => 1, true => 1}, Vehicle.where(user: @user, loaner: true).pluck(:hidden).tally)
+
+      updates = 0
+      count_updates = ->(*, payload) { updates += 1 if payload[:name] == "Vehicle Update" }
+      ActiveSupport::Notifications.subscribed(count_updates, "sql.active_record") do
+        assert @user.destroy
+      end
+
+      assert_equal 0, updates
+      refute Vehicle.exists?(user_id: @user.id)
+    end
+
     test "blocks only on fleets where the user is the sole admin" do
       co_admin = create(:user)
       other_member = create(:user)

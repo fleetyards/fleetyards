@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_020000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "hstore"
   enable_extension "pg_catalog.plpgsql"
@@ -3451,6 +3451,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_150000) do
     t.datetime "updated_at", precision: nil, null: false
     t.string "rsi_pledge_id"
     t.datetime "rsi_pledge_synced_at"
+    t.index ["model_module_id"], name: "index_vehicle_modules_on_model_module_id"
+    t.index ["vehicle_id"], name: "index_vehicle_modules_on_vehicle_id"
   end
 
   create_table "vehicle_paints", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -3472,6 +3474,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_150000) do
     t.datetime "updated_at", precision: nil, null: false
     t.string "rsi_pledge_id"
     t.datetime "rsi_pledge_synced_at"
+    t.index ["model_upgrade_id"], name: "index_vehicle_upgrades_on_model_upgrade_id"
+    t.index ["vehicle_id"], name: "index_vehicle_upgrades_on_vehicle_id"
   end
 
   create_table "vehicles", id: :uuid, default: -> { "public.gen_random_uuid()" }, force: :cascade do |t|
