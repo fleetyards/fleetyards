@@ -381,16 +381,18 @@ useResizeObserver(
             </Btn>
           </BtnGroup>
 
+          <!-- The pose the model is drawn in, beside it while it is in 3D; the
+               blueprint switches it as well. -->
           <BtnGroup
-            v-if="availableStates.length > 1"
+            v-if="holoOpen && availableStates.length > 1"
             segmented
-            data-test="model-holo-states"
+            data-test="ship-detail-stage-states"
           >
             <Btn
               v-for="state in availableStates"
               :key="state"
               :active="activeState === state"
-              :data-test="`model-holo-state-${state}`"
+              :data-test="`ship-detail-stage-state-${state}`"
               @click="setModelState(state)"
             >
               {{ t(`labels.model.state.${state}`) }}
@@ -418,7 +420,9 @@ useResizeObserver(
       <ShipDetailBlueprint
         :model="model"
         :state="activeState"
+        :states="availableStates"
         class="ship-detail__blueprint"
+        @update:state="setModelState"
       />
     </div>
 

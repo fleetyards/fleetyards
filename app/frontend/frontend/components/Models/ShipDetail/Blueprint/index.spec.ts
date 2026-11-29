@@ -45,9 +45,13 @@ const mountBlueprint = (
     string,
     unknown
   >,
+  states: string[] = [],
 ) =>
   mount(Blueprint, {
-    props: { model: { ...model, media } as unknown as ModelExtended },
+    props: {
+      model: { ...model, media } as unknown as ModelExtended,
+      states: states as never,
+    },
     global: { stubs: { RouterLink: RouterLinkStub } },
   });
 
@@ -84,5 +88,23 @@ describe("ShipDetailBlueprint", () => {
     const wrapper = mountBlueprint({});
 
     expect(wrapper.find("[data-test='ship-blueprint']").exists()).toBe(false);
+  });
+
+  it("switches the ship's state from its header", async () => {
+    const wrapper = mountBlueprint(undefined, ["flight", "landed"]);
+
+    await wrapper
+      .find("[data-test='model-holo-state-landed']")
+      .trigger("click");
+
+    expect(wrapper.emitted("update:state")).toEqual([["landed"]]);
+  });
+
+  it("offers no switch for a ship with one state", () => {
+    expect(
+      mountBlueprint(undefined, ["flight"])
+        .find("[data-test='model-holo-states']")
+        .exists(),
+    ).toBe(false);
   });
 });

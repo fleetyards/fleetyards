@@ -31,7 +31,8 @@
   gap: 12px 24px;
 }
 
-.blueprint__title {
+.blueprint__title,
+.blueprint__controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -52,6 +53,45 @@
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: #d6e6f5;
+}
+
+// A drawing's own switch: lines in the blueprint's blue rather than the site's
+// solid buttons, the picked state filled in.
+.blueprint__states {
+  display: inline-flex;
+  border: 1px solid rgba(150, 190, 230, 0.45);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.blueprint__state {
+  padding: 6px 12px;
+  border: 0;
+  background: transparent;
+  color: rgba(150, 190, 230, 0.8);
+  font-family: "Orbitron", tahoma, sans-serif;
+  font-size: 0.625rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+
+  & + & {
+    border-left: 1px solid rgba(150, 190, 230, 0.45);
+  }
+
+  &:hover {
+    color: #d6e6f5;
+  }
+
+  &--on {
+    background: rgba($primary, 0.28);
+    color: #d6e6f5;
+  }
+
+  &:focus-visible {
+    outline: 1px solid #d6e6f5;
+    outline-offset: -3px;
+  }
 }
 
 .blueprint__link {

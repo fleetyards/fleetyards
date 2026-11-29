@@ -31,12 +31,19 @@ type Props = {
   state?: ModelStateEnum;
   // The height the views get in the band; a stack grows as tall as it needs.
   bandHeight?: number;
+  // The states the ship has, to switch between where it has more than one.
+  states?: ModelStateEnum[];
 };
 
 const props = withDefaults(defineProps<Props>(), {
   state: ModelStateEnum.FLIGHT,
   bandHeight: 346,
+  states: () => [],
 });
+
+const emit = defineEmits<{
+  "update:state": [state: ModelStateEnum];
+}>();
 
 const { t, toNumber } = useI18n();
 
@@ -195,14 +202,37 @@ const bandStyle = {
         />
         <span class="blueprint__caption">{{ scaleLabel }}</span>
       </div>
-      <RouterLink
-        :to="{ name: 'ship-views', params: { slug: model.slug } }"
-        class="blueprint__link"
-        data-test="ship-blueprint-views"
-      >
-        {{ t("nav.shipViews") }}
-        <i class="fa-light fa-arrow-right" aria-hidden="true" />
-      </RouterLink>
+      <div class="blueprint__controls">
+        <div
+          v-if="states.length > 1"
+          class="blueprint__states"
+          role="radiogroup"
+          :aria-label="t('labels.shipDetail.blueprint')"
+          data-test="model-holo-states"
+        >
+          <button
+            v-for="modelState in states"
+            :key="modelState"
+            type="button"
+            role="radio"
+            class="blueprint__state"
+            :class="{ 'blueprint__state--on': state === modelState }"
+            :aria-checked="state === modelState"
+            :data-test="`model-holo-state-${modelState}`"
+            @click="emit('update:state', modelState)"
+          >
+            {{ t(`labels.model.state.${modelState}`) }}
+          </button>
+        </div>
+        <RouterLink
+          :to="{ name: 'ship-views', params: { slug: model.slug } }"
+          class="blueprint__link"
+          data-test="ship-blueprint-views"
+        >
+          {{ t("nav.shipViews") }}
+          <i class="fa-light fa-arrow-right" aria-hidden="true" />
+        </RouterLink>
+      </div>
     </header>
 
     <div ref="views" class="blueprint__views">
