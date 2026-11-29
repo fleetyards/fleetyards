@@ -18,4 +18,15 @@ class Oauth::RevokeTest < ActionDispatch::IntegrationTest
     assert_response :ok
     assert @token.reload.revoked?
   end
+
+  test "POST /api/oauth/revoke revokes the token for its client" do
+    post "/api/oauth/revoke", params: {
+      token: @token.token,
+      client_id: @application.uid,
+      client_secret: @application.secret
+    }
+
+    assert_response :ok
+    assert @token.reload.revoked?
+  end
 end
