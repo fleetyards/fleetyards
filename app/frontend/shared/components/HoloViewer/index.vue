@@ -32,6 +32,7 @@ import { TresCanvas } from "@tresjs/core";
 import { useResizeObserver, useDebounceFn, until } from "@vueuse/core";
 import WebglFallback from "@/shared/components/WebglFallback/index.vue";
 import { useWebglSupport } from "@/shared/composables/useWebglSupport";
+import { isLowPowerDevice } from "@/shared/composables/useLowPowerDevice";
 import { OrbitControls, TransformControls, Grid, Stars } from "@tresjs/cientos";
 import Model from "./Model/index.vue";
 import RoomLighting from "./RoomLighting/index.vue";
@@ -1042,6 +1043,19 @@ const shownModels = computed(() =>
       ),
 );
 
+// The failing files decode fine elsewhere, so an abort here is about the
+// machine: how much memory it reports, and how many models this viewer holds.
+// `deviceMemory` is Chromium-only and capped at 8.
+const decodeContext = () => ({
+  device_memory: String(
+    (navigator as Navigator & { deviceMemory?: number }).deviceMemory ??
+      "unknown",
+  ),
+  cores: String(navigator.hardwareConcurrency ?? "unknown"),
+  models_in_viewer: String(props.models.length),
+  low_power: String(isLowPowerDevice()),
+});
+
 // `model` as the caller gave it, so a failed fallback is reported by the path
 // the caller knows; `shown` is the file that failed.
 const handleModelError = (
@@ -1056,6 +1070,7 @@ const handleModelError = (
     reportError(
       new Error(`Holo could not be decoded: ${decoderError} (${shown.path})`),
       "HoloViewer#decode",
+      decodeContext(),
     );
   }
 

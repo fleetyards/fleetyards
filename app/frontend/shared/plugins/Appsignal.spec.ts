@@ -60,6 +60,21 @@ describe("setupAppsignal", () => {
     },
   );
 
+  it("sends the tags a handled error comes with", async () => {
+    const { push } = setup();
+
+    reportError(new Error("Holo could not be decoded"), "HoloViewer#decode", {
+      device_memory: "8",
+    });
+    await flushPromises();
+
+    expect(push).toHaveBeenCalledOnce();
+    const span = push.mock.calls[0][0] as {
+      serialize: () => { tags: Record<string, string> };
+    };
+    expect(span.serialize().tags).toMatchObject({ device_memory: "8" });
+  });
+
   it("sends any other error", async () => {
     const { app, push } = setup();
 
