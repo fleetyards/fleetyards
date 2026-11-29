@@ -12,9 +12,7 @@
           "top": "Top",
           "side": "Side",
           "front": "Front",
-          "rear": "Rear",
-          "store": "Store",
-          "angled": "Angled"
+          "rear": "Rear"
         }
       },
       "enlist": {

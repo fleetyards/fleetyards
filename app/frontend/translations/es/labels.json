@@ -12,9 +12,7 @@
           "top": "Superior",
           "side": "Lateral",
           "front": "Frontal",
-          "rear": "Trasera",
-          "store": "Tienda",
-          "angled": "En ángulo"
+          "rear": "Trasera"
         }
       },
       "enlist": {

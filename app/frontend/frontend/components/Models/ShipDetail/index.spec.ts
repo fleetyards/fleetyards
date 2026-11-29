@@ -114,20 +114,34 @@ describe("ShipDetail", () => {
     expect(hardpoints.props("landingServices")).toBe(true);
   });
 
+  const holoPaths = (wrapper: Awaited<ReturnType<typeof mountDetail>>) =>
+    wrapper
+      .findAllComponents({ name: "HoloViewer" })
+      .map((viewer) => viewer.props("models")[0].path);
+
+  const stills = (wrapper: Awaited<ReturnType<typeof mountDetail>>) =>
+    wrapper
+      .findAllComponents({ name: "LazyImage" })
+      .map((image) => image.props("src"));
+
   it("puts the 3D model on the stage of a ship that has one", async () => {
     const wrapper = await mountDetail();
 
-    expect(
-      wrapper
-        .findAllComponents({ name: "HoloViewer" })
-        .map((viewer) => viewer.props("models")[0].path),
-    ).toEqual(["https://example.test/holo.glb"]);
-    expect(
-      wrapper.find("[data-test='ship-detail-stage-view-holo']").exists(),
-    ).toBe(true);
-    expect(
-      wrapper.find("[data-test='ship-detail-stage-view-store']").exists(),
-    ).toBe(true);
+    expect(holoPaths(wrapper)).toEqual(["https://example.test/holo.glb"]);
+    expect(wrapper.find("[data-test='ship-detail-holo-toggle']").exists()).toBe(
+      true,
+    );
+  });
+
+  it("shows the store image once the 3D model is switched off", async () => {
+    const wrapper = await mountDetail();
+
+    await wrapper
+      .find("[data-test='ship-detail-holo-toggle']")
+      .trigger("click");
+
+    expect(holoPaths(wrapper)).toEqual([]);
+    expect(stills(wrapper)).toEqual(["https://example.test/store.jpg"]);
   });
 
   it("shows the angled view where there is no 3D model", async () => {
@@ -138,30 +152,14 @@ describe("ShipDetail", () => {
       } as unknown as ModelExtended,
     });
 
-    expect(wrapper.findComponent({ name: "HoloViewer" }).exists()).toBe(false);
-    expect(
-      wrapper.find("[data-test='ship-detail-stage-view-angled']").exists(),
-    ).toBe(true);
-    expect(
-      wrapper
-        .findAllComponents({ name: "LazyImage" })
-        .map((image) => image.props("src")),
-    ).toEqual(["https://example.test/angled.png"]);
+    expect(holoPaths(wrapper)).toEqual([]);
+    expect(wrapper.find("[data-test='ship-detail-holo-toggle']").exists()).toBe(
+      false,
+    );
+    expect(stills(wrapper)).toEqual(["https://example.test/angled.png"]);
   });
 
-  it("keeps a phone without the phone holo on a still", async () => {
-    device.phone = true;
-    device.lowPower = true;
-
-    const wrapper = await mountDetail();
-
-    expect(wrapper.findComponent({ name: "HoloViewer" }).exists()).toBe(false);
-    expect(
-      wrapper.find("[data-test='ship-detail-stage-view-holo']").exists(),
-    ).toBe(false);
-  });
-
-  it("offers the angled still beside a holo too large to start on", async () => {
+  it("starts a holo too large for the device switched off", async () => {
     device.lowPower = true;
 
     const wrapper = await mountDetail({
@@ -174,26 +172,36 @@ describe("ShipDetail", () => {
       } as unknown as ModelExtended,
     });
 
-    expect(wrapper.findComponent({ name: "HoloViewer" }).exists()).toBe(false);
-    expect(
-      ["holo", "angled", "store"].map((view) =>
-        wrapper.find(`[data-test='ship-detail-stage-view-${view}']`).exists(),
-      ),
-    ).toEqual([true, true, true]);
+    expect(holoPaths(wrapper)).toEqual([]);
+    expect(wrapper.find("[data-test='ship-detail-holo-toggle']").exists()).toBe(
+      true,
+    );
   });
 
-  it("switches the stage to the store image", async () => {
+  it("keeps a phone without the phone holo on a still", async () => {
+    device.phone = true;
+    device.lowPower = true;
+
     const wrapper = await mountDetail();
 
-    await wrapper
-      .find("[data-test='ship-detail-stage-view-store']")
-      .trigger("click");
+    expect(holoPaths(wrapper)).toEqual([]);
+    expect(wrapper.find("[data-test='ship-detail-holo-toggle']").exists()).toBe(
+      false,
+    );
+  });
 
-    expect(wrapper.findComponent({ name: "HoloViewer" }).exists()).toBe(false);
-    expect(
-      wrapper
-        .findAllComponents({ name: "LazyImage" })
-        .map((image) => image.props("src")),
-    ).toEqual(["https://example.test/store.jpg"]);
+  it("leaves the holds to the summary only while it shows", async () => {
+    const wrapper = await mountDetail();
+    const strip = () =>
+      wrapper.findComponent({ name: "ShipDetailFigureStrip" });
+
+    expect(strip().props("summarized")).toBe(false);
+
+    wrapper
+      .findComponent({ name: "Hardpoints" })
+      .vm.$emit("update:summaryShown", true);
+    await flushPromises();
+
+    expect(strip().props("summarized")).toBe(true);
   });
 });

@@ -18,9 +18,9 @@ import {
 } from "@/frontend/composables/useModelStates";
 import { storeToRefs } from "pinia";
 
-type Props = {
+interface Props {
   model: ModelExtended;
-};
+}
 
 const props = defineProps<Props>();
 

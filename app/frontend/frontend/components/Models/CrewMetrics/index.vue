@@ -10,9 +10,9 @@ import MetricsCard from "@/frontend/components/Models/MetricsCard/index.vue";
 import CrewPositions from "@/frontend/components/Models/CrewPositions/index.vue";
 import { useI18n } from "@/shared/composables/useI18n";
 
-type Props = {
+interface Props {
   model: Model;
-};
+}
 
 defineProps<Props>();
 

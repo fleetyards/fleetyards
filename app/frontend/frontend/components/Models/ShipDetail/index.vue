@@ -55,11 +55,11 @@ const HoloViewer = defineAsyncComponent(
   () => import("@/shared/components/HoloViewer/index.vue"),
 );
 
-type Props = {
+interface Props {
   model: ModelExtended;
   cargoHolds?: CargoHold[];
   shareTitle?: string;
-};
+}
 
 const props = withDefaults(defineProps<Props>(), {
   cargoHolds: () => [],
@@ -94,15 +94,10 @@ const holoAvailable = computed(
   () => !mobile.value || isFeatureEnabled(FeatureFlagName.HOLO_PHONE),
 );
 
-// What the stage shows: the 3D model for a ship that has one, a still for one
-// that has not. The reader can switch to the store image either way.
-type StageView = "holo" | "angled" | "store";
+// The stage shows the 3D model while the reader has it on, a still otherwise.
+const holoOn = ref(true);
 
-const stageView = ref<StageView>("holo");
-
-const holoOpen = computed(
-  () => stageView.value === "holo" && holoAvailable.value,
-);
+const holoOpen = computed(() => holoOn.value && holoAvailable.value);
 
 const {
   texturedHolo,
@@ -147,7 +142,7 @@ const storeImage = computed(() => {
 
   if (url) return url;
 
-  return webpSupported ? fallbackImage : fallbackImageJpg;
+  return webpSupported.value ? fallbackImage : fallbackImageJpg;
 });
 
 const angledImage = computed(() => {
@@ -160,40 +155,34 @@ const angledImage = computed(() => {
   return colored?.largeUrl ?? regular?.largeUrl;
 });
 
-// The 3D model where there is one; the angled still wherever the stage starts
-// on it, so it can be picked again; the store image always.
-const stageViews = computed<StageView[]>(() => {
-  const views: StageView[] = [];
+const holoOffered = computed(() => !!holoModel.value && holoAvailable.value);
 
-  if (holoModel.value && holoAvailable.value) views.push("holo");
-  if (angledImage.value && !holoByDefault.value) views.push("angled");
-  views.push("store");
+// With the 3D model off, a ship that has one shows its store image; one without
+// shows its angled view where it has one.
+const still = computed(() =>
+  !holoModel.value && angledImage.value
+    ? { url: angledImage.value, angled: true }
+    : { url: storeImage.value, angled: false },
+);
 
-  return views;
-});
-
-const defaultStageView = (): StageView => {
-  if (holoByDefault.value) return "holo";
-
-  return angledImage.value ? "angled" : "store";
-};
-
-// A new ship starts on its default; a state switch keeps the reader's pick
-// unless the new state has nothing to show for it.
+// A new ship starts with the 3D model where the device takes it; a state switch
+// keeps the reader's choice.
 watch(
   () => props.model.slug,
   () => {
-    stageView.value = defaultStageView();
+    holoOn.value = holoByDefault.value;
   },
   { immediate: true },
 );
 
-watch(stageViews, (views) => {
-  if (!views.includes(stageView.value)) stageView.value = defaultStageView();
-});
+// Whether the blueprint is drawn, which carries the state switch otherwise.
+const blueprintDrawn = ref(false);
 
-const stageViewLabel = (view: StageView) =>
-  view === "holo" ? t("labels.3dView") : t(`labels.shipDetail.views.${view}`);
+const stageStatesShown = computed(
+  () =>
+    availableStates.value.length > 1 &&
+    (holoOpen.value || !blueprintDrawn.value),
+);
 
 const fullscreenRoute = computed(() => ({
   name: "ship-viewer",
@@ -219,16 +208,18 @@ const adiMap = computed(() => {
 
 // Quick Look converts the holo shown on the page, so the stage gives it up
 // meanwhile and takes it back after.
-const viewBeforeQuickLook = ref<StageView>();
+const holoBeforeQuickLook = ref<boolean>();
 
 const openingQuickLook = () => {
-  viewBeforeQuickLook.value = stageView.value;
-  stageView.value = "store";
+  holoBeforeQuickLook.value = holoOn.value;
+  holoOn.value = false;
 };
 
 const closedQuickLook = () => {
-  if (viewBeforeQuickLook.value) stageView.value = viewBeforeQuickLook.value;
-  viewBeforeQuickLook.value = undefined;
+  if (holoBeforeQuickLook.value !== undefined) {
+    holoOn.value = holoBeforeQuickLook.value;
+  }
+  holoBeforeQuickLook.value = undefined;
 };
 
 const ownersVisible = computed(() => sessionStore.isAuthenticated);
@@ -236,6 +227,10 @@ const ownersVisible = computed(() => sessionStore.isAuthenticated);
 const advanced = computed(() => modelsStore.shipMetricsAdvanced);
 
 const PERFORMANCE_TARGET = "ship-detail-performance";
+
+// Whether the hardpoints' summary figures are on the page, which carry the
+// holds and services the stage strip then leaves out.
+const summaryShown = ref(false);
 
 // The strip wraps to a second row on narrower stages, so the controls above it
 // follow its measured height.
@@ -283,15 +278,28 @@ useResizeObserver(
           class="ship-detail__visual"
         />
         <LazyImage
-          v-else-if="stageView === 'angled' && angledImage"
-          :src="angledImage"
-          class="ship-detail__visual ship-detail__still ship-detail__still--angled"
-        />
-        <LazyImage
           v-else
-          :src="storeImage"
+          :src="still.url"
           class="ship-detail__visual ship-detail__still"
+          :class="{ 'ship-detail__still--angled': still.angled }"
         />
+
+        <Btn
+          v-if="holoOffered"
+          :active="holoOn"
+          :aria-pressed="holoOn"
+          class="ship-detail__holo-toggle"
+          data-test="ship-detail-holo-toggle"
+          @click="holoOn = !holoOn"
+        >
+          <i class="fa-duotone fa-cube" />
+          {{ t("labels.3dView") }}
+          <BetaBadge
+            v-if="mobile"
+            :feature="FeatureFlagName.HOLO_PHONE"
+            in-control
+          />
+        </Btn>
 
         <div class="ship-detail__controls">
           <BtnGroup>
@@ -360,31 +368,10 @@ useResizeObserver(
             data-test="model-holo-paint"
           />
 
+          <!-- The pose the model is drawn in, beside it while it is in 3D, and
+               here too where no blueprint carries the switch. -->
           <BtnGroup
-            v-if="stageViews.length > 1"
-            segmented
-            data-test="ship-detail-stage-views"
-          >
-            <Btn
-              v-for="view in stageViews"
-              :key="view"
-              :active="stageView === view"
-              :data-test="`ship-detail-stage-view-${view}`"
-              @click="stageView = view"
-            >
-              {{ stageViewLabel(view) }}
-              <BetaBadge
-                v-if="view === 'holo' && mobile"
-                :feature="FeatureFlagName.HOLO_PHONE"
-                in-control
-              />
-            </Btn>
-          </BtnGroup>
-
-          <!-- The pose the model is drawn in, beside it while it is in 3D; the
-               blueprint switches it as well. -->
-          <BtnGroup
-            v-if="holoOpen && availableStates.length > 1"
+            v-if="stageStatesShown"
             segmented
             data-test="ship-detail-stage-states"
           >
@@ -413,7 +400,7 @@ useResizeObserver(
         ref="figures"
         :model="model"
         :state="activeState"
-        :summarized="model.inGame"
+        :summarized="summaryShown"
         class="ship-detail__figures"
       />
 
@@ -423,6 +410,7 @@ useResizeObserver(
         :states="availableStates"
         class="ship-detail__blueprint"
         @update:state="setModelState"
+        @update:drawn="blueprintDrawn = $event"
       />
     </div>
 
@@ -446,6 +434,7 @@ useResizeObserver(
         crew-positions
         inventory
         landing-services
+        @update:summary-shown="summaryShown = $event"
         class="ship-detail__hardpoints"
       />
     </div>

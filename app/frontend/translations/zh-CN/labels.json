@@ -12,9 +12,7 @@
           "top": "俯视",
           "side": "侧视",
           "front": "前视",
-          "rear": "后视",
-          "store": "商店",
-          "angled": "斜视"
+          "rear": "后视"
         }
       },
       "enlist": {

@@ -12,9 +12,7 @@
           "top": "Dall'alto",
           "side": "Laterale",
           "front": "Frontale",
-          "rear": "Posteriore",
-          "store": "Negozio",
-          "angled": "Angolata"
+          "rear": "Posteriore"
         }
       },
       "enlist": {

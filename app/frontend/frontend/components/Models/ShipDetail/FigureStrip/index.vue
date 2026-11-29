@@ -19,13 +19,13 @@ import { useLandingServiceIcons } from "@/frontend/composables/useLandingService
 import { servicingAreaSize } from "@/shared/utils/LandingServices";
 import { crewPositionsTooltip } from "@/frontend/utils/crewPositions";
 
-type Props = {
+interface Props {
   model: Model;
   state?: ModelStateEnum;
   // The cargo, inventory and landing services are on the page's summary
   // figures already.
   summarized?: boolean;
-};
+}
 
 const props = withDefaults(defineProps<Props>(), {
   state: ModelStateEnum.FLIGHT,

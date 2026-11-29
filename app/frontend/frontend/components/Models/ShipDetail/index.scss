@@ -71,6 +71,14 @@
   gap: 8px;
 }
 
+// The 3D model on or off, in the stage's top right corner.
+.ship-detail__holo-toggle {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+}
+
 .ship-detail__adi {
   width: 16px;
   height: 16px;
@@ -130,6 +138,11 @@
           ) - var(--ship-detail-inset)
       )
       var(--ship-detail-inset) 0;
+  }
+
+  .ship-detail__holo-toggle {
+    top: var(--ship-detail-inset);
+    right: var(--ship-detail-inset);
   }
 
   .ship-detail__controls {
@@ -248,6 +261,11 @@
     align-self: start;
     justify-self: end;
     margin: var(--ship-detail-inset);
+  }
+
+  // The actions take the top right corner here, so the toggle sits under them.
+  .ship-detail__holo-toggle {
+    top: calc(var(--ship-detail-inset) + 52px);
   }
 
   .ship-detail__controls {
