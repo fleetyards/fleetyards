@@ -19,12 +19,11 @@ import {
   COLUMN_GAP,
   END_GAP,
   ROW_GAP,
+  type BlueprintViewKey,
   blueprintLayout,
   blueprintVariant,
 } from "./layout";
 import BlueprintView from "./View/index.vue";
-
-type BlueprintViewKey = "top" | "side" | "front" | "rear";
 
 interface Props {
   model: ModelExtended;
@@ -84,12 +83,32 @@ const dimensions = computed(() => ({
   height: Number(metrics.value.height) || 0,
 }));
 
+const viewUrls = computed(() => {
+  const urls: Partial<Record<BlueprintViewKey, string>> = {
+    top: fleetchartUrl(ModelViewEnum.TOP),
+    side: fleetchartUrl(ModelViewEnum.PORT),
+    front: fleetchartUrl(ModelViewEnum.FRONT),
+  };
+
+  if (showsRear.value) {
+    urls.rear = fleetchartUrl(ModelViewEnum.REAR);
+  }
+
+  return urls;
+});
+
+const viewKeys = computed(() =>
+  (Object.keys(viewUrls.value) as BlueprintViewKey[]).filter(
+    (key) => !!viewUrls.value[key],
+  ),
+);
+
 const layout = computed(() =>
   blueprintLayout(dimensions.value, {
     variant: variant.value,
     width: viewsWidth.value,
     height: props.bandHeight,
-    rear: showsRear.value,
+    views: viewKeys.value,
   }),
 );
 
@@ -116,39 +135,38 @@ interface DrawnView {
 const drawnViews = computed<DrawnView[]>(() => {
   const { top, side, end } = layout.value;
 
+  const urls = viewUrls.value;
+
   const list: DrawnView[] = [
     {
       key: "top",
-      url: fleetchartUrl(ModelViewEnum.TOP),
+      url: urls.top,
       ...top,
       horizontal: lengthLabel.value,
       vertical: beamLabel.value,
     },
     {
       key: "side",
-      url: fleetchartUrl(ModelViewEnum.PORT),
+      url: urls.side,
       ...side,
       horizontal: lengthLabel.value,
       vertical: heightLabel.value,
     },
     {
       key: "front",
-      url: fleetchartUrl(ModelViewEnum.FRONT),
+      url: urls.front,
+      ...end,
+      horizontal: beamLabel.value,
+      vertical: heightLabel.value,
+    },
+    {
+      key: "rear",
+      url: urls.rear,
       ...end,
       horizontal: beamLabel.value,
       vertical: heightLabel.value,
     },
   ];
-
-  if (showsRear.value) {
-    list.push({
-      key: "rear",
-      url: fleetchartUrl(ModelViewEnum.REAR),
-      ...end,
-      horizontal: beamLabel.value,
-      vertical: heightLabel.value,
-    });
-  }
 
   return list.filter((view) => !!view.url);
 });
@@ -160,13 +178,7 @@ const isDrawn = (
   view: DrawnView | undefined,
 ): view is DrawnView & { url: string } => !!view?.url;
 
-// The band puts the top view on its own and the side view over the end views;
-// the stack runs them one under another, the end views side by side.
-const columns = computed<BlueprintViewKey[][][]>(() =>
-  variant.value === "band"
-    ? [[["top"]], [["side"], ["front", "rear"]]]
-    : [[["top"]], [["side"]], [["front", "rear"]]],
-);
+const columns = computed(() => layout.value.arrangement);
 
 const tenMetres = computed(() => Math.round(10 * layout.value.pxPerMetre));
 

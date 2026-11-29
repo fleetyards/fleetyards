@@ -1,4 +1,7 @@
 import {
+  type BlueprintArrangement,
+  type BlueprintLayout,
+  type BlueprintViewKey,
   blueprintLayout,
   blueprintVariant,
   CAPTION_SPACE,
@@ -9,6 +12,49 @@ import {
 } from "./layout";
 
 const galaxy = { length: 119.8, beam: 62.5, height: 20.8 };
+const railen = { length: 49.9, beam: 51.38, height: 67.18 };
+const hullCExtended = { length: 126.39, beam: 49.66, height: 49.66 };
+
+const ALL_VIEWS: BlueprintViewKey[] = ["top", "side", "front", "rear"];
+const FRONT_ONLY: BlueprintViewKey[] = ["top", "side", "front"];
+
+const band = { variant: "band" as const, width: 1516, height: 346 };
+
+// The band's drawn size, measured from the pixels the layout hands out.
+const bandSize = ({ arrangement, top, side, end }: BlueprintLayout) => {
+  const sizes = { top, side, front: end, rear: end };
+  const columns = arrangement.map((column: BlueprintArrangement[number]) =>
+    column.map((row) => ({
+      width:
+        row.reduce(
+          (total, key) => total + sizes[key].width + DIMENSION_SPACE,
+          0,
+        ) +
+        END_GAP * (row.length - 1),
+      height: Math.max(
+        ...row.map(
+          (key) => sizes[key].height + CAPTION_SPACE + DIMENSION_SPACE,
+        ),
+      ),
+    })),
+  );
+
+  return {
+    width:
+      columns.reduce(
+        (total, rows) => total + Math.max(...rows.map((row) => row.width)),
+        0,
+      ) +
+      COLUMN_GAP * (columns.length - 1),
+    height: Math.max(
+      ...columns.map(
+        (rows) =>
+          rows.reduce((total, row) => total + row.height, 0) +
+          ROW_GAP * (rows.length - 1),
+      ),
+    ),
+  };
+};
 
 describe("blueprintLayout", () => {
   it("draws every view at the same scale", () => {
@@ -16,7 +62,7 @@ describe("blueprintLayout", () => {
       variant: "band",
       width: 1571,
       height: 346,
-      rear: true,
+      views: ALL_VIEWS,
     });
 
     expect(layout.top.height).toBe(layout.end.width);
@@ -33,7 +79,7 @@ describe("blueprintLayout", () => {
       variant: "band" as const,
       width: 1571,
       height: 346,
-      rear: true,
+      views: ALL_VIEWS,
     };
     const { top, side, end } = blueprintLayout(galaxy, frame);
 
@@ -53,12 +99,53 @@ describe("blueprintLayout", () => {
     ).toBeLessThanOrEqual(frame.height);
   });
 
+  it("puts the side view over the end views of a flat ship", () => {
+    expect(
+      blueprintLayout(galaxy, { ...band, views: ALL_VIEWS }).arrangement,
+    ).toEqual([[["top"]], [["side"], ["front", "rear"]]]);
+  });
+
+  it.each([
+    ["a tall ship", railen],
+    ["an extended Hull C", hullCExtended],
+  ])("lays %s out in one row, larger than over its end views", (_, ship) => {
+    const layout = blueprintLayout(ship, { ...band, views: ALL_VIEWS });
+    const sideOverEnds =
+      (band.height - 2 * (CAPTION_SPACE + DIMENSION_SPACE) - ROW_GAP) /
+      (2 * ship.height);
+
+    expect(layout.arrangement).toEqual([
+      [["top"]],
+      [["side"]],
+      [["front", "rear"]],
+    ]);
+    expect(layout.pxPerMetre).toBeGreaterThan(1.5 * sideOverEnds);
+  });
+
+  it.each([
+    ["galaxy", galaxy],
+    ["railen", railen],
+    ["hull c extended", hullCExtended],
+    ["a long, thin ship", { length: 300, beam: 30, height: 20 }],
+  ])("keeps %s within the band", (_, ship) => {
+    const size = bandSize(blueprintLayout(ship, { ...band, views: ALL_VIEWS }));
+
+    expect(size.width).toBeLessThanOrEqual(band.width);
+    expect(size.height).toBeLessThanOrEqual(band.height);
+  });
+
+  it("leaves views without pictures out of the arrangement", () => {
+    expect(
+      blueprintLayout(galaxy, { ...band, views: ["top", "front"] }).arrangement,
+    ).toEqual([[["top"]], [["front"]]]);
+  });
+
   it("lets the band's height decide for a long, wide ship", () => {
     const layout = blueprintLayout(galaxy, {
       variant: "band",
       width: 3000,
       height: 346,
-      rear: true,
+      views: ALL_VIEWS,
     });
 
     expect(layout.pxPerMetre).toBe(
@@ -72,7 +159,7 @@ describe("blueprintLayout", () => {
     const layout = blueprintLayout(galaxy, {
       variant: "stack",
       width: 330,
-      rear: true,
+      views: ALL_VIEWS,
     });
 
     expect(layout.top.width + DIMENSION_SPACE).toBeLessThanOrEqual(330);
@@ -85,12 +172,12 @@ describe("blueprintLayout", () => {
     const withRear = blueprintLayout(galaxy, {
       variant: "stack",
       width: 330,
-      rear: true,
+      views: ALL_VIEWS,
     });
     const frontOnly = blueprintLayout(galaxy, {
       variant: "stack",
       width: 330,
-      rear: false,
+      views: FRONT_ONLY,
     });
 
     expect(frontOnly.pxPerMetre).toBeGreaterThan(withRear.pxPerMetre);
@@ -99,7 +186,7 @@ describe("blueprintLayout", () => {
   it("draws nothing for a ship without dimensions", () => {
     const layout = blueprintLayout(
       { length: 0, beam: 0, height: 0 },
-      { variant: "stack", width: 330, rear: false },
+      { variant: "stack", width: 330, views: FRONT_ONLY },
     );
 
     expect(layout.top).toEqual({ width: 0, height: 0 });

@@ -4,17 +4,24 @@ export interface BlueprintDimensions {
   height: number;
 }
 
-// The band lays the top view beside the side view with the end views under it,
-// for a wide frame of fixed height. The stack puts each below the last, for a
-// column that may grow as tall as it needs.
+// The band lays the views out side by side in a wide frame of fixed height. The
+// stack puts each below the last, for a column that may grow as tall as it
+// needs.
 export type BlueprintVariant = "band" | "stack";
+
+export type BlueprintViewKey = "top" | "side" | "front" | "rear";
+
+// Columns side by side, each a stack of rows, each row views side by side. A
+// stack lays its columns one under another instead.
+export type BlueprintArrangement = BlueprintViewKey[][][];
 
 export interface BlueprintFrame {
   variant: BlueprintVariant;
   width: number;
   // Only the band has a height to keep to.
   height?: number;
-  rear: boolean;
+  // The views there are pictures for.
+  views: BlueprintViewKey[];
 }
 
 export interface BlueprintViewSize {
@@ -24,6 +31,7 @@ export interface BlueprintViewSize {
 
 export interface BlueprintLayout {
   pxPerMetre: number;
+  arrangement: BlueprintArrangement;
   top: BlueprintViewSize;
   side: BlueprintViewSize;
   end: BlueprintViewSize;
@@ -39,15 +47,59 @@ export const END_GAP = 32;
 
 const MAX_PX_PER_METRE = 40;
 
-// The largest scale at which every constraint `a * k + b <= c` holds.
-const largestScale = (constraints: [a: number, b: number, c: number][]) =>
-  Math.max(
-    0,
-    Math.min(
-      MAX_PX_PER_METRE,
-      ...constraints.filter(([a]) => a > 0).map(([a, b, c]) => (c - b) / a),
-    ),
+// The first that draws the views largest wins: the side view over the end
+// views suits a flat ship, one row a tall one, the top view over the side
+// view a long one.
+const BAND_ARRANGEMENTS: BlueprintArrangement[] = [
+  [[["top"]], [["side"], ["front", "rear"]]],
+  [[["top"]], [["side"]], [["front", "rear"]]],
+  [[["top"], ["side"]], [["front", "rear"]]],
+  [
+    [["top"], ["side"]],
+    [["front"], ["rear"]],
+  ],
+];
+
+const STACK_ARRANGEMENT: BlueprintArrangement = [
+  [["top"]],
+  [["side"]],
+  [["front", "rear"]],
+];
+
+// A length that grows with the scale, `metres * k + px`. A size is the largest
+// of several, so that keeping it within a limit means keeping each of them.
+type Term = [metres: number, px: number];
+type Size = Term[];
+
+const add = (a: Size, b: Size): Size =>
+  a.flatMap(([am, ap]) => b.map(([bm, bp]): Term => [am + bm, ap + bp]));
+
+const sum = (sizes: Size[], gap: number): Size =>
+  sizes.reduce((total, size) => add(total, size), [
+    [0, gap * (sizes.length - 1)],
+  ] as Size);
+
+const max = (sizes: Size[]): Size => sizes.flat();
+
+// The largest scale at which every `metres * k + px <= limit` holds.
+const largestScale = (size: Size, limit: number) =>
+  Math.min(
+    ...size
+      .filter(([metres]) => metres > 0)
+      .map(([metres, px]) => (limit - px) / metres),
   );
+
+const drawnOnly = (
+  arrangement: BlueprintArrangement,
+  views: BlueprintViewKey[],
+): BlueprintArrangement =>
+  arrangement
+    .map((column) =>
+      column
+        .map((row) => row.filter((key) => views.includes(key)))
+        .filter((row) => row.length > 0),
+    )
+    .filter((column) => column.length > 0);
 
 // One scale for every view, so a beam reads the same length on the top view as
 // on the end views.
@@ -55,44 +107,64 @@ export const blueprintLayout = (
   { length, beam, height }: BlueprintDimensions,
   frame: BlueprintFrame,
 ): BlueprintLayout => {
-  const ends = frame.rear ? 2 : 1;
-  const endsConstraint: [number, number, number] = [
-    ends * beam,
-    ends * DIMENSION_SPACE + (ends - 1) * END_GAP,
-    frame.width,
+  const metres: Record<BlueprintViewKey, [number, number]> = {
+    top: [length, beam],
+    side: [length, height],
+    front: [beam, height],
+    rear: [beam, height],
+  };
+
+  const viewWidth = (key: BlueprintViewKey): Size => [
+    [metres[key][0], DIMENSION_SPACE],
+  ];
+  const viewHeight = (key: BlueprintViewKey): Size => [
+    [metres[key][1], CAPTION_SPACE + DIMENSION_SPACE],
   ];
 
-  let k: number;
+  const columnWidth = (column: BlueprintViewKey[][]) =>
+    max(column.map((row) => sum(row.map(viewWidth), END_GAP)));
+  const columnHeight = (column: BlueprintViewKey[][]) =>
+    sum(
+      column.map((row) => max(row.map(viewHeight))),
+      ROW_GAP,
+    );
 
-  if (frame.variant === "band") {
-    const bandHeight = frame.height ?? Infinity;
+  const scale = (arrangement: BlueprintArrangement) => {
+    if (frame.variant === "stack") {
+      return largestScale(max(arrangement.map(columnWidth)), frame.width);
+    }
 
-    k = largestScale([
-      // Top view and side view side by side.
-      [2 * length, 2 * DIMENSION_SPACE + COLUMN_GAP, frame.width],
-      // Top view beside the end views.
-      [
-        length + ends * beam,
-        DIMENSION_SPACE +
-          COLUMN_GAP +
-          ends * DIMENSION_SPACE +
-          (ends - 1) * END_GAP,
-        frame.width,
-      ],
-      // The top view's height.
-      [beam, CAPTION_SPACE + DIMENSION_SPACE, bandHeight],
-      // The side view over the end views.
-      [2 * height, 2 * (CAPTION_SPACE + DIMENSION_SPACE) + ROW_GAP, bandHeight],
-    ]);
-  } else {
-    k = largestScale([[length, DIMENSION_SPACE, frame.width], endsConstraint]);
-  }
+    return Math.min(
+      largestScale(sum(arrangement.map(columnWidth), COLUMN_GAP), frame.width),
+      largestScale(
+        max(arrangement.map(columnHeight)),
+        frame.height ?? Infinity,
+      ),
+    );
+  };
 
+  const candidates = (
+    frame.variant === "band" ? BAND_ARRANGEMENTS : [STACK_ARRANGEMENT]
+  ).map((arrangement) => drawnOnly(arrangement, frame.views));
+
+  let best = { arrangement: candidates[0], k: -Infinity };
+
+  candidates.forEach((arrangement) => {
+    const k = scale(arrangement);
+
+    // Within a hundredth of a pixel per metre, the earlier arrangement stays.
+    if (k > best.k + 0.01) {
+      best = { arrangement, k };
+    }
+  });
+
+  const k = Math.max(0, Math.min(MAX_PX_PER_METRE, best.k));
   const pxPerMetre = Math.floor(k * 100) / 100;
-  const px = (metres: number) => Math.round(metres * pxPerMetre);
+  const px = (value: number) => Math.round(value * pxPerMetre);
 
   return {
     pxPerMetre,
+    arrangement: best.arrangement,
     top: { width: px(length), height: px(beam) },
     side: { width: px(length), height: px(height) },
     end: { width: px(beam), height: px(height) },
