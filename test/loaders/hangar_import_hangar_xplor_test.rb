@@ -87,6 +87,15 @@ class HangarImportHangarXplorTest < ActiveSupport::TestCase
     end
   end
 
+  test "reads an RSI ship name spelt with an en dash" do
+    paint = ModelPaint.find_by!(rsi_name: "Argo Mole Carbon Edition")
+    import = import_for([xplor_row(name: "MOLE – Carbon Edition ", ship_code: "ARGO_MOLE_Carbon")])
+
+    ::HangarImporter.new(import).run
+
+    assert_equal [paint.id], Vehicle.find_by!(user_id: @user.id).model_paint_ids
+  end
+
   test "falls back to a custom name beside a standard ship name" do
     import = import_for([xplor_row(name: "Aurora ES", ship_code: "RSI_Aurora_Mk_I_ES", ship_name: "Aurora Mk I ES", custom_name: "Bob's Bus")])
 

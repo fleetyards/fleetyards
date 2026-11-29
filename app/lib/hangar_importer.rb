@@ -246,7 +246,7 @@ class HangarImporter
 
   private def mapped_name(name)
     hangar_extension_mapping[name].presence ||
-      Rsi::ShipNames::MAPPING[name].presence ||
+      Rsi::ShipNames::MAPPING[name.tr("–", "-").strip].presence ||
       starship_42_mapping[name].presence ||
       legacy_mapping[name].presence ||
       name
