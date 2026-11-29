@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class ModelModule < ApplicationRecord
+  include HardpointParent
   include ActiveStorageVariants
   include DerivedCargoHolds
   include LoadoutFittable

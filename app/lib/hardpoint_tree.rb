@@ -2,17 +2,18 @@
 
 # The ports a rendered hardpoint list nests: each slot's own, and those of the
 # part sitting in it. Asking one record of a level for its children loads them
-# for every record of that level, so a ship costs a query per level rather
+# for every record of that level, so a list costs a query per level rather
 # than one per slot -- and a response served from the fragment cache, which
 # never asks, costs none.
 class HardpointTree
-  def self.attach(hardpoints)
-    new(hardpoints) if hardpoints.any?
-    hardpoints
+  def self.attach(records)
+    new(records) if records.any?
+    records
   end
 
-  def initialize(hardpoints)
-    @parents = hardpoints + hardpoints.filter_map { |hardpoint| hardpoint.facts.component }
+  # Slots, or the parts and modules whose ports are listed.
+  def initialize(records)
+    @parents = records + records.grep(Hardpoint).filter_map { |hardpoint| hardpoint.facts.component }
     @parents.each { |parent| parent.hardpoint_tree = self }
   end
 

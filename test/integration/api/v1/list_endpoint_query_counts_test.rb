@@ -11,10 +11,13 @@ require "test_helper"
 # and a budget would either be re-baselined on every change or fail for the
 # wrong reason. Growth with row count is the actual defect.
 class Api::V1::ListEndpointQueryCountsTest < ActionDispatch::IntegrationTest
-  def count_queries
+  def count_queries(ignore: nil)
     count = 0
     subscriber = ActiveSupport::Notifications.subscribe("sql.active_record") do |*, payload|
-      count += 1 unless payload[:name].to_s.match?(/SCHEMA|TRANSACTION/)
+      next if payload[:name].to_s.match?(/SCHEMA|TRANSACTION/)
+      next if ignore && payload[:name].to_s.match?(ignore)
+
+      count += 1
     end
     yield
     count
@@ -288,8 +291,8 @@ class Api::V1::ListEndpointQueryCountsTest < ActionDispatch::IntegrationTest
       "squadron requests queries grew from #{for_one} to #{for_many} between 1 and 9 requests"
   end
 
-  # Each slot nests its own ports and those of the part sitting in it, and every
-  # level used to be a query per slot: a Bengal rendered 14,017 of them.
+  # Each slot nests its own ports and those of the part sitting in it, a few
+  # levels deep on a turret.
   test "a ship's hardpoints issue the same number of queries for one turret as for many" do
     model = create(:model)
 
@@ -315,5 +318,34 @@ class Api::V1::ListEndpointQueryCountsTest < ActionDispatch::IntegrationTest
     assert_equal 5, response.parsed_body.size
     assert_equal for_one, for_many,
       "hardpoint queries grew from #{for_one} to #{for_many} between 1 and 5 turrets"
+  end
+
+  test "a ship's modules issue the same number of queries for one turret as for many" do
+    model = create(:model)
+    cargo = create(:model_module)
+    create(:module_hardpoint, model:, model_module: cargo)
+
+    add_turret = lambda do
+      turret = create(:hardpoint, parent: cargo, source: :game_files, component: create(:component))
+      create(:hardpoint, parent: turret, source: :game_files, component: create(:component, manufacturer: create(:manufacturer)))
+    end
+
+    path = "/api/v1/models/#{model.slug}/modules"
+    # Each slot's fragment key checks the component prices, and the key is built
+    # even with caching off; a request's query cache answers all but the first.
+    price_key = /\AItemPrice Pluck\z/
+
+    add_turret.call
+    get path
+    assert_response :success
+    for_one = count_queries(ignore: price_key) { get path }
+
+    4.times { add_turret.call }
+    for_many = count_queries(ignore: price_key) { get path }
+
+    assert_response :success
+    assert_equal 5, response.parsed_body["items"].sole["hardpoints"].size
+    assert_equal for_one, for_many,
+      "module queries grew from #{for_one} to #{for_many} between 1 and 5 turrets"
   end
 end

@@ -8,7 +8,11 @@ module HardpointParent
     attr_accessor :hardpoint_tree
   end
 
+  # Without a tree from the caller, one for these rows, so the levels below
+  # them still load a level at a time.
   def hardpoints_in_build
-    hardpoint_tree ? hardpoint_tree.children_of(self) : hardpoints.in_build.includes(Hardpoint::RENDERED)
+    return hardpoint_tree.children_of(self) if hardpoint_tree
+
+    HardpointTree.attach(hardpoints.in_build.includes(Hardpoint::RENDERED).to_a)
   end
 end
