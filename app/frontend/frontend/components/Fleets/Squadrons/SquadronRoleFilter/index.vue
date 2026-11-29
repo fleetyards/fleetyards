@@ -34,6 +34,7 @@ const { data: classificationFilters } = useModelClassificationsFilters();
 // While a release rolls out one host at a time, a squadron can come from a host
 // still serving the previous one, which sent neither list.
 const classifications = computed(() => props.squadron.classifications ?? []);
+const foci = computed(() => props.squadron.foci ?? []);
 const fociLabels = computed(() => props.squadron.fociLabels ?? []);
 
 const classificationLabels = computed(() => {
@@ -51,7 +52,7 @@ const labels = computed(() => [
     label,
   })),
   ...fociLabels.value.map((label, index) => ({
-    key: `focus-${props.squadron.foci[index]}`,
+    key: `focus-${foci.value[index] ?? label}`,
     label,
   })),
 ]);
