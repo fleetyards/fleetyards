@@ -23,21 +23,31 @@ Marcel::MimeType.extend "model/vnd.usdz+zip", extensions: %w[usdz], parents: "ap
 Marcel::MimeType.extend "model/gltf-binary", extensions: %w[glb], magic: [[0, "glTF"]]
 Marcel::MimeType.extend "model/gltf+json", extensions: %w[gltf], parents: "application/json"
 
-# A storage endpoint answers in bursts of 503s and timeouts, each already
-# retried by the SDK. A mirror copy or a purge can wait: back off over a few
-# hours and report only one that never goes through, rather than every attempt.
-Rails.application.config.to_prepare do
+# The mirror store answers in bursts of 5xx and timeouts, each already retried
+# by the SDK. A copy can wait: back off over a few hours, and report once if it
+# never goes through rather than on every attempt -- these jobs are not
+# ApplicationJobs, so a re-raise would also get Sidekiq's 25 retries.
+#
+# A purge is left alone: Blob#purge destroys the row before deleting the file,
+# so a retry finds no blob and is discarded, and the orphan would go unseen.
+Rails.application.config.after_initialize do
   require "aws-sdk-s3"
 
   transient = [
     Seahorse::Client::NetworkingError,
+    Aws::S3::Errors::Http500Error,
+    Aws::S3::Errors::Http502Error,
     Aws::S3::Errors::Http503Error,
+    Aws::S3::Errors::Http504Error,
+    Aws::S3::Errors::InternalError,
+    Aws::S3::Errors::BadGateway,
     Aws::S3::Errors::ServiceUnavailable,
     Aws::S3::Errors::SlowDown,
     Aws::S3::Errors::GatewayTimeout,
-    Aws::S3::Errors::InternalError
+    Aws::S3::Errors::RequestTimeout
   ]
 
-  ActiveStorage::MirrorJob.retry_on(*transient, attempts: 10, wait: :polynomially_longer)
-  ActiveStorage::PurgeJob.retry_on(*transient, attempts: 10, wait: :polynomially_longer)
+  ActiveStorage::MirrorJob.retry_on(*transient, attempts: 10, wait: :polynomially_longer) do |_job, error|
+    Appsignal.report_error(error)
+  end
 end

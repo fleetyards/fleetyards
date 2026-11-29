@@ -20,12 +20,13 @@ class ActiveStorage::MirrorJobTest < ActiveJob::TestCase
     end
   end
 
-  test "a purge that hits a busy store is tried again later" do
-    blob = ActiveStorage::Blob.create_and_upload!(io: StringIO.new("x"), filename: "x.txt")
-    ActiveStorage::Blob.any_instance.stubs(:purge).raises(Aws::S3::Errors::SlowDown.new(nil, "slow down"))
+  test "a copy that never goes through is reported once and not raised again" do
+    ActiveStorage::Blob.service.stubs(:mirror).raises(Aws::S3::Errors::Http502Error.new(nil, ""))
+    Appsignal.expects(:report_error).with(instance_of(Aws::S3::Errors::Http502Error)).once
 
-    assert_enqueued_with(job: ActiveStorage::PurgeJob) do
-      ActiveStorage::PurgeJob.perform_now(blob)
-    end
+    ActiveStorage::MirrorJob.perform_now("key", checksum: "checksum")
+    9.times { ActiveJob::Base.execute(enqueued_jobs.pop.stringify_keys) }
+
+    assert_empty enqueued_jobs
   end
 end
