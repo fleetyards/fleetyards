@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-# One render for the whole list rather than a partial per ship: an export runs
-# to thousands of rows.
+# Rendered in one pass: an export runs to thousands of rows, and a partial per
+# row would dominate the render time.
 hangar_link = local_assigns.fetch(:hangar_link, false)
 
 # A member's avatar is the same signed URL on every ship they own, and signing

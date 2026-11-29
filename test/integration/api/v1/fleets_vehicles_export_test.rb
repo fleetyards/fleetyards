@@ -70,6 +70,7 @@ class Api::V1::FleetsVehiclesExportTest < ActionDispatch::IntegrationTest
       admin_avatars = by_owner.fetch(@admin.username).map { |entry| entry["userAvatar"] }
 
       assert_equal 2, admin_avatars.size
+      assert_not_nil admin_avatars.first
       assert_match %r{/representations/}, admin_avatars.first
       assert_equal 1, admin_avatars.uniq.size
       assert_equal [nil], by_owner.fetch(nil).map { |entry| entry["userAvatar"] }
