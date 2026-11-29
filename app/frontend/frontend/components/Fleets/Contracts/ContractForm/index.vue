@@ -404,7 +404,9 @@ const onSubmit = handleSubmit(async (values) => {
       });
       comlink.emit("fleet-contract-updated");
 
-      const targetSlug = isEdit.value ? props.contract!.slug : response?.slug;
+      // From the response: a new title moves the slug, and the one the form
+      // was opened with no longer finds the contract.
+      const targetSlug = response?.slug;
       if (targetSlug) {
         void router.push({
           // A new contract that arrived with its goods is ready to publish,
