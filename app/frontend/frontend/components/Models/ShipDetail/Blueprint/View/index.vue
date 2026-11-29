@@ -5,7 +5,7 @@ export default {
 </script>
 
 <script lang="ts" setup>
-type Props = {
+interface Props {
   caption: string;
   url: string;
   alt: string;
@@ -14,7 +14,7 @@ type Props = {
   // The dimension along the bottom edge and the one up the right edge.
   horizontal: string;
   vertical: string;
-};
+}
 
 defineProps<Props>();
 </script>

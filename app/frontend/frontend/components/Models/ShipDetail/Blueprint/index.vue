@@ -26,14 +26,14 @@ import BlueprintView from "./View/index.vue";
 
 type BlueprintViewKey = "top" | "side" | "front" | "rear";
 
-type Props = {
+interface Props {
   model: ModelExtended;
   state?: ModelStateEnum;
   // The height the views get in the band; a stack grows as tall as it needs.
   bandHeight?: number;
   // The states the ship has, to switch between where it has more than one.
   states?: ModelStateEnum[];
-};
+}
 
 const props = withDefaults(defineProps<Props>(), {
   state: ModelStateEnum.FLIGHT,
@@ -43,6 +43,9 @@ const props = withDefaults(defineProps<Props>(), {
 
 const emit = defineEmits<{
   "update:state": [state: ModelStateEnum];
+  // Whether any view is drawn, so the page can carry the state switch itself
+  // where none is.
+  "update:drawn": [drawn: boolean];
 }>();
 
 const { t, toNumber } = useI18n();
@@ -171,9 +174,20 @@ const scaleLabel = computed(() =>
   t("labels.shipDetail.scale", { distance: distance(10) }),
 );
 
-const hasViews = computed(
-  () => drawnViews.value.length > 0 && layout.value.pxPerMetre > 0,
+// A ship can be drawn with pictures and the length and beam to scale them by;
+// without a height its side and end views would have no size at all.
+const drawable = computed(
+  () =>
+    dimensions.value.length > 0 &&
+    dimensions.value.beam > 0 &&
+    drawnViews.value.length > 0,
 );
+
+const hasViews = computed(() => drawable.value && layout.value.pxPerMetre > 0);
+
+const isSized = (view: DrawnView) => view.width > 0 && view.height > 0;
+
+watch(drawable, (drawn) => emit("update:drawn", drawn), { immediate: true });
 
 const bandStyle = {
   "--blueprint-column-gap": `${COLUMN_GAP}px`,
@@ -184,7 +198,7 @@ const bandStyle = {
 
 <template>
   <section
-    v-if="drawnViews.length"
+    v-if="drawable"
     class="blueprint"
     :class="`blueprint--${variant}`"
     :style="bandStyle"
@@ -245,7 +259,10 @@ const bandStyle = {
           <template v-for="group in column" :key="group.join()">
             <div class="blueprint__row">
               <BlueprintView
-                v-for="view in group.map(viewByKey).filter(isDrawn)"
+                v-for="view in group
+                  .map(viewByKey)
+                  .filter(isDrawn)
+                  .filter(isSized)"
                 :key="view.key"
                 :caption="t(`labels.shipDetail.views.${view.key}`)"
                 :url="view.url"
