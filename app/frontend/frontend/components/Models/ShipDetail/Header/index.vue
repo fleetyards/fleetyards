@@ -326,12 +326,16 @@ const descriptionEased = () => {
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
 }
 
-// An ultrawide rail has the room for the whole text.
-@media (min-width: map-get($grid-breakpoints, xxl)) {
+// In a column of its own beside the stage the text runs its full width; only
+// over the stage, on a tablet, does it keep clear of the model.
+@media (min-width: $desktop-breakpoint) {
   .ship-header__description {
     max-width: none;
   }
+}
 
+// An ultrawide rail has the room for the whole text.
+@media (min-width: map-get($grid-breakpoints, xxl)) {
   .ship-header__text {
     max-height: none;
     mask-image: none;

@@ -222,7 +222,9 @@
     min-width: 0;
   }
 
+  // Across the column, rather than as narrow as the tablet's overlay keeps it.
   .ship-detail__header {
+    align-self: stretch;
     margin: 0;
   }
 
