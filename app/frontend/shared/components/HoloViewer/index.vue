@@ -1043,10 +1043,8 @@ const shownModels = computed(() =>
       ),
 );
 
-// `model` as the caller gave it, so a failed fallback is reported by the path
-// the caller knows; `shown` is the file that failed.
-// The files decode outside a browser, so an abort is about the machine: how
-// much memory it reports, and how many holos were decoding at once.
+// The failing files decode fine elsewhere, so an abort here is about the
+// machine: how much memory it reports, and how many models this viewer holds.
 // `deviceMemory` is Chromium-only and capped at 8.
 const decodeContext = () => ({
   device_memory: String(
@@ -1054,10 +1052,12 @@ const decodeContext = () => ({
       "unknown",
   ),
   cores: String(navigator.hardwareConcurrency ?? "unknown"),
-  holos: String(props.models.length),
+  models_in_viewer: String(props.models.length),
   low_power: String(isLowPowerDevice()),
 });
 
+// `model` as the caller gave it, so a failed fallback is reported by the path
+// the caller knows; `shown` is the file that failed.
 const handleModelError = (
   model: HoloModel,
   shown: HoloModel,
