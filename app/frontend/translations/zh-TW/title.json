@@ -25,6 +25,7 @@
       "shipImages": "%{name} 圖片",
       "shipVideos": "%{name} 影片",
       "shipHistory": "%{name} 歷史",
+      "shipViews": "%{name} 視圖",
       "componentHistory": "%{name} 歷史",
       "shipViewer": "%{name} 檢視器",
       "itemViewer": "%{name} 檢視器",

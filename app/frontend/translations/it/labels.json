@@ -1,6 +1,20 @@
 {
   "it": {
     "labels": {
+      "shipDetail": {
+        "services": "Servizi",
+        "inventory": "Inventario",
+        "blueprint": "Progetto",
+        "scale": "%{distance} · tutte le viste in scala",
+        "buyFor": "Acquista per: %{price}",
+        "figures": "Dati principali",
+        "views": {
+          "top": "Dall'alto",
+          "side": "Laterale",
+          "front": "Frontale",
+          "rear": "Posteriore"
+        }
+      },
       "enlist": {
         "code": "Codice referral"
       },

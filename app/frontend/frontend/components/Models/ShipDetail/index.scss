@@ -1,0 +1,308 @@
+// One order of parts for every width; the grid decides where each sits. Below
+// the ultrawide layout the hero and the rail hand their parts to this grid, so
+// a phone can stack them and a desktop can lay the header, actions and figures
+// over the stage.
+.ship-detail {
+  --ship-detail-gap: 16px;
+  --ship-detail-inset: 18px;
+  // The figure strip's height, measured, which the stage controls sit above.
+  --ship-detail-figures-height: 0px;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ship-detail-gap);
+  margin-bottom: 30px;
+}
+
+.ship-detail__hero,
+.ship-detail__rail,
+.ship-detail__side {
+  display: contents;
+}
+
+// A phone: everything in one column -- the header and the actions sit with the
+// panels in the markup, so the order puts them back around the stage -- and
+// the referral hint after the hardpoints.
+.ship-detail__header {
+  order: -3;
+}
+
+.ship-detail__stage {
+  order: -2;
+}
+
+.ship-detail__figures,
+.ship-detail__actions {
+  order: -1;
+}
+
+.ship-detail__referral {
+  order: 1;
+}
+
+.ship-detail__performance:empty {
+  display: none;
+}
+
+.ship-detail__stage {
+  position: relative;
+  height: 320px;
+  overflow: hidden;
+  border: 1px solid var(--color-edge-soft);
+  border-radius: 16px;
+  background: radial-gradient(
+    ellipse 60% 55% at 50% 45%,
+    rgba($primary, 0.16),
+    rgba(18, 20, 23, 0.6) 60%,
+    rgba(0, 0, 0, 0.9)
+  );
+}
+
+.ship-detail__visual {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ship-detail__still {
+  object-fit: cover;
+
+  &--angled {
+    object-fit: contain;
+    padding: 12%;
+  }
+}
+
+.ship-detail__controls {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  left: 10px;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+// The 3D model on or off, in the stage's top right corner.
+.ship-detail__holo-toggle {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+}
+
+.ship-detail__adi {
+  width: 16px;
+  height: 16px;
+}
+
+// A tablet: the header and the figures over the stage, the actions under it,
+// the summary figures across under them.
+@media (min-width: 576px) {
+  .ship-detail {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "stage stage"
+      "actions actions"
+      "performance performance"
+      "owners owners"
+      "referral referral"
+      "blueprint blueprint"
+      "hardpoints hardpoints";
+    align-items: start;
+  }
+
+  .ship-detail__referral {
+    order: 0;
+  }
+
+  .ship-detail {
+    --ship-detail-stage-height: 640px;
+  }
+
+  .ship-detail__stage {
+    --holo-viewer-actions-bottom: calc(
+      var(--ship-detail-inset) + var(--ship-detail-figures-height) + 12px
+    );
+    --holo-viewer-actions-right: var(--ship-detail-inset);
+
+    grid-area: stage;
+    align-self: start;
+    height: var(--ship-detail-stage-height);
+  }
+
+  .ship-detail__header {
+    z-index: 1;
+    grid-area: stage;
+    align-self: start;
+    margin: var(--ship-detail-inset);
+  }
+
+  // Placed from the stage's own height rather than the foot of its grid area,
+  // which a tall side column can stretch past the stage.
+  .ship-detail__figures {
+    z-index: 1;
+    grid-area: stage;
+    align-self: start;
+    margin: calc(
+        var(--ship-detail-stage-height) - var(
+            --ship-detail-figures-height
+          ) - var(--ship-detail-inset)
+      )
+      var(--ship-detail-inset) 0;
+  }
+
+  .ship-detail__holo-toggle {
+    top: var(--ship-detail-inset);
+    right: var(--ship-detail-inset);
+  }
+
+  .ship-detail__controls {
+    right: var(--ship-detail-inset);
+    bottom: calc(
+      var(--ship-detail-inset) + var(--ship-detail-figures-height) + 12px
+    );
+    left: var(--ship-detail-inset);
+  }
+
+  .ship-detail__actions {
+    grid-area: actions;
+    justify-content: flex-end;
+  }
+
+  .ship-detail__performance {
+    grid-area: performance;
+  }
+
+  .ship-detail__owners {
+    grid-area: owners;
+  }
+
+  .ship-detail__referral {
+    grid-area: referral;
+  }
+
+  .ship-detail__blueprint {
+    grid-area: blueprint;
+  }
+
+  .ship-detail__hardpoints {
+    grid-area: hardpoints;
+  }
+}
+
+// A desktop: the stage fills the first screen beside the side column -- the
+// ship's name, tags and description at its head, the actions under them, then
+// the panels, so a reader without panels of their own still has the column
+// filled and the description can open up without covering the model. The
+// blueprint runs the full width under both. The rows grow when the column
+// runs past the stage; the stage and what lies over it keep its own height.
+@media (min-width: $desktop-breakpoint) {
+  .ship-detail {
+    --ship-detail-stage-height: clamp(620px, calc(100vh - 160px), 1000px);
+
+    grid-template-columns: minmax(0, 1fr) clamp(360px, 32vw, 640px);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "stage side"
+      "stage ."
+      "blueprint blueprint"
+      "hardpoints hardpoints";
+    gap: 20px 24px;
+  }
+
+  .ship-detail__side {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    grid-area: side;
+    min-width: 0;
+  }
+
+  // Across the column, rather than as narrow as the tablet's overlay keeps it.
+  .ship-detail__header {
+    align-self: stretch;
+    margin: 0;
+  }
+
+  // The header has left the stage, so its controls take the top.
+  .ship-detail__controls {
+    top: var(--ship-detail-inset);
+    right: auto;
+    bottom: auto;
+  }
+}
+
+@media (min-width: map-get($grid-breakpoints, lg)) {
+  .ship-detail {
+    --ship-detail-inset: 24px;
+  }
+}
+
+// An ultrawide screen: the stage with the blueprint under it on the left; the
+// ship's name and actions, the panels and every hardpoint group beside them,
+// so one screen holds the ship.
+@media (min-width: map-get($grid-breakpoints, xxl)) {
+  .ship-detail {
+    grid-template-columns: minmax(0, 1fr) 1660px;
+    grid-template-rows: auto;
+    grid-template-areas: "hero rail";
+    align-items: start;
+  }
+
+  .ship-detail__hero {
+    display: grid;
+    grid-area: hero;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "stage"
+      "blueprint";
+  }
+
+  .ship-detail {
+    --ship-detail-stage-height: max(620px, calc(100vh - 160px - 480px));
+  }
+
+  .ship-detail__stage {
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+
+  .ship-detail__blueprint {
+    border-top: 0;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+
+  // The panels lay themselves out in the rail's own grid here.
+  .ship-detail__side {
+    display: contents;
+  }
+
+  .ship-detail__header {
+    grid-area: header;
+  }
+
+  // Beside the header, level with its top.
+  .ship-detail__actions {
+    grid-area: actions;
+    align-self: start;
+  }
+
+  .ship-detail__rail {
+    display: grid;
+    grid-area: rail;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "header actions"
+      "performance performance"
+      "owners owners"
+      "referral referral"
+      "hardpoints hardpoints";
+    gap: 20px;
+    align-items: start;
+  }
+}

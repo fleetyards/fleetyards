@@ -11,7 +11,6 @@ import { useVehicleRoute } from "@/frontend/composables/useVehicleRoute";
 import { useVehicleModals } from "@/frontend/composables/useVehicleModals";
 import Btn from "@/shared/components/base/Btn/index.vue";
 import BtnGroup from "@/shared/components/base/BtnGroup/index.vue";
-import BtnDropdown from "@/shared/components/base/BtnDropdown/index.vue";
 import ModelLoadoutHolo from "@/frontend/components/Models/LoadoutHolo/index.vue";
 import LocationName from "@/frontend/components/LocationName/index.vue";
 import VehicleContextMenu from "@/frontend/components/Vehicles/ContextMenu/index.vue";
@@ -19,6 +18,12 @@ import Specs from "@/frontend/components/Vehicles/Overview/Specs/index.vue";
 import { useVehicleViewStore } from "@/frontend/stores/vehicleView";
 import { ModelStateEnum } from "@/frontend/composables/useModelStates";
 import { useModelHolo } from "@/frontend/composables/useModelHolo";
+import { useVehicleHoloPaint } from "@/frontend/composables/useVehicleHoloPaint";
+import {
+  LOADOUT_ELEVATION,
+  STAGE_AZIMUTH,
+  STAGE_FRAMING_AZIMUTH,
+} from "@/shared/components/HoloViewer/stagePose";
 import { useLoadoutHolo } from "@/frontend/composables/useLoadoutHolo";
 import BetaBadge from "@/shared/components/BetaBadge/index.vue";
 import { useI18n } from "@/shared/composables/useI18n";
@@ -30,6 +35,7 @@ import { useVehicleCargo } from "@/frontend/composables/useVehicleCargo";
 import {
   FeatureFlagName,
   type Vehicle,
+  useModel as useModelQuery,
   useVehicleLoadoutSlots,
 } from "@/services/fyApi";
 
@@ -88,6 +94,13 @@ const pictureUrl = computed(
 
 const title = computed(() => props.vehicle.name || props.vehicle.model.name);
 
+// The ship's full record, which alone carries its textured holo: a vehicle's
+// own payload stays light for the hangar's lists. The ship page asks for the
+// same record, so it is often in the cache already.
+const { data: modelDetail } = useModelQuery(() => props.vehicle.model.slug, {
+  query: { enabled: () => !props.compact },
+});
+
 // The ship in flight, the way the ship page opens it.
 const {
   texturedHolo,
@@ -95,9 +108,13 @@ const {
   toggleTexturedHolo,
   holoPaints,
   holoPaintId,
-  holoPaint,
   holoModel,
-} = useModelHolo(() => props.vehicle.model, ModelStateEnum.FLIGHT);
+} = useModelHolo(
+  () => modelDetail.value ?? props.vehicle.model,
+  ModelStateEnum.FLIGHT,
+);
+
+useVehicleHoloPaint(() => props.vehicle.modelPaintIds, holoPaints, holoPaintId);
 
 const { cargoLabel } = useVehicleCargo();
 
@@ -219,6 +236,9 @@ const openImageModal = () =>
         ref="loadoutHoloViewer"
         :model-slug="vehicle.model.slug"
         :slots="loadoutHoloSlots"
+        :azimuth="STAGE_AZIMUTH"
+        :framing-azimuth="STAGE_FRAMING_AZIMUTH"
+        :orbit-elevation="LOADOUT_ELEVATION"
         class="vehicle-hero__holo"
         test-id="vehicle-hero-loadout-holo"
         @unavailable="loadoutHolo = false"
@@ -229,6 +249,8 @@ const openImageModal = () =>
         "
         :key="holoModel.path"
         :models="[holoModel]"
+        :azimuth="STAGE_AZIMUTH"
+        :framing-azimuth="STAGE_FRAMING_AZIMUTH"
         class="vehicle-hero__holo"
       />
       <img
@@ -407,34 +429,6 @@ const openImageModal = () =>
                 compact
               />
             </Btn>
-            <BtnDropdown
-              v-if="
-                holoVisible &&
-                texturedHoloAvailable &&
-                texturedHolo &&
-                holoPaints.length
-              "
-              expand-top
-              data-test="vehicle-hero-holo-paint"
-            >
-              <template #label>
-                <span>{{
-                  holoPaint?.name ?? t("labels.texturedHoloOwnPaint")
-                }}</span>
-                <i class="fa-light fa-chevron-up" />
-              </template>
-              <Btn :active="!holoPaint" @click="holoPaintId = undefined">
-                {{ t("labels.texturedHoloOwnPaint") }}
-              </Btn>
-              <Btn
-                v-for="paint in holoPaints"
-                :key="paint.id"
-                :active="holoPaint?.id === paint.id"
-                @click="holoPaintId = paint.id"
-              >
-                {{ paint.name }}
-              </Btn>
-            </BtnDropdown>
             <Btn
               v-if="holoVisible && loadoutHoloAvailable"
               :active="loadoutHoloShown"

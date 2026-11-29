@@ -7,8 +7,25 @@ import Component from "./index.vue";
 import {
   type Vehicle,
   BoughtViaEnum,
+  FeatureFlagName,
   VehicleLoadoutKindEnum,
 } from "@/services/fyApi";
+
+const api = vi.hoisted(() => ({
+  modelDetail: undefined as unknown,
+  features: [] as string[],
+}));
+
+vi.mock("@/services/fyApi", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/services/fyApi")>()),
+  useModel: () => ({ data: computed(() => api.modelDetail) }),
+}));
+
+vi.mock("@/frontend/composables/useFeatures", () => ({
+  useFeatures: () => ({
+    isFeatureEnabled: (flag: string) => api.features.includes(flag),
+  }),
+}));
 
 // The viewer pulls three.js in, which the test environment cannot load.
 vi.mock("@/shared/components/HoloViewer/index.vue", () => ({
@@ -80,6 +97,8 @@ const originalMatchMedia = window.matchMedia;
 
 afterEach(() => {
   window.matchMedia = originalMatchMedia;
+  api.modelDetail = undefined;
+  api.features = [];
 });
 
 const menuOffersShipPage = (wrapper: Awaited<ReturnType<typeof mount>>) =>
@@ -120,6 +139,28 @@ describe("VehicleHero", () => {
       setViewport(true);
 
       expect(await shownHolo()).toBe("https://example.test/holo_lite.glb");
+    });
+
+    it("offers the textured holo the ship's full record carries", async () => {
+      api.features = [FeatureFlagName.HOLO_TEXTURED];
+      api.modelDetail = {
+        ...withHolos.model,
+        media: {
+          ...withHolos.model?.media,
+          holoTextured: { url: "https://example.test/holo_textured.glb" },
+        },
+      };
+
+      const wrapper = await mountWithDefaults(Component, {
+        props: { vehicle: { ...vehicle, ...withHolos }, compact: false },
+        plugins: [router],
+        initialState: { vehicleView: { holoVehicleIds: [vehicle.id] } },
+      });
+      await flushPromises();
+
+      expect(
+        wrapper.find("[data-test='vehicle-hero-holo-textured']").exists(),
+      ).toBe(true);
     });
 
     it("loads the full holo elsewhere", async () => {

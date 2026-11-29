@@ -1,6 +1,20 @@
 {
   "de": {
     "labels": {
+      "shipDetail": {
+        "services": "Services",
+        "inventory": "Inventar",
+        "blueprint": "Bauplan",
+        "scale": "%{distance} · alle Ansichten maßstabsgetreu",
+        "buyFor": "Kaufen für: %{price}",
+        "figures": "Eckdaten",
+        "views": {
+          "top": "Oben",
+          "side": "Seite",
+          "front": "Vorne",
+          "rear": "Hinten"
+        }
+      },
       "enlist": {
         "code": "Referral-Code"
       },

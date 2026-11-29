@@ -27,6 +27,9 @@ import ModelFlightMetrics from "@/frontend/components/Models/FlightMetrics/index
 import ModelCargoMetrics from "@/frontend/components/Models/CargoMetrics/index.vue";
 import ModelPowerDistribution from "@/frontend/components/Models/PowerDistribution/index.vue";
 import ModelRefuelBoom from "@/frontend/components/Models/RefuelBoom/index.vue";
+import ModelCrewMetrics from "@/frontend/components/Models/CrewMetrics/index.vue";
+import { useLandingServiceIcons } from "@/frontend/composables/useLandingServiceIcons";
+import { servicingAreaSize } from "@/shared/utils/LandingServices";
 import ModelExternalFuelTanks from "@/frontend/components/Models/ExternalFuelTanks/index.vue";
 import ModelStorageContainers from "@/frontend/components/Models/StorageContainers/index.vue";
 import ModelWeaponRacks from "@/frontend/components/Models/WeaponRacks/index.vue";
@@ -48,6 +51,7 @@ import {
 } from "@/frontend/composables/useEquippedHardpoints";
 import {
   useModelHardpoints as useModelHardpointsQuery,
+  useModelPositions as useModelPositionsQuery,
   HardpointCategoryEnum,
   HardpointGroupEnum,
   HardpointSourceEnum,
@@ -70,6 +74,16 @@ type Props = {
   crafted?: Set<string>;
   // Whose fitting it is, to remember the reader's folded cards against.
   loadoutId?: string;
+  // A selector the summary figures move to when a layout shows them apart from
+  // the hardpoint cards; there they stay in advanced mode too.
+  summaryTarget?: string;
+  // Give the crew positions a card in advanced mode, where the page has no
+  // list of its own for them.
+  crewPositions?: boolean;
+  // Show the landing services among the figures.
+  landingServices?: boolean;
+  // Count the ship's own inventory among the figures, beside its cargo.
+  inventory?: boolean;
 };
 
 const props = withDefaults(defineProps<Props>(), {
@@ -78,7 +92,15 @@ const props = withDefaults(defineProps<Props>(), {
   changed: undefined,
   crafted: undefined,
   loadoutId: undefined,
+  summaryTarget: undefined,
+  crewPositions: false,
+  landingServices: false,
+  inventory: false,
 });
+
+const emit = defineEmits<{
+  "update:summaryShown": [shown: boolean];
+}>();
 
 const modelsStore = useModelsStore();
 
@@ -163,7 +185,7 @@ provide(
   computed(() => props.model.metrics?.quantumFuelTankSize),
 );
 
-const { t } = useI18n();
+const { t, toNumber } = useI18n();
 
 // The angled view, coloured where there is one, as the loadout editor shows it.
 const backdrop = computed(() => {
@@ -233,6 +255,31 @@ const {
   {
     query: { enabled: () => !!props.model && !props.fitting },
   },
+);
+
+const { compactIconsFor } = useLandingServiceIcons();
+
+const summaryServices = computed(() =>
+  props.landingServices
+    ? compactIconsFor(props.model.landingServices)
+    : undefined,
+);
+
+const summaryServicingArea = computed(() => {
+  const [area] = props.model.servicingAreas ?? [];
+
+  return props.landingServices && area
+    ? servicingAreaSize(area, { toNumber })
+    : undefined;
+});
+
+const { data: crewPositionsData } = useModelPositionsQuery(
+  computed(() => props.model.slug),
+  { query: { enabled: () => props.crewPositions } },
+);
+
+const crewPositionList = computed(() =>
+  props.crewPositions ? crewPositionsData.value : undefined,
 );
 
 // Cards that read the hardpoints query render right away and spin while it is
@@ -365,6 +412,16 @@ const showMetrics = computed(
     source.value === HardpointSourceEnum.GAME_FILES,
 );
 
+// Whether the summary figures are drawn, for a layout that leaves figures to
+// them: they go with the ship-matrix source and, in place, with advanced mode.
+const summaryShown = computed(
+  () => showMetrics.value && (!metricsAdvanced.value || !!props.summaryTarget),
+);
+
+watch(summaryShown, (shown) => emit("update:summaryShown", shown), {
+  immediate: true,
+});
+
 // The summary answers for the ship on auto power. Pips set on the advanced cards
 // have no control in view there, and a shield on zero would just lose its tile.
 const autoPower = emptySplits().SCM;
@@ -459,17 +516,26 @@ useMetricsMasonry(metricsGrid);
           @toggle="modelsStore.toggleShipMetricsAdvanced()"
         />
       </div>
-      <SummaryFigures
-        v-if="showMetrics && !metricsAdvanced"
-        :model="model"
-        :cargo-holds="cargoHolds"
-        :dps="summaryCombat.dps.total"
-        :missile-damage="summaryCombat.missileDamage"
-        :shield-hp="summaryShield.totalHp"
-        :fitted-holds="!!fitting"
-        :loading="loadingHardpoints"
-        :pending="isLoading"
-      />
+      <Teleport :to="summaryTarget || 'body'" :disabled="!summaryTarget" defer>
+        <SummaryFigures
+          v-if="summaryShown"
+          :model="model"
+          :cargo-holds="cargoHolds"
+          :dps="summaryCombat.dps.total"
+          :missile-damage="summaryCombat.missileDamage"
+          :shield-hp="summaryShield.totalHp"
+          :fitted-holds="!!fitting"
+          :loading="loadingHardpoints"
+          :pending="isLoading"
+          :landing-services="summaryServices"
+          :servicing-area="summaryServicingArea"
+          :inventory="
+            inventory
+              ? (model.metrics.personalInventory ?? undefined)
+              : undefined
+          "
+        />
+      </Teleport>
       <div
         v-if="showMetrics && metricsAdvanced"
         ref="metricsGrid"
@@ -512,6 +578,10 @@ useMetricsMasonry(metricsGrid);
         <ModelStorageContainers :model="model" />
         <ModelWeaponRacks :model="model" />
         <ModelRefuelBoom :model="model" />
+        <ModelCrewMetrics
+          v-if="crewPositions && crewPositionList?.length"
+          :model="model"
+        />
       </div>
       <div v-if="showMetrics && metricsAdvanced" class="hardpoints__credit">
         <a

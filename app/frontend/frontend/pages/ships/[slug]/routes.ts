@@ -1,4 +1,5 @@
 import type { RouteRecordRaw } from "vue-router";
+import { FeatureFlagName } from "@/services/fyApi";
 
 export const routes: RouteRecordRaw[] = [
   {
@@ -23,6 +24,15 @@ export const routes: RouteRecordRaw[] = [
     component: () => import("@/frontend/pages/ships/[slug]/videos.vue"),
     meta: {
       customTitle: true,
+    },
+  },
+  {
+    path: "views/",
+    name: "ship-views",
+    component: () => import("@/frontend/pages/ships/[slug]/views.vue"),
+    meta: {
+      customTitle: true,
+      feature: FeatureFlagName.SHIP_DETAIL_REDESIGN,
     },
   },
   {

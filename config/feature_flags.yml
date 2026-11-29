@@ -110,3 +110,6 @@ paint_booth:
 
 starmap:
   description: "Starmap — the in-game systems in 3D at /starmap, from the positions the game files give every place"
+
+ship_detail_redesign:
+  description: "Ship detail redesign — the 3D model as the hero, a to-scale blueprint of every view and a layout that fills large screens"

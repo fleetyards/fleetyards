@@ -7,6 +7,8 @@ export default {
 <script lang="ts" setup>
 import { type EquippedModules } from "@/frontend/composables/useEquippedHardpoints";
 import { type CargoHold, type Model } from "@/services/fyApi";
+import LandingServiceIcons from "@/shared/components/LandingServiceIcons/index.vue";
+import type { LandingServiceIcon } from "@/shared/utils/LandingServices";
 import PanelBody from "@/shared/components/base/Panel/Body/index.vue";
 import Panel from "@/shared/components/base/Panel/index.vue";
 import { useI18n } from "@/shared/composables/useI18n";
@@ -23,6 +25,12 @@ interface Props {
   loading?: boolean;
   // No answer yet, so the figures read off the hardpoints have nothing to show.
   pending?: boolean;
+  // The landing services, where the page shows them here.
+  landingServices?: LandingServiceIcon[];
+  // The size of the area they reach, for their tooltip.
+  servicingArea?: string;
+  // The ship's own inventory, where the page shows it here beside the cargo.
+  inventory?: number;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -33,6 +41,9 @@ const props = withDefaults(defineProps<Props>(), {
   fittedHolds: false,
   loading: false,
   pending: false,
+  landingServices: undefined,
+  servicingArea: undefined,
+  inventory: undefined,
 });
 
 interface Figure {
@@ -40,6 +51,8 @@ interface Figure {
   label: string;
   value: string;
   unit?: string;
+  tooltip?: string;
+  icons?: LandingServiceIcon[];
 }
 
 const { t, toNumber } = useI18n();
@@ -139,6 +152,25 @@ const figures = computed<Figure[]>(() => {
     });
   }
 
+  if (props.inventory) {
+    list.push({
+      key: "inventory",
+      label: t("labels.shipDetail.inventory"),
+      value: String(toNumber(props.inventory)),
+      unit: "SCU",
+    });
+  }
+
+  if (props.landingServices?.length) {
+    list.push({
+      key: "services",
+      label: t("labels.shipDetail.services"),
+      value: "",
+      icons: props.landingServices,
+      tooltip: props.servicingArea,
+    });
+  }
+
   return list;
 });
 
@@ -167,11 +199,20 @@ const figuresPerRow = computed(() => {
         <div
           v-for="figure in figures"
           :key="figure.key"
+          v-tooltip="
+            figure.tooltip ? { content: figure.tooltip, html: true } : undefined
+          "
           class="metrics-card__tile"
           :data-test="`hardpoints-summary-figure-${figure.key}`"
         >
           <div class="metrics-card__tile__label">{{ figure.label }}</div>
-          <div class="metrics-card__tile__value">
+          <div
+            v-if="figure.icons"
+            class="metrics-card__tile__value summary-figures__icons"
+          >
+            <LandingServiceIcons :services="figure.icons" />
+          </div>
+          <div v-else class="metrics-card__tile__value">
             {{ figure.value }}
             <span v-if="figure.unit" class="metrics-card__tile__unit">
               {{ figure.unit }}
@@ -188,6 +229,13 @@ const figuresPerRow = computed(() => {
 
 .summary-figures {
   margin-bottom: 20px;
+
+  &__icons {
+    --landing-service-icon-size: 20px;
+
+    display: flex;
+    flex-wrap: nowrap;
+  }
 
   .metrics-card__hero {
     margin-bottom: 0;

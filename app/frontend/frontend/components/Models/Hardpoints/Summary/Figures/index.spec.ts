@@ -55,4 +55,30 @@ describe("HardpointsSummaryFigures", () => {
 
     expect(wrapper.find(figure("cargo")).text()).toContain("696");
   });
+
+  it("shows the landing services it is given", async () => {
+    const wrapper = await mountWithDefaults(Component, {
+      props: {
+        model,
+        landingServices: [{ key: "rearm", label: "Rearm" }] as never,
+        servicingArea: "14 × 9 × 5 m",
+      },
+    });
+
+    expect(wrapper.find(figure("services")).text()).toContain("Rearm");
+  });
+
+  it("leaves the services out unless the page asks for them", async () => {
+    const wrapper = await mountWithDefaults(Component, { props: { model } });
+
+    expect(wrapper.find(figure("services")).exists()).toBe(false);
+  });
+
+  it("counts the ship's inventory when it is given", async () => {
+    const wrapper = await mountWithDefaults(Component, {
+      props: { model, inventory: 8.9 },
+    });
+
+    expect(wrapper.find(figure("inventory")).text()).toContain("SCU");
+  });
 });

@@ -1,0 +1,286 @@
+<script lang="ts">
+export default {
+  name: "ShipDetailBlueprint",
+};
+</script>
+
+<script lang="ts" setup>
+import { useResizeObserver } from "@vueuse/core";
+import { type MediaFile, type ModelExtended } from "@/services/fyApi";
+import {
+  ModelStateEnum,
+  ModelViewEnum,
+  modelStateMetrics,
+  modelStateShowsRearViews,
+  modelStateView,
+} from "@/frontend/composables/useModelStates";
+import { useI18n } from "@/shared/composables/useI18n";
+import {
+  COLUMN_GAP,
+  END_GAP,
+  ROW_GAP,
+  blueprintLayout,
+  blueprintVariant,
+} from "./layout";
+import BlueprintView from "./View/index.vue";
+
+type BlueprintViewKey = "top" | "side" | "front" | "rear";
+
+interface Props {
+  model: ModelExtended;
+  state?: ModelStateEnum;
+  // The height the views get in the band; a stack grows as tall as it needs.
+  bandHeight?: number;
+  // The states the ship has, to switch between where it has more than one.
+  states?: ModelStateEnum[];
+}
+
+const props = withDefaults(defineProps<Props>(), {
+  state: ModelStateEnum.FLIGHT,
+  bandHeight: 346,
+  states: () => [],
+});
+
+const emit = defineEmits<{
+  "update:state": [state: ModelStateEnum];
+  // Whether any view is drawn, so the page can carry the state switch itself
+  // where none is.
+  "update:drawn": [drawn: boolean];
+}>();
+
+const { t, toNumber } = useI18n();
+
+const views = ref<HTMLElement>();
+const viewsWidth = ref(0);
+
+useResizeObserver(views, (entries) => {
+  viewsWidth.value = entries[0]?.contentRect.width ?? 0;
+});
+
+const variant = computed(() => blueprintVariant(viewsWidth.value));
+
+const metrics = computed(() => modelStateMetrics(props.model, props.state));
+
+const pickUrl = (colored?: MediaFile, regular?: MediaFile) =>
+  colored?.largeUrl ?? regular?.largeUrl;
+
+const fleetchartUrl = (view: ModelViewEnum) => {
+  const { colored, regular } = modelStateView(props.model, props.state, view);
+
+  return pickUrl(colored, regular);
+};
+
+const showsRear = computed(
+  () =>
+    modelStateShowsRearViews(props.model, props.state) &&
+    !!fleetchartUrl(ModelViewEnum.REAR),
+);
+
+// What the views are drawn at: the fleetchart's own length and beam, which is
+// what its pictures span.
+const dimensions = computed(() => ({
+  length: Number(metrics.value.fleetchartLength) || 0,
+  beam: Number(metrics.value.fleetchartBeam) || 0,
+  height: Number(metrics.value.height) || 0,
+}));
+
+const layout = computed(() =>
+  blueprintLayout(dimensions.value, {
+    variant: variant.value,
+    width: viewsWidth.value,
+    height: props.bandHeight,
+    rear: showsRear.value,
+  }),
+);
+
+const distance = (value?: number | string | null) =>
+  String(toNumber(value || "", "distance"));
+
+const lengthLabel = computed(
+  () => `${t("model.length")} ${distance(metrics.value.length)}`,
+);
+const beamLabel = computed(
+  () => `${t("model.beam")} ${distance(metrics.value.beam)}`,
+);
+const heightLabel = computed(() => distance(metrics.value.height));
+
+interface DrawnView {
+  key: BlueprintViewKey;
+  url?: string;
+  width: number;
+  height: number;
+  horizontal: string;
+  vertical: string;
+}
+
+const drawnViews = computed<DrawnView[]>(() => {
+  const { top, side, end } = layout.value;
+
+  const list: DrawnView[] = [
+    {
+      key: "top",
+      url: fleetchartUrl(ModelViewEnum.TOP),
+      ...top,
+      horizontal: lengthLabel.value,
+      vertical: beamLabel.value,
+    },
+    {
+      key: "side",
+      url: fleetchartUrl(ModelViewEnum.PORT),
+      ...side,
+      horizontal: lengthLabel.value,
+      vertical: heightLabel.value,
+    },
+    {
+      key: "front",
+      url: fleetchartUrl(ModelViewEnum.FRONT),
+      ...end,
+      horizontal: beamLabel.value,
+      vertical: heightLabel.value,
+    },
+  ];
+
+  if (showsRear.value) {
+    list.push({
+      key: "rear",
+      url: fleetchartUrl(ModelViewEnum.REAR),
+      ...end,
+      horizontal: beamLabel.value,
+      vertical: heightLabel.value,
+    });
+  }
+
+  return list.filter((view) => !!view.url);
+});
+
+const viewByKey = (key: BlueprintViewKey) =>
+  drawnViews.value.find((view) => view.key === key);
+
+const isDrawn = (
+  view: DrawnView | undefined,
+): view is DrawnView & { url: string } => !!view?.url;
+
+// The band puts the top view on its own and the side view over the end views;
+// the stack runs them one under another, the end views side by side.
+const columns = computed<BlueprintViewKey[][][]>(() =>
+  variant.value === "band"
+    ? [[["top"]], [["side"], ["front", "rear"]]]
+    : [[["top"]], [["side"]], [["front", "rear"]]],
+);
+
+const tenMetres = computed(() => Math.round(10 * layout.value.pxPerMetre));
+
+const scaleLabel = computed(() =>
+  t("labels.shipDetail.scale", { distance: distance(10) }),
+);
+
+// A ship can be drawn with pictures and the length and beam to scale them by;
+// without a height its side and end views would have no size at all.
+const drawable = computed(
+  () =>
+    dimensions.value.length > 0 &&
+    dimensions.value.beam > 0 &&
+    drawnViews.value.length > 0,
+);
+
+const hasViews = computed(() => drawable.value && layout.value.pxPerMetre > 0);
+
+const isSized = (view: DrawnView) => view.width > 0 && view.height > 0;
+
+watch(drawable, (drawn) => emit("update:drawn", drawn), { immediate: true });
+
+const bandStyle = {
+  "--blueprint-column-gap": `${COLUMN_GAP}px`,
+  "--blueprint-row-gap": `${ROW_GAP}px`,
+  "--blueprint-end-gap": `${END_GAP}px`,
+};
+</script>
+
+<template>
+  <section
+    v-if="drawable"
+    class="blueprint"
+    :class="`blueprint--${variant}`"
+    :style="bandStyle"
+    data-test="ship-blueprint"
+  >
+    <header class="blueprint__head">
+      <div class="blueprint__title">
+        <span class="blueprint__label">
+          {{ t("labels.shipDetail.blueprint") }}
+        </span>
+        <span
+          class="blueprint__scale-bar"
+          :style="{ width: `${tenMetres}px` }"
+          aria-hidden="true"
+        />
+        <span class="blueprint__caption">{{ scaleLabel }}</span>
+      </div>
+      <div class="blueprint__controls">
+        <div
+          v-if="states.length > 1"
+          class="blueprint__states"
+          role="radiogroup"
+          :aria-label="t('labels.shipDetail.blueprint')"
+          data-test="model-holo-states"
+        >
+          <button
+            v-for="modelState in states"
+            :key="modelState"
+            type="button"
+            role="radio"
+            class="blueprint__state"
+            :class="{ 'blueprint__state--on': state === modelState }"
+            :aria-checked="state === modelState"
+            :data-test="`model-holo-state-${modelState}`"
+            @click="emit('update:state', modelState)"
+          >
+            {{ t(`labels.model.state.${modelState}`) }}
+          </button>
+        </div>
+        <RouterLink
+          :to="{ name: 'ship-views', params: { slug: model.slug } }"
+          class="blueprint__link"
+          data-test="ship-blueprint-views"
+        >
+          {{ t("nav.shipViews") }}
+          <i class="fa-light fa-arrow-right" aria-hidden="true" />
+        </RouterLink>
+      </div>
+    </header>
+
+    <div ref="views" class="blueprint__views">
+      <template v-if="hasViews">
+        <div
+          v-for="(column, index) in columns"
+          :key="index"
+          class="blueprint__column"
+        >
+          <template v-for="group in column" :key="group.join()">
+            <div class="blueprint__row">
+              <BlueprintView
+                v-for="view in group
+                  .map(viewByKey)
+                  .filter(isDrawn)
+                  .filter(isSized)"
+                :key="view.key"
+                :caption="t(`labels.shipDetail.views.${view.key}`)"
+                :url="view.url"
+                :alt="`${model.name} ${t(`labels.shipDetail.views.${view.key}`)}`"
+                :width="view.width"
+                :height="view.height"
+                :horizontal="view.horizontal"
+                :vertical="view.vertical"
+                :data-test="`ship-blueprint-view-${view.key}`"
+              />
+            </div>
+          </template>
+        </div>
+      </template>
+    </div>
+  </section>
+</template>
+
+<style lang="scss" scoped>
+@import "index";
+</style>

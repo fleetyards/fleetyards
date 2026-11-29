@@ -1,6 +1,20 @@
 {
   "fr": {
     "labels": {
+      "shipDetail": {
+        "services": "Services",
+        "inventory": "Inventaire",
+        "blueprint": "Plan",
+        "scale": "%{distance} · toutes les vues à l'échelle",
+        "buyFor": "Acheter pour : %{price}",
+        "figures": "Chiffres clés",
+        "views": {
+          "top": "Dessus",
+          "side": "Profil",
+          "front": "Avant",
+          "rear": "Arrière"
+        }
+      },
       "enlist": {
         "code": "Code de parrainage"
       },

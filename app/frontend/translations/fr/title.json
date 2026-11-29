@@ -25,6 +25,7 @@
       "shipImages": "Images de %{name}",
       "shipVideos": "Vidéos de %{name}",
       "shipHistory": "Historique du %{name}",
+      "shipViews": "Vues de %{name}",
       "componentHistory": "Historique de %{name}",
       "shipViewer": "%{name} Viewer",
       "itemViewer": "%{name} Viewer",

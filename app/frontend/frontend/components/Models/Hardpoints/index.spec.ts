@@ -87,6 +87,59 @@ describe("Hardpoints with a loadout's fitting", () => {
     wrapper.unmount();
   });
 
+  it("moves the summary figures to the target a layout gives it", async () => {
+    const target = document.createElement("div");
+    target.id = "summary-target";
+    document.body.appendChild(target);
+
+    const wrapper = await mountWithDefaults(Component, {
+      props: {
+        model: { ...model, metrics: { hullHealth: 1000 } },
+        fitting: [moduleSlot],
+        summaryTarget: "#summary-target",
+      },
+      attachTo: document.body,
+    });
+
+    expect(
+      target.querySelector("[data-test='hardpoints-summary-figures']"),
+    ).not.toBeNull();
+    expect(
+      wrapper.find("[data-test='hardpoints-summary-figures']").exists(),
+    ).toBe(false);
+
+    wrapper.unmount();
+    target.remove();
+  });
+
+  it("keeps the moved summary figures in advanced mode", async () => {
+    const target = document.createElement("div");
+    target.id = "advanced-target";
+    document.body.appendChild(target);
+
+    const wrapper = await mountWithDefaults(Component, {
+      props: {
+        model: { ...model, metrics: { hullHealth: 1000 } },
+        fitting: [moduleSlot],
+        summaryTarget: "#advanced-target",
+      },
+      initialState: { models: { shipMetricsAdvanced: true } },
+      attachTo: document.body,
+    });
+
+    expect(
+      target.querySelector("[data-test='hardpoints-summary-figures']"),
+    ).not.toBeNull();
+    expect(
+      wrapper
+        .findComponent({ name: "ModelCombatMetrics" })
+        .element.parentElement?.closest(".metrics-grid"),
+    ).not.toBeNull();
+
+    wrapper.unmount();
+    target.remove();
+  });
+
   it("shows the fitting's figures whatever the model's in-game flag", async () => {
     const wrapper = await mountWithDefaults(Component, {
       props: {

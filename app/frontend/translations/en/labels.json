@@ -1,6 +1,20 @@
 {
   "en": {
     "labels": {
+      "shipDetail": {
+        "services": "Services",
+        "inventory": "Inventory",
+        "blueprint": "Blueprint",
+        "scale": "%{distance} · all views to scale",
+        "buyFor": "Buy for: %{price}",
+        "figures": "Key figures",
+        "views": {
+          "top": "Top",
+          "side": "Side",
+          "front": "Front",
+          "rear": "Rear"
+        }
+      },
       "enlist": {
         "code": "Referral code"
       },

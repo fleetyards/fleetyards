@@ -19,6 +19,7 @@ import VariantsList from "@/frontend/components/Models/VariantsList/index.vue";
 import UpgradesList from "@/frontend/components/Models/UpgradesList/index.vue";
 import ModulesList from "@/frontend/components/Models/ModulesList/index.vue";
 import BodykitsList from "@/frontend/components/Models/BodykitsList/index.vue";
+import ShipDetail from "@/frontend/components/Models/ShipDetail/index.vue";
 import {
   FeatureFlagName,
   useModelModules as useModelModulesQuery,
@@ -188,7 +189,7 @@ const storeImage = computed(() => {
     return props.model?.media.storeImage?.largeUrl;
   }
 
-  if (webpSupported) {
+  if (webpSupported.value) {
     return fallbackImage;
   }
 
@@ -297,6 +298,10 @@ watch(
 
 const { isFeatureEnabled } = useFeatures();
 
+const redesign = computed(() =>
+  isFeatureEnabled(FeatureFlagName.SHIP_DETAIL_REDESIGN),
+);
+
 // three.js crashed phones on the full exports. A phone with the phone holo on
 // gets the lite export instead; every other phone gets the views, even when a
 // larger window or a `holoviewer` link left the 3D view open.
@@ -376,7 +381,13 @@ const adiMap = computed(() => {
 </script>
 
 <template>
-  <div class="row">
+  <ShipDetail
+    v-if="redesign"
+    :model="model"
+    :cargo-holds="combinedCargoHolds"
+    :share-title="metaTitle || ''"
+  />
+  <div v-else class="row">
     <div class="col-12">
       <div class="row">
         <div class="col-12">

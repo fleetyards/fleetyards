@@ -201,6 +201,33 @@ describe("ShipPage", () => {
     });
   });
 
+  describe("ship detail redesign", () => {
+    it("keeps the current hero while the redesign is off", async () => {
+      const wrapper = await mountPage();
+
+      expect(wrapper.findComponent({ name: "ShipDetail" }).exists()).toBe(
+        false,
+      );
+      expect(wrapper.find("[data-test='model-headline']").exists()).toBe(true);
+      expect(wrapper.findComponent({ name: "Hardpoints" }).exists()).toBe(true);
+    });
+
+    it("swaps the hero for the redesign and keeps the lists under it", async () => {
+      flags.enabled = [FeatureFlagName.SHIP_DETAIL_REDESIGN];
+
+      const wrapper = await mountPage();
+      const detail = wrapper.findComponent({ name: "ShipDetail" });
+
+      expect(detail.exists()).toBe(true);
+      expect(detail.props("model")).toEqual(model);
+      expect(wrapper.find("[data-test='model-headline']").exists()).toBe(false);
+      expect(wrapper.findComponent({ name: "Hardpoints" }).exists()).toBe(
+        false,
+      );
+      expect(wrapper.findComponent({ name: "PaintsList" }).exists()).toBe(true);
+    });
+  });
+
   it("keeps the 3D view on a desktop without the phone holo", async () => {
     const wrapper = await mountPage();
 

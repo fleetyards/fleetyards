@@ -1,6 +1,20 @@
 {
   "zh-CN": {
     "labels": {
+      "shipDetail": {
+        "services": "服务",
+        "inventory": "库存",
+        "blueprint": "蓝图",
+        "scale": "%{distance} · 所有视图按比例",
+        "buyFor": "购买价：%{price}",
+        "figures": "关键数据",
+        "views": {
+          "top": "俯视",
+          "side": "侧视",
+          "front": "前视",
+          "rear": "后视"
+        }
+      },
       "enlist": {
         "code": "邀请码"
       },

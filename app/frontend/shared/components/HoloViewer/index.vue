@@ -144,6 +144,14 @@ type Props = {
   // the game's entity frame, a ship's nose towards -Z, so the default starts
   // on its side.
   azimuth?: number;
+  // The side the distance is fitted from, in the same degrees, when the camera
+  // starts somewhere else: a stage that opens on the ship from an angle can
+  // keep the zoom it has seen side on.
+  framingAzimuth?: number;
+  // How far above the model the camera starts, in degrees, raised along its
+  // orbit: unlike `elevation`, it keeps the camera as far from the model as
+  // the fit put it, so looking down does not zoom out.
+  orbitElevation?: number;
   // How far above the model the camera starts, in degrees. Without it the
   // camera stays low, under a cap that keeps every holo framed alike.
   elevation?: number;
@@ -196,6 +204,8 @@ const props = withDefaults(defineProps<Props>(), {
   panable: false,
   zoomable: false,
   azimuth: -90,
+  framingAzimuth: undefined,
+  orbitElevation: undefined,
   elevation: undefined,
   contain: false,
   hologram: false,
@@ -893,10 +903,11 @@ const frameModel = (size: Vector3, scene: Object3D, keepView = false) => {
   // square, so it is held back to where the box, seen from the azimuth, fits
   // both fields of view.
   const tanVertical = Math.tan(fovRadians / 2);
+  const framing = ((props.framingAzimuth ?? props.azimuth) * Math.PI) / 180;
   const across =
-    Math.abs(Math.cos(azimuth)) * size.x + Math.abs(Math.sin(azimuth)) * size.z;
+    Math.abs(Math.cos(framing)) * size.x + Math.abs(Math.sin(framing)) * size.z;
   const depth =
-    Math.abs(Math.sin(azimuth)) * size.x + Math.abs(Math.cos(azimuth)) * size.z;
+    Math.abs(Math.sin(framing)) * size.x + Math.abs(Math.cos(framing)) * size.z;
   const boxFit =
     (depth / 2 +
       Math.max(across / 2 / (tanVertical * aspect), size.y / 2 / tanVertical)) *
@@ -925,11 +936,19 @@ const frameModel = (size: Vector3, scene: Object3D, keepView = false) => {
         )
       : Math.tan((props.elevation * Math.PI) / 180) * distance;
 
-  const position: [number, number, number] = [
-    Math.sin(azimuth) * distance,
-    height,
-    Math.cos(azimuth) * distance,
-  ];
+  const orbit =
+    props.orbitElevation === undefined
+      ? undefined
+      : (props.orbitElevation * Math.PI) / 180;
+
+  const position: [number, number, number] =
+    orbit === undefined
+      ? [Math.sin(azimuth) * distance, height, Math.cos(azimuth) * distance]
+      : [
+          Math.sin(azimuth) * Math.cos(orbit) * distance,
+          Math.sin(orbit) * distance,
+          Math.cos(azimuth) * Math.cos(orbit) * distance,
+        ];
 
   cameraPosition.value = position;
   poseDistance = distance;
