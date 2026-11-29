@@ -232,7 +232,9 @@ class Vehicle < ApplicationRecord
   after_create :broadcast_create
   after_destroy :remove_loaners, :remove_bundled_snub_crafts, :broadcast_destroy
   after_save :set_flagship, :update_loaners, :update_bundled_snub_crafts, :reset_hangar_groups
-  after_commit :broadcast_update, :schedule_fleet_vehicle_update
+  after_commit :broadcast_update
+  # A destroyed ship has nothing left for the job to find.
+  after_commit :schedule_fleet_vehicle_update, on: %i[create update]
 
   DEFAULT_SORTING_PARAMS = ["flagship desc", "name asc", "model_name asc"]
   ALLOWED_SORTING_PARAMS = [
