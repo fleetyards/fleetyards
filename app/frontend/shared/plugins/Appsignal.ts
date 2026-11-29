@@ -73,7 +73,11 @@ export function setupAppsignal(app: App<Element>) {
 }
 
 // For failures a component handles itself, which never reach the error handler.
-export function reportError(error: unknown, action?: string) {
+export function reportError(
+  error: unknown,
+  action?: string,
+  tags?: Record<string, string>,
+) {
   if (shouldIgnore(error)) return;
 
   if (!appsignal) {
@@ -85,5 +89,6 @@ export function reportError(error: unknown, action?: string) {
 
   void appsignal.sendError(reported, (span) => {
     if (action) span.setAction(action);
+    if (tags) span.setTags(tags);
   });
 }
