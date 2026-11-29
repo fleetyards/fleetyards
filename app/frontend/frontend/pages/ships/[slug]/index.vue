@@ -189,7 +189,7 @@ const storeImage = computed(() => {
     return props.model?.media.storeImage?.largeUrl;
   }
 
-  if (webpSupported) {
+  if (webpSupported.value) {
     return fallbackImage;
   }
 
