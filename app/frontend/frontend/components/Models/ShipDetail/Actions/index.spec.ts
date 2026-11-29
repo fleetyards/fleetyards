@@ -16,6 +16,11 @@ vi.mock("@/shared/composables/useI18n", () => ({
   }),
 }));
 
+vi.mock("vue-router", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("vue-router")>()),
+  useRoute: () => ({ fullPath: "/ships/galaxy/" }),
+}));
+
 import Actions from "./index.vue";
 
 const model = {

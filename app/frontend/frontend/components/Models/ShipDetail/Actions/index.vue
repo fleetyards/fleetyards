@@ -15,10 +15,10 @@ import { useComlink } from "@/shared/composables/useComlink";
 import { useI18n } from "@/shared/composables/useI18n";
 import starcitizenToolsLogo from "@/images/icons/starcitizentools.svg";
 
-type Props = {
+interface Props {
   model: ModelExtended;
   shareTitle?: string;
-};
+}
 
 const props = withDefaults(defineProps<Props>(), {
   shareTitle: "",
@@ -28,7 +28,12 @@ const { t, toDollar, toUEC, currentLocale } = useI18n();
 
 const comlink = useComlink();
 
-const shareUrl = computed(() => window.location.href);
+// From the route, so a ship opened from another ship's page shares its own.
+const route = useRoute();
+
+const shareUrl = computed(() =>
+  new URL(route.fullPath, window.location.origin).toString(),
+);
 
 const wikiUrl = computed(
   () => `https://starcitizen.tools/${props.model.rsiName}`,
