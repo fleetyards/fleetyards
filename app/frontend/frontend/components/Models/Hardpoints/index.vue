@@ -98,6 +98,10 @@ const props = withDefaults(defineProps<Props>(), {
   inventory: false,
 });
 
+const emit = defineEmits<{
+  "update:summaryShown": [shown: boolean];
+}>();
+
 const modelsStore = useModelsStore();
 
 // A loadout's cards are remembered for that loadout, not for every one of the ship.
@@ -408,6 +412,16 @@ const showMetrics = computed(
     source.value === HardpointSourceEnum.GAME_FILES,
 );
 
+// Whether the summary figures are drawn, for a layout that leaves figures to
+// them: they go with the ship-matrix source and, in place, with advanced mode.
+const summaryShown = computed(
+  () => showMetrics.value && (!metricsAdvanced.value || !!props.summaryTarget),
+);
+
+watch(summaryShown, (shown) => emit("update:summaryShown", shown), {
+  immediate: true,
+});
+
 // The summary answers for the ship on auto power. Pips set on the advanced cards
 // have no control in view there, and a shield on zero would just lose its tile.
 const autoPower = emptySplits().SCM;
@@ -504,7 +518,7 @@ useMetricsMasonry(metricsGrid);
       </div>
       <Teleport :to="summaryTarget || 'body'" :disabled="!summaryTarget" defer>
         <SummaryFigures
-          v-if="showMetrics && (!metricsAdvanced || summaryTarget)"
+          v-if="summaryShown"
           :model="model"
           :cargo-holds="cargoHolds"
           :dps="summaryCombat.dps.total"
