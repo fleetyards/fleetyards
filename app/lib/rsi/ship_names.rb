@@ -68,11 +68,19 @@ module Rsi
       "MOLE - Talus Edition" => "Argo Mole Talus Edition",
       "Vanduul Blade" => "Blade",
       "X1 - FORCE" => "X1 Force",
-      "X1 - VELOCITY" => "X1 Velocity",
+      "X1 - VELOCITY" => "X1 Velocity"
+    }.freeze
+
+    # Pledges of a hull in a paint we keep as a paint of that hull. A hangar
+    # sync finds the paint by the pledge's own name and records it; anything
+    # that wants only the ship, such as a buy-back or an upgrade, takes the hull.
+    PAINTED_HULLS = {
       "Ballista Dunestalker" => "Ballista",
       "Ballista Snowblind" => "Ballista",
       "Mustang Alpha Vindicator" => "Mustang Alpha"
     }.freeze
+
+    MODEL_MAPPING = MAPPING.merge(PAINTED_HULLS).freeze
 
     # Ships sold with a different snub craft than the one their model carries,
     # keyed by the names RSI and the hangar tools give that pledge: the snub
@@ -104,7 +112,7 @@ module Rsi
     def self.aliases(names)
       names = names.filter_map { |name| name.presence&.strip&.downcase }
 
-      (names + MAPPING.filter_map { |rsi_name, name| rsi_name.downcase if names.include?(name.downcase) }).uniq
+      (names + MODEL_MAPPING.filter_map { |rsi_name, name| rsi_name.downcase if names.include?(name.downcase) }).uniq
     end
   end
 end
