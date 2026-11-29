@@ -164,7 +164,11 @@ export const setupRouter = (options: FyRouterOptions) => {
     ) {
       if (reloadForFailedChunk()) return;
 
-      reportError(error, "router chunk load");
+      // The chunks exist on the CDN, so a failure after the reload is the
+      // browser's connection; this tells an offline one apart.
+      reportError(error, "router chunk load", {
+        online: String(navigator.onLine),
+      });
 
       // The page never arrived, so only a load of the address itself can get
       // there. Never of the address this document was loaded from, as that is
