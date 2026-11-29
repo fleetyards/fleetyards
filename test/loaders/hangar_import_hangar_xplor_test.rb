@@ -67,6 +67,24 @@ class HangarImportHangarXplorTest < ActiveSupport::TestCase
     assert_equal paint.model_id, Vehicle.find_by!(user_id: @user.id).model_id
   end
 
+  # The edition paints carry only their hangar name, which another ship's paint
+  # can share, so the import finds them by their store name.
+  ["Argo Mole - Carbon Edition", "MOLE - Carbon Edition"].each do |name|
+    test "imports #{name} as the MOLE's own Carbon paint" do
+      paint = ModelPaint.find_by!(rsi_name: "Argo Mole Carbon Edition")
+      create(:model_paint, model: Model.where.not(id: paint.model_id).first!, name: "Carbon")
+      paint.update!(name: "Carbon")
+      import = import_for([xplor_row(name:, ship_code: "ARGO_MOLE_Carbon")])
+
+      result = ::HangarImporter.new(import).run
+
+      assert_empty result[:missing]
+      vehicle = Vehicle.find_by!(user_id: @user.id)
+      assert_equal paint.model_id, vehicle.model_id
+      assert_equal [paint.id], vehicle.model_paint_ids
+    end
+  end
+
   test "falls back to a custom name beside a standard ship name" do
     import = import_for([xplor_row(name: "Aurora ES", ship_code: "RSI_Aurora_Mk_I_ES", ship_name: "Aurora Mk I ES", custom_name: "Bob's Bus")])
 

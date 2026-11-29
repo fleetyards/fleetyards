@@ -382,13 +382,13 @@ class HangarImporter
       "Retaliator Bomber" => "Retaliator",
       "Ursa Rover" => "Ursa",
       "Ursa Rover Fortuna" => "Ursa Fortuna",
-      "Argo Mole - Carbon Edition" => "Mole Carbon Edition",
-      "Argo Mole - Talus Edition" => "Mole Talus Edition",
+      "Argo Mole - Carbon Edition" => "Argo Mole Carbon Edition",
+      "Argo Mole - Talus Edition" => "Argo Mole Talus Edition",
       "Crusader A1 Spirit" => "A1 Spirit",
       "Crusader C1 Spirit" => "C1 Spirit",
       "Crusader E1 Spirit" => "E1 Spirit",
-      "MOLE - Carbon Edition" => "Carbon",
-      "MOLE - Talus Edition" => "Talus",
+      "MOLE - Carbon Edition" => "Argo Mole Carbon Edition",
+      "MOLE - Talus Edition" => "Argo Mole Talus Edition",
       "Gladius Dunlevy" => "Dunlevy",
       "Constellation Mk IV Phoenix Emerald" => "Constellation Phoenix Emerald"
     }
