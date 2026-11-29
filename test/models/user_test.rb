@@ -80,6 +80,16 @@ class UserTest < ActiveSupport::TestCase
       refute FleetSquadronMembership.exists?(fleet_membership_id: membership.id)
     end
 
+    test "records the co-admin's departure in the membership history" do
+      co_admin = create(:user)
+      fleet = create(:fleet, admins: [@user, co_admin])
+      membership = fleet.fleet_memberships.find_by!(user: @user)
+
+      assert @user.destroy
+
+      assert PaperTrail::Version.exists?(item_type: "FleetMembership", item_id: membership.id, event: "destroy")
+    end
+
     test "destroys a sole admin whose fleet has squadron members" do
       fleet = create(:fleet, admins: [@user])
       membership = fleet.fleet_memberships.find_by!(user: @user)
