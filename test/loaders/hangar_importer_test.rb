@@ -217,6 +217,17 @@ class HangarImporterTest < ActiveSupport::TestCase
     assert_equal [paint.id], vehicle.model_paint_ids
   end
 
+  test "imports a Starship42 Best in Show ship with its paint" do
+    paint = ModelPaint.find_by!(rsi_name: "Caterpillar Best In Show Edition 2949")
+    import = import_for([{name: "caterpillar 2949 best in show"}])
+
+    ::HangarImporter.new(import).run
+
+    vehicle = Vehicle.find_by!(user_id: @user.id)
+    assert_equal paint.model_id, vehicle.model_id
+    assert_equal [paint.id], vehicle.model_paint_ids
+  end
+
   # Import data is stored with symbol keys, so a lookup by a string key
   # silently found nothing and the bomber came in without its torpedo bays.
   test "gives a Retaliator Bomber its torpedo bays" do
