@@ -10,9 +10,9 @@ import { useI18n } from "@/shared/composables/useI18n";
 import { useClampedText } from "@/shared/composables/useClampedText";
 import { fociText } from "@/shared/utils/Foci";
 
-type Props = {
+interface Props {
   model: Model;
-};
+}
 
 const props = defineProps<Props>();
 
@@ -49,12 +49,37 @@ const { expanded, overflows } = useClampedText(descriptionEl, () => [
   props.model.description,
 ]);
 
-// The text's full height, so opening it can ease to it rather than jump.
+// The text's full height, so opening and closing it ease rather than jump.
+// Once open it lets go of the height, so a narrower window that wraps the
+// text to more lines does not cut it.
 const fullHeight = ref(0);
 
-watch(expanded, () => {
-  fullHeight.value = descriptionEl.value?.scrollHeight ?? 0;
+const settled = ref(false);
+
+const maxHeight = computed(() => {
+  if (!expanded.value) return undefined;
+
+  return settled.value ? "none" : `${fullHeight.value}px`;
 });
+
+const toggleDescription = () => {
+  fullHeight.value = descriptionEl.value?.scrollHeight ?? 0;
+  settled.value = false;
+
+  if (!expanded.value) {
+    expanded.value = true;
+    return;
+  }
+
+  // From the height it has now rather than "none", which does not ease.
+  requestAnimationFrame(() => {
+    expanded.value = false;
+  });
+};
+
+const descriptionEased = () => {
+  settled.value = expanded.value;
+};
 </script>
 
 <template>
@@ -103,9 +128,10 @@ watch(expanded, () => {
       <p
         ref="descriptionEl"
         :class="{ 'ship-header__text--clamped': !expanded }"
-        :style="{ maxHeight: expanded ? `${fullHeight}px` : undefined }"
+        :style="{ maxHeight }"
         class="ship-header__text"
         v-html="model.description"
+        @transitionend="descriptionEased"
       />
     </div>
     <div
@@ -117,7 +143,7 @@ watch(expanded, () => {
         type="button"
         :aria-expanded="expanded"
         class="ship-header__more"
-        @click="expanded = !expanded"
+        @click="toggleDescription"
       >
         {{ expanded ? t("actions.readLess") : t("actions.readMore") }}
         <i
