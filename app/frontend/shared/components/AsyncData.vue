@@ -21,11 +21,15 @@ import { errorTypeFrom } from "@/shared/utils/ErrorTypes";
 type Props = {
   asyncStatus: AsyncStatus;
   showSpinner?: boolean;
+  // In the flow, holding room for itself, rather than over whatever follows:
+  // for a section that has no height of its own while it loads.
+  inlineSpinner?: boolean;
   hideError?: boolean;
 };
 
 const props = withDefaults(defineProps<Props>(), {
   showSpinner: true,
+  inlineSpinner: false,
   hideError: false,
 });
 
@@ -60,7 +64,7 @@ const loading = computed(() => {
     <ServerError v-else />
   </slot>
   <slot v-else-if="loading" name="loading">
-    <Loader v-if="showSpinner" :loading="true" />
+    <Loader v-if="showSpinner" :loading="true" :inline="inlineSpinner" />
   </slot>
   <slot v-else-if="!error" name="resolved"></slot>
 </template>

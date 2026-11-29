@@ -83,7 +83,7 @@ const isEmpty = computed(
     :model-slug="modelSlug"
     :title="t('labels.model.paints')"
   >
-    <AsyncData :async-status="asyncStatus" hide-error>
+    <AsyncData :async-status="asyncStatus" inline-spinner hide-error>
       <template #resolved>
         <transition-group
           v-if="paints?.length"

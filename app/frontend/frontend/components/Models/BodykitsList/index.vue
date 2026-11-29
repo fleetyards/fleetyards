@@ -43,7 +43,7 @@ const isEmpty = computed(
     :model-slug="modelSlug"
     :title="t('labels.model.bodykits')"
   >
-    <AsyncData :async-status="asyncStatus" hide-error>
+    <AsyncData :async-status="asyncStatus" inline-spinner hide-error>
       <template #resolved>
         <transition-group name="fade-list" class="row" tag="div" appear>
           <div

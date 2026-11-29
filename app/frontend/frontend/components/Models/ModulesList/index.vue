@@ -49,7 +49,7 @@ const isEmpty = computed(
     :model-slug="modelSlug"
     :title="t('labels.model.modules')"
   >
-    <AsyncData :async-status="asyncStatus" hide-error>
+    <AsyncData :async-status="asyncStatus" inline-spinner hide-error>
       <template #resolved>
         <transition-group
           v-if="modules.length"

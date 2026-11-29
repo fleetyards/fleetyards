@@ -38,7 +38,7 @@ const isEmpty = computed(
     :model-slug="modelSlug"
     :title="t('labels.model.loaners')"
   >
-    <AsyncData :async-status="asyncStatus" hide-error>
+    <AsyncData :async-status="asyncStatus" inline-spinner hide-error>
       <template #resolved>
         <transition-group
           v-if="loaners?.items.length"
