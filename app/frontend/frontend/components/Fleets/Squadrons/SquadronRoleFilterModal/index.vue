@@ -35,9 +35,10 @@ const submitting = ref(false);
 
 // Plain refs rather than form fields: the selects replace their whole value on
 // every pick, and a form's copy of the array leaves the picked rows unmarked.
+// The lists may be missing on a squadron from a host on the previous release.
 const initial = {
-  classifications: [...props.squadron.classifications],
-  foci: [...props.squadron.foci],
+  classifications: [...(props.squadron.classifications ?? [])],
+  foci: [...(props.squadron.foci ?? [])],
 };
 const classifications = ref<string[]>([...initial.classifications]);
 const foci = ref<string[]>([...initial.foci]);

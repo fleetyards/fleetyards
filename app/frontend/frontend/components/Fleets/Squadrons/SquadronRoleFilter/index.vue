@@ -31,22 +31,28 @@ const comlink = useComlink();
 
 const { data: classificationFilters } = useModelClassificationsFilters();
 
+// While a release rolls out one host at a time, a squadron can come from a host
+// still serving the previous one, which sent neither list.
+const classifications = computed(() => props.squadron.classifications ?? []);
+const foci = computed(() => props.squadron.foci ?? []);
+const fociLabels = computed(() => props.squadron.fociLabels ?? []);
+
 const classificationLabels = computed(() => {
   const options =
     (classificationFilters.value as FilterOption[] | undefined) ?? [];
 
-  return props.squadron.classifications.map(
+  return classifications.value.map(
     (key) => options.find((option) => option.value === key)?.label ?? key,
   );
 });
 
 const labels = computed(() => [
   ...classificationLabels.value.map((label, index) => ({
-    key: `classification-${props.squadron.classifications[index]}`,
+    key: `classification-${classifications.value[index]}`,
     label,
   })),
-  ...props.squadron.fociLabels.map((label, index) => ({
-    key: `focus-${props.squadron.foci[index]}`,
+  ...fociLabels.value.map((label, index) => ({
+    key: `focus-${foci.value[index] ?? label}`,
     label,
   })),
 ]);
