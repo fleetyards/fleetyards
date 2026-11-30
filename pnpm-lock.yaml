@@ -127,8 +127,8 @@ importers:
         specifier: ^1.1.8
         version: 1.1.8
       '@anycable/web':
-        specifier: ^1.1.1
-        version: 1.1.1
+        specifier: ^1.1.2
+        version: 1.1.2
       '@appsignal/javascript':
         specifier: ^1.6.1
         version: 1.6.1
@@ -491,8 +491,8 @@ packages:
     resolution: {integrity: sha512-ayFRzRelCkJVmFlQWEVxjHB5Et+Tws/kv2GHsyfsxgjXCQf0dHSgtAF7xSQx49Wnh4NtWXP4QpbKKq/kMJOv1g==}
     engines: {node: '>=18.0.0'}
 
-  '@anycable/web@1.1.1':
-    resolution: {integrity: sha512-ImNEZ0TC8DiqcrDIXNuQcXM4Z4E+b8NuN8pssokhAiYI1vcShhvML/VuRNAHOCjlN4HNwZ9i26ji/fPUF3e9ag==}
+  '@anycable/web@1.1.2':
+    resolution: {integrity: sha512-orE1Y1Zjeslm9JauCC5eBIMlkJOfSzTKDvYIep+pSu/bgD+qqv1PPFN523CqAwKf9rj606Rjmfim+Ren+7Oxpw==}
 
   '@apideck/better-ajv-errors@0.3.7':
     resolution: {integrity: sha512-TajUJwGWbDwkCx/CZi7tRE8PVB7simCvKJfHUsSdvps+aTM/PDPP4gkLmKnc+x3CE//y9i/nj74GqdL/hwk7Iw==}
@@ -7408,7 +7408,7 @@ snapshots:
     dependencies:
       nanoevents: 9.1.0
 
-  '@anycable/web@1.1.1':
+  '@anycable/web@1.1.2':
     dependencies:
       '@anycable/core': 1.1.8
 

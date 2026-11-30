@@ -35,7 +35,7 @@
   },
   "dependencies": {
     "@anycable/core": "^1.1.8",
-    "@anycable/web": "^1.1.1",
+    "@anycable/web": "^1.1.2",
     "@appsignal/javascript": "^1.6.1",
     "@appsignal/vue": "^1.1.7",
     "@date-fns/tz": "1.5.0",
