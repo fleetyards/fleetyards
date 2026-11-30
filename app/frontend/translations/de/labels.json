@@ -1615,6 +1615,8 @@
         "landedHoloLite": "Gelandetes Lite-Holo",
         "holoTextured": "Texturiertes Holo",
         "holoTexturedLite": "Texturiertes Lite-Holo",
+        "extendedHoloTextured": "Ausgefahrenes texturiertes Holo",
+        "extendedHoloTexturedLite": "Ausgefahrenes texturiertes Lite-Holo",
         "landedHoloTextured": "Gelandetes texturiertes Holo",
         "landedHoloTexturedLite": "Gelandetes texturiertes Lite-Holo",
         "holoHull": "Rumpf-Holo",

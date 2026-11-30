@@ -8,8 +8,8 @@ module ScData
   # the palette stands for.
   #
   # The lite export has a smaller atlas, so `flight_textured_lite.json` lists
-  # maps of its own. Either set paints its variant's landed holo too: both
-  # states share the one atlas.
+  # maps of its own. Either set paints its variant's extended and landed holos
+  # too: every pose shares the one atlas.
   #
   # A palette names no paint of ours. It reaches one through the game's paint
   # item -- listed with the palette, or else carrying the palette's name -- and
@@ -31,8 +31,8 @@ module ScData
 
     # Listing => the holos its maps fit.
     HOLOS = {
-      "flight_textured.json" => %i[holo_textured landed_holo_textured],
-      "flight_textured_lite.json" => %i[holo_textured_lite landed_holo_textured_lite]
+      "flight_textured.json" => %i[holo_textured extended_holo_textured landed_holo_textured],
+      "flight_textured_lite.json" => %i[holo_textured_lite extended_holo_textured_lite landed_holo_textured_lite]
     }.freeze
 
     # What a liveried variant takes from its base ship rather than its own

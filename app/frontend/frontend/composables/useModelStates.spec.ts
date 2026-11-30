@@ -249,12 +249,16 @@ describe("picking the textured holo", () => {
   it("takes the state's own painted export", () => {
     const subject = model({
       holoTextured: file("textured"),
+      extendedHoloTexturedLite: file("extended-textured-lite"),
       landedHoloTextured: file("landed-textured"),
     });
 
     expect(
       modelStateTexturedHolo(subject, ModelStateEnum.LANDED),
     ).toMatchObject({ file: { name: "landed-textured" }, lite: false });
+    expect(
+      modelStateTexturedHolo(subject, ModelStateEnum.EXTENDED),
+    ).toMatchObject({ file: { name: "extended-textured-lite" }, lite: true });
   });
 
   // The switch sits beside the state it shows, so another pose's export would

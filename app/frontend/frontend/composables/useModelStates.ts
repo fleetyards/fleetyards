@@ -210,11 +210,14 @@ const STATE_METRICS: Record<ModelStateEnum, StateMetrics> = {
   },
 };
 
-// Only the flying and landed poses are exported painted.
-const STATE_TEXTURED_MEDIA: Partial<Record<ModelStateEnum, TexturedMedia>> = {
+const STATE_TEXTURED_MEDIA: Record<ModelStateEnum, TexturedMedia> = {
   [ModelStateEnum.FLIGHT]: {
     holo: "holoTextured",
     holoLite: "holoTexturedLite",
+  },
+  [ModelStateEnum.EXTENDED]: {
+    holo: "extendedHoloTextured",
+    holoLite: "extendedHoloTexturedLite",
   },
   [ModelStateEnum.LANDED]: {
     holo: "landedHoloTextured",
@@ -278,11 +281,6 @@ export function modelStateTexturedHolo(
   { lite = false }: { lite?: boolean } = {},
 ): TexturedHolo | undefined {
   const keys = STATE_TEXTURED_MEDIA[state];
-
-  if (!keys) {
-    return undefined;
-  }
-
   const exports = [
     { file: file(model.media, keys.holo), lite: false },
     { file: file(model.media, keys.holoLite), lite: true },

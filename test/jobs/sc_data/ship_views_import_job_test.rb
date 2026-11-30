@@ -699,6 +699,7 @@ module ScData
         }},
         {
           "flight_textured.glb" => GLB,
+          "extended_textured.glb" => GLB,
           "landed_textured.glb" => GLB,
           "flight_holo_hull.glb" => GLB,
           "extended_holo_hull.glb" => GLB,
@@ -714,6 +715,7 @@ module ScData
 
       variant.reload
       assert_equal @model.holo_textured.blob, variant.holo_textured.blob
+      assert_equal @model.extended_holo_textured.blob, variant.extended_holo_textured.blob
       assert_equal @model.landed_holo_textured.blob, variant.landed_holo_textured.blob
       assert variant.landed_holo_hull.attached?
       assert_equal @model.holo_hull.blob, variant.holo_hull.blob
