@@ -119,7 +119,7 @@ js-lint:
   script:
     - pnpm run lint:js
     - pnpm run lint:vue
-    - pnpm run lint:style
+    - pnpm run format
 
 js tests:
   stage: test
