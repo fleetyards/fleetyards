@@ -3,7 +3,12 @@ services:
   postgres:
     image: postgres:16
     restart: always
-    command: postgres -c shared_preload_libraries=pg_stat_statements -c pg_stat_statements.track=all
+    # Every worktree's parallel test workers share this server's lock table,
+    # sized max_locks_per_transaction x max_connections. A test transaction
+    # holds a lock on each table it touches and on every index of that table,
+    # so the default of 64 runs out ("out of shared memory") once two suites
+    # overlap.
+    command: postgres -c shared_preload_libraries=pg_stat_statements -c pg_stat_statements.track=all -c max_locks_per_transaction=1024
     environment:
       POSTGRES_USER: root
       POSTGRES_PASSWORD: password
