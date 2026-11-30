@@ -12,7 +12,7 @@ module ScData
     HOLO_NAME = /\A((?:extended|landed|flight)[-_ ]?)?holo(?:[-_ ]?(lite|textured(?:[-_ ]?lite)?|hull))?\z/i
     # The painted export is also named without "holo": flight_textured.glb,
     # landed_textured_lite.glb.
-    TEXTURED_NAME = /\A((?:landed|flight)[-_ ]?)?textured([-_ ]?lite)?\z/i
+    TEXTURED_NAME = /\A((?:extended|landed|flight)[-_ ]?)?textured([-_ ]?lite)?\z/i
 
     VIEWPOINTS = {
       "top" => "top",
@@ -59,9 +59,6 @@ module ScData
         return unless HOLO_EXTENSIONS.include?(extension)
 
         variant = holo[2]&.downcase&.sub(/\Atextured[-_ ]?lite\z/, "textured_lite")
-
-        # The extended pose is never exported painted.
-        return if variant&.start_with?("textured") && prefix == "extended"
 
         return [prefix, "holo", variant].compact.join("_")
       end

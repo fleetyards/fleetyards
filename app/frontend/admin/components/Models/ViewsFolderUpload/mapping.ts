@@ -60,6 +60,8 @@ export const HOLO_FIELDS = [
   "landedHoloLite",
   "holoTextured",
   "holoTexturedLite",
+  "extendedHoloTextured",
+  "extendedHoloTexturedLite",
   "landedHoloTextured",
   "landedHoloTexturedLite",
   "holoHull",
@@ -106,31 +108,20 @@ const capitalize = (word: string) =>
 const inState = <T extends FolderField>(state: FieldState, field: T): T =>
   (state === "flight" ? field : `${state}${capitalize(field)}`) as T;
 
+const STATE_HOLOS = [
+  "holo",
+  "holoLite",
+  "holoTextured",
+  "holoTexturedLite",
+  "holoHull",
+  "holoUsdz",
+] as const satisfies readonly HoloField[];
+
 export const FIELD_SECTIONS: readonly FieldSection[] = (
   ["flight", "extended", "landed"] as const
 ).map((state) => ({
   state,
-  holos: (
-    {
-      flight: [
-        "holo",
-        "holoLite",
-        "holoTextured",
-        "holoTexturedLite",
-        "holoHull",
-        "holoUsdz",
-      ],
-      extended: ["holo", "holoLite", "holoHull", "holoUsdz"],
-      landed: [
-        "holo",
-        "holoLite",
-        "holoTextured",
-        "holoTexturedLite",
-        "holoHull",
-        "holoUsdz",
-      ],
-    } as const
-  )[state].map((field) => inState(state, field)),
+  holos: STATE_HOLOS.map((field) => inState(state, field)),
   views: VIEW_ROWS.map((row) => row.map((field) => inState(state, field))),
 }));
 
@@ -161,7 +152,8 @@ const HOLO_NAME =
   /^((?:extended|landed|flight)[-_ ]?)?holo(?:[-_ ]?(lite|textured(?:[-_ ]?lite)?|hull))?$/i;
 // The painted export is also named without "holo": flight_textured.glb,
 // landed_textured_lite.glb.
-const TEXTURED_NAME = /^((?:landed|flight)[-_ ]?)?textured([-_ ]?lite)?$/i;
+const TEXTURED_NAME =
+  /^((?:extended|landed|flight)[-_ ]?)?textured([-_ ]?lite)?$/i;
 
 const VIEWPOINTS: Record<string, string> = {
   top: "top",
@@ -241,11 +233,6 @@ export const fieldFor = (filename: string): FolderField | undefined => {
     const variant = holo[2]
       ?.toLowerCase()
       .replace(/^textured[-_ ]?lite$/, "texturedLite");
-
-    // The extended pose is never exported painted.
-    if (variant?.startsWith("textured") && prefix === "extended") {
-      return undefined;
-    }
 
     const base = prefix ? `${prefix}Holo` : "holo";
 

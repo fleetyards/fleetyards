@@ -66,6 +66,8 @@ module V1
           landedHoloLite: ::Shared::V1::Schemas::MediaFile,
           holoTextured: ::Shared::V1::Schemas::MediaFile,
           holoTexturedLite: ::Shared::V1::Schemas::MediaFile,
+          extendedHoloTextured: ::Shared::V1::Schemas::MediaFile,
+          extendedHoloTexturedLite: ::Shared::V1::Schemas::MediaFile,
           landedHoloTextured: ::Shared::V1::Schemas::MediaFile,
           landedHoloTexturedLite: ::Shared::V1::Schemas::MediaFile,
           holoTexture: ::Shared::V1::Schemas::MediaFile,

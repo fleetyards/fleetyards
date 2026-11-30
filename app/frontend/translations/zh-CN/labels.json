@@ -1615,6 +1615,8 @@
         "landedHoloLite": "着陆轻量全息图",
         "holoTextured": "纹理全息图",
         "holoTexturedLite": "纹理轻量全息图",
+        "extendedHoloTextured": "展开纹理全息图",
+        "extendedHoloTexturedLite": "展开纹理轻量全息图",
         "landedHoloTextured": "着陆纹理全息图",
         "landedHoloTexturedLite": "着陆纹理轻量全息图",
         "holoHull": "船体全息图",

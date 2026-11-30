@@ -4151,6 +4151,10 @@ components:
           "$ref": "#/components/schemas/MediaFile"
         holoTexturedLite:
           "$ref": "#/components/schemas/MediaFile"
+        extendedHoloTextured:
+          "$ref": "#/components/schemas/MediaFile"
+        extendedHoloTexturedLite:
+          "$ref": "#/components/schemas/MediaFile"
         landedHoloTextured:
           "$ref": "#/components/schemas/MediaFile"
         landedHoloTexturedLite:

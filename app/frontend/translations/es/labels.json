@@ -1615,6 +1615,8 @@
         "landedHoloLite": "Holo ligero aterrizado",
         "holoTextured": "Holo texturizado",
         "holoTexturedLite": "Holo ligero texturizado",
+        "extendedHoloTextured": "Holo texturizado extendido",
+        "extendedHoloTexturedLite": "Holo ligero texturizado extendido",
         "landedHoloTextured": "Holo texturizado aterrizado",
         "landedHoloTexturedLite": "Holo ligero texturizado aterrizado",
         "holoHull": "Holo del casco",

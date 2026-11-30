@@ -135,6 +135,8 @@ module Admin
               landedHoloLite: {type: [:string, :null]},
               holoTextured: {type: [:string, :null]},
               holoTexturedLite: {type: [:string, :null]},
+              extendedHoloTextured: {type: [:string, :null]},
+              extendedHoloTexturedLite: {type: [:string, :null]},
               landedHoloTextured: {type: [:string, :null]},
               landedHoloTexturedLite: {type: [:string, :null]},
               holoHull: {type: [:string, :null]},

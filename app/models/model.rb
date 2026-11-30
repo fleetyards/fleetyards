@@ -600,10 +600,11 @@ class Model < ApplicationRecord
     landed_starboard_view landed_starboard_view_colored
   ].freeze
 
-  # The painted, animated holos, flying and landed, each also exported lite with
-  # a smaller paint atlas of its own.
+  # The painted, animated holos of each pose, each also exported lite with a
+  # smaller paint atlas of its own.
   TEXTURED_HOLO_ATTACHMENT_NAMES = %i[
-    holo_textured holo_textured_lite landed_holo_textured landed_holo_textured_lite
+    holo_textured holo_textured_lite extended_holo_textured extended_holo_textured_lite
+    landed_holo_textured landed_holo_textured_lite
   ].freeze
 
   # A variant whose own colours are a livery of its base ship's -- the Gladius
