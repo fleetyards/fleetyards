@@ -124,8 +124,8 @@ importers:
   .:
     dependencies:
       '@anycable/core':
-        specifier: ^1.1.7
-        version: 1.1.7
+        specifier: ^1.1.8
+        version: 1.1.8
       '@anycable/web':
         specifier: ^1.1.1
         version: 1.1.1
@@ -372,7 +372,7 @@ importers:
         version: 2.6.0(@vue/compiler-dom@3.5.46)(@vue/server-renderer@3.5.42)(vue@3.5.46(typescript@6.0.3))
       asyncapi-cable:
         specifier: ^0.3.0
-        version: 0.3.0(@anycable/core@1.1.7)(react@19.1.0)(vue@3.5.46(typescript@6.0.3))
+        version: 0.3.0(@anycable/core@1.1.8)(react@19.1.0)(vue@3.5.46(typescript@6.0.3))
       c8:
         specifier: 12.0.0
         version: 12.0.0
@@ -487,8 +487,8 @@ importers:
 
 packages:
 
-  '@anycable/core@1.1.7':
-    resolution: {integrity: sha512-qwDnqkLZ/CLTcrfaz2eWM1tYrJI/VDEEv2nbtAa7o9z1/wDDBJNKt4F/xrZLSyFSLG4fSRwbGHDWCLwpXmCAIg==}
+  '@anycable/core@1.1.8':
+    resolution: {integrity: sha512-ayFRzRelCkJVmFlQWEVxjHB5Et+Tws/kv2GHsyfsxgjXCQf0dHSgtAF7xSQx49Wnh4NtWXP4QpbKKq/kMJOv1g==}
     engines: {node: '>=18.0.0'}
 
   '@anycable/web@1.1.1':
@@ -7413,13 +7413,13 @@ packages:
 
 snapshots:
 
-  '@anycable/core@1.1.7':
+  '@anycable/core@1.1.8':
     dependencies:
       nanoevents: 9.1.0
 
   '@anycable/web@1.1.1':
     dependencies:
-      '@anycable/core': 1.1.7
+      '@anycable/core': 1.1.8
 
   '@apideck/better-ajv-errors@0.3.7(ajv@8.20.0)':
     dependencies:
@@ -10895,9 +10895,9 @@ snapshots:
 
   async@3.2.6: {}
 
-  asyncapi-cable@0.3.0(@anycable/core@1.1.7)(react@19.1.0)(vue@3.5.46(typescript@6.0.3)):
+  asyncapi-cable@0.3.0(@anycable/core@1.1.8)(react@19.1.0)(vue@3.5.46(typescript@6.0.3)):
     dependencies:
-      '@anycable/core': 1.1.7
+      '@anycable/core': 1.1.8
       '@asyncapi/modelina': 5.10.1
       '@asyncapi/parser': 3.6.3
     optionalDependencies:
