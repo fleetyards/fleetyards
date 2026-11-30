@@ -269,8 +269,10 @@ describe("ContractForm destination", () => {
     await wrapper.find("form").trigger("submit");
     await flushPromises();
 
-    return ((createMutation.mock.calls.at(-1) as unknown[] | undefined) ??
-      (updateMutation.mock.calls.at(-1) as unknown[]))[0] as {
+    return (
+      (createMutation.mock.calls.at(-1) as unknown[] | undefined) ??
+      (updateMutation.mock.calls.at(-1) as unknown[])
+    )[0] as {
       data: Record<string, unknown>;
     };
   };
@@ -436,8 +438,10 @@ describe("ContractForm reward", () => {
     await wrapper.find("form").trigger("submit");
     await flushPromises();
 
-    return ((createMutation.mock.calls.at(-1) as unknown[] | undefined) ??
-      (updateMutation.mock.calls.at(-1) as unknown[]))[0] as {
+    return (
+      (createMutation.mock.calls.at(-1) as unknown[] | undefined) ??
+      (updateMutation.mock.calls.at(-1) as unknown[])
+    )[0] as {
       data: Record<string, unknown>;
     };
   };

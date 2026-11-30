@@ -1,5 +1,9 @@
 export type PlaqueCreditRole =
-  "founders" | "shipwrights" | "designers" | "directors" | "operations";
+  | "founders"
+  | "shipwrights"
+  | "designers"
+  | "directors"
+  | "operations";
 
 export type PlaqueCreditGroup = {
   role: PlaqueCreditRole;

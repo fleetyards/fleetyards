@@ -1039,7 +1039,7 @@ const withGroupMembers = (ids: string[]) => {
 };
 
 // What all the selected ships share, for the controls to show as current.
-const sharedValue = <T,>(values: T[]) =>
+const sharedValue = <T>(values: T[]) =>
   values.every((value) => value === values[0]) ? values[0] : undefined;
 
 const selectedViewpoint = computed(() =>

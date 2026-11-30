@@ -97,7 +97,8 @@ export type InventoryPanelRecord = {
  * is reached through the ship.
  */
 export type InventoryTarget =
-  { kind: "hangar"; slug: string } | { kind: "vehicle"; vehicleId: string };
+  | { kind: "hangar"; slug: string }
+  | { kind: "vehicle"; vehicleId: string };
 
 export type FleetInventoryTarget = {
   kind: "fleet";

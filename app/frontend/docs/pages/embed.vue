@@ -33,7 +33,7 @@ const widgetExample = `\<div id="fleetyards-view"\>\</div\>
         s.src = 'https://fleetyards.net/embed-v2.js#' + new Date().getTime();
         (d.head || d.body).appendChild(s);
     })();
-\</script\>
+\<\/script\>
 \<noscript\>Please enable JavaScript to view your custom Fleetview powered by FleetYards.net.\</noscript\>
 `;
 </script>

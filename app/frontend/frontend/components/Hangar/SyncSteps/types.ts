@@ -4,7 +4,11 @@ import type { SyncNumberTextValue } from "@/frontend/components/Hangar/SyncNumbe
 // `warning` is a step that ended, but not cleanly: something in it needs the
 // reader's attention.
 export type SyncStepStatus =
-  "pending" | "active" | "done" | "warning" | "failed";
+  | "pending"
+  | "active"
+  | "done"
+  | "warning"
+  | "failed";
 
 export interface SyncStep {
   key: string;

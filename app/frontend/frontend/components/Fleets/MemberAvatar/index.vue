@@ -23,7 +23,8 @@ type Props = {
     >
   > & {
     squadrons?: (
-      NonNullable<FleetMember["squadrons"]>[number] | SearchSquadron
+      | NonNullable<FleetMember["squadrons"]>[number]
+      | SearchSquadron
     )[];
   };
   online?: boolean;

@@ -146,7 +146,8 @@ const tank: RowPresentation = {
   // A ground vehicle's ore pod names its volume `storage`.
   headline: (hardpoint, t, toNumber) => {
     const data = hardpoint.component?.typeData as
-      (FuelTank & { storage?: number }) | undefined;
+      | (FuelTank & { storage?: number })
+      | undefined;
 
     return capacity(data?.capacity || data?.storage, t, toNumber);
   },

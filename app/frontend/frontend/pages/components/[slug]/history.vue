@@ -134,7 +134,8 @@ const fieldLabel = (change: ComponentBuildChange) => {
     : [`labels.component.${key}`, `labels.hardpoint.${key}`];
 
   const path = paths.find((candidate) => candidate && tExists(candidate)) as
-    string | undefined;
+    | string
+    | undefined;
 
   if (path) {
     return t(path);

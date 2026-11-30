@@ -14,7 +14,11 @@ export type MemberHealthCheckKey =
   | "hiddenShips";
 
 export type MemberHealthGroup =
-  "leadership" | "rsi" | "activity" | "requests" | "integrations";
+  | "leadership"
+  | "rsi"
+  | "activity"
+  | "requests"
+  | "integrations";
 
 export type MemberHealthTone = "critical" | "attention" | "info" | "ok";
 

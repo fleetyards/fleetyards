@@ -348,7 +348,8 @@ const onSubmit = handleSubmit(async (values) => {
     description: values.description || null,
     kind: values.kind as never,
     rewardType: (values.rewardType ?? undefined) as
-      FleetContractRewardTypeEnum | undefined,
+      | FleetContractRewardTypeEnum
+      | undefined,
     reward: fixedReward.value ? String(values.reward ?? "") : "0",
     reimburseExpenses: values.reimburseExpenses,
     crewLimit: values.crewLimit ? Number(values.crewLimit) : null,

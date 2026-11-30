@@ -16,7 +16,8 @@ const controllersIn = (
 ): ComponentSalvageController[] =>
   (hardpoints || []).flatMap((hardpoint) => {
     const data = hardpoint.component?.typeData as
-      ComponentSalvageController | undefined;
+      | ComponentSalvageController
+      | undefined;
 
     return [
       ...(data?.salvageController ? [data] : []),

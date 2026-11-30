@@ -156,7 +156,7 @@ const fetchPage = async (): Promise<PickerPage> => {
   const typeIn = itemType.value ? [itemType.value] : undefined;
   const term = searchTerm.value || undefined;
 
-  const respond = <T,>(
+  const respond = <T>(
     response: {
       items: T[];
       meta?: {

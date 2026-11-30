@@ -71,7 +71,8 @@ const existingCoverImage = computed(
   () =>
     (
       props.event as
-        { coverImage?: { url?: string; mediumUrl?: string } | null } | undefined
+        | { coverImage?: { url?: string; mediumUrl?: string } | null }
+        | undefined
     )?.coverImage,
 );
 

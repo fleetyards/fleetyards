@@ -69,7 +69,8 @@ export function poweredGuns(
   const walk = (list: Hardpoint[]) => {
     for (const hardpoint of list) {
       const weapon = hardpoint.component?.typeData as
-        ComponentWeapon | undefined;
+        | ComponentWeapon
+        | undefined;
 
       if (hardpoint.category === HardpointCategoryEnum.WEAPONS && weapon) {
         if (!isGun(weapon)) continue;
