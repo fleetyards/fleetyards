@@ -40,6 +40,10 @@
     align-items: start;
     gap: 12px;
   }
+
+  .blueprint--stack &:not(:has(.blueprint__states)) {
+    grid-template-areas: "title link";
+  }
 }
 
 .blueprint__title {
@@ -129,8 +133,10 @@
   border-top: 0;
 }
 
+// Its own stacking context, so the pose loader stays under the page's chrome.
 .blueprint__views {
   position: relative;
+  isolation: isolate;
   min-width: 0;
 }
 

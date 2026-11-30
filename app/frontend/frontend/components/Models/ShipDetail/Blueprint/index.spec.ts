@@ -60,6 +60,10 @@ const drawn = (wrapper: ReturnType<typeof mountBlueprint>) =>
     wrapper.find(`[data-test='ship-blueprint-view-${key}']`).exists(),
   );
 
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
 describe("ShipDetailBlueprint", () => {
   it("draws every fleetchart view at one scale", () => {
     const wrapper = mountBlueprint();
@@ -129,8 +133,6 @@ describe("ShipDetailBlueprint", () => {
     await flushPromises();
 
     expect(drawnPose()).toBe("false");
-
-    vi.unstubAllGlobals();
   });
 
   it("offers no switch for a ship with one state", () => {

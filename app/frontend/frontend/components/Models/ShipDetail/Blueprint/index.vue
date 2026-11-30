@@ -86,13 +86,22 @@ const viewUrlsFor = (state: ModelStateEnum) => {
 // loaded, so the frames never take its sizes around the old pose's pictures.
 const drawnState = ref(props.state);
 
+// A picture that has not arrived by then is not waited on any longer: the pose
+// is drawn and the picture comes in when it does.
+const PRELOAD_TIMEOUT = 8000;
+
 const preload = (url: string) => {
   const image = new Image();
   image.src = url;
 
   if (typeof image.decode !== "function") return Promise.resolve();
 
-  return image.decode().catch(() => undefined);
+  return Promise.race([
+    image.decode().catch(() => undefined),
+    new Promise<void>((resolve) => {
+      setTimeout(resolve, PRELOAD_TIMEOUT);
+    }),
+  ]);
 };
 
 watch(
