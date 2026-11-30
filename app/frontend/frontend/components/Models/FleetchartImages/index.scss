@@ -58,6 +58,18 @@ $views-max-height: 240px;
   .fleetchart-views {
     grid-template-columns: 1fr;
   }
+
+  // One column is too narrow for the fleetchart scale to leave anything
+  // legible, so each view takes the column's width, as the folding views do.
+  .fleetchart-views .fleetchart-views__cell {
+    img,
+    &.small img {
+      width: 100%;
+      max-width: 100%;
+      max-height: $views-max-height;
+      object-fit: contain;
+    }
+  }
 }
 
 // No margin or padding of its own: Collapsed holds those at zero while it
