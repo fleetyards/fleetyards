@@ -27,16 +27,28 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: 12px 24px;
+
+  // A narrow drawing keeps the link in the top corner and gives the switch a
+  // row of its own under the title.
+  .blueprint--stack & {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "title link"
+      "states states";
+    align-items: start;
+    gap: 12px;
+  }
 }
 
-.blueprint__title,
-.blueprint__controls {
+.blueprint__title {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 12px;
+  grid-area: title;
+  margin-right: auto;
 }
 
 .blueprint__label {
@@ -58,6 +70,8 @@
 // A drawing's own switch: lines in the blueprint's blue rather than the site's
 // solid buttons, the picked state filled in.
 .blueprint__states {
+  grid-area: states;
+  justify-self: start;
   display: inline-flex;
   border: 1px solid rgba(150, 190, 230, 0.45);
   border-radius: 6px;
@@ -95,6 +109,7 @@
 }
 
 .blueprint__link {
+  grid-area: link;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -115,11 +130,21 @@
 }
 
 .blueprint__views {
+  position: relative;
+  min-width: 0;
+}
+
+.blueprint__arrangement {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--blueprint-row-gap);
-  min-width: 0;
+  transition: opacity 0.2s ease;
+
+  // Dimmed under the loader while the next pose's pictures load.
+  .blueprint__views--loading & {
+    opacity: 0.35;
+  }
 
   .blueprint--band & {
     flex-direction: row;
@@ -139,4 +164,18 @@
 .blueprint__row {
   display: flex;
   gap: var(--blueprint-end-gap);
+}
+
+.blueprint-pose-enter-active,
+.blueprint-pose-leave-active {
+  transition: opacity 0.2s ease;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.blueprint-pose-enter-from,
+.blueprint-pose-leave-to {
+  opacity: 0;
 }

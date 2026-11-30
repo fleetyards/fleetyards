@@ -1,4 +1,4 @@
-import { mount, RouterLinkStub } from "@vue/test-utils";
+import { flushPromises, mount, RouterLinkStub } from "@vue/test-utils";
 import type { ModelExtended } from "@/services/fyApi";
 
 vi.mock("@vueuse/core", async (importOriginal) => ({
@@ -98,6 +98,39 @@ describe("ShipDetailBlueprint", () => {
       .trigger("click");
 
     expect(wrapper.emitted("update:state")).toEqual([["landed"]]);
+  });
+
+  it("keeps the drawn pose until the next one's pictures have loaded", async () => {
+    let loaded = () => {};
+    const decoded = new Promise<void>((resolve) => {
+      loaded = resolve;
+    });
+    vi.stubGlobal(
+      "Image",
+      class {
+        src = "";
+        decode = () => decoded;
+      },
+    );
+
+    const wrapper = mountBlueprint(undefined, ["flight", "landed"]);
+    const drawnPose = () =>
+      wrapper
+        .find("[data-test='ship-blueprint-drawing']")
+        .attributes("aria-busy");
+
+    expect(drawnPose()).toBe("false");
+
+    await wrapper.setProps({ state: "landed" as never });
+
+    expect(drawnPose()).toBe("true");
+
+    loaded();
+    await flushPromises();
+
+    expect(drawnPose()).toBe("false");
+
+    vi.unstubAllGlobals();
   });
 
   it("offers no switch for a ship with one state", () => {
