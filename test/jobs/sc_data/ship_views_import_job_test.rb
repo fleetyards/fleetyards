@@ -728,6 +728,31 @@ module ScData
       assert_not @model.holo_texture.attached?
     end
 
+    test "dresses a variant from the lite listing on the base ship's lite textured holos" do
+      @model.update_columns(rsi_chassis_id: 4242)
+      variant = create(:model, rsi_chassis_id: 4242)
+      component = create(:component, category: "paints", sc_key: "paint_gladius_valiant", name: "Gladius Valiant Livery")
+      create(:hardpoint, parent: variant, component:)
+      publish_paints(
+        {"gladiusvaliant" => {items: ["paint_gladius_valiant"], base: "flight_textured_lite_gladiusvaliant.webp"}},
+        {
+          "flight_textured_lite.glb" => GLB,
+          "extended_textured_lite.glb" => GLB,
+          "landed_textured_lite.glb" => GLB,
+          "flight_textured_lite_gladiusvaliant.webp" => PNG
+        },
+        listing: "flight_textured_lite.json"
+      )
+
+      perform
+
+      variant.reload
+      assert_equal @model.holo_textured_lite.blob, variant.holo_textured_lite.blob
+      assert_equal @model.extended_holo_textured_lite.blob, variant.extended_holo_textured_lite.blob
+      assert_equal @model.landed_holo_textured_lite.blob, variant.landed_holo_textured_lite.blob
+      assert_equal "flight_textured_lite_gladiusvaliant.webp", variant.holo_texture_lite.filename.to_s
+    end
+
     test "keeps a liveried variant's own port transforms on the base ship's hull" do
       @model.update_columns(rsi_chassis_id: 4242)
       variant = create(:model, rsi_chassis_id: 4242)
