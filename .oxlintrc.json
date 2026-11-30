@@ -75,7 +75,7 @@
   },
   "overrides": [
     {
-      "files": ["app/frontend/**/*.{ts,vue}"],
+      "files": ["app/frontend/**/*.{js,ts,vue}"],
       "excludeFiles": [
         "app/frontend/frontend/pages/visual-tests/**",
         "app/frontend/**/visual.vue",
