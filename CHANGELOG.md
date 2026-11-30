@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.73.1](https://github.com/fleetyards/fleetyards/compare/v9.73.0...v9.73.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* **models:** keep each section's loader in its own space ([940a754](https://github.com/fleetyards/fleetyards/commit/940a754ddfb97b2b255f231bc7e570b32ce9fe9b))
+* **ship-detail:** centre the blueprint views ([c854365](https://github.com/fleetyards/fleetyards/commit/c8543658fc2967d49cb8ec7c1723cd22a8850d45))
+* **ship-detail:** lay the blueprint views out in whichever arrangement draws them largest ([efae357](https://github.com/fleetyards/fleetyards/commit/efae35729c9693f1b64641d8ed2bc34b4546bc42))
+
 ## [9.73.0](https://github.com/fleetyards/fleetyards/compare/v9.72.0...v9.73.0) (2026-11-29)
 
 
