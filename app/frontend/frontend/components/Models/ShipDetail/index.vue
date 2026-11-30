@@ -262,6 +262,8 @@ const advanced = computed(() => modelsStore.shipMetricsAdvanced);
 
 const PERFORMANCE_TARGET = "ship-detail-performance";
 
+const GROUPS_TARGET = "ship-detail-hardpoint-groups";
+
 // Whether the hardpoints' summary figures are on the page, which carry the
 // holds and services the stage strip then leaves out.
 const summaryShown = ref(false);
@@ -463,6 +465,7 @@ useResizeObserver(
         :model="model"
         :cargo-holds="cargoHolds"
         :summary-target="`#${PERFORMANCE_TARGET}`"
+        :groups-target="`#${GROUPS_TARGET}`"
         crew-positions
         inventory
         landing-services
@@ -470,6 +473,8 @@ useResizeObserver(
         class="ship-detail__hardpoints"
       />
     </div>
+
+    <div :id="GROUPS_TARGET" class="ship-detail__groups" />
   </div>
 </template>
 

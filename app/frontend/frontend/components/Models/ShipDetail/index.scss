@@ -40,7 +40,8 @@
   order: 1;
 }
 
-.ship-detail__performance:empty {
+.ship-detail__performance:empty,
+.ship-detail__groups:empty {
   display: none;
 }
 
@@ -216,6 +217,21 @@
     gap: 20px 24px;
   }
 
+  // In advanced mode the metrics cards take the hardpoints' place, and the
+  // hardpoint groups get a row of their own under them.
+  .ship-detail--advanced {
+    grid-template-areas:
+      "stage side"
+      "stage ."
+      "blueprint blueprint"
+      "hardpoints hardpoints"
+      "groups groups";
+  }
+
+  .ship-detail__groups {
+    grid-area: groups;
+  }
+
   .ship-detail__side {
     display: flex;
     flex-direction: column;
@@ -253,6 +269,14 @@
     grid-template-rows: auto;
     grid-template-areas: "hero rail";
     align-items: start;
+  }
+
+  // The metrics cards fill the rail beside the stage and the blueprint; the
+  // hardpoint groups run across the whole page under both.
+  .ship-detail--advanced {
+    grid-template-areas:
+      "hero rail"
+      "groups groups";
   }
 
   .ship-detail__hero {
