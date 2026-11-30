@@ -3,6 +3,8 @@
     "testdouble.vscode-standard-ruby",
     "Shopify.ruby-lsp",
     "Vue.volar",
+    "oxc.oxc-vscode",
+    "dbaeumer.vscode-eslint",
     "stylelint.vscode-stylelint",
     "aliariff.vscode-erb-beautify",
     "lokalise.i18n-ally"

@@ -12,7 +12,6 @@ export default defineConfig({
       httpClient: "axios",
       mock: true,
       clean: true,
-      prettier: true,
       override: {
         mutator: {
           path: "../axiosClient.ts",
@@ -40,7 +39,6 @@ export default defineConfig({
       httpClient: "axios",
       mock: true,
       clean: true,
-      prettier: true,
       override: {
         mutator: {
           path: "../axiosOAuthClient.ts",
@@ -63,7 +61,6 @@ export default defineConfig({
       httpClient: "axios",
       mock: true,
       clean: true,
-      prettier: true,
       override: {
         mutator: {
           path: "../axiosAdminClient.ts",

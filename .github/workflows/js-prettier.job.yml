@@ -1,4 +1,4 @@
-name: JS Prettier Job
+name: JS Format Job
 
 on:
   workflow_call:

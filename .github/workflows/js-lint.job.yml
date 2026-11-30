@@ -10,3 +10,4 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/workflows/js-setup-action
       - run: pnpm run lint:js
+      - run: pnpm run lint:vue
