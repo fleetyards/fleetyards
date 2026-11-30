@@ -34,7 +34,7 @@
     "knip": "knip"
   },
   "dependencies": {
-    "@anycable/core": "^1.1.7",
+    "@anycable/core": "^1.1.8",
     "@anycable/web": "^1.1.1",
     "@appsignal/javascript": "^1.6.1",
     "@appsignal/vue": "^1.1.7",
