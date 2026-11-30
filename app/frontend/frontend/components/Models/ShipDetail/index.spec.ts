@@ -100,6 +100,10 @@ beforeEach(() => {
   device.holoPhone = false;
 });
 
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
 describe("ShipDetail", () => {
   it("lays out every part of the page", async () => {
     const wrapper = await mountDetail();
@@ -218,8 +222,19 @@ describe("ShipDetail", () => {
       }),
     );
     expect(holoPaths(wrapper)).toEqual([]);
+  });
 
-    emit.mockRestore();
+  it("shows a phone the angled view of a ship without a store image", async () => {
+    device.phone = true;
+
+    const wrapper = await mountDetail({
+      model: {
+        ...model,
+        media: { ...model.media, storeImage: undefined },
+      } as unknown as ModelExtended,
+    });
+
+    expect(stills(wrapper)).toEqual(["https://example.test/angled.png"]);
   });
 
   it("leaves the holds to the summary only while it shows", async () => {

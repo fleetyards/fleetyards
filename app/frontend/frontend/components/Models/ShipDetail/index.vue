@@ -162,10 +162,14 @@ const angledImage = computed(() => {
 const holoOffered = computed(() => !!holoModel.value && holoAvailable.value);
 
 // With the 3D model off, a ship that has one shows its store image; one without
-// shows its angled view where it has one. A phone's hero always shows the
-// store image.
+// shows its angled view where it has one. A phone's hero shows the store image
+// wherever there is one.
+const angledStill = computed(() =>
+  mobile.value ? !props.model.media.storeImage : !holoModel.value,
+);
+
 const still = computed(() =>
-  !mobile.value && !holoModel.value && angledImage.value
+  angledStill.value && angledImage.value
     ? { url: angledImage.value, angled: true }
     : { url: storeImage.value, angled: false },
 );

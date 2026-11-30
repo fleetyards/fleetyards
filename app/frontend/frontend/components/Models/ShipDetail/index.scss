@@ -102,8 +102,9 @@
 }
 
 // From a desktop up: the stage in its frame with the figures over it, and the
-// grid the wider layouts below rearrange.
-@media (min-width: $desktop-breakpoint) {
+// grid the wider layouts below rearrange. One pixel past the breakpoint, where
+// the scripts stop treating the window as a phone's and draw the 3D model.
+@media (min-width: $desktop-breakpoint + 1px) {
   .ship-detail {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas:
@@ -201,7 +202,7 @@
 // filled and the description can open up without covering the model. The
 // blueprint runs the full width under both. The rows grow when the column
 // runs past the stage; the stage and what lies over it keep its own height.
-@media (min-width: $desktop-breakpoint) {
+@media (min-width: $desktop-breakpoint + 1px) {
   .ship-detail {
     --ship-detail-stage-height: clamp(620px, calc(100vh - 160px), 1000px);
 
