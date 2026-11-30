@@ -4,7 +4,11 @@ import { VueQueryPlugin } from "@tanstack/vue-query";
 import { createMemoryHistory, createRouter } from "vue-router";
 import type { ModelExtended } from "@/services/fyApi";
 
-const device = vi.hoisted(() => ({ phone: false, lowPower: false }));
+const device = vi.hoisted(() => ({
+  phone: false,
+  lowPower: false,
+  holoPhone: false,
+}));
 
 const holoViewerStub = vi.hoisted(() => ({
   name: "HoloViewer",
@@ -26,13 +30,14 @@ vi.mock("@/shared/composables/useLowPowerDevice", () => ({
 }));
 
 vi.mock("@/frontend/composables/useFeatures", () => ({
-  useFeatures: () => ({ isFeatureEnabled: () => false }),
+  useFeatures: () => ({ isFeatureEnabled: () => device.holoPhone }),
 }));
 
 vi.mock("@/shared/composables/useI18n", () => ({
   useI18n: () => ({ t: (key: string) => key }),
 }));
 
+import { useComlink } from "@/shared/composables/useComlink";
 import ShipDetail from "./index.vue";
 
 const model = {
@@ -92,6 +97,7 @@ afterAll(() => {
 beforeEach(() => {
   device.phone = false;
   device.lowPower = false;
+  device.holoPhone = false;
 });
 
 describe("ShipDetail", () => {
@@ -188,6 +194,32 @@ describe("ShipDetail", () => {
     expect(wrapper.find("[data-test='ship-detail-holo-toggle']").exists()).toBe(
       false,
     );
+  });
+
+  it("shows a phone the store image and opens its 3D model full screen", async () => {
+    device.phone = true;
+    device.holoPhone = true;
+    const emit = vi.spyOn(useComlink(), "emit");
+
+    const wrapper = await mountDetail();
+
+    expect(holoPaths(wrapper)).toEqual([]);
+    expect(stills(wrapper)).toEqual(["https://example.test/store.jpg"]);
+
+    await wrapper
+      .find("[data-test='ship-detail-holo-toggle']")
+      .trigger("click");
+
+    expect(emit).toHaveBeenCalledWith(
+      "open-modal",
+      expect.objectContaining({
+        fullscreen: true,
+        props: expect.objectContaining({ model }),
+      }),
+    );
+    expect(holoPaths(wrapper)).toEqual([]);
+
+    emit.mockRestore();
   });
 
   it("leaves the holds to the summary only while it shows", async () => {
