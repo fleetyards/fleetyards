@@ -77,6 +77,9 @@ type Props = {
   // A selector the summary figures move to when a layout shows them apart from
   // the hardpoint cards; there they stay in advanced mode too.
   summaryTarget?: string;
+  // A selector the hardpoint groups move to in advanced mode, where the
+  // metrics cards fill the layout's column and the groups need a wider one.
+  groupsTarget?: string;
   // Give the crew positions a card in advanced mode, where the page has no
   // list of its own for them.
   crewPositions?: boolean;
@@ -93,6 +96,7 @@ const props = withDefaults(defineProps<Props>(), {
   crafted: undefined,
   loadoutId: undefined,
   summaryTarget: undefined,
+  groupsTarget: undefined,
   crewPositions: false,
   landingServices: false,
   inventory: false,
@@ -601,79 +605,93 @@ useMetricsMasonry(metricsGrid);
           />
         </a>
       </div>
-      <div class="hardpoints__toolbar">
-        <BtnGroup v-if="!fitting" segmented class="hardpoints__source">
-          <Btn
-            :active="source === HardpointSourceEnum.GAME_FILES"
-            :disabled="!model.inGame"
-            @click="source = HardpointSourceEnum.GAME_FILES"
-          >
-            {{
-              t(`labels.hardpoint.sources.${HardpointSourceEnum.GAME_FILES}`)
-            }}
-          </Btn>
-          <Btn
-            :active="source === HardpointSourceEnum.SHIP_MATRIX"
-            @click="source = HardpointSourceEnum.SHIP_MATRIX"
-          >
-            {{
-              t(`labels.hardpoint.sources.${HardpointSourceEnum.SHIP_MATRIX}`)
-            }}
-          </Btn>
-        </BtnGroup>
-        <Btn
-          v-if="shownGroups.length && source === HardpointSourceEnum.GAME_FILES"
-          class="hardpoints__fold-all"
-          :variant="BtnVariantsEnum.BARE"
-          data-test="hardpoints-fold-all"
-          @click="toggleAllGroups"
-        >
-          {{
-            t(
-              allCollapsed
-                ? "labels.hardpoints.expandAll"
-                : "labels.hardpoints.collapseAll",
-            )
-          }}
-          <i
-            class="fa-solid"
-            :class="allCollapsed ? 'fa-chevron-down' : 'fa-chevron-up'"
-            aria-hidden="true"
-          />
-        </Btn>
-      </div>
-      <div
-        class="hardpoints__list"
-        :class="{ 'hardpoints__list--loading': isLoading || isFetching }"
+      <Teleport
+        :to="groupsTarget || 'body'"
+        :disabled="!groupsTarget || !metricsAdvanced"
+        defer
       >
-        <!-- First, so it sits at the top of the slot rather than after the
+        <div class="hardpoints__groups" data-test="hardpoints-groups">
+          <div class="hardpoints__toolbar">
+            <BtnGroup v-if="!fitting" segmented class="hardpoints__source">
+              <Btn
+                :active="source === HardpointSourceEnum.GAME_FILES"
+                :disabled="!model.inGame"
+                @click="source = HardpointSourceEnum.GAME_FILES"
+              >
+                {{
+                  t(
+                    `labels.hardpoint.sources.${HardpointSourceEnum.GAME_FILES}`,
+                  )
+                }}
+              </Btn>
+              <Btn
+                :active="source === HardpointSourceEnum.SHIP_MATRIX"
+                @click="source = HardpointSourceEnum.SHIP_MATRIX"
+              >
+                {{
+                  t(
+                    `labels.hardpoint.sources.${HardpointSourceEnum.SHIP_MATRIX}`,
+                  )
+                }}
+              </Btn>
+            </BtnGroup>
+            <Btn
+              v-if="
+                shownGroups.length && source === HardpointSourceEnum.GAME_FILES
+              "
+              class="hardpoints__fold-all"
+              :variant="BtnVariantsEnum.BARE"
+              data-test="hardpoints-fold-all"
+              @click="toggleAllGroups"
+            >
+              {{
+                t(
+                  allCollapsed
+                    ? "labels.hardpoints.expandAll"
+                    : "labels.hardpoints.collapseAll",
+                )
+              }}
+              <i
+                class="fa-solid"
+                :class="allCollapsed ? 'fa-chevron-down' : 'fa-chevron-up'"
+                aria-hidden="true"
+              />
+            </Btn>
+          </div>
+          <div
+            class="hardpoints__list"
+            :class="{ 'hardpoints__list--loading': isLoading || isFetching }"
+          >
+            <!-- First, so it sits at the top of the slot rather than after the
              rows a refetch keeps on screen. -->
-        <Loader :loading="isLoading || isFetching" />
-        <div
-          v-if="shownHardpoints?.length"
-          class="hardpoints__columns"
-          :style="{ '--hardpoint-columns': columns.length }"
-        >
-          <div v-for="(groups, column) in columns" :key="column">
-            <HardpointGroup
-              v-for="group in groups"
-              :key="group"
-              :group="group"
-              :hardpoints="hardpointsForGroup(group)"
-              :fitted="fittedByGroup[group] ?? []"
-              :summary-only="source === HardpointSourceEnum.SHIP_MATRIX"
-            />
+            <Loader :loading="isLoading || isFetching" />
+            <div
+              v-if="shownHardpoints?.length"
+              class="hardpoints__columns"
+              :style="{ '--hardpoint-columns': columns.length }"
+            >
+              <div v-for="(groups, column) in columns" :key="column">
+                <HardpointGroup
+                  v-for="group in groups"
+                  :key="group"
+                  :group="group"
+                  :hardpoints="hardpointsForGroup(group)"
+                  :fitted="fittedByGroup[group] ?? []"
+                  :summary-only="source === HardpointSourceEnum.SHIP_MATRIX"
+                />
+              </div>
+            </div>
+            <div v-else-if="!isLoading && !isFetching" class="row">
+              <div class="col-12">
+                <Empty
+                  :name="t('resources.hardpoints')"
+                  :variant="EmptyVariantsEnum.BOX"
+                />
+              </div>
+            </div>
           </div>
         </div>
-        <div v-else-if="!isLoading && !isFetching" class="row">
-          <div class="col-12">
-            <Empty
-              :name="t('resources.hardpoints')"
-              :variant="EmptyVariantsEnum.BOX"
-            />
-          </div>
-        </div>
-      </div>
+      </Teleport>
     </div>
   </div>
 </template>

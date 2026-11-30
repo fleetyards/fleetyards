@@ -140,6 +140,54 @@ describe("Hardpoints with a loadout's fitting", () => {
     target.remove();
   });
 
+  it("moves the hardpoint groups to the target a layout gives it in advanced mode", async () => {
+    const target = document.createElement("div");
+    target.id = "groups-target";
+    document.body.appendChild(target);
+
+    const wrapper = await mountWithDefaults(Component, {
+      props: {
+        model: { ...model, metrics: { hullHealth: 1000 } },
+        fitting: [moduleSlot],
+        groupsTarget: "#groups-target",
+      },
+      initialState: { models: { shipMetricsAdvanced: true } },
+      attachTo: document.body,
+    });
+
+    expect(
+      target.querySelector("[data-test='hardpoints-groups']"),
+    ).not.toBeNull();
+    expect(wrapper.findComponent({ name: "ModelCombatMetrics" }).exists()).toBe(
+      true,
+    );
+    expect(target.querySelector(".metrics-grid")).toBeNull();
+
+    wrapper.unmount();
+    target.remove();
+  });
+
+  it("keeps the hardpoint groups in place outside advanced mode", async () => {
+    const target = document.createElement("div");
+    target.id = "simple-groups-target";
+    document.body.appendChild(target);
+
+    const wrapper = await mountWithDefaults(Component, {
+      props: {
+        model: { ...model, metrics: { hullHealth: 1000 } },
+        fitting: [moduleSlot],
+        groupsTarget: "#simple-groups-target",
+      },
+      attachTo: document.body,
+    });
+
+    expect(target.children).toHaveLength(0);
+    expect(wrapper.find("[data-test='hardpoints-groups']").exists()).toBe(true);
+
+    wrapper.unmount();
+    target.remove();
+  });
+
   it("shows the fitting's figures whatever the model's in-game flag", async () => {
     const wrapper = await mountWithDefaults(Component, {
       props: {
