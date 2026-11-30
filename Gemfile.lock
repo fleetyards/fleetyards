@@ -218,7 +218,7 @@ GEM
     doorkeeper-jwt (0.4.5)
       doorkeeper (>= 5.4)
       jwt (>= 2.1)
-    doorkeeper-openid_connect (2.1.0)
+    doorkeeper-openid_connect (2.1.1)
       doorkeeper (>= 5.5, < 7.0)
       jwt (>= 2.5)
     dotenv (3.2.0)
@@ -357,7 +357,7 @@ GEM
       hana (~> 1.3)
       regexp_parser (~> 2.0)
       simpleidn (~> 0.2)
-    jwt (3.3.0)
+    jwt (3.3.2)
       base64
     kamal (2.11.0)
       activesupport (>= 7.0)
@@ -1078,7 +1078,7 @@ CHECKSUMS
   domain_name (0.6.20240107) sha256=5f693b2215708476517479bf2b3802e49068ad82167bcd2286f899536a17d933
   doorkeeper (5.9.10) sha256=6345423418223edb196d1609dc31165315e40b96945ab2c77850b98eea3f1375
   doorkeeper-jwt (0.4.5) sha256=f4c5d3da1889f53b9199eea1adc74e0ba2b4ef854e65b0498be531e6c4499c14
-  doorkeeper-openid_connect (2.1.0) sha256=3efdaae7438262ddd01e3efb3a0b31139dc62837f5629be69f9307cf8102246e
+  doorkeeper-openid_connect (2.1.1) sha256=4b886db444feca70ca399e65d76b97a236640a827a11857ca92dec089d606b0c
   dotenv (3.2.0) sha256=e375b83121ea7ca4ce20f214740076129ab8514cd81378161f11c03853fe619d
   dotenv-rails (3.2.0) sha256=657e25554ba622ffc95d8c4f1670286510f47f2edda9f68293c3f661b303beab
   drb (2.2.3) sha256=0b00d6fdb50995fe4a45dea13663493c841112e4068656854646f418fda13373
@@ -1137,7 +1137,7 @@ CHECKSUMS
   json (3.2.0) sha256=4a4e222a9ee6ffb296ab3171b6b39d85fec83afc4e7b57eee17edf68c74aec87
   json-jwt (1.17.0) sha256=6ff99026b4c54281a9431179f76ceb81faa14772d710ef6169785199caadc4cc
   json_schemer (2.5.0) sha256=2f01fb4cce721a4e08dd068fc2030cffd0702a7f333f1ea2be6e8991f00ae396
-  jwt (3.3.0) sha256=44cc34fbc341c148233cf66641522b4bce0dfb1ce55e8073f05c56f44f4ee546
+  jwt (3.3.2) sha256=8240002e6f9a68fd5b9a05ed5cc1493ac90bfdcfd8ff10faa3831f67f7fb60ad
   kamal (2.11.0) sha256=1408864425e0dec7e0a14d712a3b13f614e9f3a425b7661d3f9d287a51d7dd75
   kaminari (1.3.3) sha256=92e59eebb4da655136e631435bb339088449183b1c677fc52bc00d4792dfd0de
   kaminari-actionview (1.3.3) sha256=c4a3938d920d7149989ec2044580c64256f5280bf441c80bb077c4fd88500960
