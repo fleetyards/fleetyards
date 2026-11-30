@@ -6,9 +6,12 @@ export default {
 
 <script lang="ts" setup>
 import {
+  LOADOUT_ELEVATION,
   STAGE_AZIMUTH,
   STAGE_FRAMING_AZIMUTH,
 } from "@/shared/components/HoloViewer/stagePose";
+import ModelLoadoutHolo from "@/frontend/components/Models/LoadoutHolo/index.vue";
+import { useLoadoutHolo } from "@/frontend/composables/useLoadoutHolo";
 import Btn from "@/shared/components/base/Btn/index.vue";
 import HoloViewerModal from "@/shared/components/HoloViewer/Modal/index.vue";
 import { FeatureFlagName, type Model } from "@/services/fyApi";
@@ -74,6 +77,13 @@ if (props.syncQuery) {
   }));
 }
 
+const {
+  loadoutHolo,
+  loadoutHoloAvailable,
+  loadoutHoloShown,
+  toggleLoadoutHolo,
+} = useLoadoutHolo(() => props.model.slug, true, texturedHolo);
+
 // A textured holo that will not draw falls back to the plain one, and the
 // address with it, so a copied link does not carry the failure on.
 const holoUnavailable = () => {
@@ -91,6 +101,16 @@ const quickLookOpen = ref(false);
     :suspended="quickLookOpen"
     @unavailable="holoUnavailable"
   >
+    <template v-if="loadoutHoloShown" #viewer>
+      <ModelLoadoutHolo
+        :model-slug="model.slug"
+        :azimuth="STAGE_AZIMUTH"
+        :framing-azimuth="STAGE_FRAMING_AZIMUTH"
+        :orbit-elevation="LOADOUT_ELEVATION"
+        test-id="model-holo-modal-loadout-holo"
+        @unavailable="loadoutHolo = false"
+      />
+    </template>
     <template #groups>
       <BtnGroup
         v-if="holoStates.length > 1"
@@ -130,6 +150,17 @@ const quickLookOpen = ref(false);
           in-control
           compact
         />
+      </Btn>
+      <Btn
+        v-if="loadoutHoloAvailable"
+        v-tooltip="t('labels.loadoutHolo')"
+        :active="loadoutHoloShown"
+        :aria-label="t('labels.loadoutHolo')"
+        :aria-pressed="loadoutHoloShown"
+        data-test="model-holo-modal-loadout"
+        @click="toggleLoadoutHolo"
+      >
+        <i class="fa-duotone fa-crosshairs" />
       </Btn>
       <ModelHoloPaintMenu
         v-if="texturedHoloAvailable && texturedHolo && holoPaints.length"

@@ -53,8 +53,10 @@ const close = () => {
         <AppModalCloseBtn data-test="holo-viewer-modal-close" @click="close" />
       </BtnGroup>
     </div>
+    <!-- A viewer of the caller's own, drawing more than the models. -->
+    <slot v-if="!suspended && $slots.viewer" name="viewer" />
     <HoloViewer
-      v-if="!suspended"
+      v-else-if="!suspended"
       :models="models"
       :autoRotate="false"
       :azimuth="azimuth"

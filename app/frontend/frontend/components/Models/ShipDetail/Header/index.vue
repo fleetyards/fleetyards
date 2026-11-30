@@ -7,7 +7,6 @@ export default {
 <script lang="ts" setup>
 import { ModelProductionStatusEnum, type Model } from "@/services/fyApi";
 import { useI18n } from "@/shared/composables/useI18n";
-import { useClampedText } from "@/shared/composables/useClampedText";
 import { fociText } from "@/shared/utils/Foci";
 
 interface Props {
@@ -41,45 +40,6 @@ const tags = computed(() =>
 const flightReady = computed(
   () => props.model.productionStatus === ModelProductionStatusEnum.FLIGHT_READY,
 );
-
-const descriptionEl = ref<HTMLElement>();
-
-const { expanded, overflows } = useClampedText(descriptionEl, () => [
-  props.model.slug,
-  props.model.description,
-]);
-
-// The text's full height, so opening and closing it ease rather than jump.
-// Once open it lets go of the height, so a narrower window that wraps the
-// text to more lines does not cut it.
-const fullHeight = ref(0);
-
-const settled = ref(false);
-
-const maxHeight = computed(() => {
-  if (!expanded.value) return undefined;
-
-  return settled.value ? "none" : `${fullHeight.value}px`;
-});
-
-const toggleDescription = () => {
-  fullHeight.value = descriptionEl.value?.scrollHeight ?? 0;
-  settled.value = false;
-
-  if (!expanded.value) {
-    expanded.value = true;
-    return;
-  }
-
-  // From the height it has now rather than "none", which does not ease.
-  requestAnimationFrame(() => {
-    expanded.value = false;
-  });
-};
-
-const descriptionEased = () => {
-  settled.value = expanded.value;
-};
 </script>
 
 <template>
@@ -125,38 +85,10 @@ const descriptionEased = () => {
     </p>
     <div v-if="model.description" class="ship-header__description">
       <!-- eslint-disable-next-line vue/no-v-html -->
-      <p
-        ref="descriptionEl"
-        :class="{ 'ship-header__text--clamped': !expanded }"
-        :style="{ maxHeight }"
-        class="ship-header__text"
-        v-html="model.description"
-        @transitionend="descriptionEased"
-      />
+      <p class="ship-header__text" v-html="model.description" />
     </div>
-    <div
-      v-if="overflows || expanded || model.lastUpdatedAt"
-      class="ship-header__meta"
-    >
-      <button
-        v-if="overflows || expanded"
-        type="button"
-        :aria-expanded="expanded"
-        class="ship-header__more"
-        @click="toggleDescription"
-      >
-        {{ expanded ? t("actions.readLess") : t("actions.readMore") }}
-        <i
-          class="fa-solid"
-          :class="expanded ? 'fa-chevron-up' : 'fa-chevron-down'"
-          aria-hidden="true"
-        />
-      </button>
-      <span
-        v-if="model.lastUpdatedAt"
-        class="ship-header__updated"
-        data-test="ship-detail-updated"
-      >
+    <div v-if="model.lastUpdatedAt" class="ship-header__meta">
+      <span class="ship-header__updated" data-test="ship-detail-updated">
         {{ t("model.lastUpdatedAt") }} {{ model.lastUpdatedAtLabel }}
       </span>
     </div>
@@ -292,23 +224,9 @@ const descriptionEased = () => {
   line-height: 1.5rem;
   color: $text-color;
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
-
-  max-height: 3rem;
-  overflow: hidden;
-  transition: max-height 0.3s ease;
-
-  // Two lines, the second fading out where the text goes on.
-  &--clamped {
-    mask-image: linear-gradient(to bottom, #000 55%, transparent);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-  }
 }
 
-// Across the header, the date against its right edge like the actions under
-// it.
+// The date against the header's right edge, like the actions under it.
 .ship-header__meta {
   display: flex;
   flex-wrap: wrap;
@@ -331,46 +249,6 @@ const descriptionEased = () => {
 @media (min-width: $desktop-breakpoint) {
   .ship-header__description {
     max-width: none;
-  }
-}
-
-// An ultrawide rail has the room for the whole text.
-@media (min-width: map-get($grid-breakpoints, xxl)) {
-  .ship-header__text {
-    max-height: none;
-    mask-image: none;
-  }
-
-  .ship-header__more {
-    display: none;
-  }
-}
-
-// A quiet toggle under the text it opens, not a button that competes with
-// the actions.
-.ship-header__more {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-text-dim);
-  font-size: 0.8125rem;
-  cursor: pointer;
-
-  i {
-    font-size: 0.625rem;
-  }
-
-  &:hover {
-    color: var(--color-lifted);
-  }
-
-  &:focus-visible {
-    outline: 1px solid $primary;
-    outline-offset: 3px;
-    border-radius: 4px;
   }
 }
 </style>

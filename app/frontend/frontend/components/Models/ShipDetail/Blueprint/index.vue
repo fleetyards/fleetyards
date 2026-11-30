@@ -23,6 +23,7 @@ import {
   blueprintLayout,
   blueprintVariant,
 } from "./layout";
+import Loader from "@/shared/components/Loader/index.vue";
 import BlueprintView from "./View/index.vue";
 
 interface Props {
@@ -58,21 +59,75 @@ useResizeObserver(views, (entries) => {
 
 const variant = computed(() => blueprintVariant(viewsWidth.value));
 
-const metrics = computed(() => modelStateMetrics(props.model, props.state));
-
 const pickUrl = (colored?: MediaFile, regular?: MediaFile) =>
   colored?.largeUrl ?? regular?.largeUrl;
 
-const fleetchartUrl = (view: ModelViewEnum) => {
-  const { colored, regular } = modelStateView(props.model, props.state, view);
+const viewUrlsFor = (state: ModelStateEnum) => {
+  const url = (view: ModelViewEnum) => {
+    const { colored, regular } = modelStateView(props.model, state, view);
 
-  return pickUrl(colored, regular);
+    return pickUrl(colored, regular);
+  };
+
+  const urls: Partial<Record<BlueprintViewKey, string>> = {
+    top: url(ModelViewEnum.TOP),
+    side: url(ModelViewEnum.PORT),
+    front: url(ModelViewEnum.FRONT),
+  };
+
+  if (modelStateShowsRearViews(props.model, state)) {
+    urls.rear = url(ModelViewEnum.REAR);
+  }
+
+  return urls;
 };
 
-const showsRear = computed(
-  () =>
-    modelStateShowsRearViews(props.model, props.state) &&
-    !!fleetchartUrl(ModelViewEnum.REAR),
+// The pose the views are drawn in. A new pose waits until its pictures have
+// loaded, so the frames never take its sizes around the old pose's pictures.
+const drawnState = ref(props.state);
+
+// A picture that has not arrived by then is not waited on any longer: the pose
+// is drawn and the picture comes in when it does.
+const PRELOAD_TIMEOUT = 8000;
+
+const preload = (url: string) => {
+  const image = new Image();
+  image.src = url;
+
+  if (typeof image.decode !== "function") return Promise.resolve();
+
+  return Promise.race([
+    image.decode().catch(() => undefined),
+    new Promise<void>((resolve) => {
+      setTimeout(resolve, PRELOAD_TIMEOUT);
+    }),
+  ]);
+};
+
+watch(
+  () => props.state,
+  async (state) => {
+    await Promise.all(
+      Object.values(viewUrlsFor(state))
+        .filter((url): url is string => !!url)
+        .map(preload),
+    );
+
+    if (props.state === state) drawnState.value = state;
+  },
+);
+
+watch(
+  () => props.model.slug,
+  () => {
+    drawnState.value = props.state;
+  },
+);
+
+const poseLoading = computed(() => props.state !== drawnState.value);
+
+const metrics = computed(() =>
+  modelStateMetrics(props.model, drawnState.value),
 );
 
 // What the views are drawn at: the fleetchart's own length and beam, which is
@@ -83,19 +138,7 @@ const dimensions = computed(() => ({
   height: Number(metrics.value.height) || 0,
 }));
 
-const viewUrls = computed(() => {
-  const urls: Partial<Record<BlueprintViewKey, string>> = {
-    top: fleetchartUrl(ModelViewEnum.TOP),
-    side: fleetchartUrl(ModelViewEnum.PORT),
-    front: fleetchartUrl(ModelViewEnum.FRONT),
-  };
-
-  if (showsRear.value) {
-    urls.rear = fleetchartUrl(ModelViewEnum.REAR);
-  }
-
-  return urls;
-});
+const viewUrls = computed(() => viewUrlsFor(drawnState.value));
 
 const viewKeys = computed(() =>
   (Object.keys(viewUrls.value) as BlueprintViewKey[]).filter(
@@ -228,67 +271,79 @@ const bandStyle = {
         />
         <span class="blueprint__caption">{{ scaleLabel }}</span>
       </div>
-      <div class="blueprint__controls">
-        <div
-          v-if="states.length > 1"
-          class="blueprint__states"
-          role="radiogroup"
-          :aria-label="t('labels.shipDetail.blueprint')"
-          data-test="model-holo-states"
+      <div
+        v-if="states.length > 1"
+        class="blueprint__states"
+        role="radiogroup"
+        :aria-label="t('labels.shipDetail.blueprint')"
+        data-test="model-holo-states"
+      >
+        <button
+          v-for="modelState in states"
+          :key="modelState"
+          type="button"
+          role="radio"
+          class="blueprint__state"
+          :class="{ 'blueprint__state--on': state === modelState }"
+          :aria-checked="state === modelState"
+          :data-test="`model-holo-state-${modelState}`"
+          @click="emit('update:state', modelState)"
         >
-          <button
-            v-for="modelState in states"
-            :key="modelState"
-            type="button"
-            role="radio"
-            class="blueprint__state"
-            :class="{ 'blueprint__state--on': state === modelState }"
-            :aria-checked="state === modelState"
-            :data-test="`model-holo-state-${modelState}`"
-            @click="emit('update:state', modelState)"
-          >
-            {{ t(`labels.model.state.${modelState}`) }}
-          </button>
-        </div>
-        <RouterLink
-          :to="{ name: 'ship-views', params: { slug: model.slug } }"
-          class="blueprint__link"
-          data-test="ship-blueprint-views"
-        >
-          {{ t("nav.shipViews") }}
-          <i class="fa-light fa-arrow-right" aria-hidden="true" />
-        </RouterLink>
+          {{ t(`labels.model.state.${modelState}`) }}
+        </button>
       </div>
+      <RouterLink
+        :to="{ name: 'ship-views', params: { slug: model.slug } }"
+        class="blueprint__link"
+        data-test="ship-blueprint-views"
+      >
+        {{ t("nav.shipViews") }}
+        <i class="fa-light fa-arrow-right" aria-hidden="true" />
+      </RouterLink>
     </header>
 
-    <div ref="views" class="blueprint__views">
-      <template v-if="hasViews">
+    <div
+      ref="views"
+      class="blueprint__views"
+      :class="{ 'blueprint__views--loading': poseLoading }"
+      :aria-busy="poseLoading"
+      data-test="ship-blueprint-drawing"
+    >
+      <Loader :loading="poseLoading" relative />
+      <Transition name="blueprint-pose" mode="out-in">
         <div
-          v-for="(column, index) in columns"
-          :key="index"
-          class="blueprint__column"
+          v-if="hasViews"
+          :key="drawnState"
+          class="blueprint__arrangement"
+          data-test="ship-blueprint-arrangement"
         >
-          <template v-for="group in column" :key="group.join()">
-            <div class="blueprint__row">
-              <BlueprintView
-                v-for="view in group
-                  .map(viewByKey)
-                  .filter(isDrawn)
-                  .filter(isSized)"
-                :key="view.key"
-                :caption="t(`labels.shipDetail.views.${view.key}`)"
-                :url="view.url"
-                :alt="`${model.name} ${t(`labels.shipDetail.views.${view.key}`)}`"
-                :width="view.width"
-                :height="view.height"
-                :horizontal="view.horizontal"
-                :vertical="view.vertical"
-                :data-test="`ship-blueprint-view-${view.key}`"
-              />
-            </div>
-          </template>
+          <div
+            v-for="(column, index) in columns"
+            :key="index"
+            class="blueprint__column"
+          >
+            <template v-for="group in column" :key="group.join()">
+              <div class="blueprint__row">
+                <BlueprintView
+                  v-for="view in group
+                    .map(viewByKey)
+                    .filter(isDrawn)
+                    .filter(isSized)"
+                  :key="view.key"
+                  :caption="t(`labels.shipDetail.views.${view.key}`)"
+                  :url="view.url"
+                  :alt="`${model.name} ${t(`labels.shipDetail.views.${view.key}`)}`"
+                  :width="view.width"
+                  :height="view.height"
+                  :horizontal="view.horizontal"
+                  :vertical="view.vertical"
+                  :data-test="`ship-blueprint-view-${view.key}`"
+                />
+              </div>
+            </template>
+          </div>
         </div>
-      </template>
+      </Transition>
     </div>
   </section>
 </template>

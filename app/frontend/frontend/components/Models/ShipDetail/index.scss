@@ -20,9 +20,9 @@
   display: contents;
 }
 
-// A phone: everything in one column -- the header and the actions sit with the
-// panels in the markup, so the order puts them back around the stage -- and
-// the referral hint after the hardpoints.
+// A phone or tablet: everything in one column -- the header and the actions sit
+// with the panels in the markup, so the order puts them back around the stage
+// -- and the referral hint after the hardpoints.
 .ship-detail__header {
   order: -3;
 }
@@ -44,12 +44,14 @@
   display: none;
 }
 
+// Below a desktop the stage is a picture across the page, as on a vehicle's
+// page; its 3D model opens full screen.
 .ship-detail__stage {
   position: relative;
-  height: 320px;
+  height: clamp(200px, 45vw, 360px);
+  margin-inline: -15px;
   overflow: hidden;
-  border: 1px solid var(--color-edge-soft);
-  border-radius: 16px;
+  border-block: 1px solid var(--color-edge-soft);
   background: radial-gradient(
     ellipse 60% 55% at 50% 45%,
     rgba($primary, 0.16),
@@ -99,9 +101,10 @@
   height: 16px;
 }
 
-// A tablet: the header and the figures over the stage, the actions under it,
-// the summary figures across under them.
-@media (min-width: 576px) {
+// From a desktop up: the stage in its frame with the figures over it, and the
+// grid the wider layouts below rearrange. One pixel past the breakpoint, where
+// the scripts stop treating the window as a phone's and draw the 3D model.
+@media (min-width: $desktop-breakpoint + 1px) {
   .ship-detail {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas:
@@ -119,10 +122,6 @@
     order: 0;
   }
 
-  .ship-detail {
-    --ship-detail-stage-height: 640px;
-  }
-
   .ship-detail__stage {
     --holo-viewer-actions-bottom: calc(
       var(--ship-detail-inset) + var(--ship-detail-figures-height) + 12px
@@ -132,6 +131,9 @@
     grid-area: stage;
     align-self: start;
     height: var(--ship-detail-stage-height);
+    margin-inline: 0;
+    border: 1px solid var(--color-edge-soft);
+    border-radius: 16px;
   }
 
   .ship-detail__header {
@@ -200,7 +202,7 @@
 // filled and the description can open up without covering the model. The
 // blueprint runs the full width under both. The rows grow when the column
 // runs past the stage; the stage and what lies over it keep its own height.
-@media (min-width: $desktop-breakpoint) {
+@media (min-width: $desktop-breakpoint + 1px) {
   .ship-detail {
     --ship-detail-stage-height: clamp(620px, calc(100vh - 160px), 1000px);
 

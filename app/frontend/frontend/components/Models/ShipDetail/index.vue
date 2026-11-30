@@ -36,6 +36,7 @@ import {
 import { useModelsStore } from "@/frontend/stores/models";
 import { useSessionStore } from "@/frontend/stores/session";
 import { useI18n } from "@/shared/composables/useI18n";
+import { useComlink } from "@/shared/composables/useComlink";
 import { useMobile } from "@/shared/composables/useMobile";
 import { useLowPowerDevice } from "@/shared/composables/useLowPowerDevice";
 import { useWebpCheck } from "@/shared/composables/useWebpCheck";
@@ -95,9 +96,12 @@ const holoAvailable = computed(
 );
 
 // The stage shows the 3D model while the reader has it on, a still otherwise.
+// A phone's stage is a picture only: its 3D model opens full screen.
 const holoOn = ref(true);
 
-const holoOpen = computed(() => holoOn.value && holoAvailable.value);
+const holoOpen = computed(
+  () => holoOn.value && holoAvailable.value && !mobile.value,
+);
 
 const {
   texturedHolo,
@@ -158,12 +162,42 @@ const angledImage = computed(() => {
 const holoOffered = computed(() => !!holoModel.value && holoAvailable.value);
 
 // With the 3D model off, a ship that has one shows its store image; one without
-// shows its angled view where it has one.
+// shows its angled view where it has one. A phone's hero shows the store image
+// wherever there is one.
+const angledStill = computed(() =>
+  mobile.value ? !props.model.media.storeImage : !holoModel.value,
+);
+
 const still = computed(() =>
-  !holoModel.value && angledImage.value
+  angledStill.value && angledImage.value
     ? { url: angledImage.value, angled: true }
     : { url: storeImage.value, angled: false },
 );
+
+const comlink = useComlink();
+
+const openHoloModal = () => {
+  if (!holoModel.value) return;
+
+  comlink.emit("open-modal", {
+    component: () => import("@/frontend/components/Models/HoloModal/index.vue"),
+    fullscreen: true,
+    props: {
+      model: props.model,
+      textured: !!holoModel.value.textured,
+      paintId: holoPaintId.value,
+    },
+  });
+};
+
+const toggleHolo = () => {
+  if (mobile.value) {
+    openHoloModal();
+    return;
+  }
+
+  holoOn.value = !holoOn.value;
+};
 
 // A new ship starts with the 3D model where the device takes it; a state switch
 // keeps the reader's choice.
@@ -286,11 +320,11 @@ useResizeObserver(
 
         <Btn
           v-if="holoOffered"
-          :active="holoOn"
-          :aria-pressed="holoOn"
+          :active="holoOpen"
+          :aria-pressed="mobile ? undefined : holoOn"
           class="ship-detail__holo-toggle"
           data-test="ship-detail-holo-toggle"
-          @click="holoOn = !holoOn"
+          @click="toggleHolo"
         >
           <i class="fa-duotone fa-cube" />
           {{ t("labels.3dView") }}

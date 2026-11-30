@@ -53,10 +53,10 @@
     right: 0;
     left: auto;
     flex-wrap: wrap;
-    // Tighter top and bottom: on a phone the header is often just the back
-    // button and a search, and 15px either side of them is a screen's worth
-    // of nothing over the course of a few pages.
-    padding: 8px 15px;
+    // A tight top: on a phone the header is often just the back button and a
+    // search, and 15px above them is a screen's worth of nothing over the
+    // course of a few pages. Below them the page needs room to start.
+    padding: 8px 15px 16px;
     transition:
       right ease $transition-base-speed,
       translate ease $transition-base-speed;
