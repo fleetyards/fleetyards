@@ -34,6 +34,11 @@ export default [
       reportUnusedDisableDirectives: "off",
     },
     rules: {
+      "vue/block-lang": [
+        "error",
+        { script: { lang: ["ts"], allowNoLang: false } },
+      ],
+
       "vuejs-accessibility/label-has-for": [
         "error",
         { required: { some: ["nesting", "id"] } },
