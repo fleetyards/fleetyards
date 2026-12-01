@@ -218,6 +218,9 @@
         "themes": "主題"
       },
       "admin": {
+        "apiTokens": {
+          "index": "API 權杖"
+        },
         "features": {
           "overview": "概覽",
           "users": "使用者",

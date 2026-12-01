@@ -242,6 +242,9 @@
         "notificationCenter": "Centre de notifications - Tests Visuels"
       },
       "admin": {
+        "apiTokens": {
+          "index": "Jetons d'API"
+        },
         "locations": {
           "index": "Lieux",
           "show": "%{location}"

@@ -13,10 +13,13 @@ import { useI18n } from "@/shared/composables/useI18n";
 
 type Props = {
   modelValue?: AdminUserResourceAccessEnum[];
+  // Limits the choice, e.g. to what the signed-in admin holds themselves.
+  available?: AdminUserResourceAccessEnum[];
 };
 
 const props = withDefaults(defineProps<Props>(), {
   modelValue: () => [],
+  available: undefined,
 });
 
 const emit = defineEmits(["update:modelValue"]);
@@ -24,6 +27,19 @@ const emit = defineEmits(["update:modelValue"]);
 const { t } = useI18n();
 
 const { data: resourceAccessCatalog } = useResourceAccessCatalog();
+
+const groups = computed(() =>
+  (resourceAccessCatalog.value || [])
+    .map((group) => ({
+      ...group,
+      privileges: props.available
+        ? group.privileges.filter((privilege) =>
+            props.available!.includes(privilege),
+          )
+        : group.privileges,
+    }))
+    .filter((group) => group.privileges.length > 0),
+);
 
 const hasPrivilege = (privilege: AdminUserResourceAccessEnum) =>
   props.modelValue.includes(privilege);
@@ -45,7 +61,7 @@ const togglePrivilege = (privilege: AdminUserResourceAccessEnum) => {
     </h3>
     <div class="resource-access-groups">
       <div
-        v-for="group in resourceAccessCatalog"
+        v-for="group in groups"
         :key="group.key"
         class="resource-access-group"
       >

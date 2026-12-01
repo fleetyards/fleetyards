@@ -812,6 +812,16 @@
         "notLoggedIn": "Necesitas estar conectado en <a href=\"https://robertsspaceindustries.com\" target=\"_blank\">https://robertsspaceindustries.com</a> para sincronizar tu Hangar."
       },
       "admin": {
+        "apiTokens": {
+          "intro": "Los tokens de API permiten a las herramientas usar la API de administración con una cabecera Authorization: Bearer. Un token solo alcanza los recursos que elijas, nunca más de lo que puedes alcanzar tú, y los tokens de solo lectura no pueden cambiar nada.",
+          "secretWarning": "Cópialo ahora: no se volverá a mostrar.",
+          "copied": "Token copiado al portapapeles.",
+          "copyFailed": "No se pudo copiar el token.",
+          "revoked": "Token revocado.",
+          "revokeQuestion": "¿Revocar este token?",
+          "noExpiryWarning": "Un token sin caducidad sigue siendo válido hasta que se revoque.",
+          "resourcesRequired": "Elige al menos un recurso."
+        },
         "form": {
           "created": "Creado.",
           "updated": "Cambios guardados."

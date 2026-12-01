@@ -3577,6 +3577,31 @@
         }
       },
       "admin": {
+        "apiTokens": {
+          "name": "名稱",
+          "resources": "資源",
+          "accessLevel": "存取權限",
+          "accessLevels": {
+            "read": "唯讀",
+            "readWrite": "讀寫"
+          },
+          "lifetime": "有效期",
+          "lifetimes": {
+            "days": "%{count} 天",
+            "never": "永不過期"
+          },
+          "prefix": "權杖",
+          "expiresAt": "到期時間",
+          "lastUsed": "上次使用",
+          "notUsed": "尚未使用",
+          "status": "狀態",
+          "statuses": {
+            "active": "有效",
+            "expired": "已過期",
+            "revoked": "已撤銷"
+          },
+          "secret": "你的新 API 權杖"
+        },
         "importLoaders": {
           "ship_matrix_all": {
             "name": "全部",

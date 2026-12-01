@@ -24,6 +24,10 @@
         "places": "Todos los lugares"
       },
       "admin": {
+        "apiTokens": {
+          "index": "Tokens de API",
+          "new": "Nuevo token de API"
+        },
         "locations": {
           "index": "Ubicaciones"
         },

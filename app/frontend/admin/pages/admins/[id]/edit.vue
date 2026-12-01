@@ -22,6 +22,9 @@ import FormActions from "@/shared/components/base/FormActions/index.vue";
 import AdminUserResourceAccess from "@/admin/components/AdminUsers/ResourceAccess/index.vue";
 import { useBreadCrumbs } from "@/shared/composables/useBreadCrumbs";
 import { useQueryClient } from "@tanstack/vue-query";
+import { useAdminUserApiTokens } from "@/services/fyAdminApi";
+import AdminApiTokensList from "@/admin/components/ApiTokens/List/index.vue";
+import { useSessionStore } from "@/admin/stores/session";
 
 type Props = {
   adminUser: AdminUser;
@@ -30,6 +33,21 @@ type Props = {
 const props = defineProps<Props>();
 
 const { t } = useI18n();
+
+const sessionStore = useSessionStore();
+
+// Super admins see an admin's tokens here, to revoke them when someone leaves
+// or a token leaks.
+const { data: apiTokens, isLoading: apiTokensLoading } = useAdminUserApiTokens(
+  () => props.adminUser.id ?? "",
+  {
+    query: {
+      enabled: computed(
+        () => sessionStore.isSuperAdmin && !!props.adminUser.id,
+      ),
+    },
+  },
+);
 const router = useRouter();
 const { extend } = useBreadCrumbs();
 const queryClient = useQueryClient();
@@ -147,4 +165,18 @@ const handleCancel = async () => {
       @cancel="handleCancel"
     />
   </form>
+  <section v-if="sessionStore.isSuperAdmin" class="admin-user-api-tokens">
+    <Heading>{{ t("headlines.admin.apiTokens.index") }}</Heading>
+    <AdminApiTokensList
+      :tokens="apiTokens || []"
+      :loading="apiTokensLoading"
+      :admin-user-id="adminUser.id"
+    />
+  </section>
 </template>
+
+<style lang="scss" scoped>
+.admin-user-api-tokens {
+  margin-top: 32px;
+}
+</style>

@@ -3580,6 +3580,31 @@
         }
       },
       "admin": {
+        "apiTokens": {
+          "name": "Nom",
+          "resources": "Ressources",
+          "accessLevel": "Accès",
+          "accessLevels": {
+            "read": "Lecture seule",
+            "readWrite": "Lecture et écriture"
+          },
+          "lifetime": "Expire après",
+          "lifetimes": {
+            "days": "%{count} jours",
+            "never": "Jamais"
+          },
+          "prefix": "Jeton",
+          "expiresAt": "Expire le",
+          "lastUsed": "Dernière utilisation",
+          "notUsed": "Pas encore utilisé",
+          "status": "Statut",
+          "statuses": {
+            "active": "Actif",
+            "expired": "Expiré",
+            "revoked": "Révoqué"
+          },
+          "secret": "Votre nouveau jeton d'API"
+        },
         "importLoaders": {
           "ship_matrix_all": {
             "name": "Tout",

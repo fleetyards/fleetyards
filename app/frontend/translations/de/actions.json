@@ -1,6 +1,7 @@
 {
   "de": {
     "actions": {
+      "revoke": "Widerrufen",
       "hangarShare": {
         "enable": "Freigabelink erstellen",
         "rotate": "Link erneuern",

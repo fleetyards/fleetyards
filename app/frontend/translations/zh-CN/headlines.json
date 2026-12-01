@@ -24,6 +24,10 @@
         "places": "所有地点"
       },
       "admin": {
+        "apiTokens": {
+          "index": "API 令牌",
+          "new": "新建 API 令牌"
+        },
         "locations": {
           "index": "地点"
         },
