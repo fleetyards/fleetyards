@@ -7,18 +7,25 @@
 class FleetTaskForceVehicle < ApplicationRecord
   STATUSES = %w[requested accepted].freeze
 
+  # How ready a stationed ship is: ready for the next op, held in reserve as a
+  # backup, or in drydock -- destroyed, or waiting on restock or repair.
+  READINESS = %w[ready reserve drydock].freeze
+
   belongs_to :fleet_task_force, touch: true
   belongs_to :fleet
   belongs_to :vehicle
   belongs_to :requested_by, class_name: "FleetMembership", optional: true
 
   validates :status, inclusion: {in: STATUSES}
+  validates :readiness, inclusion: {in: READINESS}
   validates :vehicle_id, uniqueness: {scope: :fleet_id, message: :already_stationed}
 
   validate :owner_is_in_the_fleet
   validate :vehicle_is_shared_with_the_fleet
   validate :vehicle_is_owned
-  validate :vehicle_stands_alone
+  # Checked when a ship goes in: a hangar sync can mark it bundled later, and
+  # the owner still has to be able to answer a request already made for it.
+  validate :vehicle_stands_alone, on: :create
 
   before_validation :take_fleet_from_task_force
   before_save :stamp_acceptance

@@ -141,6 +141,7 @@ de:
       destroy: "Einsatzverband konnte nicht gelöscht werden."
     fleet_task_force_vehicles:
       create: "Schiff konnte dem Einsatzverband nicht hinzugefügt werden."
+      update: "Einsatzbereitschaft konnte nicht aktualisiert werden."
       accept: "Schiff konnte nicht stationiert werden."
     fleet_squadron_flight_slots:
       candidates: "Einteilung konnte nicht gespeichert werden."

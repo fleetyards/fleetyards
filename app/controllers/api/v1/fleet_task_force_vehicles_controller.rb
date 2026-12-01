@@ -10,12 +10,12 @@ module Api
       before_action :authenticate_user!, only: []
       before_action -> { doorkeeper_authorize! "fleet", "fleet:write" },
         unless: :user_signed_in?,
-        only: %i[create accept destroy]
+        only: %i[create update accept destroy]
 
       before_action :set_fleet
       before_action :check_fleet_task_forces_feature
       before_action :set_fleet_task_force
-      before_action :set_task_force_vehicle, only: %i[accept destroy]
+      before_action :set_task_force_vehicle, only: %i[update accept destroy]
 
       def create
         authorize! @fleet_task_force, to: :show?, context: {fleet: @fleet}
@@ -39,6 +39,16 @@ module Api
       rescue ActiveRecord::RecordNotUnique
         @task_force_vehicle.errors.add(:vehicle_id, :already_stationed)
         render json: ValidationError.new("fleet_task_force_vehicles.create", errors: @task_force_vehicle.errors), status: :bad_request
+      end
+
+      def update
+        authorize! @task_force_vehicle, context: {fleet: @fleet}
+
+        if @task_force_vehicle.update(readiness: params[:readiness])
+          render :show
+        else
+          render json: ValidationError.new("fleet_task_force_vehicles.update", errors: @task_force_vehicle.errors), status: :bad_request
+        end
       end
 
       def accept

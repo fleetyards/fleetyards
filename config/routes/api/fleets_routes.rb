@@ -77,7 +77,7 @@ resources :fleets, param: :slug, only: %i[show create update destroy] do
   resources :fleet_task_forces, path: "task-forces", param: :slug, only: %i[index show create update destroy] do
     put :move, on: :member
 
-    resources :fleet_task_force_vehicles, path: "vehicles", only: %i[create destroy] do
+    resources :fleet_task_force_vehicles, path: "vehicles", only: %i[create update destroy] do
       put :accept, on: :member
     end
   end

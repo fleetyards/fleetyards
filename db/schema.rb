@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "hstore"
   enable_extension "pg_catalog.plpgsql"
@@ -1481,6 +1481,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_140000) do
     t.datetime "accepted_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "readiness", default: "ready", null: false
     t.index ["fleet_id", "vehicle_id"], name: "index_fleet_task_force_vehicles_on_fleet_id_and_vehicle_id", unique: true
     t.index ["fleet_task_force_id"], name: "index_fleet_task_force_vehicles_on_fleet_task_force_id"
     t.index ["requested_by_id"], name: "index_fleet_task_force_vehicles_on_requested_by_id"
