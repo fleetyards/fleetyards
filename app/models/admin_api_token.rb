@@ -39,10 +39,16 @@ class AdminApiToken < ApplicationRecord
     @digest_key ||= Rails.application.key_generator.generate_key("admin_api_token_digest", 32)
   end
 
-  def self.authenticate(secret)
+  # Any token the secret belongs to, usable or not: an expired token is a
+  # forgotten client, not someone guessing, and is told apart by the caller.
+  def self.find_by_secret(secret)
     return if secret.blank? || !secret.start_with?(SECRET_PREFIX)
 
-    token = includes(:admin_user).find_by(token_digest: digest(secret))
+    includes(:admin_user).find_by(token_digest: digest(secret))
+  end
+
+  def self.authenticate(secret)
+    token = find_by_secret(secret)
     token if token&.usable?
   end
 
@@ -105,9 +111,10 @@ class AdminApiToken < ApplicationRecord
   end
 
   # A polling client would otherwise write on every request; a quarter-hour
-  # resolution is plenty to tell a live token from a forgotten one.
+  # resolution is plenty to tell a live token from a forgotten one. A new
+  # address is written at once, since that is what points at a leaked token.
   def touch_usage!(ip)
-    return if last_used_at.present? && last_used_at > USAGE_WRITE_INTERVAL.ago
+    return if last_used_ip == ip && last_used_at.present? && last_used_at > USAGE_WRITE_INTERVAL.ago
 
     update_columns(last_used_at: Time.current, last_used_ip: ip)
   end

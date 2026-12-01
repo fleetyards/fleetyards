@@ -53,9 +53,14 @@ module Admin
       def authenticate_admin_user!(opts = {})
         return super if bearer_secret.nil?
 
-        token = AdminApiToken.authenticate(bearer_secret)
-        if token.nil?
-          AdminApiToken.record_failed_attempt(request.remote_ip)
+        @token_admin_user = nil
+        token = AdminApiToken.find_by_secret(bearer_secret)
+
+        # Only a secret no token has counts towards the guessing ban; a
+        # retired token still polling must not lock out its host's new one.
+        AdminApiToken.record_failed_attempt(request.remote_ip) if token.nil?
+
+        if token.nil? || !token.usable?
           render json: {code: "api_token.invalid", message: I18n.t("errors.admin_api_token.invalid")}, status: :unauthorized
         elsif api_token_denied?
           render json: {code: "api_token.not_allowed", message: I18n.t("errors.admin_api_token.not_allowed")}, status: :forbidden
@@ -68,8 +73,10 @@ module Admin
         end
       end
 
+      # Set once token authentication has run, even to nil, so an action that
+      # skips it (signing in) still reads the session.
       def current_admin_user
-        return @token_admin_user if bearer_secret
+        return @token_admin_user if defined?(@token_admin_user)
 
         super
       end

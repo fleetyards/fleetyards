@@ -103,13 +103,18 @@ Rack::Attack.blocklist("admin-api-token-guessing") do |req|
     AdminApiToken.banned?(client_ip.call(req))
 end
 
-Rack::Attack.blocklisted_responder = lambda do |_request|
-  [429, {"Content-Type" => "application/json"}, [
-    {
-      code: "rate_limit.api_token_guessing",
-      message: "Too many failed API token attempts from this address"
-    }.to_json
-  ]]
+# The responder is shared by every blocklist; only this one is a rate limit.
+Rack::Attack.blocklisted_responder = lambda do |request|
+  if request.env["rack.attack.matched"] == "admin-api-token-guessing"
+    [429, {"Content-Type" => "application/json"}, [
+      {
+        code: "rate_limit.api_token_guessing",
+        message: "Too many failed API token attempts from this address"
+      }.to_json
+    ]]
+  else
+    [403, {"Content-Type" => "text/plain"}, ["Forbidden\n"]]
+  end
 end
 
 Rack::Attack.throttled_response_retry_after_header = true

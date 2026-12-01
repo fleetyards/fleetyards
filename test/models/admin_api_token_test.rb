@@ -59,6 +59,13 @@ class AdminApiTokenTest < ActiveSupport::TestCase
     assert build(:admin_api_token, resource_access: %w[admins workers]).valid?
   end
 
+  test "an unusable token is still found by its secret, but does not authenticate" do
+    expired = create(:admin_api_token, :expired)
+
+    assert_equal expired, AdminApiToken.find_by_secret(expired.secret)
+    assert_nil AdminApiToken.authenticate(expired.secret)
+  end
+
   test "read-only tokens allow only safe methods" do
     read = build(:admin_api_token)
     write = build(:admin_api_token, :read_write)
@@ -78,12 +85,21 @@ class AdminApiTokenTest < ActiveSupport::TestCase
     assert_equal "1.2.3.4", token.last_used_ip
 
     travel 5.minutes do
-      token.touch_usage!("5.6.7.8")
+      token.touch_usage!("1.2.3.4")
       assert_equal first, token.reload.last_used_at
-      assert_equal "1.2.3.4", token.last_used_ip
     end
 
     travel 20.minutes do
+      token.touch_usage!("1.2.3.4")
+      assert_operator token.reload.last_used_at, :>, first
+    end
+  end
+
+  test "a new address is recorded at once" do
+    token = create(:admin_api_token)
+
+    token.touch_usage!("1.2.3.4")
+    travel 1.minute do
       token.touch_usage!("5.6.7.8")
       assert_equal "5.6.7.8", token.reload.last_used_ip
     end

@@ -127,6 +127,19 @@ class Admin::Api::V1::ApiTokenAuthenticationTest < ActionDispatch::IntegrationTe
     assert_response :success
   end
 
+  test "a retired token still polling does not get its address banned" do
+    expired = create(:admin_api_token, :expired, admin_user: @admin)
+    limit = AdminApiToken::FAILED_ATTEMPT_BAN[:maxretry]
+
+    (limit + 2).times do
+      get "/admin/api/v1/feedback", headers: bearer(expired)
+      assert_response :unauthorized
+    end
+
+    get "/admin/api/v1/feedback", headers: bearer(token)
+    assert_response :success
+  end
+
   test "an address that keeps failing is banned, valid tokens included" do
     api_token = token
     limit = AdminApiToken::FAILED_ATTEMPT_BAN[:maxretry]
