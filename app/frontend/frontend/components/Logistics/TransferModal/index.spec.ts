@@ -502,6 +502,40 @@ describe("TransferModal towards a contract", () => {
     expect(kinds(withContract.wrapper)).toContain("contract");
   });
 
+  // The author working their own contract picks the inventory itself; without
+  // the contract offered there the delivery would count towards nothing.
+  it("offers the contract an own inventory is the destination of", async () => {
+    const locker: TransferTargetOption = {
+      kind: "inventory",
+      value: "inventoryId:locker",
+      label: "Locker",
+      needsAnswer: false,
+      payload: { inventoryId: "locker" },
+    };
+
+    const { wrapper, onSend } = await build(
+      [position()],
+      [locker, { ...contractTarget, needsAnswer: false }],
+    );
+
+    const picker = wrapper
+      .findAllComponents({ name: "BaseSelect" })
+      .find(
+        (component) =>
+          component.attributes("data-test") === "transfer-contract",
+      );
+
+    expect(picker).toBeDefined();
+
+    await picker?.vm.$emit("update:modelValue", "c-1");
+    await wrapper.find("[data-test='transfer-submit']").trigger("click");
+    await flushPromises();
+
+    expect(onSend).toHaveBeenCalledWith(
+      expect.objectContaining({ inventoryId: "locker", contractId: "c-1" }),
+    );
+  });
+
   // The target names its contract, so the separate picker has nothing to add
   // and must not override it.
   it("sends a contract target under its own contract", async () => {

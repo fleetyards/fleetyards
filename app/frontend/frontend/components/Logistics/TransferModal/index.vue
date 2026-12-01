@@ -341,8 +341,28 @@ const { data: openContracts } = useFleetContracts(
   },
 );
 
+// One of the reader's own inventories picked as a plain target, when it is also
+// where a contract of theirs delivers. Without the contract named the goods
+// land there all the same and count towards nothing.
+const heldContractOptions = computed<FilterOption[]>(() => {
+  const payload = selectedTarget.value?.payload;
+  if (!payload?.inventoryId || payload.contractId) return [];
+
+  return props.targets
+    .filter(
+      (target) =>
+        target.kind === "contract" &&
+        target.payload.inventoryId === payload.inventoryId,
+    )
+    .map((target) => ({
+      value: target.payload.contractId as string,
+      label: target.label,
+    }));
+});
+
 const contractOptions = computed<FilterOption[]>(() => [
   { value: "", label: t("labels.logistics.noContract") },
+  ...heldContractOptions.value,
   // Read only while it is being asked for: a disabled query still returns what
   // an earlier one cached, which would offer a second contract on top of the
   // one a contract target already names.
@@ -358,9 +378,12 @@ const contractId = ref<string>("");
 
 // A contract belongs to the fleet that posted it, so a change of address drops
 // the choice rather than filing goods under a contract they never reach.
-watch(contractFleetSlug, () => {
-  contractId.value = "";
-});
+watch(
+  [contractFleetSlug, () => selectedTarget.value?.payload.inventoryId],
+  () => {
+    contractId.value = "";
+  },
+);
 
 const chosen = computed(() =>
   movable.value.filter((position) => !removed.value.has(position.id)),
