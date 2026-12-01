@@ -1,6 +1,8 @@
 ---
 de:
   validation_error:
+    api_tokens:
+      create: "API-Token konnte nicht erstellt werden."
     raffle_claim:
       create: "Der Gewinn konnte nicht abgeholt werden."
       invalid: "Dieser Link zum Abholen ist ungültig."

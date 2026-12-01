@@ -1,6 +1,8 @@
 ---
 fr:
   validation_error:
+    api_tokens:
+      create: "Le jeton d'API n'a pas pu être créé."
     raffle_claim:
       create: "Le lot n'a pas pu être réclamé."
       invalid: "Ce lien de réclamation n'est pas valide."

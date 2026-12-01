@@ -1,6 +1,8 @@
 ---
 zh-TW:
   validation_error:
+    api_tokens:
+      create: "無法建立 API 權杖。"
     raffle_claim:
       create: "無法領取獎品。"
       invalid: "此領獎連結無效。"

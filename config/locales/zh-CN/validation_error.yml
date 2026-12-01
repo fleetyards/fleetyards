@@ -1,6 +1,8 @@
 ---
 zh-CN:
   validation_error:
+    api_tokens:
+      create: "无法创建 API 令牌。"
     raffle_claim:
       create: "无法领取奖品。"
       invalid: "此领奖链接无效。"

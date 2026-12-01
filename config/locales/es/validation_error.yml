@@ -1,6 +1,8 @@
 ---
 es:
   validation_error:
+    api_tokens:
+      create: "No se pudo crear el token de API."
     raffle_claim:
       create: "No se pudo reclamar el premio."
       invalid: "Este enlace para reclamar no es válido."

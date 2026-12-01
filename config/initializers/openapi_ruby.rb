@@ -44,8 +44,10 @@ OpenapiRuby.configure do |config|
         {url: "http://admin.fleetyards.test/api/v1", description: "Production Server"},
         {url: "https://admin.fleetyards.dev/api/v1", description: "Staging Server"}
       ],
+      # Either works: a signed-in admin session, or an admin API token.
       security: [
-        {SessionCookie: []}
+        {SessionCookie: []},
+        {BearerAuth: []}
       ],
       component_scope: :admin,
       prefix: URI.parse(ADMIN_API_ENDPOINT).path
