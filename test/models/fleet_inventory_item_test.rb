@@ -13,6 +13,12 @@ class FleetInventoryItemTest < ActiveSupport::TestCase
     assert_not item.valid?
   end
 
+  test "keeps a quantity to the thousandth" do
+    item = create(:fleet_inventory_item, fleet_inventory: @inventory, quantity: "0.425", unit: :scu)
+
+    assert_equal BigDecimal("0.425"), item.reload.quantity
+  end
+
   test "rejects a withdrawal exceeding current stock" do
     create(:fleet_inventory_item, fleet_inventory: @inventory, name: "Quantanium", quantity: 10, unit: :scu)
 
