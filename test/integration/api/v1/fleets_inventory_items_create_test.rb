@@ -98,8 +98,9 @@ class Api::V1::FleetsInventoryItemsCreateTest < ActionDispatch::IntegrationTest
 
   test "POST /inventories/:slug/items files a deposit for a contractor under their contract" do
     contract = contract_into(@inventory, crew: @member)
+    create(:fleet_contract_assignment, :accepted, fleet_contract: contract, user: @officer)
 
-    sign_in @admin
+    sign_in @officer
 
     assert_api_response :post, 201,
       path_params: {fleetSlug: @fleet.slug, fleetInventorySlug: @inventory.slug},
@@ -109,6 +110,18 @@ class Api::V1::FleetsInventoryItemsCreateTest < ActionDispatch::IntegrationTest
 
     assert_equal 40, line.delivered
     assert_equal [@member.id], line.contributions.map(&:user_id)
+  end
+
+  test "POST /inventories/:slug/items refuses a manager who is not working the contract" do
+    contract = contract_into(@inventory, crew: @member)
+
+    sign_in @admin
+
+    assert_api_response :post, 400,
+      path_params: {fleetSlug: @fleet.slug, fleetInventorySlug: @inventory.slug},
+      body: item_body(memberId: @member.id, contractId: contract.id) do
+      assert_equal "not_a_contractor", parsed_body["errors"].sole["messages"].sole["code"]
+    end
   end
 
   test "POST /inventories/:slug/items refuses a contract of another fleet" do

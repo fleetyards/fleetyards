@@ -4,9 +4,10 @@ module Contracts
   # Whether a deposit made straight into an inventory may be filed under a
   # contract, and whose goods it then counts as.
   #
-  # The same people `TransferLink` lets file a transfer: somebody working the
-  # contract, or -- for a fleet's own inventory only -- somebody who answers for
-  # the fleet. Where the deposit lands is the entry's own validation.
+  # Only somebody working the contract files one, and only into its
+  # destination. Unlike a transfer, nothing else says whose goods a deposit
+  # are -- there is no source to read -- so a fleet manager off the crew would
+  # otherwise credit themselves, or anyone they named, a share of the reward.
   #
   # A refused link is an error, never a deposit quietly filed under nothing, so
   # a contractor sees at once that it will not count.
@@ -23,33 +24,19 @@ module Contracts
     def call
       return refuse(:contract_not_found) if @contract.blank?
       return refuse(:contract_not_open) unless @contract.in_progress? && !@contract.mission?
-      return refuse(:not_a_contractor) unless may_act?
+      return refuse(:not_its_destination) unless @contract.destination == @inventory
+      return refuse(:not_a_contractor) unless @contract.contractor?(@actor)
 
       true
     end
 
-    # The member a fleet deposit is recorded for, while they are still in the
-    # fleet; otherwise whoever made it. A hangar holds only its holder's goods.
+    # The member a fleet deposit is recorded for, when they work the contract
+    # too; otherwise whoever made it. A hangar holds only its holder's goods.
     def contributor_id
-      return @actor.id if @contract.hangar_destination?
-
-      fleet = @inventory.fleet
-      return @member_id if @member_id.present? &&
-        fleet.fleet_memberships.kept.accepted.exists?(user_id: @member_id)
+      return @member_id if @member_id.present? && !@contract.hangar_destination? &&
+        @contract.contractor_assignments.exists?(user_id: @member_id)
 
       @actor.id
-    end
-
-    # Into the author's own inventory only for those working it: a fleet
-    # manager may otherwise act on any contract, and would file fleet stock into
-    # a member's private inventory as contract work.
-    private def may_act?
-      return false if @actor.blank?
-      return true if @contract.contractor?(@actor)
-      return false if @contract.hangar_destination?
-
-      membership = @actor.fleet_memberships.kept.find_by(fleet_id: @contract.fleet_id)
-      membership&.accepted? && membership.has_access?(TransferLink::MANAGE_PRIVILEGES)
     end
 
     private def refuse(code)

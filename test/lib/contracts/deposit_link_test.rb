@@ -21,16 +21,30 @@ module Contracts
       assert_equal @lead.id, subject.contributor_id
     end
 
-    test "a manager may file into a fleet destination without being on the crew" do
-      assert link(actor: @officer).call
+    # Nothing but the filer says whose goods a deposit are, so somebody off the
+    # crew would be crediting a share of the reward to whoever they liked.
+    test "a manager off the crew is refused" do
+      subject = link(actor: @officer)
+
+      assert_not subject.call
+      assert_equal :not_a_contractor, subject.error
     end
 
-    test "a fleet deposit made for a member counts as theirs" do
+    test "a fleet deposit made for a crew member counts as theirs" do
+      create(:fleet_contract_assignment, :accepted, fleet_contract: @contract, user: @officer)
+
       assert_equal @lead.id, link(actor: @officer, member_id: @lead.id).contributor_id
     end
 
-    test "a fleet deposit made for somebody outside the fleet counts as the caller's" do
-      assert_equal @officer.id, link(actor: @officer, member_id: create(:user).id).contributor_id
+    test "a fleet deposit made for somebody off the crew counts as the caller's" do
+      assert_equal @lead.id, link(actor: @lead, member_id: @stranger.id).contributor_id
+    end
+
+    test "an inventory that is not the contract's destination is refused" do
+      subject = link(actor: @lead, inventory: create(:inventory, holder: @lead))
+
+      assert_not subject.call
+      assert_equal :not_its_destination, subject.error
     end
 
     test "a member who is neither is refused" do
@@ -53,16 +67,6 @@ module Contracts
 
       assert_not subject.call
       assert_equal :contract_not_found, subject.error
-    end
-
-    # A manager may act on any contract, but filing into a member's private
-    # inventory is for those working it.
-    test "a manager off the crew cannot file into the author's hangar" do
-      locker = create(:inventory, holder: @contract.created_by)
-      @contract.update!(destination_fleet_inventory: nil, destination_inventory: locker)
-
-      assert_not link(actor: @officer, inventory: locker).call
-      assert link(actor: @lead, inventory: locker).call
     end
 
     test "the author working their own contract files into their own hangar" do

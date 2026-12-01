@@ -132,6 +132,20 @@ class Api::V1::HangarInventoryItemsCreateTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "POST /hangar/inventories/:slug/items refuses a contract delivering into a fleet inventory" do
+    fleet = create(:fleet, members: [@user])
+    contract = create(:fleet_contract, :in_progress, fleet:)
+    create(:fleet_contract_assignment, :lead, fleet_contract: contract, user: @user)
+
+    sign_in @user
+
+    assert_api_response :post, 400,
+      path_params: {hangarInventorySlug: @inventory.slug},
+      body: item_body(contractId: contract.id) do
+      assert_equal "not_its_destination", parsed_body["errors"].sole["messages"].sole["code"]
+    end
+  end
+
   test "POST /hangar/inventories/:slug/items refuses a contract delivering somewhere else" do
     contract = own_contract
     other = create(:inventory, holder: @user)
