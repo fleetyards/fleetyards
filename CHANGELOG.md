@@ -2,6 +2,50 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.74.0](https://github.com/fleetyards/fleetyards/compare/v9.73.1...v9.74.0) (2026-12-01)
+
+
+### Features
+
+* **hardpoints:** move the groups to a layout's target in advanced mode ([9e8335d](https://github.com/fleetyards/fleetyards/commit/9e8335d05a55dd8601f185bf0af1c03dd2340f1c))
+* **models:** import and show the extended pose's textured holos ([#6585](https://github.com/fleetyards/fleetyards/issues/6585)) ([ee7f042](https://github.com/fleetyards/fleetyards/commit/ee7f042c22e86b087ccafb90e093b52e24421802))
+* **ship-detail:** phone hero with a fullscreen 3D model, and blueprint pose fades ([#6584](https://github.com/fleetyards/fleetyards/issues/6584)) ([04f6a62](https://github.com/fleetyards/fleetyards/commit/04f6a6264b8355f3f89e9719af8d8e5211946b21))
+* **ship-detail:** run the hardpoint groups across the page in advanced mode ([98fe975](https://github.com/fleetyards/fleetyards/commit/98fe9755665e55c9736b54867c9c72644a25724d))
+
+
+### Bug Fixes
+
+* **contracts:** let an author deliver to their own contract ([#6601](https://github.com/fleetyards/fleetyards/issues/6601)) ([30d01ce](https://github.com/fleetyards/fleetyards/commit/30d01ce21d7698470922bc7fb751827a2ac5f2e3))
+* **logistics:** quantities to three decimals ([#6599](https://github.com/fleetyards/fleetyards/issues/6599)) ([b2cc5d4](https://github.com/fleetyards/fleetyards/commit/b2cc5d4505e9fea015ecc1a5ab8f2dbd74a5c7f6))
+* **signup:** underline the privacy policy link ([#6598](https://github.com/fleetyards/fleetyards/issues/6598)) ([31d467c](https://github.com/fleetyards/fleetyards/commit/31d467c92dbf02b1aec475fcb9e3e2665ea69a71))
+
+
+### Chores
+
+* **deps-dev:** bump @axe-core/playwright from 4.14.0 to 4.14.1 ([#6576](https://github.com/fleetyards/fleetyards/issues/6576)) ([cc10c66](https://github.com/fleetyards/fleetyards/commit/cc10c6624aa45ae870d3c32df45c1685824b631b))
+* **deps-dev:** bump @trivago/prettier-plugin-sort-imports ([#6575](https://github.com/fleetyards/fleetyards/issues/6575)) ([03c91f6](https://github.com/fleetyards/fleetyards/commit/03c91f6bdce7d6d6f59af06236f88d0e09fe118e))
+* **deps-dev:** bump @types/leaflet from 1.9.22 to 1.9.23 ([#6592](https://github.com/fleetyards/fleetyards/issues/6592)) ([5a38858](https://github.com/fleetyards/fleetyards/commit/5a388586cd9c5c5a3567054951ef33f199ce2046))
+* **deps-dev:** bump @types/node from 26.6.6 to 26.6.11 ([#6580](https://github.com/fleetyards/fleetyards/issues/6580)) ([ee5f233](https://github.com/fleetyards/fleetyards/commit/ee5f2338c8ca756252adce927609e5af3f664cfd))
+* **deps-dev:** bump @typescript-eslint/eslint-plugin ([#6593](https://github.com/fleetyards/fleetyards/issues/6593)) ([3fcf760](https://github.com/fleetyards/fleetyards/commit/3fcf760abf57e4da1008aac6ef8b9a142cd7f7dc))
+* **deps-dev:** bump eslint from 10.15.0 to 10.16.0 ([#6595](https://github.com/fleetyards/fleetyards/issues/6595)) ([7eeb7cb](https://github.com/fleetyards/fleetyards/commit/7eeb7cb14471f4c897fcfb30dc6f22181a68c4b0))
+* **deps-dev:** bump eslint-config-prettier from 10.1.8 to 10.1.9 ([#6596](https://github.com/fleetyards/fleetyards/issues/6596)) ([575ae47](https://github.com/fleetyards/fleetyards/commit/575ae47a9f1f146c6c94cafc36286bf17cf18a88))
+* **deps-dev:** bump knip from 6.48.0 to 6.49.0 ([#6594](https://github.com/fleetyards/fleetyards/issues/6594)) ([63d0ba2](https://github.com/fleetyards/fleetyards/commit/63d0ba2022d1aefc34bac98688772f4104a0974d))
+* **deps-dev:** bump msw from 3.0.7 to 3.0.8 ([#6583](https://github.com/fleetyards/fleetyards/issues/6583)) ([41ccf94](https://github.com/fleetyards/fleetyards/commit/41ccf946af72d90c86707907c05a3f0c578cff91))
+* **deps-dev:** bump vite from 8.3.8 to 8.4.0 ([#6578](https://github.com/fleetyards/fleetyards/issues/6578)) ([0515edb](https://github.com/fleetyards/fleetyards/commit/0515edb6262b87d33f05bacd025423d091889b73))
+* **deps-dev:** bump vitest from 5.1.1 to 5.1.2 ([#6581](https://github.com/fleetyards/fleetyards/issues/6581)) ([68022ec](https://github.com/fleetyards/fleetyards/commit/68022ecf59c1f1c06033f826d58e9495dd3519cf))
+* **deps-dev:** bump webmock from 3.40.0 to 3.42.0 ([#6573](https://github.com/fleetyards/fleetyards/issues/6573)) ([cecf395](https://github.com/fleetyards/fleetyards/commit/cecf395936770340473a111c1b53bb702bb090f6))
+* **deps:** bump @anycable/core from 1.1.7 to 1.1.8 ([#6582](https://github.com/fleetyards/fleetyards/issues/6582)) ([c727013](https://github.com/fleetyards/fleetyards/commit/c7270130bfb9e0a6f80c13e03c55daa875638839))
+* **deps:** bump @anycable/web from 1.1.1 to 1.1.2 ([#6574](https://github.com/fleetyards/fleetyards/issues/6574)) ([a6d19ce](https://github.com/fleetyards/fleetyards/commit/a6d19ce1c11e33e93067d0f73c124bf68e41ee2a))
+* **deps:** bump @event-calendar/core from 5.21.2 to 5.22.0 ([#6597](https://github.com/fleetyards/fleetyards/issues/6597)) ([0ffc4d1](https://github.com/fleetyards/fleetyards/commit/0ffc4d139164fd8ab126d6b08d2f430000c33d5f))
+* **deps:** bump cross-spawn to 7.1.2 ([#6602](https://github.com/fleetyards/fleetyards/issues/6602)) ([43b9fb1](https://github.com/fleetyards/fleetyards/commit/43b9fb123b4915b96e3cab396966047e1ef90045))
+* **deps:** bump doorkeeper-openid_connect from 2.1.0 to 2.1.1 ([#6571](https://github.com/fleetyards/fleetyards/issues/6571)) ([cfe8494](https://github.com/fleetyards/fleetyards/commit/cfe8494fe1caf63a6129809e92b62eb2a566e123))
+* **deps:** bump flipper-active_record from 1.4.2 to 1.5.0 ([#6589](https://github.com/fleetyards/fleetyards/issues/6589)) ([28e3e96](https://github.com/fleetyards/fleetyards/commit/28e3e96ca7c3043f2d91951a5b4d6c6393956cbd))
+* **deps:** bump puma from 8.1.2 to 8.1.3 ([#6579](https://github.com/fleetyards/fleetyards/issues/6579)) ([e94ca45](https://github.com/fleetyards/fleetyards/commit/e94ca452f34019579c31426f1c8182537a523eb2))
+* **deps:** bump the tiptap group with 8 updates ([#6590](https://github.com/fleetyards/fleetyards/issues/6590)) ([916c3b4](https://github.com/fleetyards/fleetyards/commit/916c3b43427a6d62a3071ffa9c52e5d1f2d39be1))
+* **deps:** bump vue-router from 5.5.1 to 5.5.3 ([#6572](https://github.com/fleetyards/fleetyards/issues/6572)) ([89a5ebc](https://github.com/fleetyards/fleetyards/commit/89a5ebc04effc38bb5be886b7a2b622443199303))
+* **dev:** raise the dev Postgres lock table for parallel test suites ([#6588](https://github.com/fleetyards/fleetyards/issues/6588)) ([00b83d4](https://github.com/fleetyards/fleetyards/commit/00b83d41e4d78b8aa3d32f4f1a760103b3e69551))
+* **lint:** migrate to oxlint and oxfmt ([#6587](https://github.com/fleetyards/fleetyards/issues/6587)) ([c42965d](https://github.com/fleetyards/fleetyards/commit/c42965d187ac4a740466390b2d8da3929dd79956))
+
 ## [9.73.1](https://github.com/fleetyards/fleetyards/compare/v9.73.0...v9.73.1) (2026-11-29)
 
 
