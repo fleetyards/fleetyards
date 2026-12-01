@@ -98,11 +98,14 @@ Admins can create revocable personal tokens with an optional expiry that authent
 
 ## Discovery Log
 
+- **2026-12-01** Token narrowing went onto the real `AdminUser` instance (a non-persisted `api_token`), not a delegator: assigning a wrapper to `resolved_by`, `admin_user` and similar associations raises a type mismatch.
+- **2026-12-01** Overriding Devise's `authenticate_admin_user!` instead of adding a new callback keeps `SessionsController`'s `except: [:create]` redeclaration working unchanged.
+- **2026-12-01** The migration was not run locally (`db:migrate` is blocked here); `db/schema.rb` was written by hand to match it.
 - **2026-12-01** Initial research and plan creation. The admin API host has no rate limiting today. Doorkeeper tokens are encrypted rather than hashed; no digest-only token model exists yet.
 
 ## Progress
 
-- [ ] Phase 1 — Model and storage
-- [ ] Phase 2 — Authentication and narrowing
-- [ ] Phase 3 — Admin API for tokens
-- [ ] Phase 4 — Admin UI
+- [x] Phase 1 — Model and storage
+- [x] Phase 2 — Authentication and narrowing
+- [x] Phase 3 — Admin API for tokens
+- [x] Phase 4 — Admin UI
