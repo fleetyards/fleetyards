@@ -177,7 +177,7 @@ module InventoryLedgerEntry
     validate :filed_into_the_contracts_destination,
       if: -> { fleet_contract_id? && will_save_change_to_fleet_contract_id? }
 
-    after_create_commit :check_contract_fulfilment, if: :fleet_contract_id?
+    after_commit :check_contract_fulfilment, on: %i[create update], if: :counts_towards_contract_now?
 
     has_one_attached :image
 
@@ -387,9 +387,6 @@ module InventoryLedgerEntry
     micro_scu / 1_000_000 if micro_scu > 1.0
   end
 
-  # Only while the transfer is unanswered. Once it is completed, declined,
-  # cancelled or expired the entry is history and deleting it is the ordinary
-  # act of tidying a ledger.
   # Only goods arriving count, and only where the contract wants them: a
   # transfer writes its own entries, so one filed here would count twice.
   private def filed_into_the_contracts_destination
@@ -404,6 +401,17 @@ module InventoryLedgerEntry
     ::Contracts::Fulfilment.new(fleet_contract).call
   end
 
+  # Filed just now, or renamed onto the line it was meant for -- which may be
+  # the last one the contract was waiting on.
+  private def counts_towards_contract_now?
+    return false unless fleet_contract_id?
+
+    previously_new_record? || saved_changes.keys.intersect?(POSITION_COLUMNS)
+  end
+
+  # Only while the transfer is unanswered. Once it is completed, declined,
+  # cancelled or expired the entry is history and deleting it is the ordinary
+  # act of tidying a ledger.
   private def refuse_while_in_transit
     return unless inventory_transfer&.pending?
 

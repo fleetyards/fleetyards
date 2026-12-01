@@ -55,6 +55,18 @@ class FleetInventoryItemTest < ActiveSupport::TestCase
     assert_predicate contract.reload, :fulfilled?
   end
 
+  test "renaming a filed deposit onto the line it was meant for fulfils the contract" do
+    contract = contract_into(@inventory)
+    deposit = create(:fleet_inventory_item, fleet_inventory: @inventory, fleet_contract: contract,
+      name: "Titanum", category: :commodity, unit: :scu, quantity: 10)
+
+    assert_predicate contract.reload, :in_progress?
+
+    deposit.update!(name: "Titanium")
+
+    assert_predicate contract.reload, :fulfilled?
+  end
+
   test "rejects a withdrawal exceeding current stock" do
     create(:fleet_inventory_item, fleet_inventory: @inventory, name: "Quantanium", quantity: 10, unit: :scu)
 
