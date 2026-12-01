@@ -171,6 +171,13 @@ en:
       create: "Flight could not be created."
       update: "Flight could not be updated."
       destroy: "Flight could not be deleted."
+    fleet_task_forces:
+      create: "Task Force could not be created."
+      update: "Task Force could not be updated."
+      destroy: "Task Force could not be deleted."
+    fleet_task_force_vehicles:
+      create: "Ship could not be added to the Task Force."
+      accept: "Ship could not be stationed."
     fleet_squadron_flight_slots:
       candidates: "Slot members could not be saved."
     fleet_squadron_ship_requests:

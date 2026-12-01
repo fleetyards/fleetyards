@@ -1253,7 +1253,8 @@
             "contracts": "Contratos",
             "payouts": "Pagos",
             "notifications": "Notificaciones",
-            "announcements": "Anuncios"
+            "announcements": "Anuncios",
+            "task_forces": "Fuerzas operativas"
           },
           "privileges": {
             "fleet:update": "Actualizar flota",
@@ -1323,7 +1324,8 @@
             "fleet:payouts:delete": "Eliminar pagos",
             "fleet:payouts:manage": "Gestionar pagos",
             "fleet:notifications:manage": "Gestionar la configuración de notificaciones",
-            "fleet:announcements:manage": "Gestionar anuncios"
+            "fleet:announcements:manage": "Gestionar anuncios",
+            "fleet:task_forces:manage": "Gestionar fuerzas operativas"
           },
           "name": "Nombre",
           "rank": "Rango"
@@ -4188,6 +4190,7 @@
         "openAllies": "Abrir aliados",
         "openTour": "Abrir expedición",
         "openSquadron": "Abrir escuadrón",
+        "openTaskForce": "Abrir fuerza operativa",
         "openContract": "Abrir contrato",
         "openPayouts": "Abrir pagos"
       },
@@ -4244,6 +4247,8 @@
         "fleet_squadron_request_accepted": "Solicitud de escuadrón aceptada",
         "fleet_squadron_ship_request_received": "Nave solicitada para un escuadrón",
         "fleet_squadron_ship_request_accepted": "Solicitud de nave aceptada",
+        "fleet_task_force_ship_requested": "Nave solicitada para una fuerza operativa",
+        "fleet_task_force_ship_accepted": "Nave destinada a una fuerza operativa",
         "fleet_contract_published": "Contrato publicado",
         "fleet_announcement_posted": "Anuncio publicado",
         "fleet_contract_claimed": "Contrato aceptado",

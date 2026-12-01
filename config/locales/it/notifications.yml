@@ -147,6 +147,10 @@ it:
       title: "%{username} chiede la tua %{ship} per %{squadron}"
     fleet_squadron_ship_request_accepted:
       title: "%{username} ha dato la sua %{ship} a %{squadron}"
+    fleet_task_force_ship_requested:
+      title: "%{username} chiede di mettere la tua %{ship} di stanza con %{task_force}"
+    fleet_task_force_ship_accepted:
+      title: "%{username} ha messo la sua %{ship} di stanza con %{task_force}"
     payout_ledger_settled:
       title: "I pagamenti di %{subject} sono stati definiti"
     payout_entry_pending_review:

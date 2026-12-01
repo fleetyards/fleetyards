@@ -142,6 +142,10 @@ en:
       title: "%{username} asks for your %{ship} in %{squadron}"
     fleet_squadron_ship_request_accepted:
       title: "%{username} gave %{squadron} their %{ship}"
+    fleet_task_force_ship_requested:
+      title: "%{username} asks to station your %{ship} with %{task_force}"
+    fleet_task_force_ship_accepted:
+      title: "%{username} stationed their %{ship} with %{task_force}"
     payout_ledger_settled:
       title: "The payouts for %{subject} are settled"
     payout_entry_pending_review:

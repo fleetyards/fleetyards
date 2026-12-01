@@ -38,7 +38,8 @@ class FleetRole < ApplicationRecord
     "events" => FleetEvent::AVAILABLE_PRIVILEGES,
     "payouts" => PayoutLedger::AVAILABLE_PRIVILEGES,
     "notifications" => FleetNotificationSetting::AVAILABLE_PRIVILEGES,
-    "announcements" => FleetAnnouncement::AVAILABLE_PRIVILEGES
+    "announcements" => FleetAnnouncement::AVAILABLE_PRIVILEGES,
+    "task_forces" => FleetTaskForce::AVAILABLE_PRIVILEGES
   }.freeze
 
   # Reached through FleetMembership: the fleet's `role` filter by slug, the
@@ -110,7 +111,8 @@ class FleetRole < ApplicationRecord
         Mission::DEFAULT_PRIVILEGES[:admin],
         FleetEvent::DEFAULT_PRIVILEGES[:admin],
         PayoutLedger::DEFAULT_PRIVILEGES[:admin],
-        FleetAnnouncement::DEFAULT_PRIVILEGES[:admin]
+        FleetAnnouncement::DEFAULT_PRIVILEGES[:admin],
+        FleetTaskForce::DEFAULT_PRIVILEGES[:admin]
       ].flatten.uniq,
       officer: [
         Fleet::DEFAULT_PRIVILEGES[:officer],
@@ -127,7 +129,8 @@ class FleetRole < ApplicationRecord
         Mission::DEFAULT_PRIVILEGES[:officer],
         FleetEvent::DEFAULT_PRIVILEGES[:officer],
         PayoutLedger::DEFAULT_PRIVILEGES[:officer],
-        FleetAnnouncement::DEFAULT_PRIVILEGES[:officer]
+        FleetAnnouncement::DEFAULT_PRIVILEGES[:officer],
+        FleetTaskForce::DEFAULT_PRIVILEGES[:officer]
       ].flatten.uniq,
       member: [
         Fleet::DEFAULT_PRIVILEGES[:member],
@@ -144,7 +147,8 @@ class FleetRole < ApplicationRecord
         Mission::DEFAULT_PRIVILEGES[:member],
         FleetEvent::DEFAULT_PRIVILEGES[:member],
         PayoutLedger::DEFAULT_PRIVILEGES[:member],
-        FleetAnnouncement::DEFAULT_PRIVILEGES[:member]
+        FleetAnnouncement::DEFAULT_PRIVILEGES[:member],
+        FleetTaskForce::DEFAULT_PRIVILEGES[:member]
       ].flatten.uniq
     }
   end

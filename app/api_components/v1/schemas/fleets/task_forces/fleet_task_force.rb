@@ -1,0 +1,34 @@
+# frozen_string_literal: true
+
+module V1
+  module Schemas
+    module Fleets
+      module TaskForces
+        class FleetTaskForce
+          include OpenapiRuby::Components::Base
+
+          schema({
+            type: :object,
+            properties: {
+              id: {type: :string, format: :uuid},
+              name: {type: :string},
+              slug: {type: :string},
+              shortDescription: {type: [:string, :null]},
+              description: {type: [:string, :null]},
+              homeLocation: {anyOf: [::Shared::V1::Schemas::LocationLink, {type: :null}]},
+              homeSystem: {anyOf: [::Shared::V1::Schemas::LocationLink, {type: :null}]},
+              vehicles: {
+                type: :array,
+                items: ::V1::Schemas::Fleets::TaskForces::FleetTaskForceVehicle
+              },
+              createdAt: {type: :string, format: "date-time"},
+              updatedAt: {type: :string, format: "date-time"}
+            },
+            additionalProperties: false,
+            required: %w[id name slug vehicles createdAt updatedAt]
+          })
+        end
+      end
+    end
+  end
+end

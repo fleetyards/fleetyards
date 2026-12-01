@@ -74,6 +74,14 @@ resources :fleets, param: :slug, only: %i[show create update destroy] do
 
   resources :fleet_squadron_roles, path: "squadron-roles", only: %i[index update]
 
+  resources :fleet_task_forces, path: "task-forces", param: :slug, only: %i[index show create update destroy] do
+    put :move, on: :member
+
+    resources :fleet_task_force_vehicles, path: "vehicles", only: %i[create destroy] do
+      put :accept, on: :member
+    end
+  end
+
   resources :fleet_roles, path: "roles", only: %i[index update]
 
   # Addressed by the other fleet's slug, the same way a friendship is addressed

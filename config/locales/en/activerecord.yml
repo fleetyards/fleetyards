@@ -645,6 +645,17 @@ en:
               outside_role: "does not fit the squadron's role"
             vehicle_id:
               already_requested: "has already been asked for"
+        fleet_task_force:
+          attributes:
+            home_location:
+              not_found: "must be in the starmap"
+        fleet_task_force_vehicle:
+          attributes:
+            vehicle:
+              not_in_fleet: "must be shared with the fleet"
+              not_owned: "must be a ship in a hangar, not on a wishlist"
+            vehicle_id:
+              already_stationed: "is already stationed with a Task Force"
         mission_slot:
           lead_required: "A flight always keeps its lead seat."
           pilot_required: "A flight's ship always keeps a pilot seat."

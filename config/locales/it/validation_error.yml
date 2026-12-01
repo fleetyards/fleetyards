@@ -128,6 +128,13 @@ it:
       create: "Impossibile creare la pattuglia."
       update: "Impossibile aggiornare la pattuglia."
       destroy: "Impossibile eliminare la pattuglia."
+    fleet_task_forces:
+      create: "Impossibile creare la forza operativa."
+      update: "Impossibile aggiornare la forza operativa."
+      destroy: "Impossibile eliminare la forza operativa."
+    fleet_task_force_vehicles:
+      create: "Impossibile aggiungere la nave alla forza operativa."
+      accept: "Impossibile mettere di stanza la nave."
     fleet_squadron_flight_slots:
       candidates: "Impossibile salvare l’assegnazione dello slot."
     fleet_squadron_ship_requests:

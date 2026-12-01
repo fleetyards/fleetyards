@@ -128,6 +128,13 @@ fr:
       create: "La patrouille n’a pas pu être créée."
       update: "La patrouille n’a pas pu être mise à jour."
       destroy: "La patrouille n’a pas pu être supprimée."
+    fleet_task_forces:
+      create: "La force opérationnelle n’a pas pu être créée."
+      update: "La force opérationnelle n’a pas pu être mise à jour."
+      destroy: "La force opérationnelle n’a pas pu être supprimée."
+    fleet_task_force_vehicles:
+      create: "Le vaisseau n’a pas pu être ajouté à la force opérationnelle."
+      accept: "Le vaisseau n’a pas pu être stationné."
     fleet_squadron_flight_slots:
       candidates: "L’affectation du poste n’a pas pu être enregistrée."
     fleet_squadron_ship_requests:

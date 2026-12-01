@@ -57,6 +57,8 @@ const groups: Array<{ key: string; types: NotificationTypeEnum[] }> = [
       NotificationTypeEnum.FLEET_JOINED_BY_DISCORD_ROLE,
       NotificationTypeEnum.FLEET_SQUADRON_REQUEST_RECEIVED,
       NotificationTypeEnum.FLEET_SQUADRON_REQUEST_ACCEPTED,
+      NotificationTypeEnum.FLEET_TASK_FORCE_SHIP_REQUESTED,
+      NotificationTypeEnum.FLEET_TASK_FORCE_SHIP_ACCEPTED,
       NotificationTypeEnum.FLEET_INVENTORY_ITEM_ADDED,
       NotificationTypeEnum.FLEET_ANNOUNCEMENT_POSTED,
     ],

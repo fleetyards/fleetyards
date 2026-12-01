@@ -147,6 +147,10 @@ es:
       title: "%{username} te pide tu %{ship} para %{squadron}"
     fleet_squadron_ship_request_accepted:
       title: "%{username} ha cedido su %{ship} a %{squadron}"
+    fleet_task_force_ship_requested:
+      title: "%{username} pide destinar tu %{ship} a %{task_force}"
+    fleet_task_force_ship_accepted:
+      title: "%{username} ha destinado su %{ship} a %{task_force}"
     payout_ledger_settled:
       title: "Los pagos de %{subject} están cerrados"
     payout_entry_pending_review:

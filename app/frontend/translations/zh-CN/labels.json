@@ -1253,7 +1253,8 @@
             "contracts": "合约",
             "payouts": "分账",
             "notifications": "通知",
-            "announcements": "公告"
+            "announcements": "公告",
+            "task_forces": "特遣队"
           },
           "privileges": {
             "fleet:update": "更新舰队",
@@ -1323,7 +1324,8 @@
             "fleet:payouts:delete": "删除分账",
             "fleet:payouts:manage": "管理分账",
             "fleet:notifications:manage": "管理通知设置",
-            "fleet:announcements:manage": "管理公告"
+            "fleet:announcements:manage": "管理公告",
+            "fleet:task_forces:manage": "管理特遣队"
           },
           "name": "名称",
           "rank": "等级"
@@ -4185,6 +4187,7 @@
         "openAllies": "打开盟友",
         "openTour": "打开行程",
         "openSquadron": "打开中队",
+        "openTaskForce": "打开特遣队",
         "openContract": "打开合约",
         "openPayouts": "打开分账"
       },
@@ -4241,6 +4244,8 @@
         "fleet_squadron_request_accepted": "中队申请已通过",
         "fleet_squadron_ship_request_received": "中队请求舰船",
         "fleet_squadron_ship_request_accepted": "舰船请求已通过",
+        "fleet_task_force_ship_requested": "特遣队请求舰船",
+        "fleet_task_force_ship_accepted": "舰船已驻扎到特遣队",
         "fleet_contract_published": "合约已发布",
         "fleet_announcement_posted": "公告已发布",
         "fleet_contract_claimed": "合约已接取",

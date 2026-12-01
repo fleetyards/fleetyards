@@ -1253,7 +1253,8 @@
             "contracts": "Contrats",
             "payouts": "Répartitions",
             "notifications": "Notifications",
-            "announcements": "Annonces"
+            "announcements": "Annonces",
+            "task_forces": "Forces opérationnelles"
           },
           "privileges": {
             "fleet:update": "Mettre à jour la flotte",
@@ -1323,7 +1324,8 @@
             "fleet:payouts:delete": "Supprimer des répartitions",
             "fleet:payouts:manage": "Gérer les répartitions",
             "fleet:notifications:manage": "Gérer les paramètres de notification",
-            "fleet:announcements:manage": "Gérer les annonces"
+            "fleet:announcements:manage": "Gérer les annonces",
+            "fleet:task_forces:manage": "Gérer les forces opérationnelles"
           },
           "name": "Nom",
           "rank": "Rang"
@@ -4188,6 +4190,7 @@
         "openAllies": "Ouvrir les alliés",
         "openTour": "Ouvrir l'expédition",
         "openSquadron": "Ouvrir l'escadron",
+        "openTaskForce": "Ouvrir la force opérationnelle",
         "openContract": "Ouvrir le contrat",
         "openPayouts": "Ouvrir les paiements"
       },
@@ -4244,6 +4247,8 @@
         "fleet_squadron_request_accepted": "Demande d'escadron acceptée",
         "fleet_squadron_ship_request_received": "Vaisseau demandé pour un escadron",
         "fleet_squadron_ship_request_accepted": "Demande de vaisseau acceptée",
+        "fleet_task_force_ship_requested": "Vaisseau demandé pour une force opérationnelle",
+        "fleet_task_force_ship_accepted": "Vaisseau stationné dans une force opérationnelle",
         "fleet_contract_published": "Contrat publié",
         "fleet_announcement_posted": "Annonce publiée",
         "fleet_contract_claimed": "Contrat pris en charge",
