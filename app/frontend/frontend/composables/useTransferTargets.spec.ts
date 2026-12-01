@@ -285,6 +285,39 @@ describe("useTransferTargets", () => {
       );
     });
 
+    // The author working their own contract delivers into their own inventory,
+    // which takes the goods on the spot.
+    it("offers a destination the reader holds as immediate, never as its own source", () => {
+      hangarInventories.value = {
+        items: [
+          { id: "locker", name: "Locker" },
+          { id: "bag", name: "Bag" },
+        ],
+      };
+
+      const fromBag = useTransferTargets({ source: () => ({ id: "bag" }) });
+
+      expect(
+        fromBag.contractTargets.value.map((target) => [
+          target.payload.contractId,
+          target.needsAnswer,
+        ]),
+      ).toEqual([
+        ["c-1", false],
+        ["c-2", true],
+      ]);
+
+      const fromLocker = useTransferTargets({
+        source: () => ({ id: "locker" }),
+      });
+
+      expect(
+        fromLocker.contractTargets.value.map(
+          (target) => target.payload.contractId,
+        ),
+      ).toEqual(["c-2"]);
+    });
+
     it("offers none when sending for a fleet", () => {
       const { contractTargets } = useTransferTargets({
         source: () => undefined,
