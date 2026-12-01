@@ -66,6 +66,16 @@ class AdminApiTokenTest < ActiveSupport::TestCase
     assert token.errors.added?(:resource_access, :not_available, privileges: "admins, pghero")
   end
 
+  test "a token listing a withdrawn privilege can still be revoked" do
+    token = create(:admin_api_token)
+    token.update_columns(resource_access: %w[feedback withdrawn])
+
+    token.reload.revoke!
+
+    assert token.reload.revoked?
+    assert_nil AdminApiToken.authenticate(token.secret)
+  end
+
   test "an unusable token is still found by its secret, but does not authenticate" do
     expired = create(:admin_api_token, :expired)
 

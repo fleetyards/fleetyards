@@ -111,8 +111,10 @@ class AdminApiToken < ApplicationRecord
     resource_access.include?(privilege.to_s)
   end
 
+  # Skips validation: a token listing a privilege that has since been renamed
+  # or withdrawn must still be revocable.
   def revoke!
-    update!(revoked_at: Time.current) unless revoked?
+    update_columns(revoked_at: Time.current, updated_at: Time.current) unless revoked?
   end
 
   # A polling client would otherwise write on every request; a quarter-hour
