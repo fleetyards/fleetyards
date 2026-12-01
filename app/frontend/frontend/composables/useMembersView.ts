@@ -26,6 +26,7 @@ export const MEMBERS_VIEW_FILTER_KEYS: Record<
     "withoutRsiHandle",
     "withoutDiscord",
     "withoutSquadron",
+    "withAwards",
   ],
   invites: [
     "stateIn",

@@ -1,0 +1,96 @@
+{
+  "zh-TW": {
+    "fleetAwards": {
+      "labels": {
+        "title": "獎項",
+        "award": "獎項",
+        "filter": "已獲獎項",
+        "name": "名稱",
+        "description": "描述",
+        "symbol": "圖示",
+        "icon": "自訂圖示",
+        "iconHint": "會取代圖示。方形圖片效果最好。",
+        "color": "顏色",
+        "note": "備註",
+        "expires": "到期日",
+        "kinds": {
+          "qualification": "資格認證",
+          "commendation": "嘉獎",
+          "rank": "軍銜"
+        },
+        "kindsPlural": {
+          "qualification": "資格認證",
+          "commendation": "嘉獎"
+        },
+        "kindHints": {
+          "qualification": "通過訓練或考核取得一次。資格認證可以到期，活動位置也可以要求具備。",
+          "commendation": "對某項事蹟或技能的表揚。同一嘉獎可以再次授予。",
+          "rank": "每個部門一條晉升階梯。成員在每條路線上各佔一級，因此可以同時在多條路線上晉升。"
+        },
+        "tracks": "軍銜路線",
+        "trackPlaceholder": "例如：海軍、陸戰隊、工業",
+        "expiredName": "%{name}（已到期）",
+        "awardedBy": "由 %{username} 授予",
+        "expiresOn": "%{date} 到期",
+        "expiredOn": "已於 %{date} 到期",
+        "replacesRank": "將取代此路線上的 %{name}。",
+        "adopted": "已新增",
+        "catalogueHint": "可直接使用的星際公民獎項。每項都會以你的語言複製到艦隊中，之後可以重新命名或修改樣式。",
+        "settingsHint": "你的艦隊授予的資格認證、嘉獎和軍銜。可以從目錄開始，也可以自行建立。"
+      },
+      "headlines": {
+        "memberAwards": "%{name} 的獎項",
+        "edit": "編輯 %{name}",
+        "new": {
+          "qualification": "新增資格認證",
+          "commendation": "新增嘉獎",
+          "rank": "新增軍銜"
+        },
+        "newTrack": "新增軍銜路線",
+        "catalogue": "獎項目錄"
+      },
+      "actions": {
+        "open": "獎項",
+        "give": "授予獎項",
+        "revoke": "撤銷",
+        "adopt": "新增所選（%{count}）",
+        "catalogue": "從目錄新增",
+        "new": {
+          "qualification": "新增資格認證",
+          "commendation": "新增嘉獎",
+          "rank": "新增軍銜"
+        },
+        "newTrack": "新增軍銜路線",
+        "lower": "下移一級",
+        "higher": "上移一級"
+      },
+      "messages": {
+        "give": {
+          "success": "獎項已授予",
+          "failure": "無法授予獎項"
+        },
+        "revoke": {
+          "confirm": "要撤銷該成員的 %{name} 嗎？",
+          "success": "獎項已撤銷",
+          "failure": "無法撤銷獎項"
+        },
+        "save": {
+          "success": "已儲存",
+          "failure": "無法儲存"
+        },
+        "adopt": {
+          "success": "已新增到艦隊",
+          "failure": "無法新增獎項"
+        },
+        "destroy": {
+          "confirm": "要刪除 %{name} 嗎？所有持有者都會失去它。",
+          "success": "已刪除",
+          "failure": "無法刪除"
+        },
+        "destroyTrack": {
+          "confirm": "要刪除路線 %{name} 及其所有軍銜嗎？成員將失去這些軍銜。"
+        }
+      }
+    }
+  }
+}

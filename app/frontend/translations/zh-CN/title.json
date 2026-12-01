@@ -152,7 +152,8 @@
           "discord": "%{fleet} Discord 设置",
           "calendar": "%{fleet} 日历设置",
           "features": "%{fleet} 功能",
-          "contracts": "%{fleet} 合约设置"
+          "contracts": "%{fleet} 合约设置",
+          "awards": "%{fleet} 奖项"
         },
         "contracts": {
           "index": "合约",

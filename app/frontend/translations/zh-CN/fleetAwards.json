@@ -1,0 +1,96 @@
+{
+  "zh-CN": {
+    "fleetAwards": {
+      "labels": {
+        "title": "奖项",
+        "award": "奖项",
+        "filter": "已获奖项",
+        "name": "名称",
+        "description": "描述",
+        "symbol": "图标",
+        "icon": "自定义图标",
+        "iconHint": "会替换图标。方形图片效果最好。",
+        "color": "颜色",
+        "note": "备注",
+        "expires": "到期日",
+        "kinds": {
+          "qualification": "资格认证",
+          "commendation": "嘉奖",
+          "rank": "军衔"
+        },
+        "kindsPlural": {
+          "qualification": "资格认证",
+          "commendation": "嘉奖"
+        },
+        "kindHints": {
+          "qualification": "通过培训或考核获得一次。资格认证可以到期，活动位置也可以要求具备。",
+          "commendation": "对某项事迹或技能的表彰。同一嘉奖可以再次授予。",
+          "rank": "每个部门一条晋升阶梯。成员在每条路线上各占一级，因此可以同时在多条路线上晋升。"
+        },
+        "tracks": "军衔路线",
+        "trackPlaceholder": "例如：海军、陆战队、工业",
+        "expiredName": "%{name}（已到期）",
+        "awardedBy": "由 %{username} 授予",
+        "expiresOn": "%{date} 到期",
+        "expiredOn": "已于 %{date} 到期",
+        "replacesRank": "将替换此路线上的 %{name}。",
+        "adopted": "已添加",
+        "catalogueHint": "可直接使用的星际公民奖项。每项都会以你的语言复制到舰队中，之后可以重命名或修改样式。",
+        "settingsHint": "你的舰队授予的资格认证、嘉奖和军衔。可以从目录开始，也可以自行创建。"
+      },
+      "headlines": {
+        "memberAwards": "%{name} 的奖项",
+        "edit": "编辑 %{name}",
+        "new": {
+          "qualification": "新建资格认证",
+          "commendation": "新建嘉奖",
+          "rank": "新建军衔"
+        },
+        "newTrack": "新建军衔路线",
+        "catalogue": "奖项目录"
+      },
+      "actions": {
+        "open": "奖项",
+        "give": "授予奖项",
+        "revoke": "撤销",
+        "adopt": "添加所选（%{count}）",
+        "catalogue": "从目录添加",
+        "new": {
+          "qualification": "新建资格认证",
+          "commendation": "新建嘉奖",
+          "rank": "新建军衔"
+        },
+        "newTrack": "新建军衔路线",
+        "lower": "下移一级",
+        "higher": "上移一级"
+      },
+      "messages": {
+        "give": {
+          "success": "奖项已授予",
+          "failure": "无法授予奖项"
+        },
+        "revoke": {
+          "confirm": "要撤销该成员的 %{name} 吗？",
+          "success": "奖项已撤销",
+          "failure": "无法撤销奖项"
+        },
+        "save": {
+          "success": "已保存",
+          "failure": "无法保存"
+        },
+        "adopt": {
+          "success": "已添加到舰队",
+          "failure": "无法添加奖项"
+        },
+        "destroy": {
+          "confirm": "要删除 %{name} 吗？所有持有者都会失去它。",
+          "success": "已删除",
+          "failure": "无法删除"
+        },
+        "destroyTrack": {
+          "confirm": "要删除路线 %{name} 及其所有军衔吗？成员将失去这些军衔。"
+        }
+      }
+    }
+  }
+}

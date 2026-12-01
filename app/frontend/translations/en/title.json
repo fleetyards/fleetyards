@@ -152,7 +152,8 @@
           "discord": "%{fleet} Discord Settings",
           "calendar": "%{fleet} Calendar Settings",
           "features": "%{fleet} Features",
-          "contracts": "%{fleet} Contract Settings"
+          "contracts": "%{fleet} Contract Settings",
+          "awards": "%{fleet} Awards"
         },
         "contracts": {
           "index": "Contracts",

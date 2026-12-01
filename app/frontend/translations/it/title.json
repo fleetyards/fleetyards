@@ -152,7 +152,8 @@
           "discord": "Impostazioni Discord di %{fleet}",
           "calendar": "Impostazioni Calendario di %{fleet}",
           "features": "Funzionalità di %{fleet}",
-          "contracts": "Impostazioni contratti di %{fleet}"
+          "contracts": "Impostazioni contratti di %{fleet}",
+          "awards": "Riconoscimenti di %{fleet}"
         },
         "contracts": {
           "index": "Contratti",
