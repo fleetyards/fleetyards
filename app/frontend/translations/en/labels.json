@@ -1253,7 +1253,8 @@
             "contracts": "Contracts",
             "payouts": "Payouts",
             "notifications": "Notifications",
-            "announcements": "Announcements"
+            "announcements": "Announcements",
+            "task_forces": "Task Forces"
           },
           "privileges": {
             "fleet:update": "Update Fleet",
@@ -1323,7 +1324,8 @@
             "fleet:payouts:delete": "Delete Payouts",
             "fleet:payouts:manage": "Manage Payouts",
             "fleet:notifications:manage": "Manage Notification Settings",
-            "fleet:announcements:manage": "Manage Announcements"
+            "fleet:announcements:manage": "Manage Announcements",
+            "fleet:task_forces:manage": "Manage Task Forces"
           },
           "name": "Name",
           "rank": "Rank"
@@ -4177,6 +4179,7 @@
         "openAllies": "Open allies",
         "openTour": "Open tour",
         "openSquadron": "Open squadron",
+        "openTaskForce": "Open Task Force",
         "openContract": "Open contract",
         "openPayouts": "Open payouts"
       },
@@ -4233,6 +4236,8 @@
         "fleet_squadron_request_accepted": "Squadron request accepted",
         "fleet_squadron_ship_request_received": "Ship requested for a squadron",
         "fleet_squadron_ship_request_accepted": "Ship request accepted",
+        "fleet_task_force_ship_requested": "Ship requested for a Task Force",
+        "fleet_task_force_ship_accepted": "Ship stationed with a Task Force",
         "fleet_contract_published": "Contract posted",
         "fleet_announcement_posted": "Announcement posted",
         "fleet_contract_claimed": "Contract claimed",
