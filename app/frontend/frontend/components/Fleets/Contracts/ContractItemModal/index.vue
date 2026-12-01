@@ -384,7 +384,7 @@ const onSubmit = handleSubmit(async (values) => {
             :rules="validationSchema.quantity"
             :label="t('labels.logistics.quantity')"
             :min="0"
-            :step="0.001"
+            :step="unit === InventoryUnitEnum.UNITS ? 1 : 0.001"
             no-placeholder
           >
             <template #suffix>
