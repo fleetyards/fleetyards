@@ -1,0 +1,124 @@
+{
+  "fr": {
+    "taskForces": {
+      "nav": "Forces opérationnelles",
+      "headline": "Forces opérationnelles",
+      "intro": "Des vaisseaux que leurs propriétaires ont autorisés et stationnés dans un système. Les opérations là-bas les engagent sans rien déplacer au préalable.",
+      "unstationed": "Non stationnée",
+      "noShips": "Aucun vaisseau stationné pour l’instant.",
+      "briefing": "Briefing",
+      "status": {
+        "accepted": "Stationné",
+        "requested": "En attente du propriétaire"
+      },
+      "ship": {
+        "owner": "propriétaire %{username}",
+        "requestedFrom": "demandé à %{username}"
+      },
+      "theater": {
+        "label": "Théâtre · Système",
+        "unstationedLabel": "Théâtre",
+        "taskForces": {
+          "one": "%{count} force opérationnelle",
+          "other": "%{count} forces opérationnelles"
+        },
+        "stationed": {
+          "one": "%{count} vaisseau stationné",
+          "other": "%{count} vaisseaux stationnés"
+        },
+        "awaiting": {
+          "one": "%{count} attend son propriétaire",
+          "other": "%{count} attendent leurs propriétaires"
+        },
+        "ships": {
+          "one": "%{count} vaisseau",
+          "other": "%{count} vaisseaux"
+        }
+      },
+      "readout": {
+        "taskForces": "Forces opérationnelles",
+        "stationed": "Vaisseaux stationnés",
+        "theaters": "Théâtres",
+        "awaiting": "En attente du propriétaire",
+        "system": "Système d’attache"
+      },
+      "empty": {
+        "headline": "Aucune force opérationnelle pour l’instant",
+        "info": "Une force opérationnelle garde des vaisseaux stationnés dans un système, pour que les opérations là-bas les engagent sans rien déplacer au préalable."
+      },
+      "actions": {
+        "create": "Nouvelle force opérationnelle",
+        "sanction": "Autoriser un vaisseau",
+        "sanctionSubmit": "Autoriser le vaisseau",
+        "request": "Demander un vaisseau",
+        "ask": "Demander",
+        "accept": "Accepter",
+        "decline": "Refuser",
+        "cancelRequest": "Annuler la demande",
+        "withdraw": "Retirer",
+        "remove": "Enlever",
+        "destroy": "Supprimer la force opérationnelle"
+      },
+      "modal": {
+        "newTitle": "Nouvelle force opérationnelle",
+        "editTitle": "Modifier la force opérationnelle"
+      },
+      "fields": {
+        "name": "Nom",
+        "home": "Stationnée à",
+        "homeHint": "Choisis un lieu dans la liste. Son système décide pour quelles opérations cette force opérationnelle est proposée.",
+        "shortDescription": "Description courte",
+        "description": "Briefing"
+      },
+      "messages": {
+        "create": {
+          "success": "Force opérationnelle créée.",
+          "failure": "La force opérationnelle n’a pas pu être créée."
+        },
+        "update": {
+          "success": "Force opérationnelle mise à jour.",
+          "failure": "La force opérationnelle n’a pas pu être mise à jour."
+        },
+        "destroy": {
+          "success": "Force opérationnelle supprimée.",
+          "failure": "La force opérationnelle n’a pas pu être supprimée."
+        },
+        "sanction": {
+          "success": "Ton vaisseau est stationné dans %{taskForce}.",
+          "failure": "Le vaisseau n’a pas pu être stationné."
+        },
+        "request": {
+          "success": "Son vaisseau a été demandé à %{username}.",
+          "failure": "La demande n’a pas pu être envoyée."
+        },
+        "accept": {
+          "success": "Ton vaisseau est stationné.",
+          "failure": "La demande n’a pas pu être acceptée."
+        },
+        "remove": {
+          "failure": "Le vaisseau n’a pas pu être enlevé."
+        }
+      },
+      "sanction": {
+        "title": "Autoriser pour une force opérationnelle",
+        "intro": "Ton vaisseau reste dans le système de la force opérationnelle et la flotte l’engage pour les opérations là-bas. Tu peux le retirer à tout moment.",
+        "ship": "Ton vaisseau",
+        "taskForce": "Force opérationnelle",
+        "visibility": "Les membres de la flotte verront que %{ship} est stationné dans %{system}. L’emplacement que tu gardes dans ton hangar reste privé.",
+        "visibilityUnstationed": "Les membres de la flotte verront que %{ship} fait partie de cette force opérationnelle. L’emplacement que tu gardes dans ton hangar reste privé.",
+        "noShips": "Tu n’as aucun vaisseau partagé avec cette flotte qui ne soit pas déjà stationné."
+      },
+      "request": {
+        "title": "Demander un vaisseau pour %{taskForce}",
+        "intro": "Le propriétaire est consulté d’abord ; le vaisseau rejoint la force dès qu’il accepte.",
+        "search": "Rechercher des vaisseaux",
+        "asked": "Demandé",
+        "noShips": "Aucun vaisseau à demander."
+      },
+      "ships": {
+        "title": "Vaisseaux",
+        "subtitle": "Stationnés dans cette force opérationnelle, et ceux qui attendent encore leur propriétaire"
+      }
+    }
+  }
+}

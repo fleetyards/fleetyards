@@ -1,0 +1,124 @@
+{
+  "it": {
+    "taskForces": {
+      "nav": "Forze operative",
+      "headline": "Forze operative",
+      "intro": "Navi che i proprietari hanno autorizzato e messo di stanza in un sistema. Le operazioni lì le schierano senza dover spostare nulla prima.",
+      "unstationed": "Non di stanza",
+      "noShips": "Ancora nessuna nave di stanza.",
+      "briefing": "Briefing",
+      "status": {
+        "accepted": "Di stanza",
+        "requested": "In attesa del proprietario"
+      },
+      "ship": {
+        "owner": "proprietario %{username}",
+        "requestedFrom": "richiesta a %{username}"
+      },
+      "theater": {
+        "label": "Teatro · Sistema",
+        "unstationedLabel": "Teatro",
+        "taskForces": {
+          "one": "%{count} forza operativa",
+          "other": "%{count} forze operative"
+        },
+        "stationed": {
+          "one": "%{count} nave di stanza",
+          "other": "%{count} navi di stanza"
+        },
+        "awaiting": {
+          "one": "%{count} in attesa del proprietario",
+          "other": "%{count} in attesa dei proprietari"
+        },
+        "ships": {
+          "one": "%{count} nave",
+          "other": "%{count} navi"
+        }
+      },
+      "readout": {
+        "taskForces": "Forze operative",
+        "stationed": "Navi di stanza",
+        "theaters": "Teatri",
+        "awaiting": "In attesa del proprietario",
+        "system": "Sistema base"
+      },
+      "empty": {
+        "headline": "Ancora nessuna forza operativa",
+        "info": "Una forza operativa tiene navi di stanza in un sistema, così le operazioni lì possono schierarle senza spostare nulla prima."
+      },
+      "actions": {
+        "create": "Nuova forza operativa",
+        "sanction": "Autorizza una nave",
+        "sanctionSubmit": "Autorizza nave",
+        "request": "Richiedi una nave",
+        "ask": "Richiedi",
+        "accept": "Accetta",
+        "decline": "Rifiuta",
+        "cancelRequest": "Annulla richiesta",
+        "withdraw": "Ritira",
+        "remove": "Rimuovi",
+        "destroy": "Elimina forza operativa"
+      },
+      "modal": {
+        "newTitle": "Nuova forza operativa",
+        "editTitle": "Modifica forza operativa"
+      },
+      "fields": {
+        "name": "Nome",
+        "home": "Di stanza a",
+        "homeHint": "Scegli un luogo dall'elenco. Il suo sistema decide per quali operazioni viene proposta questa forza operativa.",
+        "shortDescription": "Descrizione breve",
+        "description": "Briefing"
+      },
+      "messages": {
+        "create": {
+          "success": "Forza operativa creata.",
+          "failure": "Impossibile creare la forza operativa."
+        },
+        "update": {
+          "success": "Forza operativa aggiornata.",
+          "failure": "Impossibile aggiornare la forza operativa."
+        },
+        "destroy": {
+          "success": "Forza operativa eliminata.",
+          "failure": "Impossibile eliminare la forza operativa."
+        },
+        "sanction": {
+          "success": "La tua nave è di stanza con %{taskForce}.",
+          "failure": "Impossibile mettere di stanza la nave."
+        },
+        "request": {
+          "success": "Richiesta inviata a %{username}.",
+          "failure": "Impossibile inviare la richiesta."
+        },
+        "accept": {
+          "success": "La tua nave è di stanza.",
+          "failure": "Impossibile accettare la richiesta."
+        },
+        "remove": {
+          "failure": "Impossibile rimuovere la nave."
+        }
+      },
+      "sanction": {
+        "title": "Autorizza per una forza operativa",
+        "intro": "La tua nave resta nel sistema della forza operativa e la flotta la schiera nelle operazioni lì. Puoi ritirarla in qualsiasi momento.",
+        "ship": "La tua nave",
+        "taskForce": "Forza operativa",
+        "visibility": "I membri della flotta vedranno che %{ship} è di stanza in %{system}. La posizione che tieni nel tuo hangar resta privata.",
+        "visibilityUnstationed": "I membri della flotta vedranno che %{ship} fa parte di questa forza operativa. La posizione che tieni nel tuo hangar resta privata.",
+        "noShips": "Non hai navi condivise con questa flotta che non siano già di stanza."
+      },
+      "request": {
+        "title": "Richiedi una nave per %{taskForce}",
+        "intro": "Prima viene chiesto al proprietario; la nave si aggiunge quando accetta.",
+        "search": "Cerca navi",
+        "asked": "Richiesta",
+        "noShips": "Nessuna nave da richiedere."
+      },
+      "ships": {
+        "title": "Navi",
+        "subtitle": "Di stanza con questa forza operativa, e quelle ancora in attesa del proprietario"
+      }
+    }
+  }
+}

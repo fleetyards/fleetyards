@@ -1,0 +1,124 @@
+{
+  "es": {
+    "taskForces": {
+      "nav": "Fuerzas operativas",
+      "headline": "Fuerzas operativas",
+      "intro": "Naves que sus propietarios han autorizado y destinado en un sistema. Las operaciones allí las usan sin tener que trasladar nada antes.",
+      "unstationed": "Sin destino",
+      "noShips": "Todavía no hay naves destinadas.",
+      "briefing": "Informe",
+      "status": {
+        "accepted": "Destinada",
+        "requested": "Esperando al propietario"
+      },
+      "ship": {
+        "owner": "propietario %{username}",
+        "requestedFrom": "solicitada a %{username}"
+      },
+      "theater": {
+        "label": "Teatro · Sistema",
+        "unstationedLabel": "Teatro",
+        "taskForces": {
+          "one": "%{count} fuerza operativa",
+          "other": "%{count} fuerzas operativas"
+        },
+        "stationed": {
+          "one": "%{count} nave destinada",
+          "other": "%{count} naves destinadas"
+        },
+        "awaiting": {
+          "one": "%{count} espera a su propietario",
+          "other": "%{count} esperan a sus propietarios"
+        },
+        "ships": {
+          "one": "%{count} nave",
+          "other": "%{count} naves"
+        }
+      },
+      "readout": {
+        "taskForces": "Fuerzas operativas",
+        "stationed": "Naves destinadas",
+        "theaters": "Teatros",
+        "awaiting": "Esperando al propietario",
+        "system": "Sistema base"
+      },
+      "empty": {
+        "headline": "Todavía no hay fuerzas operativas",
+        "info": "Una fuerza operativa mantiene naves destinadas en un sistema, para que las operaciones allí las usen sin trasladar nada antes."
+      },
+      "actions": {
+        "create": "Nueva fuerza operativa",
+        "sanction": "Autorizar una nave",
+        "sanctionSubmit": "Autorizar nave",
+        "request": "Solicitar una nave",
+        "ask": "Solicitar",
+        "accept": "Aceptar",
+        "decline": "Rechazar",
+        "cancelRequest": "Retirar solicitud",
+        "withdraw": "Retirar",
+        "remove": "Quitar",
+        "destroy": "Eliminar fuerza operativa"
+      },
+      "modal": {
+        "newTitle": "Nueva fuerza operativa",
+        "editTitle": "Editar fuerza operativa"
+      },
+      "fields": {
+        "name": "Nombre",
+        "home": "Destinada en",
+        "homeHint": "Elige un lugar de la lista. Su sistema decide para qué operaciones se ofrece esta fuerza operativa.",
+        "shortDescription": "Descripción breve",
+        "description": "Informe"
+      },
+      "messages": {
+        "create": {
+          "success": "Fuerza operativa creada.",
+          "failure": "No se pudo crear la fuerza operativa."
+        },
+        "update": {
+          "success": "Fuerza operativa actualizada.",
+          "failure": "No se pudo actualizar la fuerza operativa."
+        },
+        "destroy": {
+          "success": "Fuerza operativa eliminada.",
+          "failure": "No se pudo eliminar la fuerza operativa."
+        },
+        "sanction": {
+          "success": "Tu nave está destinada en %{taskForce}.",
+          "failure": "No se pudo destinar la nave."
+        },
+        "request": {
+          "success": "Se ha pedido su nave a %{username}.",
+          "failure": "No se pudo enviar la solicitud."
+        },
+        "accept": {
+          "success": "Tu nave está destinada.",
+          "failure": "No se pudo aceptar la solicitud."
+        },
+        "remove": {
+          "failure": "No se pudo quitar la nave."
+        }
+      },
+      "sanction": {
+        "title": "Autorizar para una fuerza operativa",
+        "intro": "Tu nave se queda en el sistema de la fuerza operativa y la flota la usa en las operaciones de allí. Puedes retirarla en cualquier momento.",
+        "ship": "Tu nave",
+        "taskForce": "Fuerza operativa",
+        "visibility": "Los miembros de la flota verán que %{ship} está destinada en %{system}. La ubicación que guardas en tu hangar sigue siendo privada.",
+        "visibilityUnstationed": "Los miembros de la flota verán que %{ship} pertenece a esta fuerza operativa. La ubicación que guardas en tu hangar sigue siendo privada.",
+        "noShips": "No tienes ninguna nave compartida con esta flota que no esté ya destinada."
+      },
+      "request": {
+        "title": "Solicitar una nave para %{taskForce}",
+        "intro": "Primero se pregunta al propietario; la nave se une cuando acepta.",
+        "search": "Buscar naves",
+        "asked": "Solicitada",
+        "noShips": "No hay naves que solicitar."
+      },
+      "ships": {
+        "title": "Naves",
+        "subtitle": "Destinadas en esta fuerza operativa, y las que aún esperan a su propietario"
+      }
+    }
+  }
+}

@@ -58,6 +58,8 @@ const {
   shipsNavActive,
   showSquadronsNav,
   squadronsNavActive,
+  showTaskForcesNav,
+  taskForcesNavActive,
   showBlueprintsNav,
   blueprintsNavActive,
   showLogisticsNav,
@@ -114,6 +116,14 @@ const tiles = computed<Tile[]>(() => {
       label: t("nav.fleets.squadrons.index"),
       icon: "fa-duotone fa-shield-halved",
       active: squadronsNavActive.value,
+    },
+    showTaskForcesNav.value && {
+      key: "task-forces",
+      to: { name: "fleet-task-forces", params },
+      label: t("taskForces.nav"),
+      feature: FeatureFlagName.FLEET_TASK_FORCES,
+      icon: "fa-duotone fa-flag-swallowtail",
+      active: taskForcesNavActive.value,
     },
     showBlueprintsNav.value && {
       key: "blueprints",

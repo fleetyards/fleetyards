@@ -158,6 +158,14 @@ export const useFleetNavAccess = (
       isFleetSquadronsEnabled(toValue(fleet)),
   );
 
+  // Where the fleet's ships are stationed is every member's to read; the
+  // fleet's admins switch the feature on.
+  const showTaskForcesNav = computed(
+    () =>
+      !!membership.value &&
+      isFleetFeatureEnabled(toValue(fleet), FeatureFlagName.FLEET_TASK_FORCES),
+  );
+
   const showContractsNav = computed(
     () =>
       !!membership.value &&
@@ -202,6 +210,10 @@ export const useFleetNavAccess = (
 
   const squadronsNavActive = computed(() =>
     String(route.name ?? "").startsWith("fleet-squadron"),
+  );
+
+  const taskForcesNavActive = computed(() =>
+    String(route.name ?? "").startsWith("fleet-task-force"),
   );
 
   const contractsNavActive = computed(() =>
@@ -268,6 +280,8 @@ export const useFleetNavAccess = (
     shoppingListsNavActive,
     showSquadronsNav,
     squadronsNavActive,
+    showTaskForcesNav,
+    taskForcesNavActive,
     showContractsNav,
     showEventsNav,
     eventsNavRoute,

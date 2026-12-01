@@ -1,0 +1,124 @@
+{
+  "zh-TW": {
+    "taskForces": {
+      "nav": "特遣隊",
+      "headline": "特遣隊",
+      "intro": "由擁有者批准並駐紮在某個星系的艦船。在該星系的行動可以直接調用它們，無需事先轉移。",
+      "unstationed": "未駐紮",
+      "noShips": "尚無駐紮的艦船。",
+      "briefing": "簡報",
+      "status": {
+        "accepted": "已駐紮",
+        "requested": "等待擁有者"
+      },
+      "ship": {
+        "owner": "擁有者 %{username}",
+        "requestedFrom": "已向 %{username} 請求"
+      },
+      "theater": {
+        "label": "戰區 · 星系",
+        "unstationedLabel": "戰區",
+        "taskForces": {
+          "one": "%{count} 個特遣隊",
+          "other": "%{count} 個特遣隊"
+        },
+        "stationed": {
+          "one": "%{count} 艘艦船已駐紮",
+          "other": "%{count} 艘艦船已駐紮"
+        },
+        "awaiting": {
+          "one": "%{count} 艘等待擁有者",
+          "other": "%{count} 艘等待擁有者"
+        },
+        "ships": {
+          "one": "%{count} 艘艦船",
+          "other": "%{count} 艘艦船"
+        }
+      },
+      "readout": {
+        "taskForces": "特遣隊",
+        "stationed": "已駐紮艦船",
+        "theaters": "戰區",
+        "awaiting": "等待擁有者",
+        "system": "駐地星系"
+      },
+      "empty": {
+        "headline": "尚無特遣隊",
+        "info": "特遣隊讓艦船駐紮在某個星系，該星系的行動可以直接調用它們，無需事先轉移。"
+      },
+      "actions": {
+        "create": "新增特遣隊",
+        "sanction": "批准艦船",
+        "sanctionSubmit": "批准艦船",
+        "request": "請求艦船",
+        "ask": "請求",
+        "accept": "接受",
+        "decline": "拒絕",
+        "cancelRequest": "撤回請求",
+        "withdraw": "撤出",
+        "remove": "移除",
+        "destroy": "刪除特遣隊"
+      },
+      "modal": {
+        "newTitle": "新增特遣隊",
+        "editTitle": "編輯特遣隊"
+      },
+      "fields": {
+        "name": "名稱",
+        "home": "駐紮地點",
+        "homeHint": "從清單中選擇一個地點。它所在的星系決定該特遣隊會被推薦給哪些行動。",
+        "shortDescription": "簡短描述",
+        "description": "簡報"
+      },
+      "messages": {
+        "create": {
+          "success": "特遣隊已建立。",
+          "failure": "無法建立特遣隊。"
+        },
+        "update": {
+          "success": "特遣隊已更新。",
+          "failure": "無法更新特遣隊。"
+        },
+        "destroy": {
+          "success": "特遣隊已刪除。",
+          "failure": "無法刪除特遣隊。"
+        },
+        "sanction": {
+          "success": "你的艦船已駐紮到 %{taskForce}。",
+          "failure": "無法駐紮該艦船。"
+        },
+        "request": {
+          "success": "已向 %{username} 請求其艦船。",
+          "failure": "無法傳送請求。"
+        },
+        "accept": {
+          "success": "你的艦船已駐紮。",
+          "failure": "無法接受請求。"
+        },
+        "remove": {
+          "failure": "無法移除該艦船。"
+        }
+      },
+      "sanction": {
+        "title": "批准加入特遣隊",
+        "intro": "你的艦船將留在特遣隊所在的星系，艦隊會在那裡的行動中調用它。你可以隨時撤出。",
+        "ship": "你的艦船",
+        "taskForce": "特遣隊",
+        "visibility": "艦隊成員將看到 %{ship} 駐紮在 %{system}。你在機庫中記錄的位置仍然保密。",
+        "visibilityUnstationed": "艦隊成員將看到 %{ship} 屬於該特遣隊。你在機庫中記錄的位置仍然保密。",
+        "noShips": "你沒有與該艦隊共享且尚未駐紮的艦船。"
+      },
+      "request": {
+        "title": "為 %{taskForce} 請求艦船",
+        "intro": "會先詢問擁有者；擁有者接受後艦船才會加入。",
+        "search": "搜尋艦船",
+        "asked": "已請求",
+        "noShips": "沒有可請求的艦船。"
+      },
+      "ships": {
+        "title": "艦船",
+        "subtitle": "駐紮在該特遣隊的艦船，以及仍在等待擁有者的艦船"
+      }
+    }
+  }
+}

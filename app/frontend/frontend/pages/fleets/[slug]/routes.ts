@@ -2,6 +2,7 @@ import type { RouteRecordRaw } from "vue-router";
 import { FeatureFlagName } from "@/services/fyApi";
 import { routes as membersRoutes } from "@/frontend/pages/fleets/[slug]/members/routes";
 import { routes as squadronsRoutes } from "@/frontend/pages/fleets/[slug]/squadrons/routes";
+import { routes as taskForcesRoutes } from "@/frontend/pages/fleets/[slug]/task-forces/routes";
 import { routes as logisticsRoutes } from "@/frontend/pages/fleets/[slug]/logistics/routes";
 import { routes as contractsRoutes } from "@/frontend/pages/fleets/[slug]/contracts/routes";
 import { routes as missionsRoutes } from "@/frontend/pages/fleets/[slug]/missions/routes";
@@ -91,6 +92,22 @@ export const routes: RouteRecordRaw[] = [
       name: squadronsRoutes[0].name,
     },
     children: squadronsRoutes,
+  },
+  {
+    path: "task-forces/",
+    name: "fleet-task-forces-root",
+    component: () => import("@/frontend/pages/fleets/[slug]/task-forces.vue"),
+    meta: {
+      needsAuthentication: true,
+      backgroundImage: "bg-8",
+      customTitle: true,
+      feature: FeatureFlagName.FLEET_TASK_FORCES,
+      featureScope: "fleet",
+    },
+    redirect: {
+      name: taskForcesRoutes[0].name,
+    },
+    children: taskForcesRoutes,
   },
   {
     path: "logistics/",

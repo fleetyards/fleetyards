@@ -83,6 +83,10 @@
           "starmap": "%{fleet} 成員星圖",
           "health": "%{fleet} 成員健康檢查"
         },
+        "taskForces": {
+          "index": "%{fleet} 特遣隊",
+          "show": "%{fleet} 特遣隊"
+        },
         "squadrons": {
           "index": "%{fleet} 中隊",
           "overview": "%{fleet} 中隊總覽",
