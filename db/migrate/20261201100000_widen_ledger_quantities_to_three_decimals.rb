@@ -11,9 +11,9 @@ class WidenLedgerQuantitiesToThreeDecimals < ActiveRecord::Migration[8.1]
     end
   end
 
+  # Narrowing would round every thousandth away, and a contract line below
+  # 0.005 would round to zero against its positive-quantity check.
   def down
-    TABLES.each do |table|
-      change_column table, :quantity, :decimal, precision: 15, scale: 2, default: "0.0", null: false
-    end
+    raise ActiveRecord::IrreversibleMigration
   end
 end
