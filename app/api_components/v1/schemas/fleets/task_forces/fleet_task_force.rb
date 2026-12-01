@@ -17,6 +17,9 @@ module V1
               description: {type: [:string, :null]},
               homeLocation: {anyOf: [::Shared::V1::Schemas::LocationLink, {type: :null}]},
               homeSystem: {anyOf: [::Shared::V1::Schemas::LocationLink, {type: :null}]},
+              # The planet or moon the home orbits the star as: Lorville is on
+              # Hurston, Levski on Delamar. Null for a home at a star or a system.
+              homeBody: {anyOf: [::Shared::V1::Schemas::LocationLink, {type: :null}]},
               vehicles: {
                 type: :array,
                 items: ::V1::Schemas::Fleets::TaskForces::FleetTaskForceVehicle

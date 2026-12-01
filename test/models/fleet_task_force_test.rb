@@ -21,6 +21,17 @@ class FleetTaskForceTest < ActiveSupport::TestCase
     assert_equal @system, task_force.home_system
   end
 
+  test "a station names the body it orbits the star with" do
+    star = create(:location, name: "Nyx", kind: "star", system: @system, parent: @system)
+    delamar = create(:location, name: "Delamar", kind: "moon", system: @system, parent: star)
+    levski = create(:location, name: "Levski", kind: "station", system: @system, parent: delamar)
+
+    assert_equal delamar, create(:fleet_task_force, fleet: @fleet, home_location: levski).home_body
+    assert_equal delamar, create(:fleet_task_force, fleet: @fleet, home_location: delamar).home_body
+    assert_nil create(:fleet_task_force, fleet: @fleet, home_location: star).home_body
+    assert_nil create(:fleet_task_force, fleet: @fleet, home_location: @system).home_body
+  end
+
   test "a Task Force need not be stationed anywhere" do
     assert_nil create(:fleet_task_force, fleet: @fleet).home_system
   end
