@@ -105,6 +105,9 @@ describe("i18nHelpers", () => {
 
     expect(toQuantity(5_900_000)).toBe("5\u202F900\u202F000");
     expect(toQuantity("250.55")).toBe("250,55");
+    expect(toQuantity("0.425")).toBe("0,425");
+    expect(toQuantity("1234.125")).toBe("1\u202F234,125");
+    expect(toQuantity(0.1 + 0.2)).toBe("0,3");
     expect(toQuantity(12)).toBe("12");
     expect(toQuantity(0)).toBe("0");
     expect(toQuantity(undefined)).toBe("-");
