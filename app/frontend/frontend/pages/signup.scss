@@ -23,6 +23,8 @@
 
     a {
       color: color.adjust($gray-light, $lightness: 10%);
+      text-decoration: underline;
+      text-underline-offset: 2px;
 
       &:hover {
         color: color.adjust($gray-light, $lightness: 30%);
