@@ -2,6 +2,10 @@
 es:
   activerecord:
     attributes:
+      inventory_item:
+        fleet_contract_id: "Contrato"
+      fleet_inventory_item:
+        fleet_contract_id: "Contrato"
       feedback:
         message: "Mensaje"
         feature_name: "Función"
@@ -507,6 +511,10 @@ es:
               destination_is_source: "no puede transferirse al inventario del que procede"
               already_resolved: "ya ha sido respondida"
               forbidden: "no está permitido"
+              contract_not_found: "indica un contrato que no existe o no pertenece a ninguna de tus flotas"
+              contract_not_open: "indica un contrato que no se está trabajando ahora mismo"
+              not_a_contractor: "solo puede asignarse a un contrato quien trabaja en él"
+              contract_end_not_involved: "no sale ni llega a ningún inventario del contrato"
         fleet_contract:
           attributes:
             reward_type:
@@ -558,8 +566,22 @@ es:
           attributes:
             managed_by:
               not_a_member: debe ser un miembro aceptado de esta flota
+        inventory_item:
+          attributes:
+            fleet_contract_id:
+              contract_not_found: "no existe o no pertenece a ninguna de tus flotas"
+              contract_not_open: "no se está trabajando ahora mismo"
+              not_a_contractor: "no es uno en el que trabajes"
+              not_a_deposit: "solo cuenta mercancías depositadas a mano"
+              not_its_destination: "no entrega en este inventario"
         fleet_inventory_item:
           attributes:
+            fleet_contract_id:
+              contract_not_found: "no existe o no pertenece a ninguna de tus flotas"
+              contract_not_open: "no se está trabajando ahora mismo"
+              not_a_contractor: "no es uno en el que trabajes"
+              not_a_deposit: "solo cuenta mercancías depositadas a mano"
+              not_its_destination: "no entrega en este inventario"
             holder_id:
               not_a_member: debe ser un miembro aceptado de esta flota
         fleet_notification_setting:

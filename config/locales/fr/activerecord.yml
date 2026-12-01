@@ -2,6 +2,10 @@
 fr:
   activerecord:
     attributes:
+      inventory_item:
+        fleet_contract_id: "Contrat"
+      fleet_inventory_item:
+        fleet_contract_id: "Contrat"
       feedback:
         message: "Message"
         feature_name: "Fonctionnalité"
@@ -507,6 +511,10 @@ fr:
               destination_is_source: "ne peut pas être transféré vers l'inventaire dont il provient"
               already_resolved: "a déjà reçu une réponse"
               forbidden: "n'est pas autorisé"
+              contract_not_found: "désigne un contrat qui n'existe pas ou n'appartient à aucune de vos flottes"
+              contract_not_open: "désigne un contrat qui n'est pas en cours actuellement"
+              not_a_contractor: "ne peut être rattaché à un contrat que par une personne qui y travaille"
+              contract_end_not_involved: "ne part ni n'arrive dans un inventaire du contrat"
         fleet_contract:
           attributes:
             reward_type:
@@ -558,8 +566,22 @@ fr:
           attributes:
             managed_by:
               not_a_member: doit être un membre accepté de cette flotte
+        inventory_item:
+          attributes:
+            fleet_contract_id:
+              contract_not_found: "n'existe pas ou n'appartient à aucune de vos flottes"
+              contract_not_open: "n'est pas en cours actuellement"
+              not_a_contractor: "n'est pas un contrat sur lequel vous travaillez"
+              not_a_deposit: "ne compte que les marchandises déposées à la main"
+              not_its_destination: "ne livre pas dans cet inventaire"
         fleet_inventory_item:
           attributes:
+            fleet_contract_id:
+              contract_not_found: "n'existe pas ou n'appartient à aucune de vos flottes"
+              contract_not_open: "n'est pas en cours actuellement"
+              not_a_contractor: "n'est pas un contrat sur lequel vous travaillez"
+              not_a_deposit: "ne compte que les marchandises déposées à la main"
+              not_its_destination: "ne livre pas dans cet inventaire"
             holder_id:
               not_a_member: doit être un membre accepté de cette flotte
         fleet_notification_setting:

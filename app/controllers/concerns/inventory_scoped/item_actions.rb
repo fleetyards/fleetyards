@@ -6,6 +6,7 @@ module InventoryScoped
   module ItemActions
     extend ActiveSupport::Concern
     include InventoryScoped
+    include ContractDepositFiling
 
     QUERY_PARAMS = %i[name_cont name_eq unit_eq category_eq quality_gteq quality_lteq position_id_eq s].freeze
 
@@ -34,7 +35,7 @@ module InventoryScoped
 
         authorize! @inventory_item, with: inventory_item_policy
 
-        raise ActiveRecord::Rollback unless @inventory_item.save
+        raise ActiveRecord::Rollback unless file_under_contract(@inventory_item) && @inventory_item.save
       end
 
       if @inventory_item.persisted?

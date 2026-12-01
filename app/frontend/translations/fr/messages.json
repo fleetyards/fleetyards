@@ -1209,7 +1209,7 @@
           }
         },
         "contracts": {
-          "deliverHint": "Envoyez les marchandises depuis un de vos inventaires et choisissez ce contrat pour que la livraison compte.",
+          "deliverHint": "Envoyez les marchandises depuis un de vos inventaires et choisissez ce contrat, ou choisissez-le en ajoutant des marchandises directement à sa destination, pour qu'elles comptent.",
           "expiredHint": "Ce contrat a expiré et n'accepte plus de nouvelles livraisons. Les livraisons déjà en route comptent toujours une fois acceptées.",
           "actionFailed": "Cela n'a pas fonctionné - le contrat a peut-être changé entre-temps",
           "missionHint": "Accomplissez la mission en jeu. %{username} marquera le contrat comme rempli une fois terminée."

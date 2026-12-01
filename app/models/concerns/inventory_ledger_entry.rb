@@ -166,6 +166,19 @@ module InventoryLedgerEntry
 
     scope :from_transfers, -> { where.not(inventory_transfer_id: nil) }
 
+    # A deposit made straight into a contract's destination and filed under it,
+    # so goods gathered in place count the way a delivery would. Who may file
+    # one is `Contracts::DepositLink`'s question; the contributor is written
+    # down here for the same reason it is on a transfer -- it is whose share of
+    # the reward the goods earn.
+    belongs_to :fleet_contract, optional: true
+    belongs_to :fleet_contract_contributor, class_name: "User", optional: true
+
+    validate :filed_into_the_contracts_destination,
+      if: -> { fleet_contract_id? && will_save_change_to_fleet_contract_id? }
+
+    after_commit :check_contract_fulfilment, on: %i[create update], if: :counts_towards_contract_now?
+
     has_one_attached :image
 
     enum :category, CATEGORIES
@@ -372,6 +385,28 @@ module InventoryLedgerEntry
     micro_scu = item.inventory_consumption.try(:[], "micro_scu").to_f
 
     micro_scu / 1_000_000 if micro_scu > 1.0
+  end
+
+  # Only goods arriving count, and only where the contract wants them: a
+  # transfer writes its own entries, so one filed here would count twice.
+  private def filed_into_the_contracts_destination
+    if !deposit? || from_transfer?
+      errors.add(:fleet_contract_id, :not_a_deposit)
+    elsif fleet_contract.blank? || fleet_contract.destination != inventory
+      errors.add(:fleet_contract_id, :not_its_destination)
+    end
+  end
+
+  private def check_contract_fulfilment
+    ::Contracts::Fulfilment.new(fleet_contract).call
+  end
+
+  # Filed just now, or renamed onto the line it was meant for -- which may be
+  # the last one the contract was waiting on.
+  private def counts_towards_contract_now?
+    return false unless fleet_contract_id?
+
+    previously_new_record? || saved_changes.keys.intersect?(POSITION_COLUMNS)
   end
 
   # Only while the transfer is unanswered. Once it is completed, declined,

@@ -2,6 +2,10 @@
 de:
   activerecord:
     attributes:
+      inventory_item:
+        fleet_contract_id: "Auftrag"
+      fleet_inventory_item:
+        fleet_contract_id: "Auftrag"
       feedback:
         message: "Nachricht"
         feature_name: "Funktion"
@@ -507,6 +511,10 @@ de:
               destination_is_source: "kann nicht in das Inventar übertragen werden, aus dem er stammt"
               already_resolved: "wurde bereits beantwortet"
               forbidden: "ist nicht erlaubt"
+              contract_not_found: "nennt einen Auftrag, den es nicht gibt oder der zu keiner deiner Flotten gehört"
+              contract_not_open: "nennt einen Auftrag, der gerade nicht bearbeitet wird"
+              not_a_contractor: "kann nur von jemandem, der den Auftrag bearbeitet, dafür eingereicht werden"
+              contract_end_not_involved: "geht weder von den Inventaren des Auftrags aus noch kommt er dort an"
         fleet_contract:
           attributes:
             reward_type:
@@ -558,8 +566,22 @@ de:
           attributes:
             managed_by:
               not_a_member: muss ein bestätigtes Mitglied dieser Flotte sein
+        inventory_item:
+          attributes:
+            fleet_contract_id:
+              contract_not_found: "existiert nicht oder gehört zu keiner deiner Flotten"
+              contract_not_open: "wird gerade nicht bearbeitet"
+              not_a_contractor: "wird nicht von dir bearbeitet"
+              not_a_deposit: "zählt nur von Hand eingelagerte Waren"
+              not_its_destination: "liefert nicht in dieses Inventar"
         fleet_inventory_item:
           attributes:
+            fleet_contract_id:
+              contract_not_found: "existiert nicht oder gehört zu keiner deiner Flotten"
+              contract_not_open: "wird gerade nicht bearbeitet"
+              not_a_contractor: "wird nicht von dir bearbeitet"
+              not_a_deposit: "zählt nur von Hand eingelagerte Waren"
+              not_its_destination: "liefert nicht in dieses Inventar"
             holder_id:
               not_a_member: muss ein bestätigtes Mitglied dieser Flotte sein
         fleet_notification_setting:

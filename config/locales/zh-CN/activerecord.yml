@@ -2,6 +2,10 @@
 zh-CN:
   activerecord:
     attributes:
+      inventory_item:
+        fleet_contract_id: "合约"
+      fleet_inventory_item:
+        fleet_contract_id: "合约"
       feedback:
         message: "消息"
         feature_name: "功能"
@@ -507,6 +511,10 @@ zh-CN:
               destination_is_source: "不能转移到其来源库存"
               already_resolved: "已经被答复"
               forbidden: "不被允许"
+              contract_not_found: "指定的合约不存在或不属于你的任何舰队"
+              contract_not_open: "指定的合约当前未在执行中"
+              not_a_contractor: "只有执行该合约的人才能将其计入合约"
+              contract_end_not_involved: "既不从合约的库存发出，也不送达合约的库存"
         fleet_contract:
           attributes:
             reward_type:
@@ -558,8 +566,22 @@ zh-CN:
           attributes:
             managed_by:
               not_a_member: 必须是该舰队的正式成员
+        inventory_item:
+          attributes:
+            fleet_contract_id:
+              contract_not_found: "不存在或不属于你的任何舰队"
+              contract_not_open: "当前未在执行中"
+              not_a_contractor: "不是你正在执行的合约"
+              not_a_deposit: "只计入手动存入的货物"
+              not_its_destination: "不交付到此库存"
         fleet_inventory_item:
           attributes:
+            fleet_contract_id:
+              contract_not_found: "不存在或不属于你的任何舰队"
+              contract_not_open: "当前未在执行中"
+              not_a_contractor: "不是你正在执行的合约"
+              not_a_deposit: "只计入手动存入的货物"
+              not_its_destination: "不交付到此库存"
             holder_id:
               not_a_member: 必须是该舰队的正式成员
         fleet_notification_setting:

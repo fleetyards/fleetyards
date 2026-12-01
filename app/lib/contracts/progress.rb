@@ -9,6 +9,10 @@ module Contracts
   # cancelled or expired one compensates back into its *source*, so
   # it contributes nothing here without any state having to be consulted.
   #
+  # Goods put straight into the destination count too when the deposit was
+  # filed under the contract: they were gathered in place, and a transfer
+  # cannot go into the inventory it leaves from.
+  #
   # Where a delivery landed matters only for a transfer made straight into an
   # inventory: that one counts when it is the contract's destination. A
   # transfer addressed to whoever answers for the destination counts wherever
@@ -70,8 +74,9 @@ module Contracts
 
       # Keyed by inventory id, and the two ledgers' ids never collide, so the
       # halves merge into one lookup.
-      deposits = batch_rollup(::FleetInventoryItem, fleet_inventory_ids, transfer_ids, :deposit)
-        .merge(batch_rollup(::InventoryItem, hangar_inventory_ids, transfer_ids, :deposit))
+      contract_ids = contracts.map(&:id)
+      deposits = batch_rollup(::FleetInventoryItem, fleet_inventory_ids, transfer_ids, :deposit, contract_ids)
+        .merge(batch_rollup(::InventoryItem, hangar_inventory_ids, transfer_ids, :deposit, contract_ids))
       withdrawals = batch_rollup(::FleetInventoryItem, fleet_inventory_ids, transfer_ids, :withdrawal)
 
       contracts.index_by(&:id).transform_values do |contract|
@@ -90,28 +95,39 @@ module Contracts
 
     # The same shape `rollup` returns, for every inventory at once: keyed by
     # inventory so a contract can take only the rows written into its own ends.
-    private_class_method def self.batch_rollup(ledger, inventory_ids, transfer_ids, entry_type)
-      return {} if inventory_ids.empty? || transfer_ids.empty?
+    private_class_method def self.batch_rollup(ledger, inventory_ids, transfer_ids, entry_type, contract_ids = [])
+      return {} if inventory_ids.empty? || (transfer_ids.empty? && contract_ids.empty?)
 
       column = ledger_column(ledger)
-      rows = ledger
-        .where(column => inventory_ids, :entry_type => entry_type)
-        .where(inventory_transfer_id: transfer_ids)
+      scope = ledger.where(column => inventory_ids, :entry_type => entry_type)
+      rows = linked_or_filed(scope, transfer_ids, contract_ids)
         .group(column, Arel.sql("LOWER(name)"), :category, :unit, :quality,
-          :crafted_blueprint_id, :crafted_qualities, :inventory_transfer_id)
+          :crafted_blueprint_id, :crafted_qualities, :inventory_transfer_id,
+          :fleet_contract_id, :fleet_contract_contributor_id)
         .sum(:quantity)
 
       rows.each_with_object({}) do |(key, quantity), result|
-        inventory_id, name, category, unit, quality, blueprint_id, qualities, transfer_id = key
+        inventory_id, name, category, unit, quality, blueprint_id, qualities, transfer_id, contract_id, contributor_id = key
 
         ((result[inventory_id] ||= {})[[name, category, unit]] ||= []) << {
           quality: quality,
           crafted_blueprint_id: blueprint_id,
           crafted_qualities: qualities,
           quantity: quantity,
-          inventory_transfer_id: transfer_id
+          inventory_transfer_id: transfer_id,
+          fleet_contract_id: contract_id,
+          contributor_id: contributor_id
         }
       end
+    end
+
+    # The entries a transfer wrote, and -- for deposits -- those filed straight
+    # under one of the contracts.
+    def self.linked_or_filed(scope, transfer_ids, contract_ids)
+      linked = scope.where(inventory_transfer_id: transfer_ids)
+      return linked if contract_ids.empty?
+
+      linked.or(scope.where(fleet_contract_id: contract_ids))
     end
 
     # The column an entry names its inventory by, which is the one thing the
@@ -224,7 +240,7 @@ module Contracts
 
     private def contributions_for(item, rows)
       by_user = rows.each_with_object(Hash.new(0.to_d)) do |row, result|
-        user_id = contractor_for(row[:inventory_transfer_id])
+        user_id = row[:inventory_transfer_id] ? contractor_for(row[:inventory_transfer_id]) : row[:contributor_id]
         next if user_id.blank?
 
         result[user_id] += row[:quantity]
@@ -274,13 +290,24 @@ module Contracts
       end
     end
 
+    # The destination is read even when no transfer reached it, for the
+    # deposits filed there under this contract.
     private def deposits
-      @deposits ||= delivered_into.each_with_object({}) do |(inventory_id, transfer_ids), result|
+      @deposits ||= begin
+        targets = delivered_into
+        targets[destination_id] ||= Set.new if destination_id.present?
         ledger = @contract.hangar_destination? ? ::InventoryItem : ::FleetInventoryItem
 
-        rollup(inventory_id, :deposit, ledger: ledger).each do |identity, rows|
-          own = rows.select { |row| transfer_ids.include?(row[:inventory_transfer_id]) }
-          (result[identity] ||= []).concat(own) if own.any?
+        targets.each_with_object({}) do |(inventory_id, transfer_ids), result|
+          filed = inventory_id == destination_id
+
+          rollup(inventory_id, :deposit, ledger: ledger, filed:).each do |identity, rows|
+            own = rows.select do |row|
+              transfer_ids.include?(row[:inventory_transfer_id]) ||
+                (filed && row[:fleet_contract_id] == @contract.id)
+            end
+            (result[identity] ||= []).concat(own) if own.any?
+          end
         end
       end
     end
@@ -369,7 +396,9 @@ module Contracts
       own_transfer_ids = transfers_by_id.keys.to_set
 
       by_identity.each_with_object({}) do |(identity, rows), result|
-        own = rows.select { |row| own_transfer_ids.include?(row[:inventory_transfer_id]) }
+        own = rows.select do |row|
+          own_transfer_ids.include?(row[:inventory_transfer_id]) || row[:fleet_contract_id] == @contract.id
+        end
         result[identity] = own if own.any?
       end
     end
@@ -377,19 +406,18 @@ module Contracts
     # Grouped down to one row per position, grade, crafted lot and transfer. Keyed by the
     # same downcased triple `FleetContractItem#position_identity` produces, so a
     # deposit entered as "titanium" answers a contract written as "Titanium".
-    private def rollup(inventory_id, entry_type, ledger: ::FleetInventoryItem)
+    private def rollup(inventory_id, entry_type, ledger: ::FleetInventoryItem, filed: false)
       return {} if inventory_id.blank?
       return sliced_rollup(inventory_id, entry_type) if @preloaded
 
-      rows = ledger
-        .where(self.class.ledger_column(ledger) => inventory_id, :entry_type => entry_type)
-        .where(inventory_transfer_id: transfers_by_id.keys)
+      scope = ledger.where(self.class.ledger_column(ledger) => inventory_id, :entry_type => entry_type)
+      rows = self.class.linked_or_filed(scope, transfers_by_id.keys, filed ? [@contract.id] : [])
         .group(Arel.sql("LOWER(name)"), :category, :unit, :quality, :crafted_blueprint_id,
-          :crafted_qualities, :inventory_transfer_id)
+          :crafted_qualities, :inventory_transfer_id, :fleet_contract_id, :fleet_contract_contributor_id)
         .sum(:quantity)
 
       rows.each_with_object({}) do |(key, quantity), result|
-        name, category, unit, quality, blueprint_id, qualities, transfer_id = key
+        name, category, unit, quality, blueprint_id, qualities, transfer_id, contract_id, contributor_id = key
         identity = [name, category, unit]
 
         (result[identity] ||= []) << {
@@ -397,7 +425,9 @@ module Contracts
           crafted_blueprint_id: blueprint_id,
           crafted_qualities: qualities,
           quantity: quantity,
-          inventory_transfer_id: transfer_id
+          inventory_transfer_id: transfer_id,
+          fleet_contract_id: contract_id,
+          contributor_id: contributor_id
         }
       end
     end
