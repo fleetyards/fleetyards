@@ -37791,6 +37791,11 @@ components:
           type: array
           items:
             "$ref": "#/components/schemas/FleetSquadronRef"
+        awards:
+          type: array
+          items:
+            "$ref": "#/components/schemas/FleetMemberAwardRef"
+          description: Present for fellow members while the fleet uses awards
         shipsFilter:
           "$ref": "#/components/schemas/FleetMembershipShipsFilterEnum"
         hangarGroupId:
@@ -37888,6 +37893,29 @@ components:
       - createdAt
       - updatedAt
       title: FleetMember
+    FleetMemberAwardRef:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        awardId:
+          type: string
+          format: uuid
+        expiresAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        expired:
+          type: boolean
+      additionalProperties: false
+      required:
+      - id
+      - awardId
+      - expiresAt
+      - expired
+      title: FleetMemberAwardRef
     FleetMemberCreateInput:
       type: object
       properties:
@@ -38210,6 +38238,12 @@ components:
           type: array
           items:
             type: string
+        withAwards:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: Members currently holding every one of these awards
         acceptedAtGteq:
           type: string
           format: date
@@ -39539,6 +39573,12 @@ components:
           type: array
           items:
             type: string
+        withAwards:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: Members currently holding every one of these awards
         acceptedAtGteq:
           type: string
           format: date

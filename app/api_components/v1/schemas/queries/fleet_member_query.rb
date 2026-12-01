@@ -16,6 +16,7 @@ module V1
           roleIn: {type: :array, items: {type: :string}},
           stateIn: {type: :array, items: {type: :string}},
           squadronSlugIn: {type: :array, items: {type: :string}},
+          withAwards: {type: :array, items: {type: :string, format: :uuid}, description: "Members currently holding every one of these awards"},
           acceptedAtGteq: {type: :string, format: :date},
           acceptedAtLteq: {type: :string, format: :date},
           invitedAtGteq: {type: :string, format: :date},

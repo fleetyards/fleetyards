@@ -12,6 +12,7 @@ module Api
     include PresenceReadableConcern
     include RejectsInvalidSignedIds
     include SquadronReadableConcern
+    include FleetAwardsReadableConcern
 
     helper_method :combined_fragment_cache_key
     helper_method :view_cache_dependencies

@@ -23,6 +23,7 @@ module V1
             youtube: {type: :string},
             twitch: {type: :string},
             squadrons: {type: :array, items: ::V1::Schemas::Fleets::Squadrons::FleetSquadronRef},
+            awards: {type: :array, items: ::V1::Schemas::Fleets::Awards::FleetMemberAwardRef, description: "Present for fellow members while the fleet uses awards"},
             shipsFilter: ::V1::Schemas::Enums::FleetMembershipShipsFilterEnum,
             hangarGroupId: {type: :string, format: :uuid},
             blueprintsFilter: ::V1::Schemas::Enums::FleetMembershipBlueprintsFilterEnum,

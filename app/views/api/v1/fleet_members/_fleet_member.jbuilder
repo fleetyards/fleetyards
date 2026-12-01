@@ -48,6 +48,17 @@ if squadrons_readable_in?(member.fleet_id)
   end
 end
 
+# Outside the fragment for the same reason as the squadrons. Ids only: the
+# reader has the fleet's awards already, and a row stays small.
+if fleet_awards_readable_in?(member.fleet)
+  json.awards member.fleet_membership_awards do |membership_award|
+    json.id membership_award.id
+    json.award_id membership_award.fleet_award_id
+    json.expires_at membership_award.expires_at&.utc&.iso8601
+    json.expired membership_award.expired?
+  end
+end
+
 # Outside the fragment: the key is the membership, and nothing about presence
 # touches it. Absent rather than false when the reader is not entitled to an
 # answer -- an omission and a claim that somebody is offline differ.

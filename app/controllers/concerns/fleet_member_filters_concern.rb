@@ -19,7 +19,7 @@ module FleetMemberFiltersConcern
       :requested_at_gteq, :requested_at_lteq,
       :declined_at_gteq, :declined_at_lteq,
       *(roster_filters? ? ROSTER_FILTERS : []),
-      role_in: [], state_in: [], squadron_slug_in: [], s: [], sorts: []
+      role_in: [], state_in: [], squadron_slug_in: [], with_awards: [], s: [], sorts: []
     ]).fetch(:q, {}).tap do |query|
       search = query.delete(:search_cont)
       # The real association path, not the `username` alias: ransack does not
