@@ -11,10 +11,15 @@ Fleets define awards (qualifications, commendations, ranks on parallel tracks), 
 ## What changed
 
 ### Phase 1 — Award definitions
-1. Migrations: `fleet_award_tracks` (fleet, name, position) and `fleet_awards` (fleet, kind enum `qualification|commendation|rank`, name, description, color, `fleet_award_track_id` nullable, position, `discord_role_id` nullable and unused for now). An ActiveStorage `icon`.
+1. Migrations: `fleet_award_tracks` (fleet, name, position) and `fleet_awards` (fleet, kind enum `qualification|commendation|rank`, name, description, color, `fleet_award_track_id` nullable, position, `discord_role_id` nullable and unused for now, `symbol` from a Font Awesome allowlist, `catalogue_key` nullable). An ActiveStorage `icon`, which replaces the symbol.
 2. Models `FleetAwardTrack` and `FleetAward`. A rank requires a track and the other kinds forbid one. Ranks are ordered by position within the track. Icon handling follows `FleetSquadron` (`no_vector_image`, `trim_attachment`).
 3. Privileges: `fleet:awards:manage` (admin and officer by default) in `FleetRole::PRIVILEGE_GROUPS` and `CAPABILITY_PRIVILEGES` (`manage_awards`). A data migration grants it to existing officer roles, copying `grant_announcement_privileges_to_existing_roles`.
 4. API v1 CRUD for awards and tracks: controllers, `FleetAwardPolicy`, routes in `fleets_routes.rb`, jbuilder views, `app/api_components` schemas plus a kind enum, integration and policy tests, factories.
+
+### Phase 1b — Award catalogue
+1. `FleetAwardCatalogue` defines qualifications, commendations and rank tracks by key, with symbol and kind. Their names and descriptions go in backend locales (all 7).
+2. `GET /fleets/{slug}/awards/catalogue` returns the entries in the request locale, each with an `adopted` flag. `POST /fleets/{slug}/awards/adopt` takes `keys[]` and copies the awards (a track key copies its track and every step).
+3. Tests: adopting twice creates nothing new, and adopting a track creates its steps in order.
 
 ### Phase 2 — Awarding members
 1. Migration `fleet_membership_awards` (fleet_membership, fleet_award, awarded_by user, note, awarded_at, expires_at nullable).
@@ -73,6 +78,7 @@ Fleets define awards (qualifications, commendations, ranks on parallel tracks), 
 
 ## Progress
 - [ ] Phase 1 — Award definitions
+- [ ] Phase 1b — Award catalogue
 - [ ] Phase 2 — Awarding members
 - [ ] Phase 3 — Member list
 - [ ] Phase 4 — Event gating
