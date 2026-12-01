@@ -32,6 +32,19 @@ const name = computed(
   () => props.theater.system?.name ?? t("taskForces.unstationed"),
 );
 
+// One marker per place, however many Task Forces share it.
+const markers = computed(() => {
+  const seen = new Set<string | null>();
+
+  return props.theater.taskForces.flatMap((taskForce) => {
+    const bodyId = taskForce.homeBody?.id ?? null;
+    if (seen.has(bodyId)) return [];
+
+    seen.add(bodyId);
+    return [{ bodyId }];
+  });
+});
+
 const summary = computed(() => {
   const counts = countsFor(props.theater.taskForces);
   const parts = [
@@ -40,6 +53,10 @@ const summary = computed(() => {
     }),
     t("taskForces.theater.stationed", { count: counts.stationed }),
   ];
+
+  if (counts.drydock) {
+    parts.push(t("taskForces.theater.drydock", { count: counts.drydock }));
+  }
 
   if (counts.awaiting) {
     parts.push(t("taskForces.theater.awaiting", { count: counts.awaiting }));
@@ -70,8 +87,8 @@ const summary = computed(() => {
         </div>
         <OrbitMap
           v-if="theater.system"
-          :seed="theater.system.slug"
-          :markers="theater.taskForces.length"
+          :system-slug="theater.system.slug"
+          :markers="markers"
         />
       </header>
 
