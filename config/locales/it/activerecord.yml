@@ -602,6 +602,17 @@ it:
               outside_role: "non è adatta al ruolo dello squadrone"
             vehicle_id:
               already_requested: "è già stata richiesta"
+        fleet_task_force:
+          attributes:
+            home_location:
+              not_found: "deve essere nella mappa stellare"
+        fleet_task_force_vehicle:
+          attributes:
+            vehicle:
+              not_in_fleet: "deve essere condivisa con la flotta"
+              not_owned: "deve essere una nave dell'hangar, non di una lista dei desideri"
+            vehicle_id:
+              already_stationed: "è già di stanza in una forza operativa"
         mission_ship:
           attributes:
             vehicle_id:

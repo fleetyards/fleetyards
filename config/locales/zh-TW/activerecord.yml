@@ -602,6 +602,17 @@ zh-TW:
               outside_role: "不符合該中隊的定位"
             vehicle_id:
               already_requested: "已被請求過"
+        fleet_task_force:
+          attributes:
+            home_location:
+              not_found: "必須在星圖中"
+        fleet_task_force_vehicle:
+          attributes:
+            vehicle:
+              not_in_fleet: "必須已與艦隊共享"
+              not_owned: "必須是機庫中的艦船，而不是願望清單上的"
+            vehicle_id:
+              already_stationed: "已駐紮在某個特遣隊中"
         mission_ship:
           attributes:
             vehicle_id:

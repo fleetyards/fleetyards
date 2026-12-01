@@ -78,6 +78,9 @@ class Vehicle < ApplicationRecord
 
   has_many :fleet_vehicles, dependent: :destroy
 
+  # Removed by the foreign key's cascade, which also covers the bulk delete.
+  has_many :fleet_task_force_vehicles, dependent: nil
+
   has_many :vehicle_loadouts, dependent: :destroy
 
   # Removed by the foreign key's cascade, which also covers the bulk delete.

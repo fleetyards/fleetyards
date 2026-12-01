@@ -1451,6 +1451,37 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_100000) do
     t.index ["supporter_contribution_id"], name: "index_fleet_subscriptions_on_supporter_contribution_id", where: "(supporter_contribution_id IS NOT NULL)"
   end
 
+  create_table "fleet_task_force_vehicles", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "fleet_task_force_id", null: false
+    t.uuid "fleet_id", null: false
+    t.uuid "vehicle_id", null: false
+    t.uuid "requested_by_id"
+    t.string "status", default: "requested", null: false
+    t.datetime "accepted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["fleet_id", "vehicle_id"], name: "index_fleet_task_force_vehicles_on_fleet_id_and_vehicle_id", unique: true
+    t.index ["fleet_task_force_id"], name: "index_fleet_task_force_vehicles_on_fleet_task_force_id"
+    t.index ["requested_by_id"], name: "index_fleet_task_force_vehicles_on_requested_by_id"
+    t.index ["vehicle_id"], name: "index_fleet_task_force_vehicles_on_vehicle_id"
+  end
+
+  create_table "fleet_task_forces", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "fleet_id", null: false
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.text "short_description"
+    t.text "description"
+    t.uuid "home_location_id"
+    t.text "rank", null: false, collation: "C"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "fleet_id, lower((name)::text)", name: "index_fleet_task_forces_on_fleet_id_and_lower_name", unique: true
+    t.index ["fleet_id", "rank"], name: "index_fleet_task_forces_on_fleet_id_and_rank", unique: true
+    t.index ["fleet_id", "slug"], name: "index_fleet_task_forces_on_fleet_id_and_slug", unique: true
+    t.index ["home_location_id"], name: "index_fleet_task_forces_on_home_location_id"
+  end
+
   create_table "fleet_vehicles", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "vehicle_id", null: false
     t.uuid "fleet_id"
@@ -3687,6 +3718,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_100000) do
   add_foreign_key "fleet_squadrons", "fleets"
   add_foreign_key "fleet_subscriptions", "fleets", on_delete: :cascade
   add_foreign_key "fleet_subscriptions", "supporter_contributions", on_delete: :nullify
+  add_foreign_key "fleet_task_force_vehicles", "fleet_memberships", column: "requested_by_id", on_delete: :nullify
+  add_foreign_key "fleet_task_force_vehicles", "fleet_task_forces", on_delete: :cascade
+  add_foreign_key "fleet_task_force_vehicles", "fleets", on_delete: :cascade
+  add_foreign_key "fleet_task_force_vehicles", "vehicles", on_delete: :cascade
+  add_foreign_key "fleet_task_forces", "fleets", on_delete: :cascade
+  add_foreign_key "fleet_task_forces", "locations", column: "home_location_id", on_delete: :nullify
   add_foreign_key "fleet_vehicles", "vehicles", on_delete: :cascade
   add_foreign_key "fleetchart_layouts", "users"
   add_foreign_key "fleets", "locations", column: "headquarters_location_id", on_delete: :nullify
