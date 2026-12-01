@@ -8386,6 +8386,139 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+  "/fleets/{fleetSlug}/members/{username}/awards":
+    parameters:
+    - name: fleetSlug
+      in: path
+      schema:
+        type: string
+      description: Fleet slug
+      required: true
+    - name: username
+      in: path
+      schema:
+        type: string
+      description: The member's username
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    get:
+      summary: Fleet Member Awards
+      tags:
+      - FleetAwards
+      operationId: fleetMemberAwards
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - fleet
+        - fleet:read
+      - OpenId:
+        - fleet
+        - fleet:read
+      responses:
+        '200':
+          description: successful - what the member holds, current ones first
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/FleetMembershipAwardsList"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+    post:
+      summary: Award Fleet Member
+      tags:
+      - FleetAwards
+      operationId: awardFleetMember
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - fleet
+        - fleet:write
+      - OpenId:
+        - fleet
+        - fleet:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/FleetMembershipAwardInput"
+      responses:
+        '201':
+          description: successful - a qualification is renewed in place and a rank
+            replaces the member's step on its track
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/FleetMembershipAward"
+        '400':
+          description: bad request
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+  "/fleets/{fleetSlug}/members/{username}/awards/{id}":
+    parameters:
+    - name: fleetSlug
+      in: path
+      schema:
+        type: string
+      description: Fleet slug
+      required: true
+    - name: username
+      in: path
+      schema:
+        type: string
+      description: The member's username
+      required: true
+    - name: id
+      in: path
+      schema:
+        type: string
+        format: uuid
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    delete:
+      summary: Revoke Fleet Member Award
+      tags:
+      - FleetAwards
+      operationId: revokeFleetMemberAward
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - fleet
+        - fleet:write
+      - OpenId:
+        - fleet
+        - fleet:write
+      responses:
+        '204':
+          description: successful
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
   "/fleets/{fleetSlug}/members/{username}/decline":
     parameters:
     - name: fleetSlug
@@ -38187,6 +38320,82 @@ components:
       required:
       - total
       title: FleetMembersStatsPublic
+    FleetMembershipAward:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        award:
+          "$ref": "#/components/schemas/FleetAward"
+        note:
+          type:
+          - string
+          - 'null'
+        awardedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        expired:
+          type: boolean
+          description: An expired qualification stays on record but no longer counts
+        awardedBy:
+          anyOf:
+          - "$ref": "#/components/schemas/UserRefRequired"
+          - type: 'null'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      additionalProperties: false
+      required:
+      - id
+      - award
+      - note
+      - awardedAt
+      - expiresAt
+      - expired
+      - awardedBy
+      - createdAt
+      - updatedAt
+      title: FleetMembershipAward
+    FleetMembershipAwardInput:
+      type: object
+      properties:
+        awardId:
+          type: string
+          format: uuid
+        note:
+          type:
+          - string
+          - 'null'
+          maxLength: 1000
+        expiresAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: Only for qualifications
+      required:
+      - awardId
+      additionalProperties: false
+      title: FleetMembershipAwardInput
+    FleetMembershipAwardsList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            "$ref": "#/components/schemas/FleetMembershipAward"
+      required:
+      - items
+      title: FleetMembershipAwardsList
     FleetMembershipBlueprintsFilterEnum:
       type: string
       enum:

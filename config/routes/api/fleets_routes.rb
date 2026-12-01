@@ -29,6 +29,8 @@ resources :fleets, param: :slug, only: %i[show create update destroy] do
       put :decline, to: "fleet_members#decline_request"
       post "verification-reminder", to: "fleet_members#remind_verification"
     end
+
+    resources :fleet_membership_awards, path: "awards", only: %i[index create destroy]
   end
 
   resource :fleet_membership, path: "membership", only: %i[show update destroy] do

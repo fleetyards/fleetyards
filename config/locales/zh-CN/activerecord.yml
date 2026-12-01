@@ -642,6 +642,14 @@ zh-CN:
             fleet_award_track:
               only_for_ranks: "仅适用于军衔"
               not_this_fleets: "必须属于此舰队"
+        fleet_membership_award:
+          attributes:
+            fleet_award:
+              not_this_fleets: "必须属于此舰队"
+            expires_at:
+              only_for_qualifications: "仅适用于资格认证"
+            fleet_membership:
+              not_accepted: "必须已加入舰队"
         fleet_task_force_vehicle:
           attributes:
             vehicle:

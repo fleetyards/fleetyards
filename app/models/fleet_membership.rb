@@ -42,6 +42,7 @@ class FleetMembership < ApplicationRecord
   has_many :fleet_squadron_memberships, dependent: :destroy
   has_many :fleet_squadrons, through: :fleet_squadron_memberships
   has_many :fleet_squadron_requests, dependent: :destroy
+  has_many :fleet_membership_awards, dependent: :delete_all
   # Each destroyed signup touches its event, so they go in a fixed order or two
   # removals at once deadlock.
   has_many :fleet_event_signups, -> { order(:fleet_event_id, :id) }, dependent: :destroy

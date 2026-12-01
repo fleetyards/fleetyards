@@ -642,6 +642,14 @@ de:
             fleet_award_track:
               only_for_ranks: "gibt es nur für Ränge"
               not_this_fleets: "muss zu dieser Flotte gehören"
+        fleet_membership_award:
+          attributes:
+            fleet_award:
+              not_this_fleets: "muss zu dieser Flotte gehören"
+            expires_at:
+              only_for_qualifications: "gibt es nur für Qualifikationen"
+            fleet_membership:
+              not_accepted: "muss der Flotte beigetreten sein"
         fleet_task_force_vehicle:
           attributes:
             vehicle:

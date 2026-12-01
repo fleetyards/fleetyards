@@ -21,3 +21,11 @@ FactoryBot.define do
     end
   end
 end
+
+FactoryBot.define do
+  factory :fleet_membership_award do
+    fleet_membership
+    fleet_award { association :fleet_award, fleet: fleet_membership.fleet }
+    awarded_at { Time.current }
+  end
+end

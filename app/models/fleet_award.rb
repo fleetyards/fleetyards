@@ -43,6 +43,8 @@ class FleetAward < ApplicationRecord
   belongs_to :fleet, touch: true
   belongs_to :fleet_award_track, optional: true, inverse_of: :fleet_awards
 
+  has_many :fleet_membership_awards, dependent: :delete_all
+
   alias_attribute :track_id, :fleet_award_track_id
 
   rank!(group_by: :rank_group)

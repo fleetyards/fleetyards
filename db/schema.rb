@@ -1304,6 +1304,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_180000) do
     t.index ["token"], name: "index_fleet_invite_urls_on_token", unique: true
   end
 
+  create_table "fleet_membership_awards", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "fleet_membership_id", null: false
+    t.uuid "fleet_award_id", null: false
+    t.uuid "fleet_award_track_id"
+    t.uuid "awarded_by_id"
+    t.text "note"
+    t.datetime "awarded_at", null: false
+    t.datetime "expires_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["fleet_award_id"], name: "index_fleet_membership_awards_on_fleet_award_id"
+    t.index ["fleet_membership_id", "fleet_award_track_id"], name: "index_fleet_membership_awards_one_step_per_track", unique: true, where: "(fleet_award_track_id IS NOT NULL)"
+    t.index ["fleet_membership_id"], name: "index_fleet_membership_awards_on_fleet_membership_id"
+  end
+
   create_table "fleet_memberships", id: :uuid, default: -> { "public.gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "fleet_id"
     t.uuid "user_id"
@@ -3760,6 +3775,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_180000) do
   add_foreign_key "fleet_inventory_items", "users", column: "holder_id", on_delete: :nullify
   add_foreign_key "fleet_inventory_items", "users", column: "member_id"
   add_foreign_key "fleet_inventory_positions", "fleet_inventories", on_delete: :cascade
+  add_foreign_key "fleet_membership_awards", "fleet_award_tracks", on_delete: :cascade
+  add_foreign_key "fleet_membership_awards", "fleet_awards", on_delete: :cascade
+  add_foreign_key "fleet_membership_awards", "fleet_memberships", on_delete: :cascade
+  add_foreign_key "fleet_membership_awards", "users", column: "awarded_by_id", on_delete: :nullify
   add_foreign_key "fleet_memberships", "fleet_roles"
   add_foreign_key "fleet_notification_settings", "fleets"
   add_foreign_key "fleet_roles", "fleets"
