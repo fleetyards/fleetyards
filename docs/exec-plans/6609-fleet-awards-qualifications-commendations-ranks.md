@@ -76,9 +76,11 @@ Fleets define awards (qualifications, commendations, ranks on parallel tracks), 
 
 - **2026-12-01** Initial research and plan creation. The ship-model match on event ships is only checked in the client (`useShipMatch.ts`), so award gating needs its own server-side validation.
 
+- **2026-12-01** The award endpoints sit behind a `fleet_awards` feature flag, like Task Forces. A new privilege also changes the AsyncAPI cable schema (`bin/generate-asyncapi`), not just OpenAPI. Award names are unique per fleet *and track*, so two tracks can each have a "Lieutenant". Symbols are Font Awesome names or the app's ship glyphs (`idris`, `gladius`, `valkyrie`, in `shared/glyphs/awards.ts`).
+
 ## Progress
-- [ ] Phase 1 — Award definitions
-- [ ] Phase 1b — Award catalogue
+- [x] Phase 1 — Award definitions
+- [x] Phase 1b — Award catalogue
 - [ ] Phase 2 — Awarding members
 - [ ] Phase 3 — Member list
 - [ ] Phase 4 — Event gating
