@@ -12277,6 +12277,13 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '404':
+          description: not found - neither the caller's ship nor one the fleet can
+            see
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
   "/fleets/{fleetSlug}/task-forces/{fleetTaskForceSlug}/vehicles/{id}":
     parameters:
     - name: fleetSlug

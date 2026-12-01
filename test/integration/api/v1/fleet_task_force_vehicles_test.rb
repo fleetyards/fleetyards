@@ -42,6 +42,10 @@ class Api::V1::FleetTaskForceVehiclesTest < ActionDispatch::IntegrationTest
       response(403, "forbidden - only the owner or an officer may name a ship") do
         schema ::Shared::V1::Schemas::StandardError
       end
+
+      response(404, "not found - neither the caller's ship nor one the fleet can see") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
     end
   end
 
@@ -153,6 +157,14 @@ class Api::V1::FleetTaskForceVehiclesTest < ActionDispatch::IntegrationTest
 
     sign_in @owner
     assert_api_response :post, 400, api_path: COLLECTION_PATH, path_params: collection_params,
+      body: {vehicleId: hidden.id}
+  end
+
+  test "POST by an officer cannot find a ship the fleet cannot see" do
+    hidden = create(:vehicle, user: @owner)
+
+    sign_in @officer
+    assert_api_response :post, 404, api_path: COLLECTION_PATH, path_params: collection_params,
       body: {vehicleId: hidden.id}
   end
 

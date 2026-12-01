@@ -18,7 +18,9 @@ module Api
       before_action :set_task_force_vehicle, only: %i[accept destroy]
 
       def create
-        vehicle = Vehicle.find(params[:vehicleId] || params.require(:vehicle_id))
+        authorize! @fleet_task_force, to: :show?, context: {fleet: @fleet}
+
+        vehicle = nameable_vehicles.find(params[:vehicleId] || params.require(:vehicle_id))
         own = vehicle.user_id == current_resource_owner.id
 
         @task_force_vehicle = @fleet_task_force.fleet_task_force_vehicles.new(
@@ -34,6 +36,9 @@ module Api
         else
           render json: ValidationError.new("fleet_task_force_vehicles.create", errors: @task_force_vehicle.errors), status: :bad_request
         end
+      rescue ActiveRecord::RecordNotUnique
+        @task_force_vehicle.errors.add(:vehicle_id, :already_stationed)
+        render json: ValidationError.new("fleet_task_force_vehicles.create", errors: @task_force_vehicle.errors), status: :bad_request
       end
 
       def accept
@@ -52,6 +57,14 @@ module Api
         @task_force_vehicle.destroy!
 
         head :no_content
+      end
+
+      # The ships the fleet can see, and the caller's own: a ship nobody here
+      # could know about is not found rather than refused, so its id gives
+      # nothing away.
+      private def nameable_vehicles
+        Vehicle.where(id: FleetVehicle.where(fleet_id: @fleet.id).select(:vehicle_id))
+          .or(Vehicle.where(user_id: current_resource_owner.id))
       end
 
       private def viewer_membership
