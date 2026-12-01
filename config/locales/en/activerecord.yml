@@ -2,6 +2,10 @@
 en:
   activerecord:
     attributes:
+      inventory_item:
+        fleet_contract_id: "Contract"
+      fleet_inventory_item:
+        fleet_contract_id: "Contract"
       feedback:
         message: "Message"
         feature_name: "Feature"
@@ -481,6 +485,10 @@ en:
               destination_is_source: "cannot be transferred to the inventory it came from"
               already_resolved: "has already been answered"
               forbidden: "is not allowed"
+              contract_not_found: "names a contract that does not exist or is not in one of your fleets"
+              contract_not_open: "names a contract that is not being worked at the moment"
+              not_a_contractor: "can only be filed under a contract by someone working it"
+              contract_end_not_involved: "neither leaves from nor arrives at the contract's inventories"
         fleet_contract:
           attributes:
             reward_type:
@@ -583,8 +591,22 @@ en:
           attributes:
             managed_by:
               not_a_member: must be an accepted member of this fleet
+        inventory_item:
+          attributes:
+            fleet_contract_id:
+              contract_not_found: "does not exist or is not in one of your fleets"
+              contract_not_open: "is not being worked at the moment"
+              not_a_contractor: "is not one you are working"
+              not_a_deposit: "only takes goods deposited by hand"
+              not_its_destination: "does not deliver into this inventory"
         fleet_inventory_item:
           attributes:
+            fleet_contract_id:
+              contract_not_found: "does not exist or is not in one of your fleets"
+              contract_not_open: "is not being worked at the moment"
+              not_a_contractor: "is not one you are working"
+              not_a_deposit: "only takes goods deposited by hand"
+              not_its_destination: "does not deliver into this inventory"
             holder_id:
               not_a_member: must be an accepted member of this fleet
         fleet_notification_setting:

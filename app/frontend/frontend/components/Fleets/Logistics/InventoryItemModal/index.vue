@@ -20,6 +20,7 @@ import { AllowedFileTypes } from "@/shared/components/DirectUpload/types";
 import BaseSelect from "@/shared/components/base/Select/index.vue";
 import { BaseSelectVariantsEnum } from "@/shared/components/base/Select/types";
 import { useI18n } from "@/shared/composables/useI18n";
+import { useContractDepositOptions } from "@/frontend/composables/useContractDepositOptions";
 import { useAppNotifications } from "@/shared/composables/useAppNotifications";
 import { useComlink } from "@/shared/composables/useComlink";
 import { useModalDirty } from "@/shared/components/AppModal/dirty";
@@ -104,6 +105,28 @@ const countedSelection = computed(() =>
 );
 
 const isDeposit = computed(() => entryType.value === "deposit");
+
+// Goods put straight into a contract's destination count towards it only when
+// the deposit names it.
+const filableContracts = useContractDepositOptions(
+  () => ({
+    kind: "fleet",
+    fleetSlug: props.fleet.slug,
+    slug: props.inventory.slug,
+  }),
+  isDeposit,
+);
+const contractOptions = computed(() => [
+  { value: "", label: t("labels.logistics.noContract") },
+  ...filableContracts.value,
+]);
+const contractId = ref<string>("");
+
+watch(filableContracts, (options) => {
+  if (!options.some((option) => option.value === contractId.value)) {
+    contractId.value = "";
+  }
+});
 
 const modalTitle = computed(() => {
   if (picking.value) return pickTitle.value;
@@ -402,6 +425,7 @@ const entryChoice = computed(() => ({
   selectedExistingItem: selectedExistingItem.value,
   pickedItemId: pickedItem.value?.id,
   crafted: crafted.value,
+  contractId: contractId.value,
 }));
 
 const formDirty = useFormDirty(values, initialValues);
@@ -438,6 +462,7 @@ const onSubmit = handleSubmit(async (values) => {
         itemId: pickedItem.value?.id,
         craftedBlueprintId: crafted.value?.blueprintId,
         craftedQualities: crafted.value?.qualities,
+        contractId: (isDeposit.value && contractId.value) || undefined,
       },
     })
     .then(() => {
@@ -622,6 +647,15 @@ const onSubmit = handleSubmit(async (values) => {
           />
         </div>
       </div>
+
+      <BaseSelect
+        v-if="isDeposit && filableContracts.length"
+        v-model="contractId"
+        name="contract"
+        :options="contractOptions"
+        :label="t('labels.logistics.towardsContract')"
+        data-test="inventory-item-contract"
+      />
 
       <FormFileInput
         v-model="image"

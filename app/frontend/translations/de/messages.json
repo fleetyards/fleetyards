@@ -1201,7 +1201,7 @@
           }
         },
         "contracts": {
-          "deliverHint": "Sende die Waren aus einem deiner Inventare und wähle diesen Auftrag aus, damit die Lieferung zählt.",
+          "deliverHint": "Sende die Waren aus einem deiner Inventare und wähle diesen Auftrag aus – oder wähle ihn, wenn du Waren direkt in sein Ziel einlagerst –, damit sie zählen.",
           "expiredHint": "Dieser Auftrag ist abgelaufen und nimmt keine neuen Lieferungen mehr an. Lieferungen, die schon unterwegs sind, zählen weiterhin, sobald sie angenommen werden.",
           "actionFailed": "Das hat nicht geklappt - der Auftrag hat sich womöglich inzwischen geändert",
           "missionHint": "Erledige die Mission im Spiel. %{username} markiert den Auftrag als erfüllt, sobald sie geschafft ist."

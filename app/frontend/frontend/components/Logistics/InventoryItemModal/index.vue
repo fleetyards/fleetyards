@@ -55,6 +55,7 @@ import {
   InventoryUnitEnum,
 } from "@/services/fyApi";
 import type { InventoryTarget } from "@/frontend/types/logistics";
+import { useContractDepositOptions } from "@/frontend/composables/useContractDepositOptions";
 
 type StockItem = StockLot;
 
@@ -136,6 +137,21 @@ const countedSelection = computed(() =>
 );
 
 const isDeposit = computed(() => entryType.value === "deposit");
+
+// Goods put straight into a contract's destination count towards it only when
+// the deposit names it.
+const filableContracts = useContractDepositOptions(activeTarget, isDeposit);
+const contractOptions = computed(() => [
+  { value: "", label: t("labels.logistics.noContract") },
+  ...filableContracts.value,
+]);
+const contractId = ref<string>("");
+
+watch(filableContracts, (options) => {
+  if (!options.some((option) => option.value === contractId.value)) {
+    contractId.value = "";
+  }
+});
 
 const modalTitle = computed(() => {
   if (picking.value) return pickTitle.value;
@@ -358,6 +374,7 @@ const entryChoice = computed(() => ({
   selectedExistingItem: selectedExistingItem.value,
   pickedItemId: pickedItem.value?.id,
   crafted: crafted.value,
+  contractId: contractId.value,
 }));
 
 const formDirty = useFormDirty(values, initialValues);
@@ -391,6 +408,7 @@ const onSubmit = handleSubmit(async (values) => {
     itemId: pickedItem.value?.id,
     craftedBlueprintId: crafted.value?.blueprintId,
     craftedQualities: crafted.value?.qualities,
+    contractId: (isDeposit.value && contractId.value) || undefined,
   })
     .then(() => {
       displaySuccess({
@@ -572,6 +590,15 @@ const onSubmit = handleSubmit(async (values) => {
           />
         </div>
       </div>
+
+      <BaseSelect
+        v-if="isDeposit && filableContracts.length"
+        v-model="contractId"
+        name="contract"
+        :options="contractOptions"
+        :label="t('labels.logistics.towardsContract')"
+        data-test="inventory-item-contract"
+      />
 
       <FormFileInput
         v-model="image"

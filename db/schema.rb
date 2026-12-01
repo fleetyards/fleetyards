@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "hstore"
   enable_extension "pg_catalog.plpgsql"
@@ -1219,7 +1219,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
     t.uuid "crafted_blueprint_id"
     t.jsonb "crafted_qualities"
     t.uuid "holder_id"
+    t.uuid "fleet_contract_id"
+    t.uuid "fleet_contract_contributor_id"
     t.index ["crafted_blueprint_id"], name: "index_fleet_inventory_items_on_crafted_blueprint_id"
+    t.index ["fleet_contract_contributor_id"], name: "index_fleet_inventory_items_on_fleet_contract_contributor_id", where: "(fleet_contract_contributor_id IS NOT NULL)"
+    t.index ["fleet_contract_id"], name: "index_fleet_inventory_items_on_fleet_contract_id", where: "(fleet_contract_id IS NOT NULL)"
     t.index ["fleet_inventory_id"], name: "index_fleet_inventory_items_on_fleet_inventory_id"
     t.index ["fleet_inventory_position_id"], name: "index_fleet_inventory_items_on_fleet_inventory_position_id"
     t.index ["holder_id"], name: "index_fleet_inventory_items_on_holder_id"
@@ -2080,7 +2084,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
     t.string "source_pledge_item_key"
     t.uuid "crafted_blueprint_id"
     t.jsonb "crafted_qualities"
+    t.uuid "fleet_contract_id"
+    t.uuid "fleet_contract_contributor_id"
     t.index ["crafted_blueprint_id"], name: "index_inventory_items_on_crafted_blueprint_id"
+    t.index ["fleet_contract_contributor_id"], name: "index_inventory_items_on_fleet_contract_contributor_id", where: "(fleet_contract_contributor_id IS NOT NULL)"
+    t.index ["fleet_contract_id"], name: "index_inventory_items_on_fleet_contract_id", where: "(fleet_contract_id IS NOT NULL)"
     t.index ["inventory_id"], name: "index_inventory_items_on_inventory_id"
     t.index ["inventory_position_id"], name: "index_inventory_items_on_inventory_position_id"
     t.index ["inventory_transfer_id"], name: "index_inventory_items_on_inventory_transfer_id"
@@ -3689,10 +3697,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
   add_foreign_key "fleet_inventories", "locations", on_delete: :nullify
   add_foreign_key "fleet_inventories", "users", column: "managed_by"
   add_foreign_key "fleet_inventory_items", "blueprints", column: "crafted_blueprint_id", on_delete: :restrict
+  add_foreign_key "fleet_inventory_items", "fleet_contracts", on_delete: :nullify
   add_foreign_key "fleet_inventory_items", "fleet_inventories"
   add_foreign_key "fleet_inventory_items", "fleet_inventory_positions", on_delete: :restrict
   add_foreign_key "fleet_inventory_items", "inventory_transfers", on_delete: :nullify
   add_foreign_key "fleet_inventory_items", "users", column: "added_by"
+  add_foreign_key "fleet_inventory_items", "users", column: "fleet_contract_contributor_id", on_delete: :nullify
   add_foreign_key "fleet_inventory_items", "users", column: "holder_id", on_delete: :nullify
   add_foreign_key "fleet_inventory_items", "users", column: "member_id"
   add_foreign_key "fleet_inventory_positions", "fleet_inventories", on_delete: :cascade
@@ -3761,9 +3771,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
   add_foreign_key "inventories", "locations", on_delete: :nullify
   add_foreign_key "inventories", "vehicles", on_delete: :nullify
   add_foreign_key "inventory_items", "blueprints", column: "crafted_blueprint_id", on_delete: :restrict
+  add_foreign_key "inventory_items", "fleet_contracts", on_delete: :nullify
   add_foreign_key "inventory_items", "inventories"
   add_foreign_key "inventory_items", "inventory_positions", on_delete: :restrict
   add_foreign_key "inventory_items", "inventory_transfers", on_delete: :nullify
+  add_foreign_key "inventory_items", "users", column: "fleet_contract_contributor_id", on_delete: :nullify
   add_foreign_key "inventory_positions", "inventories", on_delete: :cascade
   add_foreign_key "inventory_transfer_reports", "admin_users", column: "reviewed_by_id", on_delete: :nullify
   add_foreign_key "inventory_transfer_reports", "fleets", on_delete: :cascade

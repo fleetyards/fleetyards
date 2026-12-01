@@ -25,7 +25,9 @@ module V1
             craftedQualities: {
               type: [:object, :null],
               additionalProperties: {type: :integer, minimum: 0, maximum: 1000}
-            }
+            },
+            # A deposit into a contract's destination, counted towards it.
+            contractId: {type: [:string, :null], format: :uuid}
           },
           required: %w[name quantity],
           additionalProperties: false
