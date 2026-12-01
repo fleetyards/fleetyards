@@ -16,6 +16,7 @@ class AddFleetContractToLedgerEntries < ActiveRecord::Migration[8.1]
       add_foreign_key table, :users, column: :fleet_contract_contributor_id, on_delete: :nullify
 
       add_index table, :fleet_contract_id, where: "fleet_contract_id IS NOT NULL"
+      add_index table, :fleet_contract_contributor_id, where: "fleet_contract_contributor_id IS NOT NULL"
     end
   end
 end
