@@ -58,8 +58,8 @@ class Api::V1::HangarContractDestinationsTest < ActionDispatch::IntegrationTest
       assert_equal "user", hangar["destination"]["holder"]
       assert_equal @fleet.slug, hangar["fleetSlug"]
       assert_equal "fleet", parsed_body.second["destination"]["holder"]
-      assert_not hangar["immediate"]
-      assert_not parsed_body.second["immediate"]
+      assert_equal false, hangar["immediate"]
+      assert_equal false, parsed_body.second["immediate"]
     end
   end
 
@@ -99,7 +99,7 @@ class Api::V1::HangarContractDestinationsTest < ActionDispatch::IntegrationTest
     assert_api_response :get, 200 do
       assert_equal [own.id], parsed_body.pluck("contractId")
       assert_equal own.destination_inventory_id, parsed_body.first["destination"]["id"]
-      assert parsed_body.first["immediate"]
+      assert_equal true, parsed_body.first["immediate"]
     end
   end
 
