@@ -319,6 +319,7 @@ es:
           attributes:
             resource_access:
               unknown: "incluye privilegios desconocidos: %{privileges}"
+              not_available: "incluye privilegios que un token no puede usar: %{privileges}"
               not_held: "incluye privilegios que no tienes: %{privileges}"
             expires_at:
               invalid_lifetime: "debe ser de 7, 30, 90 o 365 días, o sin caducidad"

@@ -319,6 +319,7 @@ zh-TW:
           attributes:
             resource_access:
               unknown: "包含未知權限：%{privileges}"
+              not_available: "包含權杖無法使用的權限：%{privileges}"
               not_held: "包含你沒有的權限：%{privileges}"
             expires_at:
               invalid_lifetime: "必須為 7、30、90 或 365 天，或永不過期"

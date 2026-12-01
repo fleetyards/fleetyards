@@ -12,7 +12,7 @@ module Admin
             id: {type: :string, format: :uuid},
             name: {type: :string},
             tokenPrefix: {type: :string},
-            resourceAccess: {type: :array, items: ::Admin::V1::Schemas::Enums::AdminUserResourceAccessEnum},
+            resourceAccess: {type: :array, items: ::Admin::V1::Schemas::Enums::AdminApiTokenResourceAccessEnum},
             accessLevel: ::Admin::V1::Schemas::Enums::AdminApiTokenAccessLevelEnum,
             expiresAt: {type: [:string, :null], format: "date-time"},
             revokedAt: {type: [:string, :null], format: "date-time"},

@@ -319,6 +319,7 @@ fr:
           attributes:
             resource_access:
               unknown: "contient des privilèges inconnus : %{privileges}"
+              not_available: "contient des privilèges qu'un jeton ne peut pas utiliser : %{privileges}"
               not_held: "contient des privilèges que vous n'avez pas : %{privileges}"
             expires_at:
               invalid_lifetime: "doit être de 7, 30, 90 ou 365 jours, ou sans expiration"

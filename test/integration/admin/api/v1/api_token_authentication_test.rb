@@ -81,7 +81,7 @@ class Admin::Api::V1::ApiTokenAuthenticationTest < ActionDispatch::IntegrationTe
 
   test "escalation endpoints refuse every token" do
     super_token = create(:admin_api_token, :read_write, admin_user: create(:admin_user, :super_admin),
-      resource_access: AdminUser::AVAILABLE_PRIVILEGES)
+      resource_access: AdminApiToken::PRIVILEGES)
     user = create(:user)
 
     [

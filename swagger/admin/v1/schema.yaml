@@ -10958,7 +10958,7 @@ components:
         resourceAccess:
           type: array
           items:
-            "$ref": "#/components/schemas/AdminUserResourceAccessEnum"
+            "$ref": "#/components/schemas/AdminApiTokenResourceAccessEnum"
         accessLevel:
           "$ref": "#/components/schemas/AdminApiTokenAccessLevelEnum"
         expiresAt:
@@ -11036,7 +11036,7 @@ components:
         resourceAccess:
           type: array
           items:
-            "$ref": "#/components/schemas/AdminUserResourceAccessEnum"
+            "$ref": "#/components/schemas/AdminApiTokenResourceAccessEnum"
           minItems: 1
         accessLevel:
           "$ref": "#/components/schemas/AdminApiTokenAccessLevelEnum"
@@ -11054,6 +11054,79 @@ components:
       items:
         "$ref": "#/components/schemas/AdminApiToken"
       title: AdminApiTokenList
+    AdminApiTokenResourceAccessEnum:
+      type: string
+      enum:
+      - models
+      - model_modules
+      - model_module_packages
+      - model_paints
+      - model_positions
+      - model_loaners
+      - model_snub_crafts
+      - model_upgrades
+      - cargo_holds
+      - docks
+      - videos
+      - blueprints
+      - components
+      - equipment
+      - commodities
+      - item_prices
+      - missions
+      - locations
+      - manufacturers
+      - vehicles
+      - images
+      - fleets
+      - users
+      - supporters
+      - raffles
+      - feedback
+      - announcements
+      - game_events
+      - homepage
+      - imports
+      - features
+      - workers
+      - rsi-api-status
+      - stats
+      x-enumNames:
+      - MODELS
+      - MODEL_MODULES
+      - MODEL_MODULE_PACKAGES
+      - MODEL_PAINTS
+      - MODEL_POSITIONS
+      - MODEL_LOANERS
+      - MODEL_SNUB_CRAFTS
+      - MODEL_UPGRADES
+      - CARGO_HOLDS
+      - DOCKS
+      - VIDEOS
+      - BLUEPRINTS
+      - COMPONENTS
+      - EQUIPMENT
+      - COMMODITIES
+      - ITEM_PRICES
+      - MISSIONS
+      - LOCATIONS
+      - MANUFACTURERS
+      - VEHICLES
+      - IMAGES
+      - FLEETS
+      - USERS
+      - SUPPORTERS
+      - RAFFLES
+      - FEEDBACK
+      - ANNOUNCEMENTS
+      - GAME_EVENTS
+      - HOMEPAGE
+      - IMPORTS
+      - FEATURES
+      - WORKERS
+      - RSI_API_STATUS
+      - STATS
+      title: AdminApiTokenResourceAccessEnum
     AdminBlueprintBuild:
       type: object
       properties:

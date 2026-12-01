@@ -319,6 +319,7 @@ de:
           attributes:
             resource_access:
               unknown: "enthält unbekannte Berechtigungen: %{privileges}"
+              not_available: "enthält Berechtigungen, die ein Token nicht nutzen kann: %{privileges}"
               not_held: "enthält Berechtigungen, die du nicht hast: %{privileges}"
             expires_at:
               invalid_lifetime: "muss 7, 30, 90 oder 365 Tage betragen oder ohne Ablauf sein"

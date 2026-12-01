@@ -7,6 +7,11 @@ class AdminApiToken < ApplicationRecord
   NAME_MAX_LENGTH = 100
   USAGE_WRITE_INTERVAL = 15.minutes
 
+  # Privileges whose endpoints refuse tokens or are only mounted behind the
+  # session, so a token listing them could never use them.
+  UNAVAILABLE_PRIVILEGES = %w[admins oauth_applications pghero maintenance].freeze
+  PRIVILEGES = (AdminUser::AVAILABLE_PRIVILEGES - UNAVAILABLE_PRIVILEGES).freeze
+
   # Failed attempts per address before the admin API refuses its tokens.
   FAILED_ATTEMPT_BAN = {maxretry: 10, findtime: 10.minutes, bantime: 1.hour}.freeze
 
@@ -122,6 +127,9 @@ class AdminApiToken < ApplicationRecord
   private def resources_are_known
     unknown = resource_access - AdminUser::AVAILABLE_PRIVILEGES
     errors.add(:resource_access, :unknown, privileges: unknown.join(", ")) if unknown.any?
+
+    unavailable = resource_access & UNAVAILABLE_PRIVILEGES
+    errors.add(:resource_access, :not_available, privileges: unavailable.join(", ")) if unavailable.any?
   end
 
   private def resources_are_held_by_admin

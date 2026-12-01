@@ -319,6 +319,7 @@ zh-CN:
           attributes:
             resource_access:
               unknown: "包含未知权限：%{privileges}"
+              not_available: "包含令牌无法使用的权限：%{privileges}"
               not_held: "包含你没有的权限：%{privileges}"
             expires_at:
               invalid_lifetime: "必须为 7、30、90 或 365 天，或永不过期"

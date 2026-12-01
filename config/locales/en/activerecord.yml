@@ -320,6 +320,7 @@ en:
           attributes:
             resource_access:
               unknown: "lists unknown privileges: %{privileges}"
+              not_available: "lists privileges a token cannot use: %{privileges}"
               not_held: "lists privileges you do not hold: %{privileges}"
             expires_at:
               invalid_lifetime: "must be 7, 30, 90 or 365 days, or no expiry"

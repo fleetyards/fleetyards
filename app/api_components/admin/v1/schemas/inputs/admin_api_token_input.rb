@@ -11,7 +11,7 @@ module Admin
             type: :object,
             properties: {
               name: {type: :string, maxLength: ::AdminApiToken::NAME_MAX_LENGTH},
-              resourceAccess: {type: :array, items: ::Admin::V1::Schemas::Enums::AdminUserResourceAccessEnum, minItems: 1},
+              resourceAccess: {type: :array, items: ::Admin::V1::Schemas::Enums::AdminApiTokenResourceAccessEnum, minItems: 1},
               accessLevel: ::Admin::V1::Schemas::Enums::AdminApiTokenAccessLevelEnum,
               expiresInDays: ::Admin::V1::Schemas::Enums::NullableAdminApiTokenLifetimeEnum
             },

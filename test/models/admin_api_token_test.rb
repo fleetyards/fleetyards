@@ -55,8 +55,15 @@ class AdminApiTokenTest < ActiveSupport::TestCase
     assert_not build(:admin_api_token, resource_access: []).valid?
   end
 
-  test "a super admin may give a token any resource" do
-    assert build(:admin_api_token, resource_access: %w[admins workers]).valid?
+  test "a super admin may give a token any resource a token can use" do
+    assert build(:admin_api_token, resource_access: AdminApiToken::PRIVILEGES).valid?
+  end
+
+  test "privileges a token could never use are refused" do
+    token = build(:admin_api_token, resource_access: %w[feedback admins pghero])
+
+    assert_not token.valid?
+    assert token.errors.added?(:resource_access, :not_available, privileges: "admins, pghero")
   end
 
   test "an unusable token is still found by its secret, but does not authenticate" do
