@@ -1,5 +1,3 @@
-import { ref } from "vue";
-import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { DepositTarget } from "@/frontend/composables/useDepositTargets";
 
 const destinations = ref<Record<string, unknown>[] | undefined>();
