@@ -182,6 +182,7 @@ const onSubmit = async () => {
         :type="InputTypesEnum.NUMBER"
         :label="t('labels.logistics.quantity')"
         :min="0"
+        :step="0.001"
         :max="available"
         no-placeholder
         data-test="handover-quantity"
