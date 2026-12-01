@@ -12138,6 +12138,404 @@ paths:
                 "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
+  "/fleets/{fleetSlug}/task-forces":
+    parameters:
+    - name: fleetSlug
+      in: path
+      schema:
+        type: string
+      description: Fleet slug
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    get:
+      summary: Fleet Task Forces
+      tags:
+      - FleetTaskForces
+      operationId: fleetTaskForces
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - fleet
+        - fleet:read
+      - OpenId:
+        - fleet
+        - fleet:read
+      responses:
+        '200':
+          description: successful - every Task Force in the fleet's order, with its
+            ships
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/FleetTaskForcesList"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden - not a member, or Task Forces are not available
+            to the fleet
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+    post:
+      summary: Create Fleet Task Force
+      tags:
+      - FleetTaskForces
+      operationId: createFleetTaskForce
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - fleet
+        - fleet:write
+      - OpenId:
+        - fleet
+        - fleet:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/FleetTaskForceInput"
+      responses:
+        '201':
+          description: created
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/FleetTaskForce"
+        '400':
+          description: bad request
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        '403':
+          description: forbidden - only officers arrange Task Forces
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+  "/fleets/{fleetSlug}/task-forces/{fleetTaskForceSlug}/vehicles":
+    parameters:
+    - name: fleetSlug
+      in: path
+      schema:
+        type: string
+      description: Fleet slug
+      required: true
+    - name: fleetTaskForceSlug
+      in: path
+      schema:
+        type: string
+      description: Task Force slug
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    post:
+      summary: Station a ship with a Fleet Task Force
+      tags:
+      - FleetTaskForces
+      operationId: createFleetTaskForceVehicle
+      description: The owner's own ship is stationed at once; an officer naming a
+        member's ship asks the owner for it.
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - fleet
+        - fleet:write
+      - OpenId:
+        - fleet
+        - fleet:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/FleetTaskForceVehicleCreateInput"
+      responses:
+        '201':
+          description: created
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/FleetTaskForceVehicle"
+        '400':
+          description: bad request - the ship is not shared with the fleet or already
+            stationed
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        '403':
+          description: forbidden - only the owner or an officer may name a ship
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '404':
+          description: not found - neither the caller's ship nor one the fleet can
+            see
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+  "/fleets/{fleetSlug}/task-forces/{fleetTaskForceSlug}/vehicles/{id}":
+    parameters:
+    - name: fleetSlug
+      in: path
+      schema:
+        type: string
+      description: Fleet slug
+      required: true
+    - name: fleetTaskForceSlug
+      in: path
+      schema:
+        type: string
+      description: Task Force slug
+      required: true
+    - name: id
+      in: path
+      schema:
+        type: string
+        format: uuid
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    delete:
+      summary: Withdraw a ship from a Fleet Task Force
+      tags:
+      - FleetTaskForces
+      operationId: destroyFleetTaskForceVehicle
+      description: Withdraws a stationed ship, declines a request or takes a request
+        back.
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - fleet
+        - fleet:write
+      - OpenId:
+        - fleet
+        - fleet:write
+      responses:
+        '204':
+          description: successful
+        '403':
+          description: forbidden - neither the owner nor an officer
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+  "/fleets/{fleetSlug}/task-forces/{fleetTaskForceSlug}/vehicles/{id}/accept":
+    parameters:
+    - name: fleetSlug
+      in: path
+      schema:
+        type: string
+      description: Fleet slug
+      required: true
+    - name: fleetTaskForceSlug
+      in: path
+      schema:
+        type: string
+      description: Task Force slug
+      required: true
+    - name: id
+      in: path
+      schema:
+        type: string
+        format: uuid
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    put:
+      summary: Accept a request for a ship
+      tags:
+      - FleetTaskForces
+      operationId: acceptFleetTaskForceVehicle
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - fleet
+        - fleet:write
+      - OpenId:
+        - fleet
+        - fleet:write
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/FleetTaskForceVehicle"
+        '403':
+          description: forbidden - only the owner answers a request
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+  "/fleets/{fleetSlug}/task-forces/{slug}":
+    parameters:
+    - name: fleetSlug
+      in: path
+      schema:
+        type: string
+      description: Fleet slug
+      required: true
+    - name: slug
+      in: path
+      schema:
+        type: string
+      description: Task Force slug
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    get:
+      summary: Fleet Task Force
+      tags:
+      - FleetTaskForces
+      operationId: fleetTaskForce
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - fleet
+        - fleet:read
+      - OpenId:
+        - fleet
+        - fleet:read
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/FleetTaskForce"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+    put:
+      summary: Update Fleet Task Force
+      tags:
+      - FleetTaskForces
+      operationId: updateFleetTaskForce
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - fleet
+        - fleet:write
+      - OpenId:
+        - fleet
+        - fleet:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/FleetTaskForceInput"
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/FleetTaskForce"
+        '400':
+          description: bad request
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+    delete:
+      summary: Delete Fleet Task Force
+      tags:
+      - FleetTaskForces
+      operationId: destroyFleetTaskForce
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - fleet
+        - fleet:write
+      - OpenId:
+        - fleet
+        - fleet:write
+      responses:
+        '204':
+          description: successful
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+  "/fleets/{fleetSlug}/task-forces/{slug}/move":
+    parameters:
+    - name: fleetSlug
+      in: path
+      schema:
+        type: string
+      description: Fleet slug
+      required: true
+    - name: slug
+      in: path
+      schema:
+        type: string
+      description: Task Force slug
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    put:
+      summary: Move Fleet Task Force
+      tags:
+      - FleetTaskForces
+      operationId: moveFleetTaskForce
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - fleet
+        - fleet:write
+      - OpenId:
+        - fleet
+        - fleet:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/FleetTaskForceMoveInput"
+      responses:
+        '204':
+          description: successful
+        '403':
+          description: forbidden - a member does not arrange the list
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
   "/fleets/{fleetSlug}/tours":
     parameters:
     - name: fleetSlug
@@ -32131,6 +32529,7 @@ components:
       - fleet_mission_builder
       - fleet_squadron_flights
       - fleet_subscriptions
+      - fleet_task_forces
       - fleet_tours
       - hangar_planner
       - holo_ar
@@ -32156,6 +32555,7 @@ components:
       - FLEET_MISSION_BUILDER
       - FLEET_SQUADRON_FLIGHTS
       - FLEET_SUBSCRIPTIONS
+      - FLEET_TASK_FORCES
       - FLEET_TOURS
       - HANGAR_PLANNER
       - HOLO_AR
@@ -36987,6 +37387,8 @@ components:
           type: boolean
         manageAnnouncements:
           type: boolean
+        manageTaskForces:
+          type: boolean
         readRoles:
           type: boolean
         updateRoles:
@@ -37033,6 +37435,7 @@ components:
       - readContracts
       - createContracts
       - manageAnnouncements
+      - manageTaskForces
       - readRoles
       - updateRoles
       - manageFleet
@@ -37500,6 +37903,7 @@ components:
       - fleet:payouts:manage
       - fleet:notifications:manage
       - fleet:announcements:manage
+      - fleet:task_forces:manage
       x-enumNames:
       - FLEET_UPDATE
       - FLEET_UPDATE_IMAGES
@@ -37569,6 +37973,7 @@ components:
       - FLEET_PAYOUTS_MANAGE
       - FLEET_NOTIFICATIONS_MANAGE
       - FLEET_ANNOUNCEMENTS_MANAGE
+      - FLEET_TASK_FORCES_MANAGE
       title: FleetRoleResourceAccessEnum
     FleetRoleUpdateInput:
       type: object
@@ -38532,6 +38937,147 @@ components:
       - meta
       - items
       title: FleetSquadronsList
+    FleetTaskForce:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        slug:
+          type: string
+        shortDescription:
+          type:
+          - string
+          - 'null'
+        description:
+          type:
+          - string
+          - 'null'
+        homeLocation:
+          anyOf:
+          - "$ref": "#/components/schemas/LocationLink"
+          - type: 'null'
+        homeSystem:
+          anyOf:
+          - "$ref": "#/components/schemas/LocationLink"
+          - type: 'null'
+        vehicles:
+          type: array
+          items:
+            "$ref": "#/components/schemas/FleetTaskForceVehicle"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      additionalProperties: false
+      required:
+      - id
+      - name
+      - slug
+      - vehicles
+      - createdAt
+      - updatedAt
+      title: FleetTaskForce
+    FleetTaskForceInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 255
+        shortDescription:
+          type:
+          - string
+          - 'null'
+          maxLength: 255
+        description:
+          type:
+          - string
+          - 'null'
+          maxLength: 5000
+        homeLocationId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+      additionalProperties: false
+      title: FleetTaskForceInput
+    FleetTaskForceMoveInput:
+      type: object
+      properties:
+        position:
+          type: integer
+          minimum: 0
+          description: Zero-based place in the fleet's order of Task Forces
+      required:
+      - position
+      additionalProperties: false
+      title: FleetTaskForceMoveInput
+    FleetTaskForceVehicle:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          "$ref": "#/components/schemas/FleetTaskForceVehicleStatusEnum"
+        vehicle:
+          "$ref": "#/components/schemas/FleetSquadronVehicle"
+        owner:
+          "$ref": "#/components/schemas/UserRefWithAvatar"
+        requestedByUsername:
+          type:
+          - string
+          - 'null'
+        acceptedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      additionalProperties: false
+      required:
+      - id
+      - status
+      - vehicle
+      - owner
+      - createdAt
+      - updatedAt
+      title: FleetTaskForceVehicle
+    FleetTaskForceVehicleCreateInput:
+      type: object
+      properties:
+        vehicleId:
+          type: string
+          format: uuid
+      additionalProperties: false
+      required:
+      - vehicleId
+      title: FleetTaskForceVehicleCreateInput
+    FleetTaskForceVehicleStatusEnum:
+      type: string
+      enum:
+      - requested
+      - accepted
+      title: FleetTaskForceVehicleStatusEnum
+    FleetTaskForcesList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            "$ref": "#/components/schemas/FleetTaskForce"
+      required:
+      - items
+      title: FleetTaskForcesList
     FleetUpdateInput:
       type: object
       properties:
@@ -50060,6 +50606,8 @@ components:
       - fleet_squadron_request_accepted
       - fleet_squadron_ship_request_received
       - fleet_squadron_ship_request_accepted
+      - fleet_task_force_ship_requested
+      - fleet_task_force_ship_accepted
       - fleet_contract_published
       - fleet_contract_claimed
       - fleet_contract_crew_requested
@@ -50121,6 +50669,8 @@ components:
       - FLEET_SQUADRON_REQUEST_ACCEPTED
       - FLEET_SQUADRON_SHIP_REQUEST_RECEIVED
       - FLEET_SQUADRON_SHIP_REQUEST_ACCEPTED
+      - FLEET_TASK_FORCE_SHIP_REQUESTED
+      - FLEET_TASK_FORCE_SHIP_ACCEPTED
       - FLEET_CONTRACT_PUBLISHED
       - FLEET_CONTRACT_CLAIMED
       - FLEET_CONTRACT_CREW_REQUESTED

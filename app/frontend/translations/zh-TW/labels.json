@@ -1253,7 +1253,8 @@
             "contracts": "合約",
             "payouts": "分帳",
             "notifications": "通知",
-            "announcements": "公告"
+            "announcements": "公告",
+            "task_forces": "特遣隊"
           },
           "privileges": {
             "fleet:update": "更新艦隊",
@@ -1323,7 +1324,8 @@
             "fleet:payouts:delete": "刪除分帳",
             "fleet:payouts:manage": "管理分帳",
             "fleet:notifications:manage": "管理通知設定",
-            "fleet:announcements:manage": "管理公告"
+            "fleet:announcements:manage": "管理公告",
+            "fleet:task_forces:manage": "管理特遣隊"
           },
           "name": "名稱",
           "rank": "階級"
@@ -4160,6 +4162,7 @@
         "openAllies": "開啟盟友",
         "openTour": "開啟行程",
         "openSquadron": "開啟中隊",
+        "openTaskForce": "開啟特遣隊",
         "openContract": "開啟合約",
         "openPayouts": "打開分帳"
       },
@@ -4216,6 +4219,8 @@
         "fleet_squadron_request_accepted": "中隊申請已通過",
         "fleet_squadron_ship_request_received": "中隊請求艦船",
         "fleet_squadron_ship_request_accepted": "艦船請求已通過",
+        "fleet_task_force_ship_requested": "特遣隊請求艦船",
+        "fleet_task_force_ship_accepted": "艦船已駐紮到特遣隊",
         "fleet_contract_published": "合約已發布",
         "fleet_announcement_posted": "公告已發布",
         "fleet_contract_claimed": "合約已接取",

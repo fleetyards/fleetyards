@@ -602,6 +602,17 @@ de:
               outside_role: "passt nicht zur Rolle der Staffel"
             vehicle_id:
               already_requested: "wurde bereits angefragt"
+        fleet_task_force:
+          attributes:
+            home_location:
+              not_found: "muss in der Sternenkarte vorhanden sein"
+        fleet_task_force_vehicle:
+          attributes:
+            vehicle:
+              not_in_fleet: "muss mit der Flotte geteilt sein"
+              not_owned: "muss ein Schiff im Hangar sein, nicht auf einer Wunschliste"
+            vehicle_id:
+              already_stationed: "ist bereits in einem Einsatzverband stationiert"
         mission_ship:
           attributes:
             vehicle_id:

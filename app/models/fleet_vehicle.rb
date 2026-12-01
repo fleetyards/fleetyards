@@ -10,6 +10,10 @@ class FleetVehicle < ApplicationRecord
 
   validates :vehicle_id, uniqueness: {scope: [:fleet_id]}
 
+  # A ship the fleet can no longer see -- its owner left, stopped sharing it or
+  # put it on a wishlist -- is no longer stationed with any of its Task Forces.
+  after_destroy :withdraw_from_task_forces
+
   AVAILABLE_PRIVILEGES = [
     "fleet:vehicles:read",
     "fleet:vehicles:create",
@@ -54,5 +58,9 @@ class FleetVehicle < ApplicationRecord
   def self.vehicle_sorts(sorts)
     Vehicle.fitted_sorts(Array(sorts).reject { |sort| count_sort?(sort) }, public_only: true)
       .presence || DEFAULT_SORTING_PARAMS
+  end
+
+  private def withdraw_from_task_forces
+    FleetTaskForceVehicle.where(fleet_id:, vehicle_id:).destroy_all
   end
 end

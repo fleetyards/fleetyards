@@ -20,6 +20,7 @@ class MarkdownImage < ApplicationRecord
     "FleetEventTeam" => %i[description],
     "FleetSquadron" => %i[description],
     "FleetSquadronFlight" => %i[description],
+    "FleetTaskForce" => %i[description],
     "Mission" => %i[description],
     "MissionShip" => %i[description],
     "MissionTeam" => %i[description]

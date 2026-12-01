@@ -127,6 +127,12 @@ class FleetMembershipCapabilitiesTest < ActiveSupport::TestCase
     assert_equal FleetAnnouncement::MANAGE_PRIVILEGES, FleetMembership::CAPABILITY_PRIVILEGES[:manage_announcements]
   end
 
+  test "managing task forces follows FleetTaskForcePolicy" do
+    assert membership_with(["fleet:task_forces:manage"]).capabilities[:manage_task_forces]
+    refute membership_with(["fleet:memberships:manage"]).capabilities[:manage_task_forces]
+    assert_equal FleetTaskForce::MANAGE_PRIVILEGES, FleetMembership::CAPABILITY_PRIVILEGES[:manage_task_forces]
+  end
+
   test "capability keys mirror CAPABILITY_PRIVILEGES" do
     assert_equal FleetMembership::CAPABILITY_PRIVILEGES.keys.sort,
       membership_with([]).capabilities.keys.sort

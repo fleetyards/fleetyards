@@ -1,0 +1,77 @@
+# frozen_string_literal: true
+
+module Api
+  module V1
+    class FleetTaskForcesController < ::Api::BaseController
+      include FleetTaskForceScoped
+
+      before_action :authenticate_user!, only: []
+      before_action -> { doorkeeper_authorize! "fleet", "fleet:read" },
+        unless: :user_signed_in?,
+        only: %i[index show]
+      before_action -> { doorkeeper_authorize! "fleet", "fleet:write" },
+        unless: :user_signed_in?,
+        only: %i[create update destroy move]
+
+      before_action :set_fleet
+      before_action :check_fleet_task_forces_feature
+      before_action :set_fleet_task_force, only: %i[show update destroy move]
+
+      def index
+        authorize! with: FleetTaskForcePolicy, context: {fleet: @fleet}
+
+        @fleet_task_forces = @fleet.fleet_task_forces.includes(TASK_FORCE_PRELOADS)
+      end
+
+      def show
+        authorize! @fleet_task_force, context: {fleet: @fleet}
+      end
+
+      def create
+        @fleet_task_force = @fleet.fleet_task_forces.new(fleet_task_force_params)
+
+        authorize! @fleet_task_force, context: {fleet: @fleet}
+
+        if @fleet_task_force.save
+          render :show, status: :created
+        else
+          render json: ValidationError.new("fleet_task_forces.create", errors: @fleet_task_force.errors), status: :bad_request
+        end
+      end
+
+      def update
+        authorize! @fleet_task_force, context: {fleet: @fleet}
+
+        if @fleet_task_force.update(fleet_task_force_params)
+          render :show
+        else
+          render json: ValidationError.new("fleet_task_forces.update", errors: @fleet_task_force.errors), status: :bad_request
+        end
+      end
+
+      def destroy
+        authorize! @fleet_task_force, context: {fleet: @fleet}
+
+        return head :no_content if @fleet_task_force.destroy
+
+        render json: ValidationError.new("fleet_task_forces.destroy", errors: @fleet_task_force.errors), status: :bad_request
+      end
+
+      def move
+        authorize! @fleet_task_force, context: {fleet: @fleet}
+
+        @fleet_task_force.move_to!(params.require(:position).to_i)
+
+        head :no_content
+      end
+
+      private def fleet_task_force_params
+        authorized(params.transform_keys(&:underscore), with: FleetTaskForcePolicy)
+      end
+
+      private def set_fleet_task_force
+        @fleet_task_force = @fleet.fleet_task_forces.includes(TASK_FORCE_PRELOADS).find_by!(slug: params[:slug])
+      end
+    end
+  end
+end

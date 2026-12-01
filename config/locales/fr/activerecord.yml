@@ -602,6 +602,17 @@ fr:
               outside_role: "ne correspond pas au rôle de l'escadron"
             vehicle_id:
               already_requested: "a déjà été demandé"
+        fleet_task_force:
+          attributes:
+            home_location:
+              not_found: "doit figurer sur la carte stellaire"
+        fleet_task_force_vehicle:
+          attributes:
+            vehicle:
+              not_in_fleet: "doit être partagé avec la flotte"
+              not_owned: "doit être un vaisseau du hangar, pas d'une liste de souhaits"
+            vehicle_id:
+              already_stationed: "est déjà stationné dans une force opérationnelle"
         mission_ship:
           attributes:
             vehicle_id:

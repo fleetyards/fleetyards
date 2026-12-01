@@ -64,6 +64,8 @@ const PRIMARY_ACTIONS: Record<`${NotificationTypeEnum}`, string> = {
   // Answered on the member's own ship choice for that squadron.
   fleet_squadron_ship_request_received: "reviewRequest",
   fleet_squadron_ship_request_accepted: "openSquadron",
+  fleet_task_force_ship_requested: "reviewRequest",
+  fleet_task_force_ship_accepted: "openTaskForce",
   fleet_contract_published: "openContract",
   fleet_contract_claimed: "openContract",
   fleet_contract_crew_requested: "openContract",
@@ -109,6 +111,7 @@ const ACTION_ICONS: Record<string, Icon> = {
   openEvent: "fa-duotone fa-calendar-day",
   openTour: "fa-duotone fa-coins",
   openSquadron: "fa-duotone fa-users",
+  openTaskForce: "fa-duotone fa-flag-swallowtail",
   openPayouts: "fa-duotone fa-coins",
   openRoster: "fa-duotone fa-list-check",
   addToCalendar: "fa-duotone fa-calendar-plus",

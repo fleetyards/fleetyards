@@ -133,6 +133,13 @@ de:
       create: "Schwarm konnte nicht erstellt werden."
       update: "Schwarm konnte nicht aktualisiert werden."
       destroy: "Schwarm konnte nicht gelöscht werden."
+    fleet_task_forces:
+      create: "Einsatzverband konnte nicht erstellt werden."
+      update: "Einsatzverband konnte nicht aktualisiert werden."
+      destroy: "Einsatzverband konnte nicht gelöscht werden."
+    fleet_task_force_vehicles:
+      create: "Schiff konnte dem Einsatzverband nicht hinzugefügt werden."
+      accept: "Schiff konnte nicht stationiert werden."
     fleet_squadron_flight_slots:
       candidates: "Einteilung konnte nicht gespeichert werden."
     fleet_squadron_ship_requests:

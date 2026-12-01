@@ -147,6 +147,10 @@ zh-CN:
       title: "%{username} 请求将你的 %{ship} 编入 %{squadron}"
     fleet_squadron_ship_request_accepted:
       title: "%{username} 已将其 %{ship} 编入 %{squadron}"
+    fleet_task_force_ship_requested:
+      title: "%{username} 请求将你的 %{ship} 驻扎到 %{task_force}"
+    fleet_task_force_ship_accepted:
+      title: "%{username} 已将其 %{ship} 驻扎到 %{task_force}"
     payout_ledger_settled:
       title: "%{subject} 的分账已结算"
     payout_entry_pending_review:

@@ -1253,7 +1253,8 @@
             "contracts": "Aufträge",
             "payouts": "Auszahlungen",
             "notifications": "Benachrichtigungen",
-            "announcements": "Ankündigungen"
+            "announcements": "Ankündigungen",
+            "task_forces": "Einsatzverbände"
           },
           "privileges": {
             "fleet:update": "Flotte bearbeiten",
@@ -1323,7 +1324,8 @@
             "fleet:payouts:delete": "Auszahlungen löschen",
             "fleet:payouts:manage": "Auszahlungen verwalten",
             "fleet:notifications:manage": "Benachrichtigungseinstellungen verwalten",
-            "fleet:announcements:manage": "Ankündigungen verwalten"
+            "fleet:announcements:manage": "Ankündigungen verwalten",
+            "fleet:task_forces:manage": "Einsatzverbände verwalten"
           },
           "name": "Name",
           "rank": "Rang"
@@ -4163,6 +4165,7 @@
         "openAllies": "Verbündete öffnen",
         "openTour": "Tour öffnen",
         "openSquadron": "Staffel öffnen",
+        "openTaskForce": "Einsatzverband öffnen",
         "openContract": "Auftrag öffnen",
         "openPayouts": "Auszahlung öffnen"
       },
@@ -4219,6 +4222,8 @@
         "fleet_squadron_request_accepted": "Staffel-Anfrage angenommen",
         "fleet_squadron_ship_request_received": "Schiff für eine Staffel angefragt",
         "fleet_squadron_ship_request_accepted": "Schiffsanfrage angenommen",
+        "fleet_task_force_ship_requested": "Schiff für einen Einsatzverband angefragt",
+        "fleet_task_force_ship_accepted": "Schiff im Einsatzverband stationiert",
         "fleet_contract_published": "Auftrag veröffentlicht",
         "fleet_announcement_posted": "Ankündigung veröffentlicht",
         "fleet_contract_claimed": "Auftrag übernommen",
