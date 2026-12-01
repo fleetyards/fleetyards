@@ -888,6 +888,38 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_180000) do
     t.index ["fleet_id", "created_at"], name: "index_fleet_announcements_on_fleet_id_and_created_at"
   end
 
+  create_table "fleet_award_tracks", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "fleet_id", null: false
+    t.string "name", null: false
+    t.string "catalogue_key"
+    t.text "rank", null: false, collation: "C"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "fleet_id, lower((name)::text)", name: "index_fleet_award_tracks_on_fleet_id_and_lower_name", unique: true
+    t.index ["fleet_id", "catalogue_key"], name: "index_fleet_award_tracks_on_fleet_id_and_catalogue_key", unique: true, where: "(catalogue_key IS NOT NULL)"
+    t.index ["fleet_id", "rank"], name: "index_fleet_award_tracks_on_fleet_id_and_rank", unique: true
+  end
+
+  create_table "fleet_awards", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "fleet_id", null: false
+    t.uuid "fleet_award_track_id"
+    t.string "kind", null: false
+    t.string "name", null: false
+    t.text "description"
+    t.string "color"
+    t.string "symbol"
+    t.string "catalogue_key"
+    t.string "discord_role_id"
+    t.string "rank_group", null: false
+    t.text "rank", null: false, collation: "C"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "fleet_id, COALESCE(fleet_award_track_id, '00000000-0000-0000-0000-000000000000'::uuid), lower((name)::text)", name: "index_fleet_awards_on_fleet_track_and_lower_name", unique: true
+    t.index ["fleet_award_track_id"], name: "index_fleet_awards_on_fleet_award_track_id"
+    t.index ["fleet_id", "catalogue_key"], name: "index_fleet_awards_on_fleet_id_and_catalogue_key", unique: true, where: "(catalogue_key IS NOT NULL)"
+    t.index ["rank_group", "rank"], name: "index_fleet_awards_on_rank_group_and_rank", unique: true
+  end
+
   create_table "fleet_contract_assignments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "fleet_contract_id", null: false
     t.uuid "user_id", null: false
@@ -3668,6 +3700,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_180000) do
   add_foreign_key "fleet_alliances", "fleets", column: "requester_id", on_delete: :cascade
   add_foreign_key "fleet_announcements", "fleets"
   add_foreign_key "fleet_announcements", "users", column: "author_id", on_delete: :nullify
+  add_foreign_key "fleet_award_tracks", "fleets", on_delete: :cascade
+  add_foreign_key "fleet_awards", "fleet_award_tracks", on_delete: :cascade
+  add_foreign_key "fleet_awards", "fleets", on_delete: :cascade
   add_foreign_key "fleet_contract_assignments", "fleet_contracts", on_delete: :cascade
   add_foreign_key "fleet_contract_assignments", "users", column: "approved_by_id", on_delete: :nullify
   add_foreign_key "fleet_contract_assignments", "users", on_delete: :cascade

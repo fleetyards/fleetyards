@@ -637,6 +637,11 @@ de:
           attributes:
             home_location:
               not_found: "muss in der Sternenkarte vorhanden sein"
+        fleet_award:
+          attributes:
+            fleet_award_track:
+              only_for_ranks: "gibt es nur für Ränge"
+              not_this_fleets: "muss zu dieser Flotte gehören"
         fleet_task_force_vehicle:
           attributes:
             vehicle:

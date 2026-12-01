@@ -121,6 +121,12 @@ class FleetMembershipCapabilitiesTest < ActiveSupport::TestCase
     end
   end
 
+  test "managing awards follows FleetAwardPolicy" do
+    assert membership_with(["fleet:awards:manage"]).capabilities[:manage_awards]
+    refute membership_with(["fleet:memberships:manage"]).capabilities[:manage_awards]
+    assert_equal FleetAward::MANAGE_PRIVILEGES, FleetMembership::CAPABILITY_PRIVILEGES[:manage_awards]
+  end
+
   test "managing announcements follows FleetAnnouncementPolicy" do
     assert membership_with(["fleet:announcements:manage"]).capabilities[:manage_announcements]
     refute membership_with(["fleet:memberships:manage"]).capabilities[:manage_announcements]

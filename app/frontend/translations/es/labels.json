@@ -1254,7 +1254,8 @@
             "payouts": "Pagos",
             "notifications": "Notificaciones",
             "announcements": "Anuncios",
-            "task_forces": "Fuerzas operativas"
+            "task_forces": "Fuerzas operativas",
+            "awards": "Distinciones"
           },
           "privileges": {
             "fleet:update": "Actualizar flota",
@@ -1325,7 +1326,8 @@
             "fleet:payouts:manage": "Gestionar pagos",
             "fleet:notifications:manage": "Gestionar la configuración de notificaciones",
             "fleet:announcements:manage": "Gestionar anuncios",
-            "fleet:task_forces:manage": "Gestionar fuerzas operativas"
+            "fleet:task_forces:manage": "Gestionar fuerzas operativas",
+            "fleet:awards:manage": "Gestionar distinciones"
           },
           "name": "Nombre",
           "rank": "Rango"

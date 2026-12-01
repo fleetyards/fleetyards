@@ -1,0 +1,144 @@
+---
+en:
+  fleet_awards:
+    catalogue:
+      awards:
+        dropship_pilot:
+          name: Dropship Pilot
+          description: Cleared to fly troop transports into contested landing zones.
+        capital_helmsman:
+          name: Capital Ship Helmsman
+          description: Cleared to take the helm of the fleet's capital ships.
+        combat_pilot:
+          name: Fighter Pilot
+          description: Passed the fleet's fighter combat training.
+        turret_gunner:
+          name: Turret Gunner
+          description: Trained to crew manned turrets on multi-crew ships.
+        ship_engineer:
+          name: Ship Engineer
+          description: Keeps a ship's power, cooling and components running under fire.
+        boarding_specialist:
+          name: Boarding Specialist
+          description: Trained in breaching and clearing hostile ships.
+        eva_certified:
+          name: EVA Certified
+          description: Safe to operate outside the ship in zero-g.
+        combat_medic:
+          name: Combat Medic
+          description: Trained to treat and revive crew in the field.
+        beacon_responder:
+          name: Beacon Responder
+          description: Answers medical and rescue beacons and brings stranded players home.
+        recon_scout:
+          name: Recon & Scanning
+          description: Trained in scouting, scanning and reporting contacts.
+        interdiction_operator:
+          name: Interdiction Operator
+          description: Cleared to run quantum interdiction.
+        jump_point_navigator:
+          name: Jump Point Navigator
+          description: Cleared to lead the fleet through jump points between systems.
+        mining_operator:
+          name: Mining Operator
+          description: Trained in ship mining and handling volatile rock.
+        salvage_operator:
+          name: Salvage Operator
+          description: Trained in hull scraping and salvage operations.
+        cargo_hauler:
+          name: Cargo Hauler
+          description: Trained in cargo runs, SCU loading and trade routes.
+        flight_instructor:
+          name: Flight Instructor
+          description: Qualified to train and certify other members.
+        medal_of_valor:
+          name: Medal of Valor
+          description: For bravery under fire beyond what was asked.
+        distinguished_flying_cross:
+          name: Distinguished Flying Cross
+          description: For outstanding airmanship in a fleet operation.
+        ace:
+          name: Ace
+          description: For five confirmed kills in fleet operations.
+        high_value_target:
+          name: High-Value Target
+          description: For taking down an extreme-risk bounty target.
+        lifesaver:
+          name: Lifesaver
+          description: For bringing a fellow member home alive.
+        wounded_in_action:
+          name: Wounded in Action
+          description: For being taken down in the line of duty.
+        pathfinder:
+          name: Pathfinder
+          description: For charting a new system, route or location first.
+        master_hauler:
+          name: Master Hauler
+          description: For an exceptional cargo or logistics run.
+        quantainium_run:
+          name: Quantainium Run
+          description: For delivering a full hold of Quantainium before it went critical.
+        xenothreat_defender:
+          name: XenoThreat Defender
+          description: For standing against XenoThreat in a fleet operation.
+        jumptown_survivor:
+          name: Jumptown Survivor
+          description: For making it out of Jumptown alive with the goods.
+        operation_leader:
+          name: Operation Leader
+          description: For leading a fleet operation.
+        recruiter:
+          name: Recruiter
+          description: For bringing new members into the fleet.
+        mentor:
+          name: Mentor
+          description: For helping new members find their feet.
+        veteran:
+          name: Veteran
+          description: For long and loyal service to the fleet.
+        founding_member:
+          name: Founding Member
+          description: For being there when the fleet was founded.
+      tracks:
+        navy:
+          name: Navy
+          steps:
+            cadet: Cadet
+            ensign: Ensign
+            lieutenant: Lieutenant
+            lieutenant_commander: Lieutenant Commander
+            commander: Commander
+            captain: Captain
+        marines:
+          name: Marines
+          steps:
+            private: Private
+            corporal: Corporal
+            sergeant: Sergeant
+            staff_sergeant: Staff Sergeant
+            lieutenant: Lieutenant
+            captain: Captain
+        industry:
+          name: Industry
+          steps:
+            apprentice: Apprentice
+            operator: Operator
+            specialist: Specialist
+            foreman: Foreman
+            overseer: Overseer
+        cargo:
+          name: Cargo
+          steps:
+            loader: Loader
+            hauler: Hauler
+            freighter_captain: Freighter Captain
+            convoy_master: Convoy Master
+            quartermaster: Quartermaster
+        trade:
+          name: Trade
+          steps:
+            junior_trader: Junior Trader
+            trader: Trader
+            merchant: Merchant
+            broker: Broker
+            trade_magnate: Trade Magnate

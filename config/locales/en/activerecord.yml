@@ -671,6 +671,11 @@ en:
           attributes:
             home_location:
               not_found: "must be in the starmap"
+        fleet_award:
+          attributes:
+            fleet_award_track:
+              only_for_ranks: "is only for ranks"
+              not_this_fleets: "must belong to this fleet"
         fleet_task_force_vehicle:
           attributes:
             vehicle:

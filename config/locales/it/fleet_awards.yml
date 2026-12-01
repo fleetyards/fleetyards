@@ -1,0 +1,144 @@
+---
+it:
+  fleet_awards:
+    catalogue:
+      awards:
+        dropship_pilot:
+          name: Pilota di trasporto d'assalto
+          description: Abilitato a portare trasporti truppe in zone di atterraggio contese.
+        capital_helmsman:
+          name: Timoniere di nave capitale
+          description: Abilitato a prendere il timone delle navi capitali della flotta.
+        combat_pilot:
+          name: Pilota di caccia
+          description: Ha superato l'addestramento al combattimento con caccia della flotta.
+        turret_gunner:
+          name: Artigliere di torretta
+          description: Addestrato a manovrare le torrette con equipaggio sulle navi multi-equipaggio.
+        ship_engineer:
+          name: Ingegnere di bordo
+          description: Mantiene energia, raffreddamento e componenti di una nave operativi sotto il fuoco.
+        boarding_specialist:
+          name: Specialista d'abbordaggio
+          description: Addestrato a forzare e ripulire navi ostili.
+        eva_certified:
+          name: Certificato EVA
+          description: In grado di operare in sicurezza fuori dalla nave a gravità zero.
+        combat_medic:
+          name: Medico da combattimento
+          description: Addestrato a curare e rianimare l'equipaggio sul campo.
+        beacon_responder:
+          name: Soccorritore di segnali
+          description: Risponde ai segnali medici e di soccorso e riporta a casa i giocatori bloccati.
+        recon_scout:
+          name: Ricognizione e scansione
+          description: Addestrato a esplorare, scansionare e segnalare i contatti.
+        interdiction_operator:
+          name: Operatore di interdizione
+          description: Abilitato a condurre l'interdizione quantica.
+        jump_point_navigator:
+          name: Navigatore di punti di salto
+          description: Abilitato a guidare la flotta attraverso i punti di salto tra i sistemi.
+        mining_operator:
+          name: Operatore minerario
+          description: Addestrato all'estrazione con nave e alla gestione di rocce instabili.
+        salvage_operator:
+          name: Operatore di recupero
+          description: Addestrato alla raschiatura degli scafi e alle operazioni di recupero.
+        cargo_hauler:
+          name: Trasportatore merci
+          description: Addestrato a trasporti merci, carico di SCU e rotte commerciali.
+        flight_instructor:
+          name: Istruttore di volo
+          description: Qualificato per addestrare e certificare altri membri.
+        medal_of_valor:
+          name: Medaglia al Valore
+          description: Per il coraggio sotto il fuoco oltre quanto richiesto.
+        distinguished_flying_cross:
+          name: Croce al Merito Aeronautico
+          description: Per un'abilità di volo eccezionale in un'operazione della flotta.
+        ace:
+          name: Asso
+          description: Per cinque abbattimenti confermati nelle operazioni della flotta.
+        high_value_target:
+          name: Bersaglio di alto valore
+          description: Per aver abbattuto un bersaglio di taglia a rischio estremo.
+        lifesaver:
+          name: Salvavita
+          description: Per aver riportato a casa vivo un compagno di flotta.
+        wounded_in_action:
+          name: Ferito in azione
+          description: Per essere caduto nell'adempimento del dovere.
+        pathfinder:
+          name: Apripista
+          description: Per aver tracciato per primo un nuovo sistema, una rotta o un luogo.
+        master_hauler:
+          name: Maestro trasportatore
+          description: Per un trasporto o un'operazione logistica eccezionale.
+        quantainium_run:
+          name: Corsa al Quantainium
+          description: Per aver consegnato una stiva piena di Quantainium prima che diventasse critica.
+        xenothreat_defender:
+          name: Difensore contro XenoThreat
+          description: Per aver affrontato XenoThreat in un'operazione della flotta.
+        jumptown_survivor:
+          name: Sopravvissuto di Jumptown
+          description: Per essere uscito vivo da Jumptown con la merce.
+        operation_leader:
+          name: Capo operazione
+          description: Per aver guidato un'operazione della flotta.
+        recruiter:
+          name: Reclutatore
+          description: Per aver portato nuovi membri nella flotta.
+        mentor:
+          name: Mentore
+          description: Per aver aiutato i nuovi membri a muovere i primi passi.
+        veteran:
+          name: Veterano
+          description: Per un servizio lungo e leale alla flotta.
+        founding_member:
+          name: Membro fondatore
+          description: Per esserci stato quando la flotta è stata fondata.
+      tracks:
+        navy:
+          name: Marina
+          steps:
+            cadet: Cadetto
+            ensign: Guardiamarina
+            lieutenant: Tenente di vascello
+            lieutenant_commander: Capitano di corvetta
+            commander: Capitano di fregata
+            captain: Capitano di vascello
+        marines:
+          name: Fanteria di marina
+          steps:
+            private: Soldato
+            corporal: Caporale
+            sergeant: Sergente
+            staff_sergeant: Sergente maggiore
+            lieutenant: Tenente
+            captain: Capitano
+        industry:
+          name: Industria
+          steps:
+            apprentice: Apprendista
+            operator: Operatore
+            specialist: Specialista
+            foreman: Caposquadra
+            overseer: Sovrintendente
+        cargo:
+          name: Carico
+          steps:
+            loader: Scaricatore
+            hauler: Trasportatore
+            freighter_captain: Capitano di cargo
+            convoy_master: Maestro di convoglio
+            quartermaster: Quartiermastro
+        trade:
+          name: Commercio
+          steps:
+            junior_trader: Commerciante apprendista
+            trader: Commerciante
+            merchant: Mercante
+            broker: Mediatore
+            trade_magnate: Magnate del commercio

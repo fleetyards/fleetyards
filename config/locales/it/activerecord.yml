@@ -637,6 +637,11 @@ it:
           attributes:
             home_location:
               not_found: "deve essere nella mappa stellare"
+        fleet_award:
+          attributes:
+            fleet_award_track:
+              only_for_ranks: "è solo per i gradi"
+              not_this_fleets: "deve appartenere a questa flotta"
         fleet_task_force_vehicle:
           attributes:
             vehicle:

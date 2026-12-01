@@ -637,6 +637,11 @@ zh-TW:
           attributes:
             home_location:
               not_found: "必須在星圖中"
+        fleet_award:
+          attributes:
+            fleet_award_track:
+              only_for_ranks: "僅適用於軍銜"
+              not_this_fleets: "必須屬於此艦隊"
         fleet_task_force_vehicle:
           attributes:
             vehicle:

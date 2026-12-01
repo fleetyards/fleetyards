@@ -1254,7 +1254,8 @@
             "payouts": "Auszahlungen",
             "notifications": "Benachrichtigungen",
             "announcements": "Ankündigungen",
-            "task_forces": "Einsatzverbände"
+            "task_forces": "Einsatzverbände",
+            "awards": "Auszeichnungen"
           },
           "privileges": {
             "fleet:update": "Flotte bearbeiten",
@@ -1325,7 +1326,8 @@
             "fleet:payouts:manage": "Auszahlungen verwalten",
             "fleet:notifications:manage": "Benachrichtigungseinstellungen verwalten",
             "fleet:announcements:manage": "Ankündigungen verwalten",
-            "fleet:task_forces:manage": "Einsatzverbände verwalten"
+            "fleet:task_forces:manage": "Einsatzverbände verwalten",
+            "fleet:awards:manage": "Auszeichnungen verwalten"
           },
           "name": "Name",
           "rank": "Rang"

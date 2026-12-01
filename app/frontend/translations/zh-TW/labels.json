@@ -1254,7 +1254,8 @@
             "payouts": "分帳",
             "notifications": "通知",
             "announcements": "公告",
-            "task_forces": "特遣隊"
+            "task_forces": "特遣隊",
+            "awards": "獎項"
           },
           "privileges": {
             "fleet:update": "更新艦隊",
@@ -1325,7 +1326,8 @@
             "fleet:payouts:manage": "管理分帳",
             "fleet:notifications:manage": "管理通知設定",
             "fleet:announcements:manage": "管理公告",
-            "fleet:task_forces:manage": "管理特遣隊"
+            "fleet:task_forces:manage": "管理特遣隊",
+            "fleet:awards:manage": "管理獎項"
           },
           "name": "名稱",
           "rank": "階級"
