@@ -8,7 +8,6 @@
       "noShips": "No ships stationed yet.",
       "briefing": "Briefing",
       "status": {
-        "accepted": "Stationed",
         "requested": "Awaiting owner"
       },
       "ship": {
@@ -33,14 +32,19 @@
         "ships": {
           "one": "%{count} ship",
           "other": "%{count} ships"
+        },
+        "drydock": {
+          "one": "%{count} in drydock",
+          "other": "%{count} in drydock"
         }
       },
       "readout": {
         "taskForces": "Task Forces",
-        "stationed": "Ships stationed",
-        "theaters": "Theaters",
         "awaiting": "Awaiting owner",
-        "system": "Home system"
+        "system": "Home system",
+        "ready": "Ready",
+        "reserve": "In reserve",
+        "drydock": "In drydock"
       },
       "empty": {
         "headline": "No Task Forces yet",
@@ -97,6 +101,9 @@
         },
         "remove": {
           "failure": "The ship could not be taken out."
+        },
+        "readiness": {
+          "failure": "The readiness could not be changed."
         }
       },
       "sanction": {
@@ -113,11 +120,25 @@
         "intro": "The owner is asked first; the ship joins once they accept.",
         "search": "Search ships",
         "asked": "Asked",
-        "noShips": "No ship to ask for."
+        "noShips": "No ship to ask for.",
+        "more": "Show more ships",
+        "noneLoaded": "None of these ships can be asked for. Show more or search.",
+        "capped": "Search to find ships further down the list."
       },
       "ships": {
         "title": "Ships",
         "subtitle": "Stationed with this Task Force, and those still awaiting their owner"
+      },
+      "readiness": {
+        "label": "Readiness",
+        "ready": "Ready",
+        "reserve": "Reserve",
+        "drydock": "In drydock"
+      },
+      "notFound": {
+        "headline": "Task Force not found",
+        "info": "It may have been renamed or deleted.",
+        "back": "All Task Forces"
       }
     }
   }

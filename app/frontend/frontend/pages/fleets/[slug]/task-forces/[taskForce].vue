@@ -9,6 +9,9 @@ import BreadCrumbs from "@/shared/components/BreadCrumbs/index.vue";
 import { type Crumb } from "@/shared/components/BreadCrumbs/types";
 import Heading from "@/shared/components/base/Heading/index.vue";
 import Btn from "@/shared/components/base/Btn/index.vue";
+import BtnGroup from "@/shared/components/base/BtnGroup/index.vue";
+import Empty from "@/shared/components/Empty/index.vue";
+import { EmptyVariantsEnum } from "@/shared/components/Empty/types";
 import BtnConfirm from "@/shared/components/base/BtnConfirm/index.vue";
 import {
   BtnSizesEnum,
@@ -34,6 +37,7 @@ import { useComlink } from "@/shared/composables/useComlink";
 import { useAppNotifications } from "@/shared/composables/useAppNotifications";
 import { firstErrorMessageFrom } from "@/shared/utils/ApiErrors";
 import {
+  FleetTaskForceVehicleReadinessEnum,
   FleetTaskForceVehicleStatusEnum,
   type Fleet,
   type FleetMember,
@@ -43,6 +47,7 @@ import {
   useAcceptFleetTaskForceVehicle,
   useDestroyFleetTaskForce,
   useDestroyFleetTaskForceVehicle,
+  useUpdateFleetTaskForceVehicle,
 } from "@/services/fyApi";
 
 type Props = {
@@ -64,6 +69,7 @@ const taskForceSlug = computed(() => String(route.params.taskForce));
 const {
   data: taskForce,
   isLoading,
+  isError,
   refetch,
 } = useFleetTaskForce(fleetSlug, taskForceSlug);
 
@@ -78,17 +84,18 @@ const username = computed(() => props.membership.username);
 
 // The call sign follows the Task Force's place among those in its system,
 // the way the overview counts it.
+// Not before the list is in: guessing the first place would show TF-NYX-01
+// for a moment on the third Task Force in Nyx.
 const placement = computed(() => {
   const current = taskForce.value;
-  if (!current) return undefined;
+  if (!current || !allTaskForces.value) return undefined;
 
-  const theater = theatersFor(allTaskForces.value?.items ?? []).find(
+  const theater = theatersFor(allTaskForces.value.items).find(
     (candidate) => candidate.key === (current.homeSystem?.id ?? null),
   );
-  const index = Math.max(
-    theater?.taskForces.findIndex((tf) => tf.id === current.id) ?? 0,
-    0,
-  );
+  const index =
+    theater?.taskForces.findIndex((tf) => tf.id === current.id) ?? -1;
+  if (index < 0) return undefined;
 
   return {
     designation: designationFor(current.homeSystem, index),
@@ -108,10 +115,23 @@ const readout = computed(() => {
 
   return [
     {
-      key: "stationed",
-      label: t("taskForces.readout.stationed"),
-      value: counts.stationed,
+      key: "ready",
+      label: t("taskForces.readout.ready"),
+      value: counts.ready,
       icon: "fa-duotone fa-shuttle-space",
+    },
+    {
+      key: "reserve",
+      label: t("taskForces.readout.reserve"),
+      value: counts.reserve,
+      icon: "fa-duotone fa-box-archive",
+    },
+    {
+      key: "drydock",
+      label: t("taskForces.readout.drydock"),
+      value: counts.drydock,
+      icon: "fa-duotone fa-screwdriver-wrench",
+      danger: counts.drydock > 0,
     },
     {
       key: "awaiting",
@@ -148,8 +168,55 @@ const refresh = () => {
 
 const acceptMutation = useAcceptFleetTaskForceVehicle();
 const destroyEntryMutation = useDestroyFleetTaskForceVehicle();
+const updateEntryMutation = useUpdateFleetTaskForceVehicle();
+
+// The row a request is out for, so only its own button spins.
+const pendingId = ref<string>();
+
+const READINESS = [
+  {
+    value: FleetTaskForceVehicleReadinessEnum.ready,
+    icon: "fa-light fa-circle-check",
+  },
+  {
+    value: FleetTaskForceVehicleReadinessEnum.reserve,
+    icon: "fa-light fa-box-archive",
+  },
+  {
+    value: FleetTaskForceVehicleReadinessEnum.drydock,
+    icon: "fa-light fa-screwdriver-wrench",
+  },
+];
+
+const setReadiness = async (
+  entry: FleetTaskForceVehicle,
+  readiness: FleetTaskForceVehicleReadinessEnum,
+) => {
+  if (entry.readiness === readiness) return;
+
+  pendingId.value = entry.id;
+
+  await updateEntryMutation
+    .mutateAsync({
+      fleetSlug: props.fleet.slug,
+      fleetTaskForceSlug: taskForceSlug.value,
+      id: entry.id,
+      data: { readiness },
+    })
+    .then(() => {
+      comlink.emit("fleet-task-forces-changed");
+    })
+    .catch(() => {
+      displayAlert({ text: t("taskForces.messages.readiness.failure") });
+    })
+    .finally(() => {
+      pendingId.value = undefined;
+    });
+};
 
 const accept = async (entry: FleetTaskForceVehicle) => {
+  pendingId.value = entry.id;
+
   await acceptMutation
     .mutateAsync({
       fleetSlug: props.fleet.slug,
@@ -166,6 +233,9 @@ const accept = async (entry: FleetTaskForceVehicle) => {
           firstErrorMessageFrom(error) ??
           t("taskForces.messages.accept.failure"),
       });
+    })
+    .finally(() => {
+      pendingId.value = undefined;
     });
 };
 
@@ -191,11 +261,10 @@ const destroy = async () => {
     .mutateAsync({ fleetSlug: props.fleet.slug, slug: taskForceSlug.value })
     .then(() => {
       displaySuccess({ text: t("taskForces.messages.destroy.success") });
-      comlink.emit("fleet-task-forces-changed");
-      void router.push({
-        name: "fleet-task-forces",
-        params: { slug: props.fleet.slug },
-      });
+      // Away first: refetching here would ask for the Task Force just deleted.
+      void router
+        .push({ name: "fleet-task-forces", params: { slug: props.fleet.slug } })
+        .then(() => comlink.emit("fleet-task-forces-changed"));
     })
     .catch(() => {
       displayAlert({ text: t("taskForces.messages.destroy.failure") });
@@ -262,6 +331,21 @@ const crumbs = computed<Crumb[]>(() => [
   <BreadCrumbs :crumbs="crumbs" />
 
   <Loader :loading="isLoading" />
+
+  <Empty
+    v-if="isError && !taskForce"
+    :variant="EmptyVariantsEnum.BOX"
+    hide-actions
+    data-test="task-force-not-found"
+  >
+    <template #headline>{{ t("taskForces.notFound.headline") }}</template>
+    <template #info>
+      <p>{{ t("taskForces.notFound.info") }}</p>
+      <Btn :to="{ name: 'fleet-task-forces', params: { slug: fleet.slug } }">
+        {{ t("taskForces.notFound.back") }}
+      </Btn>
+    </template>
+  </Empty>
 
   <template v-if="taskForce">
     <div class="task-force-header">
@@ -335,7 +419,7 @@ const crumbs = computed<Crumb[]>(() => [
             <template v-if="isOwner(entry) || canManage" #actions>
               <template v-if="isRequested(entry) && isOwner(entry)">
                 <Btn
-                  :loading="acceptMutation.isPending.value"
+                  :loading="pendingId === entry.id"
                   :data-test="`task-force-accept-${entry.id}`"
                   @click="accept(entry)"
                 >
@@ -357,19 +441,39 @@ const crumbs = computed<Crumb[]>(() => [
               >
                 {{ t("taskForces.actions.cancelRequest") }}
               </BtnConfirm>
-              <BtnConfirm
-                v-else
-                :variant="BtnVariantsEnum.GHOST"
-                :tone="BtnTonesEnum.DANGER"
-                :data-test="`task-force-withdraw-${entry.id}`"
-                @confirm="removeEntry(entry)"
-              >
-                {{
-                  isOwner(entry)
-                    ? t("taskForces.actions.withdraw")
-                    : t("taskForces.actions.remove")
-                }}
-              </BtnConfirm>
+              <template v-else>
+                <BtnGroup
+                  segmented
+                  :size="BtnSizesEnum.SM"
+                  :aria-label="t('taskForces.readiness.label')"
+                  :data-test="`task-force-readiness-${entry.id}`"
+                >
+                  <Btn
+                    v-for="option in READINESS"
+                    :key="option.value"
+                    :active="entry.readiness === option.value"
+                    :disabled="pendingId === entry.id"
+                    :aria-label="t(`taskForces.readiness.${option.value}`)"
+                    v-tooltip="t(`taskForces.readiness.${option.value}`)"
+                    :data-test="`task-force-readiness-${entry.id}-${option.value}`"
+                    @click="setReadiness(entry, option.value)"
+                  >
+                    <i :class="option.icon" />
+                  </Btn>
+                </BtnGroup>
+                <BtnConfirm
+                  :variant="BtnVariantsEnum.GHOST"
+                  :tone="BtnTonesEnum.DANGER"
+                  :data-test="`task-force-withdraw-${entry.id}`"
+                  @confirm="removeEntry(entry)"
+                >
+                  {{
+                    isOwner(entry)
+                      ? t("taskForces.actions.withdraw")
+                      : t("taskForces.actions.remove")
+                  }}
+                </BtnConfirm>
+              </template>
             </template>
           </ShipRow>
 
@@ -421,7 +525,7 @@ const crumbs = computed<Crumb[]>(() => [
 }
 
 .task-force-header__code {
-  color: var(--color-primary-tint);
+  color: color-mix(in srgb, var(--color-primary) 55%, white);
   font-family: "Orbitron", tahoma, sans-serif;
   font-size: 11px;
   letter-spacing: 0.16em;

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  FleetTaskForceVehicleReadinessEnum,
   FleetTaskForceVehicleStatusEnum,
   LocationKindEnum,
   type FleetTaskForce,
@@ -18,9 +19,11 @@ const system = (id: string, name: string): LocationLink => ({
 
 const entry = (
   status: FleetTaskForceVehicle["status"],
+  readiness: FleetTaskForceVehicle["readiness"] = FleetTaskForceVehicleReadinessEnum.ready,
 ): FleetTaskForceVehicle => ({
   id: `${status}-${Math.random()}`,
   status,
+  readiness,
   vehicle: { id: "vehicle", name: null, model: {} },
   owner: { id: "owner", username: "owner" },
   createdAt: "2026-12-01T00:00:00Z",
@@ -89,17 +92,30 @@ describe("designations", () => {
 });
 
 describe("countsFor", () => {
-  it("counts stationed ships apart from those still awaiting their owner", () => {
+  it("counts stationed ships by readiness, apart from those awaiting their owner", () => {
     const counts = countsFor([
       taskForce("Levski", nyx, [
         entry(FleetTaskForceVehicleStatusEnum.accepted),
         entry(FleetTaskForceVehicleStatusEnum.requested),
+        entry(
+          FleetTaskForceVehicleStatusEnum.accepted,
+          FleetTaskForceVehicleReadinessEnum.drydock,
+        ),
       ]),
       taskForce("Crusader", stanton, [
-        entry(FleetTaskForceVehicleStatusEnum.accepted),
+        entry(
+          FleetTaskForceVehicleStatusEnum.accepted,
+          FleetTaskForceVehicleReadinessEnum.reserve,
+        ),
       ]),
     ]);
 
-    expect(counts).toEqual({ stationed: 2, awaiting: 1 });
+    expect(counts).toEqual({
+      stationed: 3,
+      ready: 1,
+      reserve: 1,
+      drydock: 1,
+      awaiting: 1,
+    });
   });
 });

@@ -11,6 +11,7 @@ export type ReadoutItem = {
   value: number | string;
   icon?: string;
   warning?: boolean;
+  danger?: boolean;
 };
 
 type Props = {
@@ -30,7 +31,13 @@ defineProps<Props>();
     >
       <i
         v-if="item.icon"
-        :class="[item.icon, { 'readout__icon--warning': item.warning }]"
+        :class="[
+          item.icon,
+          {
+            'readout__icon--warning': item.warning,
+            'readout__icon--danger': item.danger,
+          },
+        ]"
         class="readout__icon"
         aria-hidden="true"
       />
@@ -69,6 +76,10 @@ defineProps<Props>();
 
 .readout__icon--warning {
   color: var(--color-warning);
+}
+
+.readout__icon--danger {
+  color: var(--color-danger);
 }
 
 .readout__text {

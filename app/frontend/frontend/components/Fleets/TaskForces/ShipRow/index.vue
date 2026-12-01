@@ -8,6 +8,7 @@ export default {
 import LazyImage from "@/shared/components/LazyImage/index.vue";
 import { useI18n } from "@/shared/composables/useI18n";
 import {
+  FleetTaskForceVehicleReadinessEnum,
   FleetTaskForceVehicleStatusEnum,
   type FleetTaskForceVehicle,
 } from "@/services/fyApi";
@@ -23,6 +24,24 @@ const { t } = useI18n();
 
 const requested = computed(
   () => props.entry.status === FleetTaskForceVehicleStatusEnum.requested,
+);
+
+// A ship nobody has said yes to has no readiness of its own yet: what it shows
+// is that it is waiting.
+const state = computed(() =>
+  requested.value ? "requested" : props.entry.readiness,
+);
+
+const stateLabel = computed(() =>
+  requested.value
+    ? t("taskForces.status.requested")
+    : t(`taskForces.readiness.${props.entry.readiness}`),
+);
+
+const drydock = computed(
+  () =>
+    !requested.value &&
+    props.entry.readiness === FleetTaskForceVehicleReadinessEnum.drydock,
 );
 
 const model = computed(() => props.entry.vehicle.model);
@@ -53,6 +72,7 @@ const meta = computed(() => {
     class="task-force-ship"
     :class="{
       'task-force-ship--requested': requested,
+      'task-force-ship--drydock': drydock,
       'task-force-ship--compact': compact,
     }"
     :data-test="`task-force-ship-${entry.id}`"
@@ -68,19 +88,11 @@ const meta = computed(() => {
     </div>
     <span
       class="task-force-ship__status"
-      :class="
-        requested
-          ? 'task-force-ship__status--requested'
-          : 'task-force-ship__status--accepted'
-      "
+      :class="`task-force-ship__status--${state}`"
       data-test="task-force-ship-status"
     >
       <span class="task-force-ship__dot" aria-hidden="true" />
-      {{
-        requested
-          ? t("taskForces.status.requested")
-          : t("taskForces.status.accepted")
-      }}
+      {{ stateLabel }}
     </span>
     <div v-if="$slots.actions" class="task-force-ship__actions">
       <slot name="actions" />
@@ -112,6 +124,15 @@ const meta = computed(() => {
 
   .task-force-ship__image {
     opacity: 0.55;
+  }
+}
+
+// Out of action: the ship stays listed, greyed, so the Task Force still shows
+// what it will have once the repair is done.
+.task-force-ship--drydock {
+  .task-force-ship__image {
+    opacity: 0.45;
+    filter: grayscale(1);
   }
 }
 
@@ -159,8 +180,16 @@ const meta = computed(() => {
   white-space: nowrap;
 }
 
-.task-force-ship__status--accepted {
+.task-force-ship__status--ready {
   color: var(--color-success);
+}
+
+.task-force-ship__status--reserve {
+  color: color-mix(in srgb, var(--color-primary) 55%, white);
+}
+
+.task-force-ship__status--drydock {
+  color: var(--color-danger);
 }
 
 .task-force-ship__status--requested {

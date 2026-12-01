@@ -34,7 +34,7 @@ const style = computed(() => ({
   border: 1px solid var(--color-edge);
   border-radius: 8px;
   background: var(--color-gray-black);
-  color: var(--color-primary-tint);
+  color: color-mix(in srgb, var(--color-primary) 55%, white);
   font-family: "Orbitron", tahoma, sans-serif;
   letter-spacing: 0.08em;
 }

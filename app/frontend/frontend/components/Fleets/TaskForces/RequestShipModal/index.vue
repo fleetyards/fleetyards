@@ -35,18 +35,38 @@ const { t } = useI18n();
 const { displaySuccess, displayAlert } = useAppNotifications();
 const comlink = useComlink();
 
+const PAGE = 30;
+// The fleet list's own cap per request.
+const MAX = 240;
+
 const search = ref("");
 const debouncedSearch = refDebounced(search, 300);
+const perPage = ref(PAGE);
+
+watch(debouncedSearch, () => {
+  perPage.value = PAGE;
+});
 
 const { data: fleetShips, isLoading } = useFleetVehicles(
   computed(() => props.fleetSlug),
   computed(() => ({
-    perPage: "30",
+    perPage: String(perPage.value),
     q: debouncedSearch.value
       ? { modelOrSerialCont: debouncedSearch.value }
       : {},
   })),
 );
+
+const total = computed(
+  () => fleetShips.value?.meta?.pagination?.totalCount ?? 0,
+);
+
+const canLoadMore = computed(
+  () => total.value > perPage.value && perPage.value < MAX,
+);
+
+// Past the cap only a search reaches the rest.
+const capped = computed(() => total.value > MAX && perPage.value >= MAX);
 
 // The officer's own ships go in through the sanction, not a request to
 // themselves.
@@ -63,6 +83,7 @@ const askable = computed(() => {
 });
 
 const asked = ref(new Set<string>());
+const pendingId = ref<string>();
 
 const shipLabel = (vehicle: VehiclePublic) =>
   vehicle.name
@@ -72,6 +93,8 @@ const shipLabel = (vehicle: VehiclePublic) =>
 const mutation = useCreateFleetTaskForceVehicle();
 
 const ask = async (vehicle: VehiclePublic) => {
+  pendingId.value = vehicle.id;
+
   await mutation
     .mutateAsync({
       fleetSlug: props.fleetSlug,
@@ -93,6 +116,9 @@ const ask = async (vehicle: VehiclePublic) => {
           firstErrorMessageFrom(error) ??
           t("taskForces.messages.request.failure"),
       });
+    })
+    .finally(() => {
+      pendingId.value = undefined;
     });
 };
 </script>
@@ -126,7 +152,7 @@ const ask = async (vehicle: VehiclePublic) => {
         </span>
         <Btn
           :disabled="asked.has(vehicle.id)"
-          :loading="mutation.isPending.value"
+          :loading="pendingId === vehicle.id"
           @click="ask(vehicle)"
         >
           {{
@@ -138,8 +164,25 @@ const ask = async (vehicle: VehiclePublic) => {
       </li>
     </ul>
 
+    <p
+      v-else-if="canLoadMore"
+      class="request__empty"
+      data-test="request-none-on-page"
+    >
+      {{ t("taskForces.request.noneLoaded") }}
+    </p>
+
     <p v-else class="request__empty" data-test="request-no-ships">
       {{ t("taskForces.request.noShips") }}
+    </p>
+
+    <div v-if="canLoadMore" class="request__more">
+      <Btn data-test="request-more" @click="perPage += PAGE">
+        {{ t("taskForces.request.more") }}
+      </Btn>
+    </div>
+    <p v-else-if="capped" class="request__empty">
+      {{ t("taskForces.request.capped") }}
     </p>
   </Modal>
 </template>
@@ -183,5 +226,11 @@ const ask = async (vehicle: VehiclePublic) => {
 
 .request__empty {
   color: var(--color-text-dim);
+}
+
+.request__more {
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
 }
 </style>

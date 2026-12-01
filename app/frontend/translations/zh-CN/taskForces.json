@@ -8,7 +8,6 @@
       "noShips": "尚无驻扎的舰船。",
       "briefing": "简报",
       "status": {
-        "accepted": "已驻扎",
         "requested": "等待所有者"
       },
       "ship": {
@@ -33,14 +32,19 @@
         "ships": {
           "one": "%{count} 艘舰船",
           "other": "%{count} 艘舰船"
+        },
+        "drydock": {
+          "one": "%{count} 艘维修中",
+          "other": "%{count} 艘维修中"
         }
       },
       "readout": {
         "taskForces": "特遣队",
-        "stationed": "已驻扎舰船",
-        "theaters": "战区",
         "awaiting": "等待所有者",
-        "system": "驻地星系"
+        "system": "驻地星系",
+        "ready": "待命",
+        "reserve": "预备",
+        "drydock": "维修中"
       },
       "empty": {
         "headline": "尚无特遣队",
@@ -97,6 +101,9 @@
         },
         "remove": {
           "failure": "无法移除该舰船。"
+        },
+        "readiness": {
+          "failure": "无法更改战备状态。"
         }
       },
       "sanction": {
@@ -113,11 +120,25 @@
         "intro": "会先询问所有者；所有者接受后舰船才会加入。",
         "search": "搜索舰船",
         "asked": "已请求",
-        "noShips": "没有可请求的舰船。"
+        "noShips": "没有可请求的舰船。",
+        "more": "显示更多舰船",
+        "noneLoaded": "这些舰船都无法请求。请显示更多或搜索。",
+        "capped": "搜索以找到列表中更靠后的舰船。"
       },
       "ships": {
         "title": "舰船",
         "subtitle": "驻扎在该特遣队的舰船，以及仍在等待所有者的舰船"
+      },
+      "readiness": {
+        "label": "战备状态",
+        "ready": "待命",
+        "reserve": "预备",
+        "drydock": "维修中"
+      },
+      "notFound": {
+        "headline": "未找到特遣队",
+        "info": "它可能已被重命名或删除。",
+        "back": "所有特遣队"
       }
     }
   }

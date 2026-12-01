@@ -8,7 +8,6 @@
       "noShips": "Aucun vaisseau stationné pour l’instant.",
       "briefing": "Briefing",
       "status": {
-        "accepted": "Stationné",
         "requested": "En attente du propriétaire"
       },
       "ship": {
@@ -33,14 +32,19 @@
         "ships": {
           "one": "%{count} vaisseau",
           "other": "%{count} vaisseaux"
+        },
+        "drydock": {
+          "one": "%{count} en cale sèche",
+          "other": "%{count} en cale sèche"
         }
       },
       "readout": {
         "taskForces": "Forces opérationnelles",
-        "stationed": "Vaisseaux stationnés",
-        "theaters": "Théâtres",
         "awaiting": "En attente du propriétaire",
-        "system": "Système d’attache"
+        "system": "Système d’attache",
+        "ready": "Prêts",
+        "reserve": "En réserve",
+        "drydock": "En cale sèche"
       },
       "empty": {
         "headline": "Aucune force opérationnelle pour l’instant",
@@ -97,6 +101,9 @@
         },
         "remove": {
           "failure": "Le vaisseau n’a pas pu être enlevé."
+        },
+        "readiness": {
+          "failure": "La disponibilité n’a pas pu être modifiée."
         }
       },
       "sanction": {
@@ -113,11 +120,25 @@
         "intro": "Le propriétaire est consulté d’abord ; le vaisseau rejoint la force dès qu’il accepte.",
         "search": "Rechercher des vaisseaux",
         "asked": "Demandé",
-        "noShips": "Aucun vaisseau à demander."
+        "noShips": "Aucun vaisseau à demander.",
+        "more": "Afficher plus de vaisseaux",
+        "noneLoaded": "Aucun de ces vaisseaux ne peut être demandé. Affiche-en plus ou fais une recherche.",
+        "capped": "Fais une recherche pour trouver des vaisseaux plus bas dans la liste."
       },
       "ships": {
         "title": "Vaisseaux",
         "subtitle": "Stationnés dans cette force opérationnelle, et ceux qui attendent encore leur propriétaire"
+      },
+      "readiness": {
+        "label": "Disponibilité",
+        "ready": "Prêt",
+        "reserve": "Réserve",
+        "drydock": "En cale sèche"
+      },
+      "notFound": {
+        "headline": "Force opérationnelle introuvable",
+        "info": "Elle a peut-être été renommée ou supprimée.",
+        "back": "Toutes les forces opérationnelles"
       }
     }
   }

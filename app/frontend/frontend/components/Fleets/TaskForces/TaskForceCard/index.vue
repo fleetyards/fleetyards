@@ -82,7 +82,7 @@ const station = computed(() => {
 }
 
 .task-force-card__code {
-  color: var(--color-primary-tint);
+  color: color-mix(in srgb, var(--color-primary) 55%, white);
   font-family: "Orbitron", tahoma, sans-serif;
   font-size: 11px;
   letter-spacing: 0.12em;

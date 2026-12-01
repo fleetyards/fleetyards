@@ -6,7 +6,9 @@ export default {
 
 <script lang="ts" setup>
 import Modal from "@/shared/components/AppModal/Inner/index.vue";
+import { refDebounced } from "@vueuse/core";
 import Btn from "@/shared/components/base/Btn/index.vue";
+import FormInput from "@/shared/components/base/FormInput/index.vue";
 import Alert from "@/shared/components/base/Alert/index.vue";
 import { AlertVariantsEnum } from "@/shared/components/base/Alert/types";
 import Loader from "@/shared/components/Loader/index.vue";
@@ -40,9 +42,27 @@ const { t } = useI18n();
 const { displaySuccess, displayAlert } = useAppNotifications();
 const comlink = useComlink();
 
+const search = ref("");
+const debouncedSearch = refDebounced(search, 300);
+
+// The fleet list's cap per request; a member with more ships than that finds
+// the rest by searching.
 const { data: ownShips, isLoading } = useFleetVehicles(
   computed(() => props.fleetSlug),
-  computed(() => ({ perPage: "240", q: { memberIn: [props.username] } })),
+  computed(() => ({
+    perPage: "240",
+    q: {
+      memberIn: [props.username],
+      ...(debouncedSearch.value
+        ? { modelOrSerialCont: debouncedSearch.value }
+        : {}),
+    },
+  })),
+);
+
+const searchable = computed(
+  () =>
+    !!search.value || (ownShips.value?.meta?.pagination?.totalCount ?? 0) > 12,
 );
 
 // A ship is stationed with one Task Force at a time, and a loaner or a bundled
@@ -133,6 +153,17 @@ const submit = async () => {
 <template>
   <Modal :title="t('taskForces.sanction.title')">
     <p class="sanction__intro">{{ t("taskForces.sanction.intro") }}</p>
+
+    <FormInput
+      v-if="searchable"
+      v-model="search"
+      name="search"
+      :label="t('taskForces.request.search')"
+      :placeholder="t('taskForces.request.search')"
+      :no-label="true"
+      :clearable="true"
+      data-test="sanction-search"
+    />
 
     <Loader v-if="isLoading" :loading="true" inline />
 
@@ -319,7 +350,7 @@ const submit = async () => {
 }
 
 .sanction__code {
-  color: var(--color-primary-tint);
+  color: color-mix(in srgb, var(--color-primary) 55%, white);
   font-family: "Orbitron", tahoma, sans-serif;
   font-size: 11px;
   letter-spacing: 0.12em;

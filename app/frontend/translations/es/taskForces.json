@@ -8,7 +8,6 @@
       "noShips": "Todavía no hay naves destinadas.",
       "briefing": "Informe",
       "status": {
-        "accepted": "Destinada",
         "requested": "Esperando al propietario"
       },
       "ship": {
@@ -33,14 +32,19 @@
         "ships": {
           "one": "%{count} nave",
           "other": "%{count} naves"
+        },
+        "drydock": {
+          "one": "%{count} en dique seco",
+          "other": "%{count} en dique seco"
         }
       },
       "readout": {
         "taskForces": "Fuerzas operativas",
-        "stationed": "Naves destinadas",
-        "theaters": "Teatros",
         "awaiting": "Esperando al propietario",
-        "system": "Sistema base"
+        "system": "Sistema base",
+        "ready": "Listas",
+        "reserve": "En reserva",
+        "drydock": "En dique seco"
       },
       "empty": {
         "headline": "Todavía no hay fuerzas operativas",
@@ -97,6 +101,9 @@
         },
         "remove": {
           "failure": "No se pudo quitar la nave."
+        },
+        "readiness": {
+          "failure": "No se pudo cambiar la disponibilidad."
         }
       },
       "sanction": {
@@ -113,11 +120,25 @@
         "intro": "Primero se pregunta al propietario; la nave se une cuando acepta.",
         "search": "Buscar naves",
         "asked": "Solicitada",
-        "noShips": "No hay naves que solicitar."
+        "noShips": "No hay naves que solicitar.",
+        "more": "Mostrar más naves",
+        "noneLoaded": "Ninguna de estas naves se puede solicitar. Muestra más o busca.",
+        "capped": "Busca para encontrar naves más abajo en la lista."
       },
       "ships": {
         "title": "Naves",
         "subtitle": "Destinadas en esta fuerza operativa, y las que aún esperan a su propietario"
+      },
+      "readiness": {
+        "label": "Disponibilidad",
+        "ready": "Lista",
+        "reserve": "Reserva",
+        "drydock": "En dique seco"
+      },
+      "notFound": {
+        "headline": "Fuerza operativa no encontrada",
+        "info": "Puede que se haya renombrado o eliminado.",
+        "back": "Todas las fuerzas operativas"
       }
     }
   }

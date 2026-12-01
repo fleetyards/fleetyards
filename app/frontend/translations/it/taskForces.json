@@ -8,7 +8,6 @@
       "noShips": "Ancora nessuna nave di stanza.",
       "briefing": "Briefing",
       "status": {
-        "accepted": "Di stanza",
         "requested": "In attesa del proprietario"
       },
       "ship": {
@@ -33,14 +32,19 @@
         "ships": {
           "one": "%{count} nave",
           "other": "%{count} navi"
+        },
+        "drydock": {
+          "one": "%{count} in bacino di carenaggio",
+          "other": "%{count} in bacino di carenaggio"
         }
       },
       "readout": {
         "taskForces": "Forze operative",
-        "stationed": "Navi di stanza",
-        "theaters": "Teatri",
         "awaiting": "In attesa del proprietario",
-        "system": "Sistema base"
+        "system": "Sistema base",
+        "ready": "Pronte",
+        "reserve": "In riserva",
+        "drydock": "In bacino di carenaggio"
       },
       "empty": {
         "headline": "Ancora nessuna forza operativa",
@@ -97,6 +101,9 @@
         },
         "remove": {
           "failure": "Impossibile rimuovere la nave."
+        },
+        "readiness": {
+          "failure": "Impossibile cambiare la prontezza."
         }
       },
       "sanction": {
@@ -113,11 +120,25 @@
         "intro": "Prima viene chiesto al proprietario; la nave si aggiunge quando accetta.",
         "search": "Cerca navi",
         "asked": "Richiesta",
-        "noShips": "Nessuna nave da richiedere."
+        "noShips": "Nessuna nave da richiedere.",
+        "more": "Mostra altre navi",
+        "noneLoaded": "Nessuna di queste navi può essere richiesta. Mostrane altre o cerca.",
+        "capped": "Cerca per trovare navi più in basso nell'elenco."
       },
       "ships": {
         "title": "Navi",
         "subtitle": "Di stanza con questa forza operativa, e quelle ancora in attesa del proprietario"
+      },
+      "readiness": {
+        "label": "Prontezza",
+        "ready": "Pronta",
+        "reserve": "Riserva",
+        "drydock": "In bacino di carenaggio"
+      },
+      "notFound": {
+        "headline": "Forza operativa non trovata",
+        "info": "Potrebbe essere stata rinominata o eliminata.",
+        "back": "Tutte le forze operative"
       }
     }
   }

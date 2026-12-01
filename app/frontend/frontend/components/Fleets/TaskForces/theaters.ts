@@ -1,4 +1,5 @@
 import {
+  FleetTaskForceVehicleReadinessEnum,
   FleetTaskForceVehicleStatusEnum,
   type FleetTaskForce,
   type LocationLink,
@@ -67,21 +68,36 @@ export const emblemFor = (
 
 export interface TaskForceCounts {
   stationed: number;
+  ready: number;
+  reserve: number;
+  drydock: number;
   awaiting: number;
 }
 
+// Stationed counts every ship an owner has said yes to, whatever its state;
+// ready, reserve and drydock split it.
 export const countsFor = (taskForces: FleetTaskForce[]): TaskForceCounts =>
   taskForces.reduce(
     (counts, taskForce) => {
       taskForce.vehicles.forEach((entry) => {
-        if (entry.status === FleetTaskForceVehicleStatusEnum.accepted) {
-          counts.stationed += 1;
-        } else {
+        if (entry.status !== FleetTaskForceVehicleStatusEnum.accepted) {
           counts.awaiting += 1;
+          return;
+        }
+
+        counts.stationed += 1;
+        if (entry.readiness === FleetTaskForceVehicleReadinessEnum.reserve) {
+          counts.reserve += 1;
+        } else if (
+          entry.readiness === FleetTaskForceVehicleReadinessEnum.drydock
+        ) {
+          counts.drydock += 1;
+        } else {
+          counts.ready += 1;
         }
       });
 
       return counts;
     },
-    { stationed: 0, awaiting: 0 },
+    { stationed: 0, ready: 0, reserve: 0, drydock: 0, awaiting: 0 },
   );

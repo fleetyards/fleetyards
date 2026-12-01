@@ -94,15 +94,19 @@ const onSubmit = handleSubmit(async (formValues) => {
           ? t("taskForces.messages.update.success")
           : t("taskForces.messages.create.success"),
       });
-      comlink.emit("fleet-task-forces-changed");
       comlink.emit("close-modal", true);
 
-      // A rename changes the slug the page was opened by.
+      // A rename changes the slug the page was opened by, so the page moves
+      // before anything refetches: the old slug answers nothing any more.
       if (!isEdit.value || saved.slug !== props.taskForce?.slug) {
-        void router.push({
-          name: "fleet-task-force",
-          params: { slug: props.fleetSlug, taskForce: saved.slug },
-        });
+        void router
+          .push({
+            name: "fleet-task-force",
+            params: { slug: props.fleetSlug, taskForce: saved.slug },
+          })
+          .then(() => comlink.emit("fleet-task-forces-changed"));
+      } else {
+        comlink.emit("fleet-task-forces-changed");
       }
     })
     .catch((error) => {

@@ -8,7 +8,6 @@
       "noShips": "Noch keine Schiffe stationiert.",
       "briefing": "Briefing",
       "status": {
-        "accepted": "Stationiert",
         "requested": "Wartet auf Besitzer"
       },
       "ship": {
@@ -33,14 +32,19 @@
         "ships": {
           "one": "%{count} Schiff",
           "other": "%{count} Schiffe"
+        },
+        "drydock": {
+          "one": "%{count} im Trockendock",
+          "other": "%{count} im Trockendock"
         }
       },
       "readout": {
         "taskForces": "Einsatzverbände",
-        "stationed": "Schiffe stationiert",
-        "theaters": "Einsatzgebiete",
         "awaiting": "Wartet auf Besitzer",
-        "system": "Heimatsystem"
+        "system": "Heimatsystem",
+        "ready": "Einsatzbereit",
+        "reserve": "In Reserve",
+        "drydock": "Im Trockendock"
       },
       "empty": {
         "headline": "Noch keine Einsatzverbände",
@@ -97,6 +101,9 @@
         },
         "remove": {
           "failure": "Das Schiff konnte nicht entfernt werden."
+        },
+        "readiness": {
+          "failure": "Die Einsatzbereitschaft konnte nicht geändert werden."
         }
       },
       "sanction": {
@@ -113,11 +120,25 @@
         "intro": "Zuerst wird der Besitzer gefragt; das Schiff kommt dazu, sobald er annimmt.",
         "search": "Schiffe suchen",
         "asked": "Angefragt",
-        "noShips": "Kein Schiff zum Anfragen."
+        "noShips": "Kein Schiff zum Anfragen.",
+        "more": "Mehr Schiffe anzeigen",
+        "noneLoaded": "Keines dieser Schiffe kann angefragt werden. Zeige mehr an oder suche.",
+        "capped": "Suche, um Schiffe weiter unten in der Liste zu finden."
       },
       "ships": {
         "title": "Schiffe",
         "subtitle": "Bei diesem Einsatzverband stationiert, und die, die noch auf ihren Besitzer warten"
+      },
+      "readiness": {
+        "label": "Einsatzbereitschaft",
+        "ready": "Einsatzbereit",
+        "reserve": "Reserve",
+        "drydock": "Im Trockendock"
+      },
+      "notFound": {
+        "headline": "Einsatzverband nicht gefunden",
+        "info": "Er wurde vielleicht umbenannt oder gelöscht.",
+        "back": "Alle Einsatzverbände"
       }
     }
   }
