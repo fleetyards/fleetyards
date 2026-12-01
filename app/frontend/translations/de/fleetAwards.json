@@ -36,7 +36,10 @@
         "replacesRank": "Ersetzt %{name} auf dieser Laufbahn.",
         "adopted": "Hinzugefügt",
         "catalogueHint": "Star-Citizen-Auszeichnungen als Ausgangspunkt. Jede wird in deiner Sprache in die Flotte kopiert und lässt sich danach umbenennen oder anpassen.",
-        "settingsHint": "Die Qualifikationen, Belobigungen und Ränge, die deine Flotte vergibt. Starte mit dem Katalog oder lege eigene an."
+        "settingsHint": "Die Qualifikationen, Belobigungen und Ränge, die deine Flotte vergibt. Starte mit dem Katalog oder lege eigene an.",
+        "requires": "Erfordert %{name}",
+        "requiredAwards": "Erforderliche Auszeichnungen",
+        "slotRequirementsHint": "Mitglieder brauchen jede davon, um sich für diesen Platz anzumelden. Ein Rang lässt auch alle mit höherer Stufe zu. Offiziere können trotzdem jeden einteilen."
       },
       "headlines": {
         "memberAwards": "Auszeichnungen von %{name}",
@@ -47,7 +50,8 @@
           "rank": "Neuer Rang"
         },
         "newTrack": "Neue Ranglaufbahn",
-        "catalogue": "Auszeichnungskatalog"
+        "catalogue": "Auszeichnungskatalog",
+        "slotRequirements": "Platzanforderungen"
       },
       "actions": {
         "open": "Auszeichnungen",
@@ -62,7 +66,8 @@
         },
         "newTrack": "Neue Ranglaufbahn",
         "lower": "Eine Stufe nach unten",
-        "higher": "Eine Stufe nach oben"
+        "higher": "Eine Stufe nach oben",
+        "slotRequirements": "Erforderliche Auszeichnungen"
       },
       "messages": {
         "give": {

@@ -36,7 +36,10 @@
         "replacesRank": "Sustituye a %{name} en esta carrera.",
         "adopted": "Añadida",
         "catalogueHint": "Distinciones de Star Citizen para empezar. Cada una se copia en la flota en tu idioma y después puedes renombrarla o cambiar su estilo.",
-        "settingsHint": "Las cualificaciones, menciones y rangos que otorga tu flota. Empieza con el catálogo o crea las tuyas."
+        "settingsHint": "Las cualificaciones, menciones y rangos que otorga tu flota. Empieza con el catálogo o crea las tuyas.",
+        "requires": "Requiere %{name}",
+        "requiredAwards": "Distinciones requeridas",
+        "slotRequirementsHint": "Los miembros necesitan todas ellas para apuntarse a este puesto. Un rango también admite a quien esté un escalón por encima. Los oficiales pueden asignar a cualquiera igualmente."
       },
       "headlines": {
         "memberAwards": "Distinciones de %{name}",
@@ -47,7 +50,8 @@
           "rank": "Nuevo rango"
         },
         "newTrack": "Nueva carrera de rango",
-        "catalogue": "Catálogo de distinciones"
+        "catalogue": "Catálogo de distinciones",
+        "slotRequirements": "Requisitos del puesto"
       },
       "actions": {
         "open": "Distinciones",
@@ -62,7 +66,8 @@
         },
         "newTrack": "Nueva carrera de rango",
         "lower": "Bajar un escalón",
-        "higher": "Subir un escalón"
+        "higher": "Subir un escalón",
+        "slotRequirements": "Distinciones requeridas"
       },
       "messages": {
         "give": {

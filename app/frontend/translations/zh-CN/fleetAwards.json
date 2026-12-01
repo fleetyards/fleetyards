@@ -36,7 +36,10 @@
         "replacesRank": "将替换此路线上的 %{name}。",
         "adopted": "已添加",
         "catalogueHint": "可直接使用的星际公民奖项。每项都会以你的语言复制到舰队中，之后可以重命名或修改样式。",
-        "settingsHint": "你的舰队授予的资格认证、嘉奖和军衔。可以从目录开始，也可以自行创建。"
+        "settingsHint": "你的舰队授予的资格认证、嘉奖和军衔。可以从目录开始，也可以自行创建。",
+        "requires": "需要 %{name}",
+        "requiredAwards": "所需奖项",
+        "slotRequirementsHint": "成员必须具备以下全部奖项才能报名此位置。军衔要求也允许更高一级的成员报名。军官仍可直接安排任何人。"
       },
       "headlines": {
         "memberAwards": "%{name} 的奖项",
@@ -47,7 +50,8 @@
           "rank": "新建军衔"
         },
         "newTrack": "新建军衔路线",
-        "catalogue": "奖项目录"
+        "catalogue": "奖项目录",
+        "slotRequirements": "位置要求"
       },
       "actions": {
         "open": "奖项",
@@ -62,7 +66,8 @@
         },
         "newTrack": "新建军衔路线",
         "lower": "下移一级",
-        "higher": "上移一级"
+        "higher": "上移一级",
+        "slotRequirements": "所需奖项"
       },
       "messages": {
         "give": {

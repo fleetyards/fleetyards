@@ -36,7 +36,10 @@
         "replacesRank": "Remplace %{name} sur cette filière.",
         "adopted": "Ajoutée",
         "catalogueHint": "Des distinctions Star Citizen pour commencer. Chacune est copiée dans la flotte dans ta langue, et tu peux la renommer ou la modifier ensuite.",
-        "settingsHint": "Les qualifications, citations et grades que décerne ta flotte. Pars du catalogue ou crée les tiennes."
+        "settingsHint": "Les qualifications, citations et grades que décerne ta flotte. Pars du catalogue ou crée les tiennes.",
+        "requires": "Nécessite %{name}",
+        "requiredAwards": "Distinctions requises",
+        "slotRequirementsHint": "Les membres ont besoin de chacune d'elles pour s'inscrire à cette place. Un grade admet aussi ceux d'un échelon supérieur. Les officiers peuvent quand même y placer n'importe qui."
       },
       "headlines": {
         "memberAwards": "Distinctions de %{name}",
@@ -47,7 +50,8 @@
           "rank": "Nouveau grade"
         },
         "newTrack": "Nouvelle filière de grades",
-        "catalogue": "Catalogue des distinctions"
+        "catalogue": "Catalogue des distinctions",
+        "slotRequirements": "Conditions de la place"
       },
       "actions": {
         "open": "Distinctions",
@@ -62,7 +66,8 @@
         },
         "newTrack": "Nouvelle filière de grades",
         "lower": "Descendre d'un échelon",
-        "higher": "Monter d'un échelon"
+        "higher": "Monter d'un échelon",
+        "slotRequirements": "Distinctions requises"
       },
       "messages": {
         "give": {

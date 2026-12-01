@@ -36,7 +36,10 @@
         "replacesRank": "Replaces %{name} on this track.",
         "adopted": "Added",
         "catalogueHint": "Star Citizen awards to start from. Each one is copied into the fleet in your language, and you can rename or restyle it afterwards.",
-        "settingsHint": "The qualifications, commendations and ranks your fleet hands out. Start from the catalogue or create your own."
+        "settingsHint": "The qualifications, commendations and ranks your fleet hands out. Start from the catalogue or create your own.",
+        "requires": "Requires %{name}",
+        "requiredAwards": "Required awards",
+        "slotRequirementsHint": "Members need every one of these to sign up for this slot. A rank also lets in anyone a step higher. Officers can still place anybody."
       },
       "headlines": {
         "memberAwards": "Awards of %{name}",
@@ -47,7 +50,8 @@
           "rank": "New rank"
         },
         "newTrack": "New rank track",
-        "catalogue": "Award catalogue"
+        "catalogue": "Award catalogue",
+        "slotRequirements": "Slot requirements"
       },
       "actions": {
         "open": "Awards",
@@ -62,7 +66,8 @@
         },
         "newTrack": "New rank track",
         "lower": "Move down a step",
-        "higher": "Move up a step"
+        "higher": "Move up a step",
+        "slotRequirements": "Required awards"
       },
       "messages": {
         "give": {

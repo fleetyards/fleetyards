@@ -36,7 +36,10 @@
         "replacesRank": "Sostituisce %{name} su questa carriera.",
         "adopted": "Aggiunto",
         "catalogueHint": "Riconoscimenti di Star Citizen da cui partire. Ognuno viene copiato nella flotta nella tua lingua e poi puoi rinominarlo o modificarlo.",
-        "settingsHint": "Le qualifiche, gli encomi e i gradi che la tua flotta assegna. Parti dal catalogo o crea i tuoi."
+        "settingsHint": "Le qualifiche, gli encomi e i gradi che la tua flotta assegna. Parti dal catalogo o crea i tuoi.",
+        "requires": "Richiede %{name}",
+        "requiredAwards": "Riconoscimenti richiesti",
+        "slotRequirementsHint": "I membri hanno bisogno di tutti questi per iscriversi a questo posto. Un grado ammette anche chi è un gradino più in alto. Gli ufficiali possono comunque assegnare chiunque."
       },
       "headlines": {
         "memberAwards": "Riconoscimenti di %{name}",
@@ -47,7 +50,8 @@
           "rank": "Nuovo grado"
         },
         "newTrack": "Nuova carriera di grado",
-        "catalogue": "Catalogo dei riconoscimenti"
+        "catalogue": "Catalogo dei riconoscimenti",
+        "slotRequirements": "Requisiti del posto"
       },
       "actions": {
         "open": "Riconoscimenti",
@@ -62,7 +66,8 @@
         },
         "newTrack": "Nuova carriera di grado",
         "lower": "Scendi di un gradino",
-        "higher": "Sali di un gradino"
+        "higher": "Sali di un gradino",
+        "slotRequirements": "Riconoscimenti richiesti"
       },
       "messages": {
         "give": {

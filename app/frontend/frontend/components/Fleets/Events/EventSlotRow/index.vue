@@ -5,6 +5,7 @@ export default {
 </script>
 
 <script lang="ts" setup>
+import SlotRequiredAwards from "@/frontend/components/Fleets/Awards/SlotRequiredAwards/index.vue";
 import Btn from "@/shared/components/base/Btn/index.vue";
 import {
   BtnSizesEnum,
@@ -65,6 +66,13 @@ const props = withDefaults(defineProps<Props>(), {
   fleet: undefined,
   event: undefined,
 });
+
+const route = useRoute();
+
+// Members reading an event are not handed the fleet, only managers are.
+const fleetSlug = computed(
+  () => props.fleet?.slug ?? (route.params.slug as string | undefined),
+);
 
 const signupsAllowed = computed(() =>
   props.signupsOpen === undefined ? !props.signupsLocked : props.signupsOpen,
@@ -278,6 +286,11 @@ const submitSignup = async () => {
         <span v-if="positionTypeLabel" class="event-slot-row__type">
           {{ positionTypeLabel }}
         </span>
+        <SlotRequiredAwards
+          v-if="fleetSlug && slotData.requiredAwardIds?.length"
+          :fleet-slug="fleetSlug"
+          :award-ids="slotData.requiredAwardIds"
+        />
       </div>
       <div class="event-slot-row__action">
         <!-- A chip, not a hand-rolled 999px pill: the state is carried by an

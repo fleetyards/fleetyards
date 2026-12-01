@@ -36,7 +36,10 @@
         "replacesRank": "將取代此路線上的 %{name}。",
         "adopted": "已新增",
         "catalogueHint": "可直接使用的星際公民獎項。每項都會以你的語言複製到艦隊中，之後可以重新命名或修改樣式。",
-        "settingsHint": "你的艦隊授予的資格認證、嘉獎和軍銜。可以從目錄開始，也可以自行建立。"
+        "settingsHint": "你的艦隊授予的資格認證、嘉獎和軍銜。可以從目錄開始，也可以自行建立。",
+        "requires": "需要 %{name}",
+        "requiredAwards": "所需獎項",
+        "slotRequirementsHint": "成員必須具備以下全部獎項才能報名此位置。軍銜要求也允許更高一級的成員報名。軍官仍可直接安排任何人。"
       },
       "headlines": {
         "memberAwards": "%{name} 的獎項",
@@ -47,7 +50,8 @@
           "rank": "新增軍銜"
         },
         "newTrack": "新增軍銜路線",
-        "catalogue": "獎項目錄"
+        "catalogue": "獎項目錄",
+        "slotRequirements": "位置要求"
       },
       "actions": {
         "open": "獎項",
@@ -62,7 +66,8 @@
         },
         "newTrack": "新增軍銜路線",
         "lower": "下移一級",
-        "higher": "上移一級"
+        "higher": "上移一級",
+        "slotRequirements": "所需獎項"
       },
       "messages": {
         "give": {
