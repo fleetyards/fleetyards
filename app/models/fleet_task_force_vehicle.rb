@@ -114,8 +114,9 @@ class FleetTaskForceVehicle < ApplicationRecord
     end
   end
 
+  # A name its owner keeps to themselves stays out of what others are told.
   private def ship_label
-    vehicle.name.presence || vehicle.model&.name
+    (vehicle.name.presence if vehicle.name_visible?) || vehicle.model&.name
   end
 
   private def task_force_path

@@ -59,6 +59,34 @@ class FleetTaskForceVehicleTest < ActiveSupport::TestCase
     assert Notification.exists?(user: @officer, notification_type: "fleet_task_force_ship_accepted")
   end
 
+  test "a ship the fleet stops seeing leaves its Task Force" do
+    entry = create(:fleet_task_force_vehicle, fleet_task_force: @task_force, vehicle: @vehicle)
+
+    FleetVehicle.find_by!(fleet: @fleet, vehicle: @vehicle).destroy
+
+    refute FleetTaskForceVehicle.exists?(entry.id)
+  end
+
+  test "an owner leaving the fleet takes their ships out of its Task Forces" do
+    entry = create(:fleet_task_force_vehicle, fleet_task_force: @task_force, vehicle: @vehicle)
+
+    @fleet.fleet_memberships.find_by!(user: @owner).discard
+
+    refute FleetTaskForceVehicle.exists?(entry.id)
+  end
+
+  test "a name the owner keeps private stays out of the officer's notification" do
+    @vehicle.update!(name: "Secret Op Carrier", name_visible: false)
+    entry = create(:fleet_task_force_vehicle, fleet_task_force: @task_force, vehicle: @vehicle, status: "requested",
+      requested_by: @fleet.fleet_memberships.find_by!(user: @officer))
+
+    entry.accept!
+
+    title = Notification.find_by!(user: @officer, notification_type: "fleet_task_force_ship_accepted").title
+    refute_includes title, "Secret Op Carrier"
+    assert_includes title, @vehicle.model.name
+  end
+
   test "an owner stationing their own ship tells nobody" do
     assert_no_difference -> { Notification.count } do
       create(:fleet_task_force_vehicle, fleet_task_force: @task_force, vehicle: @vehicle)
