@@ -25,6 +25,7 @@ import {
   type InventoryStockPosition,
   type InventoryTransferCreateInput,
   FleetContractStateEnum,
+  InventoryUnitEnum,
   useFleetContracts,
 } from "@/services/fyApi";
 import { type FleetMember, fleetMembers } from "@/services/fyApi";
@@ -589,6 +590,7 @@ const onSubmit = async () => {
               no-placeholder
               inline
               :min="0"
+              :step="position.unit === InventoryUnitEnum.UNITS ? 1 : 0.001"
               :max="maxFor(position)"
               :name="`quantity-${position.id}`"
               :label="t('labels.logistics.quantity')"

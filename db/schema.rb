@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_020000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "hstore"
   enable_extension "pg_catalog.plpgsql"
@@ -898,7 +898,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_020000) do
     t.integer "unit", default: 0, null: false
     t.string "item_type"
     t.uuid "item_id"
-    t.decimal "quantity", precision: 15, scale: 2, default: "0.0", null: false
+    t.decimal "quantity", precision: 16, scale: 3, default: "0.0", null: false
     t.integer "quality"
     t.integer "position", default: 0, null: false
     t.datetime "created_at", null: false
@@ -1205,7 +1205,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_020000) do
     t.uuid "item_id"
     t.string "name", null: false
     t.integer "category", default: 0, null: false
-    t.decimal "quantity", precision: 15, scale: 2, default: "0.0", null: false
+    t.decimal "quantity", precision: 16, scale: 3, default: "0.0", null: false
     t.integer "unit", default: 0, null: false
     t.text "notes"
     t.uuid "added_by"
@@ -2038,7 +2038,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_020000) do
     t.string "name", null: false
     t.integer "category", default: 0, null: false
     t.integer "entry_type", default: 0, null: false
-    t.decimal "quantity", precision: 15, scale: 2, default: "0.0", null: false
+    t.decimal "quantity", precision: 16, scale: 3, default: "0.0", null: false
     t.integer "unit", default: 0, null: false
     t.integer "quality", default: 0
     t.text "notes"

@@ -377,7 +377,8 @@ class FleetContract < ApplicationRecord
 
   private def describe_goods(item)
     described = I18n.t("fleet_contracts.generated_title.goods",
-      quantity: ActiveSupport::NumberHelper.number_to_delimited(item.quantity.to_i),
+      quantity: ActiveSupport::NumberHelper.number_to_rounded(item.quantity,
+        precision: 3, strip_insignificant_zeros: true, delimiter: ","),
       unit: I18n.t("fleet_contracts.units.#{item.unit}"),
       name: item.name)
 

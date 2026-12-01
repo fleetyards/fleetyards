@@ -23,6 +23,7 @@ import {
   type Fleet,
   type FleetInventory,
   type FleetMember,
+  InventoryUnitEnum,
   fleetMembers as fetchFleetMembers,
   useHandOverFleetInventoryStock,
 } from "@/services/fyApi";
@@ -182,6 +183,7 @@ const onSubmit = async () => {
         :type="InputTypesEnum.NUMBER"
         :label="t('labels.logistics.quantity')"
         :min="0"
+        :step="props.lot.unit === InventoryUnitEnum.UNITS ? 1 : 0.001"
         :max="available"
         no-placeholder
         data-test="handover-quantity"
