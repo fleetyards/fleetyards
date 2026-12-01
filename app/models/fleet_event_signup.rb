@@ -21,6 +21,11 @@ class FleetEventSignup < ApplicationRecord
   validate :membership_still_kept, if: :claims_seat?
   validate :slot_belongs_to_event
   validate :slot_bound_status_allowed
+  validate :holds_required_awards, if: -> { entering_slot? && !placed_by_officer }
+
+  # An officer placing somebody in a slot is a judgement the slot's
+  # requirements do not override; only a member's own signup is held to them.
+  attr_accessor :placed_by_officer
 
   before_validation :assign_event_from_slot
   before_validation :mark_team_seat
@@ -171,6 +176,15 @@ class FleetEventSignup < ApplicationRecord
   # promotion out of the event pool or a revived withdrawal. A status change in
   # place, like an approval, does not, so a slot that is already double-booked
   # can still be sorted out.
+  private def holds_required_awards
+    return if fleet_event_slot.blank? || fleet_membership.blank?
+
+    missing = fleet_event_slot.missing_awards_for(fleet_membership)
+    return if missing.empty?
+
+    errors.add(:fleet_event_slot_id, :missing_awards, names: missing.map(&:name).to_sentence)
+  end
+
   private def entering_slot?
     return false if fleet_event_slot_id.blank? || withdrawn?
 

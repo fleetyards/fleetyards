@@ -650,6 +650,10 @@ es:
               only_for_qualifications: "solo es para cualificaciones"
             fleet_membership:
               not_accepted: "debe haberse unido a la flota"
+        fleet_event_slot:
+          attributes:
+            required_awards:
+              not_this_fleets: "deben pertenecer a esta flota: %{names}"
         fleet_task_force_vehicle:
           attributes:
             vehicle:
@@ -737,6 +741,7 @@ es:
               already_taken: ya está ocupado por otro miembro
               wrong_event: no pertenece a este evento
               required: ya no existe
+              missing_awards: "requiere %{names}"
             status:
               invalid_for_slot: debe estar confirmada o pendiente para un puesto
             vehicle_id:

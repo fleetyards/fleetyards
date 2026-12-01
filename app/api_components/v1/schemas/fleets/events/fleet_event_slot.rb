@@ -22,6 +22,7 @@ module V1
               positionType: {type: :string},
               modelPositionId: {type: :string, format: :uuid},
               signupApproval: ::V1::Schemas::Enums::FleetEventSignupApprovalEnum,
+              requiredAwardIds: {type: :array, items: {type: :string, format: :uuid}},
               effectiveSignupApproval: ::V1::Schemas::Enums::FleetEventSignupApprovalEnum,
               signups: {
                 type: :array,

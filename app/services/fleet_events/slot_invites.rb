@@ -101,6 +101,7 @@ module FleetEvents
       committed = existing.present? && COMMITTED_STATUSES.include?(existing.status)
       signup.assign_attributes(fleet_event_slot: slot, status: committed ? existing.status : "invited")
       signup.vehicle = candidate.vehicle if candidate.vehicle&.user_id == membership.user_id
+      signup.placed_by_officer = true
 
       return unless signup.save_without_conflict
 

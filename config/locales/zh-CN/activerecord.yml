@@ -650,6 +650,10 @@ zh-CN:
               only_for_qualifications: "仅适用于资格认证"
             fleet_membership:
               not_accepted: "必须已加入舰队"
+        fleet_event_slot:
+          attributes:
+            required_awards:
+              not_this_fleets: "必须属于此舰队：%{names}"
         fleet_task_force_vehicle:
           attributes:
             vehicle:
@@ -736,6 +740,7 @@ zh-CN:
               already_taken: 已被其他成员占用
               wrong_event: 不属于此活动
               required: 已不存在
+              missing_awards: "需要 %{names}"
             status:
               invalid_for_slot: 在位置上必须为已确认或待审核
             vehicle_id:

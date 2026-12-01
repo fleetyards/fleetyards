@@ -36332,6 +36332,11 @@ components:
           format: uuid
         signupApproval:
           "$ref": "#/components/schemas/FleetEventSignupApprovalEnum"
+        requiredAwardIds:
+          type: array
+          items:
+            type: string
+            format: uuid
         effectiveSignupApproval:
           "$ref": "#/components/schemas/FleetEventSignupApprovalEnum"
         signups:
@@ -36369,6 +36374,13 @@ components:
           - 'null'
         signupApproval:
           "$ref": "#/components/schemas/NullableFleetEventSignupApprovalEnum"
+        requiredAwardIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: Awards a member needs to sign up; a rank asks for that step
+            or higher
       required:
       - slottableType
       - slottableId
@@ -36404,6 +36416,13 @@ components:
           - 'null'
         signupApproval:
           "$ref": "#/components/schemas/NullableFleetEventSignupApprovalEnum"
+        requiredAwardIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: Awards a member needs to sign up; a rank asks for that step
+            or higher
       additionalProperties: false
       title: FleetEventSlotUpdateInput
     FleetEventSlottableTypeEnum:

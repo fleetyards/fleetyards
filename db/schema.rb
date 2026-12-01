@@ -1119,6 +1119,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_180000) do
     t.index ["vehicle_id"], name: "index_fleet_event_slot_candidates_on_vehicle_id"
   end
 
+  create_table "fleet_event_slot_required_awards", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "fleet_event_slot_id", null: false
+    t.uuid "fleet_award_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["fleet_award_id"], name: "index_fleet_event_slot_required_awards_on_fleet_award_id"
+    t.index ["fleet_event_slot_id", "fleet_award_id"], name: "index_fleet_event_slot_required_awards_uniqueness", unique: true
+  end
+
   create_table "fleet_event_slots", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "slottable_type", null: false
     t.uuid "slottable_id", null: false
@@ -3748,6 +3757,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_180000) do
   add_foreign_key "fleet_event_slot_candidates", "fleet_event_slots", on_delete: :cascade
   add_foreign_key "fleet_event_slot_candidates", "fleet_squadron_memberships", on_delete: :cascade
   add_foreign_key "fleet_event_slot_candidates", "vehicles", on_delete: :nullify
+  add_foreign_key "fleet_event_slot_required_awards", "fleet_awards", on_delete: :cascade
+  add_foreign_key "fleet_event_slot_required_awards", "fleet_event_slots", on_delete: :cascade
   add_foreign_key "fleet_event_slots", "mission_slots", column: "source_slot_id", on_delete: :nullify
   add_foreign_key "fleet_event_slots", "model_positions"
   add_foreign_key "fleet_event_teams", "fleet_events"
