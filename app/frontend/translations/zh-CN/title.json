@@ -242,6 +242,9 @@
         "notificationCenter": "通知中心 - 视觉测试"
       },
       "admin": {
+        "apiTokens": {
+          "index": "API 令牌"
+        },
         "locations": {
           "index": "地点",
           "show": "%{location}"

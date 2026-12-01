@@ -3582,6 +3582,31 @@
         }
       },
       "admin": {
+        "apiTokens": {
+          "name": "Name",
+          "resources": "Resources",
+          "accessLevel": "Access",
+          "accessLevels": {
+            "read": "Read only",
+            "readWrite": "Read and write"
+          },
+          "lifetime": "Expires after",
+          "lifetimes": {
+            "days": "%{count} days",
+            "never": "Never"
+          },
+          "prefix": "Token",
+          "expiresAt": "Expires",
+          "lastUsed": "Last used",
+          "notUsed": "Not used yet",
+          "status": "Status",
+          "statuses": {
+            "active": "Active",
+            "expired": "Expired",
+            "revoked": "Revoked"
+          },
+          "secret": "Your new API token"
+        },
         "importLoaders": {
           "ship_matrix_all": {
             "name": "Everything",

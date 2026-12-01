@@ -319,6 +319,15 @@ it:
         record_invalid: Dati non validi
         not_a_usdz: deve essere un file USDZ
       models:
+        admin_api_token:
+          attributes:
+            resource_access:
+              unknown: "contiene privilegi sconosciuti: %{privileges}"
+              not_available: "contiene privilegi che un token non può usare: %{privileges}"
+              not_held: "contiene privilegi che non possiedi: %{privileges}"
+            expires_at:
+              invalid_lifetime: "deve essere di 7, 30, 90 o 365 giorni, oppure senza scadenza"
+              in_the_past: "deve essere nel futuro"
         fleetchart_layout:
           attributes:
             base:

@@ -319,6 +319,15 @@ fr:
         record_invalid: Données incorrectes
         not_a_usdz: doit être un fichier USDZ
       models:
+        admin_api_token:
+          attributes:
+            resource_access:
+              unknown: "contient des privilèges inconnus : %{privileges}"
+              not_available: "contient des privilèges qu'un jeton ne peut pas utiliser : %{privileges}"
+              not_held: "contient des privilèges que vous n'avez pas : %{privileges}"
+            expires_at:
+              invalid_lifetime: "doit être de 7, 30, 90 ou 365 jours, ou sans expiration"
+              in_the_past: "doit être dans le futur"
         fleetchart_layout:
           attributes:
             base:

@@ -242,6 +242,9 @@
         "notificationCenter": "Centro notifiche - Test Visivi"
       },
       "admin": {
+        "apiTokens": {
+          "index": "Token API"
+        },
         "locations": {
           "index": "Luoghi",
           "show": "%{location}"

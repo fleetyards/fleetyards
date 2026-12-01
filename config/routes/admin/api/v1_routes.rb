@@ -9,7 +9,13 @@ v1_admin_api_routes = lambda do
     collection do
       get :me
     end
+
+    member do
+      get "api-tokens", to: "api_tokens#index"
+    end
   end
+
+  resources :api_tokens, path: "api-tokens", only: %i[index create destroy]
 
   resources :users, only: %i[index show update destroy] do
     collection do

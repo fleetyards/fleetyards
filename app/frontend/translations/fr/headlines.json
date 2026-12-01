@@ -24,6 +24,10 @@
         "places": "Tous les lieux"
       },
       "admin": {
+        "apiTokens": {
+          "index": "Jetons d'API",
+          "new": "Nouveau jeton d'API"
+        },
         "locations": {
           "index": "Lieux"
         },

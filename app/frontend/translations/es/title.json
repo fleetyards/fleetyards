@@ -242,6 +242,9 @@
         "notificationCenter": "Centro de notificaciones - Pruebas Visuales"
       },
       "admin": {
+        "apiTokens": {
+          "index": "Tokens de API"
+        },
         "locations": {
           "index": "Ubicaciones",
           "show": "%{location}"

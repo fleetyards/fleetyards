@@ -218,6 +218,9 @@
         "themes": "Temi"
       },
       "admin": {
+        "apiTokens": {
+          "index": "Token API"
+        },
         "features": {
           "overview": "Panoramica",
           "users": "Utenti",

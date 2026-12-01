@@ -4,6 +4,8 @@ module Admin
   module Api
     module V1
       class AdminUsersController < ::Admin::Api::BaseController
+        deny_api_tokens
+
         before_action :set_admin_user, only: %i[show update destroy]
 
         def me

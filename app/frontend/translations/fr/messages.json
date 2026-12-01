@@ -816,6 +816,16 @@
         "notLoggedIn": "Vous devez être connecté sur <a href=\"https://robertsspaceindustries.com\" target=\"_blank\">https://robertsspaceindustries.com</a> pour synchroniser votre Hangar."
       },
       "admin": {
+        "apiTokens": {
+          "intro": "Les jetons d'API permettent à des outils d'utiliser l'API d'administration avec un en-tête Authorization: Bearer. Un jeton n'atteint que les ressources que vous choisissez, jamais plus que ce que vous pouvez atteindre vous-même, et un jeton en lecture seule ne peut rien modifier.",
+          "secretWarning": "Copiez-le maintenant : il ne sera plus affiché.",
+          "copied": "Jeton copié dans le presse-papiers.",
+          "copyFailed": "Le jeton n'a pas pu être copié.",
+          "revoked": "Jeton révoqué.",
+          "revokeQuestion": "Révoquer ce jeton ?",
+          "noExpiryWarning": "Un jeton sans expiration reste valide jusqu'à sa révocation.",
+          "resourcesRequired": "Choisissez au moins une ressource."
+        },
         "form": {
           "created": "Créé.",
           "updated": "Modifications enregistrées."

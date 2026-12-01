@@ -3579,6 +3579,31 @@
         }
       },
       "admin": {
+        "apiTokens": {
+          "name": "名称",
+          "resources": "资源",
+          "accessLevel": "访问权限",
+          "accessLevels": {
+            "read": "只读",
+            "readWrite": "读写"
+          },
+          "lifetime": "有效期",
+          "lifetimes": {
+            "days": "%{count} 天",
+            "never": "永不过期"
+          },
+          "prefix": "令牌",
+          "expiresAt": "过期时间",
+          "lastUsed": "上次使用",
+          "notUsed": "尚未使用",
+          "status": "状态",
+          "statuses": {
+            "active": "有效",
+            "expired": "已过期",
+            "revoked": "已撤销"
+          },
+          "secret": "你的新 API 令牌"
+        },
         "importLoaders": {
           "ship_matrix_all": {
             "name": "全部",

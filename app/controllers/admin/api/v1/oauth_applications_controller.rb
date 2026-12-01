@@ -4,6 +4,8 @@ module Admin
   module Api
     module V1
       class OauthApplicationsController < ::Admin::Api::BaseController
+        deny_api_tokens
+
         before_action :set_application, only: %i[show update destroy approve reject]
 
         def index

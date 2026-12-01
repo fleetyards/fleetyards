@@ -319,6 +319,15 @@ zh-TW:
         record_invalid: 無效資料
         not_a_usdz: 必須是 USDZ 檔案
       models:
+        admin_api_token:
+          attributes:
+            resource_access:
+              unknown: "包含未知權限：%{privileges}"
+              not_available: "包含權杖無法使用的權限：%{privileges}"
+              not_held: "包含你沒有的權限：%{privileges}"
+            expires_at:
+              invalid_lifetime: "必須為 7、30、90 或 365 天，或永不過期"
+              in_the_past: "必須是未來的時間"
         fleetchart_layout:
           attributes:
             base:

@@ -1,6 +1,7 @@
 {
   "it": {
     "actions": {
+      "revoke": "Revoca",
       "hangarShare": {
         "enable": "Crea link di condivisione",
         "rotate": "Rinnova link",

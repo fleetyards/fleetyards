@@ -24,6 +24,10 @@
         "places": "所有地點"
       },
       "admin": {
+        "apiTokens": {
+          "index": "API 權杖",
+          "new": "新增 API 權杖"
+        },
         "locations": {
           "index": "地點"
         },

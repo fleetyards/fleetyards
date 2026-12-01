@@ -201,6 +201,41 @@ paths:
                 "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
+  "/admin_users/{id}/api-tokens":
+    parameters:
+    - name: id
+      in: path
+      description: Admin user id
+      schema:
+        type: string
+        format: uuid
+      required: true
+    get:
+      summary: An admin's API tokens
+      tags:
+      - ApiTokens
+      operationId: adminUserApiTokens
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/AdminApiTokenList"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
   "/announcements":
     post:
       summary: Create Announcement
@@ -577,6 +612,96 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+  "/api-tokens":
+    get:
+      summary: Your API tokens
+      tags:
+      - ApiTokens
+      operationId: apiTokens
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/AdminApiTokenList"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+    post:
+      summary: Create an API token
+      tags:
+      - ApiTokens
+      operationId: createApiToken
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/AdminApiTokenInput"
+      responses:
+        '201':
+          description: created
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/AdminApiTokenCreated"
+        '400':
+          description: bad request
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+  "/api-tokens/{id}":
+    parameters:
+    - name: id
+      in: path
+      description: API token id
+      schema:
+        type: string
+        format: uuid
+      required: true
+    delete:
+      summary: Revoke an API token
+      tags:
+      - ApiTokens
+      operationId: revokeApiToken
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/AdminApiToken"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
   "/blueprints":
     get:
       summary: Blueprints list
@@ -10820,6 +10945,188 @@ servers:
   description: Staging Server
 components:
   schemas:
+    AdminApiToken:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        tokenPrefix:
+          type: string
+        resourceAccess:
+          type: array
+          items:
+            "$ref": "#/components/schemas/AdminApiTokenResourceAccessEnum"
+        accessLevel:
+          "$ref": "#/components/schemas/AdminApiTokenAccessLevelEnum"
+        expiresAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        revokedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        lastUsedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        lastUsedIp:
+          type:
+          - string
+          - 'null'
+        expired:
+          type: boolean
+        revoked:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      additionalProperties: false
+      required:
+      - id
+      - name
+      - tokenPrefix
+      - resourceAccess
+      - accessLevel
+      - expiresAt
+      - revokedAt
+      - lastUsedAt
+      - lastUsedIp
+      - expired
+      - revoked
+      - createdAt
+      - updatedAt
+      title: AdminApiToken
+    AdminApiTokenAccessLevelEnum:
+      type: string
+      enum:
+      - read
+      - read_write
+      x-enumNames:
+      - READ
+      - READ_WRITE
+      title: AdminApiTokenAccessLevelEnum
+    AdminApiTokenCreated:
+      type: object
+      properties:
+        token:
+          "$ref": "#/components/schemas/AdminApiToken"
+        secret:
+          type: string
+      additionalProperties: false
+      required:
+      - token
+      - secret
+      title: AdminApiTokenCreated
+    AdminApiTokenInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        resourceAccess:
+          type: array
+          items:
+            "$ref": "#/components/schemas/AdminApiTokenResourceAccessEnum"
+          minItems: 1
+        accessLevel:
+          "$ref": "#/components/schemas/AdminApiTokenAccessLevelEnum"
+        expiresInDays:
+          "$ref": "#/components/schemas/NullableAdminApiTokenLifetimeEnum"
+      additionalProperties: false
+      required:
+      - name
+      - resourceAccess
+      - accessLevel
+      - expiresInDays
+      title: AdminApiTokenInput
+    AdminApiTokenList:
+      type: array
+      items:
+        "$ref": "#/components/schemas/AdminApiToken"
+      title: AdminApiTokenList
+    AdminApiTokenResourceAccessEnum:
+      type: string
+      enum:
+      - models
+      - model_modules
+      - model_module_packages
+      - model_paints
+      - model_positions
+      - model_loaners
+      - model_snub_crafts
+      - model_upgrades
+      - cargo_holds
+      - docks
+      - videos
+      - blueprints
+      - components
+      - equipment
+      - commodities
+      - item_prices
+      - missions
+      - locations
+      - manufacturers
+      - vehicles
+      - images
+      - fleets
+      - users
+      - supporters
+      - raffles
+      - feedback
+      - announcements
+      - game_events
+      - homepage
+      - imports
+      - features
+      - workers
+      - rsi-api-status
+      - stats
+      x-enumNames:
+      - MODELS
+      - MODEL_MODULES
+      - MODEL_MODULE_PACKAGES
+      - MODEL_PAINTS
+      - MODEL_POSITIONS
+      - MODEL_LOANERS
+      - MODEL_SNUB_CRAFTS
+      - MODEL_UPGRADES
+      - CARGO_HOLDS
+      - DOCKS
+      - VIDEOS
+      - BLUEPRINTS
+      - COMPONENTS
+      - EQUIPMENT
+      - COMMODITIES
+      - ITEM_PRICES
+      - MISSIONS
+      - LOCATIONS
+      - MANUFACTURERS
+      - VEHICLES
+      - IMAGES
+      - FLEETS
+      - USERS
+      - SUPPORTERS
+      - RAFFLES
+      - FEEDBACK
+      - ANNOUNCEMENTS
+      - GAME_EVENTS
+      - HOMEPAGE
+      - IMPORTS
+      - FEATURES
+      - WORKERS
+      - RSI_API_STATUS
+      - STATS
+      title: AdminApiTokenResourceAccessEnum
     AdminBlueprintBuild:
       type: object
       properties:
@@ -23308,6 +23615,23 @@ components:
       - meta
       - items
       title: Models
+    NullableAdminApiTokenLifetimeEnum:
+      type:
+      - integer
+      - 'null'
+      enum:
+      - 7
+      - 30
+      - 90
+      - 365
+      -
+      x-enumNames:
+      - DAYS_7
+      - DAYS_30
+      - DAYS_90
+      - DAYS_365
+      - 'NULL'
+      title: NullableAdminApiTokenLifetimeEnum
     NullableBlueprintSourceAlignmentEnum:
       type:
       - string

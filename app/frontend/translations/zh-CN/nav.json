@@ -218,6 +218,9 @@
         "themes": "主题"
       },
       "admin": {
+        "apiTokens": {
+          "index": "API 令牌"
+        },
         "features": {
           "overview": "概览",
           "users": "用户",

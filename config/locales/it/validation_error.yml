@@ -1,6 +1,8 @@
 ---
 it:
   validation_error:
+    api_tokens:
+      create: "Impossibile creare il token API."
     raffle_claim:
       create: "Non è stato possibile ritirare il premio."
       invalid: "Questo link per il ritiro non è valido."

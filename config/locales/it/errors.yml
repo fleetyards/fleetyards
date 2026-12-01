@@ -1,6 +1,10 @@
 ---
 it:
   errors:
+    admin_api_token:
+      invalid: "Il token API è sconosciuto, scaduto o revocato."
+      read_only: "Questo token API è di sola lettura."
+      not_allowed: "I token API non possono essere usati per questo endpoint."
     method_not_allowed:
       message: Metodo non permesso
     not_acceptable:

@@ -3582,6 +3582,31 @@
         }
       },
       "admin": {
+        "apiTokens": {
+          "name": "Nombre",
+          "resources": "Recursos",
+          "accessLevel": "Acceso",
+          "accessLevels": {
+            "read": "Solo lectura",
+            "readWrite": "Lectura y escritura"
+          },
+          "lifetime": "Caduca tras",
+          "lifetimes": {
+            "days": "%{count} días",
+            "never": "Nunca"
+          },
+          "prefix": "Token",
+          "expiresAt": "Caduca",
+          "lastUsed": "Último uso",
+          "notUsed": "Aún sin usar",
+          "status": "Estado",
+          "statuses": {
+            "active": "Activo",
+            "expired": "Caducado",
+            "revoked": "Revocado"
+          },
+          "secret": "Tu nuevo token de API"
+        },
         "importLoaders": {
           "ship_matrix_all": {
             "name": "Todo",

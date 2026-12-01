@@ -336,6 +336,17 @@ export const routes: RouteRecordRaw[] = [
     },
   },
   {
+    path: "/api-tokens/",
+    name: "admin-api-tokens",
+    component: () => import("@/admin/pages/api-tokens.vue"),
+    meta: {
+      title: "admin.apiTokens.index",
+      needsAuthentication: true,
+      icon: "fa-light fa-key",
+      nav: "footer",
+    },
+  },
+  {
     path: "/login/",
     name: "admin-login",
     component: () => import("@/admin/pages/login.vue"),

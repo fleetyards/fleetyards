@@ -1,6 +1,10 @@
 ---
 de:
   errors:
+    admin_api_token:
+      invalid: "Der API-Token ist unbekannt, abgelaufen oder widerrufen."
+      read_only: "Dieser API-Token darf nur lesen."
+      not_allowed: "API-Tokens können für diesen Endpunkt nicht verwendet werden."
     method_not_allowed:
       message: Method not allowed
     not_acceptable:

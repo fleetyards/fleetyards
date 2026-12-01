@@ -1,6 +1,7 @@
 {
   "zh-TW": {
     "actions": {
+      "revoke": "撤銷",
       "hangarShare": {
         "enable": "建立分享連結",
         "rotate": "重設連結",
