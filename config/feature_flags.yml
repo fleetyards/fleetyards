@@ -40,6 +40,11 @@ fleet_mission_builder:
 fleet_squadron_flights:
   description: "Squadron flights — fixed lineups that prefill event and template teams and invite their members"
 
+# Task Forces -- the fleet's ships stationed in a system and fielded for ops
+# there, sanctioned by their owners rather than tied to anybody's squadron.
+fleet_task_forces:
+  description: "Fleet Task Forces — ships their owners station in a system for the fleet's ops there"
+
 fleet_subscriptions:
   description: "Fleet subscriptions — the supporter-facing surfaces of the premium rollout"
 
