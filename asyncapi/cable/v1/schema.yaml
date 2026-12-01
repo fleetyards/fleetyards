@@ -2604,6 +2604,8 @@ components:
           type: boolean
         manageAnnouncements:
           type: boolean
+        manageTaskForces:
+          type: boolean
         readRoles:
           type: boolean
         updateRoles:
@@ -2650,6 +2652,7 @@ components:
       - readContracts
       - createContracts
       - manageAnnouncements
+      - manageTaskForces
       - readRoles
       - updateRoles
       - manageFleet
@@ -2786,6 +2789,7 @@ components:
       - fleet:payouts:manage
       - fleet:notifications:manage
       - fleet:announcements:manage
+      - fleet:task_forces:manage
       x-enumNames:
       - FLEET_UPDATE
       - FLEET_UPDATE_IMAGES
@@ -2855,6 +2859,7 @@ components:
       - FLEET_PAYOUTS_MANAGE
       - FLEET_NOTIFICATIONS_MANAGE
       - FLEET_ANNOUNCEMENTS_MANAGE
+      - FLEET_TASK_FORCES_MANAGE
     FleetSquadronRef:
       type: object
       properties:
@@ -4770,6 +4775,8 @@ components:
       - fleet_squadron_request_accepted
       - fleet_squadron_ship_request_received
       - fleet_squadron_ship_request_accepted
+      - fleet_task_force_ship_requested
+      - fleet_task_force_ship_accepted
       - fleet_contract_published
       - fleet_contract_claimed
       - fleet_contract_crew_requested
@@ -4831,6 +4838,8 @@ components:
       - FLEET_SQUADRON_REQUEST_ACCEPTED
       - FLEET_SQUADRON_SHIP_REQUEST_RECEIVED
       - FLEET_SQUADRON_SHIP_REQUEST_ACCEPTED
+      - FLEET_TASK_FORCE_SHIP_REQUESTED
+      - FLEET_TASK_FORCE_SHIP_ACCEPTED
       - FLEET_CONTRACT_PUBLISHED
       - FLEET_CONTRACT_CLAIMED
       - FLEET_CONTRACT_CREW_REQUESTED
