@@ -20,7 +20,7 @@ type Props = {
 
 const props = withDefaults(defineProps<Props>(), { labelAbove: false });
 
-const { t, toNumber } = useI18n();
+const { t, toQuantity } = useI18n();
 
 const percent = computed(() =>
   Math.round(Math.min(Math.max(props.progress.fraction, 0), 1) * 100),
@@ -51,8 +51,8 @@ const label = computed(() => {
   if (!props.progress.unit) return `${percent.value}%`;
 
   return t("labels.fleets.contracts.deliveredOf", {
-    delivered: toNumber(props.progress.delivered),
-    requested: toNumber(props.progress.requested),
+    delivered: toQuantity(props.progress.delivered),
+    requested: toQuantity(props.progress.requested),
     unit: t(`labels.logistics.units.${props.progress.unit}`),
   });
 });

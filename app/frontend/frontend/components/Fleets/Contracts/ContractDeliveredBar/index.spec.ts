@@ -49,4 +49,16 @@ describe("FleetContractsDeliveredBar", () => {
       expect(subject.classes()).toContain("delivered-bar--quiet");
     },
   );
+
+  it("names quantities to the thousandth, and nothing delivered as 0", async () => {
+    const subject = await mount({
+      progress: progress({ fraction: 0, delivered: "0.0", requested: "0.425" }),
+      state: FleetContractStateEnum.IN_PROGRESS,
+      labelAbove: true,
+    });
+
+    expect(subject.find(".delivered-bar__figure").text()).toMatch(
+      /^0 \/ 0[.,]425 /,
+    );
+  });
 });
