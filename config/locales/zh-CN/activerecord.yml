@@ -502,6 +502,10 @@ zh-CN:
               destination_is_source: "不能转移到其来源库存"
               already_resolved: "已经被答复"
               forbidden: "不被允许"
+              contract_not_found: "指定的合约不存在或不属于你的任何舰队"
+              contract_not_open: "指定的合约当前未在执行中"
+              not_a_contractor: "只有执行该合约的人才能将其计入合约"
+              contract_end_not_involved: "既不从合约的库存发出，也不送达合约的库存"
         fleet_contract:
           attributes:
             reward_type:

@@ -485,6 +485,10 @@ en:
               destination_is_source: "cannot be transferred to the inventory it came from"
               already_resolved: "has already been answered"
               forbidden: "is not allowed"
+              contract_not_found: "names a contract that does not exist or is not in one of your fleets"
+              contract_not_open: "names a contract that is not being worked at the moment"
+              not_a_contractor: "can only be filed under a contract by someone working it"
+              contract_end_not_involved: "neither leaves from nor arrives at the contract's inventories"
         fleet_contract:
           attributes:
             reward_type:

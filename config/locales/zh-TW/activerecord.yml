@@ -502,6 +502,10 @@ zh-TW:
               destination_is_source: "不能轉移到其來源庫存"
               already_resolved: "已經被回覆"
               forbidden: "不被允許"
+              contract_not_found: "指定的合約不存在或不屬於你的任何艦隊"
+              contract_not_open: "指定的合約目前未在執行中"
+              not_a_contractor: "只有執行該合約的人才能將其計入合約"
+              contract_end_not_involved: "既不從合約的庫存發出，也不送達合約的庫存"
         fleet_contract:
           attributes:
             reward_type:

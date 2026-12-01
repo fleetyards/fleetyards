@@ -502,6 +502,10 @@ es:
               destination_is_source: "no puede transferirse al inventario del que procede"
               already_resolved: "ya ha sido respondida"
               forbidden: "no está permitido"
+              contract_not_found: "indica un contrato que no existe o no pertenece a ninguna de tus flotas"
+              contract_not_open: "indica un contrato que no se está trabajando ahora mismo"
+              not_a_contractor: "solo puede asignarse a un contrato quien trabaja en él"
+              contract_end_not_involved: "no sale ni llega a ningún inventario del contrato"
         fleet_contract:
           attributes:
             reward_type:
