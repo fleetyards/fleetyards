@@ -34,6 +34,7 @@ type Options = {
 //              picked out of that fleet rather than from one flat list
 //   contract   where a contract you work on delivers -- filed under that
 //              contract, and waits for whoever answers for its destination
+//              unless that is you
 //
 // Who this reaches is kept in step with what `known` means server-side, so the
 // picker and the gate agree on who counts: a fleet in common, a friendship, or
@@ -209,8 +210,9 @@ export const useTransferTargets = (options: Options) => {
   // Guarded as well as disabled: a disabled query still hands back what an
   // earlier one cached, and a fleet sending is not a contractor delivering.
   const contractTargets = computed<TransferTargetOption[]>(() =>
-    (offersContracts.value ? (contractDestinations.value ?? []) : []).map(
-      (target) => ({
+    (offersContracts.value ? (contractDestinations.value ?? []) : [])
+      .filter((target) => target.destination.id !== sourceId.value)
+      .map((target) => ({
         kind: "contract" as const,
         value: `contract:${target.contractId}`,
         label: t("labels.logistics.contractDeliveryTarget", {
@@ -218,7 +220,7 @@ export const useTransferTargets = (options: Options) => {
           fleet: target.fleetName,
           destination: target.destination.name,
         }),
-        needsAnswer: true,
+        needsAnswer: !target.immediate,
         payload:
           target.destination.holder === FleetContractDestinationHolderEnum.USER
             ? {
@@ -229,8 +231,7 @@ export const useTransferTargets = (options: Options) => {
                 recipientFleetSlug: target.fleetSlug,
                 contractId: target.contractId,
               },
-      }),
-    ),
+      })),
   );
 
   const targets = computed<TransferTargetOption[]>(() => [

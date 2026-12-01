@@ -245,6 +245,7 @@ describe("useTransferTargets", () => {
         slug: "locker",
         holder: "user",
       },
+      immediate: false,
     };
     const fleetTarget = {
       contractId: "c-2",
@@ -258,6 +259,7 @@ describe("useTransferTargets", () => {
         slug: "depot",
         holder: "fleet",
       },
+      immediate: false,
     };
 
     beforeEach(() => {
@@ -283,6 +285,39 @@ describe("useTransferTargets", () => {
       expect(contractTargets.value.every((target) => target.needsAnswer)).toBe(
         true,
       );
+    });
+
+    // The author working their own contract delivers into their own inventory,
+    // which takes the goods on the spot.
+    it("offers a destination the API carries out at once as immediate", () => {
+      contractDestinations.value = [
+        { ...hangarTarget, immediate: true },
+        fleetTarget,
+      ];
+
+      const { contractTargets } = useTransferTargets({
+        source: () => undefined,
+      });
+
+      expect(
+        contractTargets.value.map((target) => [
+          target.payload.contractId,
+          target.needsAnswer,
+        ]),
+      ).toEqual([
+        ["c-1", false],
+        ["c-2", true],
+      ]);
+    });
+
+    it("never offers a destination as the inventory being emptied", () => {
+      const { contractTargets } = useTransferTargets({
+        source: () => ({ id: "locker" }),
+      });
+
+      expect(
+        contractTargets.value.map((target) => target.payload.contractId),
+      ).toEqual(["c-2"]);
     });
 
     it("offers none when sending for a fleet", () => {

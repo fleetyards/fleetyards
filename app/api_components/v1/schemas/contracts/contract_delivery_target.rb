@@ -17,10 +17,14 @@ module V1
             contractSlug: {type: :string},
             fleetSlug: {type: :string},
             fleetName: {type: :string},
-            destination: ::V1::Schemas::Contracts::FleetContractDestination
+            destination: ::V1::Schemas::Contracts::FleetContractDestination,
+            immediate: {
+              type: :boolean,
+              description: "Whether a delivery here is carried out on the spot rather than waiting for an answer"
+            }
           },
           additionalProperties: false,
-          required: %w[contractId contractTitle contractSlug fleetSlug fleetName destination]
+          required: %w[contractId contractTitle contractSlug fleetSlug fleetName destination immediate]
         })
       end
     end

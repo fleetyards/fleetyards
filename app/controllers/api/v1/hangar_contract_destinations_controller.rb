@@ -8,6 +8,9 @@ module Api
     # A destination held by somebody else -- a contract author's own inventory
     # -- is offered by name only. Naming it on a transfer is the one thing it is
     # good for, and even that only under this contract.
+    #
+    # The caller's own destination is listed as well, though they could pick the
+    # inventory itself: only a transfer naming the contract counts towards it.
     class HangarContractDestinationsController < ::Api::BaseController
       include InventoryTransfersFeatureConcern
 
@@ -31,12 +34,18 @@ module Api
         # not a target.
         @targets = contracts.select do |contract|
           contract.destination.present? &&
-            contract.destination_party != current_resource_owner &&
             feature_enabled?("fleet_contracts", contract.fleet) &&
             inventory_feature_enabled?(contract.destination) &&
             recipient_can_receive?(contract)
         end
       end
+
+      # Only a hangar destination is named on the transfer itself; a fleet's is
+      # addressed to the fleet, which always answers.
+      private def immediate_delivery?(contract)
+        contract.hangar_destination? && authorizer.may_deposit_into?(contract.destination)
+      end
+      helper_method :immediate_delivery?
 
       # A delivery the caller cannot make directly waits for the recipient, and
       # the gate refuses it unless the recipient can receive transfers at all.
