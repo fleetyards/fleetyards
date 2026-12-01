@@ -642,6 +642,7 @@ zh-TW:
             vehicle:
               not_in_fleet: "必須已與艦隊共享"
               not_owned: "必須是機庫中的艦船，而不是願望清單上的"
+              goes_with_parent: "隨其所屬的艦船一起行動"
             vehicle_id:
               already_stationed: "已駐紮在某個特遣隊中"
         mission_ship:

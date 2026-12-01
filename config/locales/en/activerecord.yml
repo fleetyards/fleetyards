@@ -676,6 +676,7 @@ en:
             vehicle:
               not_in_fleet: "must be shared with the fleet"
               not_owned: "must be a ship in a hangar, not on a wishlist"
+              goes_with_parent: "goes wherever the ship it comes with goes"
             vehicle_id:
               already_stationed: "is already stationed with a Task Force"
         mission_slot:

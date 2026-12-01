@@ -18,6 +18,7 @@ class FleetTaskForceVehicle < ApplicationRecord
   validate :owner_is_in_the_fleet
   validate :vehicle_is_shared_with_the_fleet
   validate :vehicle_is_owned
+  validate :vehicle_stands_alone
 
   before_validation :take_fleet_from_task_force
   before_save :stamp_acceptance
@@ -78,6 +79,14 @@ class FleetTaskForceVehicle < ApplicationRecord
     return if vehicle.blank?
 
     errors.add(:vehicle, :not_owned) if vehicle.wanted?
+  end
+
+  # A loaner or a snub that comes with a bigger ship goes wherever that ship
+  # goes; stationing it apart would put one ship in two places.
+  private def vehicle_stands_alone
+    return if vehicle.blank?
+
+    errors.add(:vehicle, :goes_with_parent) if vehicle.loaner? || vehicle.bundled?
   end
 
   private def notify_owner
