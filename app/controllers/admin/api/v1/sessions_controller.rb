@@ -4,6 +4,8 @@ module Admin
   module Api
     module V1
       class SessionsController < ::Admin::Api::BaseController
+        deny_api_tokens
+
         skip_verify_authorized
 
         before_action :authenticate_admin_user!, except: [:create]

@@ -1,6 +1,10 @@
 ---
 fr:
   errors:
+    admin_api_token:
+      invalid: "Le jeton d'API est inconnu, expiré ou révoqué."
+      read_only: "Ce jeton d'API est en lecture seule."
+      not_allowed: "Les jetons d'API ne peuvent pas être utilisés pour ce point d'accès."
     method_not_allowed:
       message: Méthode non autorisée
     not_acceptable:

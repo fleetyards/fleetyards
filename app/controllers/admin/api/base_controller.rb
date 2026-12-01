@@ -26,6 +26,15 @@ module Admin
 
       authorize :user, through: :current_admin_user
 
+      class_attribute :api_token_denied_actions, default: [].freeze
+
+      # Endpoints that could widen what a token reaches -- taking over the
+      # admin's account, impersonating a user, minting OAuth apps or tokens --
+      # refuse token requests whatever resources the token lists.
+      def self.deny_api_tokens(only: nil)
+        self.api_token_denied_actions = only ? Array(only).map(&:to_s).freeze : :all
+      end
+
       rescue_from ActionPolicy::Unauthorized do |exception|
         render json: {code: "forbidden", message: exception.result.message}, status: :forbidden
       end
@@ -36,6 +45,45 @@ module Admin
 
       rescue_from ActiveRecord::RecordNotFound do |_exception|
         render json: {code: "not_found", message: I18n.t("errors.not_found.message")}, status: :not_found
+      end
+
+      # A request carrying a Bearer token is decided by the token alone. Falling
+      # back to the session would let a stale or foreign token ride along on a
+      # browser's cookie and read as whichever admin is signed in.
+      def authenticate_admin_user!(opts = {})
+        return super if bearer_secret.nil?
+
+        token = AdminApiToken.authenticate(bearer_secret)
+        if token.nil?
+          AdminApiToken.record_failed_attempt(request.remote_ip)
+          render json: {code: "api_token.invalid", message: I18n.t("errors.admin_api_token.invalid")}, status: :unauthorized
+        elsif api_token_denied?
+          render json: {code: "api_token.not_allowed", message: I18n.t("errors.admin_api_token.not_allowed")}, status: :forbidden
+        elsif !token.allows_method?(request.method)
+          render json: {code: "api_token.read_only", message: I18n.t("errors.admin_api_token.read_only")}, status: :forbidden
+        else
+          token.admin_user.api_token = token
+          @token_admin_user = token.admin_user
+          token.touch_usage!(request.remote_ip)
+        end
+      end
+
+      def current_admin_user
+        return @token_admin_user if bearer_secret
+
+        super
+      end
+
+      private def bearer_secret
+        return @bearer_secret if defined?(@bearer_secret)
+
+        scheme, secret = request.authorization.to_s.split(" ", 2)
+        @bearer_secret = (scheme&.casecmp?("Bearer") && secret.to_s.strip.presence) || nil
+      end
+
+      private def api_token_denied?
+        denied = self.class.api_token_denied_actions
+        denied == :all || denied.include?(action_name)
       end
 
       private def set_paper_trail_whodunnit

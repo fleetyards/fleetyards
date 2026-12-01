@@ -4,6 +4,8 @@ module Admin
   module Api
     module V1
       class FleetMembersController < ::Admin::Api::BaseController
+        deny_api_tokens only: :login_as
+
         before_action :set_fleet
         before_action :set_member, only: %i[show update destroy login_as]
 

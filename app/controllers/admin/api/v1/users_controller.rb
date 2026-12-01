@@ -4,6 +4,8 @@ module Admin
   module Api
     module V1
       class UsersController < ::Admin::Api::BaseController
+        deny_api_tokens only: :login_as
+
         before_action :set_user, only: %i[show update destroy login_as resend_confirmation send_password_reset revoke_rsi_verification]
 
         rescue_from ActiveRecord::RecordNotFound do |_exception|

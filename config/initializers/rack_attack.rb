@@ -92,6 +92,26 @@ Rack::Attack.throttle("kofi-webhook", limit: 60, period: 1.hour) do |req|
   end
 end
 
+# Guessing admin API tokens. The controller reports each failed token; once an
+# address has failed too often, every token it sends to the admin API is
+# refused before reaching the app, valid ones included, until the ban lapses.
+Rack::Attack.blocklist("admin-api-token-guessing") do |req|
+  admin_api = req.host.split(".").first == "admin" || req.path.start_with?("/admin/")
+
+  admin_api &&
+    req.get_header("HTTP_AUTHORIZATION").to_s.match?(/\ABearer /i) &&
+    AdminApiToken.banned?(client_ip.call(req))
+end
+
+Rack::Attack.blocklisted_responder = lambda do |_request|
+  [429, {"Content-Type" => "application/json"}, [
+    {
+      code: "rate_limit.api_token_guessing",
+      message: "Too many failed API token attempts from this address"
+    }.to_json
+  ]]
+end
+
 Rack::Attack.throttled_response_retry_after_header = true
 
 Rack::Attack.throttled_responder = lambda do |request|

@@ -315,6 +315,14 @@ zh-CN:
         record_invalid: 错误的数据信息
         not_a_usdz: 必须是 USDZ 文件
       models:
+        admin_api_token:
+          attributes:
+            resource_access:
+              unknown: "包含未知权限：%{privileges}"
+              not_held: "包含你没有的权限：%{privileges}"
+            expires_at:
+              invalid_lifetime: "必须为 7、30、90 或 365 天，或永不过期"
+              in_the_past: "必须是将来的时间"
         fleetchart_layout:
           attributes:
             base:

@@ -7,6 +7,9 @@ class AdminApiToken < ApplicationRecord
   NAME_MAX_LENGTH = 100
   USAGE_WRITE_INTERVAL = 15.minutes
 
+  # Failed attempts per address before the admin API refuses its tokens.
+  FAILED_ATTEMPT_BAN = {maxretry: 10, findtime: 10.minutes, bantime: 1.hour}.freeze
+
   # GET, HEAD and OPTIONS. Admin policies grant everything on a resource to
   # whoever holds it, so read-only can only be enforced on the request itself.
   SAFE_METHODS = %w[GET HEAD OPTIONS].freeze
@@ -41,6 +44,20 @@ class AdminApiToken < ApplicationRecord
 
     token = includes(:admin_user).find_by(token_digest: digest(secret))
     token if token&.usable?
+  end
+
+  def self.ban_key(ip)
+    "admin-api-token:#{ip}"
+  end
+
+  # The token is only checked in the controller, so a failure is only known
+  # there; rack-attack's blocklist reads the ban this builds up.
+  def self.record_failed_attempt(ip)
+    Rack::Attack::Fail2Ban.filter(ban_key(ip), **FAILED_ATTEMPT_BAN) { true }
+  end
+
+  def self.banned?(ip)
+    Rack::Attack::Fail2Ban.banned?(ban_key(ip))
   end
 
   def generate

@@ -1,6 +1,10 @@
 ---
 zh-CN:
   errors:
+    admin_api_token:
+      invalid: "API 令牌未知、已过期或已撤销。"
+      read_only: "此 API 令牌为只读。"
+      not_allowed: "此接口不能使用 API 令牌。"
     method_not_allowed:
       message: 不被允许的方法
     not_acceptable:

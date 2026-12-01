@@ -1,6 +1,10 @@
 ---
 zh-TW:
   errors:
+    admin_api_token:
+      invalid: "API 權杖未知、已過期或已撤銷。"
+      read_only: "此 API 權杖為唯讀。"
+      not_allowed: "此端點不能使用 API 權杖。"
     method_not_allowed:
       message: Method not allowed
     not_acceptable:

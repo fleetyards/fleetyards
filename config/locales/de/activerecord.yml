@@ -315,6 +315,14 @@ de:
         record_invalid: Ungültige Daten
         not_a_usdz: muss eine USDZ-Datei sein
       models:
+        admin_api_token:
+          attributes:
+            resource_access:
+              unknown: "enthält unbekannte Berechtigungen: %{privileges}"
+              not_held: "enthält Berechtigungen, die du nicht hast: %{privileges}"
+            expires_at:
+              invalid_lifetime: "muss 7, 30, 90 oder 365 Tage betragen oder ohne Ablauf sein"
+              in_the_past: "muss in der Zukunft liegen"
         fleetchart_layout:
           attributes:
             base:

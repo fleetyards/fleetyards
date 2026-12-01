@@ -1,6 +1,10 @@
 ---
 en:
   errors:
+    admin_api_token:
+      invalid: "The API token is unknown, expired or revoked."
+      read_only: "This API token is read-only."
+      not_allowed: "API tokens cannot be used for this endpoint."
     method_not_allowed:
       message: Method not allowed
     not_acceptable:

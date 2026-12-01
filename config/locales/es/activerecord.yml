@@ -315,6 +315,14 @@ es:
         record_invalid: Datos incorrectos
         not_a_usdz: debe ser un archivo USDZ
       models:
+        admin_api_token:
+          attributes:
+            resource_access:
+              unknown: "incluye privilegios desconocidos: %{privileges}"
+              not_held: "incluye privilegios que no tienes: %{privileges}"
+            expires_at:
+              invalid_lifetime: "debe ser de 7, 30, 90 o 365 días, o sin caducidad"
+              in_the_past: "debe estar en el futuro"
         fleetchart_layout:
           attributes:
             base:
