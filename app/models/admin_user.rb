@@ -61,8 +61,30 @@ class AdminUser < ApplicationRecord
     self.normalized_username = username.downcase
   end
 
+  has_many :api_tokens, class_name: "AdminApiToken", dependent: :delete_all
+
+  # The token that authenticated this request, when one did. It is never
+  # persisted: only the instance the admin API hands to its policies carries
+  # it, so the admin's own sessions keep their full privileges.
+  attr_accessor :api_token
+
+  # A super admin's token acts on the resources it lists and nothing more.
+  def super_admin?
+    api_token.nil? && super
+  end
+
+  # Each privilege has to be held by the admin and, on a token request, listed
+  # on the token too. Checked per privilege, so holding one and the token
+  # listing another of the same policy's alternatives does not combine into
+  # access neither grants.
   def has_access?(privileges)
-    super_admin? || super
+    Array(privileges).any? do |privilege|
+      holds_privilege?(privilege) && (api_token.nil? || api_token.allows?(privilege))
+    end
+  end
+
+  def holds_privilege?(privilege)
+    self[:super_admin] || grants_resource_access?(privilege)
   end
 
   def reset_otp
