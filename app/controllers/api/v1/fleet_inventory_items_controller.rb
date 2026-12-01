@@ -5,6 +5,7 @@ module Api
     class FleetInventoryItemsController < ::Api::BaseController
       include FleetInventoryScoped
       include FleetSubscriptionConcern
+      include ContractDepositFiling
 
       after_action -> { pagination_header(:fleet_inventory_items) }, only: %i[index]
 
@@ -44,7 +45,9 @@ module Api
 
         authorize! @fleet_inventory_item, context: {fleet: @fleet}
 
-        if @fleet_inventory_item.save
+        filed = file_under_contract(@fleet_inventory_item, member_id: @fleet_inventory_item.member_id)
+
+        if filed && @fleet_inventory_item.save
           render :show, status: :created
         else
           render json: ValidationError.new("fleet_inventory_items.create", errors: @fleet_inventory_item.errors), status: :bad_request

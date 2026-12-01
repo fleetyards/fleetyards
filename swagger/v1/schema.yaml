@@ -6306,6 +6306,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/FleetInventoryItem"
+        '400':
+          description: validation error
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
         '401':
           description: unauthorized
           content:
@@ -6318,8 +6324,6 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
-        '400':
-          "$ref": "#/components/responses/SchemaValidationError"
     get:
       summary: Fleet Inventory Items List
       tags:
@@ -36106,6 +36110,11 @@ components:
             type: integer
             minimum: 0
             maximum: 1000
+        contractId:
+          type:
+          - string
+          - 'null'
+          format: uuid
       required:
       - name
       - quantity
@@ -41143,6 +41152,11 @@ components:
             type: integer
             minimum: 0
             maximum: 1000
+        contractId:
+          type:
+          - string
+          - 'null'
+          format: uuid
       required:
       - name
       - quantity
@@ -44889,6 +44903,11 @@ components:
             type: integer
             minimum: 0
             maximum: 1000
+        contractId:
+          type:
+          - string
+          - 'null'
+          format: uuid
       required:
       - name
       - quantity

@@ -54,6 +54,7 @@ module Contracts
     def self.row_key(row)
       [
         row[:inventory_transfer_id].to_s,
+        row[:contributor_id].to_s,
         row[:quality].to_i,
         row[:crafted_blueprint_id].to_s,
         (row[:crafted_qualities] || {}).to_a.sort.to_s

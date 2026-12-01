@@ -33,6 +33,55 @@ module Contracts
       assert_equal 0.to_d, progress.lines.first.delivered
     end
 
+    test "a deposit filed under the contract counts, for whoever contributed it" do
+      file_deposit(quantity: 240)
+
+      line = progress.lines.first
+
+      assert_equal 240.to_d, line.delivered
+      assert_equal [@contractor.id], line.contributions.map(&:user_id)
+      assert_equal 240.to_d,
+        Contracts::Progress.for_all([@contract.reload]).fetch(@contract.id).lines.first.delivered
+    end
+
+    test "a filed deposit adds up with a linked delivery" do
+      deliver(quantity: 300)
+      file_deposit(quantity: 200)
+
+      assert_equal 500.to_d, progress.lines.first.delivered
+      assert_equal 500.to_d,
+        Contracts::Progress.for_all([@contract.reload]).fetch(@contract.id).lines.first.delivered
+    end
+
+    test "a deposit filed under another contract counts only there" do
+      other = create(:fleet_contract, :in_progress, fleet: @fleet, destination_fleet_inventory: @destination)
+      other.fleet_contract_items.destroy_all
+      create(:fleet_contract_item, fleet_contract: other,
+        name: "Titanium", category: :commodity, unit: :scu, quantity: 800)
+      create(:fleet_inventory_item, fleet_inventory: @destination, fleet_contract: other,
+        fleet_contract_contributor: @contractor,
+        name: "Titanium", category: :commodity, unit: :scu, quantity: 100)
+
+      assert_equal 0.to_d, progress.lines.first.delivered
+
+      batched = Contracts::Progress.for_all([@contract.reload, other.reload])
+
+      assert_equal 0.to_d, batched.fetch(@contract.id).lines.first.delivered
+      assert_equal 100.to_d, batched.fetch(other.id).lines.first.delivered
+    end
+
+    test "a deposit filed into the author's hangar destination counts" do
+      locker = create(:inventory, holder: @contract.created_by)
+      @contract.update!(destination_fleet_inventory: nil, destination_inventory: locker)
+      create(:inventory_item, inventory: locker, fleet_contract: @contract,
+        fleet_contract_contributor: @contractor,
+        name: "Titanium", category: :commodity, unit: :scu, quantity: 120)
+
+      assert_equal 120.to_d, progress.lines.first.delivered
+      assert_equal 120.to_d,
+        Contracts::Progress.for_all([@contract.reload]).fetch(@contract.id).lines.first.delivered
+    end
+
     test "a direct deposit into another inventory counts for nothing" do
       other = create(:fleet_inventory, fleet: @fleet)
       transfer = linked_transfer(destination: other)
@@ -364,6 +413,12 @@ module Contracts
       create(:fleet_inventory_item, fleet_inventory: @destination, inventory_transfer: transfer,
         entry_type: :deposit, name: name, category: category, unit: unit,
         quantity: quantity, quality: quality)
+    end
+
+    private def file_deposit(quantity:, user: @contractor)
+      create(:fleet_inventory_item, fleet_inventory: @destination, fleet_contract: @contract,
+        fleet_contract_contributor: user,
+        name: "Titanium", category: :commodity, unit: :scu, quantity: quantity)
     end
 
     private def linked_transfer(user: @contractor, source: nil, destination: :default,

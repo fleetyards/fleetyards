@@ -2,6 +2,10 @@
 zh-TW:
   activerecord:
     attributes:
+      inventory_item:
+        fleet_contract_id: "合約"
+      fleet_inventory_item:
+        fleet_contract_id: "合約"
       feedback:
         message: "訊息"
         feature_name: "功能"
@@ -549,8 +553,22 @@ zh-TW:
           attributes:
             managed_by:
               not_a_member: 必須是該艦隊的正式成員
+        inventory_item:
+          attributes:
+            fleet_contract_id:
+              contract_not_found: "不存在或不屬於你的任何艦隊"
+              contract_not_open: "目前未在執行中"
+              not_a_contractor: "不是你正在執行的合約"
+              not_a_deposit: "只計入手動存入的貨物"
+              not_its_destination: "不交付到此庫存"
         fleet_inventory_item:
           attributes:
+            fleet_contract_id:
+              contract_not_found: "不存在或不屬於你的任何艦隊"
+              contract_not_open: "目前未在執行中"
+              not_a_contractor: "不是你正在執行的合約"
+              not_a_deposit: "只計入手動存入的貨物"
+              not_its_destination: "不交付到此庫存"
             holder_id:
               not_a_member: 必須是該艦隊的正式成員
         fleet_notification_setting:

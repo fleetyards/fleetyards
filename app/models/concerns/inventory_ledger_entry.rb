@@ -166,6 +166,19 @@ module InventoryLedgerEntry
 
     scope :from_transfers, -> { where.not(inventory_transfer_id: nil) }
 
+    # A deposit made straight into a contract's destination and filed under it,
+    # so goods gathered in place count the way a delivery would. Who may file
+    # one is `Contracts::DepositLink`'s question; the contributor is written
+    # down here for the same reason it is on a transfer -- it is whose share of
+    # the reward the goods earn.
+    belongs_to :fleet_contract, optional: true
+    belongs_to :fleet_contract_contributor, class_name: "User", optional: true
+
+    validate :filed_into_the_contracts_destination,
+      if: -> { fleet_contract_id? && will_save_change_to_fleet_contract_id? }
+
+    after_create_commit :check_contract_fulfilment, if: :fleet_contract_id?
+
     has_one_attached :image
 
     enum :category, CATEGORIES
@@ -377,6 +390,20 @@ module InventoryLedgerEntry
   # Only while the transfer is unanswered. Once it is completed, declined,
   # cancelled or expired the entry is history and deleting it is the ordinary
   # act of tidying a ledger.
+  # Only goods arriving count, and only where the contract wants them: a
+  # transfer writes its own entries, so one filed here would count twice.
+  private def filed_into_the_contracts_destination
+    if !deposit? || from_transfer?
+      errors.add(:fleet_contract_id, :not_a_deposit)
+    elsif fleet_contract.blank? || fleet_contract.destination != inventory
+      errors.add(:fleet_contract_id, :not_its_destination)
+    end
+  end
+
+  private def check_contract_fulfilment
+    ::Contracts::Fulfilment.new(fleet_contract).call
+  end
+
   private def refuse_while_in_transit
     return unless inventory_transfer&.pending?
 

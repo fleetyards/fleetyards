@@ -29,6 +29,10 @@ class Api::V1::FleetsInventoryItemsCreateTest < ActionDispatch::IntegrationTest
         schema ::V1::Schemas::Fleets::Logistics::FleetInventoryItem
       end
 
+      response(400, "validation error") do
+        schema ::Shared::V1::Schemas::ValidationError
+      end
+
       response(401, "unauthorized") do
         schema ::Shared::V1::Schemas::StandardError
       end
@@ -90,6 +94,36 @@ class Api::V1::FleetsInventoryItemsCreateTest < ActionDispatch::IntegrationTest
       path_params: {fleetSlug: @fleet.slug, fleetInventorySlug: @inventory.slug},
       headers: oauth_headers_for(@admin, scopes: ["fleet", "fleet:write"]),
       body: item_body
+  end
+
+  test "POST /inventories/:slug/items files a deposit for a contractor under their contract" do
+    contract = contract_into(@inventory, crew: @member)
+
+    sign_in @admin
+
+    assert_api_response :post, 201,
+      path_params: {fleetSlug: @fleet.slug, fleetInventorySlug: @inventory.slug},
+      body: item_body(quantity: 40, memberId: @member.id, contractId: contract.id)
+
+    line = contract.reload.progress.lines.sole
+
+    assert_equal 40, line.delivered
+    assert_equal [@member.id], line.contributions.map(&:user_id)
+  end
+
+  test "POST /inventories/:slug/items refuses a contract of another fleet" do
+    other_fleet = create(:fleet, admins: [create(:user)])
+    contract = contract_into(create(:fleet_inventory, fleet: other_fleet))
+
+    sign_in @admin
+
+    assert_no_difference -> { FleetInventoryItem.count } do
+      assert_api_response :post, 400,
+        path_params: {fleetSlug: @fleet.slug, fleetInventorySlug: @inventory.slug},
+        body: item_body(contractId: contract.id) do
+        assert_equal "contract_not_found", parsed_body["errors"].sole["messages"].sole["code"]
+      end
+    end
   end
 
   test "POST /inventories/:slug/items has the caller carry a deposit by default" do
@@ -188,5 +222,14 @@ class Api::V1::FleetsInventoryItemsCreateTest < ActionDispatch::IntegrationTest
       params: item_body(entryType: "withdrawal", quantity: 40, holderId: nil), as: :json
 
     assert_response :bad_request
+  end
+
+  private def contract_into(inventory, crew: nil)
+    contract = create(:fleet_contract, :in_progress, fleet: inventory.fleet, destination_fleet_inventory: inventory)
+    contract.fleet_contract_items.destroy_all
+    create(:fleet_contract_item, fleet_contract: contract,
+      name: "Quantanium", category: :commodity, unit: :scu, quantity: 800)
+    create(:fleet_contract_assignment, :lead, fleet_contract: contract, user: crew) if crew
+    contract
   end
 end

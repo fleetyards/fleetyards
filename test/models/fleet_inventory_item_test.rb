@@ -19,6 +19,42 @@ class FleetInventoryItemTest < ActiveSupport::TestCase
     assert_equal BigDecimal("0.425"), item.reload.quantity
   end
 
+  test "may be filed under a contract delivering into its inventory" do
+    contract = contract_into(@inventory)
+    item = build(:fleet_inventory_item, fleet_inventory: @inventory, fleet_contract: contract,
+      name: "Titanium", category: :commodity, unit: :scu, quantity: 10)
+
+    assert_predicate item, :valid?
+  end
+
+  test "may not be filed under a contract delivering somewhere else" do
+    contract = contract_into(create(:fleet_inventory, fleet: @inventory.fleet))
+    item = build(:fleet_inventory_item, fleet_inventory: @inventory, fleet_contract: contract,
+      name: "Titanium", category: :commodity, unit: :scu, quantity: 10)
+
+    assert_not item.valid?
+    assert_includes item.errors.details[:fleet_contract_id], {error: :not_its_destination}
+  end
+
+  test "a withdrawal may not be filed under a contract" do
+    contract = contract_into(@inventory)
+    create(:fleet_inventory_item, fleet_inventory: @inventory, name: "Titanium", quantity: 10, unit: :scu)
+    item = build(:fleet_inventory_item, :withdrawal, fleet_inventory: @inventory, fleet_contract: contract,
+      name: "Titanium", unit: :scu, quantity: 5)
+
+    assert_not item.valid?
+    assert_includes item.errors.details[:fleet_contract_id], {error: :not_a_deposit}
+  end
+
+  test "a filed deposit that completes the contract fulfils it" do
+    contract = contract_into(@inventory)
+
+    create(:fleet_inventory_item, fleet_inventory: @inventory, fleet_contract: contract,
+      name: "Titanium", category: :commodity, unit: :scu, quantity: 10)
+
+    assert_predicate contract.reload, :fulfilled?
+  end
+
   test "rejects a withdrawal exceeding current stock" do
     create(:fleet_inventory_item, fleet_inventory: @inventory, name: "Quantanium", quantity: 10, unit: :scu)
 
@@ -241,5 +277,13 @@ class FleetInventoryItemTest < ActiveSupport::TestCase
     create(:fleet_inventory_item, :withdrawal, base.merge(quantity: 30))
 
     assert deposit.update(notes: "moved to hold 2")
+  end
+
+  private def contract_into(inventory)
+    contract = create(:fleet_contract, :in_progress, fleet: inventory.fleet, destination_fleet_inventory: inventory)
+    contract.fleet_contract_items.destroy_all
+    create(:fleet_contract_item, fleet_contract: contract,
+      name: "Titanium", category: :commodity, unit: :scu, quantity: 10)
+    contract
   end
 end

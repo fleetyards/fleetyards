@@ -2,6 +2,10 @@
 it:
   activerecord:
     attributes:
+      inventory_item:
+        fleet_contract_id: "Contratto"
+      fleet_inventory_item:
+        fleet_contract_id: "Contratto"
       feedback:
         message: "Messaggio"
         feature_name: "Funzionalità"
@@ -549,8 +553,22 @@ it:
           attributes:
             managed_by:
               not_a_member: deve essere un membro accettato di questa flotta
+        inventory_item:
+          attributes:
+            fleet_contract_id:
+              contract_not_found: "non esiste o non appartiene a nessuna delle tue flotte"
+              contract_not_open: "non è in lavorazione al momento"
+              not_a_contractor: "non è uno su cui stai lavorando"
+              not_a_deposit: "conta solo le merci depositate a mano"
+              not_its_destination: "non consegna in questo inventario"
         fleet_inventory_item:
           attributes:
+            fleet_contract_id:
+              contract_not_found: "non esiste o non appartiene a nessuna delle tue flotte"
+              contract_not_open: "non è in lavorazione al momento"
+              not_a_contractor: "non è uno su cui stai lavorando"
+              not_a_deposit: "conta solo le merci depositate a mano"
+              not_its_destination: "non consegna in questo inventario"
             holder_id:
               not_a_member: deve essere un membro accettato di questa flotta
         fleet_notification_setting:
