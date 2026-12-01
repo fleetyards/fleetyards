@@ -427,6 +427,28 @@ class Api::V1::HangarInventoryTransfersTest < ActionDispatch::IntegrationTest
              lines: [{positionId: @entry.reload.position_id, quantity: 40}]}
   end
 
+  test "POST from an author working their own contract delivers into its destination at once" do
+    fleet = create(:fleet, members: [@user])
+    Flipper.enable("fleet_contracts")
+    contract = create(:fleet_contract, :in_progress, fleet: fleet, created_by: @user,
+      destination_inventory: @destination, destination_fleet_inventory: nil)
+    contract.fleet_contract_items.destroy_all
+    create(:fleet_contract_item, fleet_contract: contract,
+      name: "Quantanium", category: :commodity, unit: :scu, quantity: 80)
+    contract.fleet_contract_assignments.create!(user: @user, role: :lead,
+      aasm_state: "accepted", accepted_at: Time.current)
+    sign_in @user
+
+    assert_api_response :post, 201,
+      path_params: {},
+      body: {sourceInventoryId: @source.id, inventoryId: @destination.id, contractId: contract.id,
+             lines: [{positionId: @entry.reload.position_id, quantity: 40}]} do
+      assert_equal "completed", parsed_body["state"]
+    end
+
+    assert_equal 40, contract.reload.progress.lines.sole.delivered
+  end
+
   test "POST to a contract's hangar destination is refused to a member not working it" do
     contract, _author, locker = hangar_contract_for(@recipient)
     create(:fleet_membership, fleet: contract.fleet, user: @user, aasm_state: :accepted,

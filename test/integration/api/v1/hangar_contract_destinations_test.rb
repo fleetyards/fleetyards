@@ -88,13 +88,15 @@ class Api::V1::HangarContractDestinationsTest < ActionDispatch::IntegrationTest
     end
   end
 
-  # The author working their own contract delivers into it directly.
-  test "leaves out a destination the caller holds" do
-    contract(:in_progress, crew: @author)
+  # A deposit made straight into the destination is filed under no contract,
+  # so the author working their own contract needs the contract offered too.
+  test "lists a destination the caller holds" do
+    own = contract(:in_progress, crew: @author)
     sign_in @author
 
     assert_api_response :get, 200 do
-      assert_empty parsed_body
+      assert_equal [own.id], parsed_body.pluck("contractId")
+      assert_equal own.destination_inventory_id, parsed_body.first["destination"]["id"]
     end
   end
 
