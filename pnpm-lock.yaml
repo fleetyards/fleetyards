@@ -139,8 +139,8 @@ importers:
         specifier: 1.5.0
         version: 1.5.0
       '@event-calendar/core':
-        specifier: ^5.21.2
-        version: 5.21.2(@typescript-eslint/types@8.70.0)
+        specifier: ^5.22.0
+        version: 5.22.0(@typescript-eslint/types@8.70.0)
       '@floating-ui/dom':
         specifier: ^1.8.0
         version: 1.8.0
@@ -1455,8 +1455,8 @@ packages:
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
-  '@event-calendar/core@5.21.2':
-    resolution: {integrity: sha512-Sp49sbB9VDzIgKsJzaG+fCNudkUV7sD94lnB2qZS//h47E/SXIA2CLkwyOf1vA9PEEfOTTyU1eKQMw+LzdEWGA==}
+  '@event-calendar/core@5.22.0':
+    resolution: {integrity: sha512-os4Cc0bvfuFDSA2kq68Z6D7d9m1d/cuOi8GppAaPls8YdiwYfQMZ0vFrCNemLmCFSLFotgX+otu19fo6NUXD2g==}
 
   '@exodus/bytes@1.16.0':
     resolution: {integrity: sha512-IcpW84uEn3N7ETtNZMlxKhfl6Pec8rUNGOTBtWbK1FKhJxIFAptZyVrvVRVBimAJxJCgc3PxepxkdWWG4DVzfA==}
@@ -8557,7 +8557,7 @@ snapshots:
       '@eslint/core': 1.2.1
       levn: 0.4.1
 
-  '@event-calendar/core@5.21.2(@typescript-eslint/types@8.70.0)':
+  '@event-calendar/core@5.22.0(@typescript-eslint/types@8.70.0)':
     dependencies:
       svelte: 5.59.1(@typescript-eslint/types@8.70.0)
     transitivePeerDependencies:
