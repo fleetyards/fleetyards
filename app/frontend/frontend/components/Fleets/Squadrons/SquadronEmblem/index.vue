@@ -14,7 +14,10 @@ import type {
 
 type Props = {
   squadron:
-    FleetSquadron | FleetSquadronRef | PublicFleetSquadron | SearchSquadron;
+    | FleetSquadron
+    | FleetSquadronRef
+    | PublicFleetSquadron
+    | SearchSquadron;
   size?: number;
 };
 

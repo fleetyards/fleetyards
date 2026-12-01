@@ -11,7 +11,11 @@ import {
 } from "@/services/fyApi";
 
 export type EquipmentPickerFilterKey =
-  "manufacturerSlugIn" | "subTypeIn" | "gradeIn" | "sizeIn" | "weaponClassIn";
+  | "manufacturerSlugIn"
+  | "subTypeIn"
+  | "gradeIn"
+  | "sizeIn"
+  | "weaponClassIn";
 
 export interface EquipmentPickerFilter {
   key: EquipmentPickerFilterKey;

@@ -164,7 +164,8 @@ const shipImage = computed<string | undefined>(() => {
   if (angledImage.value) return undefined;
 
   const img = coverModel.value?.image as
-    { mediumUrl?: string; smallUrl?: string } | undefined;
+    | { mediumUrl?: string; smallUrl?: string }
+    | undefined;
   return img?.mediumUrl || img?.smallUrl;
 });
 

@@ -35,7 +35,8 @@ const podCapacity = (component: GameComponent) => {
   if (component.category !== "ore_pods") return undefined;
 
   const data = component.typeData as
-    { capacity?: number; storage?: number } | undefined;
+    | { capacity?: number; storage?: number }
+    | undefined;
 
   return data?.capacity ?? data?.storage;
 };

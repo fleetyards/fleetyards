@@ -27,7 +27,6 @@ test-results/*
 # generated auto-import files
 app/frontend/auto-imports.d.ts
 app/frontend/components.d.ts
-.eslintrc-auto-import.json
 
 # generated api client
 app/frontend/services/fyApi

@@ -129,10 +129,6 @@ export default defineConfig({
     }),
     AutoImport({
       dts: true,
-      // fix eslint complaining about missing imports
-      eslintrc: {
-        enabled: true,
-      },
       imports: ["vue", "vitest", "vue-router"],
     }),
   ],

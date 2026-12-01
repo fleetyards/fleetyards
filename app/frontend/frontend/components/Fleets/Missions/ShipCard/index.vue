@@ -112,7 +112,8 @@ const removeShip = async () => {
 
 const shipImage = computed<string | undefined>(() => {
   const img = props.ship.model?.image as
-    { mediumUrl?: string; smallUrl?: string } | undefined;
+    | { mediumUrl?: string; smallUrl?: string }
+    | undefined;
   return img?.mediumUrl || img?.smallUrl;
 });
 

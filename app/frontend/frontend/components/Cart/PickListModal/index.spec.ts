@@ -10,7 +10,8 @@ const displaySuccess = vi.fn();
 const lists = ref<CartList[]>([]);
 
 let mutationOptions:
-  { mutation: { onSuccess: (cart: Cart) => void } } | undefined;
+  | { mutation: { onSuccess: (cart: Cart) => void } }
+  | undefined;
 
 vi.mock("@/services/fyApi", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),

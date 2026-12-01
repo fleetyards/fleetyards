@@ -19,7 +19,7 @@ const { t } = useI18n();
 
 // A single value in the URL comes back from `route.query` as a string, not an
 // array, so every multi-select is handed a list whatever the URL held.
-const asList = <T,>(value: unknown): T[] => {
+const asList = <T>(value: unknown): T[] => {
   if (Array.isArray(value)) return value as T[];
 
   return value ? [value as T] : [];

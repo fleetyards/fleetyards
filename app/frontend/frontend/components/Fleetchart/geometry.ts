@@ -29,7 +29,11 @@ export type FleetchartShip = Omit<
 };
 
 export type FleetchartEntry =
-  Vehicle | Model | VehiclePublic | FleetchartShip | FleetchartSlimModel;
+  | Vehicle
+  | Model
+  | VehiclePublic
+  | FleetchartShip
+  | FleetchartSlimModel;
 
 export const PIXELS_PER_METRE = 4;
 
@@ -91,7 +95,8 @@ const resolveView = (
   }: FleetchartViewOptions,
 ): MediaFile | undefined => {
   const modulePackageMedia = modulePackageOf(entry)?.media as
-    MediaLookup | undefined;
+    | MediaLookup
+    | undefined;
   const modulePackageView = modulePackageMedia?.[view];
 
   if (view !== "frontView" && modulePackageView) {

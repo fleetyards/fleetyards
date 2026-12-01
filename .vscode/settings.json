@@ -18,21 +18,21 @@
   "i18n-ally.sourceLanguage": "en",
   "[javascript]": {
     "editor.formatOnSave": true,
-    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.defaultFormatter": "oxc.oxc-vscode",
     "editor.codeActionsOnSave": {
       "source.fixAll": "explicit"
     }
   },
   "[typescript]": {
     "editor.formatOnSave": true,
-    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.defaultFormatter": "oxc.oxc-vscode",
     "editor.codeActionsOnSave": {
       "source.fixAll": "explicit"
     }
   },
   "[vue]": {
     "editor.formatOnSave": true,
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
+    "editor.defaultFormatter": "oxc.oxc-vscode"
   },
   "[ruby]": {
     "editor.formatOnSave": true,
@@ -57,6 +57,7 @@
   "eslint.workingDirectories": [
     "./app/frontend"
   ],
+  "eslint.validate": ["vue"],
   "files.insertFinalNewline": true,
   "[javascript][typescript]": {
     "editor.codeActionsOnSave": {

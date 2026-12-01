@@ -11,7 +11,9 @@ import type { PieChartStats, BarChartStats } from "@/services/fyApi";
  * only in what the label and the value are called.
  */
 export type StatsChartPoint =
-  PieChartStats | BarChartStats | { name: string; y: number };
+  | PieChartStats
+  | BarChartStats
+  | { name: string; y: number };
 
 export type StatsChart = {
   /** Slug for the per-chart filename; the same `name` the Chart component gets. */

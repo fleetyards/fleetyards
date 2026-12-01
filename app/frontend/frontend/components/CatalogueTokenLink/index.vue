@@ -29,8 +29,7 @@ defineProps<Props>();
       >[<MissionText
         v-if="item.type === 'GameMission'"
         :text="item.name"
-      /><template v-else>{{ item.name }}</template
-      >]</CatalogueItemPopover
+      /><template v-else>{{ item.name }}</template>]</CatalogueItemPopover
     >
   </span>
 </template>

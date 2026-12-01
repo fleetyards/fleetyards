@@ -315,7 +315,8 @@ const findFlightController = (
 ): ComponentController | undefined => {
   for (const hardpoint of list || []) {
     const typeData = hardpoint.component?.typeData as
-      ComponentController | undefined;
+      | ComponentController
+      | undefined;
     if (
       hardpoint.category === HardpointCategoryEnum.CONTROLLER &&
       typeData?.scmSpeed

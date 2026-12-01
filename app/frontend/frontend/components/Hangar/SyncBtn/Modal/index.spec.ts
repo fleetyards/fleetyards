@@ -80,7 +80,8 @@ vi.mock("@/frontend/composables/useSyncExtension", async (importOriginal) => {
               )),
         supports: async (action: string) => {
           const answer = (await extensionAnswer("health")) as
-            { payload?: { actions?: string[] } } | undefined;
+            | { payload?: { actions?: string[] } }
+            | undefined;
           return !!answer?.payload?.actions?.includes(action);
         },
       };
@@ -456,7 +457,8 @@ describe("HangarSyncModal", () => {
     expect(
       (
         wrapper.findComponent(HangarSyncResult).props("lastRead") as
-          HangarSyncLastRead | undefined
+          | HangarSyncLastRead
+          | undefined
       )?.total,
     ).toBe(3);
   });

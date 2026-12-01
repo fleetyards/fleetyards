@@ -98,9 +98,9 @@ bin/accessory-live <cmd> <name>   # Kamal accessory command on production
 ### Linting & Formatting
 ```bash
 bundle exec standardrb --fix      # Ruby linting (always run after changing .rb files)
-pnpm lint:fix                     # Frontend linting (ESLint + Prettier; no Stylelint, see below)
+pnpm lint:fix                     # Frontend linting (oxlint + ESLint + oxfmt; no Stylelint, see below)
 pnpm lint:ts                      # TypeScript type checking
-pnpm format:fix                   # Prettier formatting
+pnpm format:fix                   # oxfmt formatting
 ```
 
 ### API Schema

@@ -170,7 +170,9 @@ const onSubmit = handleSubmit(async (values) => {
     name: values.name,
     description: values.description || undefined,
     visibility: values.visibility as
-      "members_only" | "officers_only" | "squadron_only",
+      | "members_only"
+      | "officers_only"
+      | "squadron_only",
     // Cleared when the visibility is not the squadron one, so switching away
     // does not leave a restriction the form no longer shows.
     fleetSquadronIds: restrictedToSquadrons.value

@@ -122,7 +122,8 @@ export const useReportListGeometry = (
     // A ref on a component - a transition group, say - holds the instance, and
     // the element it rendered hangs off it.
     const host = (element && "$el" in element ? element.$el : element) as
-      HTMLElement | undefined;
+      | HTMLElement
+      | undefined;
 
     const measured = host ? options.pick(host) : undefined;
 

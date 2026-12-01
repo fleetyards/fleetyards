@@ -151,9 +151,8 @@
     grid-area: stage;
     align-self: start;
     margin: calc(
-        var(--ship-detail-stage-height) - var(
-            --ship-detail-figures-height
-          ) - var(--ship-detail-inset)
+        var(--ship-detail-stage-height) - var(--ship-detail-figures-height) -
+          var(--ship-detail-inset)
       )
       var(--ship-detail-inset) 0;
   }

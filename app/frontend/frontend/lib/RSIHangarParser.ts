@@ -428,7 +428,8 @@ export class RSIHangarParser {
   pledgeName(entry: Element): string | undefined {
     return (
       entry.getElementsByClassName("js-pledge-name")[0] as
-        HTMLInputElement | undefined
+        | HTMLInputElement
+        | undefined
     )?.value;
   }
 
@@ -443,7 +444,8 @@ export class RSIHangarParser {
   // labels and markup but never an item's title or the name the user gave it.
   linerText(item: Element): string {
     const liner = item.getElementsByClassName("liner")[0]?.cloneNode(true) as
-      Element | undefined;
+      | Element
+      | undefined;
 
     liner
       ?.querySelectorAll(".custom-name-text")

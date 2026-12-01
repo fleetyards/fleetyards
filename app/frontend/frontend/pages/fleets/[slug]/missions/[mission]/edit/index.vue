@@ -69,7 +69,8 @@ const existingCoverImage = computed(
   () =>
     (
       props.mission as
-        { coverImage?: { url?: string; mediumUrl?: string } | null } | undefined
+        | { coverImage?: { url?: string; mediumUrl?: string } | null }
+        | undefined
     )?.coverImage,
 );
 

@@ -13,7 +13,8 @@ const { enabled, query, vehicle, loadout, pending, hullHardpoints } =
     const query = (name: string, data: unknown | (() => unknown)) =>
       vi.fn((...args: unknown[]) => {
         const options = args.at(-1) as
-          { query?: { enabled?: unknown } } | undefined;
+          | { query?: { enabled?: unknown } }
+          | undefined;
         const flag = options?.query?.enabled;
         enabled[name] =
           typeof flag === "function" ? Boolean(flag()) : Boolean(toValue(flag));
