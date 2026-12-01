@@ -281,6 +281,14 @@ class FleetContractTest < ActiveSupport::TestCase
     assert_equal "Buy 800 SCU Titanium", contract.reload.display_title
   end
 
+  test "an untitled contract keeps its goods' decimals" do
+    contract = create(:fleet_contract, title: nil)
+    create(:fleet_contract_item, fleet_contract: contract,
+      name: "Beryl", category: :commodity, unit: :scu, quantity: "1200.425")
+
+    assert_equal "Buy 1,200.425 SCU Beryl", contract.reload.display_title
+  end
+
   test "the grade it asks for is part of the sentence" do
     contract = create(:fleet_contract, title: nil, kind: :crafting)
     create(:fleet_contract_item, fleet_contract: contract,
