@@ -207,12 +207,6 @@ export const useTransferTargets = (options: Options) => {
     query: { enabled: offersContracts },
   });
 
-  // A destination the reader holds -- they work their own contract -- takes the
-  // goods on the spot rather than waiting for an answer.
-  const heldInventoryIds = computed(
-    () => new Set((hangarInventories.value?.items ?? []).map(({ id }) => id)),
-  );
-
   // Guarded as well as disabled: a disabled query still hands back what an
   // earlier one cached, and a fleet sending is not a contractor delivering.
   const contractTargets = computed<TransferTargetOption[]>(() =>
@@ -226,7 +220,7 @@ export const useTransferTargets = (options: Options) => {
           fleet: target.fleetName,
           destination: target.destination.name,
         }),
-        needsAnswer: !heldInventoryIds.value.has(target.destination.id),
+        needsAnswer: !target.immediate,
         payload:
           target.destination.holder === FleetContractDestinationHolderEnum.USER
             ? {

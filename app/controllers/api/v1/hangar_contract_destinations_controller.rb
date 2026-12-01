@@ -40,6 +40,13 @@ module Api
         end
       end
 
+      # Only a hangar destination is named on the transfer itself; a fleet's is
+      # addressed to the fleet, which always answers.
+      private def immediate_delivery?(contract)
+        contract.hangar_destination? && authorizer.may_deposit_into?(contract.destination)
+      end
+      helper_method :immediate_delivery?
+
       # A delivery the caller cannot make directly waits for the recipient, and
       # the gate refuses it unless the recipient can receive transfers at all.
       private def recipient_can_receive?(contract)

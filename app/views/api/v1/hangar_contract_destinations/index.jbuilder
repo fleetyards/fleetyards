@@ -9,4 +9,5 @@ json.array! @targets do |contract|
   json.destination do
     json.partial! "api/v1/fleet_contracts/destination", inventory: contract.destination
   end
+  json.immediate immediate_delivery?(contract)
 end

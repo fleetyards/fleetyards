@@ -30837,6 +30837,10 @@ components:
           type: string
         destination:
           "$ref": "#/components/schemas/FleetContractDestination"
+        immediate:
+          type: boolean
+          description: Whether a delivery here is carried out on the spot rather than
+            waiting for an answer
       additionalProperties: false
       required:
       - contractId
@@ -30845,6 +30849,7 @@ components:
       - fleetSlug
       - fleetName
       - destination
+      - immediate
       title: ContractDeliveryTarget
     ContractDeliveryTargetsList:
       type: array
