@@ -19,6 +19,7 @@ import { BtnSizesEnum } from "@/shared/components/base/Btn/types";
 import Pill from "@/shared/components/base/Pill/index.vue";
 import { PillVariantsEnum } from "@/shared/components/base/Pill/types";
 import { useAppNotifications } from "@/shared/composables/useAppNotifications";
+import { useFormFeedback } from "@/admin/composables/useFormFeedback";
 import { useI18n } from "@/shared/composables/useI18n";
 
 type Props = {
@@ -36,6 +37,7 @@ const props = withDefaults(defineProps<Props>(), {
 const { t, l } = useI18n();
 const queryClient = useQueryClient();
 const { displaySuccess } = useAppNotifications();
+const { failed } = useFormFeedback();
 
 const columns = computed<BaseTableCol<AdminApiToken>[]>(() => [
   { name: "name", label: t("labels.admin.apiTokens.name") },
@@ -76,7 +78,13 @@ const status = (token: AdminApiToken) => {
 const revokeMutation = useRevokeApiToken();
 
 const revoke = async (token: AdminApiToken) => {
-  await revokeMutation.mutateAsync({ id: token.id });
+  try {
+    await revokeMutation.mutateAsync({ id: token.id });
+  } catch (error) {
+    // The token is still live: saying nothing would read as revoked.
+    failed(error);
+    return;
+  }
 
   displaySuccess({ text: t("messages.admin.apiTokens.revoked") });
 

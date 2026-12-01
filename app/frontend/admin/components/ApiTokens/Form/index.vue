@@ -10,6 +10,7 @@ import { useQueryClient } from "@tanstack/vue-query";
 import {
   type AdminApiTokenCreated,
   type AdminApiTokenAccessLevelEnum,
+  AdminApiTokenResourceAccessEnum,
   type AdminUserResourceAccessEnum,
   type NullableAdminApiTokenLifetimeEnum,
   getApiTokensQueryKey,
@@ -24,6 +25,7 @@ import AdminUserResourceAccess from "@/admin/components/AdminUsers/ResourceAcces
 import { useFormFeedback } from "@/admin/composables/useFormFeedback";
 import { useSessionStore } from "@/admin/stores/session";
 import { useI18n } from "@/shared/composables/useI18n";
+import { validationErrorFrom } from "@/shared/utils/ApiErrors";
 
 const emit = defineEmits<{
   created: [result: AdminApiTokenCreated];
@@ -38,11 +40,18 @@ const queryClient = useQueryClient();
 const sessionStore = useSessionStore();
 const { failed } = useFormFeedback();
 
-// A super admin may give a token any resource; everyone else only their own.
+// Only privileges a token can use; a super admin may pick any of those,
+// everyone else only the ones they hold.
+const tokenPrivileges = Object.values(
+  AdminApiTokenResourceAccessEnum,
+) as AdminUserResourceAccessEnum[];
+
 const available = computed(() =>
   sessionStore.isSuperAdmin
-    ? undefined
-    : (sessionStore.resourceAccess as AdminUserResourceAccessEnum[]),
+    ? tokenPrivileges
+    : tokenPrivileges.filter((privilege) =>
+        (sessionStore.resourceAccess as string[]).includes(privilege),
+      ),
 );
 
 const { defineField, handleSubmit, meta, setErrors } = useForm<{
@@ -82,8 +91,17 @@ const submitting = computed(() => createMutation.isPending.value);
 
 const resourcesMissing = ref(false);
 
+// Refusals the server reports for fields vee-validate does not hold.
+const resourceError = ref<string | undefined>();
+const lifetimeError = ref<string | undefined>();
+
 watch(resourceAccess, () => {
   resourcesMissing.value = false;
+  resourceError.value = undefined;
+});
+
+watch(lifetime, () => {
+  lifetimeError.value = undefined;
 });
 
 const onSubmit = handleSubmit(async (values) => {
@@ -96,7 +114,8 @@ const onSubmit = handleSubmit(async (values) => {
     .mutateAsync({
       data: {
         name: values.name,
-        resourceAccess: resourceAccess.value,
+        resourceAccess:
+          resourceAccess.value as AdminApiTokenResourceAccessEnum[],
         accessLevel: accessLevel.value as AdminApiTokenAccessLevelEnum,
         expiresInDays:
           lifetime.value === NO_EXPIRY
@@ -109,6 +128,9 @@ const onSubmit = handleSubmit(async (values) => {
       emit("created", result);
     })
     .catch((error) => {
+      const { formErrors } = validationErrorFrom(error);
+      resourceError.value = formErrors.resourceAccess?.join(" ");
+      lifetimeError.value = formErrors.expiresAt?.join(" ");
       failed(error, setErrors);
     });
 });
@@ -139,6 +161,9 @@ const onSubmit = handleSubmit(async (values) => {
           :options="lifetimeOptions"
           inline
         />
+        <p v-if="lifetimeError" class="text-danger api-token-form-error">
+          {{ lifetimeError }}
+        </p>
       </div>
     </div>
     <Alert
@@ -151,6 +176,9 @@ const onSubmit = handleSubmit(async (values) => {
     <AdminUserResourceAccess v-model="resourceAccess" :available="available" />
     <p v-if="resourcesMissing" class="text-danger api-token-form-error">
       {{ t("messages.admin.apiTokens.resourcesRequired") }}
+    </p>
+    <p v-else-if="resourceError" class="text-danger api-token-form-error">
+      {{ resourceError }}
     </p>
     <FormActions
       :submitting="submitting"

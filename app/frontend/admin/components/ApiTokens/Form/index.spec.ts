@@ -82,17 +82,50 @@ describe("AdminApiTokensForm", () => {
       wrapper
         .findComponent({ name: "AdminUsersResourceAccess" })
         .props("available"),
-    ).toEqual(["feedback", "users"]);
+    ).toEqual(expect.arrayContaining(["feedback", "users"]));
   });
 
-  it("offers every privilege to a super admin", async () => {
+  it("offers a super admin every privilege a token can use", async () => {
     const wrapper = await mountForm(true);
 
-    expect(
-      wrapper
-        .findComponent({ name: "AdminUsersResourceAccess" })
-        .props("available"),
-    ).toBeUndefined();
+    const available = wrapper
+      .findComponent({ name: "AdminUsersResourceAccess" })
+      .props("available");
+    expect(available).toContain("workers");
+    expect(available).not.toContain("admins");
+    expect(available).not.toContain("oauth_applications");
+  });
+
+  it("shows the server's reason a resource was refused", async () => {
+    mutateAsync.mockRejectedValueOnce(
+      Object.assign(new Error("Request failed"), {
+        isAxiosError: true,
+        response: {
+          data: {
+            code: "api_tokens.create",
+            message: "API token could not be created.",
+            errors: [
+              {
+                attribute: "resourceAccess",
+                messages: [
+                  {
+                    code: "not_held",
+                    message: "lists privileges you do not hold: users",
+                  },
+                ],
+              },
+            ],
+          },
+        },
+      }),
+    );
+    const wrapper = await mountForm();
+    await fill(wrapper, ["users"]);
+
+    await submit(wrapper);
+
+    expect(wrapper.text()).toContain("lists privileges you do not hold: users");
+    expect(wrapper.emitted("created")).toBeUndefined();
   });
 
   it("creates a read-only token for 90 days by default", async () => {

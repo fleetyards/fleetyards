@@ -67,6 +67,18 @@ describe("AdminApiTokensList", () => {
     });
   });
 
+  it("keeps the token listed when revoking fails", async () => {
+    mutateAsync.mockRejectedValueOnce(new Error("Network Error"));
+    const wrapper = await mountWithDefaults(Component, {
+      props: { tokens: [token()] },
+    });
+
+    wrapper.findComponent({ name: "BtnConfirm" }).vm.$emit("confirm");
+    await flushPromises();
+
+    expect(wrapper.text()).not.toContain("Token revoked.");
+  });
+
   it("offers no revoke on a revoked token", async () => {
     const wrapper = await mountWithDefaults(Component, {
       props: { tokens: [token({ revoked: true })] },
