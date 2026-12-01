@@ -35,6 +35,7 @@ const api = vi.hoisted(() => ({
   }[],
   noTargets: false,
   hangarEnabled: true,
+  destinations: [] as Record<string, unknown>[],
 }));
 
 // The hooks, not the fetchers: a generated hook calls its own fetcher from
@@ -48,6 +49,9 @@ vi.mock("@/services/fyApi", async (importOriginal) => {
     useCreateHangarInventoryItem: () => ({ mutateAsync: api.create }),
     useCreateVehicleInventoryItem: () => ({ mutateAsync: api.createVehicle }),
     useCreateFleetInventoryItem: () => ({ mutateAsync: api.createFleet }),
+    useHangarContractDestinations: () => ({
+      data: computed(() => api.destinations),
+    }),
     // A recipe makes the Bulwark and nothing else.
     useBlueprints: vi.fn(
       (params: { value: { q: { craftableIdEq?: string } } }) => ({
@@ -161,6 +165,7 @@ beforeEach(() => {
   ];
   api.noTargets = false;
   api.hangarEnabled = true;
+  api.destinations = [];
 });
 
 const mount = async () => {
@@ -320,6 +325,49 @@ describe("LogisticsInventoryItemModal", () => {
         }),
       }),
     );
+  });
+
+  describe("towards a contract", () => {
+    const ownContract = {
+      contractId: "c-1",
+      contractTitle: "Buy Bulwarks",
+      contractSlug: "buy-bulwarks",
+      fleetSlug: "crew",
+      fleetName: "Crew",
+      immediate: true,
+      destination: {
+        id: "inv-1",
+        slug: "cargo-hold",
+        name: "Cargo Hold",
+        holder: "user",
+      },
+    };
+
+    it("asks nothing when no contract delivers here", async () => {
+      const subject = await mount();
+
+      expect(
+        subject.find("[data-test='inventory-item-contract']").exists(),
+      ).toBe(false);
+    });
+
+    // Goods gathered straight into the destination count only when filed.
+    it("files the deposit under the contract picked", async () => {
+      api.destinations = [ownContract];
+      const subject = await mount();
+
+      await pick(subject, bulwark);
+      await subject.find("[data-test='input-quantity']").setValue("1");
+      await select(subject, "contract").vm.$emit("update:modelValue", "c-1");
+      await subject.find("form").trigger("submit");
+      await flushPromises();
+
+      expect(api.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ contractId: "c-1" }),
+        }),
+      );
+    });
   });
 
   it("clears the item", async () => {
