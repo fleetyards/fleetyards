@@ -29,7 +29,6 @@
         },
         "tracks": "Filières de grades",
         "trackPlaceholder": "p. ex. Marine, Fusiliers marins, Industrie",
-        "expiredName": "%{name} (expirée)",
         "awardedBy": "par %{username}",
         "expiresOn": "expire le %{date}",
         "expiredOn": "expirée le %{date}",

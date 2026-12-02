@@ -29,7 +29,6 @@
         },
         "tracks": "Ranglaufbahnen",
         "trackPlaceholder": "z. B. Marine, Marineinfanterie, Industrie",
-        "expiredName": "%{name} (abgelaufen)",
         "awardedBy": "von %{username}",
         "expiresOn": "läuft ab am %{date}",
         "expiredOn": "abgelaufen am %{date}",

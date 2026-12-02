@@ -29,7 +29,6 @@
         },
         "tracks": "Carriere di grado",
         "trackPlaceholder": "es. Marina, Fanteria di marina, Industria",
-        "expiredName": "%{name} (scaduta)",
         "awardedBy": "da %{username}",
         "expiresOn": "scade il %{date}",
         "expiredOn": "scaduta il %{date}",

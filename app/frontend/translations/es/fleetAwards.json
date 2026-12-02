@@ -29,7 +29,6 @@
         },
         "tracks": "Carreras de rango",
         "trackPlaceholder": "p. ej. Armada, Infantería de marina, Industria",
-        "expiredName": "%{name} (caducada)",
         "awardedBy": "por %{username}",
         "expiresOn": "caduca el %{date}",
         "expiredOn": "caducó el %{date}",

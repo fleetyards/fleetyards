@@ -29,7 +29,6 @@
         },
         "tracks": "军衔路线",
         "trackPlaceholder": "例如：海军、陆战队、工业",
-        "expiredName": "%{name}（已到期）",
         "awardedBy": "由 %{username} 授予",
         "expiresOn": "%{date} 到期",
         "expiredOn": "已于 %{date} 到期",

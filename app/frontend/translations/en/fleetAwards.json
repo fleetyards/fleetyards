@@ -29,7 +29,6 @@
         },
         "tracks": "Rank tracks",
         "trackPlaceholder": "e.g. Navy, Marines, Industry",
-        "expiredName": "%{name} (expired)",
         "awardedBy": "by %{username}",
         "expiresOn": "expires %{date}",
         "expiredOn": "expired %{date}",
