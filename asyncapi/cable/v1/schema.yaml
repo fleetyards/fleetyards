@@ -2279,6 +2279,8 @@ components:
           type: boolean
         publicFleetStats:
           type: boolean
+        publicAwards:
+          type: boolean
         alliesFleet:
           type: boolean
         alliesFleetStats:
@@ -2355,6 +2357,7 @@ components:
       - slug
       - publicFleet
       - publicFleetStats
+      - publicAwards
       - alliesFleet
       - alliesFleetStats
       - alliesFleetMembers
@@ -2429,6 +2432,11 @@ components:
           type: array
           items:
             "$ref": "#/components/schemas/FleetSquadronRef"
+        awards:
+          type: array
+          items:
+            "$ref": "#/components/schemas/FleetMemberAwardRef"
+          description: Present for fellow members while the fleet uses awards
         shipsFilter:
           "$ref": "#/components/schemas/FleetMembershipShipsFilterEnum"
         hangarGroupId:
@@ -2525,6 +2533,28 @@ components:
       - fleetName
       - createdAt
       - updatedAt
+    FleetMemberAwardRef:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        awardId:
+          type: string
+          format: uuid
+        expiresAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        expired:
+          type: boolean
+      additionalProperties: false
+      required:
+      - id
+      - awardId
+      - expiresAt
+      - expired
     FleetMembershipBlueprintsFilterEnum:
       type: string
       enum:
