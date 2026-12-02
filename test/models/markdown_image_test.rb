@@ -100,6 +100,7 @@ class MarkdownImageTest < ActiveSupport::TestCase
   # unless it is listed here. A new one has to be registered, or the cleanup job
   # would delete the images embedded in it.
   NOT_MARKDOWN = {
+    "FleetAward" => %w[description],
     "FleetInventory" => %w[description],
     "FleetShoppingList" => %w[description],
     "FleetEventSlot" => %w[description],
