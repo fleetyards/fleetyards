@@ -15,6 +15,11 @@ class FleetEventSlotRequiredAwardTest < ActiveSupport::TestCase
     @ensign = create(:fleet_award, fleet: @fleet, kind: "rank", fleet_award_track: @navy, name: "Ensign")
     @lieutenant = create(:fleet_award, fleet: @fleet, kind: "rank", fleet_award_track: @navy, name: "Lieutenant")
     @commander = create(:fleet_award, fleet: @fleet, kind: "rank", fleet_award_track: @navy, name: "Commander")
+    Flipper.enable_actor("fleet_awards", @fleet)
+  end
+
+  teardown do
+    Flipper.disable("fleet_awards")
   end
 
   def grant(award, **options)
@@ -31,6 +36,13 @@ class FleetEventSlotRequiredAwardTest < ActiveSupport::TestCase
     signup = sign_up
     refute signup.valid?
     assert signup.errors.added?(:fleet_event_slot_id, :missing_awards, names: "Dropship Pilot")
+  end
+
+  test "requirements do not gate a fleet without the feature" do
+    @slot.update!(required_award_ids: [@dropship.id])
+    Flipper.disable_actor("fleet_awards", @fleet)
+
+    assert sign_up.valid?
   end
 
   test "a member holding the qualification can" do

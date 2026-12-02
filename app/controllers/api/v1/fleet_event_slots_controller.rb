@@ -63,8 +63,11 @@ module Api
       end
 
       private def slot_attrs
-        authorized(params, with: FleetEventSlotPolicy)
+        attrs = authorized(params, with: FleetEventSlotPolicy)
           .except(:slottable_type, :slottable_id)
+        return attrs if feature_enabled?("fleet_awards", (@slottable || @slot)&.fleet_event&.fleet)
+
+        attrs.except(:required_award_ids)
       end
 
       private def set_slottable

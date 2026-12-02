@@ -28,6 +28,16 @@ class Api::V1::FleetEventSlotsRequiredAwardsTest < ActionDispatch::IntegrationTe
     assert_equal [@helmsman.id], response.parsed_body["requiredAwardIds"]
   end
 
+  test "a fleet without the feature cannot set slot requirements" do
+    Flipper.disable("fleet_awards")
+    sign_in @admin
+
+    put "/api/v1/fleet-event-slots/#{@slot.id}", params: {requiredAwardIds: [@helmsman.id]}, as: :json
+
+    assert_response :ok
+    assert_empty @slot.reload.required_award_ids
+  end
+
   test "a member without the award is told what the slot needs" do
     @slot.update!(required_award_ids: [@helmsman.id])
 
