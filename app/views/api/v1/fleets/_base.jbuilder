@@ -16,6 +16,7 @@ json.description fleet.description
 json.slug fleet.slug
 json.public_fleet fleet.public_fleet
 json.public_fleet_stats fleet.public_fleet_stats
+json.public_awards fleet.public_awards
 json.allies_fleet fleet.allies_fleet
 json.allies_fleet_stats fleet.allies_fleet_stats
 json.allies_fleet_members fleet.allies_fleet_members

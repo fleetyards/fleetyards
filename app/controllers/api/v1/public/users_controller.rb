@@ -14,6 +14,28 @@ module Api
 
         def show
           @show_presence = presence_visible?
+          @fleet_awards = public_fleet_awards
+        end
+
+        # Only where both agreed: the fleet shares its awards, and the member
+        # shows theirs. Either alone would reveal a membership the roster keeps
+        # private.
+        private def public_fleet_awards
+          return unless @user.public_fleet_awards?
+
+          memberships = ::FleetMembership.kept.accepted
+            .joins(:fleet).merge(::Fleet.kept.where(public_awards: true))
+            .where(user_id: @user.id)
+            .includes(fleet: {logo_attachment: :blob}, fleet_membership_awards: {fleet_award: {icon_attachment: :blob}})
+
+          memberships.filter_map do |membership|
+            next unless feature_enabled?("fleet_awards", membership.fleet)
+
+            held = membership.fleet_membership_awards.reject(&:expired?)
+            next if held.empty?
+
+            [membership.fleet, held.sort_by { |entry| [entry.fleet_award.kind, entry.fleet_award.rank] }]
+          end
         end
 
         # Whether somebody is around is for the people who might go and find

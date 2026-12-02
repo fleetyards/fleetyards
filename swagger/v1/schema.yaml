@@ -22802,6 +22802,45 @@ paths:
           "$ref": "#/components/responses/SchemaValidationError"
     parameters:
     - "$ref": "#/components/parameters/ScDataSourceParameter"
+  "/public/fleets/{fleetSlug}/awards":
+    parameters:
+    - name: fleetSlug
+      in: path
+      schema:
+        type: string
+      description: Fleet slug
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    get:
+      summary: Public Fleet Awards
+      tags:
+      - FleetAwards
+      operationId: publicFleetAwards
+      security:
+      - {}
+      - SessionCookie: []
+      - Oauth2:
+        - fleet
+        - fleet:read
+      - OpenId:
+        - fleet
+        - fleet:read
+      responses:
+        '200':
+          description: successful - the awards and how many members hold each, never
+            who
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/PublicFleetAwardsList"
+        '404':
+          description: not found - the fleet does not share its awards
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
   "/public/fleets/{fleetSlug}/squadrons":
     parameters:
     - name: fleetSlug
@@ -33443,6 +33482,8 @@ components:
           type: boolean
         publicFleetStats:
           type: boolean
+        publicAwards:
+          type: boolean
         alliesFleet:
           type: boolean
         alliesFleetStats:
@@ -33519,6 +33560,7 @@ components:
       - slug
       - publicFleet
       - publicFleetStats
+      - publicAwards
       - alliesFleet
       - alliesFleetStats
       - alliesFleetMembers
@@ -40302,6 +40344,10 @@ components:
           type: boolean
         publicFleetStats:
           type: boolean
+        publicAwards:
+          type: boolean
+          description: List the fleet's awards and how many hold each on its public
+            page
         alliesFleet:
           type: boolean
         alliesFleetStats:
@@ -54021,6 +54067,86 @@ components:
       - modelName
       - modelSlug
       title: PublicFlagship
+    PublicFleetAward:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          "$ref": "#/components/schemas/FleetAwardKindEnum"
+        name:
+          type: string
+        description:
+          type:
+          - string
+          - 'null'
+        color:
+          type:
+          - string
+          - 'null'
+        symbol:
+          "$ref": "#/components/schemas/NullableFleetAwardSymbolEnum"
+        trackId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        catalogueKey:
+          type:
+          - string
+          - 'null'
+        icon:
+          anyOf:
+          - "$ref": "#/components/schemas/MediaFile"
+          - type: 'null'
+        holderCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      additionalProperties: false
+      required:
+      - id
+      - kind
+      - name
+      - description
+      - color
+      - symbol
+      - trackId
+      - catalogueKey
+      - icon
+      - holderCount
+      - createdAt
+      - updatedAt
+      title: PublicFleetAward
+    PublicFleetAwardsList:
+      type: object
+      properties:
+        tracks:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              name:
+                type: string
+            required:
+            - id
+            - name
+        items:
+          type: array
+          items:
+            "$ref": "#/components/schemas/PublicFleetAward"
+      required:
+      - tracks
+      - items
+      title: PublicFleetAwardsList
     PublicFleetSquadron:
       type: object
       properties:
@@ -56785,6 +56911,8 @@ components:
           "$ref": "#/components/schemas/NullableVehicleSortEnum"
         publicWishlist:
           type: boolean
+        publicFleetAwards:
+          type: boolean
         publicWishlistUrl:
           type: string
         friendsHangar:
@@ -56863,6 +56991,7 @@ components:
       - publicHangarStats
       - hangarDefaultSort
       - publicWishlist
+      - publicFleetAwards
       - friendsHangar
       - friendsHangarStats
       - friendsWishlist
@@ -56982,6 +57111,41 @@ components:
       items:
         "$ref": "#/components/schemas/UserFeature"
       title: UserFeaturesList
+    UserFleetAwards:
+      type: object
+      properties:
+        fleet:
+          type: object
+          properties:
+            name:
+              type: string
+            slug:
+              type: string
+            logo:
+              anyOf:
+              - "$ref": "#/components/schemas/MediaFile"
+              - type: 'null'
+          required:
+          - name
+          - slug
+          - logo
+        awards:
+          type: array
+          items:
+            type: object
+            properties:
+              award:
+                "$ref": "#/components/schemas/FleetAward"
+              awardedAt:
+                type: string
+                format: date-time
+            required:
+            - award
+            - awardedAt
+      required:
+      - fleet
+      - awards
+      title: UserFleetAwards
     UserPublic:
       type: object
       properties:
@@ -57015,6 +57179,12 @@ components:
           "$ref": "#/components/schemas/NullableVehicleSortEnum"
         publicWishlist:
           type: boolean
+        fleetAwards:
+          type: array
+          items:
+            "$ref": "#/components/schemas/UserFleetAwards"
+          description: Present when the member shows awards from fleets that share
+            theirs
         supporter:
           type: boolean
         maintainer:
@@ -57189,6 +57359,9 @@ components:
           "$ref": "#/components/schemas/NullableVehicleSortEnum"
         publicWishlist:
           type: boolean
+        publicFleetAwards:
+          type: boolean
+          description: Show awards from fleets that share theirs on the public profile
         friendsHangar:
           type: boolean
         friendsHangarStats:

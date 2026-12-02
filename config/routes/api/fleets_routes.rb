@@ -268,6 +268,8 @@ namespace :public do
 
     resources :fleet_squadrons, path: "squadrons", param: :slug, only: %i[index show]
 
+    resources :fleet_awards, path: "awards", only: %i[index]
+
     resource :fleet_stats, path: "stats", only: %i[] do
       get "vehicles", to: "fleet_stats#vehicles"
       get "model-counts", to: "fleet_stats#model_counts"

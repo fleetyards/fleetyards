@@ -45,6 +45,7 @@ json.public_hangar_loaners user.public_hangar_loaners
 json.public_hangar_stats user.public_hangar_stats
 json.hangar_default_sort user.hangar_default_sort
 json.public_wishlist user.public_wishlist
+json.public_fleet_awards user.public_fleet_awards
 json.public_wishlist_url user.public_wishlist_url
 json.friends_hangar user.friends_hangar
 json.friends_hangar_stats user.friends_hangar_stats

@@ -27,6 +27,7 @@ module V1
             publicHangarStats: {type: :boolean},
             hangarDefaultSort: ::V1::Schemas::Enums::NullableVehicleSortEnum,
             publicWishlist: {type: :boolean},
+            publicFleetAwards: {type: :boolean, description: "Show awards from fleets that share theirs on the public profile"},
             friendsHangar: {type: :boolean},
             friendsHangarStats: {type: :boolean},
             friendsWishlist: {type: :boolean},

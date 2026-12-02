@@ -7,6 +7,30 @@ json.partial! "api/v1/public/users/user", user: @user
 online = online_status_for(@user) if @show_presence
 json.online online unless online.nil?
 
+# Outside the cached fragment: the awards depend on the fleets' settings as
+# well as the member's own, and granting one does not touch the user.
+if @fleet_awards
+  json.fleet_awards @fleet_awards do |(fleet, held)|
+    json.fleet do
+      json.name fleet.name
+      json.slug fleet.slug
+      if fleet.logo.attached?
+        json.logo do
+          json.partial! "api/v1/shared/file", record: fleet, attr: :logo
+        end
+      else
+        json.logo nil
+      end
+    end
+    json.awards held do |entry|
+      json.award do
+        json.partial! "api/v1/fleet_awards/fleet_award", fleet_award: entry.fleet_award
+      end
+      json.awarded_at entry.awarded_at.utc.iso8601
+    end
+  end
+end
+
 # Outside the cached fragment too: saving the outfit's pieces does not touch
 # the user.
 if (outfit = @user.default_outfit)
