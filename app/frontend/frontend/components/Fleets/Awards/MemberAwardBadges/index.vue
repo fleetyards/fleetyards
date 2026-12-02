@@ -132,7 +132,11 @@ const tooltip = computed(() =>
       class="member-award-badges__chip"
       :data-test="`member-award-${badge.award.id}`"
     >
-      <AwardMark :award="badge.award" :muted="badge.expired" />
+      <AwardMark
+        class="member-award-badges__mark"
+        :award="badge.award"
+        :muted="badge.expired"
+      />
     </span>
     <span
       v-if="hiddenCount"
@@ -162,13 +166,18 @@ const tooltip = computed(() =>
   place-items: center;
   width: 1.75em;
   height: 1.75em;
-  background: var(--color-surface);
+  background: var(--color-gray-darker, #272b30);
   border: 1px solid var(--color-edge-soft);
   border-radius: 50%;
+  overflow: hidden;
 
   & + & {
-    margin-left: -0.6em;
+    margin-left: -0.45em;
   }
+}
+
+.member-award-badges__mark {
+  font-size: 0.8em;
 }
 
 .member-award-badges__more {
