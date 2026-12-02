@@ -34,7 +34,7 @@ module Api
             held = membership.fleet_membership_awards.reject(&:expired?)
             next if held.empty?
 
-            [membership.fleet, held.sort_by { |entry| [entry.fleet_award.kind, entry.fleet_award.rank] }]
+            [membership.fleet, held.sort_by { |entry| entry.fleet_award.display_sort_key }]
           end
         end
 

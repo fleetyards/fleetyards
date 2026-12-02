@@ -29,6 +29,23 @@ class Api::V1::PublicUsersFleetAwardsTest < ActionDispatch::IntegrationTest
     assert_equal ["Dropship Pilot"], entry["awards"].map { |held| held.dig("award", "name") }
   end
 
+  test "ranks come first, each track's steps together, then qualifications and commendations" do
+    membership = @fleet.fleet_memberships.find_by!(user: @pilot)
+    navy = create(:fleet_award_track, fleet: @fleet, name: "Navy")
+    marines = create(:fleet_award_track, fleet: @fleet, name: "Marines")
+    ranks = [
+      create(:fleet_award, fleet: @fleet, kind: "rank", fleet_award_track: navy, name: "Ensign"),
+      create(:fleet_award, fleet: @fleet, kind: "rank", fleet_award_track: marines, name: "Private")
+    ]
+    medal = create(:fleet_award, fleet: @fleet, kind: "commendation", name: "Medal of Valor")
+    [*ranks, medal].each { |award| create(:fleet_membership_award, fleet_membership: membership, fleet_award: award) }
+
+    names = profile["fleetAwards"].sole["awards"].map { |held| held.dig("award", "name") }
+
+    assert_equal ["Dropship Pilot", "Medal of Valor"], names.last(2)
+    assert_equal %w[Ensign Private].sort, names.first(2).sort
+  end
+
   test "nothing shows while the member keeps them private" do
     @pilot.update!(public_fleet_awards: false)
 

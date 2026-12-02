@@ -10,6 +10,9 @@ class FleetAward < ApplicationRecord
   has_paper_trail on: ::VersionedItem::RECORDED_EVENTS
 
   KINDS = %w[qualification commendation rank].freeze
+  # How a member's awards are shown: ranks, then qualifications, then
+  # commendations.
+  DISPLAY_ORDER = %w[rank qualification commendation].freeze
 
   # Font Awesome names, so an award has a mark before anybody uploads one, plus
   # the ship glyphs the frontend draws itself. A list rather than free text,
@@ -87,6 +90,11 @@ class FleetAward < ApplicationRecord
 
   def commendation?
     kind == "commendation"
+  end
+
+  # Kind first, then each track's steps together in order.
+  def display_sort_key
+    [DISPLAY_ORDER.index(kind), rank_group.to_s, rank.to_s]
   end
 
   private def set_rank_group
