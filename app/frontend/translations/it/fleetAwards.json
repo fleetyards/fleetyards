@@ -39,7 +39,13 @@
         "settingsHint": "Le qualifiche, gli encomi e i gradi che la tua flotta assegna. Parti dal catalogo o crea i tuoi.",
         "requires": "Richiede %{name}",
         "requiredAwards": "Riconoscimenti richiesti",
-        "slotRequirementsHint": "I membri hanno bisogno di tutti questi per iscriversi a questo posto. Un grado ammette anche chi è un gradino più in alto. Gli ufficiali possono comunque assegnare chiunque."
+        "slotRequirementsHint": "I membri hanno bisogno di tutti questi per iscriversi a questo posto. Un grado ammette anche chi è un gradino più in alto. Gli ufficiali possono comunque assegnare chiunque.",
+        "publicAwards": "Mostra i riconoscimenti nella pagina pubblica della flotta",
+        "publicAwardsHint": "Elenca i riconoscimenti e quanti membri li hanno. Chi li ha resta privato, a meno che un membro non scelga di mostrare i propri.",
+        "publicFleetAwards": "Mostra i miei riconoscimenti di flotta nel profilo",
+        "publicFleetAwardsHint": "Solo i riconoscimenti delle flotte che condividono i propri pubblicamente.",
+        "holders": "%{count} assegnati",
+        "heldSince": "%{name}, dal %{date}"
       },
       "headlines": {
         "memberAwards": "Riconoscimenti di %{name}",

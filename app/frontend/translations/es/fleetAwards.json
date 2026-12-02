@@ -39,7 +39,13 @@
         "settingsHint": "Las cualificaciones, menciones y rangos que otorga tu flota. Empieza con el catálogo o crea las tuyas.",
         "requires": "Requiere %{name}",
         "requiredAwards": "Distinciones requeridas",
-        "slotRequirementsHint": "Los miembros necesitan todas ellas para apuntarse a este puesto. Un rango también admite a quien esté un escalón por encima. Los oficiales pueden asignar a cualquiera igualmente."
+        "slotRequirementsHint": "Los miembros necesitan todas ellas para apuntarse a este puesto. Un rango también admite a quien esté un escalón por encima. Los oficiales pueden asignar a cualquiera igualmente.",
+        "publicAwards": "Mostrar las distinciones en la página pública de la flota",
+        "publicAwardsHint": "Muestra las distinciones y cuántos miembros tienen cada una. Quién las tiene sigue siendo privado salvo que un miembro decida mostrar las suyas.",
+        "publicFleetAwards": "Mostrar mis distinciones de flota en mi perfil",
+        "publicFleetAwardsHint": "Solo distinciones de flotas que comparten las suyas públicamente.",
+        "holders": "%{count} otorgadas",
+        "heldSince": "%{name}, desde %{date}"
       },
       "headlines": {
         "memberAwards": "Distinciones de %{name}",

@@ -39,7 +39,13 @@
         "settingsHint": "Die Qualifikationen, Belobigungen und Ränge, die deine Flotte vergibt. Starte mit dem Katalog oder lege eigene an.",
         "requires": "Erfordert %{name}",
         "requiredAwards": "Erforderliche Auszeichnungen",
-        "slotRequirementsHint": "Mitglieder brauchen jede davon, um sich für diesen Platz anzumelden. Ein Rang lässt auch alle mit höherer Stufe zu. Offiziere können trotzdem jeden einteilen."
+        "slotRequirementsHint": "Mitglieder brauchen jede davon, um sich für diesen Platz anzumelden. Ein Rang lässt auch alle mit höherer Stufe zu. Offiziere können trotzdem jeden einteilen.",
+        "publicAwards": "Auszeichnungen auf der öffentlichen Flottenseite zeigen",
+        "publicAwardsHint": "Zeigt die Auszeichnungen und wie viele Mitglieder sie halten. Wer sie hält, bleibt privat, außer ein Mitglied zeigt seine selbst.",
+        "publicFleetAwards": "Meine Flottenauszeichnungen im Profil zeigen",
+        "publicFleetAwardsHint": "Nur Auszeichnungen von Flotten, die ihre öffentlich teilen.",
+        "holders": "%{count} vergeben",
+        "heldSince": "%{name}, seit %{date}"
       },
       "headlines": {
         "memberAwards": "Auszeichnungen von %{name}",

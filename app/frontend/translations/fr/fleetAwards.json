@@ -39,7 +39,13 @@
         "settingsHint": "Les qualifications, citations et grades que décerne ta flotte. Pars du catalogue ou crée les tiennes.",
         "requires": "Nécessite %{name}",
         "requiredAwards": "Distinctions requises",
-        "slotRequirementsHint": "Les membres ont besoin de chacune d'elles pour s'inscrire à cette place. Un grade admet aussi ceux d'un échelon supérieur. Les officiers peuvent quand même y placer n'importe qui."
+        "slotRequirementsHint": "Les membres ont besoin de chacune d'elles pour s'inscrire à cette place. Un grade admet aussi ceux d'un échelon supérieur. Les officiers peuvent quand même y placer n'importe qui.",
+        "publicAwards": "Afficher les distinctions sur la page publique de la flotte",
+        "publicAwardsHint": "Liste les distinctions et le nombre de membres qui détiennent chacune. Qui les détient reste privé, sauf si un membre choisit d'afficher les siennes.",
+        "publicFleetAwards": "Afficher mes distinctions de flotte sur mon profil",
+        "publicFleetAwardsHint": "Uniquement les distinctions des flottes qui partagent les leurs publiquement.",
+        "holders": "%{count} décernées",
+        "heldSince": "%{name}, depuis le %{date}"
       },
       "headlines": {
         "memberAwards": "Distinctions de %{name}",

@@ -39,7 +39,13 @@
         "settingsHint": "你的舰队授予的资格认证、嘉奖和军衔。可以从目录开始，也可以自行创建。",
         "requires": "需要 %{name}",
         "requiredAwards": "所需奖项",
-        "slotRequirementsHint": "成员必须具备以下全部奖项才能报名此位置。军衔要求也允许更高一级的成员报名。军官仍可直接安排任何人。"
+        "slotRequirementsHint": "成员必须具备以下全部奖项才能报名此位置。军衔要求也允许更高一级的成员报名。军官仍可直接安排任何人。",
+        "publicAwards": "在舰队公开页面显示奖项",
+        "publicAwardsHint": "列出各奖项以及持有人数。持有者名单保持私密，除非成员自己选择公开。",
+        "publicFleetAwards": "在我的个人资料中显示舰队奖项",
+        "publicFleetAwardsHint": "仅显示公开分享奖项的舰队的奖项。",
+        "holders": "已授予 %{count} 人",
+        "heldSince": "%{name}，自 %{date} 起"
       },
       "headlines": {
         "memberAwards": "%{name} 的奖项",

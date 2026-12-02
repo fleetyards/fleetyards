@@ -39,7 +39,13 @@
         "settingsHint": "The qualifications, commendations and ranks your fleet hands out. Start from the catalogue or create your own.",
         "requires": "Requires %{name}",
         "requiredAwards": "Required awards",
-        "slotRequirementsHint": "Members need every one of these to sign up for this slot. A rank also lets in anyone a step higher. Officers can still place anybody."
+        "slotRequirementsHint": "Members need every one of these to sign up for this slot. A rank also lets in anyone a step higher. Officers can still place anybody.",
+        "publicAwards": "Show awards on the public fleet page",
+        "publicAwardsHint": "Lists the awards and how many members hold each. Who holds them stays private unless a member chooses to show theirs.",
+        "publicFleetAwards": "Show my fleet awards on my profile",
+        "publicFleetAwardsHint": "Only awards from fleets that share theirs publicly.",
+        "holders": "%{count} held",
+        "heldSince": "%{name}, since %{date}"
       },
       "headlines": {
         "memberAwards": "Awards of %{name}",

@@ -12,6 +12,7 @@ import BtnGroup from "@/shared/components/base/BtnGroup/index.vue";
 import Loader from "@/shared/components/Loader/index.vue";
 import Empty from "@/shared/components/Empty/index.vue";
 import AwardMark from "@/frontend/components/Fleets/Awards/AwardMark/index.vue";
+import FormToggle from "@/shared/components/base/FormToggle/index.vue";
 import { HeadingLevelEnum } from "@/shared/components/base/Heading/types";
 import { BtnSizesEnum, BtnTonesEnum } from "@/shared/components/base/Btn/types";
 import { AppConfirmTonesEnum } from "@/shared/components/AppConfirm/types";
@@ -25,6 +26,7 @@ import {
   useDestroyFleetAwardTrack,
   useMoveFleetAward,
   useMoveFleetAwardTrack,
+  useUpdateFleet,
   type Fleet,
   type FleetAward,
   type FleetAwardKindEnum,
@@ -46,6 +48,37 @@ const comlink = useComlink();
 const { displaySuccess, displayAlert, displayConfirm } = useAppNotifications();
 
 const fleetSlug = computed(() => props.fleet.slug);
+
+// The switch belongs to the fleet's own settings, so it is offered to those
+// who may change them, not to everyone who manages awards.
+const canShare = computed(
+  () => props.membership.capabilities?.updateFleet ?? false,
+);
+
+const sharing = ref(false);
+
+const shareToggleKey = ref(0);
+
+const updateFleetMutation = useUpdateFleet();
+
+// Saved on the switch itself, like the fleet's other single settings.
+const onShareToggle = async (value: boolean) => {
+  sharing.value = true;
+
+  await updateFleetMutation
+    .mutateAsync({ slug: fleetSlug.value, data: { publicAwards: value } })
+    .then(() => {
+      displaySuccess({ text: t("messages.fleet.update.success") });
+      comlink.emit("fleet-update");
+    })
+    .catch(() => {
+      shareToggleKey.value += 1;
+      displayAlert({ text: t("messages.fleet.update.failure") });
+    })
+    .finally(() => {
+      sharing.value = false;
+    });
+};
 
 const {
   data: awardsData,
@@ -221,6 +254,18 @@ const destroyTrack = (track: FleetAwardTrack) => {
         {{ t("fleetAwards.actions.catalogue") }}
       </Btn>
     </div>
+
+    <FormToggle
+      v-if="canShare"
+      :key="shareToggleKey"
+      :model-value="fleet.publicAwards"
+      name="publicAwards"
+      :label="t('fleetAwards.labels.publicAwards')"
+      :info="t('fleetAwards.labels.publicAwardsHint')"
+      :disabled="sharing"
+      data-test="settings-public-awards"
+      @update:model-value="onShareToggle"
+    />
 
     <Loader :loading="isLoading" />
 

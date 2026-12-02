@@ -39,7 +39,13 @@
         "settingsHint": "你的艦隊授予的資格認證、嘉獎和軍銜。可以從目錄開始，也可以自行建立。",
         "requires": "需要 %{name}",
         "requiredAwards": "所需獎項",
-        "slotRequirementsHint": "成員必須具備以下全部獎項才能報名此位置。軍銜要求也允許更高一級的成員報名。軍官仍可直接安排任何人。"
+        "slotRequirementsHint": "成員必須具備以下全部獎項才能報名此位置。軍銜要求也允許更高一級的成員報名。軍官仍可直接安排任何人。",
+        "publicAwards": "在艦隊公開頁面顯示獎項",
+        "publicAwardsHint": "列出各獎項以及持有人數。持有者名單保持私密，除非成員自己選擇公開。",
+        "publicFleetAwards": "在我的個人資料中顯示艦隊獎項",
+        "publicFleetAwardsHint": "僅顯示公開分享獎項的艦隊的獎項。",
+        "holders": "已授予 %{count} 人",
+        "heldSince": "%{name}，自 %{date} 起"
       },
       "headlines": {
         "memberAwards": "%{name} 的獎項",
