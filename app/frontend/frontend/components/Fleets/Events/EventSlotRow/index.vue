@@ -30,6 +30,7 @@ import {
 } from "@/services/fyApi";
 import { vehicleMatchesShip } from "@/frontend/composables/useShipMatch";
 import { useI18n } from "@/shared/composables/useI18n";
+import { firstErrorMessageFrom } from "@/shared/utils/ApiErrors";
 import { useAppNotifications } from "@/shared/composables/useAppNotifications";
 import { useComlink } from "@/shared/composables/useComlink";
 import { useInstallPrompt } from "@/frontend/composables/useInstallPrompt";
@@ -258,8 +259,12 @@ const submitSignup = async () => {
     expanded.value = false;
     comlink.emit("fleet-event-signup-changed");
     installPrompt.offer("eventSignup");
-  } catch {
-    displayAlert({ text: t("messages.fleets.eventSignup.create.failure") });
+  } catch (error) {
+    displayAlert({
+      text:
+        firstErrorMessageFrom(error) ??
+        t("messages.fleets.eventSignup.create.failure"),
+    });
   }
 };
 </script>
