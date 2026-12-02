@@ -115,6 +115,17 @@ zh-TW:
       create: 無法建立庫存。
       update: 無法更新庫存。
       destroy: 無法刪除庫存。
+    fleet_award_tracks:
+      create: 無法建立軍銜路線。
+      update: 無法更新軍銜路線。
+      destroy: 無法刪除軍銜路線。
+    fleet_awards:
+      create: 無法建立獎項。
+      update: 無法更新獎項。
+      destroy: 無法刪除獎項。
+      adopt: 無法從目錄中採用獎項。
+    fleet_membership_awards:
+      create: 無法授予獎項。
     fleet_squadron_members:
       create: 無法將成員新增至中隊。
       destroy: 無法將成員從中隊移除。

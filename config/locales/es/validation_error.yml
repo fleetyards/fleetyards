@@ -119,6 +119,17 @@ es:
       create: No se pudo crear el inventario.
       update: No se pudo actualizar el inventario.
       destroy: No se pudo eliminar el inventario.
+    fleet_award_tracks:
+      create: No se pudo crear la carrera de rango.
+      update: No se pudo actualizar la carrera de rango.
+      destroy: No se pudo eliminar la carrera de rango.
+    fleet_awards:
+      create: No se pudo crear la distinción.
+      update: No se pudo actualizar la distinción.
+      destroy: No se pudo eliminar la distinción.
+      adopt: No se pudieron adoptar las distinciones del catálogo.
+    fleet_membership_awards:
+      create: No se pudo otorgar la distinción.
     fleet_squadron_members:
       create: No se pudo añadir el miembro al escuadrón.
       destroy: No se pudo quitar el miembro del escuadrón.

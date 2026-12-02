@@ -116,6 +116,17 @@ it:
       create: Impossibile creare l'inventario.
       update: Impossibile aggiornare l'inventario.
       destroy: Impossibile eliminare l'inventario.
+    fleet_award_tracks:
+      create: Impossibile creare la carriera di grado.
+      update: Impossibile aggiornare la carriera di grado.
+      destroy: Impossibile eliminare la carriera di grado.
+    fleet_awards:
+      create: Impossibile creare il riconoscimento.
+      update: Impossibile aggiornare il riconoscimento.
+      destroy: Impossibile eliminare il riconoscimento.
+      adopt: Impossibile adottare i riconoscimenti dal catalogo.
+    fleet_membership_awards:
+      create: Impossibile conferire il riconoscimento.
     fleet_squadron_members:
       create: Impossibile aggiungere il membro allo squadrone.
       destroy: Impossibile rimuovere il membro dallo squadrone.

@@ -116,6 +116,17 @@ fr:
       create: L'inventaire n'a pas pu être créé.
       update: L'inventaire n'a pas pu être mis à jour.
       destroy: L'inventaire n'a pas pu être détruit.
+    fleet_award_tracks:
+      create: "La filière de grades n'a pas pu être créée."
+      update: "La filière de grades n'a pas pu être mise à jour."
+      destroy: "La filière de grades n'a pas pu être supprimée."
+    fleet_awards:
+      create: "La distinction n'a pas pu être créée."
+      update: "La distinction n'a pas pu être mise à jour."
+      destroy: "La distinction n'a pas pu être supprimée."
+      adopt: "Les distinctions n'ont pas pu être reprises du catalogue."
+    fleet_membership_awards:
+      create: "La distinction n'a pas pu être décernée."
     fleet_squadron_members:
       create: Le membre n'a pas pu être ajouté à l'escadron.
       destroy: Le membre n'a pas pu être retiré de l'escadron.
