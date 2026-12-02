@@ -110,6 +110,10 @@ module FleetAwardCatalogue
     created = []
 
     FleetAward.transaction do
+      # Two adoptions at once would both see a key as missing; the lock makes
+      # the second one find what the first created.
+      fleet.lock!
+
       Array(keys).uniq.each do |key|
         if (catalogue_track = track(key))
           created.concat(adopt_track!(fleet, catalogue_track))
