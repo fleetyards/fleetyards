@@ -1,0 +1,145 @@
+{
+  "de": {
+    "taskForces": {
+      "nav": "Einsatzverbände",
+      "headline": "Einsatzverbände",
+      "intro": "Schiffe, die ihre Besitzer freigegeben und in einem System stationiert haben. Einsätze dort setzen sie ein, ohne vorher etwas verlegen zu müssen.",
+      "unstationed": "Nicht stationiert",
+      "noShips": "Noch keine Schiffe stationiert.",
+      "briefing": "Briefing",
+      "status": {
+        "requested": "Wartet auf Besitzer"
+      },
+      "ship": {
+        "owner": "Besitzer %{username}",
+        "requestedFrom": "angefragt bei %{username}"
+      },
+      "theater": {
+        "label": "Einsatzgebiet · System",
+        "unstationedLabel": "Einsatzgebiet",
+        "taskForces": {
+          "one": "%{count} Einsatzverband",
+          "other": "%{count} Einsatzverbände"
+        },
+        "stationed": {
+          "one": "%{count} Schiff stationiert",
+          "other": "%{count} Schiffe stationiert"
+        },
+        "awaiting": {
+          "one": "%{count} wartet auf den Besitzer",
+          "other": "%{count} warten auf ihre Besitzer"
+        },
+        "ships": {
+          "one": "%{count} Schiff",
+          "other": "%{count} Schiffe"
+        },
+        "drydock": {
+          "one": "%{count} im Trockendock",
+          "other": "%{count} im Trockendock"
+        }
+      },
+      "readout": {
+        "taskForces": "Einsatzverbände",
+        "awaiting": "Wartet auf Besitzer",
+        "system": "Heimatsystem",
+        "ready": "Einsatzbereit",
+        "reserve": "In Reserve",
+        "drydock": "Im Trockendock"
+      },
+      "empty": {
+        "headline": "Noch keine Einsatzverbände",
+        "info": "Ein Einsatzverband hält Schiffe in einem System bereit, damit Einsätze dort sie einsetzen können, ohne vorher etwas zu verlegen."
+      },
+      "actions": {
+        "create": "Neuer Einsatzverband",
+        "sanction": "Schiff freigeben",
+        "sanctionSubmit": "Schiff freigeben",
+        "request": "Schiff anfragen",
+        "ask": "Anfragen",
+        "accept": "Annehmen",
+        "decline": "Ablehnen",
+        "cancelRequest": "Anfrage zurückziehen",
+        "withdraw": "Abziehen",
+        "remove": "Entfernen",
+        "destroy": "Einsatzverband löschen"
+      },
+      "modal": {
+        "newTitle": "Neuer Einsatzverband",
+        "editTitle": "Einsatzverband bearbeiten"
+      },
+      "fields": {
+        "name": "Name",
+        "home": "Stationiert bei",
+        "homeHint": "Wähle einen Ort aus der Liste. Sein System entscheidet, für welche Einsätze dieser Einsatzverband angeboten wird.",
+        "shortDescription": "Kurzbeschreibung",
+        "description": "Briefing"
+      },
+      "messages": {
+        "create": {
+          "success": "Einsatzverband erstellt.",
+          "failure": "Einsatzverband konnte nicht erstellt werden."
+        },
+        "update": {
+          "success": "Einsatzverband aktualisiert.",
+          "failure": "Einsatzverband konnte nicht aktualisiert werden."
+        },
+        "destroy": {
+          "success": "Einsatzverband gelöscht.",
+          "failure": "Einsatzverband konnte nicht gelöscht werden."
+        },
+        "sanction": {
+          "success": "Dein Schiff ist bei %{taskForce} stationiert.",
+          "failure": "Das Schiff konnte nicht stationiert werden."
+        },
+        "request": {
+          "success": "%{username} wurde um das Schiff gebeten.",
+          "failure": "Die Anfrage konnte nicht gesendet werden."
+        },
+        "accept": {
+          "success": "Dein Schiff ist stationiert.",
+          "failure": "Die Anfrage konnte nicht angenommen werden."
+        },
+        "remove": {
+          "failure": "Das Schiff konnte nicht entfernt werden."
+        },
+        "readiness": {
+          "failure": "Die Einsatzbereitschaft konnte nicht geändert werden."
+        }
+      },
+      "sanction": {
+        "title": "Für einen Einsatzverband freigeben",
+        "intro": "Dein Schiff bleibt im System des Einsatzverbands und die Flotte setzt es bei Einsätzen dort ein. Du kannst es jederzeit wieder abziehen.",
+        "ship": "Dein Schiff",
+        "taskForce": "Einsatzverband",
+        "visibility": "Flottenmitglieder sehen, dass %{ship} in %{system} stationiert ist. Der Ort in deinem Hangar bleibt privat.",
+        "visibilityUnstationed": "Flottenmitglieder sehen, dass %{ship} zu diesem Einsatzverband gehört. Der Ort in deinem Hangar bleibt privat.",
+        "noShips": "Du hast kein mit dieser Flotte geteiltes Schiff, das nicht schon stationiert ist."
+      },
+      "request": {
+        "title": "Schiff für %{taskForce} anfragen",
+        "intro": "Zuerst wird der Besitzer gefragt; das Schiff kommt dazu, sobald er annimmt.",
+        "search": "Schiffe suchen",
+        "asked": "Angefragt",
+        "noShips": "Kein Schiff zum Anfragen.",
+        "more": "Mehr Schiffe anzeigen",
+        "noneLoaded": "Keines dieser Schiffe kann angefragt werden. Zeige mehr an oder suche.",
+        "capped": "Suche, um Schiffe weiter unten in der Liste zu finden."
+      },
+      "ships": {
+        "title": "Schiffe",
+        "subtitle": "Bei diesem Einsatzverband stationiert, und die, die noch auf ihren Besitzer warten"
+      },
+      "readiness": {
+        "label": "Einsatzbereitschaft",
+        "ready": "Einsatzbereit",
+        "reserve": "Reserve",
+        "drydock": "Im Trockendock"
+      },
+      "notFound": {
+        "headline": "Einsatzverband nicht gefunden",
+        "info": "Er wurde vielleicht umbenannt oder gelöscht.",
+        "back": "Alle Einsatzverbände"
+      }
+    }
+  }
+}

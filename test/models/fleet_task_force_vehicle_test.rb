@@ -46,6 +46,18 @@ class FleetTaskForceVehicleTest < ActiveSupport::TestCase
     assert_includes entry.errors.details[:vehicle], {error: :not_owned}
   end
 
+  test "a loaner or a bundled snub is refused: it goes with its ship" do
+    [{loaner: true}, {bundled: true}].each do |flags|
+      snub = create(:vehicle, user: @owner)
+      snub.update_columns(vehicle_id: @vehicle.id, **flags)
+      FleetVehicle.find_or_create_by!(fleet: @fleet, vehicle: snub)
+      entry = build(:fleet_task_force_vehicle, fleet_task_force: @task_force, vehicle: snub.reload)
+
+      refute entry.valid?, flags.inspect
+      assert_includes entry.errors.details[:vehicle], {error: :goes_with_parent}
+    end
+  end
+
   test "asking for a ship tells its owner, and accepting tells whoever asked" do
     entry = create(:fleet_task_force_vehicle, fleet_task_force: @task_force, vehicle: @vehicle, status: "requested",
       requested_by: @fleet.fleet_memberships.find_by!(user: @officer))

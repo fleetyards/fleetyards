@@ -133,6 +133,7 @@ zh-CN:
       destroy: "无法删除特遣队。"
     fleet_task_force_vehicles:
       create: "无法将舰船加入特遣队。"
+      update: "无法更新战备状态。"
       accept: "无法驻扎该舰船。"
     fleet_squadron_flight_slots:
       candidates: "无法保存席位成员。"

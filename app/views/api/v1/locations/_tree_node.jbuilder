@@ -3,6 +3,7 @@
 json.location do
   json.partial! "api/v1/locations/link", location: node.location
   json.shown_on_starmap node.location.shown_on_starmap
+  json.position node.location.position if node.location.position.present?
   json.partial! "api/v1/locations/appearance", location: node.location
 end
 

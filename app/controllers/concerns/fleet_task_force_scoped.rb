@@ -10,7 +10,7 @@ module FleetTaskForceScoped
   ].freeze
 
   TASK_FORCE_PRELOADS = [
-    {home_location: [:parent, {system: :parent}]},
+    {home_location: [{parent: {parent: {parent: :parent}}}, {system: :parent}]},
     {fleet_task_force_vehicles: VEHICLE_PRELOADS}
   ].freeze
 

@@ -14,6 +14,7 @@ module V1
             properties: {
               id: {type: :string, format: :uuid},
               status: ::V1::Schemas::Enums::FleetTaskForceVehicleStatusEnum,
+              readiness: ::V1::Schemas::Enums::FleetTaskForceVehicleReadinessEnum,
               vehicle: ::V1::Schemas::Fleets::Squadrons::FleetSquadronVehicle,
               owner: ::V1::Schemas::UserRefWithAvatar,
               requestedByUsername: {type: [:string, :null]},
@@ -22,7 +23,7 @@ module V1
               updatedAt: {type: :string, format: "date-time"}
             },
             additionalProperties: false,
-            required: %w[id status vehicle owner createdAt updatedAt]
+            required: %w[id status readiness vehicle owner createdAt updatedAt]
           })
         end
       end

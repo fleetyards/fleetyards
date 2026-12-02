@@ -83,6 +83,10 @@
           "starmap": "%{fleet} Member Starmap",
           "health": "%{fleet} Member Health"
         },
+        "taskForces": {
+          "index": "%{fleet} Task Forces",
+          "show": "%{fleet} Task Force"
+        },
         "squadrons": {
           "index": "%{fleet} Squadrons",
           "overview": "%{fleet} Squadron Overview",

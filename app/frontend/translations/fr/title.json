@@ -83,6 +83,10 @@
           "starmap": "Carte stellaire des membres de %{fleet}",
           "health": "État des membres de %{fleet}"
         },
+        "taskForces": {
+          "index": "Forces opérationnelles de %{fleet}",
+          "show": "Force opérationnelle de %{fleet}"
+        },
         "squadrons": {
           "index": "Escadrons de %{fleet}",
           "overview": "Présentation de l'escadron de %{fleet}",

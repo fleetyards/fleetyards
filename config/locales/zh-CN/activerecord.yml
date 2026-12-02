@@ -642,6 +642,7 @@ zh-CN:
             vehicle:
               not_in_fleet: "必须已与舰队共享"
               not_owned: "必须是机库中的舰船，而不是愿望清单上的"
+              goes_with_parent: "随其所属的舰船一起行动"
             vehicle_id:
               already_stationed: "已驻扎在某个特遣队中"
         mission_ship:

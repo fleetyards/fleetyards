@@ -1,0 +1,145 @@
+{
+  "en": {
+    "taskForces": {
+      "nav": "Task Forces",
+      "headline": "Task Forces",
+      "intro": "Ships sanctioned by their owners and stationed in a system. Ops in that system field them without moving anything first.",
+      "unstationed": "Not stationed",
+      "noShips": "No ships stationed yet.",
+      "briefing": "Briefing",
+      "status": {
+        "requested": "Awaiting owner"
+      },
+      "ship": {
+        "owner": "owner %{username}",
+        "requestedFrom": "requested from %{username}"
+      },
+      "theater": {
+        "label": "Theater · System",
+        "unstationedLabel": "Theater",
+        "taskForces": {
+          "one": "%{count} Task Force",
+          "other": "%{count} Task Forces"
+        },
+        "stationed": {
+          "one": "%{count} ship stationed",
+          "other": "%{count} ships stationed"
+        },
+        "awaiting": {
+          "one": "%{count} awaiting its owner",
+          "other": "%{count} awaiting their owners"
+        },
+        "ships": {
+          "one": "%{count} ship",
+          "other": "%{count} ships"
+        },
+        "drydock": {
+          "one": "%{count} in drydock",
+          "other": "%{count} in drydock"
+        }
+      },
+      "readout": {
+        "taskForces": "Task Forces",
+        "awaiting": "Awaiting owner",
+        "system": "Home system",
+        "ready": "Ready",
+        "reserve": "In reserve",
+        "drydock": "In drydock"
+      },
+      "empty": {
+        "headline": "No Task Forces yet",
+        "info": "A Task Force keeps ships stationed in a system, so ops there can field them without moving anything first."
+      },
+      "actions": {
+        "create": "New Task Force",
+        "sanction": "Sanction a ship",
+        "sanctionSubmit": "Sanction ship",
+        "request": "Request a ship",
+        "ask": "Ask",
+        "accept": "Accept",
+        "decline": "Decline",
+        "cancelRequest": "Cancel request",
+        "withdraw": "Withdraw",
+        "remove": "Remove",
+        "destroy": "Delete Task Force"
+      },
+      "modal": {
+        "newTitle": "New Task Force",
+        "editTitle": "Edit Task Force"
+      },
+      "fields": {
+        "name": "Name",
+        "home": "Stationed at",
+        "homeHint": "Pick a place from the list. Its system decides which ops this Task Force is offered for.",
+        "shortDescription": "Short description",
+        "description": "Briefing"
+      },
+      "messages": {
+        "create": {
+          "success": "Task Force created.",
+          "failure": "Task Force could not be created."
+        },
+        "update": {
+          "success": "Task Force updated.",
+          "failure": "Task Force could not be updated."
+        },
+        "destroy": {
+          "success": "Task Force deleted.",
+          "failure": "Task Force could not be deleted."
+        },
+        "sanction": {
+          "success": "Your ship is stationed with %{taskForce}.",
+          "failure": "The ship could not be stationed."
+        },
+        "request": {
+          "success": "Asked %{username} for their ship.",
+          "failure": "The request could not be sent."
+        },
+        "accept": {
+          "success": "Your ship is stationed.",
+          "failure": "The request could not be accepted."
+        },
+        "remove": {
+          "failure": "The ship could not be taken out."
+        },
+        "readiness": {
+          "failure": "The readiness could not be changed."
+        }
+      },
+      "sanction": {
+        "title": "Sanction to a Task Force",
+        "intro": "Your ship stays in the Task Force's system and the fleet fields it for ops there. You can withdraw it at any time.",
+        "ship": "Your ship",
+        "taskForce": "Task Force",
+        "visibility": "Fleet members will see that %{ship} is stationed in %{system}. The location you keep in your hangar stays private.",
+        "visibilityUnstationed": "Fleet members will see that %{ship} belongs to this Task Force. The location you keep in your hangar stays private.",
+        "noShips": "You have no ship shared with this fleet that is not stationed already."
+      },
+      "request": {
+        "title": "Request a ship for %{taskForce}",
+        "intro": "The owner is asked first; the ship joins once they accept.",
+        "search": "Search ships",
+        "asked": "Asked",
+        "noShips": "No ship to ask for.",
+        "more": "Show more ships",
+        "noneLoaded": "None of these ships can be asked for. Show more or search.",
+        "capped": "Search to find ships further down the list."
+      },
+      "ships": {
+        "title": "Ships",
+        "subtitle": "Stationed with this Task Force, and those still awaiting their owner"
+      },
+      "readiness": {
+        "label": "Readiness",
+        "ready": "Ready",
+        "reserve": "Reserve",
+        "drydock": "In drydock"
+      },
+      "notFound": {
+        "headline": "Task Force not found",
+        "info": "It may have been renamed or deleted.",
+        "back": "All Task Forces"
+      }
+    }
+  }
+}

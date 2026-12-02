@@ -15,6 +15,11 @@ class FleetTaskForceVehiclePolicy < FleetBasePolicy
     record.requested? && owner?
   end
 
+  # A ship's readiness is its owner's to report and an officer's to plan with.
+  def update?
+    record.accepted? && (owner? || manage?)
+  end
+
   def destroy?
     owner? || manage?
   end

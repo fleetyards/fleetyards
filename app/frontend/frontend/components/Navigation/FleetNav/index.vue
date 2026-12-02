@@ -71,6 +71,8 @@ const {
   shoppingListsNavActive,
   showSquadronsNav,
   squadronsNavActive,
+  showTaskForcesNav,
+  taskForcesNavActive,
   showContractsNav,
   showEventsNav,
   eventsNavRoute,
@@ -144,6 +146,17 @@ onMounted(() => {
       :label="t('nav.fleets.squadrons.index')"
       :active="squadronsNavActive"
       icon="fa-duotone fa-shield-halved"
+    />
+
+    <!-- After Squadrons, which divide the people: a Task Force divides the
+         ships. -->
+    <NavItem
+      v-if="showTaskForcesNav"
+      :to="{ name: 'fleet-task-forces', params: { slug: currentFleet.slug } }"
+      :label="t('taskForces.nav')"
+      :feature="FeatureFlagName.FLEET_TASK_FORCES"
+      :active="taskForcesNavActive"
+      icon="fa-duotone fa-flag-swallowtail"
     />
 
     <!-- What the fleet holds between its members: the recipes they can make

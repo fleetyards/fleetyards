@@ -12309,6 +12309,46 @@ paths:
         format: uuid
       required: true
     - "$ref": "#/components/parameters/ScDataSourceParameter"
+    put:
+      summary: Set a stationed ship's readiness
+      tags:
+      - FleetTaskForces
+      operationId: updateFleetTaskForceVehicle
+      description: Ready, in reserve or in drydock. The owner or an officer sets it.
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - fleet
+        - fleet:write
+      - OpenId:
+        - fleet
+        - fleet:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/FleetTaskForceVehicleUpdateInput"
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/FleetTaskForceVehicle"
+        '400':
+          description: bad request
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        '403':
+          description: forbidden - neither the owner nor an officer, or the ship is
+            not stationed yet
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
     delete:
       summary: Withdraw a ship from a Fleet Task Force
       tags:
@@ -38972,6 +39012,10 @@ components:
           anyOf:
           - "$ref": "#/components/schemas/LocationLink"
           - type: 'null'
+        homeBody:
+          anyOf:
+          - "$ref": "#/components/schemas/LocationLink"
+          - type: 'null'
         vehicles:
           type: array
           items:
@@ -39033,6 +39077,8 @@ components:
           format: uuid
         status:
           "$ref": "#/components/schemas/FleetTaskForceVehicleStatusEnum"
+        readiness:
+          "$ref": "#/components/schemas/FleetTaskForceVehicleReadinessEnum"
         vehicle:
           "$ref": "#/components/schemas/FleetSquadronVehicle"
         owner:
@@ -39056,6 +39102,7 @@ components:
       required:
       - id
       - status
+      - readiness
       - vehicle
       - owner
       - createdAt
@@ -39071,12 +39118,28 @@ components:
       required:
       - vehicleId
       title: FleetTaskForceVehicleCreateInput
+    FleetTaskForceVehicleReadinessEnum:
+      type: string
+      enum:
+      - ready
+      - reserve
+      - drydock
+      title: FleetTaskForceVehicleReadinessEnum
     FleetTaskForceVehicleStatusEnum:
       type: string
       enum:
       - requested
       - accepted
       title: FleetTaskForceVehicleStatusEnum
+    FleetTaskForceVehicleUpdateInput:
+      type: object
+      properties:
+        readiness:
+          "$ref": "#/components/schemas/FleetTaskForceVehicleReadinessEnum"
+      additionalProperties: false
+      required:
+      - readiness
+      title: FleetTaskForceVehicleUpdateInput
     FleetTaskForcesList:
       type: object
       properties:
@@ -46681,6 +46744,12 @@ components:
           - 'null'
         shownOnStarmap:
           type: boolean
+        position:
+          type: array
+          items:
+            type: number
+          minItems: 3
+          maxItems: 3
         color:
           type:
           - string

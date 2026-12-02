@@ -2,6 +2,7 @@
 
 json.id fleet_task_force_vehicle.id
 json.status fleet_task_force_vehicle.status
+json.readiness fleet_task_force_vehicle.readiness
 json.vehicle do
   json.partial! "api/v1/fleet_squadron_vehicles/fleet_squadron_vehicle", vehicle: fleet_task_force_vehicle.vehicle
 end

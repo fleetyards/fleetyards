@@ -642,6 +642,7 @@ it:
             vehicle:
               not_in_fleet: "deve essere condivisa con la flotta"
               not_owned: "deve essere una nave dell'hangar, non di una lista dei desideri"
+              goes_with_parent: "segue sempre la nave con cui viene fornita"
             vehicle_id:
               already_stationed: "è già di stanza in una forza operativa"
         mission_ship:

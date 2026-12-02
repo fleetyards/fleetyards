@@ -61,6 +61,15 @@ class FleetTaskForce < ApplicationRecord
     (home_location.kind == "system") ? home_location : home_location.system
   end
 
+  # The planet or moon the Task Force is stationed at: what orbits the star,
+  # walked up to from a station, a city or an outpost. Lorville is Hurston,
+  # Levski is Delamar. None for a Task Force stationed at a star or a system.
+  def home_body
+    location = home_location
+    location = location.parent while location&.parent && !location.parent.kind.in?(%w[star system])
+    location if location && !location.kind.in?(%w[star system])
+  end
+
   private def home_location_exists
     return if home_location_id.blank? || home_location.present?
 

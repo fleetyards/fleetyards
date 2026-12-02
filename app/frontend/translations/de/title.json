@@ -83,6 +83,10 @@
           "starmap": "%{fleet} Mitglieder-Sternenkarte",
           "health": "%{fleet} Mitglieder-Zustand"
         },
+        "taskForces": {
+          "index": "%{fleet} Einsatzverbände",
+          "show": "%{fleet} Einsatzverband"
+        },
         "squadrons": {
           "index": "%{fleet} Staffeln",
           "overview": "Staffelübersicht – %{fleet}",

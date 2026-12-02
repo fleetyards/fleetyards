@@ -11,6 +11,7 @@ if vehicle.name_visible?
   json.serial vehicle.serial
 end
 json.loaner vehicle.loaner
+json.bundled vehicle.bundled
 json.public_log_entries_count vehicle.public_log_entries_count
 # Fleet lists render this partial for vehicles that are not public too. A
 # wishlist ship's plaque stays private: a shared plaque opens the public hangar,

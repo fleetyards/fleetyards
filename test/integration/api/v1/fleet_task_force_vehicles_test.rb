@@ -54,6 +54,29 @@ class Api::V1::FleetTaskForceVehiclesTest < ActionDispatch::IntegrationTest
     parameter name: "fleetTaskForceSlug", in: :path, schema: {type: :string}, description: "Task Force slug"
     parameter name: "id", in: :path, schema: {type: :string, format: :uuid}
 
+    put("Set a stationed ship's readiness") do
+      operationId "updateFleetTaskForceVehicle"
+      tags "FleetTaskForces"
+      description "Ready, in reserve or in drydock. The owner or an officer sets it."
+      consumes "application/json"
+      produces "application/json"
+      security SECURITY_WRITE
+
+      request_body required: true, schema: ::V1::Schemas::Inputs::FleetTaskForceVehicleUpdateInput
+
+      response(200, "successful") do
+        schema ::V1::Schemas::Fleets::TaskForces::FleetTaskForceVehicle
+      end
+
+      response(400, "bad request") do
+        schema ::Shared::V1::Schemas::ValidationError
+      end
+
+      response(403, "forbidden - neither the owner nor an officer, or the ship is not stationed yet") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
+    end
+
     delete("Withdraw a ship from a Fleet Task Force") do
       operationId "destroyFleetTaskForceVehicle"
       tags "FleetTaskForces"
@@ -186,6 +209,44 @@ class Api::V1::FleetTaskForceVehiclesTest < ActionDispatch::IntegrationTest
     assert_api_response :put, 403, api_path: ACCEPT_PATH, path_params: collection_params.merge(id: entry.id)
 
     assert entry.reload.requested?
+  end
+
+  test "PUT lets the owner put their ship in drydock" do
+    entry = create(:fleet_task_force_vehicle, fleet_task_force: @task_force, vehicle: @vehicle)
+
+    sign_in @owner
+    assert_api_response :put, 200, api_path: MEMBER_PATH, path_params: collection_params.merge(id: entry.id),
+      body: {readiness: "drydock"} do
+      assert_equal "drydock", parsed_body["readiness"]
+    end
+  end
+
+  test "PUT lets an officer hold a ship in reserve" do
+    entry = create(:fleet_task_force_vehicle, fleet_task_force: @task_force, vehicle: @vehicle)
+
+    sign_in @officer
+    assert_api_response :put, 200, api_path: MEMBER_PATH, path_params: collection_params.merge(id: entry.id),
+      body: {readiness: "reserve"}
+
+    assert_equal "reserve", entry.reload.readiness
+  end
+
+  test "PUT refuses another member" do
+    entry = create(:fleet_task_force_vehicle, fleet_task_force: @task_force, vehicle: @vehicle)
+
+    sign_in @other
+    assert_api_response :put, 403, api_path: MEMBER_PATH, path_params: collection_params.merge(id: entry.id),
+      body: {readiness: "drydock"}
+
+    assert_equal "ready", entry.reload.readiness
+  end
+
+  test "PUT refuses a ship that is only asked for" do
+    entry = requested_entry
+
+    sign_in @owner
+    assert_api_response :put, 403, api_path: MEMBER_PATH, path_params: collection_params.merge(id: entry.id),
+      body: {readiness: "reserve"}
   end
 
   test "DELETE lets the owner withdraw their ship" do
