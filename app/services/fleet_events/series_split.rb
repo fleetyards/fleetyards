@@ -107,7 +107,7 @@ module FleetEvents
     private def copy_tree(successor)
       slot_map = {}
 
-      event.fleet_event_teams.includes(:fleet_event_slots, fleet_event_ships: [:fleet_event_slots, :fleet_event_ship_models]).find_each do |team|
+      event.fleet_event_teams.includes(fleet_event_slots: :fleet_event_slot_required_awards, fleet_event_ships: [{fleet_event_slots: :fleet_event_slot_required_awards}, :fleet_event_ship_models]).find_each do |team|
         new_team = duplicate(team, fleet_event_id: successor.id)
         copy_slots(team, new_team, slot_map)
 
@@ -125,7 +125,11 @@ module FleetEvents
 
     private def copy_slots(owner, new_owner, slot_map)
       owner.fleet_event_slots.each do |slot|
-        slot_map[slot.id] = duplicate(slot, slottable: new_owner).id
+        new_slot = duplicate(slot, slottable: new_owner)
+        slot.fleet_event_slot_required_awards.each do |required|
+          duplicate(required, fleet_event_slot_id: new_slot.id)
+        end
+        slot_map[slot.id] = new_slot.id
       end
     end
 
