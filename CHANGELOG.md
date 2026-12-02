@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.75.0](https://github.com/fleetyards/fleetyards/compare/v9.74.0...v9.75.0) (2026-12-01)
+
+
+### Features
+
+* admin API tokens with scoped resources, access level and expiry ([#6605](https://github.com/fleetyards/fleetyards/issues/6605)) ([4b069be](https://github.com/fleetyards/fleetyards/commit/4b069be3a7932da575b60ec1fb5f53020b367ebb))
+* **contracts:** count deposits filed under a contract ([#6608](https://github.com/fleetyards/fleetyards/issues/6608)) ([929ae03](https://github.com/fleetyards/fleetyards/commit/929ae035b2c619300c69a89333bf6353f7a133ee))
+* **task-forces:** Task Forces and stationed ships (backend) ([#6603](https://github.com/fleetyards/fleetyards/issues/6603)) ([8a76197](https://github.com/fleetyards/fleetyards/commit/8a7619713ca4682aaea499c4dd09cd3715039933))
+
 ## [9.74.0](https://github.com/fleetyards/fleetyards/compare/v9.73.1...v9.74.0) (2026-12-01)
 
 
