@@ -1,8 +1,7 @@
 import { mountWithDefaults } from "@/shared/utils/TestUtils";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { flushPromises } from "@vue/test-utils";
-import { defineRule } from "vee-validate";
-import { max, required } from "@vee-validate/rules";
+import { setupRules } from "@/admin/validations";
 import Component from "./index.vue";
 
 const mutateAsync = vi.fn();
@@ -27,8 +26,7 @@ vi.mock("@/admin/components/AdminUsers/ResourceAccess/index.vue", () => ({
 }));
 
 beforeAll(() => {
-  defineRule("required", required);
-  defineRule("max", max);
+  setupRules();
 });
 
 const created = {
