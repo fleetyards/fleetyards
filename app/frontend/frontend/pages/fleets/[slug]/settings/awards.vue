@@ -516,7 +516,6 @@ const destroyTrack = (track: FleetAwardTrack) => {
 .award-row__mark {
   width: 1.8em;
   font-size: 1.3em;
-  color: var(--color-primary);
 }
 
 .award-row__text {

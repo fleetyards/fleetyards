@@ -103,7 +103,6 @@ const groups = computed(() => {
 
 .public-awards__mark {
   font-size: 1.2em;
-  color: var(--color-primary);
 }
 
 .public-awards__count {

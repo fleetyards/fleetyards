@@ -202,7 +202,6 @@ const adopt = async () => {
   flex: none;
   width: 1.8em;
   font-size: 1.4em;
-  color: var(--color-primary);
 }
 
 .catalogue-entry__text {

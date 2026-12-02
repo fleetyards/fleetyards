@@ -60,6 +60,7 @@ const icon = computed<Icon>(() => {
   align-items: center;
   justify-content: center;
   line-height: 1;
+  color: var(--color-primary);
 }
 
 .award-mark--muted {
