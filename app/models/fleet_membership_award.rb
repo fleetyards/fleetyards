@@ -22,7 +22,7 @@ class FleetMembershipAward < ApplicationRecord
   before_validation -> { self.awarded_at ||= Time.current }
 
   # Expired qualifications stay on record but no longer count.
-  scope :current, -> { where(expires_at: nil).or(where(expires_at: Time.current..)) }
+  scope :current, -> { where(expires_at: nil).or(where(arel_table[:expires_at].gt(Time.current))) }
 
   def expired?
     expires_at.present? && expires_at <= Time.current
