@@ -48,7 +48,6 @@ export const isTaskForceScope = (scope: LineupScope) => !!scope.taskForceSlug;
 
 // Only a flight keeps the members who usually fill each seat; who flies a
 // Task Force's ships is settled for each op.
-export const hasCrewLists = (scope: LineupScope) => isFlightScope(scope);
 
 export const useLineupApi = (scope: MaybeRefOrGetter<LineupScope>) => {
   const isPending = ref(false);

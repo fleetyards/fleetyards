@@ -95,6 +95,28 @@ describe("FleetTaskForceLineup", () => {
     );
   });
 
+  it("names who usually flies a seat", async () => {
+    const crewed = {
+      ...ship,
+      slots: [
+        {
+          ...seat("turret", "Turret"),
+          candidates: [
+            { id: "c-1", position: 0, username: "vex", vehicle: null },
+            { id: "c-2", position: 1, username: "kestrel_7", vehicle: null },
+          ],
+        },
+      ],
+    } as MissionShip;
+    const wrapper = await mount(
+      taskForce(FleetTaskForceVehicleReadinessEnum.ready, [crewed]),
+    );
+
+    expect(
+      wrapper.find('[data-test="task-force-lineup-seat-turret"]').text(),
+    ).toContain("Usually vex, then kestrel_7");
+  });
+
   it("says a ship in drydock stays behind", async () => {
     const wrapper = await mount(
       taskForce(FleetTaskForceVehicleReadinessEnum.drydock),

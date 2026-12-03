@@ -23,7 +23,7 @@ vi.mock("@/services/fyApi", () => {
   };
 });
 
-const { hasCrewLists, useLineupApi } = await import("./useLineupApi");
+const { useLineupApi } = await import("./useLineupApi");
 
 describe("useLineupApi", () => {
   beforeEach(() => {
@@ -109,24 +109,6 @@ describe("useLineupApi", () => {
         args: ["fleet", "nyx-picket", "slot-1"],
       },
     ]);
-  });
-
-  it("keeps crew lists to flights", () => {
-    expect(
-      hasCrewLists({
-        fleetSlug: "fleet",
-        squadronSlug: "alpha",
-        flightId: "flight-1",
-        teamId: "team-1",
-      }),
-    ).toBe(true);
-    expect(
-      hasCrewLists({
-        fleetSlug: "fleet",
-        taskForceSlug: "nyx-picket",
-        teamId: "team-1",
-      }),
-    ).toBe(false);
   });
 
   it("is pending while a request is in flight", async () => {

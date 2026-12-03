@@ -6,6 +6,7 @@ export default {
 
 <script lang="ts" setup>
 import Btn from "@/shared/components/base/Btn/index.vue";
+import Avatar from "@/shared/components/Avatar/index.vue";
 import {
   BtnSizesEnum,
   BtnVariantsEnum,
@@ -97,10 +98,21 @@ const seatIcon = (seat: MissionSlot) => {
   return "fa-light fa-user";
 };
 
-const seatHint = (seat: MissionSlot) =>
-  seat.role === "pilot"
+const seatHint = (seat: MissionSlot) => {
+  const [usual, ...alternates] = seat.candidates ?? [];
+  if (usual) {
+    return alternates.length
+      ? t("taskForces.lineup.usuallyThen", {
+          name: usual.username,
+          names: alternates.map((candidate) => candidate.username).join(", "),
+        })
+      : t("taskForces.lineup.usually", { name: usual.username });
+  }
+
+  return seat.role === "pilot"
     ? t("taskForces.lineup.pilotSeat")
     : t("taskForces.lineup.openSeat");
+};
 
 const openSeats = (ship: MissionShip) => {
   comlink.emit("open-modal", {
@@ -224,9 +236,15 @@ onUnmounted(() => sortable?.destroy());
           v-for="seat in seats(ship)"
           :key="seat.id"
           class="tf-lineup__seat"
+          :class="{ 'tf-lineup__seat--crewed': seat.candidates?.length }"
           :data-test="`task-force-lineup-seat-${seat.id}`"
         >
-          <i :class="seatIcon(seat)" aria-hidden="true" />
+          <Avatar
+            v-if="seat.candidates?.length"
+            :avatar="seat.candidates[0].avatar?.smallUrl"
+            size="small"
+          />
+          <i v-else :class="seatIcon(seat)" aria-hidden="true" />
           <div class="tf-lineup__seat-text">
             <span class="tf-lineup__seat-title">{{ slotTitle(seat) }}</span>
             <span class="tf-lineup__seat-hint">{{ seatHint(seat) }}</span>
@@ -318,6 +336,12 @@ onUnmounted(() => sortable?.destroy());
   border: 1px dashed var(--color-edge);
   border-radius: 8px;
   color: var(--color-muted);
+}
+
+.tf-lineup__seat--crewed {
+  border-style: solid;
+  border-color: var(--color-edge-faint);
+  color: var(--color-text);
 }
 
 .tf-lineup__seat-text {

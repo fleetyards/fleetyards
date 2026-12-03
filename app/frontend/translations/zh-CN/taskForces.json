@@ -149,7 +149,9 @@
         "subtitle": "部署此特遣队时会复制到活动的队伍中",
         "pilotSeat": "每次行动时安排。默认不会让所有者坐在这里。",
         "openSeat": "每次行动时安排",
-        "decidedPerOp": "每次行动时安排",
+        "usually": "通常由 %{name} 担任",
+        "usuallyThen": "通常由 %{name} 担任，其次是 %{names}",
+        "crewHint": "每次特遣队出动时，排在第一位的成员会受邀担任此席位。若其拒绝，则询问下一位。",
         "staysBehind": "在干船坞中：部署时留下",
         "editSeats": "编辑席位",
         "seats": {

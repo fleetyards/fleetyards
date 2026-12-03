@@ -149,7 +149,9 @@
         "subtitle": "Copied into an event team when you field this Task Force",
         "pilotSeat": "Filled for each op. The owner is not seated here by default.",
         "openSeat": "Filled for each op",
-        "decidedPerOp": "Filled for each op",
+        "usually": "Usually %{name}",
+        "usuallyThen": "Usually %{name}, then %{names}",
+        "crewHint": "Whoever is first is invited to the seat each time the Task Force is fielded. If they decline, the next one is asked.",
         "staysBehind": "In drydock: stays behind when fielded",
         "editSeats": "Edit seats",
         "seats": {

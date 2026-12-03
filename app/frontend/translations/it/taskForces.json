@@ -149,7 +149,9 @@
         "subtitle": "Copiata in una squadra dell'evento quando schieri questa Task Force",
         "pilotSeat": "Assegnato per ogni operazione. Il proprietario non viene messo qui di default.",
         "openSeat": "Assegnato per ogni operazione",
-        "decidedPerOp": "Assegnato per ogni operazione",
+        "usually": "Di solito %{name}",
+        "usuallyThen": "Di solito %{name}, poi %{names}",
+        "crewHint": "Chi è primo viene invitato al posto ogni volta che la forza operativa viene schierata. Se rifiuta, si chiede al successivo.",
         "staysBehind": "In bacino di carenaggio: resta indietro quando viene schierata",
         "editSeats": "Modifica posti",
         "seats": {

@@ -149,7 +149,9 @@
         "subtitle": "Copiée dans une équipe de l'événement quand vous engagez cette Task Force",
         "pilotSeat": "Pourvu à chaque opération. Le propriétaire n'y est pas placé par défaut.",
         "openSeat": "Pourvu à chaque opération",
-        "decidedPerOp": "Pourvu à chaque opération",
+        "usually": "D'habitude %{name}",
+        "usuallyThen": "D'habitude %{name}, puis %{names}",
+        "crewHint": "La première personne est invitée à ce poste chaque fois que la force opérationnelle est engagée. Si elle refuse, la suivante est sollicitée.",
         "staysBehind": "En cale sèche : reste en arrière lors de l'engagement",
         "editSeats": "Modifier les postes",
         "seats": {

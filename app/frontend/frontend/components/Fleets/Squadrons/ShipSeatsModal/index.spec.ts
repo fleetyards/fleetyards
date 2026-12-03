@@ -89,7 +89,7 @@ describe("FleetSquadronShipSeatsModal", () => {
     );
   });
 
-  it("keeps no crew list on a Task Force's seats, and renames them through it", async () => {
+  it("lets a Task Force's seats list their usual crew, and renames them through it", async () => {
     api.updateFleetTaskForceSlot.mockReset().mockResolvedValue({});
     const wrapper = await mountWithDefaults<typeof Component>(Component, {
       props: {
@@ -105,7 +105,7 @@ describe("FleetSquadronShipSeatsModal", () => {
     });
 
     expect(wrapper.find('[data-test="ship-seat-fill-gunner"]').exists()).toBe(
-      false,
+      true,
     );
     expect(wrapper.text()).toContain("Filled for each op");
 

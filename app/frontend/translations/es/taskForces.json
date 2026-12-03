@@ -149,7 +149,9 @@
         "subtitle": "Se copia en un equipo del evento cuando despliegas esta Task Force",
         "pilotSeat": "Se ocupa en cada operación. El propietario no se sienta aquí por defecto.",
         "openSeat": "Se ocupa en cada operación",
-        "decidedPerOp": "Se ocupa en cada operación",
+        "usually": "Normalmente %{name}",
+        "usuallyThen": "Normalmente %{name}, luego %{names}",
+        "crewHint": "Quien va primero recibe la invitación al puesto cada vez que se despliega la fuerza operativa. Si la rechaza, se pregunta al siguiente.",
         "staysBehind": "En dique seco: se queda atrás al desplegar",
         "editSeats": "Editar puestos",
         "seats": {

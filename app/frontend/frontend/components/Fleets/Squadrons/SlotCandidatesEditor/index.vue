@@ -15,11 +15,16 @@ import Loader from "@/shared/components/Loader/index.vue";
 import { useI18n } from "@/shared/composables/useI18n";
 import { useAppNotifications } from "@/shared/composables/useAppNotifications";
 import { useComlink } from "@/shared/composables/useComlink";
-import { type LineupScope } from "@/frontend/components/Fleets/Missions/useLineupApi";
+import {
+  type LineupScope,
+  isTaskForceScope,
+} from "@/frontend/components/Fleets/Missions/useLineupApi";
 import {
   type FleetSquadronSlotCandidate,
+  useFleetMembers,
   useFleetSquadronMembers,
   useUpdateFleetSquadronFlightSlotCandidates,
+  useUpdateFleetTaskForceSlotCandidates,
 } from "@/services/fyApi";
 
 type Props = {
@@ -43,10 +48,32 @@ const comlink = useComlink();
 const fleetSlug = computed(() => props.scope.fleetSlug);
 const squadronSlug = computed(() => props.scope.squadronSlug ?? "");
 
-const { data: members, isLoading: membersLoading } = useFleetSquadronMembers(
+// A flight's seats go to its squadron's members; a Task Force has no
+// squadron, so its seats go to anybody in the fleet.
+const onTaskForce = isTaskForceScope(props.scope);
+
+const { data: squadronMembers, isLoading: squadronLoading } =
+  useFleetSquadronMembers(
+    fleetSlug,
+    squadronSlug,
+    computed(() => ({ perPage: "all" })),
+    { query: { enabled: !onTaskForce } },
+  );
+
+const { data: fleetMembers, isLoading: fleetLoading } = useFleetMembers(
   fleetSlug,
-  squadronSlug,
-  computed(() => ({ perPage: "all" })),
+  computed(() => ({
+    perPage: "all",
+    q: { stateIn: ["accepted"], s: ["username asc"] } as never,
+  })),
+  { query: { enabled: onTaskForce } },
+);
+
+const members = computed(() =>
+  onTaskForce ? fleetMembers.value : squadronMembers.value,
+);
+const membersLoading = computed(() =>
+  onTaskForce ? fleetLoading.value : squadronLoading.value,
 );
 
 // A seat is a seat on its ship, or one for the whole flight -- either way
@@ -88,22 +115,33 @@ const move = (index: number, offset: number) => {
   entries.value = next;
 };
 
-const mutation = useUpdateFleetSquadronFlightSlotCandidates();
+const flightMutation = useUpdateFleetSquadronFlightSlotCandidates();
+const taskForceMutation = useUpdateFleetTaskForceSlotCandidates();
+
+const save = () =>
+  onTaskForce
+    ? taskForceMutation.mutateAsync({
+        fleetSlug: props.scope.fleetSlug,
+        fleetTaskForceSlug: props.scope.taskForceSlug ?? "",
+        id: props.slot.id,
+        data: { candidates: entries.value },
+      })
+    : flightMutation.mutateAsync({
+        fleetSlug: props.scope.fleetSlug,
+        fleetSquadronSlug: squadronSlug.value,
+        fleetSquadronFlightId: props.scope.flightId ?? "",
+        id: props.slot.id,
+        data: { candidates: entries.value },
+      });
 
 const onSubmit = async () => {
-  await mutation
-    .mutateAsync({
-      fleetSlug: props.scope.fleetSlug,
-      fleetSquadronSlug: squadronSlug.value,
-      fleetSquadronFlightId: props.scope.flightId ?? "",
-      id: props.slot.id,
-      data: { candidates: entries.value },
-    })
+  await save()
     .then(() => {
       displaySuccess({
         text: t("messages.fleet.squadrons.flights.candidates.success"),
       });
       comlink.emit("mission-children-changed");
+      if (onTaskForce) comlink.emit("fleet-task-forces-changed");
       emit("saved");
     })
     .catch(() => {
@@ -113,7 +151,9 @@ const onSubmit = async () => {
     });
 };
 
-const pending = computed(() => mutation.isPending.value);
+const pending = computed(
+  () => flightMutation.isPending.value || taskForceMutation.isPending.value,
+);
 
 defineExpose({ submit: onSubmit, dirty, pending });
 </script>
@@ -121,7 +161,11 @@ defineExpose({ submit: onSubmit, dirty, pending });
 <template>
   <div class="candidates-editor">
     <p class="candidates-hint">
-      {{ t("texts.fleet.squadrons.flights.candidatesHint") }}
+      {{
+        onTaskForce
+          ? t("taskForces.lineup.crewHint")
+          : t("texts.fleet.squadrons.flights.candidatesHint")
+      }}
     </p>
 
     <ol v-if="entries.length" class="candidates-order">

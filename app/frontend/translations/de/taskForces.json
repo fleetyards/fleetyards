@@ -149,7 +149,9 @@
         "subtitle": "Wird in ein Event-Team kopiert, wenn du diese Task Force einsetzt",
         "pilotSeat": "Wird für jeden Einsatz besetzt. Der Besitzer sitzt hier nicht automatisch.",
         "openSeat": "Wird für jeden Einsatz besetzt",
-        "decidedPerOp": "Wird für jeden Einsatz besetzt",
+        "usually": "Meist %{name}",
+        "usuallyThen": "Meist %{name}, danach %{names}",
+        "crewHint": "Wer zuerst steht, wird bei jedem Einsatz des Einsatzverbands zu diesem Platz eingeladen. Sagt die Person ab, wird die nächste gefragt.",
         "staysBehind": "Im Trockendock: bleibt beim Einsatz zurück",
         "editSeats": "Plätze bearbeiten",
         "seats": {

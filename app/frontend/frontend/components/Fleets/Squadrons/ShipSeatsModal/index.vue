@@ -19,7 +19,6 @@ import { useAppNotifications } from "@/shared/composables/useAppNotifications";
 import { useModalDirty } from "@/shared/components/AppModal/dirty";
 import {
   type LineupScope,
-  hasCrewLists,
   isTaskForceScope,
   useLineupApi,
 } from "@/frontend/components/Fleets/Missions/useLineupApi";
@@ -51,7 +50,6 @@ const slotTitle = useSlotTitle();
 const lineup = useLineupApi(() => props.scope);
 
 const onTaskForce = isTaskForceScope(props.scope);
-const crewLists = hasCrewLists(props.scope);
 
 // Read live, so a seat added or filled here shows at once.
 const { data: flight } = useFleetSquadronFlight(
@@ -99,10 +97,12 @@ const {
 } = useSlotRename(lineup, changed);
 
 const summary = (seat: MissionSlot) => {
-  if (!crewLists) return t("taskForces.lineup.decidedPerOp");
-
   const [primary, ...alternates] = seat.candidates ?? [];
-  if (!primary) return t("labels.fleet.squadrons.flights.openSeat");
+  if (!primary) {
+    return onTaskForce
+      ? t("taskForces.lineup.openSeat")
+      : t("labels.fleet.squadrons.flights.openSeat");
+  }
   if (!alternates.length) return primary.username;
 
   return `${primary.username} · ${t("labels.fleet.squadrons.flights.then", {
@@ -227,7 +227,7 @@ const removeSeat = async (seat: MissionSlot) => {
             </span>
           </div>
           <Btn
-            v-if="props.editable && crewLists"
+            v-if="props.editable"
             :size="BtnSizesEnum.SM"
             :data-test="`ship-seat-fill-${seat.id}`"
             @click="editingId = seat.id"
