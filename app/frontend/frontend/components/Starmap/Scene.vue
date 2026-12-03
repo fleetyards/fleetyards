@@ -45,6 +45,7 @@ import {
   disposeMarkers,
   markerOf,
   markerTexture,
+  MARKER_STATES,
   type MarkerState,
 } from "./icons";
 import { groupMarkers, silhouette, type ScreenMarker } from "./screen";
@@ -849,6 +850,9 @@ const build = (scene: StarmapScene) => {
       // A place is its kind's glyph, the same size on screen at any distance.
       // Not depth tested: the body it stands on would cut it in half, so what
       // is behind a body is hidden by the occlusion test instead.
+      // Every state is drawn up front: a texture is blank until its SVG has
+      // loaded, and a marker would blink out on its first hover.
+      for (const state of MARKER_STATES) markerTexture(entry.kind, state);
       const marker = new Sprite(
         new SpriteMaterial({
           map: markerTexture(entry.kind),
@@ -2106,6 +2110,9 @@ const pick = (clientX: number, clientY: number): StarmapItem | null => {
   let bestHidden = false;
 
   for (const entry of items.value) {
+    const faded = (fades.get(entry.key) ?? 1) < 0.5;
+    if (faded && entry.role !== "place") continue;
+
     point.set(...entry.position);
     const hidden = occluded(point);
 
@@ -2114,7 +2121,7 @@ const pick = (clientX: number, clientY: number): StarmapItem | null => {
     // name off, so its marker being shown is what counts for it.
     if (entry.role === "place" && hidden) {
       if (!meshes.get(entry.key)?.visible) continue;
-    } else if (hidden || (fades.get(entry.key) ?? 1) < 0.5) {
+    } else if (hidden || faded) {
       continue;
     }
 
@@ -2127,7 +2134,12 @@ const pick = (clientX: number, clientY: number): StarmapItem | null => {
 
     const reach =
       entry.role === "place"
-        ? Math.max(PICK_PIXELS, markerSizeOf(entry) / 2)
+        ? Math.max(
+            PICK_PIXELS,
+            (markerSizeOf(entry) *
+              (farSide.has(entry.key) ? FAR_SIDE_SCALE : 1)) /
+              2,
+          )
         : PICK_PIXELS;
     if (distance >= reach) continue;
 
@@ -2416,8 +2428,9 @@ onBeforeUnmount(() => {
 const LABEL_HEIGHT = 14;
 // A place's label is two lines: its kind over its name.
 const PLACE_LABEL_HEIGHT = 26;
-// From the marker's edge to the top of a place's label, as Label.vue sets it.
-const PLACE_LABEL_GAP = 2;
+// From the marker's edge to the top of a place's label, as Label.vue sets
+// it: room for the marker to grow under the pointer.
+const PLACE_LABEL_GAP = 5;
 const LABEL_CHAR_WIDTH = 6.5;
 
 const shown = shallowRef<Set<string>>(new Set());

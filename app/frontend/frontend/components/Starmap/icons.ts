@@ -42,7 +42,8 @@ export const markerOf = (kind: LocationKindEnum) => MARKERS[kind] ?? OTHER;
 
 // How a marker answers the reader: at rest, under the pointer, focused, or
 // seen faintly round the far side of its body.
-export type MarkerState = "rest" | "hover" | "selected" | "ghost";
+export const MARKER_STATES = ["rest", "hover", "selected", "ghost"] as const;
+export type MarkerState = (typeof MARKER_STATES)[number];
 
 // The reticle in a 100-unit box: the ring's radius, and where the ticks
 // start and end outside it.

@@ -68,15 +68,17 @@ const style = computed(() =>
     0 1px 2px rgb(0 0 0 / 95%),
     0 0 8px rgb(0 0 0 / 60%);
 
-  // Below the marker whatever its size: the label's top sits a few pixels
-  // under the marker's ticks.
+  // Below the marker whatever its size, clear of its ticks when it grows
+  // under the pointer.
   &--placed {
-    transform: translateY(calc(var(--starmap-label-gap) + 50% + 2px));
+    transform: translateY(calc(var(--starmap-label-gap) + 50% + 5px));
   }
 
+  // Two lines of 11px and 15px: the height Scene.vue keeps clear for it.
   &--place {
     font-size: 0.78125rem;
     font-weight: 600;
+    line-height: 15px;
     text-align: center;
   }
 
@@ -86,6 +88,7 @@ const style = computed(() =>
     font-size: 0.53125rem;
     font-weight: 400;
     font-style: normal;
+    line-height: 11px;
     letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--color-text-dim);
@@ -113,7 +116,7 @@ const style = computed(() =>
   }
 
   &--selected {
-    color: var(--color-lifted);
+    color: #fff;
   }
 
   // What it names is on the far side of a body, drawn faintly through it.
