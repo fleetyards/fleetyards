@@ -19,6 +19,7 @@ import Pill from "@/shared/components/base/Pill/index.vue";
 import { PillVariantsEnum } from "@/shared/components/base/Pill/types";
 import { useI18n } from "@/shared/composables/useI18n";
 import type { InventoryTransfer } from "@/services/fyApi";
+import { useLotLabel } from "@/frontend/composables/useStockLots";
 
 type Props = {
   transfers: InventoryTransfer[];
@@ -44,6 +45,7 @@ const emit = defineEmits<{
 }>();
 
 const { t, l, toQuantity } = useI18n();
+const { lotLabel } = useLotLabel();
 
 // Waiting is the only state that asks anything of the reader; the rest are
 // history, which is what the neutral variant is for.
@@ -165,7 +167,16 @@ const canCancel = (transfer: InventoryTransfer) =>
             v-for="line in (record as InventoryTransfer).lines"
             :key="line.id"
           >
-            <span class="transfer-contents-name">{{ line.name }}</span>
+            <span class="transfer-contents-name">
+              {{ line.name }}
+              <span
+                v-if="lotLabel(line)"
+                class="transfer-contents-lot"
+                :data-test="`transfer-line-lot-${line.id}`"
+              >
+                {{ lotLabel(line) }}
+              </span>
+            </span>
             <span class="transfer-contents-amount">
               {{ toQuantity(line.quantity) }}
               {{ t(`labels.logistics.units.${line.unit}`) }}
@@ -334,6 +345,13 @@ const canCancel = (transfer: InventoryTransfer) =>
 }
 
 .transfer-contents-amount {
+  white-space: nowrap;
+  opacity: 0.7;
+}
+
+.transfer-contents-lot {
+  margin-left: 0.35rem;
+  font-size: 0.85em;
   white-space: nowrap;
   opacity: 0.7;
 }

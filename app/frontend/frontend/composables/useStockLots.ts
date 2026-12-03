@@ -60,11 +60,13 @@ export const lotEntry = (
  * than by position: a withdrawal comes out of one lot, and a position holding
  * several is several rows.
  */
-export const useStockLots = (lots: Ref<StockLot[]>) => {
-  const { t, toQuantity } = useI18n();
+export const useLotLabel = () => {
+  const { t } = useI18n();
 
   // What tells two lots of one position apart in a list of names.
-  const lotLabel = (lot: StockLot) => {
+  const lotLabel = (
+    lot: Pick<StockLot, "category" | "quality"> & { crafted?: unknown },
+  ) => {
     if (lot.crafted) return t("labels.logistics.crafted.lot");
 
     if (lot.quality != null && lot.category === "commodity") {
@@ -73,6 +75,13 @@ export const useStockLots = (lots: Ref<StockLot[]>) => {
 
     return undefined;
   };
+
+  return { lotLabel };
+};
+
+export const useStockLots = (lots: Ref<StockLot[]>) => {
+  const { t, toQuantity } = useI18n();
+  const { lotLabel } = useLotLabel();
 
   const lotOptions = computed<FilterOption[]>(() =>
     lots.value.map((lot) => ({
