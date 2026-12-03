@@ -17,7 +17,9 @@ else
 end
 
 json.partial! "api/v1/mission_ships/vehicle", vehicle: fleet_event_ship.vehicle
-json.owner_signed_up(fleet_event_ship.vehicle && fleet_event_ship.fleet_event.signed_up_user?(fleet_event_ship.vehicle.user_id, local_assigns[:occurrence_date]))
+# Left out for an owner who keeps their ships to themselves.
+owner = fleet_event_ship.vehicle&.user
+json.owner_signed_up((owner && !owner.hide_owner?) ? fleet_event_ship.fleet_event.signed_up_user?(owner.id, local_assigns[:occurrence_date]) : nil)
 
 # The models this spot will take when it names several rather than one. Empty for
 # the other two kinds of spot, so the client can tell them apart by shape.

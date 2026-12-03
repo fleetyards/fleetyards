@@ -168,14 +168,17 @@ class FleetEvent < ApplicationRecord
   end
 
   # Whether a member has said they will be there. Loaded once per occurrence,
-  # since every ship of every team asks it about its owner.
+  # since every ship of every team asks it about its owner. Without a date a
+  # recurring event answers for any of its occurrences, as its slots do.
   def signed_up_user?(user_id, occurrence_date = nil)
     @signed_up_user_ids ||= {}
-    @signed_up_user_ids[occurrence_date] ||= fleet_event_signups
-      .where(occurrence_date:, status: ATTENDING_SIGNUP_STATUSES)
-      .joins(:fleet_membership)
-      .pluck("fleet_memberships.user_id")
-      .to_set
+    @signed_up_user_ids[occurrence_date] ||= begin
+      signups = fleet_event_signups.where(status: ATTENDING_SIGNUP_STATUSES)
+      signups = signups.where(occurrence_date:) if occurrence_date || !recurring?
+      signups.joins(:fleet_membership)
+        .pluck("fleet_memberships.user_id")
+        .to_set
+    end
 
     @signed_up_user_ids[occurrence_date].include?(user_id)
   end

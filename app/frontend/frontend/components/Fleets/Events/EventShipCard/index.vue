@@ -237,10 +237,12 @@ const allowedModels = computed(() => props.ship.allowedModels ?? []);
 // Whose ship this spot is, when it came from a flight or a Task Force.
 const owner = computed(() => props.ship.vehicle?.username ?? null);
 
-// A ship needs its owner online to fly, so an event that says so shows
-// whether they have signed up.
+// A Task Force ship needs its owner online to fly, so an event that says so
+// shows whether they have signed up. A flight's owner flies their own ship.
 const ownerAttendance = computed(() => {
   if (!owner.value || !props.event.taskForceOwnersAttend) return null;
+  if (!props.team.sourceTaskForceId) return null;
+  if (props.ship.ownerSignedUp == null) return null;
 
   return props.ship.ownerSignedUp ? "signedUp" : "missing";
 });
