@@ -36,7 +36,7 @@ class FleetInventoryItem < ApplicationRecord
   end
 
   def self.ransackable_attributes(_auth_object = nil)
-    %w[name category unit entry_type quality fleet_inventory_id created_at updated_at position_id fleet_inventory_position_id holder_id]
+    %w[name category unit entry_type quality quantity fleet_inventory_id created_at updated_at position_id fleet_inventory_position_id holder_id]
   end
 
   def self.ransackable_associations(_auth_object = nil)

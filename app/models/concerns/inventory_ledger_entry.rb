@@ -151,6 +151,7 @@ module InventoryLedgerEntry
   ALLOWED_SORTING_PARAMS = [
     "name asc", "name desc",
     "quantity asc", "quantity desc",
+    "quality asc", "quality desc",
     "category asc", "category desc",
     "entryType asc", "entryType desc",
     "createdAt asc", "createdAt desc"

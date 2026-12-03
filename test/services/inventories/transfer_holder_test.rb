@@ -52,6 +52,32 @@ module Inventories
       assert_equal [@officer.id], builder.transfer.dispatched_entries.pluck(:holder_id)
     end
 
+    test "the actor's share covers a line naming a lot only if it holds that lot" do
+      create(:fleet_inventory_item, fleet_inventory: @depot, name: "Medpen", category: :consumable,
+        unit: :units, quantity: 8, quality: 200, holder: @officer)
+      create(:fleet_inventory_item, fleet_inventory: @depot, name: "Medpen", category: :consumable,
+        unit: :units, quantity: 2, quality: 900)
+
+      builder = TransferBuilder.new(source: @depot, actor: @officer, recipient: @user,
+        lines: [{position_id: @entry.position.id, quantity: 2, quality: 900}])
+
+      assert builder.call, builder.errors.full_messages.to_sentence
+      assert_equal [[nil, 900]], builder.transfer.dispatched_entries.pluck(:holder_id, :quality)
+    end
+
+    test "a lot line and a plain line of one position are covered by the actor only together" do
+      create(:fleet_inventory_item, fleet_inventory: @depot, name: "Medpen", category: :consumable,
+        unit: :units, quantity: 3, quality: 786, holder: @officer)
+      create(:fleet_inventory_item, fleet_inventory: @depot, name: "Medpen", category: :consumable,
+        unit: :units, quantity: 10, quality: 786)
+
+      builder = TransferBuilder.new(source: @depot, actor: @officer, recipient: @user,
+        lines: [{position_id: @entry.position.id, quantity: 2}, {position_id: @entry.position.id, quantity: 3, quality: 786}])
+
+      assert builder.call, builder.errors.full_messages.to_sentence
+      assert_equal [nil], builder.transfer.dispatched_entries.pluck(:holder_id).uniq
+    end
+
     test "a position named twice is covered by the actor only if its lines add up" do
       create(:fleet_inventory_item, fleet_inventory: @depot, name: "Medpen", category: :consumable,
         unit: :units, quantity: 4, holder: @officer)

@@ -29,6 +29,9 @@ export type InventoryItemReference = {
  */
 export type InventoryStockRecord = {
   id: string;
+  // The row's `lotKey`, unique where `id` is not: every lot of a position
+  // carries the position's id. Set by the stock table to select by.
+  lotId?: string;
   slug?: string;
   name: string;
   category: string;

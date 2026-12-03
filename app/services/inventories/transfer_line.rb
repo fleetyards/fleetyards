@@ -28,6 +28,43 @@ module Inventories
       end
     end
 
+    # The lot a request line names, when it names one, by the same three things
+    # `current_stock` groups by. A line picked from a stock row means that row:
+    # spending it across the position's grades instead shipped the lowest grade
+    # first, so moving 0.6 SCU of 786-grade ore took the cheapest ore on hand
+    # and left most of the 786 behind.
+    #
+    # Naming none of the three keeps a line spread across every grade, for a
+    # caller that only knows positions.
+    RequestedLot = Struct.new(:quality, :crafted_blueprint_id, :crafted_qualities) do
+      def self.from(attributes)
+        return unless %i[quality crafted_blueprint_id crafted_qualities].any? { |key| attributes.key?(key) }
+
+        quality = attributes[:quality]
+
+        new(quality.blank? ? nil : quality.to_i, attributes[:crafted_blueprint_id].presence,
+          attributes[:crafted_qualities])
+      end
+
+      # Request keys arrive decamelized, while a stored lot keeps whatever its
+      # slot names were written with, so both sides are compared the same way.
+      def self.normalize_qualities(qualities)
+        (qualities.presence || {}).to_h.to_h do |slot, grade|
+          [slot.to_s.split(/(?=[A-Z])/).join("_").downcase, grade.to_i]
+        end
+      end
+
+      def matches?(lot)
+        lot.quality == quality &&
+          lot.crafted_blueprint_id.presence == crafted_blueprint_id &&
+          self.class.normalize_qualities(lot.crafted_qualities) == self.class.normalize_qualities(crafted_qualities)
+      end
+
+      def key
+        [quality, crafted_blueprint_id, self.class.normalize_qualities(crafted_qualities)]
+      end
+    end
+
     Allocation = Struct.new(:lot, :quantity) do
       delegate :quality, to: :lot
     end
@@ -38,12 +75,15 @@ module Inventories
     # quality. Lowest first, and nil -- stock nobody graded -- ahead of
     # everything, and crafted parts after all of it: a transfer ships what is
     # least valuable unless it is shipping the lot.
-    def initialize(position:, stock_item:, quantity:, grades: [])
+    #
+    # A `requested` lot narrows the grades to that one lot.
+    def initialize(position:, stock_item:, quantity:, grades: [], requested: nil)
       @position = position
       @stock_item = stock_item
       @quantity = quantity
       @grades = grades
         .map { |lot, amount| [lot.is_a?(Lot) ? lot : Lot.new(lot), amount] }
+        .select { |lot, _| requested.nil? || requested.matches?(lot) }
         .sort_by { |lot, _| [lot.crafted? ? 1 : 0, lot.quality.nil? ? 0 : 1, lot.quality.to_i] }
     end
 
