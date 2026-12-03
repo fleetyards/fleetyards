@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.77.0](https://github.com/fleetyards/fleetyards/compare/v9.76.0...v9.77.0) (2026-12-03)
+
+
+### Features
+
+* **starmap:** reticle place markers, clickable far-side places ([#6618](https://github.com/fleetyards/fleetyards/issues/6618)) ([81ca762](https://github.com/fleetyards/fleetyards/commit/81ca7627554a9470dc481a157e716a547c474f14))
+* **task-forces:** lineups and the event integration ([#6622](https://github.com/fleetyards/fleetyards/issues/6622)) ([4278da8](https://github.com/fleetyards/fleetyards/commit/4278da8445869820238459e0447147d4ab6e508e))
+
+
+### Bug Fixes
+
+* **logistics:** transfer the picked grade, show grades in the log, fix inventory sorting ([#6620](https://github.com/fleetyards/fleetyards/issues/6620)) ([6155b1f](https://github.com/fleetyards/fleetyards/commit/6155b1f89bbf32140950f88305e34692aa18ce53))
+* **starmap:** blur planet maps across the seam so no meridian line shows ([36b7f8a](https://github.com/fleetyards/fleetyards/commit/36b7f8aed0e8259f2b014849082e43b5f8954c8a))
+
+
+### Chores
+
+* **sc_data:** bump ptu to 5.0.0-ptu.13340069 ([#6619](https://github.com/fleetyards/fleetyards/issues/6619)) ([2ea5f6c](https://github.com/fleetyards/fleetyards/commit/2ea5f6cb55b24d4d67915d124d075a92b2e84254))
+
 ## [9.76.0](https://github.com/fleetyards/fleetyards/compare/v9.75.0...v9.76.0) (2026-12-03)
 
 
