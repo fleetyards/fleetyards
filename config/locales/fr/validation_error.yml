@@ -147,6 +147,8 @@ fr:
       create: "Le vaisseau n’a pas pu être ajouté à la force opérationnelle."
       update: "La disponibilité n’a pas pu être mise à jour."
       accept: "Le vaisseau n’a pas pu être stationné."
+    fleet_task_force_slots:
+      candidates: "L’affectation du poste n’a pas pu être enregistrée."
     fleet_squadron_flight_slots:
       candidates: "L’affectation du poste n’a pas pu être enregistrée."
     fleet_squadron_ship_requests:

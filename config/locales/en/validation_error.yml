@@ -190,6 +190,8 @@ en:
       create: "Ship could not be added to the Task Force."
       update: "Readiness could not be updated."
       accept: "Ship could not be stationed."
+    fleet_task_force_slots:
+      candidates: "Seat members could not be saved."
     fleet_squadron_flight_slots:
       candidates: "Slot members could not be saved."
     fleet_squadron_ship_requests:
