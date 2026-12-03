@@ -159,6 +159,32 @@ class FleetEvent < ApplicationRecord
     end
   end
 
+  # The system the op takes place in, which is what the Task Forces stationed
+  # there are matched against. A system named as the location is its own.
+  def linked_system
+    return if linked_location.blank?
+
+    (linked_location.kind == "system") ? linked_location : linked_location.system
+  end
+
+  # Whether a member has said they will be there. Loaded once per occurrence,
+  # since every ship of every team asks it about its owner. Without a date a
+  # recurring event answers for any of its occurrences, as its slots do.
+  def signed_up_user?(user_id, occurrence_date = nil)
+    @signed_up_user_ids ||= {}
+    @signed_up_user_ids[occurrence_date] ||= begin
+      signups = fleet_event_signups.where(status: ATTENDING_SIGNUP_STATUSES)
+      signups = signups.where(occurrence_date:) if occurrence_date || !recurring?
+      signups.joins(:fleet_membership)
+        .pluck("fleet_memberships.user_id")
+        .to_set
+    end
+
+    @signed_up_user_ids[occurrence_date].include?(user_id)
+  end
+
+  ATTENDING_SIGNUP_STATUSES = %w[confirmed pending tentative].freeze
+
   def archived?
     archived_at.present?
   end
@@ -518,6 +544,7 @@ class FleetEvent < ApplicationRecord
   private def invite_slot_candidates
     @opening = false
     FleetEvents::SlotInvites.offer_all!(self)
+    FleetTaskForces::FieldedNotice.deliver!(self)
   end
 
   # `open_at` is written by aasm on every transition into `open`, so unlocking

@@ -4265,6 +4265,7 @@
         "fleet_squadron_ship_request_accepted": "Schiffsanfrage angenommen",
         "fleet_task_force_ship_requested": "Schiff für einen Einsatzverband angefragt",
         "fleet_task_force_ship_accepted": "Schiff im Einsatzverband stationiert",
+        "fleet_task_force_ship_fielded": "Schiff bei einem Event eingesetzt",
         "fleet_contract_published": "Auftrag veröffentlicht",
         "fleet_announcement_posted": "Ankündigung veröffentlicht",
         "fleet_contract_claimed": "Auftrag übernommen",
@@ -4490,7 +4491,14 @@
             "weekTitle": "Woche vom %{date}"
           },
           "repeats": "Wiederholung",
-          "invitedHint": "Deine Staffel bietet dir diesen Slot an."
+          "invitedHint": "Deine Staffel bietet dir diesen Slot an.",
+          "shipOwner": "Besitzer",
+          "ownerAttendance": {
+            "signedUp": "angemeldet",
+            "missing": "noch nicht angemeldet"
+          },
+          "taskForceOwnersAttend": "Besitzer von Task-Force-Schiffen müssen teilnehmen",
+          "taskForceOwnersAttendHint": "Ein Schiff braucht seinen Besitzer online im Spiel, um zu fliegen. Schalte das ab, sobald Org-Mitglieder die Schiffe der anderen fliegen können."
         },
         "contracts": {
           "tabs": {

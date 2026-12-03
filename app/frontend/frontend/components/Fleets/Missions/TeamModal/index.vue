@@ -13,6 +13,7 @@ import FormInput from "@/shared/components/base/FormInput/index.vue";
 import FormMarkdownEditor from "@/shared/components/base/FormMarkdownEditor/index.vue";
 import SquadronSourceSelect from "@/frontend/components/Fleets/Squadrons/SquadronSourceSelect/index.vue";
 import FlightSourceSelect from "@/frontend/components/Fleets/Squadrons/FlightSourceSelect/index.vue";
+import TaskForceSourceSelect from "@/frontend/components/Fleets/TaskForces/TaskForceSourceSelect/index.vue";
 import { useSquadronTakeover } from "@/frontend/components/Fleets/Squadrons/SquadronSourceSelect/useSquadronTakeover";
 import { useI18n } from "@/shared/composables/useI18n";
 import { useAppNotifications } from "@/shared/composables/useAppNotifications";
@@ -27,6 +28,7 @@ import {
   useUpdateMissionTeam,
   type FleetSquadron,
   type FleetSquadronFlight,
+  type FleetTaskForce,
 } from "@/services/fyApi";
 
 type Props = {
@@ -53,6 +55,7 @@ const initialValues = {
   description: props.team?.description ?? "",
   fleetSquadronId: props.team?.fleetSquadron?.id ?? null,
   sourceFlightId: null as string | null,
+  sourceTaskForceId: null as string | null,
 };
 
 const { defineField, handleSubmit, values } = useForm({
@@ -65,6 +68,33 @@ const [title, titleProps] = defineField("title");
 const [description, descriptionProps] = defineField("description");
 const [fleetSquadronId] = defineField("fleetSquadronId");
 const [sourceFlightId] = defineField("sourceFlightId");
+const [sourceTaskForceId] = defineField("sourceTaskForceId");
+
+// A team starts out as one lineup: picking a flight drops the Task Force and
+// the other way round.
+watch(sourceFlightId, (value) => {
+  if (value) sourceTaskForceId.value = null;
+});
+
+watch(sourceTaskForceId, (value) => {
+  if (value) sourceFlightId.value = null;
+});
+
+const takeOverTaskForce = (
+  taskForce: FleetTaskForce,
+  previous?: FleetTaskForce,
+) => {
+  if (!title.value || title.value === previous?.name) {
+    title.value = taskForce.name;
+  }
+
+  if (
+    !description.value ||
+    description.value === (previous?.shortDescription ?? "")
+  ) {
+    description.value = taskForce.shortDescription ?? "";
+  }
+};
 
 const takeOverSquadron = useSquadronTakeover(title, description);
 
@@ -118,7 +148,11 @@ const onSubmit = handleSubmit(async (values) => {
     : createMutation.mutateAsync({
         fleetSlug: props.fleet.slug,
         missionSlug: props.mission.slug,
-        data: { ...data, sourceFlightId: values.sourceFlightId || null },
+        data: {
+          ...data,
+          sourceFlightId: values.sourceFlightId || null,
+          sourceTaskForceId: values.sourceTaskForceId || null,
+        },
       });
 
   await mutation
@@ -164,6 +198,12 @@ const onSubmit = handleSubmit(async (values) => {
         :fleet="fleet"
         :squadron-id="fleetSquadronId"
         @pick="takeOverFlight"
+      />
+      <TaskForceSourceSelect
+        v-if="!isEdit"
+        v-model="sourceTaskForceId"
+        :fleet="fleet"
+        @pick="takeOverTaskForce"
       />
       <FormInput
         v-model="title"

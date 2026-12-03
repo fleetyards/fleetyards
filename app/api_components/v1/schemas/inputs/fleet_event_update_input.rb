@@ -28,6 +28,7 @@ module V1
             coverImage: {type: [:string, :null]},
             maxAttendees: {type: [:integer, :null]},
             autoLockEnabled: {type: :boolean},
+            taskForceOwnersAttend: {type: :boolean},
             autoLockMinutesBefore: {type: [:integer, :null]},
             cancelledReason: {type: [:string, :null]},
             signupApproval: ::V1::Schemas::Enums::FleetEventSignupApprovalEnum,

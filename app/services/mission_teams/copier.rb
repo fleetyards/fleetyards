@@ -47,9 +47,11 @@ module MissionTeams
 
     attr_reader :source, :target
 
-    def initialize(source, target)
+    # skip_ship leaves the ships it answers true for behind, seats included.
+    def initialize(source, target, skip_ship: nil)
       @source = source
       @target = target
+      @skip_ship = skip_ship
       @config = TARGETS.fetch(target.class.name)
     end
 
@@ -64,6 +66,8 @@ module MissionTeams
       end
 
       source.mission_ships.sort_by(&:position).each do |ship|
+        next if @skip_ship&.call(ship)
+
         copy_ship(ship, ship_offset)
       end
 
@@ -74,7 +78,13 @@ module MissionTeams
       copy = target.public_send(@config[:ships]).new(
         ship.slice(*SHIP_ATTRIBUTES).merge(position: ship.position + offset)
       )
-      copy.source_ship_id = ship.id if @config[:sources]
+      if @config[:sources]
+        copy.source_ship_id = ship.id
+        # Which ship it is, not only its kind: an event built from a flight or
+        # a Task Force knows whose ship it fields. A template stays a kind.
+        copy.vehicle_id = ship.vehicle_id
+        copy.model_id = ship.vehicle.model_id if ship.vehicle
+      end
 
       # Before the save, and not only so the copy arrives with the list: a spot
       # whose whole spec is a list has nothing in its columns, so saving first
@@ -120,10 +130,10 @@ module MissionTeams
     # seat they are listed for, the copy names that ship for them.
     private def copy_candidate(candidate, slot, ship_vehicle = nil)
       copy = slot.public_send(@config[:candidates]).new(
-        candidate.slice(:fleet_squadron_membership_id, :vehicle_id, :position)
+        candidate.slice(:fleet_squadron_membership_id, :fleet_membership_id, :vehicle_id, :position)
       )
       if copy.vehicle_id.blank? && ship_vehicle.present? &&
-          ship_vehicle.user_id == candidate.fleet_squadron_membership&.fleet_membership&.user_id
+          ship_vehicle.user_id == candidate.fleet_membership&.user_id
         copy.vehicle_id = ship_vehicle.id
       end
       copy.vehicle_id = nil if !copy.valid? && copy.errors.include?(:vehicle)

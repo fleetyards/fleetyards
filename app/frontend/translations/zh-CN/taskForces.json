@@ -12,7 +12,8 @@
       },
       "ship": {
         "owner": "所有者 %{username}",
-        "requestedFrom": "已向 %{username} 请求"
+        "requestedFrom": "已向 %{username} 请求",
+        "lastFielded": "上次部署于 %{date}"
       },
       "theater": {
         "label": "战区 · 星系",
@@ -44,7 +45,9 @@
         "system": "驻地星系",
         "ready": "待命",
         "reserve": "预备",
-        "drydock": "维修中"
+        "drydock": "维修中",
+        "lastFielded": "上次部署",
+        "neverFielded": "从未"
       },
       "empty": {
         "headline": "尚无特遣队",
@@ -61,7 +64,8 @@
         "cancelRequest": "撤回请求",
         "withdraw": "撤出",
         "remove": "移除",
-        "destroy": "删除特遣队"
+        "destroy": "删除特遣队",
+        "field": "部署到活动"
       },
       "modal": {
         "newTitle": "新建特遣队",
@@ -139,6 +143,46 @@
         "headline": "未找到特遣队",
         "info": "它可能已被重命名或删除。",
         "back": "所有特遣队"
+      },
+      "lineup": {
+        "title": "阵容",
+        "subtitle": "部署此特遣队时会复制到活动的队伍中",
+        "pilotSeat": "每次行动时安排。默认不会让所有者坐在这里。",
+        "openSeat": "每次行动时安排",
+        "usually": "通常由 %{name} 担任",
+        "usuallyThen": "通常由 %{name} 担任，其次是 %{names}",
+        "crewHint": "每次特遣队出动时，排在第一位的成员会受邀担任此席位。若其拒绝，则询问下一位。",
+        "staysBehind": "在干船坞中：部署时留下",
+        "editSeats": "编辑席位",
+        "seats": {
+          "one": "%{count} 个席位",
+          "other": "%{count} 个席位"
+        },
+        "empty": "舰船驻扎后即会加入阵容。"
+      },
+      "deployments": {
+        "title": "部署记录",
+        "empty": "尚未部署到任何行动。"
+      },
+      "field": {
+        "title": "部署 %{taskForce}",
+        "intro": {
+          "one": "在你选择的活动中用此阵容组建队伍：出动 %{count} 艘舰船。在干船坞中的舰船会留下。",
+          "other": "在你选择的活动中用此阵容组建队伍：出动 %{count} 艘舰船。在干船坞中的舰船会留下。"
+        },
+        "inSystem": "位于 %{system}",
+        "submit": "部署",
+        "success": "%{event} 现已加入特遣队的阵容。",
+        "failure": "无法部署特遣队。",
+        "noEvents": "没有可部署的即将进行的活动。"
+      },
+      "source": {
+        "label": "从特遣队创建",
+        "hint": "复制其舰船和席位。在干船坞中的舰船会留下。",
+        "stationedHint": {
+          "one": "有 %{count} 支特遣队驻扎在 %{system}，排在最前。",
+          "other": "有 %{count} 支特遣队驻扎在 %{system}，排在最前。"
+        }
       }
     }
   }

@@ -151,6 +151,9 @@ de:
       title: "%{username} möchte deine %{ship} bei %{task_force} stationieren"
     fleet_task_force_ship_accepted:
       title: "%{username} hat die %{ship} bei %{task_force} stationiert"
+    fleet_task_force_ship_fielded:
+      title: "Deine %{ship} fliegt mit %{task_force} bei %{event}"
+      attend: "Das Event verlangt, dass Besitzer dabei sind: melde dich an, damit dein Schiff fliegen kann."
     payout_ledger_settled:
       title: "Die Auszahlung für %{subject} steht fest"
     payout_entry_pending_review:

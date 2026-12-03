@@ -4262,6 +4262,7 @@
         "fleet_squadron_ship_request_accepted": "艦船請求已通過",
         "fleet_task_force_ship_requested": "特遣隊請求艦船",
         "fleet_task_force_ship_accepted": "艦船已駐紮到特遣隊",
+        "fleet_task_force_ship_fielded": "艦船已出動參加活動",
         "fleet_contract_published": "合約已發布",
         "fleet_announcement_posted": "公告已發布",
         "fleet_contract_claimed": "合約已接取",
@@ -4487,7 +4488,14 @@
             "weekTitle": "%{date} 當週"
           },
           "repeats": "重複",
-          "invitedHint": "你的中隊為你提供了這個席位。"
+          "invitedHint": "你的中隊為你提供了這個席位。",
+          "shipOwner": "擁有者",
+          "ownerAttendance": {
+            "signedUp": "已報名",
+            "missing": "尚未報名"
+          },
+          "taskForceOwnersAttend": "特遣隊艦船的擁有者必須參加",
+          "taskForceOwnersAttendHint": "艦船需要擁有者在遊戲中在線才能飛行。等組織成員可以駕駛彼此的艦船後再關閉此項。"
         },
         "contracts": {
           "tabs": {

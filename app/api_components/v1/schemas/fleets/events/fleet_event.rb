@@ -25,6 +25,9 @@ module V1
               meetupLocation: {type: :string},
               linkedLocation: {anyOf: [::Shared::V1::Schemas::LocationLink, {type: :null}]},
               linkedMeetupLocation: {anyOf: [::Shared::V1::Schemas::LocationLink, {type: :null}]},
+              # The system the linked location is in, which the Task Forces
+              # stationed there are matched against.
+              linkedSystem: {anyOf: [::Shared::V1::Schemas::LocationLink, {type: :null}]},
               visibility: ::V1::Schemas::Enums::FleetEventVisibilityEnum,
               fleetSquadrons: {
                 type: :array,
@@ -36,6 +39,8 @@ module V1
               coverImage: ::Shared::V1::Schemas::MediaFile,
               maxAttendees: {type: :integer},
               autoLockEnabled: {type: :boolean},
+              # Whether a Task Force ship's owner has to be at the op to field it.
+              taskForceOwnersAttend: {type: :boolean},
               autoLockMinutesBefore: {type: :integer},
               cancelledReason: {type: :string},
               signupApproval: ::V1::Schemas::Enums::FleetEventSignupApprovalEnum,
@@ -69,7 +74,7 @@ module V1
             },
             required: %w[
               id fleetId title slug status startsAt timezone visibility category
-              autoLockEnabled archived externalUid signupApproval signupsCount teamCount past signupsOpen discordConfigured createdAt updatedAt
+              autoLockEnabled taskForceOwnersAttend archived externalUid signupApproval signupsCount teamCount past signupsOpen discordConfigured createdAt updatedAt
             ]
           })
         end

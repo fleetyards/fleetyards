@@ -81,6 +81,7 @@ const eventFor = (
   visibility: FleetEventVisibilityEnum.FLEET,
   category: MissionCategoryEnum.CARGO_HAULING,
   autoLockEnabled: true,
+  taskForceOwnersAttend: true,
   signupApproval: FleetEventSignupApprovalEnum.DIRECT,
   archived: false,
   externalUid: "uid-1",

@@ -12,7 +12,8 @@
       },
       "ship": {
         "owner": "Besitzer %{username}",
-        "requestedFrom": "angefragt bei %{username}"
+        "requestedFrom": "angefragt bei %{username}",
+        "lastFielded": "zuletzt eingesetzt am %{date}"
       },
       "theater": {
         "label": "Einsatzgebiet · System",
@@ -44,7 +45,9 @@
         "system": "Heimatsystem",
         "ready": "Einsatzbereit",
         "reserve": "In Reserve",
-        "drydock": "Im Trockendock"
+        "drydock": "Im Trockendock",
+        "lastFielded": "Zuletzt eingesetzt",
+        "neverFielded": "Nie"
       },
       "empty": {
         "headline": "Noch keine Einsatzverbände",
@@ -61,7 +64,8 @@
         "cancelRequest": "Anfrage zurückziehen",
         "withdraw": "Abziehen",
         "remove": "Entfernen",
-        "destroy": "Einsatzverband löschen"
+        "destroy": "Einsatzverband löschen",
+        "field": "Bei einem Event einsetzen"
       },
       "modal": {
         "newTitle": "Neuer Einsatzverband",
@@ -139,6 +143,46 @@
         "headline": "Einsatzverband nicht gefunden",
         "info": "Er wurde vielleicht umbenannt oder gelöscht.",
         "back": "Alle Einsatzverbände"
+      },
+      "lineup": {
+        "title": "Aufstellung",
+        "subtitle": "Wird in ein Event-Team kopiert, wenn du diese Task Force einsetzt",
+        "pilotSeat": "Wird für jeden Einsatz besetzt. Der Besitzer sitzt hier nicht automatisch.",
+        "openSeat": "Wird für jeden Einsatz besetzt",
+        "usually": "Meist %{name}",
+        "usuallyThen": "Meist %{name}, danach %{names}",
+        "crewHint": "Wer zuerst steht, wird bei jedem Einsatz des Einsatzverbands zu diesem Platz eingeladen. Sagt die Person ab, wird die nächste gefragt.",
+        "staysBehind": "Im Trockendock: bleibt beim Einsatz zurück",
+        "editSeats": "Plätze bearbeiten",
+        "seats": {
+          "one": "%{count} Platz",
+          "other": "%{count} Plätze"
+        },
+        "empty": "Schiffe kommen in die Aufstellung, sobald sie stationiert sind."
+      },
+      "deployments": {
+        "title": "Einsatzprotokoll",
+        "empty": "Noch bei keinem Einsatz dabei gewesen."
+      },
+      "field": {
+        "title": "%{taskForce} einsetzen",
+        "intro": {
+          "one": "Erstellt aus der Aufstellung ein Team beim gewählten Event: %{count} Schiff ist dabei. Schiffe im Trockendock bleiben zurück.",
+          "other": "Erstellt aus der Aufstellung ein Team beim gewählten Event: %{count} Schiffe sind dabei. Schiffe im Trockendock bleiben zurück."
+        },
+        "inSystem": "In %{system}",
+        "submit": "Einsetzen",
+        "success": "%{event} hat jetzt die Aufstellung der Task Force.",
+        "failure": "Die Task Force konnte nicht eingesetzt werden.",
+        "noEvents": "Keine anstehenden Events für einen Einsatz."
+      },
+      "source": {
+        "label": "Aus einer Task Force erstellen",
+        "hint": "Übernimmt ihre Schiffe und Plätze. Schiffe im Trockendock bleiben zurück.",
+        "stationedHint": {
+          "one": "%{count} Task Force ist in %{system} stationiert und steht oben.",
+          "other": "%{count} Task Forces sind in %{system} stationiert und stehen oben."
+        }
       }
     }
   }

@@ -4262,6 +4262,7 @@
         "fleet_squadron_ship_request_accepted": "舰船请求已通过",
         "fleet_task_force_ship_requested": "特遣队请求舰船",
         "fleet_task_force_ship_accepted": "舰船已驻扎到特遣队",
+        "fleet_task_force_ship_fielded": "舰船已出动参加活动",
         "fleet_contract_published": "合约已发布",
         "fleet_announcement_posted": "公告已发布",
         "fleet_contract_claimed": "合约已接取",
@@ -4487,7 +4488,14 @@
             "weekTitle": "%{date} 所在周"
           },
           "repeats": "重复",
-          "invitedHint": "你的中队为你提供了这个席位。"
+          "invitedHint": "你的中队为你提供了这个席位。",
+          "shipOwner": "所有者",
+          "ownerAttendance": {
+            "signedUp": "已报名",
+            "missing": "尚未报名"
+          },
+          "taskForceOwnersAttend": "特遣队舰船的所有者必须参加",
+          "taskForceOwnersAttendHint": "舰船需要所有者在游戏中在线才能飞行。等组织成员可以驾驶彼此的舰船后再关闭此项。"
         },
         "contracts": {
           "tabs": {

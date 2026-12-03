@@ -4,6 +4,8 @@ class FleetEventShip < ApplicationRecord
   belongs_to :fleet_event_team, touch: true
   belongs_to :model, optional: true
   belongs_to :source_ship, class_name: "MissionShip", optional: true
+  # The ship itself when the spot came from a flight or a Task Force.
+  belongs_to :vehicle, optional: true
   has_many :fleet_event_slots, as: :slottable, dependent: :destroy
   has_many :fleet_event_ship_models, dependent: :destroy
   has_many :allowed_models, through: :fleet_event_ship_models, source: :model
@@ -21,6 +23,9 @@ class FleetEventShip < ApplicationRecord
 
   validates :classification, inclusion: {in: ::Model::CLASSIFICATIONS}, allow_nil: true
   include FociList
+
+  # Asking for another kind of ship lets go of the one it named.
+  before_save :release_vehicle, if: -> { vehicle_id.present? && will_save_change_to_model_id? && vehicle&.model_id != model_id }
 
   validate :model_or_filter_required
   validate :model_must_be_in_game
@@ -41,7 +46,11 @@ class FleetEventShip < ApplicationRecord
   end
 
   def display_title
-    title.presence || model&.name || I18n.t("labels.fleet_event_ship.placeholder", default: "Unspecified Ship")
+    title.presence || (vehicle.name.presence if vehicle&.name_visible?) || model&.name || I18n.t("labels.fleet_event_ship.placeholder", default: "Unspecified Ship")
+  end
+
+  private def release_vehicle
+    self.vehicle_id = nil
   end
 
   private def model_or_filter_required

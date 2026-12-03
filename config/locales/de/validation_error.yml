@@ -154,6 +154,8 @@ de:
       create: "Schiff konnte dem Einsatzverband nicht hinzugefügt werden."
       update: "Einsatzbereitschaft konnte nicht aktualisiert werden."
       accept: "Schiff konnte nicht stationiert werden."
+    fleet_task_force_slots:
+      candidates: "Einteilung konnte nicht gespeichert werden."
     fleet_squadron_flight_slots:
       candidates: "Einteilung konnte nicht gespeichert werden."
     fleet_squadron_ship_requests:

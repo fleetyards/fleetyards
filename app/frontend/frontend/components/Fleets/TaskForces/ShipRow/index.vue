@@ -20,7 +20,7 @@ type Props = {
 
 const props = withDefaults(defineProps<Props>(), { compact: false });
 
-const { t } = useI18n();
+const { t, l } = useI18n();
 
 const requested = computed(
   () => props.entry.status === FleetTaskForceVehicleStatusEnum.requested,
@@ -65,6 +65,15 @@ const meta = computed(() => {
     ? `${model.value.name} · ${owner}`
     : owner;
 });
+
+// When the ship last went out, so officers can rest the ones fielded most.
+const fielded = computed(() =>
+  props.entry.lastFieldedAt
+    ? t("taskForces.ship.lastFielded", {
+        date: l(props.entry.lastFieldedAt, "datetime.formats.date"),
+      })
+    : null,
+);
 </script>
 
 <template>
@@ -85,6 +94,13 @@ const meta = computed(() => {
     <div class="task-force-ship__text">
       <span class="task-force-ship__name">{{ title }}</span>
       <span class="task-force-ship__meta">{{ meta }}</span>
+      <span
+        v-if="fielded"
+        class="task-force-ship__meta"
+        data-test="task-force-ship-fielded"
+      >
+        {{ fielded }}
+      </span>
     </div>
     <span
       class="task-force-ship__status"

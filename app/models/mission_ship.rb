@@ -14,20 +14,27 @@ class MissionShip < ApplicationRecord
 
   PILOT_TITLE = "Pilot"
 
-  # A flight's ship always has someone to fly it. Committed rather than created,
-  # so the seats taken from the model's positions are there to be asked first.
+  # A standing lineup's ship always has someone to fly it. Committed rather
+  # than created, so the seats taken from the model's positions are there to be
+  # asked first.
   after_commit :ensure_pilot_seat, on: %i[create update],
-    if: -> { mission_team&.flight.present? && (previously_new_record? || saved_change_to_vehicle_id?) }
+    if: -> { mission_team&.standing? && (previously_new_record? || saved_change_to_vehicle_id?) }
 
+  # A Task Force's ship is stationed so somebody other than its owner can fly
+  # it, so only a flight's pilot seat starts out with the owner in it.
   def ensure_pilot_seat
     pilot = mission_slots.find_by(role: "pilot") ||
       mission_slots.create!(role: "pilot", title: PILOT_TITLE, position: -1)
 
-    seat_owner(pilot)
+    seat_owner(pilot) if flight.present?
   end
 
   def flight
     mission_team&.flight
+  end
+
+  def task_force
+    mission_team&.task_force
   end
 
   default_scope -> { order(position: :asc) }
@@ -46,7 +53,8 @@ class MissionShip < ApplicationRecord
 
   validate :model_or_filter_required
   validate :flight_ship_names_a_vehicle, if: -> { flight.present? && (new_record? || will_save_change_to_vehicle_id?) }
-  validate :only_a_flight_ship_names_a_vehicle, if: -> { flight.blank? && will_save_change_to_vehicle_id? }
+  validate :task_force_ship_names_a_vehicle, if: -> { task_force.present? && (new_record? || will_save_change_to_vehicle_id?) }
+  validate :only_a_standing_ship_names_a_vehicle, if: -> { !mission_team&.standing? && will_save_change_to_vehicle_id? }
   validate :model_must_be_in_game
   validate :allowed_models_must_be_in_game
 
@@ -85,8 +93,17 @@ class MissionShip < ApplicationRecord
     errors.add(:vehicle_id, :taken) if taken
   end
 
-  # A template's spot stays a kind of ship; only a flight is flown in somebody's.
-  private def only_a_flight_ship_names_a_vehicle
+  private def task_force_ship_names_a_vehicle
+    return errors.add(:vehicle_id, :blank) if vehicle.blank?
+    return errors.add(:vehicle_id, :not_stationed) unless task_force.fleet_task_force_vehicles.accepted.exists?(vehicle_id:)
+
+    taken = mission_team.mission_ships.where(vehicle_id:).where.not(id:).exists?
+    errors.add(:vehicle_id, :taken) if taken
+  end
+
+  # A template's spot stays a kind of ship; only a standing lineup is flown in
+  # somebody's.
+  private def only_a_standing_ship_names_a_vehicle
     errors.add(:vehicle_id, :present) if vehicle_id.present?
   end
 

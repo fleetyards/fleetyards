@@ -541,6 +541,7 @@ en:
             vehicle_id:
               not_in_squadron: "is not one of the ships the squadron's members give it"
               taken: "is already in this flight"
+              not_stationed: "is not stationed with this Task Force"
         fleet_event_ship:
           attributes:
             base:
@@ -588,6 +589,9 @@ en:
             source_flight:
               not_in_fleet: "must be a flight of one of this fleet's squadrons"
               flights_disabled: "belongs to a squadron that has switched its flights off"
+            source_task_force:
+              not_in_fleet: "must be a Task Force of this fleet"
+              one_source: "cannot be picked together with a flight"
         mission_team:
           attributes:
             fleet_squadron:
@@ -595,6 +599,9 @@ en:
             source_flight:
               not_in_fleet: "must be a flight of one of this fleet's squadrons"
               flights_disabled: "belongs to a squadron that has switched its flights off"
+            source_task_force:
+              not_in_fleet: "must be a Task Force of this fleet"
+              one_source: "cannot be picked together with a flight"
           one_owner: "must belong to either a template or a flight"
         fleet_inventory:
           attributes:
@@ -704,9 +711,14 @@ en:
             fleet_squadron_membership:
               not_in_squadron: "must be a member of this flight's squadron"
               not_in_fleet: "must be a member of a squadron of this fleet"
+              task_force: "is a squadron row, but a Task Force's seats list fleet members"
             vehicle:
               not_owned: "must be one of the member's own ships"
               not_given: "must be one of the ships the member gives this squadron"
+            fleet_member:
+              not_in_squadron: "must be listed through their squadron on a flight's seat"
+              not_in_fleet: "must be a member of this fleet"
+          one_member: "must name exactly one member"
         fleet_event_slot_candidate:
           attributes:
             fleet_squadron_membership:
@@ -714,6 +726,10 @@ en:
               not_in_fleet: "must be a member of a squadron of this fleet"
             vehicle:
               not_owned: "must be one of the member's own ships"
+            fleet_member:
+              not_in_squadron: "must be listed through their squadron on a flight's seat"
+              not_in_fleet: "must be a member of this fleet"
+          one_member: "must name exactly one member"
         fleet_squadron_role:
           attributes:
             default_rank:

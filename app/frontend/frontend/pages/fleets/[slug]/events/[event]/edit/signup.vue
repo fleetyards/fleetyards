@@ -20,9 +20,11 @@ import {
   type FilterOption,
   type FleetEventExtended,
   type FleetEventUpdateInput,
+  FeatureFlagName,
   FleetEventVisibilityEnum,
 } from "@/services/fyApi";
 import { useI18n } from "@/shared/composables/useI18n";
+import { useFeatures } from "@/frontend/composables/useFeatures";
 
 type Props = {
   fleet: Fleet;
@@ -32,6 +34,12 @@ type Props = {
 const props = defineProps<Props>();
 
 const { t } = useI18n();
+
+const { isFleetFeatureEnabled } = useFeatures();
+
+const taskForcesEnabled = computed(() =>
+  isFleetFeatureEnabled(props.fleet, FeatureFlagName.FLEET_TASK_FORCES),
+);
 
 const { defineField, handleSubmit, meta, setErrors } =
   useForm<FleetEventUpdateInput>({
@@ -47,6 +55,7 @@ const { defineField, handleSubmit, meta, setErrors } =
       maxAttendees: props.event.maxAttendees ?? null,
       autoLockEnabled: props.event.autoLockEnabled ?? true,
       autoLockMinutesBefore: props.event.autoLockMinutesBefore ?? 60,
+      taskForceOwnersAttend: props.event.taskForceOwnersAttend ?? true,
     },
   });
 
@@ -62,6 +71,7 @@ const [maxAttendees, maxAttendeesProps] = defineField("maxAttendees");
 // only asked for when that is what is chosen.
 const restrictedToSquadrons = computed(() => visibility.value === "squadron");
 const [autoLockEnabled] = defineField("autoLockEnabled");
+const [taskForceOwnersAttend] = defineField("taskForceOwnersAttend");
 const [autoLockMinutesBefore, autoLockMinutesBeforeProps] = defineField(
   "autoLockMinutesBefore",
 );
@@ -183,6 +193,18 @@ const wrapHandleSubmit = (cb: SubmissionHandler<FleetEventUpdateInput>) =>
           name="autoLockMinutesBefore"
           :type="InputTypesEnum.NUMBER"
           :label="t('labels.fleets.events.autoLockMinutesBefore')"
+        />
+      </div>
+    </div>
+
+    <div v-if="taskForcesEnabled" class="row">
+      <div class="col-12">
+        <FormCheckbox
+          v-model="taskForceOwnersAttend"
+          name="taskForceOwnersAttend"
+          :label="t('labels.fleets.events.taskForceOwnersAttend')"
+          :info="t('labels.fleets.events.taskForceOwnersAttendHint')"
+          data-test="event-task-force-owners-attend"
         />
       </div>
     </div>

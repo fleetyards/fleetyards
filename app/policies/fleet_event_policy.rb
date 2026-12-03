@@ -50,7 +50,7 @@ class FleetEventPolicy < FleetBasePolicy
       :starts_at, :ends_at, :timezone,
       :location, :meetup_location, :location_id, :meetup_location_id,
       :visibility, :category, :scenario,
-      :max_attendees, :auto_lock_enabled, :auto_lock_minutes_before,
+      :max_attendees, :auto_lock_enabled, :auto_lock_minutes_before, :task_force_owners_attend,
       :cover_image, :cover_image_preset, :signup_approval,
       :recurring, :recurrence_interval, :recurrence_until, :recurrence_count,
       :recurrence_every,

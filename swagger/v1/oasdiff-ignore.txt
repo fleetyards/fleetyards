@@ -4533,6 +4533,13 @@ PUT /notifications/{id}/unarchive added the new `fleet_task_force_ship_accepted`
 PUT /notifications/{id}/unarchive added the new `fleet_task_force_ship_requested` enum value to the `notificationType` response property for the response status `200`
 PUT /notifications/{id}/unread added the new `fleet_task_force_ship_accepted` enum value to the `notificationType` response property for the response status `200`
 PUT /notifications/{id}/unread added the new `fleet_task_force_ship_requested` enum value to the `notificationType` response property for the response status `200`
+GET /notification-preferences added the new `fleet_task_force_ship_fielded` enum value to the `items/notificationType` response property for the response status `200`
+PUT /notification-preferences/{id} added the new `fleet_task_force_ship_fielded` enum value to the `notificationType` response property for the response status `200`
+GET /notifications added the new `fleet_task_force_ship_fielded` enum value to the `items/items/notificationType` response property for the response status `200`
+PUT /notifications/{id}/archive added the new `fleet_task_force_ship_fielded` enum value to the `notificationType` response property for the response status `200`
+PUT /notifications/{id}/read added the new `fleet_task_force_ship_fielded` enum value to the `notificationType` response property for the response status `200`
+PUT /notifications/{id}/unarchive added the new `fleet_task_force_ship_fielded` enum value to the `notificationType` response property for the response status `200`
+PUT /notifications/{id}/unread added the new `fleet_task_force_ship_fielded` enum value to the `notificationType` response property for the response status `200`
 GET /fleets/invites added the new `fleet:awards:manage` enum value to the `items/fleetRole/resourceAccess/items/` response property for the response status `200`
 GET /fleets/resource-access-catalog added the new `fleet:awards:manage` enum value to the `items/managePrivilege` response property for the response status `200`
 GET /fleets/resource-access-catalog added the new `fleet:awards:manage` enum value to the `items/privileges/items/` response property for the response status `200`

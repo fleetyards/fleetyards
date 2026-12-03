@@ -12,7 +12,8 @@
       },
       "ship": {
         "owner": "propriétaire %{username}",
-        "requestedFrom": "demandé à %{username}"
+        "requestedFrom": "demandé à %{username}",
+        "lastFielded": "engagé pour la dernière fois le %{date}"
       },
       "theater": {
         "label": "Théâtre · Système",
@@ -44,7 +45,9 @@
         "system": "Système d’attache",
         "ready": "Prêts",
         "reserve": "En réserve",
-        "drydock": "En cale sèche"
+        "drydock": "En cale sèche",
+        "lastFielded": "Dernier engagement",
+        "neverFielded": "Jamais"
       },
       "empty": {
         "headline": "Aucune force opérationnelle pour l’instant",
@@ -61,7 +64,8 @@
         "cancelRequest": "Annuler la demande",
         "withdraw": "Retirer",
         "remove": "Enlever",
-        "destroy": "Supprimer la force opérationnelle"
+        "destroy": "Supprimer la force opérationnelle",
+        "field": "Engager sur un événement"
       },
       "modal": {
         "newTitle": "Nouvelle force opérationnelle",
@@ -139,6 +143,46 @@
         "headline": "Force opérationnelle introuvable",
         "info": "Elle a peut-être été renommée ou supprimée.",
         "back": "Toutes les forces opérationnelles"
+      },
+      "lineup": {
+        "title": "Composition",
+        "subtitle": "Copiée dans une équipe de l'événement quand vous engagez cette Task Force",
+        "pilotSeat": "Pourvu à chaque opération. Le propriétaire n'y est pas placé par défaut.",
+        "openSeat": "Pourvu à chaque opération",
+        "usually": "D'habitude %{name}",
+        "usuallyThen": "D'habitude %{name}, puis %{names}",
+        "crewHint": "La première personne est invitée à ce poste chaque fois que la force opérationnelle est engagée. Si elle refuse, la suivante est sollicitée.",
+        "staysBehind": "En cale sèche : reste en arrière lors de l'engagement",
+        "editSeats": "Modifier les postes",
+        "seats": {
+          "one": "%{count} poste",
+          "other": "%{count} postes"
+        },
+        "empty": "Les vaisseaux rejoignent la composition dès qu'ils sont stationnés."
+      },
+      "deployments": {
+        "title": "Journal des engagements",
+        "empty": "Pas encore engagée sur une opération."
+      },
+      "field": {
+        "title": "Engager %{taskForce}",
+        "intro": {
+          "one": "Crée une équipe à partir de la composition sur l'événement choisi : %{count} vaisseau part. Les vaisseaux en cale sèche restent en arrière.",
+          "other": "Crée une équipe à partir de la composition sur l'événement choisi : %{count} vaisseaux partent. Les vaisseaux en cale sèche restent en arrière."
+        },
+        "inSystem": "Dans %{system}",
+        "submit": "Engager",
+        "success": "%{event} a maintenant la composition de la Task Force.",
+        "failure": "La Task Force n'a pas pu être engagée.",
+        "noEvents": "Aucun événement à venir sur lequel l'engager."
+      },
+      "source": {
+        "label": "Créer à partir d'une Task Force",
+        "hint": "Copie ses vaisseaux et ses postes. Les vaisseaux en cale sèche restent en arrière.",
+        "stationedHint": {
+          "one": "%{count} Task Force est stationnée dans %{system} et apparaît en premier.",
+          "other": "%{count} Task Forces sont stationnées dans %{system} et apparaissent en premier."
+        }
       }
     }
   }

@@ -554,6 +554,9 @@ es:
             source_flight:
               not_in_fleet: "debe ser una escuadrilla de un escuadrón de esta flota"
               flights_disabled: "pertenece a un escuadrón que ha desactivado sus escuadrillas"
+            source_task_force:
+              not_in_fleet: "debe ser una fuerza operativa de esta flota"
+              one_source: "no se puede elegir junto con una escuadrilla"
         mission_team:
           attributes:
             fleet_squadron:
@@ -561,6 +564,9 @@ es:
             source_flight:
               not_in_fleet: "debe ser una escuadrilla de un escuadrón de esta flota"
               flights_disabled: "pertenece a un escuadrón que ha desactivado sus escuadrillas"
+            source_task_force:
+              not_in_fleet: "debe ser una fuerza operativa de esta flota"
+              one_source: "no se puede elegir junto con una escuadrilla"
           one_owner: "debe pertenecer a una plantilla o a una escuadrilla"
         fleet_inventory:
           attributes:
@@ -667,6 +673,7 @@ es:
             vehicle_id:
               not_in_squadron: "no es una de las naves que los miembros ceden al escuadrón"
               taken: "ya está en esta escuadrilla"
+              not_stationed: "no está destinada en esta fuerza operativa"
         mission_slot:
           lead_required: "Una escuadrilla siempre conserva su slot de líder."
           pilot_required: "Una nave de una escuadrilla siempre conserva un slot de piloto."
@@ -675,9 +682,14 @@ es:
             fleet_squadron_membership:
               not_in_squadron: "debe ser miembro del escuadrón de esta escuadrilla"
               not_in_fleet: "debe ser miembro de un escuadrón de esta flota"
+              task_force: "es una plaza de escuadrón, pero los puestos de una fuerza operativa listan miembros de la flota"
             vehicle:
               not_owned: "debe ser una de las naves del propio miembro"
               not_given: "debe ser una de las naves que el miembro cede a este escuadrón"
+            fleet_member:
+              not_in_squadron: "debe figurar a través de su escuadrón en un puesto de escuadrilla"
+              not_in_fleet: "debe ser miembro de esta flota"
+          one_member: "debe nombrar exactamente a un miembro"
         fleet_event_slot_candidate:
           attributes:
             fleet_squadron_membership:
@@ -685,6 +697,10 @@ es:
               not_in_fleet: "debe ser miembro de un escuadrón de esta flota"
             vehicle:
               not_owned: "debe ser una de las naves del propio miembro"
+            fleet_member:
+              not_in_squadron: "debe figurar a través de su escuadrón en un puesto de escuadrilla"
+              not_in_fleet: "debe ser miembro de esta flota"
+          one_member: "debe nombrar exactamente a un miembro"
         fleet_squadron_role:
           attributes:
             default_rank:

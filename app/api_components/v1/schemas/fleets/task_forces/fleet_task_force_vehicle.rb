@@ -19,6 +19,8 @@ module V1
               owner: ::V1::Schemas::UserRefWithAvatar,
               requestedByUsername: {type: [:string, :null]},
               acceptedAt: {type: [:string, :null], format: "date-time"},
+              # The start of the last op that fielded the ship.
+              lastFieldedAt: {type: [:string, :null], format: "date-time"},
               createdAt: {type: :string, format: "date-time"},
               updatedAt: {type: :string, format: "date-time"}
             },

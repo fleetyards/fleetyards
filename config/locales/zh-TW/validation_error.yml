@@ -146,6 +146,8 @@ zh-TW:
       create: "無法將艦船加入特遣隊。"
       update: "無法更新戰備狀態。"
       accept: "無法駐紮該艦船。"
+    fleet_task_force_slots:
+      candidates: "無法儲存席位成員。"
     fleet_squadron_flight_slots:
       candidates: "無法儲存席位成員。"
     fleet_squadron_ship_requests:

@@ -108,7 +108,9 @@ module FleetEvents
       slot_map = {}
 
       event.fleet_event_teams.includes(fleet_event_slots: :fleet_event_slot_required_awards, fleet_event_ships: [{fleet_event_slots: :fleet_event_slot_required_awards}, :fleet_event_ship_models]).find_each do |team|
-        new_team = duplicate(team, fleet_event_id: successor.id)
+        # Its ships and seats follow below as they are; built again from its
+        # source it would hold them twice.
+        new_team = duplicate(team, fleet_event_id: successor.id, duplicated: true)
         copy_slots(team, new_team, slot_map)
 
         team.fleet_event_ships.each do |ship|

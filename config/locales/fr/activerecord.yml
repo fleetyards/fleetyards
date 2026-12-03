@@ -554,6 +554,9 @@ fr:
             source_flight:
               not_in_fleet: "doit être une patrouille d’un escadron de cette flotte"
               flights_disabled: "appartient à un escadron qui a désactivé ses patrouilles"
+            source_task_force:
+              not_in_fleet: "doit être une force opérationnelle de cette flotte"
+              one_source: "ne peut pas être choisie avec une patrouille"
         mission_team:
           attributes:
             fleet_squadron:
@@ -561,6 +564,9 @@ fr:
             source_flight:
               not_in_fleet: "doit être une patrouille d’un escadron de cette flotte"
               flights_disabled: "appartient à un escadron qui a désactivé ses patrouilles"
+            source_task_force:
+              not_in_fleet: "doit être une force opérationnelle de cette flotte"
+              one_source: "ne peut pas être choisie avec une patrouille"
           one_owner: "doit appartenir soit à un modèle, soit à une patrouille"
         fleet_inventory:
           attributes:
@@ -667,6 +673,7 @@ fr:
             vehicle_id:
               not_in_squadron: "ne fait pas partie des vaisseaux que les membres confient à l’escadron"
               taken: "est déjà dans cette patrouille"
+              not_stationed: "n'est pas stationné dans cette force opérationnelle"
         mission_slot:
           lead_required: "Une patrouille garde toujours son poste de chef."
           pilot_required: "Un vaisseau de patrouille garde toujours un poste de pilote."
@@ -675,9 +682,14 @@ fr:
             fleet_squadron_membership:
               not_in_squadron: "doit être membre de l’escadron de cette patrouille"
               not_in_fleet: "doit être membre d’un escadron de cette flotte"
+              task_force: "est une place d'escadron, mais les postes d'une force opérationnelle listent des membres de la flotte"
             vehicle:
               not_owned: "doit être l'un des vaisseaux du membre"
               not_given: "doit être l’un des vaisseaux que le membre confie à cet escadron"
+            fleet_member:
+              not_in_squadron: "doit être listé via son escadron sur un poste de patrouille"
+              not_in_fleet: "doit être membre de cette flotte"
+          one_member: "doit désigner exactement un membre"
         fleet_event_slot_candidate:
           attributes:
             fleet_squadron_membership:
@@ -685,6 +697,10 @@ fr:
               not_in_fleet: "doit être membre d’un escadron de cette flotte"
             vehicle:
               not_owned: "doit être l'un des vaisseaux du membre"
+            fleet_member:
+              not_in_squadron: "doit être listé via son escadron sur un poste de patrouille"
+              not_in_fleet: "doit être membre de cette flotte"
+          one_member: "doit désigner exactement un membre"
         fleet_squadron_role:
           attributes:
             default_rank:

@@ -14,11 +14,13 @@ module Api
       before_action -> { require_fleet_subscription(:events) }
       before_action :set_event
       before_action :check_flight_source_feature, only: %i[create]
+      before_action :check_task_force_source_feature, only: %i[create]
       before_action :set_team, only: %i[update destroy]
 
       def create
         @team = @event.fleet_event_teams.new(team_params)
         @team.position = next_position
+        @team.fielded_by = current_user
 
         authorize! @team, with: FleetEventTeamPolicy, context: {fleet_event: @event}, to: :create?
 
@@ -93,6 +95,13 @@ module Api
       private def check_flight_source_feature
         return if params[:source_flight_id].blank?
         return if feature_enabled?("fleet_squadron_flights", @fleet)
+
+        render json: {code: "forbidden", message: "This feature is not available"}, status: :forbidden
+      end
+
+      private def check_task_force_source_feature
+        return if params[:source_task_force_id].blank?
+        return if feature_enabled?("fleet_task_forces", @fleet)
 
         render json: {code: "forbidden", message: "This feature is not available"}, status: :forbidden
       end

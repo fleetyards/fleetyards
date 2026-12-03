@@ -16,7 +16,7 @@ module BuiltFromFlight
     validate :source_flight_belongs_to_the_fleet, on: :create
 
     before_validation :take_over_flight_details, on: :create
-    after_create :copy_source_flight
+    after_create :copy_source_flight, unless: -> { try(:duplicated) }
   end
 
   private def take_over_flight_details

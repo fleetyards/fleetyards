@@ -12,7 +12,8 @@
       },
       "ship": {
         "owner": "擁有者 %{username}",
-        "requestedFrom": "已向 %{username} 請求"
+        "requestedFrom": "已向 %{username} 請求",
+        "lastFielded": "上次部署於 %{date}"
       },
       "theater": {
         "label": "戰區 · 星系",
@@ -44,7 +45,9 @@
         "system": "駐地星系",
         "ready": "待命",
         "reserve": "預備",
-        "drydock": "維修中"
+        "drydock": "維修中",
+        "lastFielded": "上次部署",
+        "neverFielded": "從未"
       },
       "empty": {
         "headline": "尚無特遣隊",
@@ -61,7 +64,8 @@
         "cancelRequest": "撤回請求",
         "withdraw": "撤出",
         "remove": "移除",
-        "destroy": "刪除特遣隊"
+        "destroy": "刪除特遣隊",
+        "field": "部署到活動"
       },
       "modal": {
         "newTitle": "新增特遣隊",
@@ -139,6 +143,46 @@
         "headline": "找不到特遣隊",
         "info": "它可能已被重新命名或刪除。",
         "back": "所有特遣隊"
+      },
+      "lineup": {
+        "title": "陣容",
+        "subtitle": "部署此特遣隊時會複製到活動的隊伍中",
+        "pilotSeat": "每次行動時安排。預設不會讓擁有者坐在這裡。",
+        "openSeat": "每次行動時安排",
+        "usually": "通常由 %{name} 擔任",
+        "usuallyThen": "通常由 %{name} 擔任，其次是 %{names}",
+        "crewHint": "每次特遣隊出動時，排在第一位的成員會受邀擔任此席位。若其拒絕，則詢問下一位。",
+        "staysBehind": "在乾船塢中：部署時留下",
+        "editSeats": "編輯座位",
+        "seats": {
+          "one": "%{count} 個座位",
+          "other": "%{count} 個座位"
+        },
+        "empty": "艦船駐紮後即會加入陣容。"
+      },
+      "deployments": {
+        "title": "部署紀錄",
+        "empty": "尚未部署到任何行動。"
+      },
+      "field": {
+        "title": "部署 %{taskForce}",
+        "intro": {
+          "one": "在你選擇的活動中用此陣容組建隊伍：出動 %{count} 艘艦船。在乾船塢中的艦船會留下。",
+          "other": "在你選擇的活動中用此陣容組建隊伍：出動 %{count} 艘艦船。在乾船塢中的艦船會留下。"
+        },
+        "inSystem": "位於 %{system}",
+        "submit": "部署",
+        "success": "%{event} 現已加入特遣隊的陣容。",
+        "failure": "無法部署特遣隊。",
+        "noEvents": "沒有可部署的即將舉行的活動。"
+      },
+      "source": {
+        "label": "從特遣隊建立",
+        "hint": "複製其艦船和座位。在乾船塢中的艦船會留下。",
+        "stationedHint": {
+          "one": "有 %{count} 支特遣隊駐紮在 %{system}，排在最前。",
+          "other": "有 %{count} 支特遣隊駐紮在 %{system}，排在最前。"
+        }
       }
     }
   }

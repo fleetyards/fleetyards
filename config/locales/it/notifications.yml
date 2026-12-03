@@ -151,6 +151,9 @@ it:
       title: "%{username} chiede di mettere la tua %{ship} di stanza con %{task_force}"
     fleet_task_force_ship_accepted:
       title: "%{username} ha messo la sua %{ship} di stanza con %{task_force}"
+    fleet_task_force_ship_fielded:
+      title: "La tua %{ship} parte con %{task_force} per %{event}"
+      attend: "L'evento chiede ai proprietari di esserci: iscriviti perché la tua nave possa volare."
     payout_ledger_settled:
       title: "I pagamenti di %{subject} sono stati definiti"
     payout_entry_pending_review:

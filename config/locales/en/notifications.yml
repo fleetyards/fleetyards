@@ -146,6 +146,9 @@ en:
       title: "%{username} asks to station your %{ship} with %{task_force}"
     fleet_task_force_ship_accepted:
       title: "%{username} stationed their %{ship} with %{task_force}"
+    fleet_task_force_ship_fielded:
+      title: "Your %{ship} goes out with %{task_force} on %{event}"
+      attend: "The event asks owners to attend: sign up so your ship can fly."
     payout_ledger_settled:
       title: "The payouts for %{subject} are settled"
     payout_entry_pending_review:

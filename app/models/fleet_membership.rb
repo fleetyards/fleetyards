@@ -180,7 +180,7 @@ class FleetMembership < ApplicationRecord
   after_commit :refresh_discord_join_request, if: :join_request_closed?
   before_destroy :check_if_can_be_destroyed
   before_discard :check_if_can_be_destroyed
-  after_discard :broadcast_destroy, :remove_fleet_vehicles, :withdraw_upcoming_event_signups, :sync_discord_roles
+  after_discard :broadcast_destroy, :remove_fleet_vehicles, :withdraw_upcoming_event_signups, :drop_seat_listings, :sync_discord_roles
   after_undiscard :broadcast_create, :schedule_setup_fleet_vehicles, :sync_discord_roles
 
   # The uniqueness validation reads before the insert, so two joins arriving
@@ -281,6 +281,7 @@ class FleetMembership < ApplicationRecord
     read_blueprints: ["fleet:manage", "fleet:blueprints:read"],
     read_events: ["fleet:manage", "fleet:events:manage", "fleet:events:read"],
     create_events: ["fleet:manage", "fleet:events:manage", "fleet:events:create"],
+    update_events: ["fleet:manage", "fleet:events:manage", "fleet:events:update"],
     read_missions: ["fleet:manage", "fleet:missions:manage", "fleet:missions:read"],
     read_contracts: ["fleet:manage", "fleet:contracts:manage", "fleet:contracts:read"],
     create_contracts: ["fleet:manage", "fleet:contracts:manage", "fleet:contracts:create"],
@@ -423,6 +424,14 @@ class FleetMembership < ApplicationRecord
           ActiveSupport::Notifications.instrument("fleet_event_signup.withdrawn", signup:)
         end
       end
+  end
+
+  # Seats that list the member themselves rather than a squadron row of
+  # theirs, as a Task Force's and the events fielding it do, stop naming
+  # somebody who left.
+  def drop_seat_listings
+    MissionSlotCandidate.where(fleet_membership_id: id).delete_all
+    FleetEventSlotCandidate.where(fleet_membership_id: id).delete_all
   end
 
   def update_fleet_vehicle(vehicle)

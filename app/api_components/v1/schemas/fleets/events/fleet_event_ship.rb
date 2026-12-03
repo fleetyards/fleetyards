@@ -18,6 +18,11 @@ module V1
               position: {type: :integer},
               strict: {type: :boolean},
               model: ::V1::Schemas::Fleets::ShipModel,
+              # The ship itself when the spot came from a flight or a Task Force.
+              vehicle: ::V1::Schemas::Fleets::Missions::LineupShipVehicle,
+              # Whether the ship's owner is signed up for the event; null when
+              # the spot names no ship.
+              ownerSignedUp: {type: [:boolean, :null]},
               # The models a spot will take when it names several rather than
               # one; empty for the other two kinds of spot.
               allowedModels: {

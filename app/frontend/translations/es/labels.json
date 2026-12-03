@@ -4265,6 +4265,7 @@
         "fleet_squadron_ship_request_accepted": "Solicitud de nave aceptada",
         "fleet_task_force_ship_requested": "Nave solicitada para una fuerza operativa",
         "fleet_task_force_ship_accepted": "Nave destinada a una fuerza operativa",
+        "fleet_task_force_ship_fielded": "Nave desplegada en un evento",
         "fleet_contract_published": "Contrato publicado",
         "fleet_announcement_posted": "Anuncio publicado",
         "fleet_contract_claimed": "Contrato aceptado",
@@ -4490,7 +4491,14 @@
             "weekTitle": "Semana del %{date}"
           },
           "repeats": "Se repite",
-          "invitedHint": "Tu escuadrón te ofrece este slot."
+          "invitedHint": "Tu escuadrón te ofrece este slot.",
+          "shipOwner": "Propietario",
+          "ownerAttendance": {
+            "signedUp": "inscrito",
+            "missing": "aún no inscrito"
+          },
+          "taskForceOwnersAttend": "Los propietarios de naves de Task Force deben asistir",
+          "taskForceOwnersAttendHint": "Una nave necesita a su propietario conectado en el juego para volar. Desactívalo cuando los miembros de la org puedan pilotar las naves de los demás."
         },
         "contracts": {
           "tabs": {

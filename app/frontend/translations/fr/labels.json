@@ -4265,6 +4265,7 @@
         "fleet_squadron_ship_request_accepted": "Demande de vaisseau acceptée",
         "fleet_task_force_ship_requested": "Vaisseau demandé pour une force opérationnelle",
         "fleet_task_force_ship_accepted": "Vaisseau stationné dans une force opérationnelle",
+        "fleet_task_force_ship_fielded": "Vaisseau engagé sur un événement",
         "fleet_contract_published": "Contrat publié",
         "fleet_announcement_posted": "Annonce publiée",
         "fleet_contract_claimed": "Contrat pris en charge",
@@ -4490,7 +4491,14 @@
             "weekTitle": "Semaine du %{date}"
           },
           "repeats": "Répétition",
-          "invitedHint": "Votre escadron vous propose ce poste."
+          "invitedHint": "Votre escadron vous propose ce poste.",
+          "shipOwner": "Propriétaire",
+          "ownerAttendance": {
+            "signedUp": "inscrit",
+            "missing": "pas encore inscrit"
+          },
+          "taskForceOwnersAttend": "Les propriétaires des vaisseaux de Task Force doivent participer",
+          "taskForceOwnersAttendHint": "Un vaisseau a besoin que son propriétaire soit connecté en jeu pour voler. Désactivez ceci quand les membres de l'org pourront piloter les vaisseaux des autres."
         },
         "contracts": {
           "tabs": {

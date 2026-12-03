@@ -150,6 +150,8 @@ es:
       create: "No se pudo añadir la nave a la fuerza operativa."
       update: "No se pudo actualizar la disponibilidad."
       accept: "No se pudo destinar la nave."
+    fleet_task_force_slots:
+      candidates: "No se pudo guardar la asignación del puesto."
     fleet_squadron_flight_slots:
       candidates: "No se pudo guardar la asignación del slot."
     fleet_squadron_ship_requests:
