@@ -238,13 +238,11 @@ module Inventories
     private def grades_for(position)
       @grades ||= @source.current_stock(**holder_filter).group_by { |row| row.position_id }
 
-      (@grades[position.id] || []).map do |row|
-        lot = TransferLine::Lot.new(
-          row.quality, row.crafted_blueprint_id, row.crafted_qualities, row.item_type, row.item_id
-        )
+      (@grades[position.id] || []).map { |row| [lot_of(row), row.net_quantity] }
+    end
 
-        [lot, row.net_quantity]
-      end
+    private def lot_of(row)
+      TransferLine::Lot.new(row.quality, row.crafted_blueprint_id, row.crafted_qualities, row.item_type, row.item_id)
     end
 
     # A fleet's stock is split between the members carrying it, and a shipment
@@ -263,25 +261,40 @@ module Inventories
       @resolved_source_holder_id.first
     end
 
-    # Summed per position, since a request may name one more than once, and
-    # keyed by the stored id rather than the one the request spelled.
+    # Summed per position and lot, since a request may name one more than once,
+    # and keyed by the stored id rather than the one the request spelled.
     private def actor_covers_lines?
       held = @source.current_stock(holder_id: @actor.id).group_by(&:position_id)
-        .transform_values { |rows| rows.sum { |row| row.net_quantity.to_d } }
 
-      requested = @requested_lines.each_with_object(Hash.new(0)) do |line, totals|
-        attributes = (line.respond_to?(:to_unsafe_h) ? line.to_unsafe_h : line).symbolize_keys
+      requested = {}
+      totals = @requested_lines.each_with_object(Hash.new(0)) do |line, sums|
+        attributes = line_attributes(line)
         position = @source.positions.find_by(id: attributes[:position_id])
+        lot = TransferLine::RequestedLot.from(attributes)
+        key = [position&.id, lot&.key]
 
-        totals[position&.id] += attributes[:quantity].to_d
+        requested[key] = lot
+        sums[key] += attributes[:quantity].to_d
       end
 
-      requested.all? { |position_id, quantity| position_id && quantity <= held.fetch(position_id, 0) }
+      totals.all? do |key, quantity|
+        position_id = key.first
+        next false unless position_id
+
+        lot = requested[key]
+        rows = held.fetch(position_id, [])
+        rows = rows.select { |row| lot.matches?(lot_of(row)) } if lot
+
+        quantity <= rows.sum { |row| row.net_quantity.to_d }
+      end
+    end
+
+    private def line_attributes(line)
+      (line.respond_to?(:to_unsafe_h) ? line.to_unsafe_h : line).to_h.symbolize_keys
     end
 
     private def resolve_line(line)
-      attributes = line.respond_to?(:to_unsafe_h) ? line.to_unsafe_h : line
-      attributes = attributes.symbolize_keys
+      attributes = line_attributes(line)
 
       position = @source.positions.find_by(id: attributes[:position_id])
       return if position.blank?
@@ -290,7 +303,7 @@ module Inventories
       return if stock_item.blank?
 
       TransferLine.new(position:, stock_item:, quantity: attributes[:quantity].to_d,
-        grades: grades_for(position))
+        grades: grades_for(position), requested: TransferLine::RequestedLot.from(attributes))
     end
   end
 end

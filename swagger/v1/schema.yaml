@@ -46561,6 +46561,25 @@ components:
         quantity:
           type: number
           exclusiveMinimum: 0
+        quality:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          maximum: 1000
+        craftedBlueprintId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        craftedQualities:
+          type:
+          - object
+          - 'null'
+          additionalProperties:
+            type: integer
+            minimum: 0
+            maximum: 1000
       additionalProperties: false
       required:
       - positionId

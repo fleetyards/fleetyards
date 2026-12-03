@@ -238,7 +238,7 @@ module InventoryTransferActions
   private def transfer_params
     params.permit(:note, :inventory_id, :fleet_inventory_id, :vehicle_id,
       :recipient_username, :recipient_fleet_slug, :source_inventory_id, :source_holder_id, :contract_id,
-      lines: [:position_id, :quantity])
+      lines: [:position_id, :quantity, :quality, :crafted_blueprint_id, {crafted_qualities: {}}])
   end
 
   # Both ends are resolved through the party this controller acts for, never by

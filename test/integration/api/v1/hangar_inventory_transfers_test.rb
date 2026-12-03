@@ -107,6 +107,22 @@ class Api::V1::HangarInventoryTransfersTest < ActionDispatch::IntegrationTest
     assert_equal 40, @destination.reload.stock_positions.sole.net_quantity
   end
 
+  test "POST naming a grade moves that grade only" do
+    create(:inventory_item, inventory: @source, name: "Quantanium", category: :commodity, unit: :scu,
+      quantity: 5, quality: 786)
+    sign_in @user
+
+    assert_api_response :post, 201, body: {
+      sourceInventoryId: @source.id,
+      inventoryId: @destination.id,
+      lines: [{positionId: @entry.position.id, quantity: 5, quality: 786}]
+    } do
+      assert_equal [[786, 5.0]], parsed_body["lines"].map { |line| [line["quality"], line["quantity"]] }
+    end
+
+    assert_equal [786], @destination.reload.current_stock.map(&:quality)
+  end
+
   test "POST to another user waits for them and takes the stock now" do
     sign_in @user
 

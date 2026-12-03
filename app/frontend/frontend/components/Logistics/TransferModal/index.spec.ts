@@ -136,21 +136,77 @@ describe("TransferModal", () => {
   });
 
   // One position can arrive as several rows -- `current_stock` groups per
-  // quality -- and they are one thing to move, at the sum of their amounts.
-  it("collapses several quality rows of one position into one line", async () => {
+  // lot -- and each is moved as the lot it is, never as the position: the
+  // server would otherwise spend the amount lowest grade first.
+  it("keeps each grade of a position as its own line, sent with its grade", async () => {
     const { onSend } = await build([
-      position({ netQuantity: 60 }),
-      position({ netQuantity: 36 }),
+      position({ netQuantity: 60, quality: 120 } as never),
+      position({ netQuantity: 36, quality: 786 } as never),
     ]);
 
-    expect(wrapper!.findAll('[data-test^="transfer-line-"]')).toHaveLength(1);
+    expect(wrapper!.findAll(".transfer-line")).toHaveLength(2);
+    expect(
+      wrapper!
+        .find('[data-test="transfer-line-lot-titanium--commodity--scu--q786"]')
+        .exists(),
+    ).toBe(true);
 
     await wrapper!.find('[data-test="transfer-submit"]').trigger("click");
     await flushPromises();
 
     expect(onSend).toHaveBeenCalledWith(
       expect.objectContaining({
-        lines: [{ positionId: "pos-1", quantity: 96 }],
+        lines: [
+          { positionId: "pos-1", quantity: 60, quality: 120 },
+          { positionId: "pos-1", quantity: 36, quality: 786 },
+        ],
+      }),
+    );
+  });
+
+  it("moves part of one graded row out of that grade", async () => {
+    const { onSend } = await build([
+      position({ netQuantity: 0.606, quality: 786 } as never),
+    ]);
+
+    await wrapper!
+      .find('[data-test="input-quantity-pos-1-q786"]')
+      .setValue("0.5");
+    await wrapper!.find('[data-test="transfer-submit"]').trigger("click");
+    await flushPromises();
+
+    expect(onSend).toHaveBeenCalledWith(
+      expect.objectContaining({
+        lines: [{ positionId: "pos-1", quantity: 0.5, quality: 786 }],
+      }),
+    );
+  });
+
+  it("sends a crafted lot with its recipe and grades", async () => {
+    const { onSend } = await build([
+      position({
+        netQuantity: 2,
+        crafted: {
+          blueprint: { id: "bp-1", name: "Bulwark", slug: "bulwark" },
+          qualities: { "1": 900 },
+        },
+      } as never),
+    ]);
+
+    await wrapper!.find('[data-test="transfer-submit"]').trigger("click");
+    await flushPromises();
+
+    expect(onSend).toHaveBeenCalledWith(
+      expect.objectContaining({
+        lines: [
+          {
+            positionId: "pos-1",
+            quantity: 2,
+            quality: null,
+            craftedBlueprintId: "bp-1",
+            craftedQualities: { "1": 900 },
+          },
+        ],
       }),
     );
   });

@@ -22,6 +22,7 @@ import { useFormDirty } from "@/shared/composables/useFormDirty";
 import { useAppNotifications } from "@/shared/composables/useAppNotifications";
 import {
   type FilterOption,
+  type InventoryCraftedRef,
   type InventoryStockPosition,
   type InventoryTransferCreateInput,
   FleetContractStateEnum,
@@ -37,17 +38,26 @@ import {
   shareOf,
   useStockHolders,
 } from "@/frontend/composables/useStockHolders";
+import { useLotLabel } from "@/frontend/composables/useStockLots";
 import type {
   TransferSource,
   TransferTargetKind,
   TransferTargetOption,
 } from "./types";
 
+// A stock row is one lot of a position: a grade, or a crafted part.
+type TransferRow = InventoryStockPosition & {
+  quality?: number | null;
+  crafted?: InventoryCraftedRef;
+};
+
+type TransferLot = TransferRow & { key: string; testId: string };
+
 type Props = {
   source: TransferSource;
-  // The positions the reader chose -- one row, or a bulk selection. Never the
-  // whole inventory: a hold with fifty positions made a modal nobody could use.
-  positions: InventoryStockPosition[];
+  // The rows the reader chose -- one, or a bulk selection. Never the whole
+  // inventory: a hold with fifty positions made a modal nobody could use.
+  positions: TransferRow[];
   targets: TransferTargetOption[];
   // Where a person can be picked out of -- a fleet today, and whatever else
   // comes to mean "known" later, which lands here rather than as a new branch.
@@ -73,6 +83,7 @@ const comlink = useComlink();
 const { displayAlert } = useAppNotifications();
 
 const { holderOptions } = useStockHolders();
+const { lotLabel } = useLotLabel();
 
 // A fleet inventory's stock is split between the members carrying it, and a
 // shipment leaves from one of them.
@@ -97,43 +108,50 @@ const submitting = ref(false);
 const note = ref("");
 const targetValue = ref<string | undefined>();
 
-// The stock list is grouped per quality, so one position can arrive as several
-// rows -- mined ore at two grades is two rows carrying one `id`. They are one
-// thing to move, and the amount available is their sum, which is what
-// `stock_positions` reports server-side and what the withdrawal is checked
-// against. Collapsing them here is also what makes a bulk selection mean the
-// position rather than one of its grades.
+// What tells two lots of one position apart, readable enough for an input name.
+const lotSuffix = (row: TransferRow) =>
+  [
+    row.quality != null ? `q${row.quality}` : undefined,
+    row.crafted
+      ? [
+          "c",
+          row.crafted.blueprint.id,
+          ...Object.entries(row.crafted.qualities)
+            .sort(([a], [b]) => a.localeCompare(b))
+            .map(([slot, grade]) => `${slot}.${grade}`),
+        ].join("-")
+      : undefined,
+  ]
+    .filter(Boolean)
+    .join("-");
+
+// The stock list is grouped per lot -- mined ore at two grades is two rows
+// carrying one position `id` -- and each row stays its own line, sent with the
+// lot it names. Merging them into the position let the server spend the amount
+// lowest grade first, so moving one 786-grade row shipped the cheapest ore on
+// hand instead.
 //
-// Only positions holding something can move; an emptied one still resolves as a
-// record, which is why it can appear in a list at all.
-const movable = computed(() => {
-  const byPosition = new Map<string, InventoryStockPosition>();
+// Only lots holding something can move; an emptied position still resolves as
+// a record, which is why it can appear in a list at all.
+const movable = computed<TransferLot[]>(() => {
+  const holding = props.positions
+    .filter((position) => Number(position.netQuantity) > 0)
+    .map((position) => {
+      const suffix = lotSuffix(position);
 
-  props.positions.forEach((position) => {
-    const existing = byPosition.get(position.id);
+      return {
+        ...position,
+        key: [position.id, suffix].filter(Boolean).join("-"),
+        testId: [position.slug, suffix].filter(Boolean).join("--"),
+      };
+    });
 
-    if (existing) {
-      existing.netQuantity =
-        Number(existing.netQuantity) + Number(position.netQuantity);
-      return;
-    }
-
-    byPosition.set(position.id, { ...position });
-  });
-
-  const holding = [...byPosition.values()].filter(
-    (position) => Number(position.netQuantity) > 0,
-  );
-
-  // What can leave is the chosen holder's share of the position, not all of
-  // it. A row they carry none of stays on the list at zero rather than
-  // dropping out, so a selection never shrinks without the reader seeing it.
+  // What can leave is the chosen holder's share of the lot, not all of it. A
+  // row they carry none of stays on the list at zero rather than dropping out,
+  // so a selection never shrinks without the reader seeing it.
   if (hasHolders.value && sourceHolder.value) {
-    holding.forEach((position) => {
-      position.netQuantity = shareOf(
-        props.positions.filter((row) => row.id === position.id),
-        sourceHolder.value as string,
-      );
+    holding.forEach((lot) => {
+      lot.netQuantity = shareOf([lot], sourceHolder.value as string);
     });
   }
 
@@ -154,9 +172,9 @@ watch(sourceHolder, () => {
 // Every line starts at its whole quantity: the reader picked these rows to move
 // them, and moving all of it is the common case.
 watchEffect(() => {
-  movable.value.forEach((position) => {
-    if (quantities.value[position.id] === undefined) {
-      quantities.value[position.id] = String(position.netQuantity);
+  movable.value.forEach((lot) => {
+    if (quantities.value[lot.key] === undefined) {
+      quantities.value[lot.key] = String(lot.netQuantity);
     }
   });
 });
@@ -387,16 +405,16 @@ watch(
 );
 
 const chosen = computed(() =>
-  movable.value.filter((position) => !removed.value.has(position.id)),
+  movable.value.filter((lot) => !removed.value.has(lot.key)),
 );
 
 const multiple = computed(() => chosen.value.length > 1);
 
-const quantityFor = (position: InventoryStockPosition) =>
-  Number(quantities.value[position.id] ?? 0);
+const quantityFor = (lot: TransferLot) =>
+  Number(quantities.value[lot.key] ?? 0);
 
-const overStock = (position: InventoryStockPosition) =>
-  quantityFor(position) > Number(position.netQuantity);
+const overStock = (lot: TransferLot) =>
+  quantityFor(lot) > Number(lot.netQuantity);
 
 // All-or-nothing, the same rule the API applies: one bad line refuses the whole
 // shipment, so the button does not offer to send a partly valid one.
@@ -404,23 +422,34 @@ const invalid = computed(
   () =>
     !selectedTarget.value ||
     chosen.value.length === 0 ||
-    chosen.value.some(
-      (position) => quantityFor(position) <= 0 || overStock(position),
-    ),
+    chosen.value.some((lot) => quantityFor(lot) <= 0 || overStock(lot)),
 );
 
-const maxFor = (position: InventoryStockPosition) =>
-  Number(position.netQuantity);
+const maxFor = (lot: TransferLot) => Number(lot.netQuantity);
 
-const atMax = (position: InventoryStockPosition) =>
-  quantityFor(position) === maxFor(position);
+const atMax = (lot: TransferLot) => quantityFor(lot) === maxFor(lot);
 
-const resetToMax = (position: InventoryStockPosition) => {
-  quantities.value[position.id] = String(maxFor(position));
+const resetToMax = (lot: TransferLot) => {
+  quantities.value[lot.key] = String(maxFor(lot));
 };
 
-const remove = (position: InventoryStockPosition) => {
-  removed.value = new Set(removed.value).add(position.id);
+const remove = (lot: TransferLot) => {
+  removed.value = new Set(removed.value).add(lot.key);
+};
+
+// A row the API rendered without a grade is stock nobody graded, which a line
+// naming no lot already takes first -- the server spends ungraded stock ahead
+// of every grade.
+const lotFields = (lot: TransferLot) => {
+  if (lot.crafted) {
+    return {
+      quality: lot.quality ?? null,
+      craftedBlueprintId: lot.crafted.blueprint.id,
+      craftedQualities: lot.crafted.qualities,
+    };
+  }
+
+  return lot.quality != null ? { quality: lot.quality } : {};
 };
 
 const transferState = computed(() => ({
@@ -448,9 +477,10 @@ const onSubmit = async () => {
       ...(hasHolders.value
         ? { sourceHolderId: holderIdFor(sourceHolder.value) }
         : {}),
-      lines: chosen.value.map((position) => ({
-        positionId: position.id,
-        quantity: quantityFor(position),
+      lines: chosen.value.map((lot) => ({
+        positionId: lot.id,
+        quantity: quantityFor(lot),
+        ...lotFields(lot),
       })),
       note: note.value || undefined,
       contractId: contractId.value || undefined,
@@ -577,22 +607,31 @@ const onSubmit = async () => {
       <div v-else class="transfer-lines">
         <div
           v-for="position in chosen"
-          :key="position.id"
+          :key="position.key"
           class="transfer-line"
-          :data-test="`transfer-line-${position.slug}`"
+          :data-test="`transfer-line-${position.testId}`"
         >
-          <span class="transfer-line-name">{{ position.name }}</span>
+          <span class="transfer-line-name">
+            {{ position.name }}
+            <span
+              v-if="lotLabel(position)"
+              class="transfer-line-lot"
+              :data-test="`transfer-line-lot-${position.testId}`"
+            >
+              {{ lotLabel(position) }}
+            </span>
+          </span>
 
           <div class="transfer-line-amount">
             <FormInput
-              v-model="quantities[position.id]"
+              v-model="quantities[position.key]"
               type="number"
               no-placeholder
               inline
               :min="0"
               :step="position.unit === InventoryUnitEnum.UNITS ? 1 : 0.001"
               :max="maxFor(position)"
-              :name="`quantity-${position.id}`"
+              :name="`quantity-${position.key}`"
               :label="t('labels.logistics.quantity')"
             />
             <span class="transfer-line-unit">
@@ -608,7 +647,7 @@ const onSubmit = async () => {
               :variant="BtnVariantsEnum.BARE"
               :aria-label="t('actions.logistics.resetToMax')"
               :title="t('actions.logistics.resetToMax')"
-              :data-test="`transfer-reset-${position.slug}`"
+              :data-test="`transfer-reset-${position.testId}`"
               @click="resetToMax(position)"
             >
               <i class="fa-duotone fa-arrow-rotate-left" />
@@ -621,7 +660,7 @@ const onSubmit = async () => {
               :tone="BtnTonesEnum.DANGER"
               :aria-label="t('actions.logistics.removeLine')"
               :title="t('actions.logistics.removeLine')"
-              :data-test="`transfer-remove-${position.slug}`"
+              :data-test="`transfer-remove-${position.testId}`"
               @click="remove(position)"
             >
               <i class="fa fa-times" />
@@ -631,7 +670,7 @@ const onSubmit = async () => {
           <p
             v-if="overStock(position)"
             class="transfer-line-error"
-            :data-test="`transfer-over-stock-${position.slug}`"
+            :data-test="`transfer-over-stock-${position.testId}`"
           >
             {{ t("labels.logistics.overStock") }}
           </p>
@@ -686,6 +725,13 @@ const onSubmit = async () => {
   display: block;
   margin-bottom: 0.25rem;
   font-weight: 600;
+}
+
+.transfer-line-lot {
+  margin-left: 0.35rem;
+  font-size: 0.85em;
+  font-weight: 400;
+  opacity: 0.7;
 }
 
 .transfer-line-amount {
