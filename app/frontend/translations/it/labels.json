@@ -4490,7 +4490,14 @@
             "weekTitle": "Settimana del %{date}"
           },
           "repeats": "Ricorrente",
-          "invitedHint": "Il tuo squadrone ti offre questo slot."
+          "invitedHint": "Il tuo squadrone ti offre questo slot.",
+          "shipOwner": "Proprietario",
+          "ownerAttendance": {
+            "signedUp": "iscritto",
+            "missing": "non ancora iscritto"
+          },
+          "taskForceOwnersAttend": "I proprietari delle navi delle Task Force devono partecipare",
+          "taskForceOwnersAttendHint": "Una nave ha bisogno del proprietario online nel gioco per volare. Disattivalo quando i membri dell'org potranno pilotare le navi degli altri."
         },
         "contracts": {
           "tabs": {

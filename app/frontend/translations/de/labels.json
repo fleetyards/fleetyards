@@ -4490,7 +4490,14 @@
             "weekTitle": "Woche vom %{date}"
           },
           "repeats": "Wiederholung",
-          "invitedHint": "Deine Staffel bietet dir diesen Slot an."
+          "invitedHint": "Deine Staffel bietet dir diesen Slot an.",
+          "shipOwner": "Besitzer",
+          "ownerAttendance": {
+            "signedUp": "angemeldet",
+            "missing": "noch nicht angemeldet"
+          },
+          "taskForceOwnersAttend": "Besitzer von Task-Force-Schiffen müssen teilnehmen",
+          "taskForceOwnersAttendHint": "Ein Schiff braucht seinen Besitzer online im Spiel, um zu fliegen. Schalte das ab, sobald Org-Mitglieder die Schiffe der anderen fliegen können."
         },
         "contracts": {
           "tabs": {

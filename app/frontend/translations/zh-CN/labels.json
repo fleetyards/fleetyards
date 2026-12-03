@@ -4487,7 +4487,14 @@
             "weekTitle": "%{date} 所在周"
           },
           "repeats": "重复",
-          "invitedHint": "你的中队为你提供了这个席位。"
+          "invitedHint": "你的中队为你提供了这个席位。",
+          "shipOwner": "所有者",
+          "ownerAttendance": {
+            "signedUp": "已报名",
+            "missing": "尚未报名"
+          },
+          "taskForceOwnersAttend": "特遣队舰船的所有者必须参加",
+          "taskForceOwnersAttendHint": "舰船需要所有者在游戏中在线才能飞行。等组织成员可以驾驶彼此的舰船后再关闭此项。"
         },
         "contracts": {
           "tabs": {

@@ -234,6 +234,17 @@ const headerTitle = computed(() => {
 
 const allowedModels = computed(() => props.ship.allowedModels ?? []);
 
+// Whose ship this spot is, when it came from a flight or a Task Force.
+const owner = computed(() => props.ship.vehicle?.username ?? null);
+
+// A ship needs its owner online to fly, so an event that says so shows
+// whether they have signed up.
+const ownerAttendance = computed(() => {
+  if (!owner.value || !props.event.taskForceOwnersAttend) return null;
+
+  return props.ship.ownerSignedUp ? "signedUp" : "missing";
+});
+
 const subtitle = computed(() => {
   const modelName = coverModel.value?.name;
   if (modelName && headerTitle.value !== modelName) {
@@ -334,9 +345,31 @@ const subtitle = computed(() => {
     <template #footer>
       <PanelBody>
         <div
-          v-if="effectiveMinCrew != null || filterStrip.length"
+          v-if="owner || effectiveMinCrew != null || filterStrip.length"
           class="metrics-card__rows"
         >
+          <div
+            v-if="owner"
+            class="metrics-card__row"
+            data-test="event-ship-owner"
+          >
+            <div class="metrics-card__row__label">
+              {{ t("labels.fleets.events.shipOwner") }}
+            </div>
+            <div class="metrics-card__row__value">
+              {{ owner }}
+              <span
+                v-if="ownerAttendance"
+                class="event-ship-card__attendance"
+                :class="`event-ship-card__attendance--${ownerAttendance}`"
+                data-test="event-ship-owner-attendance"
+              >
+                {{
+                  t(`labels.fleets.events.ownerAttendance.${ownerAttendance}`)
+                }}
+              </span>
+            </div>
+          </div>
           <div v-if="effectiveMinCrew != null" class="metrics-card__row">
             <div class="metrics-card__row__label">
               {{ t("labels.fleets.missions.minCrew") }}
@@ -397,6 +430,19 @@ const subtitle = computed(() => {
 </template>
 
 <style lang="scss" scoped>
+.event-ship-card__attendance {
+  margin-left: 6px;
+  font-size: 0.75rem;
+}
+
+.event-ship-card__attendance--signedUp {
+  color: var(--color-success);
+}
+
+.event-ship-card__attendance--missing {
+  color: var(--color-warning);
+}
+
 @import "@/shared/components/metricsCard";
 
 /*

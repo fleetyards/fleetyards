@@ -4487,7 +4487,14 @@
             "weekTitle": "%{date} 當週"
           },
           "repeats": "重複",
-          "invitedHint": "你的中隊為你提供了這個席位。"
+          "invitedHint": "你的中隊為你提供了這個席位。",
+          "shipOwner": "擁有者",
+          "ownerAttendance": {
+            "signedUp": "已報名",
+            "missing": "尚未報名"
+          },
+          "taskForceOwnersAttend": "特遣隊艦船的擁有者必須參加",
+          "taskForceOwnersAttendHint": "艦船需要擁有者在遊戲中在線才能飛行。等組織成員可以駕駛彼此的艦船後再關閉此項。"
         },
         "contracts": {
           "tabs": {

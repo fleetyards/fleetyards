@@ -4504,7 +4504,14 @@
             "weekTitle": "Week of %{date}"
           },
           "repeats": "Repeats",
-          "invitedHint": "Your squadron offers you this slot."
+          "invitedHint": "Your squadron offers you this slot.",
+          "shipOwner": "Owner",
+          "ownerAttendance": {
+            "signedUp": "signed up",
+            "missing": "not signed up yet"
+          },
+          "taskForceOwnersAttend": "Owners of Task Force ships must attend",
+          "taskForceOwnersAttendHint": "A ship needs its owner online in the game to fly. Switch this off once org mates can fly each other's ships."
         },
         "contracts": {
           "tabs": {
