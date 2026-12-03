@@ -10,12 +10,24 @@ type Props = {
   role: string;
   selected?: boolean;
   behind?: boolean;
+  // What kind of place it is, named above it in small capitals.
+  kind?: string;
+  // How far below its point the label starts, in pixels: the marker's half.
+  gap?: number;
 };
 
-withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
   selected: false,
   behind: false,
+  kind: undefined,
+  gap: undefined,
 });
+
+const style = computed(() =>
+  props.gap === undefined
+    ? undefined
+    : { "--starmap-label-gap": `${Math.round(props.gap)}px` },
+);
 </script>
 
 <template>
@@ -26,9 +38,12 @@ withDefaults(defineProps<Props>(), {
       {
         'starmap-label--selected': selected,
         'starmap-label--behind': behind,
+        'starmap-label--placed': gap !== undefined,
       },
     ]"
+    :style="style"
   >
+    <span v-if="kind" class="starmap-label__kind">{{ kind }}</span>
     {{ name }}
   </span>
 </template>
@@ -52,6 +67,32 @@ withDefaults(defineProps<Props>(), {
     0 0 3px rgb(0 0 0 / 95%),
     0 1px 2px rgb(0 0 0 / 95%),
     0 0 8px rgb(0 0 0 / 60%);
+
+  // Below the marker whatever its size, clear of its ticks when it grows
+  // under the pointer.
+  &--placed {
+    transform: translateY(calc(var(--starmap-label-gap) + 50% + 5px));
+  }
+
+  // Two lines of 11px and 15px: the height Scene.vue keeps clear for it.
+  &--place {
+    font-size: 0.78125rem;
+    font-weight: 600;
+    line-height: 15px;
+    text-align: center;
+  }
+
+  &__kind {
+    display: block;
+    font-family: Orbitron, sans-serif;
+    font-size: 0.53125rem;
+    font-weight: 400;
+    font-style: normal;
+    line-height: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-text-dim);
+  }
 
   &--planet,
   &--moon {

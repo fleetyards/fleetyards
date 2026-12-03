@@ -5,6 +5,8 @@ export default {
 </script>
 
 <script lang="ts" setup>
+import { RING_SHARE } from "./icons";
+
 interface Props {
   count: number;
   // Across, in pixels, of the marker it sits on.
@@ -13,7 +15,10 @@ interface Props {
 
 const props = defineProps<Props>();
 
-const offset = computed(() => `${Math.round(props.size * 0.45)}px`);
+// On the ring's upper right, where its edge crosses the diagonal.
+const offset = computed(
+  () => `${Math.round(((props.size * RING_SHARE) / 2) * Math.SQRT1_2)}px`,
+);
 </script>
 
 <template>
@@ -27,23 +32,24 @@ const offset = computed(() => `${Math.round(props.size * 0.45)}px`);
 </template>
 
 <style lang="scss" scoped>
-// On the marker's upper right edge, in the markers' own dark and light: a
-// count, not a selection, so it takes no colour.
+// A count, not a selection, so it takes no colour.
 .starmap-group-badge {
   display: block;
-  min-width: 15px;
-  height: 15px;
+  box-sizing: border-box;
+  min-width: 16px;
+  height: 16px;
   padding: 0 4px;
   border: 1px solid var(--color-edge-strong);
   border-radius: 8px;
-  background: var(--color-field);
+  background: var(--color-control);
   transform: translate(
     var(--starmap-group-offset),
     calc(var(--starmap-group-offset) * -1)
   );
-  font-size: 0.625rem;
-  font-weight: 600;
-  line-height: 13px;
+  font-family: Orbitron, sans-serif;
+  font-size: 0.5625rem;
+  font-weight: 500;
+  line-height: 14px;
   text-align: center;
   white-space: nowrap;
   pointer-events: none;

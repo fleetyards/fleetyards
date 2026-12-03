@@ -40,7 +40,14 @@ import { Html } from "@tresjs/cientos";
 import StarmapLabel from "./Label.vue";
 import StarmapGroupBadge from "./GroupBadge.vue";
 import { sun, surfaceTexture, type StarmapSun } from "./bodies";
-import { disposeMarkers, markerOf, markerTexture } from "./icons";
+import { useI18n } from "@/shared/composables/useI18n";
+import {
+  disposeMarkers,
+  markerOf,
+  markerTexture,
+  MARKER_STATES,
+  type MarkerState,
+} from "./icons";
 import { groupMarkers, silhouette, type ScreenMarker } from "./screen";
 import type {
   StarmapHover,
@@ -94,6 +101,7 @@ const emit = defineEmits<{
 }>();
 
 const { camera, controls, renderer } = useTres();
+const { t } = useI18n();
 const { onBeforeRender } = useLoop();
 
 // The smallest a thing is drawn, in pixels across: at true scale a planet seen
@@ -842,6 +850,9 @@ const build = (scene: StarmapScene) => {
       // A place is its kind's glyph, the same size on screen at any distance.
       // Not depth tested: the body it stands on would cut it in half, so what
       // is behind a body is hidden by the occlusion test instead.
+      // Every state is drawn up front: a texture is blank until its SVG has
+      // loaded, and a marker would blink out on its first hover.
+      for (const state of MARKER_STATES) markerTexture(entry.kind, state);
       const marker = new Sprite(
         new SpriteMaterial({
           map: markerTexture(entry.kind),
@@ -1959,6 +1970,16 @@ onBeforeRender(({ delta, elapsed }) => {
         fades.set(entry.key, 0);
       }
 
+      const state: MarkerState = ghost
+        ? "ghost"
+        : entry.key === props.focusKey
+          ? "selected"
+          : entry.key === hoverKey.value
+            ? "hover"
+            : "rest";
+      const map = markerTexture(entry.kind, state);
+      if (mesh.material.map !== map) mesh.material.map = map;
+
       mesh.material.opacity =
         fade * (ghost ? FAR_SIDE_OPACITY : kept ? BEHIND_OPACITY : 1);
       mesh.scale.setScalar(
@@ -2025,7 +2046,8 @@ onBeforeRender(({ delta, elapsed }) => {
     !!selected?.visible &&
     !!selectedItem &&
     selectedItem.role !== "star" &&
-    selectedItem.role !== "system";
+    selectedItem.role !== "system" &&
+    selectedItem.role !== "place";
   if (selection.visible && selected && selectedItem) {
     const away = cameraWorld.distanceTo(selected.position);
     const pixel = perPixel * away;
@@ -2085,12 +2107,23 @@ const pick = (clientX: number, clientY: number): StarmapItem | null => {
   const rect = element.getBoundingClientRect();
   let best: StarmapItem | null = null;
   let bestDistance = Infinity;
+  let bestHidden = false;
 
   for (const entry of items.value) {
-    if ((fades.get(entry.key) ?? 1) < 0.5) continue;
+    const faded = (fades.get(entry.key) ?? 1) < 0.5;
+    if (faded && entry.role !== "place") continue;
 
     point.set(...entry.position);
-    if (occluded(point)) continue;
+    const hidden = occluded(point);
+
+    // A place is drawn faintly while a body stands in front of it, and what
+    // is drawn answers the pointer. A ghost's fade is zeroed to keep its
+    // name off, so its marker being shown is what counts for it.
+    if (entry.role === "place" && hidden) {
+      if (!meshes.get(entry.key)?.visible) continue;
+    } else if (hidden || faded) {
+      continue;
+    }
 
     projected.copy(point).sub(origin).project(cam);
     if (projected.z > 1) continue;
@@ -2099,17 +2132,31 @@ const pick = (clientX: number, clientY: number): StarmapItem | null => {
     const y = ((1 - projected.y) / 2) * rect.height + rect.top;
     const distance = Math.hypot(x - clientX, y - clientY);
 
-    if (distance >= PICK_PIXELS) continue;
+    const reach =
+      entry.role === "place"
+        ? Math.max(
+            PICK_PIXELS,
+            (markerSizeOf(entry) *
+              (farSide.has(entry.key) ? FAR_SIDE_SCALE : 1)) /
+              2,
+          )
+        : PICK_PIXELS;
+    if (distance >= reach) continue;
 
-    // Dots a few pixels apart are one spot to the pointer: the place that
-    // matters more wins, as its label does.
-    const closer = distance < bestDistance - TIE_PIXELS;
-    const tied = Math.abs(distance - bestDistance) <= TIE_PIXELS;
-
-    if (!best || closer || (tied && entry.rank < best.rank)) {
-      best = entry;
-      bestDistance = distance;
+    // What faces the reader wins over what is seen through a body.
+    if (best && hidden !== bestHidden) {
+      if (hidden) continue;
+    } else if (best) {
+      // Dots a few pixels apart are one spot to the pointer: the place that
+      // matters more wins, as its label does.
+      const closer = distance < bestDistance - TIE_PIXELS;
+      const tied = Math.abs(distance - bestDistance) <= TIE_PIXELS;
+      if (!closer && !(tied && entry.rank < best.rank)) continue;
     }
+
+    best = entry;
+    bestDistance = distance;
+    bestHidden = hidden;
   }
 
   return best;
@@ -2379,6 +2426,11 @@ onBeforeUnmount(() => {
 // --- Labels ---
 
 const LABEL_HEIGHT = 14;
+// A place's label is two lines: its kind over its name.
+const PLACE_LABEL_HEIGHT = 26;
+// From the marker's edge to the top of a place's label, as Label.vue sets
+// it: room for the marker to grow under the pointer.
+const PLACE_LABEL_GAP = 5;
 const LABEL_CHAR_WIDTH = 6.5;
 
 const shown = shallowRef<Set<string>>(new Set());
@@ -2458,7 +2510,7 @@ const declutter = (cam: PerspectiveCamera, element: HTMLCanvasElement) => {
       return a.rank - b.rank;
     });
 
-  const placed: { x: number; y: number; half: number }[] = [];
+  const placed: { x: number; y: number; half: number; height: number }[] = [];
   const next = new Set<string>();
   const nextBehind = new Set<string>();
   const perPixel = (2 * Math.tan((cam.fov * Math.PI) / 360)) / height;
@@ -2496,8 +2548,14 @@ const declutter = (cam: PerspectiveCamera, element: HTMLCanvasElement) => {
               10,
           ) / 10
         : undefined;
+    const labelHeight =
+      entry.role === "place" ? PLACE_LABEL_HEIGHT : LABEL_HEIGHT;
+    const placeDrop =
+      entry.role === "place"
+        ? markerSizeOf(entry) / 2 + PLACE_LABEL_GAP + PLACE_LABEL_HEIGHT / 2
+        : undefined;
     // Where the name is drawn, which is what has to stay clear of the rest.
-    const labelY = y + (drop ?? LABEL_DROPS[entry.role]);
+    const labelY = y + (drop ?? placeDrop ?? LABEL_DROPS[entry.role]);
 
     // Clear of the other names, and of every disc but its own and, for a
     // place, the one it stands on: a name over the sun or over another body
@@ -2507,20 +2565,20 @@ const declutter = (cam: PerspectiveCamera, element: HTMLCanvasElement) => {
       placed.some(
         (other) =>
           Math.abs(other.x - x) < other.half + half &&
-          Math.abs(other.y - labelY) < LABEL_HEIGHT,
+          Math.abs(other.y - labelY) < (other.height + labelHeight) / 2,
       ) ||
       discs.some((disc) => {
         if (disc.key === entry.key || disc.key === ground) return false;
         const nearestX = Math.min(Math.max(disc.x, x - half), x + half);
         const nearestY = Math.min(
-          Math.max(disc.y, labelY - LABEL_HEIGHT / 2),
-          labelY + LABEL_HEIGHT / 2,
+          Math.max(disc.y, labelY - labelHeight / 2),
+          labelY + labelHeight / 2,
         );
         return Math.hypot(disc.x - nearestX, disc.y - nearestY) < disc.across;
       });
 
     if (!overlaps || important(entry)) {
-      placed.push({ x, y: labelY, half });
+      placed.push({ x, y: labelY, half, height: labelHeight });
       next.add(entry.key);
       if (hidden) nextBehind.add(entry.key);
 
@@ -2590,6 +2648,12 @@ defineExpose({ reframe: () => flyTo(focused.value), zoomStep, leave });
       <StarmapLabel
         :name="entry.name"
         :role="entry.role"
+        :kind="
+          entry.role === 'place'
+            ? t(`labels.location.kinds.${entry.kind}`)
+            : undefined
+        "
+        :gap="entry.role === 'place' ? markerSizeOf(entry) / 2 : undefined"
         :data-starmap-label="entry.key"
         :selected="entry.key === focusKey || entry.key === hoverKey"
         :behind="behind.has(entry.key)"
