@@ -12,7 +12,8 @@
       },
       "ship": {
         "owner": "proprietario %{username}",
-        "requestedFrom": "richiesta a %{username}"
+        "requestedFrom": "richiesta a %{username}",
+        "lastFielded": "schierata l'ultima volta il %{date}"
       },
       "theater": {
         "label": "Teatro · Sistema",
@@ -44,7 +45,9 @@
         "system": "Sistema base",
         "ready": "Pronte",
         "reserve": "In riserva",
-        "drydock": "In bacino di carenaggio"
+        "drydock": "In bacino di carenaggio",
+        "lastFielded": "Ultimo schieramento",
+        "neverFielded": "Mai"
       },
       "empty": {
         "headline": "Ancora nessuna forza operativa",
@@ -61,7 +64,8 @@
         "cancelRequest": "Annulla richiesta",
         "withdraw": "Ritira",
         "remove": "Rimuovi",
-        "destroy": "Elimina forza operativa"
+        "destroy": "Elimina forza operativa",
+        "field": "Schiera in un evento"
       },
       "modal": {
         "newTitle": "Nuova forza operativa",
@@ -139,6 +143,44 @@
         "headline": "Forza operativa non trovata",
         "info": "Potrebbe essere stata rinominata o eliminata.",
         "back": "Tutte le forze operative"
+      },
+      "lineup": {
+        "title": "Formazione",
+        "subtitle": "Copiata in una squadra dell'evento quando schieri questa Task Force",
+        "pilotSeat": "Assegnato per ogni operazione. Il proprietario non viene messo qui di default.",
+        "openSeat": "Assegnato per ogni operazione",
+        "decidedPerOp": "Assegnato per ogni operazione",
+        "staysBehind": "In bacino di carenaggio: resta indietro quando viene schierata",
+        "editSeats": "Modifica posti",
+        "seats": {
+          "one": "%{count} posto",
+          "other": "%{count} posti"
+        },
+        "empty": "Le navi entrano nella formazione appena sono di stanza."
+      },
+      "deployments": {
+        "title": "Registro degli schieramenti",
+        "empty": "Non ancora schierata in un'operazione."
+      },
+      "field": {
+        "title": "Schiera %{taskForce}",
+        "intro": {
+          "one": "Crea una squadra dalla formazione nell'evento che scegli: parte %{count} nave. Le navi in bacino di carenaggio restano indietro.",
+          "other": "Crea una squadra dalla formazione nell'evento che scegli: partono %{count} navi. Le navi in bacino di carenaggio restano indietro."
+        },
+        "inSystem": "In %{system}",
+        "submit": "Schiera",
+        "success": "%{event} ha ora la formazione della Task Force.",
+        "failure": "Non è stato possibile schierare la Task Force.",
+        "noEvents": "Nessun evento in programma in cui schierarla."
+      },
+      "source": {
+        "label": "Crea da una Task Force",
+        "hint": "Copia le sue navi e i suoi posti. Le navi in bacino di carenaggio restano indietro.",
+        "stationedHint": {
+          "one": "%{count} Task Force è di stanza in %{system} ed è elencata per prima.",
+          "other": "%{count} Task Force sono di stanza in %{system} e sono elencate per prime."
+        }
       }
     }
   }

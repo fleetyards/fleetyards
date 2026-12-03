@@ -6,6 +6,7 @@ import { type MissionSlot, MissionSlottableTypeEnum } from "@/services/fyApi";
 
 const api = vi.hoisted(() => ({
   updateFleetSquadronFlightSlot: vi.fn(),
+  updateFleetTaskForceSlot: vi.fn(),
   slots: [] as unknown[],
 }));
 
@@ -15,7 +16,11 @@ vi.mock("@/services/fyApi", async (importOriginal) => {
   return {
     ...(await importOriginal<typeof import("@/services/fyApi")>()),
     updateFleetSquadronFlightSlot: api.updateFleetSquadronFlightSlot,
+    updateFleetTaskForceSlot: api.updateFleetTaskForceSlot,
     useFleetSquadronFlight: () => ({
+      data: ref({ ships: [{ id: "ship-1", slots: api.slots }] }),
+    }),
+    useFleetTaskForce: () => ({
       data: ref({ ships: [{ id: "ship-1", slots: api.slots }] }),
     }),
   };
@@ -81,6 +86,40 @@ describe("FleetSquadronShipSeatsModal", () => {
     );
     expect(wrapper.find('[data-test="ship-seat-gunner"]').text()).toContain(
       "Gunner",
+    );
+  });
+
+  it("keeps no crew list on a Task Force's seats, and renames them through it", async () => {
+    api.updateFleetTaskForceSlot.mockReset().mockResolvedValue({});
+    const wrapper = await mountWithDefaults<typeof Component>(Component, {
+      props: {
+        scope: {
+          fleetSlug: "fleet",
+          taskForceSlug: "nyx-picket",
+          teamId: "team-1",
+        },
+        shipId: "ship-1",
+        shipTitle: "Vigilant",
+        editable: true,
+      },
+    });
+
+    expect(wrapper.find('[data-test="ship-seat-fill-gunner"]').exists()).toBe(
+      false,
+    );
+    expect(wrapper.text()).toContain("Filled for each op");
+
+    await wrapper.find('[data-test="ship-seat-title-gunner"]').trigger("click");
+    const input = wrapper.find('[data-test="ship-seat-edit-gunner"]');
+    await input.setValue("Turret");
+    await input.trigger("keydown", { key: "Enter" });
+    await flushPromises();
+
+    expect(api.updateFleetTaskForceSlot).toHaveBeenCalledWith(
+      "fleet",
+      "nyx-picket",
+      "gunner",
+      { title: "Turret" },
     );
   });
 });

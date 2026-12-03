@@ -12,7 +12,8 @@
       },
       "ship": {
         "owner": "owner %{username}",
-        "requestedFrom": "requested from %{username}"
+        "requestedFrom": "requested from %{username}",
+        "lastFielded": "last fielded %{date}"
       },
       "theater": {
         "label": "Theater · System",
@@ -44,7 +45,9 @@
         "system": "Home system",
         "ready": "Ready",
         "reserve": "In reserve",
-        "drydock": "In drydock"
+        "drydock": "In drydock",
+        "lastFielded": "Last fielded",
+        "neverFielded": "Never"
       },
       "empty": {
         "headline": "No Task Forces yet",
@@ -61,7 +64,8 @@
         "cancelRequest": "Cancel request",
         "withdraw": "Withdraw",
         "remove": "Remove",
-        "destroy": "Delete Task Force"
+        "destroy": "Delete Task Force",
+        "field": "Field on an event"
       },
       "modal": {
         "newTitle": "New Task Force",
@@ -139,6 +143,44 @@
         "headline": "Task Force not found",
         "info": "It may have been renamed or deleted.",
         "back": "All Task Forces"
+      },
+      "lineup": {
+        "title": "Lineup",
+        "subtitle": "Copied into an event team when you field this Task Force",
+        "pilotSeat": "Filled for each op. The owner is not seated here by default.",
+        "openSeat": "Filled for each op",
+        "decidedPerOp": "Filled for each op",
+        "staysBehind": "In drydock: stays behind when fielded",
+        "editSeats": "Edit seats",
+        "seats": {
+          "one": "%{count} seat",
+          "other": "%{count} seats"
+        },
+        "empty": "Ships join the lineup once they are stationed."
+      },
+      "deployments": {
+        "title": "Deployment log",
+        "empty": "Not fielded on an op yet."
+      },
+      "field": {
+        "title": "Field %{taskForce}",
+        "intro": {
+          "one": "Builds a team from the lineup on the event you pick: %{count} ship goes out. Ships in drydock stay behind.",
+          "other": "Builds a team from the lineup on the event you pick: %{count} ships go out. Ships in drydock stay behind."
+        },
+        "inSystem": "In %{system}",
+        "submit": "Field",
+        "success": "%{event} now has the Task Force's lineup.",
+        "failure": "The Task Force could not be fielded.",
+        "noEvents": "No upcoming events to field it on."
+      },
+      "source": {
+        "label": "Build from a Task Force",
+        "hint": "Copies its ships and seats. Ships in drydock stay behind.",
+        "stationedHint": {
+          "one": "%{count} Task Force is stationed in %{system} and listed first.",
+          "other": "%{count} Task Forces are stationed in %{system} and listed first."
+        }
       }
     }
   }

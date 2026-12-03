@@ -19,6 +19,8 @@ import { useAppNotifications } from "@/shared/composables/useAppNotifications";
 import { useModalDirty } from "@/shared/components/AppModal/dirty";
 import {
   type LineupScope,
+  hasCrewLists,
+  isTaskForceScope,
   useLineupApi,
 } from "@/frontend/components/Fleets/Missions/useLineupApi";
 import { useSlotRename } from "@/frontend/components/Fleets/Missions/useSlotRename";
@@ -26,7 +28,11 @@ import {
   sortByFilled,
   useSlotTitle,
 } from "@/frontend/composables/useSlotTitle";
-import { type MissionSlot, useFleetSquadronFlight } from "@/services/fyApi";
+import {
+  type MissionSlot,
+  useFleetSquadronFlight,
+  useFleetTaskForce,
+} from "@/services/fyApi";
 
 type Props = {
   scope: LineupScope;
@@ -44,19 +50,32 @@ const slotTitle = useSlotTitle();
 
 const lineup = useLineupApi(() => props.scope);
 
+const onTaskForce = isTaskForceScope(props.scope);
+const crewLists = hasCrewLists(props.scope);
+
 // Read live, so a seat added or filled here shows at once.
 const { data: flight } = useFleetSquadronFlight(
   computed(() => props.scope.fleetSlug),
   computed(() => props.scope.squadronSlug ?? ""),
   computed(() => props.scope.flightId ?? ""),
+  { query: { enabled: !onTaskForce } },
+);
+
+const { data: taskForce } = useFleetTaskForce(
+  computed(() => props.scope.fleetSlug),
+  computed(() => props.scope.taskForceSlug ?? ""),
+  { query: { enabled: onTaskForce } },
 );
 
 // Filled seats first, then the open ones, each in the ship's own order.
-const seats = computed<MissionSlot[]>(() =>
-  sortByFilled(
-    flight.value?.ships.find((ship) => ship.id === props.shipId)?.slots ?? [],
-  ),
-);
+const seats = computed<MissionSlot[]>(() => {
+  const ships =
+    (onTaskForce ? taskForce.value?.ships : flight.value?.ships) ?? [];
+
+  return sortByFilled(
+    ships.find((ship) => ship.id === props.shipId)?.slots ?? [],
+  );
+});
 
 const editingId = ref<string | null>(null);
 const editing = computed(() =>
@@ -80,6 +99,8 @@ const {
 } = useSlotRename(lineup, changed);
 
 const summary = (seat: MissionSlot) => {
+  if (!crewLists) return t("taskForces.lineup.decidedPerOp");
+
   const [primary, ...alternates] = seat.candidates ?? [];
   if (!primary) return t("labels.fleet.squadrons.flights.openSeat");
   if (!alternates.length) return primary.username;
@@ -206,7 +227,7 @@ const removeSeat = async (seat: MissionSlot) => {
             </span>
           </div>
           <Btn
-            v-if="props.editable"
+            v-if="props.editable && crewLists"
             :size="BtnSizesEnum.SM"
             :data-test="`ship-seat-fill-${seat.id}`"
             @click="editingId = seat.id"

@@ -26,6 +26,8 @@ import Loader from "@/shared/components/Loader/index.vue";
 import Emblem from "@/frontend/components/Fleets/TaskForces/Emblem/index.vue";
 import Readout from "@/frontend/components/Fleets/TaskForces/Readout/index.vue";
 import ShipRow from "@/frontend/components/Fleets/TaskForces/ShipRow/index.vue";
+import Lineup from "@/frontend/components/Fleets/TaskForces/Lineup/index.vue";
+import { useFleetNavAccess } from "@/frontend/composables/useFleetNavAccess";
 import {
   countsFor,
   designationFor,
@@ -57,7 +59,7 @@ type Props = {
 
 const props = defineProps<Props>();
 
-const { t } = useI18n();
+const { t, l } = useI18n();
 const comlink = useComlink();
 const router = useRouter();
 const route = useRoute();
@@ -81,6 +83,26 @@ const canManage = computed(
 );
 
 const username = computed(() => props.membership.username);
+
+const { showEventsNav } = useFleetNavAccess(() => props.fleet);
+
+const canManageEvents = computed(
+  () => props.membership?.capabilities?.updateEvents ?? false,
+);
+
+// Fielding builds an event team, so it needs the events a Task Force officer
+// may also run.
+const canField = computed(
+  () => canManage.value && canManageEvents.value && showEventsNav.value,
+);
+
+const lastFieldedAt = computed(() =>
+  (taskForce.value?.vehicles ?? [])
+    .map((entry) => entry.lastFieldedAt)
+    .filter((value): value is string => !!value)
+    .sort()
+    .at(-1),
+);
 
 // The call sign follows the Task Force's place among those in its system,
 // the way the overview counts it.
@@ -145,6 +167,14 @@ const readout = computed(() => {
       label: t("taskForces.readout.system"),
       value: taskForce.value?.homeSystem?.name ?? "—",
       icon: "fa-duotone fa-solar-system",
+    },
+    {
+      key: "lastFielded",
+      label: t("taskForces.readout.lastFielded"),
+      value: lastFieldedAt.value
+        ? l(lastFieldedAt.value, "datetime.formats.date")
+        : t("taskForces.readout.neverFielded"),
+      icon: "fa-duotone fa-calendar-check",
     },
   ];
 });
@@ -292,6 +322,14 @@ const openSanction = () => {
   });
 };
 
+const openField = () => {
+  comlink.emit("open-modal", {
+    component: () =>
+      import("@/frontend/components/Fleets/TaskForces/FieldModal/index.vue"),
+    props: { fleetSlug: props.fleet.slug, taskForce: taskForce.value },
+  });
+};
+
 const openRequest = () => {
   comlink.emit("open-modal", {
     component: () =>
@@ -306,13 +344,17 @@ const openRequest = () => {
 };
 
 const offChanged = ref<() => void>();
+const offLineupChanged = ref<() => void>();
 
 onMounted(() => {
   offChanged.value = comlink.on("fleet-task-forces-changed", refresh);
+  // The seats modal the lineup shares with flights says so this way.
+  offLineupChanged.value = comlink.on("mission-children-changed", refresh);
 });
 
 onUnmounted(() => {
   offChanged.value?.();
+  offLineupChanged.value?.();
 });
 
 const crumbs = computed<Crumb[]>(() => [
@@ -393,6 +435,7 @@ const crumbs = computed<Crumb[]>(() => [
       </Btn>
       <Btn
         :size="BtnSizesEnum.MD"
+        :variant="canField ? BtnVariantsEnum.GHOST : undefined"
         mobile-icon-only
         data-test="task-force-sanction"
         @click="openSanction"
@@ -400,99 +443,158 @@ const crumbs = computed<Crumb[]>(() => [
         <i class="fa-light fa-shield-check" />
         {{ t("taskForces.actions.sanction") }}
       </Btn>
+      <Btn
+        v-if="canField"
+        :size="BtnSizesEnum.MD"
+        mobile-icon-only
+        data-test="task-force-field"
+        @click="openField"
+      >
+        <i class="fa-light fa-calendar-plus" />
+        {{ t("taskForces.actions.field") }}
+      </Btn>
     </Teleport>
 
     <Readout :items="readout" class="task-force-readout" />
 
     <div class="task-force-columns">
-      <Panel class="task-force-ships">
+      <Panel class="task-force-lineup">
         <PanelHeading>
-          {{ t("taskForces.ships.title") }}
-          <template #subtitle>{{ t("taskForces.ships.subtitle") }}</template>
+          {{ t("taskForces.lineup.title") }}
+          <template #subtitle>{{ t("taskForces.lineup.subtitle") }}</template>
         </PanelHeading>
-        <PanelBody class="task-force-ships__body">
-          <ShipRow
-            v-for="entry in taskForce.vehicles"
-            :key="entry.id"
-            :entry="entry"
-          >
-            <template v-if="isOwner(entry) || canManage" #actions>
-              <template v-if="isRequested(entry) && isOwner(entry)">
-                <Btn
-                  :loading="pendingId === entry.id"
-                  :data-test="`task-force-accept-${entry.id}`"
-                  @click="accept(entry)"
-                >
-                  {{ t("taskForces.actions.accept") }}
-                </Btn>
-                <BtnConfirm
-                  :variant="BtnVariantsEnum.GHOST"
-                  :data-test="`task-force-decline-${entry.id}`"
-                  @confirm="removeEntry(entry)"
-                >
-                  {{ t("taskForces.actions.decline") }}
-                </BtnConfirm>
-              </template>
-              <BtnConfirm
-                v-else-if="isRequested(entry)"
-                :variant="BtnVariantsEnum.GHOST"
-                :data-test="`task-force-cancel-${entry.id}`"
-                @confirm="removeEntry(entry)"
-              >
-                {{ t("taskForces.actions.cancelRequest") }}
-              </BtnConfirm>
-              <template v-else>
-                <BtnGroup
-                  segmented
-                  :size="BtnSizesEnum.SM"
-                  :aria-label="t('taskForces.readiness.label')"
-                  :data-test="`task-force-readiness-${entry.id}`"
-                >
-                  <Btn
-                    v-for="option in READINESS"
-                    :key="option.value"
-                    :active="entry.readiness === option.value"
-                    :disabled="pendingId === entry.id"
-                    :aria-label="t(`taskForces.readiness.${option.value}`)"
-                    v-tooltip="t(`taskForces.readiness.${option.value}`)"
-                    :data-test="`task-force-readiness-${entry.id}-${option.value}`"
-                    @click="setReadiness(entry, option.value)"
-                  >
-                    <i :class="option.icon" />
-                  </Btn>
-                </BtnGroup>
-                <BtnConfirm
-                  :variant="BtnVariantsEnum.GHOST"
-                  :tone="BtnTonesEnum.DANGER"
-                  :data-test="`task-force-withdraw-${entry.id}`"
-                  @confirm="removeEntry(entry)"
-                >
-                  {{
-                    isOwner(entry)
-                      ? t("taskForces.actions.withdraw")
-                      : t("taskForces.actions.remove")
-                  }}
-                </BtnConfirm>
-              </template>
-            </template>
-          </ShipRow>
-
-          <p
-            v-if="!taskForce.vehicles.length"
-            class="task-force-ships__empty"
-            data-test="task-force-no-ships"
-          >
-            {{ t("taskForces.noShips") }}
-          </p>
-        </PanelBody>
-      </Panel>
-
-      <Panel v-if="taskForce.description" class="task-force-briefing">
-        <PanelHeading>{{ t("taskForces.briefing") }}</PanelHeading>
         <PanelBody>
-          <Markdown :source="taskForce.description" />
+          <Lineup
+            :fleet-slug="fleet.slug"
+            :task-force="taskForce"
+            :editable="canManage"
+          />
         </PanelBody>
       </Panel>
+
+      <div class="task-force-side">
+        <Panel class="task-force-ships">
+          <PanelHeading>
+            {{ t("taskForces.ships.title") }}
+            <template #subtitle>{{ t("taskForces.ships.subtitle") }}</template>
+          </PanelHeading>
+          <PanelBody class="task-force-ships__body">
+            <ShipRow
+              v-for="entry in taskForce.vehicles"
+              :key="entry.id"
+              :entry="entry"
+            >
+              <template v-if="isOwner(entry) || canManage" #actions>
+                <template v-if="isRequested(entry) && isOwner(entry)">
+                  <Btn
+                    :loading="pendingId === entry.id"
+                    :data-test="`task-force-accept-${entry.id}`"
+                    @click="accept(entry)"
+                  >
+                    {{ t("taskForces.actions.accept") }}
+                  </Btn>
+                  <BtnConfirm
+                    :variant="BtnVariantsEnum.GHOST"
+                    :data-test="`task-force-decline-${entry.id}`"
+                    @confirm="removeEntry(entry)"
+                  >
+                    {{ t("taskForces.actions.decline") }}
+                  </BtnConfirm>
+                </template>
+                <BtnConfirm
+                  v-else-if="isRequested(entry)"
+                  :variant="BtnVariantsEnum.GHOST"
+                  :data-test="`task-force-cancel-${entry.id}`"
+                  @confirm="removeEntry(entry)"
+                >
+                  {{ t("taskForces.actions.cancelRequest") }}
+                </BtnConfirm>
+                <template v-else>
+                  <BtnGroup
+                    segmented
+                    :size="BtnSizesEnum.SM"
+                    :aria-label="t('taskForces.readiness.label')"
+                    :data-test="`task-force-readiness-${entry.id}`"
+                  >
+                    <Btn
+                      v-for="option in READINESS"
+                      :key="option.value"
+                      :active="entry.readiness === option.value"
+                      :disabled="pendingId === entry.id"
+                      :aria-label="t(`taskForces.readiness.${option.value}`)"
+                      v-tooltip="t(`taskForces.readiness.${option.value}`)"
+                      :data-test="`task-force-readiness-${entry.id}-${option.value}`"
+                      @click="setReadiness(entry, option.value)"
+                    >
+                      <i :class="option.icon" />
+                    </Btn>
+                  </BtnGroup>
+                  <BtnConfirm
+                    :variant="BtnVariantsEnum.GHOST"
+                    :tone="BtnTonesEnum.DANGER"
+                    :data-test="`task-force-withdraw-${entry.id}`"
+                    @confirm="removeEntry(entry)"
+                  >
+                    {{
+                      isOwner(entry)
+                        ? t("taskForces.actions.withdraw")
+                        : t("taskForces.actions.remove")
+                    }}
+                  </BtnConfirm>
+                </template>
+              </template>
+            </ShipRow>
+
+            <p
+              v-if="!taskForce.vehicles.length"
+              class="task-force-ships__empty"
+              data-test="task-force-no-ships"
+            >
+              {{ t("taskForces.noShips") }}
+            </p>
+          </PanelBody>
+        </Panel>
+
+        <Panel class="task-force-log" data-test="task-force-deployments">
+          <PanelHeading>{{ t("taskForces.deployments.title") }}</PanelHeading>
+          <PanelBody class="task-force-log__body">
+            <router-link
+              v-for="deployment in taskForce.deployments ?? []"
+              :key="deployment.id"
+              :to="{
+                name: 'fleet-event',
+                params: { slug: fleet.slug, event: deployment.slug },
+              }"
+              class="task-force-log__row"
+            >
+              <span class="task-force-log__date">
+                {{
+                  deployment.startsAt
+                    ? l(deployment.startsAt, "datetime.formats.date")
+                    : "—"
+                }}
+              </span>
+              <span class="task-force-log__title">{{ deployment.title }}</span>
+              <span class="task-force-log__status">
+                {{ t(`labels.fleets.events.statuses.${deployment.status}`) }}
+              </span>
+            </router-link>
+            <p
+              v-if="!taskForce.deployments?.length"
+              class="task-force-ships__empty"
+            >
+              {{ t("taskForces.deployments.empty") }}
+            </p>
+          </PanelBody>
+        </Panel>
+
+        <Panel v-if="taskForce.description" class="task-force-briefing">
+          <PanelHeading>{{ t("taskForces.briefing") }}</PanelHeading>
+          <PanelBody>
+            <Markdown :source="taskForce.description" />
+          </PanelBody>
+        </Panel>
+      </div>
     </div>
 
     <div v-if="canManage" class="task-force-danger">
@@ -550,14 +652,58 @@ const crumbs = computed<Crumb[]>(() => [
   gap: 20px;
 }
 
-.task-force-ships {
+.task-force-lineup {
   flex: 999 1 560px;
   min-width: 0;
+  margin: 0;
 }
 
-.task-force-briefing {
-  flex: 1 1 340px;
+.task-force-side {
+  display: flex;
+  flex: 1 1 380px;
+  flex-direction: column;
+  gap: 20px;
   min-width: 0;
+
+  > * {
+    margin: 0;
+  }
+}
+
+.task-force-log__body {
+  display: flex;
+  flex-direction: column;
+}
+
+.task-force-log__row {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-edge-faint);
+  color: var(--color-text);
+  text-decoration: none;
+
+  &:last-of-type {
+    border-bottom: 0;
+  }
+
+  &:hover .task-force-log__title {
+    color: var(--color-lifted);
+  }
+}
+
+.task-force-log__date {
+  color: color-mix(in srgb, var(--color-primary) 55%, white);
+  font-family: "Orbitron", tahoma, sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+
+.task-force-log__status {
+  color: var(--color-text-dim);
+  font-size: 0.8125rem;
 }
 
 .task-force-ships__body {

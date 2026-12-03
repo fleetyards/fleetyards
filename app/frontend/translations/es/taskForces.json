@@ -12,7 +12,8 @@
       },
       "ship": {
         "owner": "propietario %{username}",
-        "requestedFrom": "solicitada a %{username}"
+        "requestedFrom": "solicitada a %{username}",
+        "lastFielded": "desplegada por última vez el %{date}"
       },
       "theater": {
         "label": "Teatro · Sistema",
@@ -44,7 +45,9 @@
         "system": "Sistema base",
         "ready": "Listas",
         "reserve": "En reserva",
-        "drydock": "En dique seco"
+        "drydock": "En dique seco",
+        "lastFielded": "Último despliegue",
+        "neverFielded": "Nunca"
       },
       "empty": {
         "headline": "Todavía no hay fuerzas operativas",
@@ -61,7 +64,8 @@
         "cancelRequest": "Retirar solicitud",
         "withdraw": "Retirar",
         "remove": "Quitar",
-        "destroy": "Eliminar fuerza operativa"
+        "destroy": "Eliminar fuerza operativa",
+        "field": "Desplegar en un evento"
       },
       "modal": {
         "newTitle": "Nueva fuerza operativa",
@@ -139,6 +143,44 @@
         "headline": "Fuerza operativa no encontrada",
         "info": "Puede que se haya renombrado o eliminado.",
         "back": "Todas las fuerzas operativas"
+      },
+      "lineup": {
+        "title": "Formación",
+        "subtitle": "Se copia en un equipo del evento cuando despliegas esta Task Force",
+        "pilotSeat": "Se ocupa en cada operación. El propietario no se sienta aquí por defecto.",
+        "openSeat": "Se ocupa en cada operación",
+        "decidedPerOp": "Se ocupa en cada operación",
+        "staysBehind": "En dique seco: se queda atrás al desplegar",
+        "editSeats": "Editar puestos",
+        "seats": {
+          "one": "%{count} puesto",
+          "other": "%{count} puestos"
+        },
+        "empty": "Las naves entran en la formación en cuanto quedan estacionadas."
+      },
+      "deployments": {
+        "title": "Registro de despliegues",
+        "empty": "Aún no se ha desplegado en ninguna operación."
+      },
+      "field": {
+        "title": "Desplegar %{taskForce}",
+        "intro": {
+          "one": "Crea un equipo con la formación en el evento que elijas: sale %{count} nave. Las naves en dique seco se quedan atrás.",
+          "other": "Crea un equipo con la formación en el evento que elijas: salen %{count} naves. Las naves en dique seco se quedan atrás."
+        },
+        "inSystem": "En %{system}",
+        "submit": "Desplegar",
+        "success": "%{event} ya tiene la formación de la Task Force.",
+        "failure": "No se pudo desplegar la Task Force.",
+        "noEvents": "No hay eventos próximos en los que desplegarla."
+      },
+      "source": {
+        "label": "Crear a partir de una Task Force",
+        "hint": "Copia sus naves y puestos. Las naves en dique seco se quedan atrás.",
+        "stationedHint": {
+          "one": "%{count} Task Force está estacionada en %{system} y aparece primero.",
+          "other": "%{count} Task Forces están estacionadas en %{system} y aparecen primero."
+        }
       }
     }
   }

@@ -17,10 +17,13 @@ vi.mock("@/services/fyApi", () => {
     destroyFleetSquadronFlightSlot: record("destroyFleetSquadronFlightSlot"),
     sortMissionShips: record("sortMissionShips"),
     sortFleetSquadronFlightShips: record("sortFleetSquadronFlightShips"),
+    sortFleetTaskForceShips: record("sortFleetTaskForceShips"),
+    createFleetTaskForceSlot: record("createFleetTaskForceSlot"),
+    destroyFleetTaskForceSlot: record("destroyFleetTaskForceSlot"),
   };
 });
 
-const { useLineupApi } = await import("./useLineupApi");
+const { hasCrewLists, useLineupApi } = await import("./useLineupApi");
 
 describe("useLineupApi", () => {
   beforeEach(() => {
@@ -67,6 +70,63 @@ describe("useLineupApi", () => {
         args: ["fleet", "alpha", "flight-1", "slot-1"],
       },
     ]);
+  });
+
+  it("addresses a Task Force's team by its slug", async () => {
+    const api = useLineupApi({
+      fleetSlug: "fleet",
+      taskForceSlug: "nyx-picket",
+      teamId: "team-1",
+    });
+
+    await api.sortShips(["b", "a"]);
+    await api.createSlot({
+      slottableType: "MissionTeam",
+      slottableId: "team-1",
+      title: "Commander",
+    } as never);
+    await api.destroySlot("slot-1");
+
+    expect(calls).toEqual([
+      {
+        name: "sortFleetTaskForceShips",
+        args: ["fleet", "nyx-picket", { sorting: ["b", "a"] }],
+      },
+      {
+        name: "createFleetTaskForceSlot",
+        args: [
+          "fleet",
+          "nyx-picket",
+          {
+            slottableType: "MissionTeam",
+            slottableId: "team-1",
+            title: "Commander",
+          },
+        ],
+      },
+      {
+        name: "destroyFleetTaskForceSlot",
+        args: ["fleet", "nyx-picket", "slot-1"],
+      },
+    ]);
+  });
+
+  it("keeps crew lists to flights", () => {
+    expect(
+      hasCrewLists({
+        fleetSlug: "fleet",
+        squadronSlug: "alpha",
+        flightId: "flight-1",
+        teamId: "team-1",
+      }),
+    ).toBe(true);
+    expect(
+      hasCrewLists({
+        fleetSlug: "fleet",
+        taskForceSlug: "nyx-picket",
+        teamId: "team-1",
+      }),
+    ).toBe(false);
   });
 
   it("is pending while a request is in flight", async () => {

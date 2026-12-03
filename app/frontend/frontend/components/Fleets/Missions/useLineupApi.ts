@@ -1,19 +1,25 @@
 import {
   createFleetSquadronFlightShip,
   createFleetSquadronFlightSlot,
+  createFleetTaskForceSlot,
   createMissionShip,
   createMissionSlot,
   destroyFleetSquadronFlightShip,
   destroyFleetSquadronFlightSlot,
+  destroyFleetTaskForceSlot,
   destroyMissionShip,
   destroyMissionSlot,
   duplicateMissionShip,
   sortFleetSquadronFlightShips,
   sortFleetSquadronFlightSlots,
+  sortFleetTaskForceShips,
+  sortFleetTaskForceSlots,
   sortMissionShips,
   sortMissionSlots,
   updateFleetSquadronFlightShip,
   updateFleetSquadronFlightSlot,
+  updateFleetTaskForceShip,
+  updateFleetTaskForceSlot,
   updateMissionShip,
   updateMissionSlot,
   type MissionShipCreateInput,
@@ -23,19 +29,26 @@ import {
   type MissionSlotUpdateInput,
 } from "@/services/fyApi";
 
-// Where a lineup of ships and slots lives: a template team, or the team a
-// squadron's flight keeps. Both are edited with the same components and the
-// same payloads; only the addresses differ.
+// Where a lineup of ships and slots lives: a template team, the team a
+// squadron's flight keeps, or a Task Force's. All are edited with the same
+// components and the same payloads; only the addresses differ.
 export interface LineupScope {
   fleetSlug: string;
   teamId: string;
   missionSlug?: string;
   squadronSlug?: string;
   flightId?: string;
+  taskForceSlug?: string;
 }
 
 export const isFlightScope = (scope: LineupScope) =>
   !!scope.flightId && !!scope.squadronSlug;
+
+export const isTaskForceScope = (scope: LineupScope) => !!scope.taskForceSlug;
+
+// Only a flight keeps the members who usually fill each seat; who flies a
+// Task Force's ships is settled for each op.
+export const hasCrewLists = (scope: LineupScope) => isFlightScope(scope);
 
 export const useLineupApi = (scope: MaybeRefOrGetter<LineupScope>) => {
   const isPending = ref(false);
@@ -57,6 +70,14 @@ export const useLineupApi = (scope: MaybeRefOrGetter<LineupScope>) => {
       : undefined;
   };
 
+  const taskForce = () => {
+    const value = toValue(scope);
+
+    return isTaskForceScope(value)
+      ? ([value.fleetSlug, value.taskForceSlug!] as const)
+      : undefined;
+  };
+
   const template = () => {
     const value = toValue(scope);
 
@@ -74,6 +95,9 @@ export const useLineupApi = (scope: MaybeRefOrGetter<LineupScope>) => {
 
   const updateShip = (id: string, data: MissionShipUpdateInput) => {
     const target = flight();
+    const standing = taskForce();
+    if (standing) return track(updateFleetTaskForceShip(...standing, id, data));
+
     return track(
       target
         ? updateFleetSquadronFlightShip(...target, id, data)
@@ -97,6 +121,10 @@ export const useLineupApi = (scope: MaybeRefOrGetter<LineupScope>) => {
 
   const sortShips = (sorting: string[]) => {
     const target = flight();
+    const standing = taskForce();
+    if (standing)
+      return track(sortFleetTaskForceShips(...standing, { sorting }));
+
     return track(
       target
         ? sortFleetSquadronFlightShips(...target, { sorting })
@@ -106,6 +134,9 @@ export const useLineupApi = (scope: MaybeRefOrGetter<LineupScope>) => {
 
   const createSlot = (data: MissionSlotCreateInput) => {
     const target = flight();
+    const standing = taskForce();
+    if (standing) return track(createFleetTaskForceSlot(...standing, data));
+
     return track(
       target
         ? createFleetSquadronFlightSlot(...target, data)
@@ -115,6 +146,9 @@ export const useLineupApi = (scope: MaybeRefOrGetter<LineupScope>) => {
 
   const updateSlot = (id: string, data: MissionSlotUpdateInput) => {
     const target = flight();
+    const standing = taskForce();
+    if (standing) return track(updateFleetTaskForceSlot(...standing, id, data));
+
     return track(
       target
         ? updateFleetSquadronFlightSlot(...target, id, data)
@@ -124,6 +158,9 @@ export const useLineupApi = (scope: MaybeRefOrGetter<LineupScope>) => {
 
   const destroySlot = (id: string) => {
     const target = flight();
+    const standing = taskForce();
+    if (standing) return track(destroyFleetTaskForceSlot(...standing, id));
+
     return track(
       target
         ? destroyFleetSquadronFlightSlot(...target, id)
@@ -133,6 +170,9 @@ export const useLineupApi = (scope: MaybeRefOrGetter<LineupScope>) => {
 
   const sortSlots = (data: MissionSlotSortInput) => {
     const target = flight();
+    const standing = taskForce();
+    if (standing) return track(sortFleetTaskForceSlots(...standing, data));
+
     return track(
       target
         ? sortFleetSquadronFlightSlots(...target, data)
