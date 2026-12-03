@@ -555,7 +555,7 @@ de:
               not_in_fleet: "muss ein Schwarm einer Staffel dieser Flotte sein"
               flights_disabled: "gehört zu einer Staffel, die ihre Schwärme ausgeschaltet hat"
             source_task_force:
-              not_in_fleet: "muss eine Task Force dieser Flotte sein"
+              not_in_fleet: "muss ein Einsatzverband dieser Flotte sein"
               one_source: "kann nicht zusammen mit einem Schwarm gewählt werden"
         mission_team:
           attributes:
@@ -565,7 +565,7 @@ de:
               not_in_fleet: "muss ein Schwarm einer Staffel dieser Flotte sein"
               flights_disabled: "gehört zu einer Staffel, die ihre Schwärme ausgeschaltet hat"
             source_task_force:
-              not_in_fleet: "muss eine Task Force dieser Flotte sein"
+              not_in_fleet: "muss ein Einsatzverband dieser Flotte sein"
               one_source: "kann nicht zusammen mit einem Schwarm gewählt werden"
           one_owner: "muss entweder zu einer Vorlage oder zu einem Schwarm gehören"
         fleet_inventory:
@@ -673,7 +673,7 @@ de:
             vehicle_id:
               not_in_squadron: "gehört nicht zu den Schiffen, die die Mitglieder der Staffel geben"
               taken: "ist bereits in diesem Schwarm"
-              not_stationed: "ist nicht bei dieser Task Force stationiert"
+              not_stationed: "ist nicht bei diesem Einsatzverband stationiert"
         mission_slot:
           lead_required: "Ein Schwarm behält immer seinen Führungs-Slot."
           pilot_required: "Ein Schiff eines Schwarms behält immer einen Piloten-Slot."
@@ -682,11 +682,14 @@ de:
             fleet_squadron_membership:
               not_in_squadron: "muss Mitglied der Staffel dieses Schwarms sein"
               not_in_fleet: "muss Mitglied einer Staffel dieser Flotte sein"
+              task_force: "gehört zu einer Staffel, aber die Plätze eines Einsatzverbands führen Flottenmitglieder"
             vehicle:
               not_owned: "muss ein eigenes Schiff des Mitglieds sein"
               not_given: "muss eines der Schiffe sein, die das Mitglied dieser Staffel gibt"
-            mission_slot:
-              task_force: "führt keine Mitglieder: wer die Schiffe einer Task Force fliegt, wird für jeden Einsatz entschieden"
+            fleet_member:
+              not_in_squadron: "muss auf einem Platz eines Schwarms über die Staffel geführt werden"
+              not_in_fleet: "muss Mitglied dieser Flotte sein"
+          one_member: "muss genau ein Mitglied nennen"
         fleet_event_slot_candidate:
           attributes:
             fleet_squadron_membership:
@@ -694,6 +697,10 @@ de:
               not_in_fleet: "muss Mitglied einer Staffel dieser Flotte sein"
             vehicle:
               not_owned: "muss ein eigenes Schiff des Mitglieds sein"
+            fleet_member:
+              not_in_squadron: "muss auf einem Platz eines Schwarms über die Staffel geführt werden"
+              not_in_fleet: "muss Mitglied dieser Flotte sein"
+          one_member: "muss genau ein Mitglied nennen"
         fleet_squadron_role:
           attributes:
             default_rank:

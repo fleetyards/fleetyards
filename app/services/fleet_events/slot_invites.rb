@@ -34,7 +34,7 @@ module FleetEvents
 
       slot.fleet_event_slot_candidates
         .waiting
-        .where(fleet_squadron_membership_id: FleetSquadronMembership.where(fleet_membership_id:).select(:id))
+        .for_fleet_membership(fleet_membership_id)
         .update_all(passed_at: Time.current, updated_at: Time.current)
 
       new(slot).offer!
@@ -59,11 +59,12 @@ module FleetEvents
       return if taken?
 
       slot.fleet_event_slot_candidates.waiting
-        .includes(:vehicle, fleet_squadron_membership: %i[fleet_membership fleet_squadron])
+        .includes(:vehicle, :fleet_member, fleet_squadron_membership: %i[fleet_membership fleet_squadron])
         .each do |candidate|
           # A squadron that switched its flights off sends no invitations; its
           # members stay listed for when it switches them back on.
-          next unless candidate.fleet_squadron_membership&.fleet_squadron&.flights_enabled?
+          row = candidate.fleet_squadron_membership
+          next if row && !row.fleet_squadron&.flights_enabled?
 
           signup = invite(event, candidate)
           return signup if signup

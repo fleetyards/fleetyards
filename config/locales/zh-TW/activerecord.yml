@@ -682,11 +682,14 @@ zh-TW:
             fleet_squadron_membership:
               not_in_squadron: "必須是該小隊所屬中隊的成員"
               not_in_fleet: "必須是本艦隊某個中隊的成員"
+              task_force: "是中隊成員身分，但特遣隊席位只列艦隊成員"
             vehicle:
               not_owned: "必須是該成員自己的艦船"
               not_given: "必須是該成員提供給此中隊的艦船之一"
-            mission_slot:
-              task_force: "不保留成員名單：特遣隊艦船由誰駕駛在每次行動時決定"
+            fleet_member:
+              not_in_squadron: "在小隊席位上必須透過其中隊列出"
+              not_in_fleet: "必須是此艦隊的成員"
+          one_member: "必須恰好指定一名成員"
         fleet_event_slot_candidate:
           attributes:
             fleet_squadron_membership:
@@ -694,6 +697,10 @@ zh-TW:
               not_in_fleet: "必須是本艦隊某個中隊的成員"
             vehicle:
               not_owned: "必須是該成員自己的艦船"
+            fleet_member:
+              not_in_squadron: "在小隊席位上必須透過其中隊列出"
+              not_in_fleet: "必須是此艦隊的成員"
+          one_member: "必須恰好指定一名成員"
         fleet_squadron_role:
           attributes:
             default_rank:

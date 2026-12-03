@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_150100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "hstore"
   enable_extension "pg_catalog.plpgsql"
@@ -1082,6 +1082,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_090000) do
     t.datetime "updated_at", null: false
     t.string "foci", default: [], null: false, array: true
     t.uuid "vehicle_id"
+    t.datetime "owner_notified_at"
     t.index ["fleet_event_team_id", "position"], name: "index_fleet_event_ships_on_fleet_event_team_id_and_position"
     t.index ["model_id"], name: "index_fleet_event_ships_on_model_id"
     t.index ["vehicle_id"], name: "index_fleet_event_ships_on_vehicle_id"
@@ -1110,15 +1111,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_090000) do
 
   create_table "fleet_event_slot_candidates", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "fleet_event_slot_id", null: false
-    t.uuid "fleet_squadron_membership_id", null: false
+    t.uuid "fleet_squadron_membership_id"
     t.uuid "vehicle_id"
     t.integer "position", default: 0, null: false
     t.datetime "passed_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.uuid "fleet_membership_id"
+    t.index ["fleet_event_slot_id", "fleet_membership_id"], name: "index_fleet_event_slot_candidates_on_slot_and_fleet_membership", unique: true
     t.index ["fleet_event_slot_id", "fleet_squadron_membership_id"], name: "index_fleet_event_slot_candidates_on_slot_and_membership", unique: true
+    t.index ["fleet_membership_id"], name: "index_fleet_event_slot_candidates_on_fleet_membership_id"
     t.index ["fleet_squadron_membership_id"], name: "idx_on_fleet_squadron_membership_id_345303f1c7"
     t.index ["vehicle_id"], name: "index_fleet_event_slot_candidates_on_vehicle_id"
+    t.check_constraint "num_nonnulls(fleet_squadron_membership_id, fleet_membership_id) = 1", name: "fleet_event_slot_candidates_one_member"
   end
 
   create_table "fleet_event_slot_required_awards", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -2524,14 +2529,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_090000) do
 
   create_table "mission_slot_candidates", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "mission_slot_id", null: false
-    t.uuid "fleet_squadron_membership_id", null: false
+    t.uuid "fleet_squadron_membership_id"
     t.uuid "vehicle_id"
     t.integer "position", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.uuid "fleet_membership_id"
+    t.index ["fleet_membership_id"], name: "index_mission_slot_candidates_on_fleet_membership_id"
     t.index ["fleet_squadron_membership_id"], name: "index_mission_slot_candidates_on_fleet_squadron_membership_id"
+    t.index ["mission_slot_id", "fleet_membership_id"], name: "index_mission_slot_candidates_on_slot_and_fleet_membership", unique: true
     t.index ["mission_slot_id", "fleet_squadron_membership_id"], name: "index_mission_slot_candidates_on_slot_and_membership", unique: true
     t.index ["vehicle_id"], name: "index_mission_slot_candidates_on_vehicle_id"
+    t.check_constraint "num_nonnulls(fleet_squadron_membership_id, fleet_membership_id) = 1", name: "mission_slot_candidates_one_member"
   end
 
   create_table "mission_slots", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -3767,6 +3776,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_090000) do
   add_foreign_key "fleet_event_signups", "fleet_memberships"
   add_foreign_key "fleet_event_signups", "vehicles", on_delete: :nullify
   add_foreign_key "fleet_event_slot_candidates", "fleet_event_slots", on_delete: :cascade
+  add_foreign_key "fleet_event_slot_candidates", "fleet_memberships", on_delete: :cascade
   add_foreign_key "fleet_event_slot_candidates", "fleet_squadron_memberships", on_delete: :cascade
   add_foreign_key "fleet_event_slot_candidates", "vehicles", on_delete: :nullify
   add_foreign_key "fleet_event_slot_required_awards", "fleet_awards", on_delete: :cascade
@@ -3907,6 +3917,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_090000) do
   add_foreign_key "mission_ships", "mission_teams"
   add_foreign_key "mission_ships", "models"
   add_foreign_key "mission_ships", "vehicles", on_delete: :nullify
+  add_foreign_key "mission_slot_candidates", "fleet_memberships", on_delete: :cascade
   add_foreign_key "mission_slot_candidates", "fleet_squadron_memberships", on_delete: :cascade
   add_foreign_key "mission_slot_candidates", "mission_slots", on_delete: :cascade
   add_foreign_key "mission_slot_candidates", "vehicles", on_delete: :nullify

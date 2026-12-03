@@ -89,6 +89,7 @@ resources :fleets, param: :slug, only: %i[show create update destroy] do
 
     resources :fleet_task_force_slots, path: "slots", only: %i[create update destroy] do
       put :sort, on: :collection
+      put :candidates, on: :member
     end
   end
 

@@ -7,16 +7,17 @@ class MissionSlotCandidate < ApplicationRecord
 
   belongs_to :mission_slot, touch: true
 
-  # Who flies a Task Force's ships is settled for each op, so its seats keep
-  # no list of members.
-  validate :slot_not_on_a_task_force
+  # A Task Force has no squadron: its seats list fleet members.
+  validate :task_force_lists_fleet_members
 
   private def slot_fleet_id
     mission_slot&.fleet_id
   end
 
-  private def slot_not_on_a_task_force
-    errors.add(:mission_slot, :task_force) if mission_slot&.task_force.present?
+  private def task_force_lists_fleet_members
+    return if fleet_squadron_membership_id.blank? || mission_slot&.task_force.blank?
+
+    errors.add(:fleet_squadron_membership, :task_force)
   end
 
   private def slot_squadron_id

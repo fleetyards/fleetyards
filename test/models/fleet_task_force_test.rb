@@ -104,7 +104,7 @@ class FleetTaskForceTest < ActiveSupport::TestCase
     assert_equal [entry.vehicle_id], task_force.reload.team.mission_ships.map(&:vehicle_id)
   end
 
-  test "a lineup seat keeps no members listed for it" do
+  test "a lineup seat lists fleet members, not squadron rows" do
     task_force = create(:fleet_task_force, fleet: @fleet)
     station(task_force)
     pilot = task_force.team.mission_ships.sole.mission_slots.sole
@@ -114,7 +114,8 @@ class FleetTaskForceTest < ActiveSupport::TestCase
     candidate = pilot.mission_slot_candidates.new(fleet_squadron_membership: row)
 
     refute candidate.valid?
-    assert candidate.errors.added?(:mission_slot, :task_force)
+    assert candidate.errors.added?(:fleet_squadron_membership, :task_force)
+    assert pilot.mission_slot_candidates.new(fleet_member: row.fleet_membership).valid?
   end
 
   test "a stale lineup drops a ship deleted in bulk and follows a changed model" do

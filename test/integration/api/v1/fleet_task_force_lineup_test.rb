@@ -15,6 +15,7 @@ class Api::V1::FleetTaskForceLineupTest < ActionDispatch::IntegrationTest
   SLOTS = "#{TASK_FORCE}/slots"
   SLOTS_SORT = "#{TASK_FORCE}/slots/sort"
   SLOT = "#{TASK_FORCE}/slots/{id}"
+  CANDIDATES = "#{TASK_FORCE}/slots/{id}/candidates"
 
   TASK_FORCE_PARAMS = lambda do
     parameter name: "fleetSlug", in: :path, schema: {type: :string}, description: "Fleet slug"
@@ -149,6 +150,33 @@ class Api::V1::FleetTaskForceLineupTest < ActionDispatch::IntegrationTest
     end
   end
 
+  api_path CANDIDATES do
+    instance_exec(&TASK_FORCE_PARAMS)
+    parameter name: "id", in: :path, schema: {type: :string, format: :uuid}, description: "Slot id"
+
+    put("Set who usually flies a seat of a Fleet Task Force") do
+      operationId "updateFleetTaskForceSlotCandidates"
+      tags "FleetTaskForces"
+      consumes "application/json"
+      produces "application/json"
+      security SECURITY_WRITE
+
+      request_body required: true, schema: ::V1::Schemas::Inputs::FleetSquadronSlotCandidatesInput
+
+      response(200, "successful") do
+        schema ::V1::Schemas::Fleets::Missions::MissionSlot
+      end
+
+      response(403, "forbidden - only officers arrange Task Forces") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
+
+      response(404, "not found - somebody outside the fleet") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
+    end
+  end
+
   setup do
     Flipper.enable("fleet_task_forces")
     @officer = create(:user)
@@ -265,5 +293,47 @@ class Api::V1::FleetTaskForceLineupTest < ActionDispatch::IntegrationTest
     sign_in @officer
 
     assert_api_response :delete, 404, api_path: SLOT, path_params: task_force_params(id: other.id)
+  end
+
+  test "PUT candidates lists fleet members as the seat's usual crew, in order" do
+    ship = station
+    pilot = ship.mission_slots.find_by!(role: "pilot")
+    crew = create(:user)
+    create(:fleet_membership, :accepted, fleet: @fleet, user: crew)
+    sign_in @officer
+
+    assert_api_response :put, 200, api_path: CANDIDATES, path_params: task_force_params(id: pilot.id),
+      body: {candidates: [{username: crew.username}, {username: @owner.username}]}
+
+    assert_equal [crew.username, @owner.username], parsed_body["candidates"].map { |entry| entry["username"] }
+    assert_nil pilot.mission_slot_candidates.first.fleet_squadron_membership_id
+  end
+
+  test "PUT candidates is not found for somebody outside the fleet" do
+    pilot = station.mission_slots.find_by!(role: "pilot")
+    sign_in @officer
+
+    assert_api_response :put, 404, api_path: CANDIDATES, path_params: task_force_params(id: pilot.id),
+      body: {candidates: [{username: create(:user).username}]}
+    assert_empty pilot.mission_slot_candidates.reload
+  end
+
+  test "PUT candidates is refused to a plain member" do
+    pilot = station.mission_slots.find_by!(role: "pilot")
+    sign_in @owner
+
+    assert_api_response :put, 403, api_path: CANDIDATES, path_params: task_force_params(id: pilot.id),
+      body: {candidates: [{username: @owner.username}]}
+  end
+
+  test "a member who leaves the fleet comes off the seats they usually fly" do
+    pilot = station.mission_slots.find_by!(role: "pilot")
+    crew = create(:user)
+    membership = create(:fleet_membership, :accepted, fleet: @fleet, user: crew)
+    pilot.mission_slot_candidates.create!(fleet_member: membership, position: 0)
+
+    membership.discard!
+
+    assert_empty pilot.mission_slot_candidates.reload
   end
 end

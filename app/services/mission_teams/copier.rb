@@ -130,10 +130,10 @@ module MissionTeams
     # seat they are listed for, the copy names that ship for them.
     private def copy_candidate(candidate, slot, ship_vehicle = nil)
       copy = slot.public_send(@config[:candidates]).new(
-        candidate.slice(:fleet_squadron_membership_id, :vehicle_id, :position)
+        candidate.slice(:fleet_squadron_membership_id, :fleet_membership_id, :vehicle_id, :position)
       )
       if copy.vehicle_id.blank? && ship_vehicle.present? &&
-          ship_vehicle.user_id == candidate.fleet_squadron_membership&.fleet_membership&.user_id
+          ship_vehicle.user_id == candidate.fleet_membership&.user_id
         copy.vehicle_id = ship_vehicle.id
       end
       copy.vehicle_id = nil if !copy.valid? && copy.errors.include?(:vehicle)

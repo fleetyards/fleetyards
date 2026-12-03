@@ -10,10 +10,6 @@ class FleetEventSlotCandidate < ApplicationRecord
 
   scope :waiting, -> { where(passed_at: nil) }
 
-  def fleet_membership
-    fleet_squadron_membership&.fleet_membership
-  end
-
   private def slot_fleet_id
     fleet_event_slot&.fleet_event&.fleet_id
   end
