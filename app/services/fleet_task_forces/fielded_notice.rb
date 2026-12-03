@@ -6,7 +6,7 @@ module FleetTaskForces
   # about a draft would announce it; a ship stamped as told is never told
   # again, whether the op is reopened or the team rebuilt around it.
   class FieldedNotice
-    def self.deliver!(event, except_user_id: nil)
+    def self.deliver!(event)
       return unless announceable?(event)
 
       FleetEventShip.unscoped
@@ -16,7 +16,7 @@ module FleetTaskForces
         .where.not(vehicle_id: nil)
         .where(owner_notified_at: nil)
         .includes(vehicle: %i[user model], fleet_event_team: :source_task_force)
-        .find_each { |ship| new(event, ship).deliver!(except_user_id:) }
+        .find_each { |ship| new(event, ship).deliver! }
     end
 
     def self.announceable?(event)
@@ -30,13 +30,13 @@ module FleetTaskForces
       @ship = ship
     end
 
-    def deliver!(except_user_id: nil)
+    def deliver!
       claimed = FleetEventShip.unscoped.where(id: @ship.id, owner_notified_at: nil)
         .update_all(owner_notified_at: Time.current)
       return if claimed.zero?
 
       owner = @ship.vehicle.user
-      return if owner.blank? || owner.id == except_user_id
+      return if owner.blank?
       return unless @event.fleet.fleet_memberships.kept.accepted.exists?(user_id: owner.id)
 
       I18n.with_locale(owner.notification_locale) do

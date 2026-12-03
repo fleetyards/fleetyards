@@ -20,7 +20,7 @@ module BuiltFromTaskForce
     validate :one_source_only, on: :create
 
     before_validation :take_over_task_force_details, on: :create
-    after_create :copy_source_task_force
+    after_create :copy_source_task_force, unless: -> { try(:duplicated) }
   end
 
   private def take_over_task_force_details

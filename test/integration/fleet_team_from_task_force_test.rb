@@ -216,4 +216,28 @@ class FleetTeamFromTaskForceTest < ActionDispatch::IntegrationTest
     assert_equal "invited", turret.fleet_event_signups.sole.status
     assert_equal membership, turret.fleet_event_signups.sole.fleet_membership
   end
+
+  test "whoever fields their own ship on a draft is not told about it when it is published" do
+    own = station(@admin)
+    own.update!(readiness: "ready")
+    event = create(:fleet_event, fleet: @fleet, created_by: @admin)
+
+    build_team(event)
+    event.publish!
+
+    refute Notification.exists?(user: @admin, notification_type: "fleet_task_force_ship_fielded")
+    assert Notification.exists?(user: @owner, notification_type: "fleet_task_force_ship_fielded")
+  end
+
+  test "an event seat stops listing a member who leaves the fleet" do
+    crew = create(:user)
+    membership = create(:fleet_membership, :accepted, fleet: @fleet, user: crew)
+    @ready_ship.mission_slots.find_by!(title: "Turret").mission_slot_candidates.create!(fleet_member: membership, position: 0)
+    event = create(:fleet_event, fleet: @fleet, created_by: @admin)
+    build_team(event)
+
+    membership.discard!
+
+    refute FleetEventSlotCandidate.exists?(fleet_membership_id: membership.id)
+  end
 end

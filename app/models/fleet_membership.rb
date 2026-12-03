@@ -427,9 +427,11 @@ class FleetMembership < ApplicationRecord
   end
 
   # Seats that list the member themselves rather than a squadron row of
-  # theirs, as a Task Force's do, stop naming somebody who left.
+  # theirs, as a Task Force's and the events fielding it do, stop naming
+  # somebody who left.
   def drop_seat_listings
     MissionSlotCandidate.where(fleet_membership_id: id).delete_all
+    FleetEventSlotCandidate.where(fleet_membership_id: id).delete_all
   end
 
   def update_fleet_vehicle(vehicle)

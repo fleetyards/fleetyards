@@ -48,6 +48,19 @@ class FleetEvents::SeriesSplitTest < ActiveSupport::TestCase
     assert_equal 1, @event.fleet_event_teams.count
   end
 
+  test "copies a team built from a Task Force as it is, without building it again" do
+    task_force = create(:fleet_task_force, fleet: @fleet)
+    vehicle = create(:vehicle, user: @alice, model: create(:model, :in_game))
+    FleetVehicle.find_or_create_by!(fleet: @fleet, vehicle:)
+    create(:fleet_task_force_vehicle, fleet_task_force: task_force, vehicle:)
+    FleetEventTeam.where(id: @team.id).update_all(source_task_force_id: task_force.id)
+
+    successor = FleetEvents::SeriesSplit.new(@event, "2026-06-04").call
+
+    assert_equal 1, successor.fleet_event_teams.sole.fleet_event_ships.count
+    refute Notification.exists?(user: @alice, notification_type: "fleet_task_force_ship_fielded")
+  end
+
   test "carries the slot's required awards to the copy" do
     award = create(:fleet_award, fleet: @fleet)
     @slot.fleet_event_slot_required_awards.create!(fleet_award: award)
