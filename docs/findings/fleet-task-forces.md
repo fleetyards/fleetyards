@@ -24,8 +24,15 @@ Squadron flights (`FleetSquadronFlight`) are the closest thing: a standing lineu
 
 `mission_teams` has a `num_nonnulls(mission_id, fleet_squadron_flight_id) = 1` check constraint, and `MissionSlot#keep_flight_lead` / `#keep_ship_pilot` key on `flight.present?`. A third owner (`fleet_task_force_id`) has to be added to the constraint and to every `flight`-only branch.
 
-## What is left
+## How the lineup and the events work now
 
-- **Lineup:** a Task Force owns a `MissionTeam`; ships and slots endpoints mirroring the flight ones; the four changes above.
-- **Events:** build an event or template team from a Task Force; suggest Task Forces whose home system matches the event location's system; keep the vehicle on the event ship.
-- **Pages:** the overview by system, the Task Force detail with its lineup and deployment log, and the owner's sanction dialog, as in the design above.
+- A Task Force owns a `MissionTeam` (`mission_teams.fleet_task_force_id`, the third owner in `mission_teams_one_owner`). `FleetTaskForce#sync_lineup!` keeps one `MissionShip` per accepted stationed ship; `FleetTaskForceVehicle` calls it whenever a ship is stationed, accepted or withdrawn. Ships whose model is not in the game yet stay out.
+- Its seats keep no candidates (`MissionSlotCandidate` refuses a Task Force slot), and the pilot seat starts open. The lineup endpoints only sort and rename ships; seats are created, renamed, sorted and removed like a flight's.
+- `BuiltFromTaskForce` copies the lineup into an event or template team (`source_task_force_id`), leaving drydock ships behind. The copier now keeps `vehicle_id` on event ships for flights too; template copies keep the model only.
+- `FleetEvent#linked_system` drives the suggestions: the team modals list Task Forces stationed in the event's system first, and the Task Force page offers upcoming events in its system first.
+- `fleet_events.task_force_owners_attend` (default on) makes event ship cards show whether the owner has signed up.
+- Last fielded and the deployment log are derived from events (`FleetTaskForces::Fielding`), not stored.
+
+## Still open
+
+- Usual crew on a Task Force lineup, as the design shows it, needs candidates keyed by fleet membership instead of squadron row.
