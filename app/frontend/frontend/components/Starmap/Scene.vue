@@ -500,19 +500,57 @@ const gameSurfaces = new Map<string, Promise<Texture>>();
 // they load, the blocks read as cloud and the ground barely changes.
 const SURFACE_SOFTEN_PIXELS = 1.2;
 
-const smoothed = (image: HTMLImageElement) => {
+// A canvas blur reads past its edge as transparent, which fades the columns
+// either side of the seam -- a dark meridian once the map wraps the sphere --
+// and the polar rows. So the map is blurred inside a margin that carries on
+// round the seam and repeats the rows at the poles.
+const blurredMap = (
+  image: CanvasImageSource,
+  width: number,
+  height: number,
+  radius: number,
+  settings?: CanvasRenderingContext2DSettings,
+) => {
   const canvas = document.createElement("canvas");
-  canvas.width = image.width;
-  canvas.height = image.height;
-  const context = canvas.getContext("2d");
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext("2d", settings);
 
-  if (context) {
-    context.filter = `blur(${SURFACE_SOFTEN_PIXELS}px)`;
-    context.drawImage(image, 0, 0);
+  const margin = Math.ceil(radius * 3);
+  const padded = document.createElement("canvas");
+  padded.width = width + 2 * margin;
+  padded.height = height + 2 * margin;
+  const pad = padded.getContext("2d");
+
+  if (!context || !pad) return { canvas, context };
+
+  for (const offset of [-width, 0, width]) {
+    pad.drawImage(image, margin + offset, margin, width, height);
   }
+  pad.drawImage(padded, 0, margin, padded.width, 1, 0, 0, padded.width, margin);
+  pad.drawImage(
+    padded,
+    0,
+    margin + height - 1,
+    padded.width,
+    1,
+    0,
+    margin + height,
+    padded.width,
+    margin,
+  );
 
-  return new CanvasTexture(canvas);
+  context.filter = `blur(${radius}px)`;
+  context.drawImage(padded, -margin, -margin);
+  context.filter = "none";
+
+  return { canvas, context };
 };
+
+const smoothed = (image: HTMLImageElement) =>
+  new CanvasTexture(
+    blurredMap(image, image.width, image.height, SURFACE_SOFTEN_PIXELS).canvas,
+  );
 
 const gameSurface = (url: string) => {
   let pending = gameSurfaces.get(url);
@@ -585,17 +623,11 @@ const RELIEF = 1.2;
 const RELIEF_SOFTEN_PIXELS = 3;
 
 const softened = (image: HTMLImageElement) => {
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.min(image.width, 1024);
-  canvas.height = canvas.width / 2;
-  const context = canvas.getContext("2d");
+  const width = Math.min(image.width, 1024);
 
-  if (context) {
-    context.filter = `blur(${RELIEF_SOFTEN_PIXELS}px)`;
-    context.drawImage(image, 0, 0, canvas.width, canvas.height);
-  }
-
-  return new CanvasTexture(canvas);
+  return new CanvasTexture(
+    blurredMap(image, width, width / 2, RELIEF_SOFTEN_PIXELS).canvas,
+  );
 };
 
 const raiseRelief = (material: MeshLambertMaterial, url: string) => {
@@ -639,16 +671,16 @@ const peakOf = (data: Uint8ClampedArray) => {
 // The cloud map is the cloud shader's data, its cover in the red channel;
 // turned here into white cloud with that cover as its opacity.
 const cloudsFrom = (image: HTMLImageElement) => {
-  const canvas = document.createElement("canvas");
-  canvas.width = 1024;
-  canvas.height = 512;
-  const context = canvas.getContext("2d", { willReadFrequently: true });
+  // Softened first, so cloud edges are soft rather than the map's texels.
+  const { canvas, context } = blurredMap(
+    image,
+    1024,
+    512,
+    CLOUD_SOFTEN_PIXELS,
+    { willReadFrequently: true },
+  );
 
   if (context) {
-    // Softened first, so cloud edges are soft rather than the map's texels.
-    context.filter = `blur(${CLOUD_SOFTEN_PIXELS}px)`;
-    context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    context.filter = "none";
     const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
     const data = pixels.data;
 
