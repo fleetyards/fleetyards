@@ -38879,6 +38879,8 @@ components:
           type: boolean
         createEvents:
           type: boolean
+        updateEvents:
+          type: boolean
         readMissions:
           type: boolean
         readContracts:
@@ -38933,6 +38935,7 @@ components:
       - readBlueprints
       - readEvents
       - createEvents
+      - updateEvents
       - readMissions
       - readContracts
       - createContracts
