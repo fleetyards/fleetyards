@@ -261,32 +261,39 @@ module Inventories
       @resolved_source_holder_id.first
     end
 
-    # Summed per position and lot, since a request may name one more than once,
-    # and keyed by the stored id rather than the one the request spelled.
+    # Summed per lot and per position, since a request may name either more than
+    # once -- and a line naming no lot draws on the very grades another line
+    # names, so the lots fitting one by one does not make the position fit.
+    # Keyed by the stored id rather than the one the request spelled.
     private def actor_covers_lines?
       held = @source.current_stock(holder_id: @actor.id).group_by(&:position_id)
 
       requested = {}
-      totals = @requested_lines.each_with_object(Hash.new(0)) do |line, sums|
+      per_lot = Hash.new(0)
+      per_position = Hash.new(0)
+
+      @requested_lines.each do |line|
         attributes = line_attributes(line)
         position = @source.positions.find_by(id: attributes[:position_id])
+        return false if position.blank?
+
         lot = TransferLine::RequestedLot.from(attributes)
-        key = [position&.id, lot&.key]
+        key = [position.id, lot&.key]
+        quantity = attributes[:quantity].to_d
 
         requested[key] = lot
-        sums[key] += attributes[:quantity].to_d
+        per_lot[key] += quantity
+        per_position[position.id] += quantity
       end
 
-      totals.all? do |key, quantity|
-        position_id = key.first
-        next false unless position_id
-
-        lot = requested[key]
+      held_in = ->(position_id, lot = nil) do
         rows = held.fetch(position_id, [])
         rows = rows.select { |row| lot.matches?(lot_of(row)) } if lot
-
-        quantity <= rows.sum { |row| row.net_quantity.to_d }
+        rows.sum { |row| row.net_quantity.to_d }
       end
+
+      per_position.all? { |position_id, quantity| quantity <= held_in.call(position_id) } &&
+        per_lot.all? { |key, quantity| quantity <= held_in.call(key.first, requested[key]) }
     end
 
     private def line_attributes(line)
