@@ -6,12 +6,13 @@ module V1
       module Missions
         # A member's own ship that a flight's or Task Force's spot is, and the
         # event spots built from them. The name and owner stay null where the
-        # owner keeps them to themselves.
+        # owner keeps them to themselves; the whole of it is null on a spot
+        # that names no ship.
         class LineupShipVehicle
           include OpenapiRuby::Components::Base
 
           schema({
-            type: :object,
+            type: [:object, :null],
             properties: {
               id: {type: :string, format: :uuid},
               name: {type: [:string, :null]},

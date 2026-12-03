@@ -36404,9 +36404,7 @@ components:
         model:
           "$ref": "#/components/schemas/ShipModel"
         vehicle:
-          anyOf:
-          - "$ref": "#/components/schemas/LineupShipVehicle"
-          - type: 'null'
+          "$ref": "#/components/schemas/LineupShipVehicle"
         ownerSignedUp:
           type:
           - boolean
@@ -47338,7 +47336,9 @@ components:
         "$ref": "#/components/schemas/LandingService"
       title: LandingServicesList
     LineupShipVehicle:
-      type: object
+      type:
+      - object
+      - 'null'
       properties:
         id:
           type: string
@@ -48783,9 +48783,7 @@ components:
         model:
           "$ref": "#/components/schemas/ShipModel"
         vehicle:
-          anyOf:
-          - "$ref": "#/components/schemas/LineupShipVehicle"
-          - type: 'null'
+          "$ref": "#/components/schemas/LineupShipVehicle"
         allowedModels:
           type: array
           items:
