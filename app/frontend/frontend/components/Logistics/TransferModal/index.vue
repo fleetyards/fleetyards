@@ -416,13 +416,20 @@ const quantityFor = (lot: TransferLot) =>
 const overStock = (lot: TransferLot) =>
   quantityFor(lot) > Number(lot.netQuantity);
 
+// A line left at zero moves nothing and is left out of the shipment. A holder
+// seldom carries every grade of a position, so with one line per lot a zero is
+// the common case rather than a mistake to stop the send over.
+const sending = computed(() =>
+  chosen.value.filter((lot) => quantityFor(lot) > 0),
+);
+
 // All-or-nothing, the same rule the API applies: one bad line refuses the whole
 // shipment, so the button does not offer to send a partly valid one.
 const invalid = computed(
   () =>
     !selectedTarget.value ||
-    chosen.value.length === 0 ||
-    chosen.value.some((lot) => quantityFor(lot) <= 0 || overStock(lot)),
+    sending.value.length === 0 ||
+    chosen.value.some((lot) => quantityFor(lot) < 0 || overStock(lot)),
 );
 
 const maxFor = (lot: TransferLot) => Number(lot.netQuantity);
@@ -435,6 +442,20 @@ const resetToMax = (lot: TransferLot) => {
 
 const remove = (lot: TransferLot) => {
   removed.value = new Set(removed.value).add(lot.key);
+};
+
+// Commodity grades and crafted lots always say what they are. Any other grade
+// is named only where the position has several lines here: two "Medpen" lines
+// with different maxima and nothing between them cannot be told apart.
+const lineLabel = (lot: TransferLot) => {
+  const label = lotLabel(lot);
+  if (label || lot.quality == null) return label;
+
+  const siblings = movable.value.filter((other) => other.id === lot.id);
+
+  return siblings.length > 1
+    ? t("labels.logistics.crafted.grade", { quality: lot.quality })
+    : undefined;
 };
 
 // A row the API rendered without a grade is stock nobody graded, which a line
@@ -477,7 +498,7 @@ const onSubmit = async () => {
       ...(hasHolders.value
         ? { sourceHolderId: holderIdFor(sourceHolder.value) }
         : {}),
-      lines: chosen.value.map((lot) => ({
+      lines: sending.value.map((lot) => ({
         positionId: lot.id,
         quantity: quantityFor(lot),
         ...lotFields(lot),
@@ -614,11 +635,11 @@ const onSubmit = async () => {
           <span class="transfer-line-name">
             {{ position.name }}
             <span
-              v-if="lotLabel(position)"
+              v-if="lineLabel(position)"
               class="transfer-line-lot"
               :data-test="`transfer-line-lot-${position.testId}`"
             >
-              {{ lotLabel(position) }}
+              {{ lineLabel(position) }}
             </span>
           </span>
 

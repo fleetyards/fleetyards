@@ -164,6 +164,43 @@ describe("TransferModal", () => {
     );
   });
 
+  it("tells several grades of a non-commodity position apart", async () => {
+    await build([
+      position({
+        slug: "medpen--consumable--units",
+        category: "consumable",
+        netQuantity: 8,
+        quality: 200,
+      } as never),
+      position({
+        slug: "medpen--consumable--units",
+        category: "consumable",
+        netQuantity: 2,
+        quality: 900,
+      } as never),
+    ]);
+
+    expect(
+      wrapper!
+        .find('[data-test="transfer-line-lot-medpen--consumable--units--q900"]')
+        .exists(),
+    ).toBe(true);
+  });
+
+  it("leaves a single non-commodity grade unlabelled", async () => {
+    await build([
+      position({
+        slug: "medpen--consumable--units",
+        category: "consumable",
+        quality: 0,
+      } as never),
+    ]);
+
+    expect(wrapper!.find('[data-test^="transfer-line-lot-"]').exists()).toBe(
+      false,
+    );
+  });
+
   it("moves part of one graded row out of that grade", async () => {
     const { onSend } = await build([
       position({ netQuantity: 0.606, quality: 786 } as never),
@@ -475,6 +512,30 @@ describe("TransferModal from a fleet inventory with holders", () => {
 
     expect(line.exists()).toBe(true);
     expect(line.find(".transfer-line-max").text()).toBe("/ 0");
+  });
+
+  it("sends the other lines and leaves out the one at zero", async () => {
+    const { onSend } = await build([
+      ...held(),
+      position({
+        id: "pos-2",
+        slug: "medpen--consumable--units",
+        name: "Medpen",
+        unit: "units",
+        netQuantity: 4,
+        holders: [{ holder: { id: "bob", username: "bob" }, netQuantity: 4 }],
+      }),
+    ]);
+
+    await wrapper!.find('[data-test="transfer-submit"]').trigger("click");
+    await flushPromises();
+
+    expect(onSend).toHaveBeenCalledTimes(1);
+    expect(
+      onSend.mock.calls[0][0].lines.map(
+        (line: { positionId: string }) => line.positionId,
+      ),
+    ).toEqual(["pos-1"]);
   });
 
   it("asks nothing about holders for stock that has none", async () => {
