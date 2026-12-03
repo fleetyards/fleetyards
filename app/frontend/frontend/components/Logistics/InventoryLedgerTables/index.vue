@@ -41,7 +41,7 @@ type Props = {
   showNotes?: boolean;
   // Off where every row is the one item the page already pictures.
   showImage?: boolean;
-  // Ticking stock rows, for an action that works on several positions at once.
+  // Ticking stock rows, for an action that works on several lots at once.
   stockSelectable?: boolean;
 };
 
@@ -60,6 +60,12 @@ const props = withDefaults(defineProps<Props>(), {
 const { t, l, toQuantity } = useI18n();
 
 const mobile = useMobile();
+
+// Selected by lot rather than by position: ticking the 786 grade of a position
+// must not tick its other grades with it.
+const stockRows = computed<InventoryStockRecord[]>(() =>
+  props.stockRecords.map((record) => ({ ...record, lotId: lotKey(record) })),
+);
 
 const { holderName } = useStockHolders();
 
@@ -269,9 +275,9 @@ const logColumns = computed<BaseTableCol<InventoryLedgerRecord>[]>(() => [
        there the card hangs off an icon beside the name instead. -->
   <BaseTable
     v-if="activeTab === 'stock'"
-    :records="stockRecords"
+    :records="stockRows"
     :columns="stockColumns"
-    primary-key="id"
+    primary-key="lotId"
     :row-key="lotKey"
     :loading="stockLoading"
     :selectable="stockSelectable"

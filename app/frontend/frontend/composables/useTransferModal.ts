@@ -7,6 +7,7 @@ import {
 } from "@/services/fyApi";
 import { useTransferTargets } from "@/frontend/composables/useTransferTargets";
 import type { InventoryStockRecord } from "@/frontend/types/logistics";
+import { lotKey } from "@/frontend/composables/useStockLots";
 
 type Options = {
   // The inventory being emptied. Null on a ship until something is put in it.
@@ -71,9 +72,12 @@ export const useTransferModal = (options: Options) => {
     });
   };
 
+  // The stock table selects by lot, so a ticked grade brings only itself.
   const openTransferForSelection = (selected: string[]) => {
     openTransferModal(
-      toValue(options.records).filter((record) => selected.includes(record.id)),
+      toValue(options.records).filter((record) =>
+        selected.includes(lotKey(record)),
+      ),
     );
   };
 
