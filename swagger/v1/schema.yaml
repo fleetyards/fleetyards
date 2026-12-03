@@ -13125,6 +13125,68 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+  "/fleets/{fleetSlug}/task-forces/{fleetTaskForceSlug}/slots/{id}/candidates":
+    parameters:
+    - name: fleetSlug
+      in: path
+      schema:
+        type: string
+      description: Fleet slug
+      required: true
+    - name: fleetTaskForceSlug
+      in: path
+      schema:
+        type: string
+      description: Task Force slug
+      required: true
+    - name: id
+      in: path
+      schema:
+        type: string
+        format: uuid
+      description: Slot id
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    put:
+      summary: Set who usually flies a seat of a Fleet Task Force
+      tags:
+      - FleetTaskForces
+      operationId: updateFleetTaskForceSlotCandidates
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - fleet
+        - fleet:write
+      - OpenId:
+        - fleet
+        - fleet:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/FleetSquadronSlotCandidatesInput"
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/MissionSlot"
+        '403':
+          description: forbidden - only officers arrange Task Forces
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '404':
+          description: not found - somebody outside the fleet
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
   "/fleets/{fleetSlug}/task-forces/{fleetTaskForceSlug}/vehicles":
     parameters:
     - name: fleetSlug
@@ -52237,6 +52299,7 @@ components:
       - fleet_squadron_ship_request_accepted
       - fleet_task_force_ship_requested
       - fleet_task_force_ship_accepted
+      - fleet_task_force_ship_fielded
       - fleet_contract_published
       - fleet_contract_claimed
       - fleet_contract_crew_requested
@@ -52300,6 +52363,7 @@ components:
       - FLEET_SQUADRON_SHIP_REQUEST_ACCEPTED
       - FLEET_TASK_FORCE_SHIP_REQUESTED
       - FLEET_TASK_FORCE_SHIP_ACCEPTED
+      - FLEET_TASK_FORCE_SHIP_FIELDED
       - FLEET_CONTRACT_PUBLISHED
       - FLEET_CONTRACT_CLAIMED
       - FLEET_CONTRACT_CREW_REQUESTED

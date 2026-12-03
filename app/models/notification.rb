@@ -41,6 +41,7 @@ class Notification < ApplicationRecord
     fleet_squadron_ship_request_accepted: "fleet_squadron_ship_request_accepted",
     fleet_task_force_ship_requested: "fleet_task_force_ship_requested",
     fleet_task_force_ship_accepted: "fleet_task_force_ship_accepted",
+    fleet_task_force_ship_fielded: "fleet_task_force_ship_fielded",
     fleet_contract_published: "fleet_contract_published",
     fleet_contract_claimed: "fleet_contract_claimed",
     fleet_contract_crew_requested: "fleet_contract_crew_requested",
@@ -297,6 +298,12 @@ class Notification < ApplicationRecord
     fleet_task_force_ship_accepted: {
       retention: 30.days,
       channels: %i[app push discord],
+      preference_defaults: {app: true, mail: false, push: false}
+    },
+    fleet_task_force_ship_fielded: {
+      retention: 30.days,
+      channels: %i[app mail push discord],
+      mailer: ->(notification) { NotificationMailer.notification(notification).deliver_later },
       preference_defaults: {app: true, mail: false, push: false}
     },
     # A new job on the board goes to every member who can see it, so it is off

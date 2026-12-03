@@ -66,6 +66,7 @@ const PRIMARY_ACTIONS: Record<`${NotificationTypeEnum}`, string> = {
   fleet_squadron_ship_request_accepted: "openSquadron",
   fleet_task_force_ship_requested: "reviewRequest",
   fleet_task_force_ship_accepted: "openTaskForce",
+  fleet_task_force_ship_fielded: "openEvent",
   fleet_contract_published: "openContract",
   fleet_contract_claimed: "openContract",
   fleet_contract_crew_requested: "openContract",

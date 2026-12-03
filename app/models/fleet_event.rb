@@ -544,6 +544,7 @@ class FleetEvent < ApplicationRecord
   private def invite_slot_candidates
     @opening = false
     FleetEvents::SlotInvites.offer_all!(self)
+    FleetTaskForces::FieldedNotice.deliver!(self)
   end
 
   # `open_at` is written by aasm on every transition into `open`, so unlocking

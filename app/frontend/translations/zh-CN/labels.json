@@ -4262,6 +4262,7 @@
         "fleet_squadron_ship_request_accepted": "舰船请求已通过",
         "fleet_task_force_ship_requested": "特遣队请求舰船",
         "fleet_task_force_ship_accepted": "舰船已驻扎到特遣队",
+        "fleet_task_force_ship_fielded": "舰船已出动参加活动",
         "fleet_contract_published": "合约已发布",
         "fleet_announcement_posted": "公告已发布",
         "fleet_contract_claimed": "合约已接取",

@@ -11,6 +11,9 @@ module BuiltFromTaskForce
   included do
     belongs_to :source_task_force, class_name: "FleetTaskForce", optional: true
 
+    # Whoever builds the team: they know their own ship is going.
+    attr_accessor :fielded_by
+
     attr_readonly :source_task_force_id
 
     validate :source_task_force_belongs_to_the_fleet, on: :create
@@ -32,7 +35,12 @@ module BuiltFromTaskForce
 
     source_task_force.sync_lineup! if source_task_force.lineup_stale?
     team = MissionTeams::Copier.preload(MissionTeam.where(id: source_task_force.team.id)).first
-    MissionTeams::Copier.new(team, self, skip_ship: ->(ship) { !source_task_force.fieldable_vehicle?(ship.vehicle) }).copy!
+    @task_force_copier = MissionTeams::Copier.new(team, self, skip_ship: ->(ship) { !source_task_force.fieldable_vehicle?(ship.vehicle) })
+    @task_force_copier.copy!
+  end
+
+  private def copied_task_force_slots
+    @task_force_copier&.copied_slots || []
   end
 
   private def source_task_force_belongs_to_the_fleet

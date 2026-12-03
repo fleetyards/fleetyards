@@ -2626,6 +2626,8 @@ components:
           type: boolean
         createEvents:
           type: boolean
+        updateEvents:
+          type: boolean
         readMissions:
           type: boolean
         readContracts:
@@ -2680,6 +2682,7 @@ components:
       - readBlueprints
       - readEvents
       - createEvents
+      - updateEvents
       - readMissions
       - readContracts
       - createContracts
@@ -4812,6 +4815,7 @@ components:
       - fleet_squadron_ship_request_accepted
       - fleet_task_force_ship_requested
       - fleet_task_force_ship_accepted
+      - fleet_task_force_ship_fielded
       - fleet_contract_published
       - fleet_contract_claimed
       - fleet_contract_crew_requested
@@ -4875,6 +4879,7 @@ components:
       - FLEET_SQUADRON_SHIP_REQUEST_ACCEPTED
       - FLEET_TASK_FORCE_SHIP_REQUESTED
       - FLEET_TASK_FORCE_SHIP_ACCEPTED
+      - FLEET_TASK_FORCE_SHIP_FIELDED
       - FLEET_CONTRACT_PUBLISHED
       - FLEET_CONTRACT_CLAIMED
       - FLEET_CONTRACT_CREW_REQUESTED

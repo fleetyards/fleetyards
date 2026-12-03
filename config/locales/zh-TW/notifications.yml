@@ -151,6 +151,9 @@ zh-TW:
       title: "%{username} 請求將你的 %{ship} 駐紮到 %{task_force}"
     fleet_task_force_ship_accepted:
       title: "%{username} 已將其 %{ship} 駐紮到 %{task_force}"
+    fleet_task_force_ship_fielded:
+      title: "你的 %{ship} 隨 %{task_force} 出動參加 %{event}"
+      attend: "此活動要求艦船擁有者到場：請報名，你的艦船才能出動。"
     payout_ledger_settled:
       title: "%{subject} 的分帳已結算"
     payout_entry_pending_review:

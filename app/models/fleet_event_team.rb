@@ -12,12 +12,18 @@ class FleetEventTeam < ApplicationRecord
 
   validates :title, presence: true
 
-  # Members a flight listed for its slots are offered them once the copy is
-  # committed -- or, on an event that is not open yet, when it opens.
-  after_create_commit :invite_flight_candidates
+  # Members a flight or Task Force listed for its slots are offered them once
+  # the copy is committed -- or, on an event that is not open yet, when it
+  # opens. A Task Force's owners hear their ship is going at the same point.
+  after_create_commit :invite_listed_candidates
+  after_create_commit :notify_task_force_owners, if: :source_task_force_id?
 
-  private def invite_flight_candidates
-    copied_flight_slots.each { |slot| FleetEvents::SlotInvites.new(slot).offer! }
+  private def invite_listed_candidates
+    (copied_flight_slots + copied_task_force_slots).each { |slot| FleetEvents::SlotInvites.new(slot).offer! }
+  end
+
+  private def notify_task_force_owners
+    FleetTaskForces::FieldedNotice.deliver!(fleet_event, except_user_id: fielded_by&.id)
   end
 
   default_scope -> { order(position: :asc) }

@@ -169,4 +169,51 @@ class FleetTeamFromTaskForceTest < ActionDispatch::IntegrationTest
     assert_response :created
     assert_nil response.parsed_body["ships"].sole["ownerSignedUp"]
   end
+
+  test "the owner hears their ship is fielded on an open event, once" do
+    event = create(:fleet_event, :open, fleet: @fleet, created_by: @admin, title: "Nyx sweep")
+
+    build_team(event)
+
+    assert_response :created
+    notification = Notification.where(user: @owner, notification_type: "fleet_task_force_ship_fielded").sole
+    assert_includes notification.title, "Nyx sweep"
+    assert_includes notification.title, "Nyx Picket"
+    assert notification.body.present?
+    refute Notification.exists?(user: @admin, notification_type: "fleet_task_force_ship_fielded")
+
+    event.update!(status: "locked")
+    event.update!(status: "open")
+
+    assert_equal 1, Notification.where(user: @owner, notification_type: "fleet_task_force_ship_fielded").count
+  end
+
+  test "a draft tells nobody until it is published" do
+    event = create(:fleet_event, fleet: @fleet, created_by: @admin, task_force_owners_attend: false)
+
+    build_team(event)
+
+    assert_response :created
+    refute Notification.exists?(user: @owner, notification_type: "fleet_task_force_ship_fielded")
+
+    event.publish!
+
+    notification = Notification.where(user: @owner, notification_type: "fleet_task_force_ship_fielded").sole
+    assert_nil notification.body
+  end
+
+  test "the usual crew of a task force seat is invited to it on the event" do
+    crew = create(:user)
+    membership = create(:fleet_membership, :accepted, fleet: @fleet, user: crew)
+    @ready_ship.mission_slots.find_by!(title: "Turret").mission_slot_candidates.create!(fleet_member: membership, position: 0)
+    event = create(:fleet_event, :open, fleet: @fleet, created_by: @admin)
+
+    build_team(event)
+
+    assert_response :created
+    turret = event.fleet_event_teams.sole.fleet_event_ships.sole.fleet_event_slots.find_by!(title: "Turret")
+    assert_equal [membership.id], turret.fleet_event_slot_candidates.map(&:fleet_membership_id)
+    assert_equal "invited", turret.fleet_event_signups.sole.status
+    assert_equal membership, turret.fleet_event_signups.sole.fleet_membership
+  end
 end

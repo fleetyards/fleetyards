@@ -4265,6 +4265,7 @@
         "fleet_squadron_ship_request_accepted": "Richiesta di nave accettata",
         "fleet_task_force_ship_requested": "Nave richiesta per una forza operativa",
         "fleet_task_force_ship_accepted": "Nave di stanza in una forza operativa",
+        "fleet_task_force_ship_fielded": "Nave schierata in un evento",
         "fleet_contract_published": "Contratto pubblicato",
         "fleet_announcement_posted": "Annuncio pubblicato",
         "fleet_contract_claimed": "Contratto preso in carico",

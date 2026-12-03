@@ -20,6 +20,7 @@ module Api
       def create
         @team = @event.fleet_event_teams.new(team_params)
         @team.position = next_position
+        @team.fielded_by = current_user
 
         authorize! @team, with: FleetEventTeamPolicy, context: {fleet_event: @event}, to: :create?
 

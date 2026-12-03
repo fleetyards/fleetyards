@@ -4279,6 +4279,7 @@
         "fleet_squadron_ship_request_accepted": "Ship request accepted",
         "fleet_task_force_ship_requested": "Ship requested for a Task Force",
         "fleet_task_force_ship_accepted": "Ship stationed with a Task Force",
+        "fleet_task_force_ship_fielded": "Ship fielded on an event",
         "fleet_contract_published": "Contract posted",
         "fleet_announcement_posted": "Announcement posted",
         "fleet_contract_claimed": "Contract claimed",
