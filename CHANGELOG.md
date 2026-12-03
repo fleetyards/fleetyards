@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.76.0](https://github.com/fleetyards/fleetyards/compare/v9.75.0...v9.76.0) (2026-12-03)
+
+
+### Features
+
+* **fleets:** fleet awards — qualifications, commendations and rank tracks ([#6614](https://github.com/fleetyards/fleetyards/issues/6614)) ([57dcd55](https://github.com/fleetyards/fleetyards/commit/57dcd55efe41c8dae52ea47b3042f5f82685a6ef))
+* **task-forces:** Task Force pages ([#6610](https://github.com/fleetyards/fleetyards/issues/6610)) ([3b9e789](https://github.com/fleetyards/fleetyards/commit/3b9e7897b0136a4235ddb54b7b6b4f109ec85542))
+
+
+### Bug Fixes
+
+* **admin:** label every resource access privilege in all locales ([f4629df](https://github.com/fleetyards/fleetyards/commit/f4629dffab906714e4aed4806a04c765bcaf9eca))
+* **admin:** register the max validation rule for the API token form ([b4f6e3d](https://github.com/fleetyards/fleetyards/commit/b4f6e3dec7b1919002b8aedb1e8401f3a3c59c14))
+
+
+### Chores
+
+* **deps-dev:** bump orval from 8.49.0 to 8.50.0 ([#6613](https://github.com/fleetyards/fleetyards/issues/6613)) ([326bc5f](https://github.com/fleetyards/fleetyards/commit/326bc5fcb6f95d94a4013bb55699c41a7b563884))
+* **deps-dev:** bump webmock from 3.42.0 to 4.0.0 ([#6611](https://github.com/fleetyards/fleetyards/issues/6611)) ([70915e7](https://github.com/fleetyards/fleetyards/commit/70915e767f082d951894b3019eeb380c97fffb82))
+* **deps:** bump aws-sdk-s3 from 1.245.2 to 1.246.0 ([#6617](https://github.com/fleetyards/fleetyards/issues/6617)) ([6e0c19a](https://github.com/fleetyards/fleetyards/commit/6e0c19a00ae6efb2509fc9300b9ea993424204f8))
+* **deps:** bump omniauth_openid_connect from 0.8.0 to 0.8.1 ([#6612](https://github.com/fleetyards/fleetyards/issues/6612)) ([1386561](https://github.com/fleetyards/fleetyards/commit/13865617b76d0ccbf58c6dd390e5993a13a9e4de))
+
 ## [9.75.0](https://github.com/fleetyards/fleetyards/compare/v9.74.0...v9.75.0) (2026-12-01)
 
 
