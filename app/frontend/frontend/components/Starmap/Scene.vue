@@ -2085,12 +2085,20 @@ const pick = (clientX: number, clientY: number): StarmapItem | null => {
   const rect = element.getBoundingClientRect();
   let best: StarmapItem | null = null;
   let bestDistance = Infinity;
+  let bestHidden = false;
 
   for (const entry of items.value) {
-    if ((fades.get(entry.key) ?? 1) < 0.5) continue;
-
     point.set(...entry.position);
-    if (occluded(point)) continue;
+    const hidden = occluded(point);
+
+    // A place is drawn faintly while a body stands in front of it, and what
+    // is drawn answers the pointer. A ghost's fade is zeroed to keep its
+    // name off, so its marker being shown is what counts for it.
+    if (entry.role === "place" && hidden) {
+      if (!meshes.get(entry.key)?.visible) continue;
+    } else if (hidden || (fades.get(entry.key) ?? 1) < 0.5) {
+      continue;
+    }
 
     projected.copy(point).sub(origin).project(cam);
     if (projected.z > 1) continue;
@@ -2099,17 +2107,26 @@ const pick = (clientX: number, clientY: number): StarmapItem | null => {
     const y = ((1 - projected.y) / 2) * rect.height + rect.top;
     const distance = Math.hypot(x - clientX, y - clientY);
 
-    if (distance >= PICK_PIXELS) continue;
+    const reach =
+      entry.role === "place"
+        ? Math.max(PICK_PIXELS, markerSizeOf(entry) / 2)
+        : PICK_PIXELS;
+    if (distance >= reach) continue;
 
-    // Dots a few pixels apart are one spot to the pointer: the place that
-    // matters more wins, as its label does.
-    const closer = distance < bestDistance - TIE_PIXELS;
-    const tied = Math.abs(distance - bestDistance) <= TIE_PIXELS;
-
-    if (!best || closer || (tied && entry.rank < best.rank)) {
-      best = entry;
-      bestDistance = distance;
+    // What faces the reader wins over what is seen through a body.
+    if (best && hidden !== bestHidden) {
+      if (hidden) continue;
+    } else if (best) {
+      // Dots a few pixels apart are one spot to the pointer: the place that
+      // matters more wins, as its label does.
+      const closer = distance < bestDistance - TIE_PIXELS;
+      const tied = Math.abs(distance - bestDistance) <= TIE_PIXELS;
+      if (!closer && !(tied && entry.rank < best.rank)) continue;
     }
+
+    best = entry;
+    bestDistance = distance;
+    bestHidden = hidden;
   }
 
   return best;
