@@ -541,6 +541,7 @@ en:
             vehicle_id:
               not_in_squadron: "is not one of the ships the squadron's members give it"
               taken: "is already in this flight"
+              not_stationed: "is not stationed with this Task Force"
         fleet_event_ship:
           attributes:
             base:
@@ -588,6 +589,9 @@ en:
             source_flight:
               not_in_fleet: "must be a flight of one of this fleet's squadrons"
               flights_disabled: "belongs to a squadron that has switched its flights off"
+            source_task_force:
+              not_in_fleet: "must be a Task Force of this fleet"
+              one_source: "cannot be picked together with a flight"
         mission_team:
           attributes:
             fleet_squadron:
@@ -595,6 +599,9 @@ en:
             source_flight:
               not_in_fleet: "must be a flight of one of this fleet's squadrons"
               flights_disabled: "belongs to a squadron that has switched its flights off"
+            source_task_force:
+              not_in_fleet: "must be a Task Force of this fleet"
+              one_source: "cannot be picked together with a flight"
           one_owner: "must belong to either a template or a flight"
         fleet_inventory:
           attributes:
@@ -707,6 +714,8 @@ en:
             vehicle:
               not_owned: "must be one of the member's own ships"
               not_given: "must be one of the ships the member gives this squadron"
+            mission_slot:
+              task_force: "keeps no members listed: who flies a Task Force's ships is settled for each op"
         fleet_event_slot_candidate:
           attributes:
             fleet_squadron_membership:

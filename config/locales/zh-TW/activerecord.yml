@@ -554,6 +554,9 @@ zh-TW:
             source_flight:
               not_in_fleet: "必須是本艦隊某個中隊的小隊"
               flights_disabled: "所屬中隊已關閉小隊功能"
+            source_task_force:
+              not_in_fleet: "必須是此艦隊的特遣隊"
+              one_source: "不能與小隊同時選擇"
         mission_team:
           attributes:
             fleet_squadron:
@@ -561,6 +564,9 @@ zh-TW:
             source_flight:
               not_in_fleet: "必須是本艦隊某個中隊的小隊"
               flights_disabled: "所屬中隊已關閉小隊功能"
+            source_task_force:
+              not_in_fleet: "必須是此艦隊的特遣隊"
+              one_source: "不能與小隊同時選擇"
           one_owner: "必須屬於範本或小隊之一"
         fleet_inventory:
           attributes:
@@ -667,6 +673,7 @@ zh-TW:
             vehicle_id:
               not_in_squadron: "不是成員提供給本中隊的艦船"
               taken: "已在此小隊中"
+              not_stationed: "未駐紮在此特遣隊"
         mission_slot:
           lead_required: "小隊始終保留其小隊長席位。"
           pilot_required: "小隊中的艦船始終保留一個駕駛員席位。"
@@ -678,6 +685,8 @@ zh-TW:
             vehicle:
               not_owned: "必須是該成員自己的艦船"
               not_given: "必須是該成員提供給此中隊的艦船之一"
+            mission_slot:
+              task_force: "不保留成員名單：特遣隊艦船由誰駕駛在每次行動時決定"
         fleet_event_slot_candidate:
           attributes:
             fleet_squadron_membership:

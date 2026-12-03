@@ -554,6 +554,9 @@ it:
             source_flight:
               not_in_fleet: "deve essere una pattuglia di uno squadrone di questa flotta"
               flights_disabled: "appartiene a uno squadrone che ha disattivato le sue pattuglie"
+            source_task_force:
+              not_in_fleet: "deve essere una Task Force di questa flotta"
+              one_source: "non può essere scelta insieme a una pattuglia"
         mission_team:
           attributes:
             fleet_squadron:
@@ -561,6 +564,9 @@ it:
             source_flight:
               not_in_fleet: "deve essere una pattuglia di uno squadrone di questa flotta"
               flights_disabled: "appartiene a uno squadrone che ha disattivato le sue pattuglie"
+            source_task_force:
+              not_in_fleet: "deve essere una Task Force di questa flotta"
+              one_source: "non può essere scelta insieme a una pattuglia"
           one_owner: "deve appartenere a un modello oppure a una pattuglia"
         fleet_inventory:
           attributes:
@@ -667,6 +673,7 @@ it:
             vehicle_id:
               not_in_squadron: "non è tra le navi che i membri danno allo squadrone"
               taken: "è già in questa pattuglia"
+              not_stationed: "non è di stanza in questa Task Force"
         mission_slot:
           lead_required: "Una pattuglia mantiene sempre il suo slot di capo."
           pilot_required: "Una nave di una pattuglia mantiene sempre uno slot da pilota."
@@ -678,6 +685,8 @@ it:
             vehicle:
               not_owned: "deve essere una delle navi del membro"
               not_given: "deve essere una delle navi che il membro dà a questo squadrone"
+            mission_slot:
+              task_force: "non tiene membri: chi pilota le navi di una Task Force si decide a ogni operazione"
         fleet_event_slot_candidate:
           attributes:
             fleet_squadron_membership:
