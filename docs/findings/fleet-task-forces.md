@@ -27,12 +27,10 @@ Squadron flights (`FleetSquadronFlight`) are the closest thing: a standing lineu
 ## How the lineup and the events work now
 
 - A Task Force owns a `MissionTeam` (`mission_teams.fleet_task_force_id`, the third owner in `mission_teams_one_owner`). `FleetTaskForce#sync_lineup!` keeps one `MissionShip` per accepted stationed ship; `FleetTaskForceVehicle` calls it whenever a ship is stationed, accepted or withdrawn. Ships whose model is not in the game yet stay out.
-- Its seats keep no candidates (`MissionSlotCandidate` refuses a Task Force slot), and the pilot seat starts open. The lineup endpoints only sort and rename ships; seats are created, renamed, sorted and removed like a flight's.
+- Its seats list their usual crew by fleet membership: slot candidates name either a squadron row (flights) or a `fleet_membership_id` (Task Forces, and anything copied from one), never both. The pilot seat starts open. The lineup endpoints only sort and rename ships; seats are created, renamed, sorted and given their crew like a flight's.
+- Fielding copies the usual crew into the event's seats, and an open event invites them as it does a flight's.
 - `BuiltFromTaskForce` copies the lineup into an event or template team (`source_task_force_id`), leaving drydock ships behind. The copier now keeps `vehicle_id` on event ships for flights too; template copies keep the model only.
 - `FleetEvent#linked_system` drives the suggestions: the team modals list Task Forces stationed in the event's system first, and the Task Force page offers upcoming events in its system first.
 - `fleet_events.task_force_owners_attend` (default on) makes event ship cards show whether the owner has signed up.
+- Owners get a `fleet_task_force_ship_fielded` notification once per event ship (`fleet_event_ships.owner_notified_at`), when the team is built on an open event or when a draft is published.
 - Last fielded and the deployment log are derived from events (`FleetTaskForces::Fielding`), not stored.
-
-## Still open
-
-- Usual crew on a Task Force lineup, as the design shows it, needs candidates keyed by fleet membership instead of squadron row.
