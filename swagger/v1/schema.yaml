@@ -2967,6 +2967,486 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+  "/fleets/{fleetSlug}/award-tracks":
+    parameters:
+    - name: fleetSlug
+      in: path
+      schema:
+        type: string
+      description: Fleet slug
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    get:
+      summary: Fleet Award Tracks
+      tags:
+      - FleetAwards
+      operationId: fleetAwardTracks
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - fleet
+        - fleet:read
+      - OpenId:
+        - fleet
+        - fleet:read
+      responses:
+        '200':
+          description: successful - the fleet's rank tracks in its order
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/FleetAwardTracksList"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+    post:
+      summary: Create Fleet Award Track
+      tags:
+      - FleetAwards
+      operationId: createFleetAwardTrack
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - fleet
+        - fleet:write
+      - OpenId:
+        - fleet
+        - fleet:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/FleetAwardTrackInput"
+      responses:
+        '201':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/FleetAwardTrack"
+        '400':
+          description: bad request
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+  "/fleets/{fleetSlug}/award-tracks/{id}":
+    parameters:
+    - name: fleetSlug
+      in: path
+      schema:
+        type: string
+      description: Fleet slug
+      required: true
+    - name: id
+      in: path
+      schema:
+        type: string
+        format: uuid
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    put:
+      summary: Update Fleet Award Track
+      tags:
+      - FleetAwards
+      operationId: updateFleetAwardTrack
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - fleet
+        - fleet:write
+      - OpenId:
+        - fleet
+        - fleet:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/FleetAwardTrackInput"
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/FleetAwardTrack"
+        '400':
+          description: bad request
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+    delete:
+      summary: Delete Fleet Award Track
+      tags:
+      - FleetAwards
+      operationId: destroyFleetAwardTrack
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - fleet
+        - fleet:write
+      - OpenId:
+        - fleet
+        - fleet:write
+      responses:
+        '204':
+          description: successful - the track and every rank on it
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+  "/fleets/{fleetSlug}/award-tracks/{id}/move":
+    parameters:
+    - name: fleetSlug
+      in: path
+      schema:
+        type: string
+      description: Fleet slug
+      required: true
+    - name: id
+      in: path
+      schema:
+        type: string
+        format: uuid
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    put:
+      summary: Move Fleet Award Track
+      tags:
+      - FleetAwards
+      operationId: moveFleetAwardTrack
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - fleet
+        - fleet:write
+      - OpenId:
+        - fleet
+        - fleet:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/FleetAwardMoveInput"
+      responses:
+        '204':
+          description: successful
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+  "/fleets/{fleetSlug}/awards":
+    parameters:
+    - name: fleetSlug
+      in: path
+      schema:
+        type: string
+      description: Fleet slug
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    get:
+      summary: Fleet Awards
+      tags:
+      - FleetAwards
+      operationId: fleetAwards
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - fleet
+        - fleet:read
+      - OpenId:
+        - fleet
+        - fleet:read
+      responses:
+        '200':
+          description: successful - every award of the fleet, by kind and in each
+            list's order
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/FleetAwardsList"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+    post:
+      summary: Create Fleet Award
+      tags:
+      - FleetAwards
+      operationId: createFleetAward
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - fleet
+        - fleet:write
+      - OpenId:
+        - fleet
+        - fleet:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/FleetAwardCreateInput"
+      responses:
+        '201':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/FleetAward"
+        '400':
+          description: bad request
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+  "/fleets/{fleetSlug}/awards/adopt":
+    parameters:
+    - name: fleetSlug
+      in: path
+      schema:
+        type: string
+      description: Fleet slug
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    post:
+      summary: Adopt Fleet Awards
+      tags:
+      - FleetAwards
+      operationId: adoptFleetAwards
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - fleet
+        - fleet:write
+      - OpenId:
+        - fleet
+        - fleet:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/FleetAwardAdoptInput"
+      responses:
+        '200':
+          description: successful - every award of the fleet after the copy
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/FleetAwardsList"
+        '400':
+          description: bad request - a key the catalogue does not have
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+  "/fleets/{fleetSlug}/awards/catalogue":
+    parameters:
+    - name: fleetSlug
+      in: path
+      schema:
+        type: string
+      description: Fleet slug
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    get:
+      summary: Fleet Award Catalogue
+      tags:
+      - FleetAwards
+      operationId: fleetAwardCatalogue
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - fleet
+        - fleet:read
+      - OpenId:
+        - fleet
+        - fleet:read
+      responses:
+        '200':
+          description: successful - the built-in awards and rank tracks in the reader's
+            language, marking what the fleet has adopted
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/FleetAwardCatalogue"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+  "/fleets/{fleetSlug}/awards/{id}":
+    parameters:
+    - name: fleetSlug
+      in: path
+      schema:
+        type: string
+      description: Fleet slug
+      required: true
+    - name: id
+      in: path
+      schema:
+        type: string
+        format: uuid
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    put:
+      summary: Update Fleet Award
+      tags:
+      - FleetAwards
+      operationId: updateFleetAward
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - fleet
+        - fleet:write
+      - OpenId:
+        - fleet
+        - fleet:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/FleetAwardUpdateInput"
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/FleetAward"
+        '400':
+          description: bad request
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+    delete:
+      summary: Delete Fleet Award
+      tags:
+      - FleetAwards
+      operationId: destroyFleetAward
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - fleet
+        - fleet:write
+      - OpenId:
+        - fleet
+        - fleet:write
+      responses:
+        '204':
+          description: successful
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+  "/fleets/{fleetSlug}/awards/{id}/move":
+    parameters:
+    - name: fleetSlug
+      in: path
+      schema:
+        type: string
+      description: Fleet slug
+      required: true
+    - name: id
+      in: path
+      schema:
+        type: string
+        format: uuid
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    put:
+      summary: Move Fleet Award
+      tags:
+      - FleetAwards
+      operationId: moveFleetAward
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - fleet
+        - fleet:write
+      - OpenId:
+        - fleet
+        - fleet:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/FleetAwardMoveInput"
+      responses:
+        '204':
+          description: successful
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
   "/fleets/{fleetSlug}/blueprints":
     parameters:
     - name: fleetSlug
@@ -7906,6 +8386,139 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+  "/fleets/{fleetSlug}/members/{username}/awards":
+    parameters:
+    - name: fleetSlug
+      in: path
+      schema:
+        type: string
+      description: Fleet slug
+      required: true
+    - name: username
+      in: path
+      schema:
+        type: string
+      description: The member's username
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    get:
+      summary: Fleet Member Awards
+      tags:
+      - FleetAwards
+      operationId: fleetMemberAwards
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - fleet
+        - fleet:read
+      - OpenId:
+        - fleet
+        - fleet:read
+      responses:
+        '200':
+          description: successful - what the member holds, current ones first
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/FleetMembershipAwardsList"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+    post:
+      summary: Award Fleet Member
+      tags:
+      - FleetAwards
+      operationId: awardFleetMember
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - fleet
+        - fleet:write
+      - OpenId:
+        - fleet
+        - fleet:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/FleetMembershipAwardInput"
+      responses:
+        '201':
+          description: successful - a qualification is renewed in place and a rank
+            replaces the member's step on its track
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/FleetMembershipAward"
+        '400':
+          description: bad request
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+  "/fleets/{fleetSlug}/members/{username}/awards/{id}":
+    parameters:
+    - name: fleetSlug
+      in: path
+      schema:
+        type: string
+      description: Fleet slug
+      required: true
+    - name: username
+      in: path
+      schema:
+        type: string
+      description: The member's username
+      required: true
+    - name: id
+      in: path
+      schema:
+        type: string
+        format: uuid
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    delete:
+      summary: Revoke Fleet Member Award
+      tags:
+      - FleetAwards
+      operationId: revokeFleetMemberAward
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - fleet
+        - fleet:write
+      - OpenId:
+        - fleet
+        - fleet:write
+      responses:
+        '204':
+          description: successful
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
   "/fleets/{fleetSlug}/members/{username}/decline":
     parameters:
     - name: fleetSlug
@@ -22189,6 +22802,45 @@ paths:
           "$ref": "#/components/responses/SchemaValidationError"
     parameters:
     - "$ref": "#/components/parameters/ScDataSourceParameter"
+  "/public/fleets/{fleetSlug}/awards":
+    parameters:
+    - name: fleetSlug
+      in: path
+      schema:
+        type: string
+      description: Fleet slug
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    get:
+      summary: Public Fleet Awards
+      tags:
+      - FleetAwards
+      operationId: publicFleetAwards
+      security:
+      - {}
+      - SessionCookie: []
+      - Oauth2:
+        - fleet
+        - fleet:read
+      - OpenId:
+        - fleet
+        - fleet:read
+      responses:
+        '200':
+          description: successful - the awards and how many members hold each, never
+            who
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/PublicFleetAwardsList"
+        '404':
+          description: not found - the fleet does not share its awards
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
   "/public/fleets/{fleetSlug}/squadrons":
     parameters:
     - name: fleetSlug
@@ -32568,6 +33220,7 @@ components:
       type: string
       enum:
       - dressing_room
+      - fleet_awards
       - fleet_contracts
       - fleet_logistics
       - fleet_mission_builder
@@ -32594,6 +33247,7 @@ components:
       - starmap
       x-enumNames:
       - DRESSING_ROOM
+      - FLEET_AWARDS
       - FLEET_CONTRACTS
       - FLEET_LOGISTICS
       - FLEET_MISSION_BUILDER
@@ -32828,6 +33482,8 @@ components:
           type: boolean
         publicFleetStats:
           type: boolean
+        publicAwards:
+          type: boolean
         alliesFleet:
           type: boolean
         alliesFleetStats:
@@ -32904,6 +33560,7 @@ components:
       - slug
       - publicFleet
       - publicFleetStats
+      - publicAwards
       - alliesFleet
       - alliesFleetStats
       - alliesFleetMembers
@@ -33210,6 +33867,355 @@ components:
       required:
       - items
       title: FleetAnnouncementsList
+    FleetAward:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          "$ref": "#/components/schemas/FleetAwardKindEnum"
+        name:
+          type: string
+        description:
+          type:
+          - string
+          - 'null'
+        color:
+          type:
+          - string
+          - 'null'
+        symbol:
+          "$ref": "#/components/schemas/NullableFleetAwardSymbolEnum"
+        trackId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        catalogueKey:
+          type:
+          - string
+          - 'null'
+        icon:
+          anyOf:
+          - "$ref": "#/components/schemas/MediaFile"
+          - type: 'null'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      additionalProperties: false
+      required:
+      - id
+      - kind
+      - name
+      - description
+      - color
+      - symbol
+      - trackId
+      - catalogueKey
+      - icon
+      - createdAt
+      - updatedAt
+      title: FleetAward
+    FleetAwardAdoptInput:
+      type: object
+      properties:
+        keys:
+          type: array
+          minItems: 1
+          items:
+            type: string
+          description: Catalogue keys of awards or rank tracks
+      required:
+      - keys
+      additionalProperties: false
+      title: FleetAwardAdoptInput
+    FleetAwardCatalogue:
+      type: object
+      properties:
+        awards:
+          type: array
+          items:
+            "$ref": "#/components/schemas/FleetAwardCatalogueAward"
+        tracks:
+          type: array
+          items:
+            "$ref": "#/components/schemas/FleetAwardCatalogueTrack"
+      additionalProperties: false
+      required:
+      - awards
+      - tracks
+      title: FleetAwardCatalogue
+    FleetAwardCatalogueAward:
+      type: object
+      properties:
+        key:
+          type: string
+        kind:
+          "$ref": "#/components/schemas/FleetAwardKindEnum"
+        name:
+          type: string
+        description:
+          type: string
+        symbol:
+          "$ref": "#/components/schemas/FleetAwardSymbolEnum"
+        adopted:
+          type: boolean
+      additionalProperties: false
+      required:
+      - key
+      - kind
+      - name
+      - description
+      - symbol
+      - adopted
+      title: FleetAwardCatalogueAward
+    FleetAwardCatalogueTrack:
+      type: object
+      properties:
+        key:
+          type: string
+        name:
+          type: string
+        symbol:
+          "$ref": "#/components/schemas/FleetAwardSymbolEnum"
+        adopted:
+          type: boolean
+        steps:
+          type: array
+          items:
+            type: string
+          description: Rank names, lowest first
+      additionalProperties: false
+      required:
+      - key
+      - name
+      - symbol
+      - adopted
+      - steps
+      title: FleetAwardCatalogueTrack
+    FleetAwardCreateInput:
+      type: object
+      properties:
+        kind:
+          "$ref": "#/components/schemas/FleetAwardKindEnum"
+        trackId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: Required for a rank, refused otherwise
+        name:
+          type: string
+        description:
+          type:
+          - string
+          - 'null'
+        color:
+          type:
+          - string
+          - 'null'
+        symbol:
+          "$ref": "#/components/schemas/NullableFleetAwardSymbolEnum"
+        icon:
+          type:
+          - string
+          - 'null'
+      required:
+      - kind
+      - name
+      additionalProperties: false
+      title: FleetAwardCreateInput
+    FleetAwardKindEnum:
+      type: string
+      enum:
+      - qualification
+      - commendation
+      - rank
+      x-enumNames:
+      - QUALIFICATION
+      - COMMENDATION
+      - RANK
+      title: FleetAwardKindEnum
+    FleetAwardMoveInput:
+      type: object
+      properties:
+        position:
+          type: integer
+          minimum: 0
+          description: Zero-based place within the list the record is ordered in
+      required:
+      - position
+      additionalProperties: false
+      title: FleetAwardMoveInput
+    FleetAwardSymbolEnum:
+      type: string
+      enum:
+      - idris
+      - gladius
+      - valkyrie
+      - award
+      - boxes-stacked
+      - bullseye-pointer
+      - calendar-star
+      - chalkboard-user
+      - container-storage
+      - crosshairs
+      - diamond-exclamation
+      - gem
+      - hand-holding-heart
+      - handshake-angle
+      - helmet-battle
+      - helmet-safety
+      - hourglass-clock
+      - kit-medical
+      - location-crosshairs
+      - medal
+      - money-bill-trend-up
+      - pallet-boxes
+      - person-military-rifle
+      - person-rifle
+      - pickaxe
+      - planet-ringed
+      - radar
+      - recycle
+      - ribbon
+      - rocket-launch
+      - route
+      - satellite-dish
+      - screwdriver-wrench
+      - shield-halved
+      - shuttle-space
+      - siren-on
+      - skull
+      - star
+      - star-of-life
+      - truck-container
+      - user-astronaut
+      - user-plus
+      x-enumNames:
+      - IDRIS
+      - GLADIUS
+      - VALKYRIE
+      - AWARD
+      - BOXES_STACKED
+      - BULLSEYE_POINTER
+      - CALENDAR_STAR
+      - CHALKBOARD_USER
+      - CONTAINER_STORAGE
+      - CROSSHAIRS
+      - DIAMOND_EXCLAMATION
+      - GEM
+      - HAND_HOLDING_HEART
+      - HANDSHAKE_ANGLE
+      - HELMET_BATTLE
+      - HELMET_SAFETY
+      - HOURGLASS_CLOCK
+      - KIT_MEDICAL
+      - LOCATION_CROSSHAIRS
+      - MEDAL
+      - MONEY_BILL_TREND_UP
+      - PALLET_BOXES
+      - PERSON_MILITARY_RIFLE
+      - PERSON_RIFLE
+      - PICKAXE
+      - PLANET_RINGED
+      - RADAR
+      - RECYCLE
+      - RIBBON
+      - ROCKET_LAUNCH
+      - ROUTE
+      - SATELLITE_DISH
+      - SCREWDRIVER_WRENCH
+      - SHIELD_HALVED
+      - SHUTTLE_SPACE
+      - SIREN_ON
+      - SKULL
+      - STAR
+      - STAR_OF_LIFE
+      - TRUCK_CONTAINER
+      - USER_ASTRONAUT
+      - USER_PLUS
+      title: FleetAwardSymbolEnum
+    FleetAwardTrack:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        catalogueKey:
+          type:
+          - string
+          - 'null'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      additionalProperties: false
+      required:
+      - id
+      - name
+      - catalogueKey
+      - createdAt
+      - updatedAt
+      title: FleetAwardTrack
+    FleetAwardTrackInput:
+      type: object
+      properties:
+        name:
+          type: string
+      required:
+      - name
+      additionalProperties: false
+      title: FleetAwardTrackInput
+    FleetAwardTracksList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            "$ref": "#/components/schemas/FleetAwardTrack"
+      required:
+      - items
+      title: FleetAwardTracksList
+    FleetAwardUpdateInput:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type:
+          - string
+          - 'null'
+        color:
+          type:
+          - string
+          - 'null'
+        symbol:
+          "$ref": "#/components/schemas/NullableFleetAwardSymbolEnum"
+        icon:
+          type:
+          - string
+          - 'null'
+      additionalProperties: false
+      title: FleetAwardUpdateInput
+    FleetAwardsList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            "$ref": "#/components/schemas/FleetAward"
+      required:
+      - items
+      title: FleetAwardsList
     FleetBlueprint:
       type: object
       properties:
@@ -35368,6 +36374,11 @@ components:
           format: uuid
         signupApproval:
           "$ref": "#/components/schemas/FleetEventSignupApprovalEnum"
+        requiredAwardIds:
+          type: array
+          items:
+            type: string
+            format: uuid
         effectiveSignupApproval:
           "$ref": "#/components/schemas/FleetEventSignupApprovalEnum"
         signups:
@@ -35405,6 +36416,13 @@ components:
           - 'null'
         signupApproval:
           "$ref": "#/components/schemas/NullableFleetEventSignupApprovalEnum"
+        requiredAwardIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: Awards a member needs to sign up; a rank asks for that step
+            or higher
       required:
       - slottableType
       - slottableId
@@ -35440,6 +36458,13 @@ components:
           - 'null'
         signupApproval:
           "$ref": "#/components/schemas/NullableFleetEventSignupApprovalEnum"
+        requiredAwardIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: Awards a member needs to sign up; a rank asks for that step
+            or higher
       additionalProperties: false
       title: FleetEventSlotUpdateInput
     FleetEventSlottableTypeEnum:
@@ -36827,6 +37852,11 @@ components:
           type: array
           items:
             "$ref": "#/components/schemas/FleetSquadronRef"
+        awards:
+          type: array
+          items:
+            "$ref": "#/components/schemas/FleetMemberAwardRef"
+          description: Present for fellow members while the fleet uses awards
         shipsFilter:
           "$ref": "#/components/schemas/FleetMembershipShipsFilterEnum"
         hangarGroupId:
@@ -36924,6 +37954,29 @@ components:
       - createdAt
       - updatedAt
       title: FleetMember
+    FleetMemberAwardRef:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        awardId:
+          type: string
+          format: uuid
+        expiresAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        expired:
+          type: boolean
+      additionalProperties: false
+      required:
+      - id
+      - awardId
+      - expiresAt
+      - expired
+      title: FleetMemberAwardRef
     FleetMemberCreateInput:
       type: object
       properties:
@@ -37246,6 +38299,12 @@ components:
           type: array
           items:
             type: string
+        withAwards:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: Members currently holding every one of these awards
         acceptedAtGteq:
           type: string
           format: date
@@ -37356,6 +38415,82 @@ components:
       required:
       - total
       title: FleetMembersStatsPublic
+    FleetMembershipAward:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        award:
+          "$ref": "#/components/schemas/FleetAward"
+        note:
+          type:
+          - string
+          - 'null'
+        awardedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        expired:
+          type: boolean
+          description: An expired qualification stays on record but no longer counts
+        awardedBy:
+          anyOf:
+          - "$ref": "#/components/schemas/UserRefRequired"
+          - type: 'null'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      additionalProperties: false
+      required:
+      - id
+      - award
+      - note
+      - awardedAt
+      - expiresAt
+      - expired
+      - awardedBy
+      - createdAt
+      - updatedAt
+      title: FleetMembershipAward
+    FleetMembershipAwardInput:
+      type: object
+      properties:
+        awardId:
+          type: string
+          format: uuid
+        note:
+          type:
+          - string
+          - 'null'
+          maxLength: 1000
+        expiresAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: Only for qualifications
+      required:
+      - awardId
+      additionalProperties: false
+      title: FleetMembershipAwardInput
+    FleetMembershipAwardsList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            "$ref": "#/components/schemas/FleetMembershipAward"
+      required:
+      - items
+      title: FleetMembershipAwardsList
     FleetMembershipBlueprintsFilterEnum:
       type: string
       enum:
@@ -37438,6 +38573,8 @@ components:
           type: boolean
         manageTaskForces:
           type: boolean
+        manageAwards:
+          type: boolean
         readRoles:
           type: boolean
         updateRoles:
@@ -37485,6 +38622,7 @@ components:
       - createContracts
       - manageAnnouncements
       - manageTaskForces
+      - manageAwards
       - readRoles
       - updateRoles
       - manageFleet
@@ -37953,6 +39091,7 @@ components:
       - fleet:notifications:manage
       - fleet:announcements:manage
       - fleet:task_forces:manage
+      - fleet:awards:manage
       x-enumNames:
       - FLEET_UPDATE
       - FLEET_UPDATE_IMAGES
@@ -38023,6 +39162,7 @@ components:
       - FLEET_NOTIFICATIONS_MANAGE
       - FLEET_ANNOUNCEMENTS_MANAGE
       - FLEET_TASK_FORCES_MANAGE
+      - FLEET_AWARDS_MANAGE
       title: FleetRoleResourceAccessEnum
     FleetRoleUpdateInput:
       type: object
@@ -38494,6 +39634,12 @@ components:
           type: array
           items:
             type: string
+        withAwards:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: Members currently holding every one of these awards
         acceptedAtGteq:
           type: string
           format: date
@@ -39198,6 +40344,10 @@ components:
           type: boolean
         publicFleetStats:
           type: boolean
+        publicAwards:
+          type: boolean
+          description: List the fleet's awards and how many hold each on its public
+            page
         alliesFleet:
           type: boolean
         alliesFleetStats:
@@ -50894,6 +52044,99 @@ components:
       - OUTLAW
       - 'NULL'
       title: NullableFleetAlignmentEnum
+    NullableFleetAwardSymbolEnum:
+      type:
+      - string
+      - 'null'
+      enum:
+      - idris
+      - gladius
+      - valkyrie
+      - award
+      - boxes-stacked
+      - bullseye-pointer
+      - calendar-star
+      - chalkboard-user
+      - container-storage
+      - crosshairs
+      - diamond-exclamation
+      - gem
+      - hand-holding-heart
+      - handshake-angle
+      - helmet-battle
+      - helmet-safety
+      - hourglass-clock
+      - kit-medical
+      - location-crosshairs
+      - medal
+      - money-bill-trend-up
+      - pallet-boxes
+      - person-military-rifle
+      - person-rifle
+      - pickaxe
+      - planet-ringed
+      - radar
+      - recycle
+      - ribbon
+      - rocket-launch
+      - route
+      - satellite-dish
+      - screwdriver-wrench
+      - shield-halved
+      - shuttle-space
+      - siren-on
+      - skull
+      - star
+      - star-of-life
+      - truck-container
+      - user-astronaut
+      - user-plus
+      -
+      x-enumNames:
+      - IDRIS
+      - GLADIUS
+      - VALKYRIE
+      - AWARD
+      - BOXES_STACKED
+      - BULLSEYE_POINTER
+      - CALENDAR_STAR
+      - CHALKBOARD_USER
+      - CONTAINER_STORAGE
+      - CROSSHAIRS
+      - DIAMOND_EXCLAMATION
+      - GEM
+      - HAND_HOLDING_HEART
+      - HANDSHAKE_ANGLE
+      - HELMET_BATTLE
+      - HELMET_SAFETY
+      - HOURGLASS_CLOCK
+      - KIT_MEDICAL
+      - LOCATION_CROSSHAIRS
+      - MEDAL
+      - MONEY_BILL_TREND_UP
+      - PALLET_BOXES
+      - PERSON_MILITARY_RIFLE
+      - PERSON_RIFLE
+      - PICKAXE
+      - PLANET_RINGED
+      - RADAR
+      - RECYCLE
+      - RIBBON
+      - ROCKET_LAUNCH
+      - ROUTE
+      - SATELLITE_DISH
+      - SCREWDRIVER_WRENCH
+      - SHIELD_HALVED
+      - SHUTTLE_SPACE
+      - SIREN_ON
+      - SKULL
+      - STAR
+      - STAR_OF_LIFE
+      - TRUCK_CONTAINER
+      - USER_ASTRONAUT
+      - USER_PLUS
+      - 'NULL'
+      title: NullableFleetAwardSymbolEnum
     NullableFleetCommitmentEnum:
       type:
       - string
@@ -52824,6 +54067,86 @@ components:
       - modelName
       - modelSlug
       title: PublicFlagship
+    PublicFleetAward:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          "$ref": "#/components/schemas/FleetAwardKindEnum"
+        name:
+          type: string
+        description:
+          type:
+          - string
+          - 'null'
+        color:
+          type:
+          - string
+          - 'null'
+        symbol:
+          "$ref": "#/components/schemas/NullableFleetAwardSymbolEnum"
+        trackId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        catalogueKey:
+          type:
+          - string
+          - 'null'
+        icon:
+          anyOf:
+          - "$ref": "#/components/schemas/MediaFile"
+          - type: 'null'
+        holderCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      additionalProperties: false
+      required:
+      - id
+      - kind
+      - name
+      - description
+      - color
+      - symbol
+      - trackId
+      - catalogueKey
+      - icon
+      - holderCount
+      - createdAt
+      - updatedAt
+      title: PublicFleetAward
+    PublicFleetAwardsList:
+      type: object
+      properties:
+        tracks:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              name:
+                type: string
+            required:
+            - id
+            - name
+        items:
+          type: array
+          items:
+            "$ref": "#/components/schemas/PublicFleetAward"
+      required:
+      - tracks
+      - items
+      title: PublicFleetAwardsList
     PublicFleetSquadron:
       type: object
       properties:
@@ -55588,6 +56911,8 @@ components:
           "$ref": "#/components/schemas/NullableVehicleSortEnum"
         publicWishlist:
           type: boolean
+        publicFleetAwards:
+          type: boolean
         publicWishlistUrl:
           type: string
         friendsHangar:
@@ -55666,6 +56991,7 @@ components:
       - publicHangarStats
       - hangarDefaultSort
       - publicWishlist
+      - publicFleetAwards
       - friendsHangar
       - friendsHangarStats
       - friendsWishlist
@@ -55785,6 +57111,41 @@ components:
       items:
         "$ref": "#/components/schemas/UserFeature"
       title: UserFeaturesList
+    UserFleetAwards:
+      type: object
+      properties:
+        fleet:
+          type: object
+          properties:
+            name:
+              type: string
+            slug:
+              type: string
+            logo:
+              anyOf:
+              - "$ref": "#/components/schemas/MediaFile"
+              - type: 'null'
+          required:
+          - name
+          - slug
+          - logo
+        awards:
+          type: array
+          items:
+            type: object
+            properties:
+              award:
+                "$ref": "#/components/schemas/FleetAward"
+              awardedAt:
+                type: string
+                format: date-time
+            required:
+            - award
+            - awardedAt
+      required:
+      - fleet
+      - awards
+      title: UserFleetAwards
     UserPublic:
       type: object
       properties:
@@ -55818,6 +57179,12 @@ components:
           "$ref": "#/components/schemas/NullableVehicleSortEnum"
         publicWishlist:
           type: boolean
+        fleetAwards:
+          type: array
+          items:
+            "$ref": "#/components/schemas/UserFleetAwards"
+          description: Present when the member shows awards from fleets that share
+            theirs
         supporter:
           type: boolean
         maintainer:
@@ -55992,6 +57359,9 @@ components:
           "$ref": "#/components/schemas/NullableVehicleSortEnum"
         publicWishlist:
           type: boolean
+        publicFleetAwards:
+          type: boolean
+          description: Show awards from fleets that share theirs on the public profile
         friendsHangar:
           type: boolean
         friendsHangarStats:

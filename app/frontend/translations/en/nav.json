@@ -131,7 +131,8 @@
           "discord": "Discord",
           "calendar": "Calendar",
           "features": "Features",
-          "contracts": "Contracts"
+          "contracts": "Contracts",
+          "awards": "Awards"
         },
         "contracts": {
           "index": "Contracts",

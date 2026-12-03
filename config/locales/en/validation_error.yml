@@ -159,6 +159,17 @@ en:
       create: Inventory could not be created.
       update: Inventory could not be updated.
       destroy: Inventory could not be destroyed.
+    fleet_award_tracks:
+      create: Award track could not be created.
+      update: Award track could not be updated.
+      destroy: Award track could not be deleted.
+    fleet_awards:
+      create: Award could not be created.
+      update: Award could not be updated.
+      destroy: Award could not be deleted.
+      adopt: Awards could not be adopted from the catalogue.
+    fleet_membership_awards:
+      create: Award could not be given.
     fleet_squadron_members:
       create: Member could not be added to the squadron.
       destroy: Member could not be removed from the squadron.

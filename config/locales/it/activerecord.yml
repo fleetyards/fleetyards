@@ -637,6 +637,23 @@ it:
           attributes:
             home_location:
               not_found: "deve essere nella mappa stellare"
+        fleet_award:
+          attributes:
+            fleet_award_track:
+              only_for_ranks: "è solo per i gradi"
+              not_this_fleets: "deve appartenere a questa flotta"
+        fleet_membership_award:
+          attributes:
+            fleet_award:
+              not_this_fleets: "deve appartenere a questa flotta"
+            expires_at:
+              only_for_qualifications: "è solo per le qualifiche"
+            fleet_membership:
+              not_accepted: "deve essere entrato nella flotta"
+        fleet_event_slot:
+          attributes:
+            required_awards:
+              not_this_fleets: "devono appartenere a questa flotta: %{names}"
         fleet_task_force_vehicle:
           attributes:
             vehicle:
@@ -724,6 +741,7 @@ it:
               already_taken: è già occupato da un altro membro
               wrong_event: non appartiene a questo evento
               required: non esiste più
+              missing_awards: "richiede %{names}"
             status:
               invalid_for_slot: deve essere confermata o in attesa per un posto
             vehicle_id:

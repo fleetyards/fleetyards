@@ -17,6 +17,9 @@ import {
   useSortFleetEventSlots,
 } from "@/services/fyApi";
 import Sortable from "sortablejs";
+import SlotRequiredAwards from "@/frontend/components/Fleets/Awards/SlotRequiredAwards/index.vue";
+import { useFeatures } from "@/frontend/composables/useFeatures";
+import { FeatureFlagName, useFleet } from "@/services/fyApi";
 
 type SlottableType = "FleetEventTeam" | "FleetEventShip";
 
@@ -33,6 +36,30 @@ const { t } = useI18n();
 const positionTypeLabel = usePositionTypeLabel();
 const { displayAlert } = useAppNotifications();
 const comlink = useComlink();
+
+const route = useRoute();
+
+const fleetSlug = computed(() => String(route.params.slug ?? ""));
+
+const { data: fleet } = useFleet(fleetSlug, {
+  query: { enabled: () => !!fleetSlug.value },
+});
+
+const { isFleetFeatureEnabled } = useFeatures();
+
+const awardsEnabled = computed(
+  () =>
+    !!fleetSlug.value &&
+    isFleetFeatureEnabled(fleet.value, FeatureFlagName.FLEET_AWARDS),
+);
+
+const openRequirements = (slot: FleetEventSlot) => {
+  comlink.emit("open-modal", {
+    component: () =>
+      import("@/frontend/components/Fleets/Awards/SlotRequirementsModal/index.vue"),
+    props: { fleetSlug: fleetSlug.value, slot },
+  });
+};
 
 const localSlots = ref<FleetEventSlot[]>([]);
 const editingId = ref<string | null>(null);
@@ -213,6 +240,22 @@ onUnmounted(() => {
           @click="editable && startEdit(slot)"
         >
           {{ slot.title }}
+        </button>
+        <SlotRequiredAwards
+          v-if="awardsEnabled && slot.requiredAwardIds?.length"
+          :fleet-slug="fleetSlug"
+          :award-ids="slot.requiredAwardIds"
+        />
+        <button
+          v-if="editable && awardsEnabled && editingId !== slot.id"
+          v-tooltip="t('fleetAwards.actions.slotRequirements')"
+          type="button"
+          class="slot-remove"
+          :aria-label="t('fleetAwards.actions.slotRequirements')"
+          :data-test="`slot-requirements-${slot.id}`"
+          @click="openRequirements(slot)"
+        >
+          <i class="fa-light fa-medal" />
         </button>
         <button
           v-if="editable && editingId !== slot.id"

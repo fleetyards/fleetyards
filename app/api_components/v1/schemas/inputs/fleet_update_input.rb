@@ -23,6 +23,7 @@ module V1
             description: {type: [:string, :null]},
             publicFleet: {type: :boolean},
             publicFleetStats: {type: :boolean},
+            publicAwards: {type: :boolean, description: "List the fleet's awards and how many hold each on its public page"},
             alliesFleet: {type: :boolean},
             alliesFleetStats: {type: :boolean},
             alliesFleetMembers: {type: :boolean},

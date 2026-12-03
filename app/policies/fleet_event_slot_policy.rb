@@ -10,7 +10,7 @@ class FleetEventSlotPolicy < FleetBasePolicy
   alias_rule :update?, :destroy?, :sort?, to: :create?
 
   params_filter do |params|
-    params.permit(:title, :description, :model_position_id, :signup_approval)
+    params.permit(:title, :description, :model_position_id, :signup_approval, required_award_ids: [])
   end
 
   private def can_manage_event?

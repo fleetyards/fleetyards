@@ -2279,6 +2279,8 @@ components:
           type: boolean
         publicFleetStats:
           type: boolean
+        publicAwards:
+          type: boolean
         alliesFleet:
           type: boolean
         alliesFleetStats:
@@ -2355,6 +2357,7 @@ components:
       - slug
       - publicFleet
       - publicFleetStats
+      - publicAwards
       - alliesFleet
       - alliesFleetStats
       - alliesFleetMembers
@@ -2429,6 +2432,11 @@ components:
           type: array
           items:
             "$ref": "#/components/schemas/FleetSquadronRef"
+        awards:
+          type: array
+          items:
+            "$ref": "#/components/schemas/FleetMemberAwardRef"
+          description: Present for fellow members while the fleet uses awards
         shipsFilter:
           "$ref": "#/components/schemas/FleetMembershipShipsFilterEnum"
         hangarGroupId:
@@ -2525,6 +2533,28 @@ components:
       - fleetName
       - createdAt
       - updatedAt
+    FleetMemberAwardRef:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        awardId:
+          type: string
+          format: uuid
+        expiresAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        expired:
+          type: boolean
+      additionalProperties: false
+      required:
+      - id
+      - awardId
+      - expiresAt
+      - expired
     FleetMembershipBlueprintsFilterEnum:
       type: string
       enum:
@@ -2606,6 +2636,8 @@ components:
           type: boolean
         manageTaskForces:
           type: boolean
+        manageAwards:
+          type: boolean
         readRoles:
           type: boolean
         updateRoles:
@@ -2653,6 +2685,7 @@ components:
       - createContracts
       - manageAnnouncements
       - manageTaskForces
+      - manageAwards
       - readRoles
       - updateRoles
       - manageFleet
@@ -2790,6 +2823,7 @@ components:
       - fleet:notifications:manage
       - fleet:announcements:manage
       - fleet:task_forces:manage
+      - fleet:awards:manage
       x-enumNames:
       - FLEET_UPDATE
       - FLEET_UPDATE_IMAGES
@@ -2860,6 +2894,7 @@ components:
       - FLEET_NOTIFICATIONS_MANAGE
       - FLEET_ANNOUNCEMENTS_MANAGE
       - FLEET_TASK_FORCES_MANAGE
+      - FLEET_AWARDS_MANAGE
     FleetSquadronRef:
       type: object
       properties:

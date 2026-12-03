@@ -1254,7 +1254,8 @@
             "payouts": "Répartitions",
             "notifications": "Notifications",
             "announcements": "Annonces",
-            "task_forces": "Forces opérationnelles"
+            "task_forces": "Forces opérationnelles",
+            "awards": "Distinctions"
           },
           "privileges": {
             "fleet:update": "Mettre à jour la flotte",
@@ -1325,7 +1326,8 @@
             "fleet:payouts:manage": "Gérer les répartitions",
             "fleet:notifications:manage": "Gérer les paramètres de notification",
             "fleet:announcements:manage": "Gérer les annonces",
-            "fleet:task_forces:manage": "Gérer les forces opérationnelles"
+            "fleet:task_forces:manage": "Gérer les forces opérationnelles",
+            "fleet:awards:manage": "Gérer les distinctions"
           },
           "name": "Nom",
           "rank": "Rang"

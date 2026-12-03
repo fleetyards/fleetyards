@@ -15,6 +15,7 @@ import GridSkeleton from "@/shared/components/GridSkeleton/index.vue";
 import Grid from "@/shared/components/base/Grid/index.vue";
 import Btn from "@/shared/components/base/Btn/index.vue";
 import HangarPublicHeading from "@/frontend/components/Hangar/PublicHeading/index.vue";
+import ProfileFleetAwards from "@/frontend/components/Fleets/Awards/ProfileFleetAwards/index.vue";
 import FriendButton from "@/frontend/components/Relationships/FriendButton/index.vue";
 import BtnDropdown from "@/shared/components/base/BtnDropdown/index.vue";
 import VehiclePanel from "@/frontend/components/Vehicles/Panel/index.vue";
@@ -239,6 +240,10 @@ useSubscription({
 <template>
   <div class="hangar-public">
     <HangarPublicHeading :user="props.user" />
+    <ProfileFleetAwards
+      v-if="props.user.fleetAwards?.length"
+      :entries="props.user.fleetAwards"
+    />
   </div>
   <div class="row">
     <div class="col-12 col-lg-12">

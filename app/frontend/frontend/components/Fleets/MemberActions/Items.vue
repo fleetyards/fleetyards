@@ -85,6 +85,23 @@ const openNicknameModal = () => {
   });
 };
 
+// The roster leaves `awards` out entirely while the fleet does not use them.
+const showAwards = computed(
+  () => props.member.status === "accepted" && props.member.awards !== undefined,
+);
+
+const openAwardsModal = () => {
+  comlink.emit("open-modal", {
+    component: () =>
+      import("@/frontend/components/Fleets/Awards/MemberAwardsModal/index.vue"),
+    props: {
+      fleetSlug: String(route.params.slug),
+      member: props.member,
+      canManage: props.capabilities?.manageAwards ?? false,
+    },
+  });
+};
+
 const canDeleteMembers = computed(() => {
   if (props.member && currentUser?.value) {
     return (
@@ -296,6 +313,15 @@ const declineRequest = async () => {
   >
     <i class="fa-light fa-signature" />
     <span v-if="withLabels">{{ t("actions.fleet.members.editNickname") }}</span>
+  </Btn>
+  <Btn
+    v-if="showAwards"
+    v-tooltip="t('fleetAwards.actions.open')"
+    :data-test="`member-awards-${member.username}`"
+    @click="openAwardsModal"
+  >
+    <i class="fa-light fa-medal" />
+    <span v-if="withLabels">{{ t("fleetAwards.actions.open") }}</span>
   </Btn>
   <Btn
     v-tooltip="canDeleteMembers && t('actions.fleet.members.remove')"

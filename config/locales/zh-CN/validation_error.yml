@@ -115,6 +115,17 @@ zh-CN:
       create: 无法创建库存。
       update: 无法更新库存。
       destroy: 无法删除库存。
+    fleet_award_tracks:
+      create: 无法创建军衔路线。
+      update: 无法更新军衔路线。
+      destroy: 无法删除军衔路线。
+    fleet_awards:
+      create: 无法创建奖项。
+      update: 无法更新奖项。
+      destroy: 无法删除奖项。
+      adopt: 无法从目录中采用奖项。
+    fleet_membership_awards:
+      create: 无法授予奖项。
     fleet_squadron_members:
       create: 无法将成员添加到中队。
       destroy: 无法将成员从中队移除。

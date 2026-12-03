@@ -123,6 +123,17 @@ de:
       create: Inventar konnte nicht erstellt werden.
       update: Inventar konnte nicht aktualisiert werden.
       destroy: Inventar konnte nicht gelöscht werden.
+    fleet_award_tracks:
+      create: Ranglaufbahn konnte nicht erstellt werden.
+      update: Ranglaufbahn konnte nicht aktualisiert werden.
+      destroy: Ranglaufbahn konnte nicht gelöscht werden.
+    fleet_awards:
+      create: Auszeichnung konnte nicht erstellt werden.
+      update: Auszeichnung konnte nicht aktualisiert werden.
+      destroy: Auszeichnung konnte nicht gelöscht werden.
+      adopt: Auszeichnungen konnten nicht aus dem Katalog übernommen werden.
+    fleet_membership_awards:
+      create: Auszeichnung konnte nicht verliehen werden.
     fleet_squadron_members:
       create: Mitglied konnte der Staffel nicht hinzugefügt werden.
       destroy: Mitglied konnte nicht aus der Staffel entfernt werden.

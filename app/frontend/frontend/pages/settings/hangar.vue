@@ -34,6 +34,7 @@ const initialValues = ref<UserUpdateInput>({
   publicHangarLoaners: sessionStore.currentUser?.publicHangarLoaners,
   publicHangarStats: sessionStore.currentUser?.publicHangarStats,
   publicWishlist: sessionStore.currentUser?.publicWishlist,
+  publicFleetAwards: sessionStore.currentUser?.publicFleetAwards,
   friendsHangar: sessionStore.currentUser?.friendsHangar,
   friendsHangarStats: sessionStore.currentUser?.friendsHangarStats,
   friendsWishlist: sessionStore.currentUser?.friendsWishlist,
@@ -48,6 +49,7 @@ const setupForm = () => {
     publicHangarLoaners: sessionStore.currentUser?.publicHangarLoaners,
     publicHangarStats: sessionStore.currentUser?.publicHangarStats,
     publicWishlist: sessionStore.currentUser?.publicWishlist,
+    publicFleetAwards: sessionStore.currentUser?.publicFleetAwards,
     friendsHangar: sessionStore.currentUser?.friendsHangar,
     friendsHangarStats: sessionStore.currentUser?.friendsHangarStats,
     friendsWishlist: sessionStore.currentUser?.friendsWishlist,
@@ -83,6 +85,8 @@ const [publicHangarLoaners, publicHangarLoanersProps] = defineField(
 const [publicHangarStats, publicHangarStatsProps] =
   defineField("publicHangarStats");
 const [publicWishlist, publicWishlistProps] = defineField("publicWishlist");
+const [publicFleetAwards, publicFleetAwardsProps] =
+  defineField("publicFleetAwards");
 const [friendsHangar, friendsHangarProps] = defineField("friendsHangar");
 const [friendsHangarStats, friendsHangarStatsProps] =
   defineField("friendsHangarStats");
@@ -183,6 +187,15 @@ const onSubmit = handleSubmit(async (values) => {
           name="publicWishlist"
           v-bind="publicWishlistProps"
           :label="t('labels.user.publicWishlist')"
+        />
+      </div>
+      <div class="col-12 col-md-6">
+        <FormToggle
+          v-model="publicFleetAwards"
+          name="publicFleetAwards"
+          v-bind="publicFleetAwardsProps"
+          :label="t('fleetAwards.labels.publicFleetAwards')"
+          :info="t('fleetAwards.labels.publicFleetAwardsHint')"
         />
       </div>
       <div class="col-12 col-md-6">

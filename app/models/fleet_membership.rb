@@ -42,6 +42,7 @@ class FleetMembership < ApplicationRecord
   has_many :fleet_squadron_memberships, dependent: :destroy
   has_many :fleet_squadrons, through: :fleet_squadron_memberships
   has_many :fleet_squadron_requests, dependent: :destroy
+  has_many :fleet_membership_awards, dependent: :delete_all
   # Each destroyed signup touches its event, so they go in a fixed order or two
   # removals at once deadlock.
   has_many :fleet_event_signups, -> { order(:fleet_event_id, :id) }, dependent: :destroy
@@ -74,13 +75,13 @@ class FleetMembership < ApplicationRecord
   end
 
   def self.ransackable_scopes(auth_object = nil)
-    ["inactive_since", "without_rsi_handle", "without_discord", "without_squadron"]
+    ["inactive_since", "without_rsi_handle", "without_discord", "without_squadron", "with_awards"]
   end
 
   # Ransack turns "1" or "true" into a boolean before a scope sees it; a date
   # has to arrive as the text it was sent as.
   def self.ransackable_scopes_skip_sanitize_args
-    ["inactive_since"]
+    ["inactive_since", "with_awards"]
   end
 
   def self.ransackable_associations(auth_object = nil)
@@ -115,7 +116,8 @@ class FleetMembership < ApplicationRecord
     :fleet,
     :fleet_role,
     {user: [{current_location: :parent}, :omniauth_connections, User::AVATAR_PRELOADS]},
-    {fleet_squadron_memberships: [:fleet_squadron_role, {fleet_squadron: {icon_attachment: :blob}}]}
+    {fleet_squadron_memberships: [:fleet_squadron_role, {fleet_squadron: {icon_attachment: :blob}}]},
+    :fleet_membership_awards
   ].freeze
 
   ransack_alias :username, :user_username
@@ -150,6 +152,14 @@ class FleetMembership < ApplicationRecord
   # Teams count: a member placed in one has been placed.
   scope :without_squadron, -> {
     where.not(id: FleetSquadronMembership.select(:fleet_membership_id))
+  }
+
+  # Holding every one of these awards now: an expired qualification no longer
+  # counts, the way it no longer opens a slot.
+  scope :with_awards, ->(*award_ids) {
+    award_ids.flatten.compact_blank.uniq.reduce(all) do |scope, award_id|
+      scope.where(id: FleetMembershipAward.current.where(fleet_award_id: award_id).select(:fleet_membership_id))
+    end
   }
 
   before_validation :set_default_ships_filter
@@ -276,6 +286,7 @@ class FleetMembership < ApplicationRecord
     create_contracts: ["fleet:manage", "fleet:contracts:manage", "fleet:contracts:create"],
     manage_announcements: ["fleet:manage", "fleet:announcements:manage"],
     manage_task_forces: ["fleet:manage", "fleet:task_forces:manage"],
+    manage_awards: ["fleet:manage", "fleet:awards:manage"],
     read_roles: ["fleet:manage", "fleet:roles:manage", "fleet:roles:read"],
     update_roles: ["fleet:manage", "fleet:roles:manage", "fleet:roles:update"],
     manage_fleet: ["fleet:manage"],

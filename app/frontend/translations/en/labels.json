@@ -1254,7 +1254,8 @@
             "payouts": "Payouts",
             "notifications": "Notifications",
             "announcements": "Announcements",
-            "task_forces": "Task Forces"
+            "task_forces": "Task Forces",
+            "awards": "Awards"
           },
           "privileges": {
             "fleet:update": "Update Fleet",
@@ -1325,7 +1326,8 @@
             "fleet:payouts:manage": "Manage Payouts",
             "fleet:notifications:manage": "Manage Notification Settings",
             "fleet:announcements:manage": "Manage Announcements",
-            "fleet:task_forces:manage": "Manage Task Forces"
+            "fleet:task_forces:manage": "Manage Task Forces",
+            "fleet:awards:manage": "Manage Awards"
           },
           "name": "Name",
           "rank": "Rank"

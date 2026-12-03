@@ -23,6 +23,7 @@ module V1
           publicHangarStats: {type: :boolean},
           hangarDefaultSort: ::V1::Schemas::Enums::NullableVehicleSortEnum,
           publicWishlist: {type: :boolean},
+          fleetAwards: {type: :array, items: ::V1::Schemas::Fleets::Awards::UserFleetAwards, description: "Present when the member shows awards from fleets that share theirs"},
           supporter: {type: :boolean},
           maintainer: {type: :boolean},
           supporterTier: {type: :integer},

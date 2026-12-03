@@ -9,6 +9,7 @@ import Markdown from "@/shared/components/Markdown/index.vue";
 import FleetHeader from "@/frontend/components/Fleets/Header/index.vue";
 import FleetDashboard from "@/frontend/components/Fleets/Dashboard/index.vue";
 import SquadronStrip from "@/frontend/components/Fleets/SquadronStrip/index.vue";
+import PublicFleetAwards from "@/frontend/components/Fleets/Awards/PublicFleetAwards/index.vue";
 import { useI18n } from "@/shared/composables/useI18n";
 import { useFeatures } from "@/frontend/composables/useFeatures";
 import Btn from "@/shared/components/base/Btn/index.vue";
@@ -19,6 +20,8 @@ import { useSessionStore } from "@/frontend/stores/session";
 import {
   FleetMembershipStatusEnum,
   usePublicFleetSquadrons,
+  usePublicFleetAwards,
+  FeatureFlagName,
   type Fleet,
   type FleetMember,
 } from "@/services/fyApi";
@@ -32,7 +35,7 @@ const props = defineProps<Props>();
 
 const { t } = useI18n();
 
-const { isFleetSquadronsEnabled } = useFeatures();
+const { isFleetSquadronsEnabled, isFleetFeatureEnabled } = useFeatures();
 
 /*
  * Two pages under one address. Somebody meeting the fleet gets its
@@ -56,6 +59,18 @@ const { data: publicSquadrons } = usePublicFleetSquadrons(
   computed(() => props.fleet.slug),
   { perPage: "all" },
   { query: { enabled: showPublicSquadrons, retry: false } },
+);
+
+const showPublicAwards = computed(
+  () =>
+    !isMember.value &&
+    !!props.fleet.publicAwards &&
+    isFleetFeatureEnabled(props.fleet, FeatureFlagName.FLEET_AWARDS),
+);
+
+const { data: publicAwards } = usePublicFleetAwards(
+  computed(() => props.fleet.slug),
+  { query: { enabled: showPublicAwards, retry: false } },
 );
 
 const publicSquadronList = computed(() =>
@@ -112,6 +127,11 @@ useTourAutostart({
           class="squadrons"
           centred
         />
+      </div>
+    </div>
+    <div v-if="showPublicAwards && publicAwards" class="row md:justify-center">
+      <div class="col-12 col-md-8">
+        <PublicFleetAwards :list="publicAwards" />
       </div>
     </div>
   </template>

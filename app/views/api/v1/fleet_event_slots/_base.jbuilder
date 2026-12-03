@@ -12,6 +12,7 @@ json.derived fleet_event_slot.derived?
 json.position_type fleet_event_slot.position_type
 json.model_position_id fleet_event_slot.model_position_id
 json.signup_approval fleet_event_slot.signup_approval
+json.required_award_ids fleet_event_slot.fleet_event_slot_required_awards.map(&:fleet_award_id)
 json.effective_signup_approval fleet_event_slot.signup_approval.presence ||
   fleet_event_slot.fleet_event&.signup_approval ||
   "direct"

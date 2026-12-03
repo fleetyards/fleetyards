@@ -21,6 +21,11 @@ class FleetEventSignup < ApplicationRecord
   validate :membership_still_kept, if: :claims_seat?
   validate :slot_belongs_to_event
   validate :slot_bound_status_allowed
+  validate :holds_required_awards, if: -> { entering_slot? && !placed_by_officer && fleet_awards_enabled? }
+
+  # An officer placing somebody in a slot is a judgement the slot's
+  # requirements do not override; only a member's own signup is held to them.
+  attr_accessor :placed_by_officer
 
   before_validation :assign_event_from_slot
   before_validation :mark_team_seat
@@ -165,6 +170,21 @@ class FleetEventSignup < ApplicationRecord
 
   private def fleet_event_slot_changing?
     fleet_event_slot_id.present? && (new_record? || will_save_change_to_fleet_event_slot_id?)
+  end
+
+  private def holds_required_awards
+    return if fleet_event_slot.blank? || fleet_membership.blank?
+
+    missing = fleet_event_slot.missing_awards_for(fleet_membership)
+    return if missing.empty?
+
+    errors.add(:fleet_event_slot_id, :missing_awards, names: missing.map(&:name).to_sentence)
+  end
+
+  # With the feature off the requirements are hidden from members and officers
+  # alike, so they must not keep anybody out either.
+  private def fleet_awards_enabled?
+    Flipper.enabled?("fleet_awards", fleet_membership&.user, fleet_event&.fleet)
   end
 
   # A save that puts this signup in a slot: a new signup, an admin assign, a

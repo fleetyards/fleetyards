@@ -14,6 +14,7 @@ import MemberLinks from "@/frontend/components/Fleets/MemberLinks/index.vue";
 import RsiProfileLink from "@/shared/components/RsiProfileLink/index.vue";
 import { handleVerifiedViaProfile } from "@/frontend/utils/rsiHandle";
 import MemberAvatar from "@/frontend/components/Fleets/MemberAvatar/index.vue";
+import MemberAwardBadges from "@/frontend/components/Fleets/Awards/MemberAwardBadges/index.vue";
 import { useI18n } from "@/shared/composables/useI18n";
 import { useComlink } from "@/shared/composables/useComlink";
 import { useMemberPresence } from "@/frontend/composables/useMemberPresence";
@@ -54,6 +55,10 @@ const { onlineFor, lastActiveAtFor } = useMemberPresence();
 const comlink = useComlink();
 
 const mobile = useMobile();
+
+const route = useRoute();
+
+const fleetSlug = computed(() => String(route.params.slug));
 
 const onRowClick = (member: FleetMember) => {
   if (!mobile.value) return;
@@ -159,6 +164,11 @@ const tableColumns = computed<BaseTableCol<FleetMember>[]>(() => [
         />
         <div class="member-username-inner">
           <MemberName :member="record" :org-badge="false" />
+          <MemberAwardBadges
+            v-if="record.awards?.length"
+            :fleet-slug="fleetSlug"
+            :awards="record.awards"
+          />
           <div v-if="mobile && record.rsiHandle" class="rsi-handle-inline">
             (<RsiProfileLink
               :handle="record.rsiHandle"

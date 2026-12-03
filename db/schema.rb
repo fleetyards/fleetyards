@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "hstore"
   enable_extension "pg_catalog.plpgsql"
@@ -888,6 +888,38 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_180000) do
     t.index ["fleet_id", "created_at"], name: "index_fleet_announcements_on_fleet_id_and_created_at"
   end
 
+  create_table "fleet_award_tracks", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "fleet_id", null: false
+    t.string "name", null: false
+    t.string "catalogue_key"
+    t.text "rank", null: false, collation: "C"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "fleet_id, lower((name)::text)", name: "index_fleet_award_tracks_on_fleet_id_and_lower_name", unique: true
+    t.index ["fleet_id", "catalogue_key"], name: "index_fleet_award_tracks_on_fleet_id_and_catalogue_key", unique: true, where: "(catalogue_key IS NOT NULL)"
+    t.index ["fleet_id", "rank"], name: "index_fleet_award_tracks_on_fleet_id_and_rank", unique: true
+  end
+
+  create_table "fleet_awards", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "fleet_id", null: false
+    t.uuid "fleet_award_track_id"
+    t.string "kind", null: false
+    t.string "name", null: false
+    t.text "description"
+    t.string "color"
+    t.string "symbol"
+    t.string "catalogue_key"
+    t.string "discord_role_id"
+    t.string "rank_group", null: false
+    t.text "rank", null: false, collation: "C"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "fleet_id, COALESCE(fleet_award_track_id, '00000000-0000-0000-0000-000000000000'::uuid), lower((name)::text)", name: "index_fleet_awards_on_fleet_track_and_lower_name", unique: true
+    t.index ["fleet_award_track_id"], name: "index_fleet_awards_on_fleet_award_track_id"
+    t.index ["fleet_id", "catalogue_key"], name: "index_fleet_awards_on_fleet_id_and_catalogue_key", unique: true, where: "(catalogue_key IS NOT NULL)"
+    t.index ["rank_group", "rank"], name: "index_fleet_awards_on_rank_group_and_rank", unique: true
+  end
+
   create_table "fleet_contract_assignments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "fleet_contract_id", null: false
     t.uuid "user_id", null: false
@@ -1087,6 +1119,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_180000) do
     t.index ["vehicle_id"], name: "index_fleet_event_slot_candidates_on_vehicle_id"
   end
 
+  create_table "fleet_event_slot_required_awards", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "fleet_event_slot_id", null: false
+    t.uuid "fleet_award_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["fleet_award_id"], name: "index_fleet_event_slot_required_awards_on_fleet_award_id"
+    t.index ["fleet_event_slot_id", "fleet_award_id"], name: "index_fleet_event_slot_required_awards_uniqueness", unique: true
+  end
+
   create_table "fleet_event_slots", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "slottable_type", null: false
     t.uuid "slottable_id", null: false
@@ -1270,6 +1311,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_180000) do
     t.integer "limit"
     t.integer "usage_count", default: 0, null: false
     t.index ["token"], name: "index_fleet_invite_urls_on_token", unique: true
+  end
+
+  create_table "fleet_membership_awards", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "fleet_membership_id", null: false
+    t.uuid "fleet_award_id", null: false
+    t.uuid "fleet_award_track_id"
+    t.uuid "awarded_by_id"
+    t.text "note"
+    t.datetime "awarded_at", null: false
+    t.datetime "expires_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["fleet_award_id"], name: "index_fleet_membership_awards_on_fleet_award_id"
+    t.index ["fleet_membership_id", "fleet_award_track_id"], name: "index_fleet_membership_awards_one_step_per_track", unique: true, where: "(fleet_award_track_id IS NOT NULL)"
+    t.index ["fleet_membership_id"], name: "index_fleet_membership_awards_on_fleet_membership_id"
   end
 
   create_table "fleet_memberships", id: :uuid, default: -> { "public.gen_random_uuid()" }, force: :cascade do |t|
@@ -1574,6 +1630,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_180000) do
     t.uuid "headquarters_location_id"
     t.integer "rsi_member_count"
     t.boolean "personal_contracts_enabled", default: true, null: false
+    t.boolean "public_awards", default: false, null: false
     t.index ["calendar_feed_token"], name: "index_fleets_on_calendar_feed_token", unique: true
     t.index ["discarded_at"], name: "index_fleets_on_discarded_at"
     t.index ["fid"], name: "index_fleets_on_fid", unique: true, where: "(discarded_at IS NULL)"
@@ -3443,6 +3500,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_180000) do
     t.integer "avatar_source", default: 0, null: false
     t.uuid "character_avatar_outfit_id"
     t.boolean "public_character_face", default: false, null: false
+    t.boolean "public_fleet_awards", default: false, null: false
     t.index "lower((email)::text)", name: "index_users_on_lower_email"
     t.index "lower((rsi_handle)::text)", name: "index_users_on_verified_rsi_handle", unique: true, where: "rsi_handle_verified"
     t.index "lower((username)::text)", name: "index_users_on_lower_username"
@@ -3668,6 +3726,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_180000) do
   add_foreign_key "fleet_alliances", "fleets", column: "requester_id", on_delete: :cascade
   add_foreign_key "fleet_announcements", "fleets"
   add_foreign_key "fleet_announcements", "users", column: "author_id", on_delete: :nullify
+  add_foreign_key "fleet_award_tracks", "fleets", on_delete: :cascade
+  add_foreign_key "fleet_awards", "fleet_award_tracks", on_delete: :cascade
+  add_foreign_key "fleet_awards", "fleets", on_delete: :cascade
   add_foreign_key "fleet_contract_assignments", "fleet_contracts", on_delete: :cascade
   add_foreign_key "fleet_contract_assignments", "users", column: "approved_by_id", on_delete: :nullify
   add_foreign_key "fleet_contract_assignments", "users", on_delete: :cascade
@@ -3698,6 +3759,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_180000) do
   add_foreign_key "fleet_event_slot_candidates", "fleet_event_slots", on_delete: :cascade
   add_foreign_key "fleet_event_slot_candidates", "fleet_squadron_memberships", on_delete: :cascade
   add_foreign_key "fleet_event_slot_candidates", "vehicles", on_delete: :nullify
+  add_foreign_key "fleet_event_slot_required_awards", "fleet_awards", on_delete: :cascade
+  add_foreign_key "fleet_event_slot_required_awards", "fleet_event_slots", on_delete: :cascade
   add_foreign_key "fleet_event_slots", "mission_slots", column: "source_slot_id", on_delete: :nullify
   add_foreign_key "fleet_event_slots", "model_positions"
   add_foreign_key "fleet_event_teams", "fleet_events"
@@ -3725,6 +3788,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_180000) do
   add_foreign_key "fleet_inventory_items", "users", column: "holder_id", on_delete: :nullify
   add_foreign_key "fleet_inventory_items", "users", column: "member_id"
   add_foreign_key "fleet_inventory_positions", "fleet_inventories", on_delete: :cascade
+  add_foreign_key "fleet_membership_awards", "fleet_award_tracks", on_delete: :cascade
+  add_foreign_key "fleet_membership_awards", "fleet_awards", on_delete: :cascade
+  add_foreign_key "fleet_membership_awards", "fleet_memberships", on_delete: :cascade
+  add_foreign_key "fleet_membership_awards", "users", column: "awarded_by_id", on_delete: :nullify
   add_foreign_key "fleet_memberships", "fleet_roles"
   add_foreign_key "fleet_notification_settings", "fleets"
   add_foreign_key "fleet_roles", "fleets"

@@ -1,0 +1,106 @@
+{
+  "es": {
+    "fleetAwards": {
+      "labels": {
+        "title": "Distinciones",
+        "award": "Distinción",
+        "filter": "Distinciones obtenidas",
+        "name": "Nombre",
+        "description": "Descripción",
+        "symbol": "Símbolo",
+        "icon": "Icono propio",
+        "iconHint": "Sustituye al símbolo. Las imágenes cuadradas quedan mejor.",
+        "color": "Color",
+        "note": "Nota",
+        "expires": "Caduca el",
+        "kinds": {
+          "qualification": "Cualificación",
+          "commendation": "Mención",
+          "rank": "Rango"
+        },
+        "kindsPlural": {
+          "qualification": "Cualificaciones",
+          "commendation": "Menciones"
+        },
+        "kindHints": {
+          "qualification": "Se obtiene una vez, por un entrenamiento o una prueba. Una cualificación puede caducar y los puestos de eventos pueden exigirla.",
+          "commendation": "Reconocimiento por una hazaña o una habilidad. La misma mención puede darse de nuevo.",
+          "rank": "Una escala por división. Un miembro tiene un escalón en cada carrera, así que puede ascender en varias a la vez."
+        },
+        "tracks": "Carreras de rango",
+        "trackPlaceholder": "p. ej. Armada, Infantería de marina, Industria",
+        "awardedBy": "por %{username}",
+        "expiresOn": "caduca el %{date}",
+        "expiredOn": "caducó el %{date}",
+        "replacesRank": "Sustituye a %{name} en esta carrera.",
+        "adopted": "Añadida",
+        "catalogueHint": "Distinciones de Star Citizen para empezar. Cada una se copia en la flota en tu idioma y después puedes renombrarla o cambiar su estilo.",
+        "settingsHint": "Las cualificaciones, menciones y rangos que otorga tu flota. Empieza con el catálogo o crea las tuyas.",
+        "requires": "Requiere %{name}",
+        "requiredAwards": "Distinciones requeridas",
+        "slotRequirementsHint": "Los miembros necesitan todas ellas para apuntarse a este puesto. Un rango también admite a quien esté un escalón por encima. Los oficiales pueden asignar a cualquiera igualmente.",
+        "publicAwards": "Mostrar las distinciones en la página pública de la flota",
+        "publicAwardsHint": "Muestra las distinciones y cuántos miembros tienen cada una. Quién las tiene sigue siendo privado salvo que un miembro decida mostrar las suyas.",
+        "publicFleetAwards": "Mostrar mis distinciones de flota en mi perfil",
+        "publicFleetAwardsHint": "Solo distinciones de flotas que comparten las suyas públicamente.",
+        "holders": "%{count} otorgadas",
+        "heldSince": "%{name}, desde %{date}"
+      },
+      "headlines": {
+        "memberAwards": "Distinciones de %{name}",
+        "edit": "Editar %{name}",
+        "new": {
+          "qualification": "Nueva cualificación",
+          "commendation": "Nueva mención",
+          "rank": "Nuevo rango"
+        },
+        "newTrack": "Nueva carrera de rango",
+        "catalogue": "Catálogo de distinciones",
+        "slotRequirements": "Requisitos del puesto"
+      },
+      "actions": {
+        "open": "Distinciones",
+        "give": "Otorgar distinción",
+        "revoke": "Retirar",
+        "adopt": "Añadir selección (%{count})",
+        "catalogue": "Añadir del catálogo",
+        "new": {
+          "qualification": "Nueva cualificación",
+          "commendation": "Nueva mención",
+          "rank": "Nuevo rango"
+        },
+        "newTrack": "Nueva carrera de rango",
+        "lower": "Bajar un escalón",
+        "higher": "Subir un escalón",
+        "slotRequirements": "Distinciones requeridas"
+      },
+      "messages": {
+        "give": {
+          "success": "Distinción otorgada",
+          "failure": "No se pudo otorgar la distinción"
+        },
+        "revoke": {
+          "confirm": "¿Retirar %{name} a este miembro?",
+          "success": "Distinción retirada",
+          "failure": "No se pudo retirar la distinción"
+        },
+        "save": {
+          "success": "Guardado",
+          "failure": "No se pudo guardar"
+        },
+        "adopt": {
+          "success": "Añadidas a la flota",
+          "failure": "No se pudieron añadir las distinciones"
+        },
+        "destroy": {
+          "confirm": "¿Eliminar %{name}? Todos los miembros que la tienen la perderán.",
+          "success": "Eliminado",
+          "failure": "No se pudo eliminar"
+        },
+        "destroyTrack": {
+          "confirm": "¿Eliminar la carrera %{name} y todos sus rangos? Los miembros perderán esos rangos."
+        }
+      }
+    }
+  }
+}

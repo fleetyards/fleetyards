@@ -38,6 +38,7 @@ const fleet: Fleet = {
   slug: "silent-wings",
   publicFleet: true,
   publicFleetStats: true,
+  publicAwards: false,
   alliesFleet: false,
   alliesFleetStats: false,
   alliesFleetMembers: false,

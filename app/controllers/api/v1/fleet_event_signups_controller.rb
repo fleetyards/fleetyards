@@ -198,6 +198,7 @@ module Api
 
         previous_status = @signup.status
         previous_slot_id = @signup.fleet_event_slot_id
+        @signup.placed_by_officer = true
         if @signup.update_without_conflict(admin_signup_attrs)
           if previous_slot_id != @signup.fleet_event_slot_id
             ActiveSupport::Notifications.instrument(

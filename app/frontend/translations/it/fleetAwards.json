@@ -1,0 +1,106 @@
+{
+  "it": {
+    "fleetAwards": {
+      "labels": {
+        "title": "Riconoscimenti",
+        "award": "Riconoscimento",
+        "filter": "Riconoscimenti ottenuti",
+        "name": "Nome",
+        "description": "Descrizione",
+        "symbol": "Simbolo",
+        "icon": "Icona propria",
+        "iconHint": "Sostituisce il simbolo. Le immagini quadrate rendono meglio.",
+        "color": "Colore",
+        "note": "Nota",
+        "expires": "Scade il",
+        "kinds": {
+          "qualification": "Qualifica",
+          "commendation": "Encomio",
+          "rank": "Grado"
+        },
+        "kindsPlural": {
+          "qualification": "Qualifiche",
+          "commendation": "Encomi"
+        },
+        "kindHints": {
+          "qualification": "Si ottiene una volta, per un addestramento o una prova. Una qualifica può scadere e i posti degli eventi possono richiederla.",
+          "commendation": "Riconoscimento per un'impresa o un'abilità. Lo stesso encomio può essere assegnato di nuovo.",
+          "rank": "Una scala per divisione. Un membro ha un gradino su ogni carriera, quindi può salire in più carriere insieme."
+        },
+        "tracks": "Carriere di grado",
+        "trackPlaceholder": "es. Marina, Fanteria di marina, Industria",
+        "awardedBy": "da %{username}",
+        "expiresOn": "scade il %{date}",
+        "expiredOn": "scaduta il %{date}",
+        "replacesRank": "Sostituisce %{name} su questa carriera.",
+        "adopted": "Aggiunto",
+        "catalogueHint": "Riconoscimenti di Star Citizen da cui partire. Ognuno viene copiato nella flotta nella tua lingua e poi puoi rinominarlo o modificarlo.",
+        "settingsHint": "Le qualifiche, gli encomi e i gradi che la tua flotta assegna. Parti dal catalogo o crea i tuoi.",
+        "requires": "Richiede %{name}",
+        "requiredAwards": "Riconoscimenti richiesti",
+        "slotRequirementsHint": "I membri hanno bisogno di tutti questi per iscriversi a questo posto. Un grado ammette anche chi è un gradino più in alto. Gli ufficiali possono comunque assegnare chiunque.",
+        "publicAwards": "Mostra i riconoscimenti nella pagina pubblica della flotta",
+        "publicAwardsHint": "Elenca i riconoscimenti e quanti membri li hanno. Chi li ha resta privato, a meno che un membro non scelga di mostrare i propri.",
+        "publicFleetAwards": "Mostra i miei riconoscimenti di flotta nel profilo",
+        "publicFleetAwardsHint": "Solo i riconoscimenti delle flotte che condividono i propri pubblicamente.",
+        "holders": "%{count} assegnati",
+        "heldSince": "%{name}, dal %{date}"
+      },
+      "headlines": {
+        "memberAwards": "Riconoscimenti di %{name}",
+        "edit": "Modifica %{name}",
+        "new": {
+          "qualification": "Nuova qualifica",
+          "commendation": "Nuovo encomio",
+          "rank": "Nuovo grado"
+        },
+        "newTrack": "Nuova carriera di grado",
+        "catalogue": "Catalogo dei riconoscimenti",
+        "slotRequirements": "Requisiti del posto"
+      },
+      "actions": {
+        "open": "Riconoscimenti",
+        "give": "Assegna riconoscimento",
+        "revoke": "Revoca",
+        "adopt": "Aggiungi selezionati (%{count})",
+        "catalogue": "Aggiungi dal catalogo",
+        "new": {
+          "qualification": "Nuova qualifica",
+          "commendation": "Nuovo encomio",
+          "rank": "Nuovo grado"
+        },
+        "newTrack": "Nuova carriera di grado",
+        "lower": "Scendi di un gradino",
+        "higher": "Sali di un gradino",
+        "slotRequirements": "Riconoscimenti richiesti"
+      },
+      "messages": {
+        "give": {
+          "success": "Riconoscimento assegnato",
+          "failure": "Non è stato possibile assegnare il riconoscimento"
+        },
+        "revoke": {
+          "confirm": "Revocare %{name} a questo membro?",
+          "success": "Riconoscimento revocato",
+          "failure": "Non è stato possibile revocare il riconoscimento"
+        },
+        "save": {
+          "success": "Salvato",
+          "failure": "Impossibile salvare"
+        },
+        "adopt": {
+          "success": "Aggiunti alla flotta",
+          "failure": "Non è stato possibile aggiungere i riconoscimenti"
+        },
+        "destroy": {
+          "confirm": "Eliminare %{name}? Tutti i membri che lo hanno lo perderanno.",
+          "success": "Eliminato",
+          "failure": "Impossibile eliminare"
+        },
+        "destroyTrack": {
+          "confirm": "Eliminare la carriera %{name} e tutti i suoi gradi? I membri perderanno quei gradi."
+        }
+      }
+    }
+  }
+}

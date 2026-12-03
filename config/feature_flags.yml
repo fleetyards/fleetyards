@@ -45,6 +45,11 @@ fleet_squadron_flights:
 fleet_task_forces:
   description: "Fleet Task Forces — ships their owners station in a system for the fleet's ops there"
 
+# Fleet awards -- qualifications, commendations and rank tracks a fleet hands
+# its members, with a catalogue of Star Citizen awards to start from.
+fleet_awards:
+  description: "Fleet awards — qualifications, commendations and rank tracks for members"
+
 fleet_subscriptions:
   description: "Fleet subscriptions — the supporter-facing surfaces of the premium rollout"
 

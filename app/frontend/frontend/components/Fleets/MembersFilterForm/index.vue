@@ -18,6 +18,9 @@ import {
 } from "@/services/fyApi";
 import { useI18n } from "@/shared/composables/useI18n";
 import { useFilters } from "@/shared/composables/useFilters";
+import { useFeatures } from "@/frontend/composables/useFeatures";
+import { useFleetAwardOptions } from "@/frontend/composables/useFleetAwardOptions";
+import { FeatureFlagName, useFleet } from "@/services/fyApi";
 import {
   MEMBERS_VIEW_FILTER_KEYS,
   type MembersView,
@@ -46,7 +49,9 @@ const variantFilters = () =>
     MEMBERS_VIEW_FILTER_KEYS[props.variant].map((key) => [
       key,
       // A multi-select binds to an array; unset, that has to be an empty one.
-      key === "stateIn" ? filters.value.stateIn || [] : filters.value[key],
+      key === "stateIn" || key === "withAwards"
+        ? filters.value[key] || []
+        : filters.value[key],
     ]),
   ) as FleetMemberQuery;
 
@@ -87,6 +92,19 @@ const route = useRoute();
 const fleetSlug = computed(() => route.params.slug as string);
 
 const { data: fleetRoles } = useFleetRoles(fleetSlug);
+
+const { data: fleet } = useFleet(fleetSlug);
+
+const { isFleetFeatureEnabled } = useFeatures();
+
+const awardsEnabled = computed(() =>
+  isFleetFeatureEnabled(fleet.value, FeatureFlagName.FLEET_AWARDS),
+);
+
+const { options: awardOptions } = useFleetAwardOptions(
+  fleetSlug,
+  awardsEnabled,
+);
 
 // The fleet's own names, keyed by slug: a renamed role keeps its slug, so a
 // saved filter or a shared link still means the same role.
@@ -177,6 +195,18 @@ const stateOptions: FilterOption[] = [
         :reset-label="t('labels.all')"
         :options="verifiedOptions"
         name="verifiedEq"
+      />
+
+      <BaseSelect
+        v-if="awardOptions.length"
+        v-model="form.withAwards"
+        :options="awardOptions"
+        :label="t('fleetAwards.labels.filter')"
+        name="with-awards"
+        :multiple="true"
+        :searchable="true"
+        :unsorted="true"
+        :no-label="true"
       />
 
       <FormCheckbox

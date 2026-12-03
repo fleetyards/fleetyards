@@ -27,6 +27,7 @@ module V1
             description: {type: :string},
             publicFleet: {type: :boolean},
             publicFleetStats: {type: :boolean},
+            publicAwards: {type: :boolean},
             alliesFleet: {type: :boolean},
             alliesFleetStats: {type: :boolean},
             alliesFleetMembers: {type: :boolean},
@@ -60,7 +61,7 @@ module V1
             updatedAt: {type: :string, format: "date-time"}
           },
           additionalProperties: false,
-          required: %w[id fid name slug publicFleet publicFleetStats alliesFleet alliesFleetStats alliesFleetMembers squadronsEnabled personalContractsEnabled listedInDirectory features subscribed createdAt updatedAt]
+          required: %w[id fid name slug publicFleet publicFleetStats publicAwards alliesFleet alliesFleetStats alliesFleetMembers squadronsEnabled personalContractsEnabled listedInDirectory features subscribed createdAt updatedAt]
         })
       end
     end

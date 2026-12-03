@@ -48,6 +48,16 @@ class FleetEvents::SeriesSplitTest < ActiveSupport::TestCase
     assert_equal 1, @event.fleet_event_teams.count
   end
 
+  test "carries the slot's required awards to the copy" do
+    award = create(:fleet_award, fleet: @fleet)
+    @slot.fleet_event_slot_required_awards.create!(fleet_award: award)
+
+    successor = FleetEvents::SeriesSplit.new(@event, "2026-06-04").call
+
+    assert_equal [award.id], successor.slots.sole.fleet_event_slot_required_awards.pluck(:fleet_award_id)
+    assert_equal [award.id], @slot.reload.fleet_event_slot_required_awards.pluck(:fleet_award_id)
+  end
+
   test "moves later signups onto the copied slots and leaves earlier ones" do
     earlier = create(:fleet_event_signup, fleet_event_slot: @slot, fleet_membership: @membership,
       occurrence_date: Date.parse("2026-05-28"))

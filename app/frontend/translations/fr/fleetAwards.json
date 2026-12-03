@@ -1,0 +1,106 @@
+{
+  "fr": {
+    "fleetAwards": {
+      "labels": {
+        "title": "Distinctions",
+        "award": "Distinction",
+        "filter": "Distinctions obtenues",
+        "name": "Nom",
+        "description": "Description",
+        "symbol": "Symbole",
+        "icon": "Icône personnalisée",
+        "iconHint": "Remplace le symbole. Les images carrées rendent le mieux.",
+        "color": "Couleur",
+        "note": "Note",
+        "expires": "Expire le",
+        "kinds": {
+          "qualification": "Qualification",
+          "commendation": "Citation",
+          "rank": "Grade"
+        },
+        "kindsPlural": {
+          "qualification": "Qualifications",
+          "commendation": "Citations"
+        },
+        "kindHints": {
+          "qualification": "Obtenue une fois, pour une formation ou une épreuve. Une qualification peut expirer et des places d'événement peuvent l'exiger.",
+          "commendation": "Reconnaissance pour un exploit ou un savoir-faire. La même citation peut être décernée à nouveau.",
+          "rank": "Une échelle par division. Un membre détient un échelon sur chaque filière et peut donc monter dans plusieurs à la fois."
+        },
+        "tracks": "Filières de grades",
+        "trackPlaceholder": "p. ex. Marine, Fusiliers marins, Industrie",
+        "awardedBy": "par %{username}",
+        "expiresOn": "expire le %{date}",
+        "expiredOn": "expirée le %{date}",
+        "replacesRank": "Remplace %{name} sur cette filière.",
+        "adopted": "Ajoutée",
+        "catalogueHint": "Des distinctions Star Citizen pour commencer. Chacune est copiée dans la flotte dans ta langue, et tu peux la renommer ou la modifier ensuite.",
+        "settingsHint": "Les qualifications, citations et grades que décerne ta flotte. Pars du catalogue ou crée les tiennes.",
+        "requires": "Nécessite %{name}",
+        "requiredAwards": "Distinctions requises",
+        "slotRequirementsHint": "Les membres ont besoin de chacune d'elles pour s'inscrire à cette place. Un grade admet aussi ceux d'un échelon supérieur. Les officiers peuvent quand même y placer n'importe qui.",
+        "publicAwards": "Afficher les distinctions sur la page publique de la flotte",
+        "publicAwardsHint": "Liste les distinctions et le nombre de membres qui détiennent chacune. Qui les détient reste privé, sauf si un membre choisit d'afficher les siennes.",
+        "publicFleetAwards": "Afficher mes distinctions de flotte sur mon profil",
+        "publicFleetAwardsHint": "Uniquement les distinctions des flottes qui partagent les leurs publiquement.",
+        "holders": "%{count} décernées",
+        "heldSince": "%{name}, depuis le %{date}"
+      },
+      "headlines": {
+        "memberAwards": "Distinctions de %{name}",
+        "edit": "Modifier %{name}",
+        "new": {
+          "qualification": "Nouvelle qualification",
+          "commendation": "Nouvelle citation",
+          "rank": "Nouveau grade"
+        },
+        "newTrack": "Nouvelle filière de grades",
+        "catalogue": "Catalogue des distinctions",
+        "slotRequirements": "Conditions de la place"
+      },
+      "actions": {
+        "open": "Distinctions",
+        "give": "Décerner une distinction",
+        "revoke": "Retirer",
+        "adopt": "Ajouter la sélection (%{count})",
+        "catalogue": "Ajouter depuis le catalogue",
+        "new": {
+          "qualification": "Nouvelle qualification",
+          "commendation": "Nouvelle citation",
+          "rank": "Nouveau grade"
+        },
+        "newTrack": "Nouvelle filière de grades",
+        "lower": "Descendre d'un échelon",
+        "higher": "Monter d'un échelon",
+        "slotRequirements": "Distinctions requises"
+      },
+      "messages": {
+        "give": {
+          "success": "Distinction décernée",
+          "failure": "La distinction n'a pas pu être décernée"
+        },
+        "revoke": {
+          "confirm": "Retirer %{name} à ce membre ?",
+          "success": "Distinction retirée",
+          "failure": "La distinction n'a pas pu être retirée"
+        },
+        "save": {
+          "success": "Enregistré",
+          "failure": "Impossible d'enregistrer"
+        },
+        "adopt": {
+          "success": "Ajoutées à la flotte",
+          "failure": "Les distinctions n'ont pas pu être ajoutées"
+        },
+        "destroy": {
+          "confirm": "Supprimer %{name} ? Tous les membres qui la détiennent la perdront.",
+          "success": "Supprimé",
+          "failure": "Impossible de supprimer"
+        },
+        "destroyTrack": {
+          "confirm": "Supprimer la filière %{name} et tous ses grades ? Les membres perdront ces grades."
+        }
+      }
+    }
+  }
+}

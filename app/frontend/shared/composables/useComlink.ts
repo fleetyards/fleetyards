@@ -23,6 +23,7 @@ type Events = {
   "fleetchart-toggle-status": () => void | Promise<unknown>;
   "fleet-member-invited": (member: FleetMember) => void | Promise<unknown>;
   "fleet-member-update": () => void | Promise<unknown>;
+  "fleet-awards-update": () => void | Promise<unknown>;
   "access-confirmed": () => void | Promise<unknown>;
   "access-confirmation-required": () => void | Promise<unknown>;
   "vehicle-save": (vehicleId?: string) => void | Promise<unknown>;

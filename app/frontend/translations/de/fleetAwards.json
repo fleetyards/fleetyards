@@ -1,0 +1,106 @@
+{
+  "de": {
+    "fleetAwards": {
+      "labels": {
+        "title": "Auszeichnungen",
+        "award": "Auszeichnung",
+        "filter": "Gehaltene Auszeichnungen",
+        "name": "Name",
+        "description": "Beschreibung",
+        "symbol": "Symbol",
+        "icon": "Eigenes Icon",
+        "iconHint": "Ersetzt das Symbol. Quadratische Bilder eignen sich am besten.",
+        "color": "Farbe",
+        "note": "Notiz",
+        "expires": "Läuft ab am",
+        "kinds": {
+          "qualification": "Qualifikation",
+          "commendation": "Belobigung",
+          "rank": "Rang"
+        },
+        "kindsPlural": {
+          "qualification": "Qualifikationen",
+          "commendation": "Belobigungen"
+        },
+        "kindHints": {
+          "qualification": "Einmal erworben, für eine Ausbildung oder Prüfung. Eine Qualifikation kann ablaufen, und Event-Plätze können sie voraussetzen.",
+          "commendation": "Anerkennung für eine Tat oder Fähigkeit. Dieselbe Belobigung kann erneut vergeben werden.",
+          "rank": "Eine Leiter pro Abteilung. Ein Mitglied hält auf jeder Laufbahn eine Stufe und kann so in mehreren gleichzeitig aufsteigen."
+        },
+        "tracks": "Ranglaufbahnen",
+        "trackPlaceholder": "z. B. Marine, Marineinfanterie, Industrie",
+        "awardedBy": "von %{username}",
+        "expiresOn": "läuft ab am %{date}",
+        "expiredOn": "abgelaufen am %{date}",
+        "replacesRank": "Ersetzt %{name} auf dieser Laufbahn.",
+        "adopted": "Hinzugefügt",
+        "catalogueHint": "Star-Citizen-Auszeichnungen als Ausgangspunkt. Jede wird in deiner Sprache in die Flotte kopiert und lässt sich danach umbenennen oder anpassen.",
+        "settingsHint": "Die Qualifikationen, Belobigungen und Ränge, die deine Flotte vergibt. Starte mit dem Katalog oder lege eigene an.",
+        "requires": "Erfordert %{name}",
+        "requiredAwards": "Erforderliche Auszeichnungen",
+        "slotRequirementsHint": "Mitglieder brauchen jede davon, um sich für diesen Platz anzumelden. Ein Rang lässt auch alle mit höherer Stufe zu. Offiziere können trotzdem jeden einteilen.",
+        "publicAwards": "Auszeichnungen auf der öffentlichen Flottenseite zeigen",
+        "publicAwardsHint": "Zeigt die Auszeichnungen und wie viele Mitglieder sie halten. Wer sie hält, bleibt privat, außer ein Mitglied zeigt seine selbst.",
+        "publicFleetAwards": "Meine Flottenauszeichnungen im Profil zeigen",
+        "publicFleetAwardsHint": "Nur Auszeichnungen von Flotten, die ihre öffentlich teilen.",
+        "holders": "%{count} vergeben",
+        "heldSince": "%{name}, seit %{date}"
+      },
+      "headlines": {
+        "memberAwards": "Auszeichnungen von %{name}",
+        "edit": "%{name} bearbeiten",
+        "new": {
+          "qualification": "Neue Qualifikation",
+          "commendation": "Neue Belobigung",
+          "rank": "Neuer Rang"
+        },
+        "newTrack": "Neue Ranglaufbahn",
+        "catalogue": "Auszeichnungskatalog",
+        "slotRequirements": "Platzanforderungen"
+      },
+      "actions": {
+        "open": "Auszeichnungen",
+        "give": "Auszeichnung vergeben",
+        "revoke": "Entziehen",
+        "adopt": "Auswahl hinzufügen (%{count})",
+        "catalogue": "Aus dem Katalog hinzufügen",
+        "new": {
+          "qualification": "Neue Qualifikation",
+          "commendation": "Neue Belobigung",
+          "rank": "Neuer Rang"
+        },
+        "newTrack": "Neue Ranglaufbahn",
+        "lower": "Eine Stufe nach unten",
+        "higher": "Eine Stufe nach oben",
+        "slotRequirements": "Erforderliche Auszeichnungen"
+      },
+      "messages": {
+        "give": {
+          "success": "Auszeichnung vergeben",
+          "failure": "Die Auszeichnung konnte nicht vergeben werden"
+        },
+        "revoke": {
+          "confirm": "%{name} diesem Mitglied entziehen?",
+          "success": "Auszeichnung entzogen",
+          "failure": "Die Auszeichnung konnte nicht entzogen werden"
+        },
+        "save": {
+          "success": "Gespeichert",
+          "failure": "Konnte nicht gespeichert werden"
+        },
+        "adopt": {
+          "success": "Zur Flotte hinzugefügt",
+          "failure": "Die Auszeichnungen konnten nicht hinzugefügt werden"
+        },
+        "destroy": {
+          "confirm": "%{name} löschen? Alle Mitglieder, die sie halten, verlieren sie.",
+          "success": "Gelöscht",
+          "failure": "Konnte nicht gelöscht werden"
+        },
+        "destroyTrack": {
+          "confirm": "Die Laufbahn %{name} mit allen Rängen löschen? Mitglieder verlieren diese Ränge."
+        }
+      }
+    }
+  }
+}

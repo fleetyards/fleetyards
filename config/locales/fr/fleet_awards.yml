@@ -1,0 +1,144 @@
+---
+fr:
+  fleet_awards:
+    catalogue:
+      awards:
+        dropship_pilot:
+          name: Pilote de transport d'assaut
+          description: Habilité à amener des transports de troupes dans des zones d'atterrissage disputées.
+        capital_helmsman:
+          name: Timonier de vaisseau capital
+          description: Habilité à prendre la barre des vaisseaux capitaux de la flotte.
+        combat_pilot:
+          name: Pilote de chasse
+          description: A réussi l'entraînement au combat de chasseurs de la flotte.
+        turret_gunner:
+          name: Tourelleur
+          description: Formé pour armer les tourelles habitées des vaisseaux multi-équipage.
+        ship_engineer:
+          name: Ingénieur de bord
+          description: Maintient l'énergie, le refroidissement et les composants d'un vaisseau sous le feu.
+        boarding_specialist:
+          name: Spécialiste d'abordage
+          description: Formé à forcer et nettoyer les vaisseaux ennemis.
+        eva_certified:
+          name: Certifié EVA
+          description: Peut opérer en sécurité hors du vaisseau en apesanteur.
+        combat_medic:
+          name: Médecin de combat
+          description: Formé pour soigner et réanimer l'équipage sur le terrain.
+        beacon_responder:
+          name: Intervenant de balise
+          description: Répond aux balises médicales et de secours et ramène les joueurs bloqués.
+        recon_scout:
+          name: Reconnaissance et scan
+          description: Formé au repérage, au scan et au signalement des contacts.
+        interdiction_operator:
+          name: Opérateur d'interdiction
+          description: Habilité à mener l'interdiction quantique.
+        jump_point_navigator:
+          name: Navigateur de points de saut
+          description: Habilité à guider la flotte à travers les points de saut entre systèmes.
+        mining_operator:
+          name: Opérateur minier
+          description: Formé au minage en vaisseau et à la manipulation de roche instable.
+        salvage_operator:
+          name: Opérateur de récupération
+          description: Formé au raclage de coque et aux opérations de récupération.
+        cargo_hauler:
+          name: Transporteur de fret
+          description: Formé aux convois de fret, au chargement de SCU et aux routes commerciales.
+        flight_instructor:
+          name: Instructeur de vol
+          description: Qualifié pour former et certifier d'autres membres.
+        medal_of_valor:
+          name: Médaille de la Bravoure
+          description: Pour un courage sous le feu au-delà de ce qui était demandé.
+        distinguished_flying_cross:
+          name: Croix du Mérite Aérien
+          description: Pour un pilotage remarquable lors d'une opération de la flotte.
+        ace:
+          name: As
+          description: Pour cinq victoires confirmées lors d'opérations de la flotte.
+        high_value_target:
+          name: Cible de haute valeur
+          description: Pour avoir neutralisé une cible de prime à risque extrême.
+        lifesaver:
+          name: Sauveteur
+          description: Pour avoir ramené un membre de la flotte en vie.
+        wounded_in_action:
+          name: Blessé au combat
+          description: Pour être tombé dans l'exercice de ses fonctions.
+        pathfinder:
+          name: Éclaireur
+          description: Pour avoir été le premier à cartographier un système, une route ou un lieu.
+        master_hauler:
+          name: Maître transporteur
+          description: Pour un convoi de fret ou une opération logistique exceptionnels.
+        quantainium_run:
+          name: Course au Quantainium
+          description: Pour avoir livré une soute pleine de Quantainium avant qu'il ne devienne critique.
+        xenothreat_defender:
+          name: Défenseur contre XenoThreat
+          description: Pour avoir tenu tête à XenoThreat lors d'une opération de la flotte.
+        jumptown_survivor:
+          name: Survivant de Jumptown
+          description: Pour être sorti vivant de Jumptown avec la marchandise.
+        operation_leader:
+          name: Chef d'opération
+          description: Pour avoir dirigé une opération de la flotte.
+        recruiter:
+          name: Recruteur
+          description: Pour avoir fait entrer de nouveaux membres dans la flotte.
+        mentor:
+          name: Mentor
+          description: Pour avoir aidé de nouveaux membres à trouver leurs marques.
+        veteran:
+          name: Vétéran
+          description: Pour de longs et loyaux services envers la flotte.
+        founding_member:
+          name: Membre fondateur
+          description: Pour avoir été présent à la fondation de la flotte.
+      tracks:
+        navy:
+          name: Marine
+          steps:
+            cadet: Élève officier
+            ensign: Enseigne
+            lieutenant: Lieutenant de vaisseau
+            lieutenant_commander: Capitaine de corvette
+            commander: Capitaine de frégate
+            captain: Capitaine de vaisseau
+        marines:
+          name: Fusiliers marins
+          steps:
+            private: Soldat
+            corporal: Caporal
+            sergeant: Sergent
+            staff_sergeant: Sergent-chef
+            lieutenant: Lieutenant
+            captain: Capitaine
+        industry:
+          name: Industrie
+          steps:
+            apprentice: Apprenti
+            operator: Opérateur
+            specialist: Spécialiste
+            foreman: Contremaître
+            overseer: Superviseur
+        cargo:
+          name: Fret
+          steps:
+            loader: Docker
+            hauler: Transporteur
+            freighter_captain: Capitaine de cargo
+            convoy_master: Maître de convoi
+            quartermaster: Intendant
+        trade:
+          name: Commerce
+          steps:
+            junior_trader: Négociant débutant
+            trader: Négociant
+            merchant: Marchand
+            broker: Courtier
+            trade_magnate: Magnat du commerce

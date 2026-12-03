@@ -29,6 +29,12 @@ module Public
       member? || open_to_allies?(:allies_fleet_members)
     end
 
+    # What the fleet hands out and how many hold each -- never who, since the
+    # roster has no public form.
+    def show_awards?
+      member? || record.public_awards?
+    end
+
     private def member?
       fleet_membership&.accepted? || false
     end

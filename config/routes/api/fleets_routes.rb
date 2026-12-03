@@ -29,6 +29,8 @@ resources :fleets, param: :slug, only: %i[show create update destroy] do
       put :decline, to: "fleet_members#decline_request"
       post "verification-reminder", to: "fleet_members#remind_verification"
     end
+
+    resources :fleet_membership_awards, path: "awards", only: %i[index create destroy]
   end
 
   resource :fleet_membership, path: "membership", only: %i[show update destroy] do
@@ -191,6 +193,14 @@ resources :fleets, param: :slug, only: %i[show create update destroy] do
   get "activity", to: "fleet_activities#index"
   get "online-members", to: "fleet_online_members#index"
   resources :fleet_announcements, path: "announcements", only: %i[index create update destroy]
+  resources :fleet_awards, path: "awards", only: %i[index create update destroy] do
+    put :move, on: :member
+    get :catalogue, on: :collection
+    post :adopt, on: :collection
+  end
+  resources :fleet_award_tracks, path: "award-tracks", only: %i[index create update destroy] do
+    put :move, on: :member
+  end
   get "events.ics", to: "fleet_calendars#ics", as: :calendar_feed, defaults: {format: "ics"}, constraints: {format: "ics"}
 
   resource :calendar_subscription, path: "calendar/subscription", only: %i[show create destroy] do
@@ -257,6 +267,8 @@ namespace :public do
     resources :fleet_members, path: "members", only: %i[index]
 
     resources :fleet_squadrons, path: "squadrons", param: :slug, only: %i[index show]
+
+    resources :fleet_awards, path: "awards", only: %i[index]
 
     resource :fleet_stats, path: "stats", only: %i[] do
       get "vehicles", to: "fleet_stats#vehicles"

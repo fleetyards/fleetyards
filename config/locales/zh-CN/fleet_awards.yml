@@ -1,0 +1,144 @@
+---
+zh-CN:
+  fleet_awards:
+    catalogue:
+      awards:
+        dropship_pilot:
+          name: 空降运输机飞行员
+          description: 获准驾驶运兵船进入争夺中的着陆区。
+        capital_helmsman:
+          name: 主力舰舵手
+          description: 获准掌舵舰队的主力舰。
+        combat_pilot:
+          name: 战斗机飞行员
+          description: 已通过舰队的战斗机作战训练。
+        turret_gunner:
+          name: 炮塔炮手
+          description: 经过训练，可操作多人舰船上的有人炮塔。
+        ship_engineer:
+          name: 舰船工程师
+          description: 在交火中维持舰船的能源、冷却和组件运转。
+        boarding_specialist:
+          name: 登舰专家
+          description: 经过破舱与清剿敌舰的训练。
+        eva_certified:
+          name: 舱外活动认证
+          description: 可在零重力下安全进行舱外作业。
+        combat_medic:
+          name: 战地医疗兵
+          description: 经过在战场上救治和复苏船员的训练。
+        beacon_responder:
+          name: 信标响应员
+          description: 响应医疗和救援信标，把受困玩家带回家。
+        recon_scout:
+          name: 侦察与扫描
+          description: 经过侦察、扫描和报告目标的训练。
+        interdiction_operator:
+          name: 拦截操作员
+          description: 获准执行量子拦截。
+        jump_point_navigator:
+          name: 跳跃点领航员
+          description: 获准带领舰队穿越星系间的跳跃点。
+        mining_operator:
+          name: 采矿操作员
+          description: 经过舰船采矿和处理不稳定矿石的训练。
+        salvage_operator:
+          name: 打捞操作员
+          description: 经过船体刮削和打捞作业的训练。
+        cargo_hauler:
+          name: 货运驾驶员
+          description: 经过货运、SCU 装卸和贸易航线的训练。
+        flight_instructor:
+          name: 飞行教官
+          description: 有资格培训和认证其他成员。
+        medal_of_valor:
+          name: 英勇勋章
+          description: 表彰在炮火中超出职责的英勇表现。
+        distinguished_flying_cross:
+          name: 杰出飞行十字勋章
+          description: 表彰在舰队行动中出色的飞行表现。
+        ace:
+          name: 王牌
+          description: 表彰在舰队行动中获得五次确认击杀。
+        high_value_target:
+          name: 高价值目标
+          description: 表彰击杀一名极高风险的悬赏目标。
+        lifesaver:
+          name: 救命恩人
+          description: 表彰将一名舰队成员活着带回家。
+        wounded_in_action:
+          name: 战斗负伤
+          description: 表彰在执行任务中倒下。
+        pathfinder:
+          name: 开拓者
+          description: 表彰率先探明新的星系、航线或地点。
+        master_hauler:
+          name: 运输大师
+          description: 表彰一次出色的货运或后勤行动。
+        quantainium_run:
+          name: 量子矿速运
+          description: 表彰在量子矿临界前送达满舱货物。
+        xenothreat_defender:
+          name: XenoThreat 防御者
+          description: 表彰在舰队行动中抵御 XenoThreat。
+        jumptown_survivor:
+          name: Jumptown 幸存者
+          description: 表彰带着货物活着离开 Jumptown。
+        operation_leader:
+          name: 行动指挥官
+          description: 表彰指挥一次舰队行动。
+        recruiter:
+          name: 招募者
+          description: 表彰为舰队带来新成员。
+        mentor:
+          name: 导师
+          description: 表彰帮助新成员站稳脚跟。
+        veteran:
+          name: 老兵
+          description: 表彰长期忠诚地为舰队服务。
+        founding_member:
+          name: 创始成员
+          description: 表彰在舰队创立时就已加入。
+      tracks:
+        navy:
+          name: 海军
+          steps:
+            cadet: 学员
+            ensign: 少尉
+            lieutenant: 上尉
+            lieutenant_commander: 少校
+            commander: 中校
+            captain: 上校
+        marines:
+          name: 陆战队
+          steps:
+            private: 列兵
+            corporal: 下士
+            sergeant: 中士
+            staff_sergeant: 上士
+            lieutenant: 中尉
+            captain: 上尉
+        industry:
+          name: 工业
+          steps:
+            apprentice: 学徒
+            operator: 操作员
+            specialist: 专员
+            foreman: 工头
+            overseer: 总管
+        cargo:
+          name: 货运
+          steps:
+            loader: 装卸工
+            hauler: 运输员
+            freighter_captain: 货船船长
+            convoy_master: 船队统领
+            quartermaster: 军需官
+        trade:
+          name: 贸易
+          steps:
+            junior_trader: 见习商人
+            trader: 商人
+            merchant: 贸易商
+            broker: 经纪人
+            trade_magnate: 贸易巨头

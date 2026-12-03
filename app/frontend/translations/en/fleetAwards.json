@@ -1,0 +1,106 @@
+{
+  "en": {
+    "fleetAwards": {
+      "labels": {
+        "title": "Awards",
+        "award": "Award",
+        "filter": "Awards held",
+        "name": "Name",
+        "description": "Description",
+        "symbol": "Symbol",
+        "icon": "Own icon",
+        "iconHint": "Replaces the symbol. Square images work best.",
+        "color": "Colour",
+        "note": "Note",
+        "expires": "Expires on",
+        "kinds": {
+          "qualification": "Qualification",
+          "commendation": "Commendation",
+          "rank": "Rank"
+        },
+        "kindsPlural": {
+          "qualification": "Qualifications",
+          "commendation": "Commendations"
+        },
+        "kindHints": {
+          "qualification": "Earned once, for training or a checkride. A qualification can expire, and event slots can require it.",
+          "commendation": "Recognition for a deed or a skill. The same commendation can be given again.",
+          "rank": "A ladder per division. A member holds one step on each track, so they can rank up in several at once."
+        },
+        "tracks": "Rank tracks",
+        "trackPlaceholder": "e.g. Navy, Marines, Industry",
+        "awardedBy": "by %{username}",
+        "expiresOn": "expires %{date}",
+        "expiredOn": "expired %{date}",
+        "replacesRank": "Replaces %{name} on this track.",
+        "adopted": "Added",
+        "catalogueHint": "Star Citizen awards to start from. Each one is copied into the fleet in your language, and you can rename or restyle it afterwards.",
+        "settingsHint": "The qualifications, commendations and ranks your fleet hands out. Start from the catalogue or create your own.",
+        "requires": "Requires %{name}",
+        "requiredAwards": "Required awards",
+        "slotRequirementsHint": "Members need every one of these to sign up for this slot. A rank also lets in anyone a step higher. Officers can still place anybody.",
+        "publicAwards": "Show awards on the public fleet page",
+        "publicAwardsHint": "Lists the awards and how many members hold each. Who holds them stays private unless a member chooses to show theirs.",
+        "publicFleetAwards": "Show my fleet awards on my profile",
+        "publicFleetAwardsHint": "Only awards from fleets that share theirs publicly.",
+        "holders": "%{count} held",
+        "heldSince": "%{name}, since %{date}"
+      },
+      "headlines": {
+        "memberAwards": "Awards of %{name}",
+        "edit": "Edit %{name}",
+        "new": {
+          "qualification": "New qualification",
+          "commendation": "New commendation",
+          "rank": "New rank"
+        },
+        "newTrack": "New rank track",
+        "catalogue": "Award catalogue",
+        "slotRequirements": "Slot requirements"
+      },
+      "actions": {
+        "open": "Awards",
+        "give": "Give award",
+        "revoke": "Revoke",
+        "adopt": "Add selected (%{count})",
+        "catalogue": "Add from catalogue",
+        "new": {
+          "qualification": "New qualification",
+          "commendation": "New commendation",
+          "rank": "New rank"
+        },
+        "newTrack": "New rank track",
+        "lower": "Move down a step",
+        "higher": "Move up a step",
+        "slotRequirements": "Required awards"
+      },
+      "messages": {
+        "give": {
+          "success": "Award given",
+          "failure": "The award could not be given"
+        },
+        "revoke": {
+          "confirm": "Revoke %{name} from this member?",
+          "success": "Award revoked",
+          "failure": "The award could not be revoked"
+        },
+        "save": {
+          "success": "Saved",
+          "failure": "Could not save"
+        },
+        "adopt": {
+          "success": "Added to the fleet",
+          "failure": "The awards could not be added"
+        },
+        "destroy": {
+          "confirm": "Delete %{name}? Every member who holds it loses it.",
+          "success": "Deleted",
+          "failure": "Could not delete"
+        },
+        "destroyTrack": {
+          "confirm": "Delete the track %{name} and every rank on it? Members lose those ranks."
+        }
+      }
+    }
+  }
+}

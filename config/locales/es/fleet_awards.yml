@@ -1,0 +1,144 @@
+---
+es:
+  fleet_awards:
+    catalogue:
+      awards:
+        dropship_pilot:
+          name: Piloto de transporte de asalto
+          description: Autorizado para llevar transportes de tropas a zonas de aterrizaje en disputa.
+        capital_helmsman:
+          name: Timonel de naves capitales
+          description: Autorizado para tomar el timón de las naves capitales de la flota.
+        combat_pilot:
+          name: Piloto de caza
+          description: Superó el entrenamiento de combate de cazas de la flota.
+        turret_gunner:
+          name: Artillero de torreta
+          description: Entrenado para operar torretas tripuladas en naves multitripulación.
+        ship_engineer:
+          name: Ingeniero de nave
+          description: Mantiene la energía, la refrigeración y los componentes de una nave funcionando bajo fuego.
+        boarding_specialist:
+          name: Especialista de abordaje
+          description: Entrenado para abrir brecha y despejar naves hostiles.
+        eva_certified:
+          name: Certificado EVA
+          description: Capaz de operar con seguridad fuera de la nave en gravedad cero.
+        combat_medic:
+          name: Médico de combate
+          description: Entrenado para tratar y reanimar a la tripulación en el campo.
+        beacon_responder:
+          name: Respondedor de balizas
+          description: Atiende balizas médicas y de rescate y trae a casa a los jugadores varados.
+        recon_scout:
+          name: Reconocimiento y escaneo
+          description: Entrenado en exploración, escaneo y reporte de contactos.
+        interdiction_operator:
+          name: Operador de interdicción
+          description: Autorizado para realizar interdicción cuántica.
+        jump_point_navigator:
+          name: Navegante de puntos de salto
+          description: Autorizado para guiar a la flota a través de puntos de salto entre sistemas.
+        mining_operator:
+          name: Operador de minería
+          description: Entrenado en minería con nave y en el manejo de roca volátil.
+        salvage_operator:
+          name: Operador de salvamento
+          description: Entrenado en raspado de cascos y operaciones de salvamento.
+        cargo_hauler:
+          name: Transportista de carga
+          description: Entrenado en rutas de carga, estiba de SCU y comercio.
+        flight_instructor:
+          name: Instructor de vuelo
+          description: Cualificado para entrenar y certificar a otros miembros.
+        medal_of_valor:
+          name: Medalla al Valor
+          description: Por valentía bajo fuego más allá de lo exigido.
+        distinguished_flying_cross:
+          name: Cruz de Vuelo Distinguido
+          description: Por una destreza de vuelo excepcional en una operación de la flota.
+        ace:
+          name: As
+          description: Por cinco derribos confirmados en operaciones de la flota.
+        high_value_target:
+          name: Objetivo de alto valor
+          description: Por abatir un objetivo de recompensa de riesgo extremo.
+        lifesaver:
+          name: Salvavidas
+          description: Por traer de vuelta con vida a un compañero.
+        wounded_in_action:
+          name: Herido en combate
+          description: Por caer en el cumplimiento del deber.
+        pathfinder:
+          name: Pionero
+          description: Por ser el primero en cartografiar un sistema, ruta o lugar nuevo.
+        master_hauler:
+          name: Maestro transportista
+          description: Por un transporte o una operación logística excepcional.
+        quantainium_run:
+          name: Carrera de Quantainium
+          description: Por entregar una bodega llena de Quantainium antes de que se volviera crítica.
+        xenothreat_defender:
+          name: Defensor contra XenoThreat
+          description: Por hacer frente a XenoThreat en una operación de la flota.
+        jumptown_survivor:
+          name: Superviviente de Jumptown
+          description: Por salir vivo de Jumptown con la mercancía.
+        operation_leader:
+          name: Líder de operación
+          description: Por dirigir una operación de la flota.
+        recruiter:
+          name: Reclutador
+          description: Por traer nuevos miembros a la flota.
+        mentor:
+          name: Mentor
+          description: Por ayudar a los nuevos miembros a dar sus primeros pasos.
+        veteran:
+          name: Veterano
+          description: Por un servicio largo y leal a la flota.
+        founding_member:
+          name: Miembro fundador
+          description: Por estar presente cuando se fundó la flota.
+      tracks:
+        navy:
+          name: Armada
+          steps:
+            cadet: Cadete
+            ensign: Alférez
+            lieutenant: Teniente
+            lieutenant_commander: Capitán de corbeta
+            commander: Capitán de fragata
+            captain: Capitán de navío
+        marines:
+          name: Infantería de marina
+          steps:
+            private: Soldado
+            corporal: Cabo
+            sergeant: Sargento
+            staff_sergeant: Sargento primero
+            lieutenant: Teniente
+            captain: Capitán
+        industry:
+          name: Industria
+          steps:
+            apprentice: Aprendiz
+            operator: Operario
+            specialist: Especialista
+            foreman: Capataz
+            overseer: Supervisor
+        cargo:
+          name: Carga
+          steps:
+            loader: Estibador
+            hauler: Transportista
+            freighter_captain: Capitán de carguero
+            convoy_master: Maestro de convoy
+            quartermaster: Intendente
+        trade:
+          name: Comercio
+          steps:
+            junior_trader: Comerciante novato
+            trader: Comerciante
+            merchant: Mercader
+            broker: Corredor
+            trade_magnate: Magnate del comercio

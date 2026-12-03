@@ -1,3 +1,4 @@
+import { FeatureFlagName } from "@/services/fyApi";
 import type { RouteRecordRaw } from "vue-router";
 import { routes as alliesRoutes } from "@/frontend/pages/fleets/[slug]/settings/allies/routes";
 
@@ -126,6 +127,20 @@ export const routes: RouteRecordRaw[] = [
       title: "fleets.settings.contracts",
       needsAuthentication: true,
       access: ["fleet:contracts:manage", "fleet:manage"],
+      customTitle: true,
+    },
+  },
+  {
+    path: "awards/",
+    name: "fleet-settings-awards",
+    component: () =>
+      import("@/frontend/pages/fleets/[slug]/settings/awards.vue"),
+    meta: {
+      title: "fleets.settings.awards",
+      needsAuthentication: true,
+      access: ["fleet:awards:manage", "fleet:manage"],
+      feature: FeatureFlagName.FLEET_AWARDS,
+      featureScope: "fleet",
       customTitle: true,
     },
   },

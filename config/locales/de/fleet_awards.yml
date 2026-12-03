@@ -1,0 +1,144 @@
+---
+de:
+  fleet_awards:
+    catalogue:
+      awards:
+        dropship_pilot:
+          name: Dropship-Pilot
+          description: Freigegeben, Truppentransporter in umkämpfte Landezonen zu fliegen.
+        capital_helmsman:
+          name: Steuermann für Großkampfschiffe
+          description: Freigegeben, das Steuer der Großkampfschiffe der Flotte zu übernehmen.
+        combat_pilot:
+          name: Jagdpilot
+          description: Hat das Jägerkampftraining der Flotte bestanden.
+        turret_gunner:
+          name: Turmschütze
+          description: Ausgebildet für bemannte Geschütztürme auf Mehrbesatzungsschiffen.
+        ship_engineer:
+          name: Schiffsingenieur
+          description: Hält Energie, Kühlung und Komponenten eines Schiffs auch unter Beschuss am Laufen.
+        boarding_specialist:
+          name: Enterspezialist
+          description: Ausgebildet im Aufbrechen und Säubern feindlicher Schiffe.
+        eva_certified:
+          name: EVA-zertifiziert
+          description: Sicher im Außeneinsatz in Schwerelosigkeit.
+        combat_medic:
+          name: Sanitäter
+          description: Ausgebildet, Besatzung im Feld zu versorgen und wiederzubeleben.
+        beacon_responder:
+          name: Notrufhelfer
+          description: Reagiert auf medizinische und Rettungs-Notrufe und bringt gestrandete Spieler nach Hause.
+        recon_scout:
+          name: Aufklärung & Scannen
+          description: Ausgebildet in Aufklärung, Scannen und Melden von Kontakten.
+        interdiction_operator:
+          name: Interdiktionsoperator
+          description: Freigegeben für Quanten-Interdiktion.
+        jump_point_navigator:
+          name: Sprungpunkt-Navigator
+          description: Freigegeben, die Flotte durch Sprungpunkte zwischen Systemen zu führen.
+        mining_operator:
+          name: Bergbauoperator
+          description: Ausgebildet im Schiffsbergbau und im Umgang mit instabilem Gestein.
+        salvage_operator:
+          name: Bergungsoperator
+          description: Ausgebildet im Abtragen von Rümpfen und in Bergungseinsätzen.
+        cargo_hauler:
+          name: Frachtpilot
+          description: Ausgebildet in Frachtflügen, SCU-Beladung und Handelsrouten.
+        flight_instructor:
+          name: Fluglehrer
+          description: Qualifiziert, andere Mitglieder auszubilden und zu zertifizieren.
+        medal_of_valor:
+          name: Tapferkeitsmedaille
+          description: Für Tapferkeit unter Beschuss über das Geforderte hinaus.
+        distinguished_flying_cross:
+          name: Fliegerkreuz
+          description: Für herausragende Flugleistung in einem Flotteneinsatz.
+        ace:
+          name: Ass
+          description: Für fünf bestätigte Abschüsse in Flotteneinsätzen.
+        high_value_target:
+          name: Hochrisiko-Kopfgeld
+          description: Für das Ausschalten eines Kopfgeldziels der höchsten Risikostufe.
+        lifesaver:
+          name: Lebensretter
+          description: Dafür, ein Flottenmitglied lebend nach Hause gebracht zu haben.
+        wounded_in_action:
+          name: Im Einsatz verwundet
+          description: Dafür, im Dienst niedergestreckt worden zu sein.
+        pathfinder:
+          name: Pfadfinder
+          description: Dafür, als Erster ein neues System, eine Route oder einen Ort erkundet zu haben.
+        master_hauler:
+          name: Meisterfrachter
+          description: Für einen außergewöhnlichen Fracht- oder Logistikflug.
+        quantainium_run:
+          name: Quantainium-Lauf
+          description: Für eine volle Ladung Quantainium, abgeliefert bevor sie kritisch wurde.
+        xenothreat_defender:
+          name: XenoThreat-Verteidiger
+          description: Dafür, sich in einem Flotteneinsatz XenoThreat entgegengestellt zu haben.
+        jumptown_survivor:
+          name: Jumptown-Überlebender
+          description: Dafür, Jumptown mit der Ware lebend verlassen zu haben.
+        operation_leader:
+          name: Einsatzleiter
+          description: Für die Leitung eines Flotteneinsatzes.
+        recruiter:
+          name: Anwerber
+          description: Dafür, neue Mitglieder in die Flotte gebracht zu haben.
+        mentor:
+          name: Mentor
+          description: Dafür, neuen Mitgliedern beim Einstieg geholfen zu haben.
+        veteran:
+          name: Veteran
+          description: Für langen und treuen Dienst in der Flotte.
+        founding_member:
+          name: Gründungsmitglied
+          description: Dafür, bei der Gründung der Flotte dabei gewesen zu sein.
+      tracks:
+        navy:
+          name: Marine
+          steps:
+            cadet: Kadett
+            ensign: Fähnrich
+            lieutenant: Leutnant
+            lieutenant_commander: Kapitänleutnant
+            commander: Fregattenkapitän
+            captain: Kapitän
+        marines:
+          name: Marineinfanterie
+          steps:
+            private: Gefreiter
+            corporal: Korporal
+            sergeant: Unteroffizier
+            staff_sergeant: Feldwebel
+            lieutenant: Leutnant
+            captain: Hauptmann
+        industry:
+          name: Industrie
+          steps:
+            apprentice: Lehrling
+            operator: Operator
+            specialist: Spezialist
+            foreman: Vorarbeiter
+            overseer: Aufseher
+        cargo:
+          name: Fracht
+          steps:
+            loader: Ladehelfer
+            hauler: Frachtführer
+            freighter_captain: Frachterkapitän
+            convoy_master: Konvoimeister
+            quartermaster: Quartiermeister
+        trade:
+          name: Handel
+          steps:
+            junior_trader: Junghändler
+            trader: Händler
+            merchant: Kaufmann
+            broker: Makler
+            trade_magnate: Handelsmagnat

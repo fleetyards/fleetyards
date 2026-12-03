@@ -637,6 +637,23 @@ zh-TW:
           attributes:
             home_location:
               not_found: "必須在星圖中"
+        fleet_award:
+          attributes:
+            fleet_award_track:
+              only_for_ranks: "僅適用於軍銜"
+              not_this_fleets: "必須屬於此艦隊"
+        fleet_membership_award:
+          attributes:
+            fleet_award:
+              not_this_fleets: "必須屬於此艦隊"
+            expires_at:
+              only_for_qualifications: "僅適用於資格認證"
+            fleet_membership:
+              not_accepted: "必須已加入艦隊"
+        fleet_event_slot:
+          attributes:
+            required_awards:
+              not_this_fleets: "必須屬於此艦隊：%{names}"
         fleet_task_force_vehicle:
           attributes:
             vehicle:
@@ -723,6 +740,7 @@ zh-TW:
               already_taken: 已被其他成員佔用
               wrong_event: 不屬於此活動
               required: 已不存在
+              missing_awards: "需要 %{names}"
             status:
               invalid_for_slot: 在位置上必須為已確認或待審核
             vehicle_id:

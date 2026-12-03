@@ -18,7 +18,7 @@ import {
 // HTML-escaped before a single tag is added, so the result is safe to hand to
 // v-html -- which is why user-written text goes through here too.
 
-const escapeHtml = (value: string) =>
+export const escapeHtml = (value: string) =>
   value
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")

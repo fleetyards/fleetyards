@@ -39,6 +39,7 @@ module V1
           publicHangarStats: {type: :boolean},
           hangarDefaultSort: ::V1::Schemas::Enums::NullableVehicleSortEnum,
           publicWishlist: {type: :boolean},
+          publicFleetAwards: {type: :boolean},
           publicWishlistUrl: {type: :string},
           friendsHangar: {type: :boolean},
           friendsHangarStats: {type: :boolean},
@@ -70,7 +71,7 @@ module V1
         },
         additionalProperties: false,
         required: %w[
-          username email avatarSource defaultOutfitId publicCharacterFace dateFormat publicHangar publicHangarLoaners publicHangarStats hangarDefaultSort publicWishlist friendsHangar friendsHangarStats friendsWishlist hideOwner newVehiclesPublic tracking showOnlineStatus supporter maintainer supporterTier supporterRecurring
+          username email avatarSource defaultOutfitId publicCharacterFace dateFormat publicHangar publicHangarLoaners publicHangarStats hangarDefaultSort publicWishlist publicFleetAwards friendsHangar friendsHangarStats friendsWishlist hideOwner newVehiclesPublic tracking showOnlineStatus supporter maintainer supporterTier supporterRecurring
           twoFactorRequired resourceAccess authConnections passwordSetManually oauthOnly placeholderEmail createdAt updatedAt
         ]
       })
