@@ -11,8 +11,8 @@ class MissionSlot < ApplicationRecord
 
   attr_readonly :lead
 
-  # A flight always has its lead, and each of its ships a pilot. Those seats go
-  # only with the flight or the ship itself.
+  # A flight always has its lead, and each ship of a flight or Task Force a
+  # pilot. Those seats go only with the flight or the ship itself.
   before_destroy :keep_flight_lead
   before_destroy :keep_ship_pilot
 
@@ -31,12 +31,16 @@ class MissionSlot < ApplicationRecord
     mission_team&.flight
   end
 
+  def task_force
+    mission_team&.task_force
+  end
+
   def fleet_id
     mission_team&.fleet_id
   end
 
   private def keep_ship_pilot
-    return unless pilot? && slottable.is_a?(MissionShip) && flight.present?
+    return unless pilot? && slottable.is_a?(MissionShip) && mission_team&.standing?
     return if destroyed_by_association
     return if slottable.mission_slots.where(role: "pilot").where.not(id:).exists?
 

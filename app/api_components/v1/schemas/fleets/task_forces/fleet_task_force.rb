@@ -24,6 +24,21 @@ module V1
                 type: :array,
                 items: ::V1::Schemas::Fleets::TaskForces::FleetTaskForceVehicle
               },
+              # The lineup and the ops it went out on, on a single Task Force
+              # only: the list leaves them out.
+              teamId: {type: :string, format: :uuid},
+              slots: {
+                type: :array,
+                items: ::V1::Schemas::Fleets::Missions::MissionSlot
+              },
+              ships: {
+                type: :array,
+                items: ::V1::Schemas::Fleets::Missions::MissionShip
+              },
+              deployments: {
+                type: :array,
+                items: ::V1::Schemas::Fleets::TaskForces::FleetTaskForceDeployment
+              },
               createdAt: {type: :string, format: "date-time"},
               updatedAt: {type: :string, format: "date-time"}
             },

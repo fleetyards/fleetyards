@@ -16,6 +16,9 @@ else
   json.model nil
 end
 
+json.partial! "api/v1/mission_ships/vehicle", vehicle: fleet_event_ship.vehicle
+json.owner_signed_up(fleet_event_ship.vehicle && fleet_event_ship.fleet_event.signed_up_user?(fleet_event_ship.vehicle.user_id, local_assigns[:occurrence_date]))
+
 # The models this spot will take when it names several rather than one. Empty for
 # the other two kinds of spot, so the client can tell them apart by shape.
 json.allowed_models do

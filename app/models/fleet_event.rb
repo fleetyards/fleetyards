@@ -159,6 +159,29 @@ class FleetEvent < ApplicationRecord
     end
   end
 
+  # The system the op takes place in, which is what the Task Forces stationed
+  # there are matched against. A system named as the location is its own.
+  def linked_system
+    return if linked_location.blank?
+
+    (linked_location.kind == "system") ? linked_location : linked_location.system
+  end
+
+  # Whether a member has said they will be there. Loaded once per occurrence,
+  # since every ship of every team asks it about its owner.
+  def signed_up_user?(user_id, occurrence_date = nil)
+    @signed_up_user_ids ||= {}
+    @signed_up_user_ids[occurrence_date] ||= fleet_event_signups
+      .where(occurrence_date:, status: ATTENDING_SIGNUP_STATUSES)
+      .joins(:fleet_membership)
+      .pluck("fleet_memberships.user_id")
+      .to_set
+
+    @signed_up_user_ids[occurrence_date].include?(user_id)
+  end
+
+  ATTENDING_SIGNUP_STATUSES = %w[confirmed pending tentative].freeze
+
   def archived?
     archived_at.present?
   end

@@ -31,6 +31,7 @@ class FleetTaskForceVehicle < ApplicationRecord
   before_save :stamp_acceptance
 
   after_create_commit :notify_owner, if: :requested?
+  after_commit :sync_lineup, if: :lineup_affected?
 
   scope :accepted, -> { where(status: "accepted") }
   scope :requested, -> { where(status: "requested") }
@@ -51,6 +52,17 @@ class FleetTaskForceVehicle < ApplicationRecord
     update!(status: "accepted")
 
     notify_requester_accepted
+  end
+
+  private def lineup_affected?
+    return accepted? if destroyed? || previously_new_record?
+
+    saved_change_to_status?
+  end
+
+  # The Task Force may be gone already when its rows go with it.
+  private def sync_lineup
+    FleetTaskForce.find_by(id: fleet_task_force_id)&.sync_lineup!
   end
 
   private def take_fleet_from_task_force

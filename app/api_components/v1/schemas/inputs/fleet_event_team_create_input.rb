@@ -12,7 +12,8 @@ module V1
             title: {type: :string},
             description: {type: [:string, :null]},
             fleetSquadronId: {type: [:string, :null], format: :uuid},
-            sourceFlightId: {type: [:string, :null], format: :uuid}
+            sourceFlightId: {type: [:string, :null], format: :uuid},
+            sourceTaskForceId: {type: [:string, :null], format: :uuid}
           },
           required: %w[title],
           additionalProperties: false

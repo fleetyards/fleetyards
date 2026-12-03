@@ -3,6 +3,7 @@
 class FleetEventTeam < ApplicationRecord
   include BuiltFromSquadron
   include BuiltFromFlight
+  include BuiltFromTaskForce
 
   belongs_to :fleet_event, touch: true
   belongs_to :source_team, class_name: "MissionTeam", optional: true

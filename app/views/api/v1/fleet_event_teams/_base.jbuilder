@@ -16,6 +16,8 @@ else
   json.fleet_squadron nil
 end
 
+json.source_task_force_id fleet_event_team.source_task_force_id
+
 json.slots do
   json.array! fleet_event_team.fleet_event_slots,
     partial: "api/v1/fleet_event_slots/fleet_event_slot",

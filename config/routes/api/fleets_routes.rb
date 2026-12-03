@@ -82,6 +82,14 @@ resources :fleets, param: :slug, only: %i[show create update destroy] do
     resources :fleet_task_force_vehicles, path: "vehicles", only: %i[create update destroy] do
       put :accept, on: :member
     end
+
+    resources :fleet_task_force_ships, path: "ships", only: %i[update] do
+      put :sort, on: :collection
+    end
+
+    resources :fleet_task_force_slots, path: "slots", only: %i[create update destroy] do
+      put :sort, on: :collection
+    end
   end
 
   resources :fleet_roles, path: "roles", only: %i[index update]

@@ -18,4 +18,5 @@ json.owner do
 end
 json.requested_by_username fleet_task_force_vehicle.requested_by&.user&.username
 json.accepted_at fleet_task_force_vehicle.accepted_at&.utc&.iso8601
+json.last_fielded_at local_assigns[:last_fielded_at]&.dig(fleet_task_force_vehicle.vehicle_id)&.utc&.iso8601
 json.partial! "api/shared/dates", record: fleet_task_force_vehicle

@@ -47,9 +47,11 @@ module MissionTeams
 
     attr_reader :source, :target
 
-    def initialize(source, target)
+    # skip_ship leaves the ships it answers true for behind, seats included.
+    def initialize(source, target, skip_ship: nil)
       @source = source
       @target = target
+      @skip_ship = skip_ship
       @config = TARGETS.fetch(target.class.name)
     end
 
@@ -64,6 +66,8 @@ module MissionTeams
       end
 
       source.mission_ships.sort_by(&:position).each do |ship|
+        next if @skip_ship&.call(ship)
+
         copy_ship(ship, ship_offset)
       end
 
@@ -74,7 +78,12 @@ module MissionTeams
       copy = target.public_send(@config[:ships]).new(
         ship.slice(*SHIP_ATTRIBUTES).merge(position: ship.position + offset)
       )
-      copy.source_ship_id = ship.id if @config[:sources]
+      if @config[:sources]
+        copy.source_ship_id = ship.id
+        # Which ship it is, not only its kind: an event built from a flight or
+        # a Task Force knows whose ship it fields. A template stays a kind.
+        copy.vehicle_id = ship.vehicle_id
+      end
 
       # Before the save, and not only so the copy arrives with the list: a spot
       # whose whole spec is a list has nothing in its columns, so saving first

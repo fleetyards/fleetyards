@@ -17,6 +17,8 @@ module V1
               position: {type: :integer},
               # The squadron or team this one was built from, if any.
               fleetSquadron: {anyOf: [::V1::Schemas::Fleets::Squadrons::FleetSquadronRef, {type: :null}]},
+              # The Task Force this team was built from, if any.
+              sourceTaskForceId: {type: [:string, :null], format: :uuid},
               slots: {
                 type: :array,
                 items: ::V1::Schemas::Fleets::Events::FleetEventSlot

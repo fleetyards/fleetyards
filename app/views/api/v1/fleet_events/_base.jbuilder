@@ -15,6 +15,7 @@ json.location fleet_event.location
 json.meetup_location fleet_event.meetup_location
 json.partial! "api/v1/locations/linked", key: :linked_location, location: fleet_event.linked_location
 json.partial! "api/v1/locations/linked", key: :linked_meetup_location, location: fleet_event.linked_meetup_location
+json.partial! "api/v1/locations/linked", key: :linked_system, location: fleet_event.linked_system
 json.visibility fleet_event.visibility
 json.category fleet_event.category
 json.scenario fleet_event.scenario
@@ -22,6 +23,7 @@ json.cover_image_preset fleet_event.cover_image_preset
 json.max_attendees fleet_event.max_attendees
 json.auto_lock_enabled fleet_event.auto_lock_enabled
 json.auto_lock_minutes_before fleet_event.auto_lock_minutes_before
+json.task_force_owners_attend fleet_event.task_force_owners_attend
 json.cancelled_reason fleet_event.cancelled_reason
 json.signup_approval fleet_event.signup_approval
 json.archived fleet_event.archived?
