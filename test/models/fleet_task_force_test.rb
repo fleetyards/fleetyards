@@ -116,4 +116,20 @@ class FleetTaskForceTest < ActiveSupport::TestCase
     refute candidate.valid?
     assert candidate.errors.added?(:mission_slot, :task_force)
   end
+
+  test "a stale lineup drops a ship deleted in bulk and follows a changed model" do
+    task_force = create(:fleet_task_force, fleet: @fleet)
+    gone = station(task_force)
+    kept = station(task_force)
+    Vehicle.delete_with_dependents([gone.vehicle_id])
+    other = create(:model, :in_game)
+    kept.vehicle.update_columns(model_id: other.id)
+
+    assert task_force.reload.lineup_stale?
+
+    task_force.sync_lineup!
+
+    assert_equal [[kept.vehicle_id, other.id]], task_force.team.mission_ships.map { |ship| [ship.vehicle_id, ship.model_id] }
+    refute task_force.lineup_stale?
+  end
 end

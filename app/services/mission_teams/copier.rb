@@ -83,6 +83,7 @@ module MissionTeams
         # Which ship it is, not only its kind: an event built from a flight or
         # a Task Force knows whose ship it fields. A template stays a kind.
         copy.vehicle_id = ship.vehicle_id
+        copy.model_id = ship.vehicle.model_id if ship.vehicle
       end
 
       # Before the save, and not only so the copy arrives with the list: a spot

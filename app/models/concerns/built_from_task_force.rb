@@ -30,6 +30,7 @@ module BuiltFromTaskForce
   private def copy_source_task_force
     return if source_task_force.blank?
 
+    source_task_force.sync_lineup! if source_task_force.lineup_stale?
     team = MissionTeams::Copier.preload(MissionTeam.where(id: source_task_force.team.id)).first
     MissionTeams::Copier.new(team, self, skip_ship: ->(ship) { !source_task_force.fieldable_vehicle?(ship.vehicle) }).copy!
   end

@@ -62,6 +62,7 @@ class FleetTaskForce < ApplicationRecord
   # Appended: a Task Force somebody has just made belongs at the end of the
   # order somebody else arranged.
   before_create :set_rank
+  after_create :team
 
   # The system the Task Force is stationed in, which is what an op's location
   # is matched against. A system named as the home is its own system.
@@ -84,28 +85,55 @@ class FleetTaskForce < ApplicationRecord
     mission_team || create_team!
   end
 
-  # Adds a ship for every vehicle stationed here and drops those whose vehicle
-  # has left. A ship the catalogue does not have in the game yet cannot be put
-  # in a lineup, so it stays out until it is.
+  # Adds a ship for every vehicle stationed here, drops those whose vehicle
+  # has left and keeps each ship's model the vehicle's own. A ship the
+  # catalogue does not have in the game yet cannot be put in a lineup, so it
+  # stays out until it is.
   def sync_lineup!
     lineup = team
     stationed = fleet_task_force_vehicles.accepted.includes(vehicle: :model).index_by(&:vehicle_id)
 
-    lineup.mission_ships.each do |ship|
-      ship.destroy! unless stationed.key?(ship.vehicle_id)
+    MissionShip.where(mission_team: lineup).find_each do |ship|
+      if stationed.key?(ship.vehicle_id)
+        model_id = stationed[ship.vehicle_id].vehicle.model_id
+        ship.update_columns(model_id:, updated_at: Time.current) if ship.model_id != model_id
+      else
+        ship.destroy!
+      end
     end
 
-    present = lineup.mission_ships.reload.map(&:vehicle_id)
-    position = (lineup.mission_ships.maximum(:position) || -1) + 1
+    present = MissionShip.where(mission_team: lineup).pluck(:vehicle_id)
+    position = (MissionShip.where(mission_team: lineup).maximum(:position) || -1) + 1
 
     stationed.each do |vehicle_id, entry|
       next if present.include?(vehicle_id)
 
-      ship = lineup.mission_ships.create(vehicle: entry.vehicle, position:)
-      position += 1 if ship.persisted?
+      # Saved apart from the association, so a ship that fails validation is
+      # not left behind in the loaded lineup to be rendered without an id.
+      ship = MissionShip.new(mission_team: lineup, vehicle: entry.vehicle, position:)
+      next unless ship.save
+
+      # Now rather than on commit: a team copied from this lineup in the same
+      # transaction has to find the pilot seat already there.
+      ship.ensure_pilot_seat
+      position += 1
     end
 
+    lineup.mission_ships.reset
     lineup
+  end
+
+  # Whether the lineup no longer matches what is stationed: a ship deleted
+  # from a hangar in bulk, or one whose model has since entered the game or
+  # changed, is not announced through the stationed row.
+  def lineup_stale?
+    return true if mission_team.nil?
+
+    ships = MissionShip.where(mission_team:).pluck(:vehicle_id, :model_id)
+    stationed = fleet_task_force_vehicles.accepted.joins(:vehicle).pluck(:vehicle_id, "vehicles.model_id")
+    return true if ships.any? { |vehicle_id, _| vehicle_id.nil? }
+
+    ships.sort_by(&:to_s) != stationed.select { |_, model_id| Model.find_by(id: model_id)&.in_game? }.sort_by(&:to_s)
   end
 
   # Whether a ship of the lineup goes out with an op: it is still stationed
@@ -117,7 +145,12 @@ class FleetTaskForce < ApplicationRecord
   end
 
   private def create_team!
-    create_mission_team!(title: name, position: 0).tap { sync_lineup! }
+    self.class.transaction(requires_new: true) { create_mission_team!(title: name, position: 0) }
+    sync_lineup!
+    mission_team
+  rescue ActiveRecord::RecordNotUnique
+    # Another request made it first.
+    reload_mission_team
   end
 
   private def rename_team

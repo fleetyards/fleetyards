@@ -148,4 +148,25 @@ class FleetTeamFromTaskForceTest < ActionDispatch::IntegrationTest
     assert_equal past.starts_at.utc.iso8601, fielded[@ready.vehicle_id]
     assert_nil fielded[@drydock.vehicle_id]
   end
+
+  test "a task force whose lineup was never built still fields its ships with pilot seats" do
+    @task_force.mission_team.destroy!
+    event = create(:fleet_event, :open, fleet: @fleet, created_by: @admin)
+
+    build_team(event)
+
+    assert_response :created
+    ship = event.fleet_event_teams.sole.fleet_event_ships.sole
+    assert_equal ["pilot"], ship.fleet_event_slots.map(&:role)
+  end
+
+  test "an event ship keeps quiet about an owner who hides their ships" do
+    @owner.update!(hide_owner: true)
+    event = create(:fleet_event, :open, fleet: @fleet, created_by: @admin)
+
+    build_team(event)
+
+    assert_response :created
+    assert_nil response.parsed_body["ships"].sole["ownerSignedUp"]
+  end
 end

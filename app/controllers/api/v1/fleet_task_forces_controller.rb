@@ -29,6 +29,13 @@ module Api
       def show
         authorize! @fleet_task_force, context: {fleet: @fleet}
 
+        # A hangar's bulk delete or a model entering the game changes what
+        # the lineup should hold without touching the stationed rows.
+        if @fleet_task_force.lineup_stale?
+          @fleet_task_force.sync_lineup!
+          @fleet_task_force.reload
+        end
+
         @last_fielded_at = last_fielded_at([@fleet_task_force])
         @deployments = deployments
       end
