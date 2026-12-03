@@ -109,6 +109,25 @@ class Api::V1::HangarInventoryItemsIndexTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "GET /hangar/inventories/:slug/items sorts by quantity and by quality" do
+    create(:inventory_item, inventory: @inventory, name: "Gold", quantity: 0.606, quality: 786)
+    create(:inventory_item, inventory: @inventory, name: "Gold", quantity: 0.36, quality: 120)
+    create(:inventory_item, inventory: @inventory, name: "Gold", quantity: 1.5, quality: 400)
+    sign_in @user
+
+    assert_api_response :get, 200,
+      path_params: {hangarInventorySlug: @inventory.slug},
+      params: {q: {s: "quantity desc"}} do
+      assert_equal [1.5, 0.606, 0.36], parsed_body["items"].map { |item| item["quantity"] }
+    end
+
+    assert_api_response :get, 200,
+      path_params: {hangarInventorySlug: @inventory.slug},
+      params: {q: {s: "quality asc"}} do
+      assert_equal [120, 400, 786], parsed_body["items"].map { |item| item["quality"] }
+    end
+  end
+
   test "GET /hangar/inventories/:slug/items returns 404 for another user's inventory" do
     sign_in @other_user
 

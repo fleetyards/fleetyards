@@ -105,4 +105,75 @@ describe("useInventoryStockList", () => {
     expect(namesFor(items, { qualityLteq: "500" })).toEqual(["Worn"]);
     expect(namesFor(items)).toEqual(["Unrated", "Worn"]);
   });
+
+  describe("sorting", () => {
+    const items = () => [
+      stock({ name: "Titanium", category: "component", netQuantity: 5 }),
+      stock({ name: "Gold", quality: 786, netQuantity: 0.606 }),
+      stock({ name: "agricium", qualityMin: 100, qualityMax: 900 }),
+      stock({ name: "Unrated", netQuantity: 12 }),
+    ];
+
+    it("keeps the server's order without a sort", () => {
+      expect(namesFor(items())).toEqual([
+        "Titanium",
+        "Gold",
+        "agricium",
+        "Unrated",
+      ]);
+    });
+
+    it("sorts by name either way, ignoring case", () => {
+      expect(namesFor(items(), { s: "name asc" })).toEqual([
+        "agricium",
+        "Gold",
+        "Titanium",
+        "Unrated",
+      ]);
+      expect(namesFor(items(), { s: "name desc" })).toEqual([
+        "Unrated",
+        "Titanium",
+        "Gold",
+        "agricium",
+      ]);
+    });
+
+    it("sorts by quantity as a number", () => {
+      expect(namesFor(items(), { s: "netQuantity desc" })).toEqual([
+        "Unrated",
+        "agricium",
+        "Titanium",
+        "Gold",
+      ]);
+    });
+
+    it("sorts a range by its best grade and keeps ungraded rows last", () => {
+      expect(namesFor(items(), { s: "quality desc" })).toEqual([
+        "agricium",
+        "Gold",
+        "Titanium",
+        "Unrated",
+      ]);
+      expect(namesFor(items(), { s: "quality asc" })).toEqual([
+        "Gold",
+        "agricium",
+        "Titanium",
+        "Unrated",
+      ]);
+    });
+
+    it("sorts by category", () => {
+      expect(namesFor(items(), { s: "category desc" })[0]).toBe("Titanium");
+    });
+
+    it("ignores a field it does not know", () => {
+      expect(namesFor(items(), { s: "createdAt asc" })[0]).toBe("Titanium");
+    });
+
+    it("applies the filters before sorting", () => {
+      expect(
+        namesFor(items(), { s: "name desc", categoryEq: "commodity" }),
+      ).toEqual(["Unrated", "Gold", "agricium"]);
+    });
+  });
 });

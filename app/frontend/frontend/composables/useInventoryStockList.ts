@@ -3,7 +3,7 @@ import type { InventoryStockRecord } from "@/frontend/types/logistics";
 
 /**
  * The stock endpoints carry a position id to key rows on, but still take no
- * filter parameters, so the filtering is derived from the current route query
+ * filter or sort parameters, so both are derived from the current route query
  * here.
  */
 export const useInventoryStockList = (
@@ -57,7 +57,63 @@ export const useInventoryStockList = (
     });
   });
 
+  const sortedStockRecords = computed<InventoryStockRecord[]>(() => {
+    const [field, direction] = String(route.query.s || "").split(" ");
+    const compare = field ? STOCK_COMPARATORS[field] : undefined;
+
+    if (!compare) {
+      return filteredStockRecords.value;
+    }
+
+    const sign = direction === "desc" ? -1 : 1;
+
+    return [...filteredStockRecords.value].sort((a, b) => {
+      // Rows with nothing to compare stay at the bottom whichever way the
+      // column is sorted, rather than jumping from the top to the bottom.
+      const missingA = compare.value(a) == null;
+      const missingB = compare.value(b) == null;
+
+      if (missingA || missingB) {
+        return Number(missingA) - Number(missingB);
+      }
+
+      return sign * compare.compare(a, b);
+    });
+  });
+
   return {
-    stockRecords: filteredStockRecords,
+    stockRecords: sortedStockRecords,
   };
+};
+
+type StockComparator = {
+  value: (record: InventoryStockRecord) => string | number | null | undefined;
+  compare: (a: InventoryStockRecord, b: InventoryStockRecord) => number;
+};
+
+const byText = (
+  value: (record: InventoryStockRecord) => string | null | undefined,
+): StockComparator => ({
+  value,
+  compare: (a, b) =>
+    String(value(a)).localeCompare(String(value(b)), undefined, {
+      sensitivity: "base",
+      numeric: true,
+    }),
+});
+
+const byNumber = (
+  value: (record: InventoryStockRecord) => number | null | undefined,
+): StockComparator => ({
+  value,
+  compare: (a, b) => Number(value(a)) - Number(value(b)),
+});
+
+// Keyed by the `s` field the table headers write. A merged row carries a
+// quality range rather than one grade, and sorts by its best.
+const STOCK_COMPARATORS: Record<string, StockComparator> = {
+  name: byText((record) => record.name),
+  category: byText((record) => record.category),
+  quality: byNumber((record) => record.quality ?? record.qualityMax),
+  netQuantity: byNumber((record) => Number(record.netQuantity)),
 };
