@@ -16,6 +16,17 @@
       "search": "查找地点",
       "noMatches": "没有叫这个名字的地点。",
       "reframe": "重新居中",
+      "hangar": {
+        "toggle": "你的舰船",
+        "ships": {
+          "one": "你的 %{count} 艘舰船",
+          "other": "你的 %{count} 艘舰船"
+        },
+        "lastSeen": "你上次飞行结束的地点",
+        "title": "你在此处的舰船",
+        "lastSeenHere": "你上次飞行在此结束",
+        "synced": "由游戏同步设置"
+      },
       "route": {
         "ship": "舰船",
         "drive": "量子引擎",

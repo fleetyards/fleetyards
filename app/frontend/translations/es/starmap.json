@@ -16,6 +16,17 @@
       "search": "Buscar un lugar",
       "noMatches": "Ningún lugar se llama así.",
       "reframe": "Recentrar",
+      "hangar": {
+        "toggle": "Tus naves",
+        "ships": {
+          "one": "%{count} de tus naves",
+          "other": "%{count} de tus naves"
+        },
+        "lastSeen": "Donde terminó tu último vuelo",
+        "title": "Tus naves aquí",
+        "lastSeenHere": "Tu último vuelo terminó aquí",
+        "synced": "Fijado por la sincronización del juego"
+      },
       "route": {
         "ship": "Nave",
         "drive": "Motor cuántico",

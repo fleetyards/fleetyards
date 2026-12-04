@@ -1,3 +1,4 @@
+import { nextTick, ref } from "vue";
 import { mountWithDefaults } from "@/shared/utils/TestUtils";
 
 const webglAvailable = vi.hoisted(() => vi.fn(() => true));
@@ -26,13 +27,57 @@ vi.mock("@tresjs/cientos", () => ({
   Html: { template: "<div />" },
 }));
 
-const { default: Starmap } = await import("./index.vue");
+const { useHangarStarmap, useLocations } = vi.hoisted(() => ({
+  useHangarStarmap: vi.fn(),
+  useLocations: vi.fn(),
+}));
 
-const mount = () => mountWithDefaults<typeof Starmap>(Starmap, {});
+vi.mock("@/services/fyApi", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/services/fyApi")>()),
+  useHangarStarmap,
+  useLocations,
+}));
+
+const { LocationKindEnum } = await import("@/services/fyApi");
+const { default: Starmap } = await import("./index.vue");
+const { default: StarmapScene } = await import("./Scene.vue");
+
+const stanton = {
+  id: "stanton",
+  name: "Stanton",
+  slug: "stanton",
+  kind: LocationKindEnum.SYSTEM,
+  parentName: null,
+};
+
+const hangar = {
+  ships: [
+    {
+      vehicleId: "v1",
+      name: "Jolly Roger",
+      modelName: "Cutlass Black",
+      modelSlug: "cutlass-black",
+      locationSyncedAt: "2026-12-04T19:38:00Z",
+      location: { ...stanton, id: "lorville", name: "Lorville" },
+      path: ["lorville", "hurston", "stanton"],
+    },
+  ],
+  lastSeen: null,
+};
+
+const mount = ({ signedIn = false } = {}) =>
+  mountWithDefaults<typeof Starmap>(Starmap, {
+    initialState: signedIn ? { session: { authenticated: true } } : {},
+  });
 
 describe("Starmap", () => {
   // The map's view controls go into the app's header.
   beforeEach(() => {
+    useHangarStarmap.mockReturnValue({ data: ref(undefined) });
+    useLocations.mockReturnValue({
+      data: ref({ items: [] }),
+      isLoading: ref(false),
+    });
     mobile.value = false;
     webglAvailable.mockReturnValue(true);
     document.body.innerHTML = '<div id="header-right"></div>';
@@ -73,5 +118,50 @@ describe("Starmap", () => {
     expect(wrapper.find("[data-test='webgl-fallback']").exists()).toBe(true);
     expect(wrapper.find("[data-test='canvas']").exists()).toBe(false);
     expect(inHeader("[data-test='starmap-reset']")).toBeNull();
+  });
+
+  describe("with the reader's own ships", () => {
+    beforeEach(() => {
+      useHangarStarmap.mockReturnValue({ data: ref(hangar) });
+      useLocations.mockReturnValue({
+        data: ref({ items: [stanton] }),
+        isLoading: ref(false),
+      });
+    });
+
+    it("marks the system their ships are in, with a control to hide them", async () => {
+      const wrapper = await mount({ signedIn: true });
+      const scene = wrapper.findComponent(StarmapScene);
+
+      expect([...scene.props("marks")]).toEqual([
+        ["stanton", { ships: 1, lastSeen: false }],
+      ]);
+
+      (inHeader("[data-test='starmap-hangar-toggle']") as HTMLElement).click();
+      await nextTick();
+
+      expect(scene.props("marks").size).toBe(0);
+    });
+
+    it("lists the ships in the picked system on its card", async () => {
+      const wrapper = await mount({ signedIn: true });
+      const system = wrapper
+        .findComponent(StarmapScene)
+        .props("scene")
+        .items.find((item: { key: string }) => item.key === "stanton");
+
+      wrapper.findComponent(StarmapScene).vm.$emit("focus", system);
+      await nextTick();
+
+      const held = wrapper.find("[data-test='starmap-held']");
+      expect(held.text()).toContain("Jolly Roger");
+      expect(held.text()).toContain("Lorville");
+    });
+
+    it("offers no ship control to a reader who is not signed in", async () => {
+      await mount();
+
+      expect(inHeader("[data-test='starmap-hangar-toggle']")).toBeNull();
+    });
   });
 });

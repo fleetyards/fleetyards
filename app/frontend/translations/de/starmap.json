@@ -16,6 +16,17 @@
       "search": "Ort finden",
       "noMatches": "Kein Ort trägt diesen Namen.",
       "reframe": "Zentrieren",
+      "hangar": {
+        "toggle": "Deine Schiffe",
+        "ships": {
+          "one": "Eines deiner Schiffe",
+          "other": "%{count} deiner Schiffe"
+        },
+        "lastSeen": "Wo dein letzter Flug endete",
+        "title": "Deine Schiffe hier",
+        "lastSeenHere": "Dein letzter Flug endete hier",
+        "synced": "Vom Spiel-Sync gesetzt"
+      },
       "route": {
         "ship": "Schiff",
         "drive": "Quantenantrieb",

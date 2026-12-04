@@ -16,6 +16,17 @@
       "search": "Find a place",
       "noMatches": "Nothing here goes by that name.",
       "reframe": "Recentre",
+      "hangar": {
+        "toggle": "Your ships",
+        "ships": {
+          "one": "%{count} of your ships",
+          "other": "%{count} of your ships"
+        },
+        "lastSeen": "Where your last flight ended",
+        "title": "Your ships here",
+        "lastSeenHere": "Your last flight ended here",
+        "synced": "Set by the game sync"
+      },
       "route": {
         "ship": "Ship",
         "drive": "Quantum drive",
