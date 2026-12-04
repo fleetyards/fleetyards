@@ -179,5 +179,28 @@ module GameSync
       assert_not import(contract_allowed: true).contract_stored
       assert_equal "Keep me", @user.reload.game_state.contract["title"]
     end
+
+    test "a late session does not overwrite a location the owner typed after it" do
+      @vehicle.update!(location: "Area18")
+
+      import([session(ended_at: 1.hour.ago.iso8601, left_at: {id: "l", display_name: "Lorville"})])
+
+      assert_equal "Area18", @vehicle.reload.location
+    end
+
+    test "a session newer than the owner's typed location moves the ship" do
+      @vehicle.update!(location: "Area18")
+      @vehicle.update_column(:updated_at, 2.hours.ago)
+
+      import([session(ended_at: 1.hour.ago.iso8601, left_at: {id: "l", display_name: "Lorville"})])
+
+      assert_equal @lorville.id, @vehicle.reload.location_id
+    end
+
+    test "a session without an end leaves the location alone" do
+      import([session(ended_at: nil, left_at: {id: "l", display_name: "Lorville"})])
+
+      assert_nil @vehicle.reload.location_id
+    end
   end
 end

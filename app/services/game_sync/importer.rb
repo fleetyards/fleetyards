@@ -104,7 +104,9 @@ module GameSync
     end
 
     # A test build keeps its own hangar, so only live says where a ship sits.
-    # A session older than the location already synced does not move it back.
+    # A session older than the location already there does not move it back:
+    # older than the last synced one, or older than the owner's last edit of a
+    # location they typed. A session without an end has no time to compare.
     private def update_location(vehicle, session)
       return if @channel != "live" || session[:left_at].blank?
 
@@ -112,10 +114,18 @@ module GameSync
       @unmatched_locations.concat(result.unmatched.map { |node| node.slice(:id, :display_name) })
       return if result.location.nil?
 
-      left_at = time(session[:ended_at]) || Time.current
-      return if vehicle.location_synced_at && vehicle.location_synced_at > left_at
+      left_at = time(session[:ended_at])
+      return if left_at.nil? || newer_location?(vehicle, left_at)
 
       vehicle.update(location: result.location.name, location_id: result.location.id, location_synced_at: left_at)
+    end
+
+    private def newer_location?(vehicle, left_at)
+      if vehicle.location_synced_at
+        vehicle.location_synced_at > left_at
+      else
+        vehicle.location.present? && vehicle.updated_at > left_at
+      end
     end
 
     private def store_wallet(wallet)
