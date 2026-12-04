@@ -1027,4 +1027,26 @@ class VehicleModelImageTest < ActiveSupport::TestCase
 
     vehicle.destroy!
   end
+
+  test "editing the location by hand forgets that the game sync set it" do
+    location = create(:location)
+    vehicle = create(:vehicle)
+    vehicle.update!(location_id: location.id, location_synced_at: Time.current)
+
+    assert_not_nil vehicle.reload.location_synced_at
+
+    vehicle.update!(location: "Parked behind the hab")
+
+    assert_nil vehicle.reload.location_synced_at
+  end
+
+  test "saving other attributes keeps the location sync mark" do
+    location = create(:location)
+    vehicle = create(:vehicle)
+    vehicle.update!(location_id: location.id, location_synced_at: Time.current)
+
+    vehicle.update!(name: "Endeavour")
+
+    assert_not_nil vehicle.reload.location_synced_at
+  end
 end

@@ -70,6 +70,8 @@ class User < ApplicationRecord
 
   before_destroy :delete_vehicles
   has_many :vehicles, dependent: :destroy
+  # Removed by the foreign key's cascade.
+  has_one :game_state, class_name: "UserGameState", dependent: nil
   has_many :purchased_vehicles,
     -> { where(wanted: false) },
     class_name: "Vehicle",

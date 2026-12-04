@@ -59,4 +59,25 @@ class VehicleLogEntryTest < ActiveSupport::TestCase
       Vehicle.delete_with_dependents([vehicle.id])
     end
   end
+
+  test "without_test_channels keeps manual and live entries and drops PTU ones" do
+    vehicle = create(:vehicle)
+    manual = create(:vehicle_log_entry, vehicle:)
+    live = create(:vehicle_log_entry, :game_sync, vehicle:)
+    ptu = create(:vehicle_log_entry, :game_sync, vehicle:, channel: "ptu")
+
+    entries = vehicle.log_entries.without_test_channels
+
+    assert_includes entries, manual
+    assert_includes entries, live
+    assert_not_includes entries, ptu
+  end
+
+  test "a session ID is only used once per vehicle" do
+    entry = create(:vehicle_log_entry, :game_sync)
+
+    assert_raises(ActiveRecord::RecordNotUnique) do
+      create(:vehicle_log_entry, :game_sync, vehicle: entry.vehicle, external_id: entry.external_id)
+    end
+  end
 end

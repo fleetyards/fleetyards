@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_150100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_130200) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "hstore"
   enable_extension "pg_catalog.plpgsql"
@@ -3430,6 +3430,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_150100) do
     t.index ["user_id", "blueprint_id"], name: "index_user_blueprints_on_user_and_blueprint", unique: true
   end
 
+  create_table "user_game_states", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.bigint "uec_balance"
+    t.datetime "uec_balance_at"
+    t.jsonb "contract"
+    t.datetime "contract_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_user_game_states_on_user_id", unique: true
+  end
+
   create_table "users", id: :uuid, default: -> { "public.gen_random_uuid()" }, force: :cascade do |t|
     t.string "locale", limit: 255
     t.string "username", limit: 255, default: "", null: false
@@ -3574,6 +3585,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_150100) do
     t.boolean "public", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "source", default: 0, null: false
+    t.uuid "external_id"
+    t.integer "channel"
+    t.jsonb "data"
+    t.index ["source"], name: "index_vehicle_log_entries_on_source", where: "(source <> 0)"
+    t.index ["vehicle_id", "external_id"], name: "index_vehicle_log_entries_on_vehicle_id_and_external_id", unique: true, where: "(external_id IS NOT NULL)"
     t.index ["vehicle_id", "logged_at"], name: "index_vehicle_log_entries_on_vehicle_id_and_logged_at"
   end
 
@@ -3659,6 +3676,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_150100) do
     t.boolean "rsi_pledge_lifetime_insurance"
     t.integer "rsi_pledge_insurance_months"
     t.jsonb "snub_craft_swaps"
+    t.datetime "location_synced_at"
     t.index ["hidden", "loaner", "wanted"], name: "index_vehicles_on_hidden_and_loaner_and_wanted"
     t.index ["launch_port_location_id"], name: "index_vehicles_on_launch_port_location_id"
     t.index ["location_id"], name: "index_vehicles_on_location_id"
@@ -3987,6 +4005,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_150100) do
   add_foreign_key "trade_routes", "terminals", column: "origin_terminal_id", on_delete: :cascade
   add_foreign_key "user_blueprints", "blueprints", on_delete: :cascade
   add_foreign_key "user_blueprints", "users", on_delete: :cascade
+  add_foreign_key "user_game_states", "users", on_delete: :cascade
   add_foreign_key "users", "fleets", column: "supported_fleet_id", on_delete: :nullify
   add_foreign_key "users", "locations", column: "current_location_id", on_delete: :nullify
   add_foreign_key "users", "outfits", column: "default_outfit_id", on_delete: :nullify

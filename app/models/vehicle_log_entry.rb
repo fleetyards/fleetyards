@@ -5,7 +5,17 @@ class VehicleLogEntry < ApplicationRecord
   # vehicle's broadcasts and fleet update for every entry written.
   belongs_to :vehicle
 
+  enum :source, {manual: 0, game_sync: 1}, prefix: true
+  enum :channel, {live: 0, ptu: 1, eptu: 2}, prefix: true
+
+  SOURCES = sources.keys.freeze
+  CHANNELS = channels.keys.freeze
+  # Test builds keep their own hangar, so their sessions stay out of the log
+  # unless asked for.
+  TEST_CHANNELS = %w[ptu eptu].freeze
+
   scope :public_entries, -> { where(public: true) }
+  scope :without_test_channels, -> { where(channel: nil).or(where.not(channel: TEST_CHANNELS)) }
   scope :chronological, -> { order(logged_at: :desc, created_at: :desc) }
 
   before_validation -> { self.logged_at ||= Time.current }, on: :create

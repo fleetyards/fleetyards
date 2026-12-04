@@ -10,5 +10,11 @@ FactoryBot.define do
     trait :public do
       public { true }
     end
+
+    trait :game_sync do
+      source { "game_sync" }
+      external_id { SecureRandom.uuid }
+      channel { "live" }
+    end
   end
 end

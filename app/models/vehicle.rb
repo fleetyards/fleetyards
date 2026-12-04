@@ -106,6 +106,10 @@ class Vehicle < ApplicationRecord
   # hangar saying where a ship is parked is an invitation.
   links_location :location
   validates :linked_location, presence: true, if: :location_id?
+  # Set when the game sync wrote the location, so removing synced data leaves a
+  # location the owner typed alone.
+  before_save :forget_location_sync,
+    if: -> { (will_save_change_to_location? || will_save_change_to_location_id?) && !will_save_change_to_location_synced_at? }
   validates :image, no_vector_image: true
 
   # The dedication plaque. Unlike `location` it is public with the vehicle: a
@@ -1292,6 +1296,10 @@ class Vehicle < ApplicationRecord
 
   private def drop_dedication_verse
     self.dedication_verse = nil
+  end
+
+  private def forget_location_sync
+    self.location_synced_at = nil
   end
 
   protected def nil_if_blank
