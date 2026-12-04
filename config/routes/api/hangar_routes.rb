@@ -22,6 +22,7 @@ resource :hangar, only: %i[show destroy] do
   post "game-sync", to: "hangar_game_syncs#create"
   delete "game-sync", to: "hangar_game_syncs#destroy"
   get "game-state", to: "hangar_game_states#show"
+  get "starmap", to: "hangar_starmaps#show"
 
   put "move-all-ingame-to-wishlist", to: "hangars#move_all_ingame_to_wishlist"
 

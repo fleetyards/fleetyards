@@ -18348,6 +18348,35 @@ paths:
           "$ref": "#/components/responses/SchemaValidationError"
     parameters:
     - "$ref": "#/components/parameters/ScDataSourceParameter"
+  "/hangar/starmap":
+    get:
+      summary: Where the hangar's ships are and where the player was last seen
+      tags:
+      - Hangar
+      operationId: hangarStarmap
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - hangar
+        - hangar:read
+      - OpenId:
+        - hangar
+        - hangar:read
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/HangarStarmap"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+    parameters:
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
   "/hangar/stats":
     get:
       summary: Your Hangar Stats
@@ -45867,6 +45896,85 @@ components:
       - shareUrl
       additionalProperties: false
       title: HangarShare
+    HangarStarmap:
+      type: object
+      properties:
+        ships:
+          type: array
+          items:
+            "$ref": "#/components/schemas/HangarStarmapShip"
+        lastSeen:
+          anyOf:
+          - "$ref": "#/components/schemas/HangarStarmapLastSeen"
+          - type: 'null'
+      additionalProperties: false
+      required:
+      - ships
+      - lastSeen
+      title: HangarStarmap
+    HangarStarmapLastSeen:
+      type: object
+      properties:
+        location:
+          "$ref": "#/components/schemas/LocationLink"
+        path:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: The place and every place it lies in, nearest first
+        at:
+          type: string
+          format: date-time
+      additionalProperties: false
+      required:
+      - location
+      - path
+      - at
+      title: HangarStarmapLastSeen
+    HangarStarmapShip:
+      type: object
+      properties:
+        vehicleId:
+          type: string
+          format: uuid
+        name:
+          type:
+          - string
+          - 'null'
+        modelName:
+          type:
+          - string
+          - 'null'
+        modelSlug:
+          type:
+          - string
+          - 'null'
+        locationSyncedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: When the game sync set the place; null where the owner set
+            it
+        location:
+          "$ref": "#/components/schemas/LocationLink"
+        path:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: The place and every place it lies in, nearest first
+      additionalProperties: false
+      required:
+      - vehicleId
+      - name
+      - modelName
+      - modelSlug
+      - locationSyncedAt
+      - location
+      - path
+      title: HangarStarmapShip
     HangarStats:
       type: object
       properties:
