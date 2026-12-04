@@ -19,6 +19,9 @@ resource :hangar, only: %i[show destroy] do
   get "blueprint-missions", to: "hangar_blueprint_missions#index"
   put "blueprint-imports/match", to: "hangar_blueprint_imports#match"
   put "blueprint-imports", to: "hangar_blueprint_imports#create"
+  post "game-sync", to: "hangar_game_syncs#create"
+  delete "game-sync", to: "hangar_game_syncs#destroy"
+  get "game-state", to: "hangar_game_states#show"
 
   put "move-all-ingame-to-wishlist", to: "hangars#move_all_ingame_to_wishlist"
 
