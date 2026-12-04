@@ -1,4 +1,6 @@
 import { nextTick, ref } from "vue";
+import type { StarmapMark } from "./hangar";
+import type { StarmapItem } from "./layout";
 import { mountWithDefaults } from "@/shared/utils/TestUtils";
 
 const webglAvailable = vi.hoisted(() => vi.fn(() => true));
@@ -64,6 +66,9 @@ const hangar = {
   ],
   lastSeen: null,
 };
+
+const marksOf = (scene: { props: (name: "marks") => unknown }) =>
+  scene.props("marks") as Map<string, StarmapMark>;
 
 const mount = ({ signedIn = false } = {}) =>
   mountWithDefaults<typeof Starmap>(Starmap, {
@@ -133,22 +138,22 @@ describe("Starmap", () => {
       const wrapper = await mount({ signedIn: true });
       const scene = wrapper.findComponent(StarmapScene);
 
-      expect([...scene.props("marks")]).toEqual([
+      expect([...marksOf(scene)]).toEqual([
         ["stanton", { ships: 1, lastSeen: false }],
       ]);
 
       (inHeader("[data-test='starmap-hangar-toggle']") as HTMLElement).click();
       await nextTick();
 
-      expect(scene.props("marks").size).toBe(0);
+      expect(marksOf(scene).size).toBe(0);
     });
 
     it("lists the ships in the picked system on its card", async () => {
       const wrapper = await mount({ signedIn: true });
-      const system = wrapper
-        .findComponent(StarmapScene)
-        .props("scene")
-        .items.find((item: { key: string }) => item.key === "stanton");
+      const scene = wrapper.findComponent(StarmapScene).props("scene") as {
+        items: StarmapItem[];
+      };
+      const system = scene.items.find((item) => item.key === "stanton");
 
       wrapper.findComponent(StarmapScene).vm.$emit("focus", system);
       await nextTick();
