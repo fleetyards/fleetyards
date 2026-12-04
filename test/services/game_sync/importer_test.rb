@@ -1,0 +1,183 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+module GameSync
+  class ImporterTest < ActiveSupport::TestCase
+    setup do
+      @user = create(:user)
+      @model = create(:model, sc_key: "drak_cutlass_black")
+      @vehicle = create(:vehicle, user: @user, model: @model)
+      @lorville = create(:location, name: "Lorville", kind: "city")
+    end
+
+    def session(**overrides)
+      {
+        id: SecureRandom.uuid,
+        class_name: "DRAK_Cutlass_Black",
+        crew_role: "pilot",
+        started_at: "2026-12-04T18:00:00Z",
+        ended_at: "2026-12-04T19:38:00Z",
+        start_location: {id: "a", display_name: "Lorville"},
+        end_location: {id: "b", display_name: "Port Tressler"}
+      }.merge(overrides)
+    end
+
+    def import(sessions = [], channel: "live", **options)
+      Importer.new(user: @user, channel:, game_version: "5.0.203", **options.slice(:wallet_allowed, :contract_allowed))
+        .call(sessions:, **options.except(:wallet_allowed, :contract_allowed))
+    end
+
+    test "logs a session into the only hangar ship of that model as a private entry" do
+      data = session
+      result = import([data]).sessions.first
+
+      assert_equal "logged", result.outcome
+      assert_equal @vehicle.id, result.vehicle_id
+
+      entry = VehicleLogEntry.find(result.log_entry_id)
+
+      assert_predicate entry, :source_game_sync?
+      assert_predicate entry, :channel_live?
+      assert_not entry.public?
+      assert_equal data[:id], entry.external_id
+      assert_equal Time.zone.parse("2026-12-04T19:38:00Z"), entry.logged_at
+      assert_equal "Flight: Lorville → Port Tressler, 1 h 38 min", entry.title
+      assert_equal "5.0.203", entry.data["game_version"]
+    end
+
+    test "a resent session is logged once" do
+      data = session
+
+      first = import([data]).sessions.first
+
+      assert_no_difference -> { VehicleLogEntry.count } do
+        again = import([data]).sessions.first
+
+        assert_equal "logged", again.outcome
+        assert_equal first.log_entry_id, again.log_entry_id
+      end
+    end
+
+    test "asks which ship when the hangar holds several of the model" do
+      second = create(:vehicle, user: @user, model: @model)
+
+      result = import([session]).sessions.first
+
+      assert_equal "ambiguous", result.outcome
+      assert_equal [@vehicle.id, second.id].sort, result.vehicle_ids.sort
+    end
+
+    test "logs into the ship the player picked" do
+      second = create(:vehicle, user: @user, model: @model)
+
+      result = import([session(vehicle_id: second.id)]).sessions.first
+
+      assert_equal "logged", result.outcome
+      assert_equal second.id, result.vehicle_id
+    end
+
+    test "never logs into another player's ship" do
+      stranger = create(:vehicle, model: @model)
+      create(:vehicle, user: @user, model: @model)
+
+      result = import([session(vehicle_id: stranger.id)]).sessions.first
+
+      assert_equal "ambiguous", result.outcome
+      assert_not_includes result.vehicle_ids, stranger.id
+    end
+
+    test "suggests a ship the hangar does not hold, and says when it is held as a loaner" do
+      other = create(:model, sc_key: "rsi_aurora_mr")
+
+      result = import([session(class_name: "RSI_Aurora_MR")]).sessions.first
+
+      assert_equal "not_in_hangar", result.outcome
+      assert_equal other.id, result.model_id
+      assert_not result.held_as_loaner
+
+      create(:vehicle, :loaner, user: @user, model: other)
+
+      assert import([session(class_name: "RSI_Aurora_MR")]).sessions.first.held_as_loaner
+    end
+
+    test "wishlist ships are not the hangar" do
+      @vehicle.update!(wanted: true)
+
+      assert_equal "not_in_hangar", import([session]).sessions.first.outcome
+    end
+
+    test "reports a class name no model is known for" do
+      assert_equal "unmatched", import([session(class_name: "XNAA_SanTokYai")]).sessions.first.outcome
+    end
+
+    test "refuses a session whose id is not a UUID without touching the owner's entries" do
+      create(:vehicle_log_entry, vehicle: @vehicle)
+
+      assert_no_difference -> { VehicleLogEntry.count } do
+        assert_equal "invalid", import([session(id: "not-a-uuid")]).sessions.first.outcome
+      end
+    end
+
+    test "sets where the ship was left on a live session" do
+      import([session(left_at: {id: "x", display_name: "Lorville", hierarchy: []})])
+
+      @vehicle.reload
+
+      assert_equal @lorville.id, @vehicle.location_id
+      assert_equal "Lorville", @vehicle.location
+      assert_equal Time.zone.parse("2026-12-04T19:38:00Z"), @vehicle.location_synced_at
+    end
+
+    test "a test build session leaves the live ship's location alone but is logged" do
+      result = import([session(left_at: {id: "x", display_name: "Lorville"})], channel: "ptu").sessions.first
+
+      assert_equal "logged", result.outcome
+      assert_predicate VehicleLogEntry.find(result.log_entry_id), :channel_ptu?
+      assert_nil @vehicle.reload.location_id
+    end
+
+    test "an older session does not move the ship back" do
+      port = create(:location, name: "Port Tressler", kind: "station")
+      import([session(left_at: {id: "p", display_name: "Port Tressler"})])
+      import([session(ended_at: "2026-12-04T10:00:00Z", left_at: {id: "l", display_name: "Lorville"})])
+
+      assert_equal port.id, @vehicle.reload.location_id
+    end
+
+    test "returns the levels of a left-at place it could not resolve" do
+      result = import([session(left_at: {id: "h4", display_name: "Hangar 04", hierarchy: [{id: "l", display_name: "Lorville"}]})])
+
+      assert_equal [{id: "h4", display_name: "Hangar 04"}], result.unmatched_locations
+    end
+
+    test "stores the wallet only when the token allows it, and never an older one" do
+      assert_not import(wallet: {uec_balance: 10, at: "2026-12-04T12:00:00Z"}).wallet_stored
+      assert_nil @user.reload.game_state
+
+      assert import(wallet: {uec_balance: 500, at: "2026-12-04T12:00:00Z"}, wallet_allowed: true).wallet_stored
+      import(wallet: {uec_balance: 100, at: "2026-12-04T11:00:00Z"}, wallet_allowed: true)
+
+      assert_equal 500, @user.reload.game_state.uec_balance
+    end
+
+    test "stores the tracked contract and clears it when the player tracks none" do
+      contract = {contract_id: "c1", title: "Deliver cargo", objectives_completed: 1, objectives_total: 3, at: "2026-12-04T12:00:00Z"}
+
+      assert import(contract:, contract_given: true, contract_allowed: true).contract_stored
+      assert_equal "Deliver cargo", @user.reload.game_state.contract["title"]
+      assert_not @user.game_state.contract.key?("at")
+
+      import(contract: nil, contract_given: true, contract_allowed: true)
+
+      assert_nil @user.reload.game_state.contract
+    end
+
+    test "leaves the contract alone when the batch does not mention it" do
+      create(:user_game_state, user: @user, contract: {"title" => "Keep me"}, contract_at: 1.hour.ago)
+
+      assert_not import(contract_allowed: true).contract_stored
+      assert_equal "Keep me", @user.reload.game_state.contract["title"]
+    end
+  end
+end

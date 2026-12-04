@@ -1,0 +1,10 @@
+---
+it:
+  game_sync:
+    title:
+      route: "Volo: %{from} → %{to}, %{duration}"
+      at: "Volo presso %{place}, %{duration}"
+      plain: "Volo, %{duration}"
+    duration:
+      hours_minutes: "%{hours} h %{minutes} min"
+      minutes: "%{minutes} min"
