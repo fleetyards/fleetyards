@@ -16,6 +16,17 @@
       "search": "Trouver un lieu",
       "noMatches": "Aucun lieu ne porte ce nom.",
       "reframe": "Recentrer",
+      "hangar": {
+        "toggle": "Vos vaisseaux",
+        "ships": {
+          "one": "%{count} de vos vaisseaux",
+          "other": "%{count} de vos vaisseaux"
+        },
+        "lastSeen": "Là où votre dernier vol s'est terminé",
+        "title": "Vos vaisseaux ici",
+        "lastSeenHere": "Votre dernier vol s'est terminé ici",
+        "synced": "Défini par la synchronisation du jeu"
+      },
       "route": {
         "ship": "Vaisseau",
         "drive": "Propulseur quantique",

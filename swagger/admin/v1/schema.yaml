@@ -26122,6 +26122,9 @@ components:
             fleet: Full Fleet Access
             fleet:read: Read Fleet
             fleet:write: Manage Fleet
+            game:write: Write game sessions and ship locations
+            game:wallet: Read aUEC balance from the game
+            game:contract: Read tracked contract from the game
             openid: Authenticate your account
     OpenId:
       type: openIdConnect

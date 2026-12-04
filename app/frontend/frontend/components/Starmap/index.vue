@@ -14,6 +14,7 @@ import { useMobile } from "@/shared/composables/useMobile";
 import { useWebglSupport } from "@/shared/composables/useWebglSupport";
 import { useI18n } from "@/shared/composables/useI18n";
 import { useQueries } from "@tanstack/vue-query";
+import { storeToRefs } from "pinia";
 import { refDebounced } from "@vueuse/core";
 import LocationStatsCard from "@/frontend/components/StatsCard/Location/index.vue";
 import {
@@ -24,7 +25,10 @@ import {
   useLocation,
   useLocationStarmap,
   useLocations,
+  useHangarStarmap,
 } from "@/services/fyApi";
+import { useSessionStore } from "@/frontend/stores/session";
+import { heldAt, starmapMarks } from "./hangar";
 import StarmapScene from "./Scene.vue";
 import StarmapPanel from "./Panel.vue";
 import StarmapRoutePanel from "./RoutePanel.vue";
@@ -42,7 +46,7 @@ import {
   type StarmapScene as Scene,
 } from "./layout";
 
-const { t, toNumber } = useI18n();
+const { t, toNumber, l } = useI18n();
 
 const route = useRoute();
 const router = useRouter();
@@ -419,6 +423,39 @@ const zoomOut = () => sceneRef.value?.zoomStep(1 / 0.6);
 const showLabels = ref(true);
 const showOrbits = ref(true);
 
+// The reader's own ships, where they set or the game sync found where they
+// were left, and where their last synced flight ended.
+const { isAuthenticated } = storeToRefs(useSessionStore());
+
+const { data: hangarStarmap } = useHangarStarmap({
+  query: { enabled: isAuthenticated },
+});
+
+const hasHangarMarks = computed(
+  () =>
+    !!hangarStarmap.value &&
+    (hangarStarmap.value.ships.length > 0 || !!hangarStarmap.value.lastSeen),
+);
+
+const showHangar = ref(true);
+
+// Gated as well as cleared on sign-out: a disabled query still serves its
+// cache.
+const hangarShown = computed(() => isAuthenticated.value && showHangar.value);
+
+const hangarMarks = computed(() =>
+  hangarShown.value && scene.value
+    ? starmapMarks(
+        new Set(scene.value.items.map((item) => item.key)),
+        hangarStarmap.value,
+      )
+    : new Map(),
+);
+
+const held = computed(() =>
+  hangarShown.value ? heldAt(focused.value?.key, hangarStarmap.value) : null,
+);
+
 // The rail starts open where there is room for it beside the map.
 const railOpen = ref(!mobile.value);
 
@@ -601,6 +638,7 @@ watch(
           :show-labels="showLabels"
           :show-orbits="showOrbits"
           :route="sceneRoute"
+          :marks="hangarMarks"
           @focus="onFocus"
           @enter="enter"
           @release="release"
@@ -787,6 +825,19 @@ watch(
               >
                 <i class="fa-light fa-circle-dashed" aria-hidden="true" />
               </button>
+              <button
+                v-if="isAuthenticated && hasHangarMarks"
+                type="button"
+                class="starmap__icon-btn"
+                :class="{ 'starmap__icon-btn--on': showHangar }"
+                :aria-pressed="showHangar"
+                :aria-label="t('starmap.hangar.toggle')"
+                :title="t('starmap.hangar.toggle')"
+                data-test="starmap-hangar-toggle"
+                @click="showHangar = !showHangar"
+              >
+                <i class="fa-light fa-rocket" aria-hidden="true" />
+              </button>
             </div>
             <div
               class="starmap__group"
@@ -839,6 +890,54 @@ watch(
               <div v-for="fact in facts" :key="fact.key">
                 <dt class="starmap__micro">{{ fact.label }}</dt>
                 <dd>{{ fact.value }}</dd>
+              </div>
+            </dl>
+            <dl
+              v-if="held && (held.ships.length || held.lastSeen)"
+              class="starmap__facts starmap__held"
+              data-test="starmap-held"
+            >
+              <div v-if="held.ships.length">
+                <dt class="starmap__micro">{{ t("starmap.hangar.title") }}</dt>
+                <dd>
+                  <ul class="starmap__held-ships">
+                    <li v-for="ship in held.ships" :key="ship.vehicleId">
+                      <img
+                        v-if="ship.angledView?.smallUrl"
+                        :src="ship.angledView.smallUrl"
+                        alt=""
+                        loading="lazy"
+                        class="starmap__held-view"
+                      />
+                      <i
+                        v-else
+                        class="fa-duotone fa-rocket starmap__held-view"
+                        aria-hidden="true"
+                      />
+                      {{
+                        ship.name || ship.modelName || t("starmap.route.ship")
+                      }}
+                      <span class="starmap__held-place">
+                        {{ ship.location.name }}
+                      </span>
+                      <i
+                        v-if="ship.locationSyncedAt"
+                        class="fa-duotone fa-gamepad-modern"
+                        :title="t('starmap.hangar.synced')"
+                        :aria-label="t('starmap.hangar.synced')"
+                      />
+                    </li>
+                  </ul>
+                </dd>
+              </div>
+              <div v-if="held.lastSeen" data-test="starmap-held-last-seen">
+                <dt class="starmap__micro">
+                  {{ t("starmap.hangar.lastSeenHere") }}
+                </dt>
+                <dd>
+                  {{ held.lastSeen.location.name }} ·
+                  {{ l(held.lastSeen.at, "datetime.formats.default") }}
+                </dd>
               </div>
             </dl>
           </div>
@@ -1307,6 +1406,51 @@ $bottom: var(--starmap-bottom);
       line-height: 1.3;
       color: var(--color-lifted);
     }
+  }
+
+  // A whole system can hold a hangar's worth of ships: the list scrolls
+  // rather than pushing the card off the map.
+  &__held {
+    margin-top: 10px;
+
+    > div {
+      min-width: 0;
+    }
+  }
+
+  &__held-ships {
+    max-height: 132px;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+
+    li {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    i {
+      font-size: 11px;
+      color: var(--color-text-dim);
+    }
+  }
+
+  &__held-view {
+    flex: none;
+    width: 32px;
+    height: 18px;
+    object-fit: contain;
+    text-align: center;
+  }
+
+  &__held-place {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 400;
+    color: var(--color-text-dim);
   }
 
   // The frame of the app's popover, which the same card opens in everywhere

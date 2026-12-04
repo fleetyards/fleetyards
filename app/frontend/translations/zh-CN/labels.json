@@ -46,6 +46,10 @@
         "missionsSample": "计数仅涵盖 %{total} 个中的前 %{shown} 个。",
         "people": "在此的好友与舰队成员",
         "peopleFriend": "好友",
+        "myShips": "你在此处的舰船",
+        "myLastFlight": "你上次飞行在此结束",
+        "myShipsSynced": "由游戏同步设置",
+        "myShipsPrivate": "只有你能看到。",
         "peopleUnlisted": "另有 %{count} 人未列出",
         "systemUnavailable": "无法加载此星系。",
         "systemsUnavailable": "无法加载星系。",
@@ -742,6 +746,8 @@
         "totalIngameValue": "机库 aUEC 价值",
         "totalCrew": "船员",
         "totalCargo": "总货物",
+        "uecBalance": "aUEC 余额",
+        "trackedContract": "已追踪合同",
         "largestShip": "最大飞船",
         "smallestShip": "最小飞船",
         "averagePledgePrice": "平均质押价格",
@@ -5339,7 +5345,14 @@
         "stats": "日志",
         "statsEntries": "条目",
         "statsPublic": "公开",
-        "statsSince": "始于"
+        "statsSince": "始于",
+        "fromGame": "来自游戏",
+        "showTestChannels": "显示测试版会话",
+        "gameSync": "游戏同步",
+        "channels": {
+          "ptu": "PTU",
+          "eptu": "EPTU"
+        }
       },
       "vehicleEdit": {
         "tabs": {

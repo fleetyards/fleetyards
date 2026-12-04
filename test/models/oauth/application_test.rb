@@ -204,5 +204,31 @@ module Oauth
       assert_not application.valid?
       assert_includes application.errors.attribute_names, :logo
     end
+
+    test "ensure_overlay! creates the overlay as an approved public client without an owner" do
+      application = Oauth::Application.ensure_overlay!
+
+      assert_predicate application, :persisted?
+      assert_predicate application, :approved?
+      assert_predicate application, :first_party?
+      assert_not application.confidential?
+      assert_nil application.owner
+      assert_equal Oauth::Application::OVERLAY_UID, application.uid
+    end
+
+    test "ensure_overlay! leaves an existing overlay application alone" do
+      first = Oauth::Application.ensure_overlay!
+
+      assert_no_difference -> { Oauth::Application.count } do
+        assert_equal first, Oauth::Application.ensure_overlay!
+      end
+    end
+
+    test "an application somebody registers still needs an owner" do
+      application = build(:oauth_application, owner: nil)
+
+      assert_not application.valid?
+      assert_includes application.errors.attribute_names, :owner
+    end
   end
 end

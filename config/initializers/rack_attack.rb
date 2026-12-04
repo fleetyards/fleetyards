@@ -82,6 +82,15 @@ Rack::Attack.throttle("feedback", limit: 20, period: 1.hour) do |req|
   end
 end
 
+# The overlay uploads when a flight ends and at most every 15 minutes for the
+# wallet and contract, so a few an hour is normal. This bounds a client stuck
+# resending its offline queue in a loop.
+Rack::Attack.throttle("game-sync", limit: 120, period: 1.hour) do |req|
+  if req.path.match?(%r{^(/api)?/v\d+/hangar/game-sync/?$})
+    account_bucket.call(req) || client_ip.call(req)
+  end
+end
+
 # Ko-fi posts one request per payment, which at any plausible volume is a
 # handful a day. The endpoint is unauthenticated by nature -- the token is in
 # the body, so a wrong one still costs a JSON parse -- and this caps what that

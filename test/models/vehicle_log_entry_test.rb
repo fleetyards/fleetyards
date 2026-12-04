@@ -59,4 +59,49 @@ class VehicleLogEntryTest < ActiveSupport::TestCase
       Vehicle.delete_with_dependents([vehicle.id])
     end
   end
+
+  test "without_test_channels keeps manual and live entries and drops PTU ones" do
+    vehicle = create(:vehicle)
+    manual = create(:vehicle_log_entry, vehicle:)
+    live = create(:vehicle_log_entry, :game_sync, vehicle:)
+    ptu = create(:vehicle_log_entry, :game_sync, vehicle:, channel: "ptu")
+
+    entries = vehicle.log_entries.without_test_channels
+
+    assert_includes entries, manual
+    assert_includes entries, live
+    assert_not_includes entries, ptu
+  end
+
+  test "a session ID is only used once per vehicle" do
+    entry = create(:vehicle_log_entry, :game_sync)
+
+    assert_raises(ActiveRecord::RecordNotUnique) do
+      create(:vehicle_log_entry, :game_sync, vehicle: entry.vehicle, external_id: entry.external_id)
+    end
+  end
+
+  test "a synced entry keeps the title its owner wrote" do
+    entry = create(:vehicle_log_entry, :game_sync, title: "Flight, 0 min", data: {"started_at" => "2026-12-04T18:00:00Z"})
+
+    assert_equal "Flight, 0 min", entry.display_title
+
+    entry.update!(title: "Maiden voyage")
+
+    assert_equal "Maiden voyage", entry.reload.display_title
+    assert entry.data["title_edited"]
+  end
+
+  test "saving a synced entry with the title it was shown is not an edit" do
+    data = {"start_location" => {"display_name" => "Lorville"}, "started_at" => "2026-12-04T18:00:00Z", "ended_at" => "2026-12-04T18:30:00Z"}
+    entry = create(:vehicle_log_entry, :game_sync, title: "Flight at Lorville, 30 min", data:)
+
+    I18n.with_locale(:de) { entry.update!(title: entry.display_title, public: true) }
+
+    entry.reload
+
+    assert_equal "Flight at Lorville, 30 min", entry.title
+    assert_nil entry.data["title_edited"]
+    assert_equal "Flug bei Lorville, 30 Min.", I18n.with_locale(:de) { entry.display_title }
+  end
 end

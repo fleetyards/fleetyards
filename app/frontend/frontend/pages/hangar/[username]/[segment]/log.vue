@@ -27,6 +27,8 @@ import { useQueryClient } from "@tanstack/vue-query";
 import {
   type Vehicle,
   type VehicleLogEntry,
+  NullableGameChannelEnum,
+  VehicleLogEntrySourceEnum,
   useVehicleLogEntries,
   useDestroyVehicleLogEntry,
   useUpdateVehicle,
@@ -48,7 +50,18 @@ const { invalidateVehiclePage } = useVehicleMutations();
 
 const vehicleId = computed(() => props.vehicle.id);
 
-const { data: logEntries, isLoading } = useVehicleLogEntries(vehicleId);
+// Sessions the overlay synced from a test build: the ships there sit in a
+// hangar of their own, so they stay out of the log unless asked for.
+const includeTestChannels = ref(false);
+
+const logEntriesParams = computed(() =>
+  includeTestChannels.value ? { includeTestChannels: true } : {},
+);
+
+const { data: logEntries, isLoading } = useVehicleLogEntries(
+  vehicleId,
+  logEntriesParams,
+);
 
 const entries = computed<VehicleLogEntry[]>(() => logEntries.value || []);
 
@@ -260,6 +273,25 @@ const since = computed(() => {
             <header class="vehicle-log__card-head">
               <h3 class="vehicle-log__title">{{ entry.title }}</h3>
               <span
+                v-if="entry.source === VehicleLogEntrySourceEnum.GAME_SYNC"
+                v-tooltip="t('labels.vehicleLog.fromGame')"
+                class="vehicle-log__badge"
+                :aria-label="t('labels.vehicleLog.fromGame')"
+                data-test="vehicle-log-entry-game"
+              >
+                <i class="fa-duotone fa-gamepad-modern" />
+              </span>
+              <span
+                v-if="
+                  entry.channel &&
+                  entry.channel !== NullableGameChannelEnum.LIVE
+                "
+                class="vehicle-log__badge"
+                data-test="vehicle-log-entry-channel"
+              >
+                {{ t(`labels.vehicleLog.channels.${entry.channel}`) }}
+              </span>
+              <span
                 class="vehicle-log__badge"
                 :data-test="
                   entry.public
@@ -336,6 +368,18 @@ const since = computed(() => {
             <dd>{{ since }}</dd>
           </div>
         </dl>
+      </MetricsCard>
+
+      <MetricsCard :title="t('labels.vehicleLog.gameSync')" variant="slim">
+        <FormToggle
+          v-model="includeTestChannels"
+          name="includeTestChannels"
+          :label="t('labels.vehicleLog.showTestChannels')"
+          data-test="vehicle-log-test-channels"
+        />
+        <p class="vehicle-log__hint">
+          {{ t("texts.vehicleLog.testChannels") }}
+        </p>
       </MetricsCard>
 
       <MetricsCard

@@ -222,7 +222,8 @@ Doorkeeper.configure do
   # https://doorkeeper.gitbook.io/guides/ruby-on-rails/scopes
   #
   default_scopes "public", "profile:read"
-  optional_scopes "profile:write", "hangar", "hangar:read", "hangar:write", "fleet", "fleet:read", "fleet:write", "openid"
+  optional_scopes "profile:write", "hangar", "hangar:read", "hangar:write", "fleet", "fleet:read", "fleet:write",
+    "game:write", "game:wallet", "game:contract", "openid"
 
   # Allows to restrict only certain scopes for grant_type.
   # By default, all the scopes will be available for all the grant types.
@@ -263,8 +264,11 @@ Doorkeeper.configure do
   # #call can be used in order to allow conditional checks (to allow non-SSL
   # redirects to localhost for example).
   #
+  # Native apps receive the code on a loopback listener, which cannot serve
+  # https (RFC 8252, section 7.3). Doorkeeper already ignores the port when
+  # matching a loopback IP redirect.
   force_ssl_in_redirect_uri do |uri|
-    uri.host != "localhost" && !Rails.env.development? && !Rails.env.test?
+    %w[localhost 127.0.0.1 [::1]].exclude?(uri.host) && !Rails.env.development? && !Rails.env.test?
   end
   # force_ssl_in_redirect_uri !Rails.env.development?
   #
@@ -310,6 +314,10 @@ Doorkeeper.configure do
   # sees the token exchange and the refresh as well as the authorization -- which
   # is why the check lives here rather than in the endpoints, where one forgotten
   # guard would be a working client for a stranger.
+  # Applies to public clients only: they cannot keep a secret, so the code
+  # verifier is what stops an intercepted code from being exchanged.
+  force_pkce
+
   allow_grant_flow_for_client do |_grant_flow, client|
     client.usable_as_client?
   end

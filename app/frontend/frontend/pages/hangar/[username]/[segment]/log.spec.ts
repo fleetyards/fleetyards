@@ -1,32 +1,49 @@
 import { mountWithDefaults } from "@/shared/utils/TestUtils";
 import { describe, expect, it, vi } from "vitest";
+import type { Ref } from "vue";
 import Component from "./log.vue";
-import type { Vehicle, VehicleLogEntry } from "@/services/fyApi";
+import FormToggle from "@/shared/components/base/FormToggle/index.vue";
+import type {
+  NullableGameChannelEnum,
+  Vehicle,
+  VehicleLogEntry,
+  VehicleLogEntrySourceEnum,
+} from "@/services/fyApi";
 
 const entry = (
   id: string,
   loggedAt: string,
   isPublic: boolean,
+  source: VehicleLogEntrySourceEnum = "manual",
+  channel: NullableGameChannelEnum | null = null,
 ): VehicleLogEntry => ({
   id,
   title: id,
   body: null,
   loggedAt,
   public: isPublic,
+  source,
+  channel,
   createdAt: loggedAt,
   updatedAt: loggedAt,
 });
 
+const { useVehicleLogEntries } = vi.hoisted(() => ({
+  useVehicleLogEntries: vi.fn(),
+}));
+
 vi.mock("@/services/fyApi", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/services/fyApi")>()),
-  useVehicleLogEntries: () => ({
-    data: ref([
-      entry("Four years", "2026-10-11T20:00:00Z", true),
-      entry("Checkmate", "2025-11-02T00:10:00Z", false),
-      entry("Pyro", "2025-03-09T18:20:00Z", true),
-    ]),
-    isLoading: ref(false),
-  }),
+  useVehicleLogEntries,
+}));
+
+useVehicleLogEntries.mockImplementation(() => ({
+  data: ref([
+    entry("Four years", "2026-10-11T20:00:00Z", true),
+    entry("Checkmate", "2025-11-02T00:10:00Z", false, "game_sync", "ptu"),
+    entry("Pyro", "2025-03-09T18:20:00Z", true, "game_sync", "live"),
+  ]),
+  isLoading: ref(false),
 }));
 
 const vehicle = {
@@ -90,5 +107,39 @@ describe("HangarVehicleLogPage", () => {
     expect(
       wrapper.find('[data-test="vehicle-log-entry-remove"]').exists(),
     ).toBe(true);
+  });
+
+  it("marks the entries synced from the game and the ones from a test build", async () => {
+    const wrapper = await mount();
+    const entries = wrapper.findAll('[data-test="vehicle-log-entry"]');
+
+    expect(
+      entries.map((item) =>
+        item.find('[data-test="vehicle-log-entry-game"]').exists(),
+      ),
+    ).toEqual([false, true, true]);
+    expect(
+      entries.map((item) =>
+        item.find('[data-test="vehicle-log-entry-channel"]').exists()
+          ? item.find('[data-test="vehicle-log-entry-channel"]').text()
+          : null,
+      ),
+    ).toEqual([null, "PTU", null]);
+  });
+
+  it("asks for the test build sessions only once they are switched on", async () => {
+    const wrapper = await mount();
+    const params = useVehicleLogEntries.mock.lastCall?.[1] as Ref<object>;
+
+    expect(params.value).toEqual({});
+
+    const toggle = wrapper
+      .findAllComponents(FormToggle)
+      .find((item) => item.props("name") === "includeTestChannels");
+
+    toggle?.vm.$emit("update:modelValue", true);
+    await nextTick();
+
+    expect(params.value).toEqual({ includeTestChannels: true });
   });
 });

@@ -30,6 +30,7 @@ import HangarTour from "@/frontend/components/Hangar/Tour/index.vue";
 import HangarTourExampleShip from "@/frontend/components/Hangar/TourExampleShip/index.vue";
 import HangarImportBtn from "@/frontend/components/Hangar/ImportBtn/index.vue";
 import HangarSyncBtn from "@/frontend/components/Hangar/SyncBtn/index.vue";
+import HangarGameState from "@/frontend/components/Hangar/GameState/index.vue";
 import FilterForm from "@/frontend/components/Hangar/FilterForm/index.vue";
 import ModelClassLabels from "@/frontend/components/Models/ClassLabels/index.vue";
 import GroupLabels from "@/frontend/components/Hangar/GroupLabels/index.vue";
@@ -512,6 +513,7 @@ const { activeFilters } = useShipFilterSummary(() =>
               {{ toNumber(hangarStats.metrics.totalCargo, "cargo") }}
             </div>
           </div>
+          <HangarGameState />
         </div>
       </div>
     </div>

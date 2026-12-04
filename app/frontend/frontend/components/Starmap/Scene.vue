@@ -39,6 +39,8 @@ import { useLoop, useTres } from "@tresjs/core";
 import { Html } from "@tresjs/cientos";
 import StarmapLabel from "./Label.vue";
 import StarmapGroupBadge from "./GroupBadge.vue";
+import StarmapHangarBadge from "./HangarBadge.vue";
+import type { StarmapMark } from "./hangar";
 import { sun, surfaceTexture, type StarmapSun } from "./bodies";
 import { useI18n } from "@/shared/composables/useI18n";
 import {
@@ -74,6 +76,8 @@ type Props = {
   // The jumps of a planned route within this system, each from one point to
   // the next, in scene units.
   route?: [StarmapVector, StarmapVector][];
+  // The reader's own ships and last flight, by the item they are shown on.
+  marks?: Map<string, StarmapMark>;
 };
 
 const props = withDefaults(defineProps<Props>(), {
@@ -82,6 +86,7 @@ const props = withDefaults(defineProps<Props>(), {
   cameFrom: null,
   waiting: false,
   route: () => [],
+  marks: () => new Map(),
 });
 
 const emit = defineEmits<{
@@ -2061,6 +2066,7 @@ onBeforeRender(({ delta, elapsed }) => {
   }
 
   if (element) gatherGroups(cam, element.clientWidth, height);
+  placeMarks(perPixel);
 
   for (const link of linkLines) {
     lineColor(link.base * curtain.value, link.material.color);
@@ -2646,6 +2652,102 @@ const groupBadges = computed(() =>
   }),
 );
 
+// What of the reader's own is on a place that is not drawn right now -- in a
+// group, or too small to show from this far -- goes on what is drawn for it:
+// the group's marker, or the body it belongs to.
+const holderOf = (key: string, heads: Map<string, string>) => {
+  let entry = byKey.value.get(key);
+
+  while (entry) {
+    const head = heads.get(entry.key);
+    if (head) return byKey.value.get(head);
+
+    const mesh = meshes.get(entry.key);
+    if (
+      mesh?.visible &&
+      !farSide.has(entry.key) &&
+      (fades.get(entry.key) ?? 1) >= 0.5
+    ) {
+      return entry;
+    }
+
+    entry = entry.anchor ? byKey.value.get(entry.anchor) : undefined;
+  }
+
+  return undefined;
+};
+
+const hangarBadges = shallowRef<
+  { item: StarmapItem; ships: number; lastSeen: boolean }[]
+>([]);
+
+const placeMarks = (perPixel: number) => {
+  if (!props.marks.size) {
+    if (hangarBadges.value.length) hangarBadges.value = [];
+    return;
+  }
+
+  const heads = new Map<string, string>();
+  for (const [head, members] of groups) {
+    for (const key of members) heads.set(key, head);
+  }
+
+  const held = new Map<
+    string,
+    { item: StarmapItem; ships: number; lastSeen: boolean }
+  >();
+  for (const [key, mark] of props.marks) {
+    const item = holderOf(key, heads);
+    if (!item) continue;
+
+    const badge = held.get(item.key) ?? { item, ships: 0, lastSeen: false };
+    badge.ships += mark.ships;
+    badge.lastSeen ||= mark.lastSeen;
+    held.set(item.key, badge);
+  }
+
+  const next = [...held.values()];
+  const signature = (list: typeof next) =>
+    list
+      .map((badge) => `${badge.item.key}:${badge.ships}:${badge.lastSeen}`)
+      .join("|");
+  if (signature(next) !== signature(hangarBadges.value)) {
+    hangarBadges.value = next;
+  }
+
+  // Out from the marker's or the body's edge as drawn, which a zoom changes
+  // on every frame: set on the element rather than through a re-render.
+  for (const badge of next) {
+    const mesh = meshes.get(badge.item.key);
+    const element = hangarBadgeElement(badge.item.key);
+    if (!mesh || !element) continue;
+
+    const away = cameraWorld.distanceTo(mesh.position);
+    const radius =
+      mesh instanceof Sprite
+        ? mesh.scale.x / 2 / (perPixel * away)
+        : silhouette(drawnRadius(badge.item.key, mesh), away) / perPixel;
+    const offset = `${Math.round(radius * Math.SQRT1_2)}px`;
+    if (element.style.getPropertyValue("--starmap-hangar-offset") !== offset) {
+      element.style.setProperty("--starmap-hangar-offset", offset);
+    }
+  }
+};
+
+const hangarBadgeElements = new Map<string, HTMLElement>();
+
+const hangarBadgeElement = (key: string) => {
+  const known = hangarBadgeElements.get(key);
+  if (known?.isConnected) return known;
+
+  const found = document.querySelector<HTMLElement>(
+    `[data-starmap-hangar="${CSS.escape(key)}"]`,
+  );
+  if (found) hangarBadgeElements.set(key, found);
+  else hangarBadgeElements.delete(key);
+  return found ?? undefined;
+};
+
 const labelled = computed(() =>
   items.value.filter((entry) => shown.value.has(entry.key)),
 );
@@ -2702,6 +2804,20 @@ defineExpose({ reframe: () => flyTo(focused.value), zoomStep, leave });
       <StarmapGroupBadge
         :count="badge.count"
         :size="markerSizeOf(badge.item)"
+      />
+    </Html>
+    <Html
+      v-for="badge in hangarBadges"
+      :key="`hangar-${badge.item.key}`"
+      :position="badge.item.position"
+      center
+      pointer-events="none"
+      :z-index-range="[1, 10]"
+    >
+      <StarmapHangarBadge
+        :ships="badge.ships"
+        :last-seen="badge.lastSeen"
+        :data-starmap-hangar="badge.item.key"
       />
     </Html>
   </primitive>

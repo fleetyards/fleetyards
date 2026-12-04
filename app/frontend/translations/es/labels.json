@@ -46,6 +46,10 @@
         "missionsSample": "Los recuentos cubren los primeros %{shown} de %{total}.",
         "people": "Amigos y flota aquí",
         "peopleFriend": "Amigo",
+        "myShips": "Tus naves aquí",
+        "myLastFlight": "Tu último vuelo terminó aquí",
+        "myShipsSynced": "Fijado por la sincronización del juego",
+        "myShipsPrivate": "Solo tú ves esto.",
         "peopleUnlisted": "%{count} más sin listar",
         "systemUnavailable": "No se pudo cargar este sistema.",
         "systemsUnavailable": "No se pudieron cargar los sistemas.",
@@ -742,6 +746,8 @@
         "totalIngameValue": "Valor aUEC del hangar",
         "totalCrew": "Tripulación",
         "totalCargo": "Carga total",
+        "uecBalance": "Saldo de aUEC",
+        "trackedContract": "Contrato seguido",
         "largestShip": "Nave más grande",
         "smallestShip": "Nave más pequeña",
         "averagePledgePrice": "Precio promedio de Pledge",
@@ -5342,7 +5348,14 @@
         "stats": "El cuaderno",
         "statsEntries": "Entradas",
         "statsPublic": "Públicas",
-        "statsSince": "Desde"
+        "statsSince": "Desde",
+        "fromGame": "Del juego",
+        "showTestChannels": "Mostrar sesiones de versiones de prueba",
+        "gameSync": "Sincronización del juego",
+        "channels": {
+          "ptu": "PTU",
+          "eptu": "EPTU"
+        }
       },
       "vehicleEdit": {
         "tabs": {

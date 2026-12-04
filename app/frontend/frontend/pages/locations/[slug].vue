@@ -24,6 +24,8 @@ import StarmapFacts from "@/frontend/components/Locations/StarmapFacts/index.vue
 import SystemStrip from "@/frontend/components/Locations/SystemStrip/index.vue";
 import LocationMissions from "@/frontend/components/Locations/Missions/index.vue";
 import LocationPeople from "@/frontend/components/Locations/People/index.vue";
+import LocationMyShips from "@/frontend/components/Locations/MyShips/index.vue";
+import { heldAt } from "@/frontend/components/Starmap/hangar";
 import { useSessionStore } from "@/frontend/stores/session";
 import { storeToRefs } from "pinia";
 import { useI18n } from "@/shared/composables/useI18n";
@@ -36,6 +38,7 @@ import {
   useLocation,
   useLocationContents,
   useLocationPeople,
+  useHangarStarmap,
   useLocationShops,
   useLocationTree,
 } from "@/services/fyApi";
@@ -237,6 +240,25 @@ const people = computed(() =>
     : undefined,
 );
 
+// The reader's own ships here or somewhere inside, and their last flight if it
+// ended here. The query is shared with the starmap.
+const { data: hangarStarmap } = useHangarStarmap({
+  query: { enabled: computed(() => loaded.value && isAuthenticated.value) },
+});
+
+const myShips = computed(() => {
+  if (!isAuthenticated.value || !location.value) return null;
+
+  // A star's page lays out its whole system, and what is in it is under the
+  // system rather than the star.
+  const key =
+    location.value.kind === LocationKindEnum.STAR
+      ? (tree.value?.location.id ?? location.value.id)
+      : location.value.id;
+  const held = heldAt(key, hangarStarmap.value);
+  return held.ships.length || held.lastSeen ? held : null;
+});
+
 // A page's worth in the rail, grouped by who offers them; the mission list,
 // filtered to here, has the rest.
 const MISSIONS_PER_PAGE = 100;
@@ -397,6 +419,12 @@ watch(
             :total-count="people.totalCount"
             :location-id="location.id"
           />
+          <LocationMyShips
+            v-if="myShips"
+            :ships="myShips.ships"
+            :last-seen="myShips.lastSeen"
+            :location-id="location.id"
+          />
 
           <!-- A mission can name the star itself: Pyro's Firesale contracts. -->
           <LocationMissions
@@ -437,6 +465,12 @@ watch(
               v-if="people?.people.length"
               :people="people.people"
               :total-count="people.totalCount"
+              :location-id="location.id"
+            />
+            <LocationMyShips
+              v-if="myShips"
+              :ships="myShips.ships"
+              :last-seen="myShips.lastSeen"
               :location-id="location.id"
             />
             <MetricsCard

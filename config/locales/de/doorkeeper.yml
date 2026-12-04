@@ -11,3 +11,6 @@ de:
       fleet: Voller Flottenzugriff
       fleet:read: Flotte lesen
       fleet:write: Flotte verwalten
+      game:write: Spielsitzungen und Schiffsstandorte schreiben
+      game:wallet: aUEC-Kontostand aus dem Spiel lesen
+      game:contract: Verfolgten Auftrag aus dem Spiel lesen

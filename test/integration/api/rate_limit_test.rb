@@ -138,4 +138,16 @@ class Api::RateLimitTest < ActionDispatch::IntegrationTest
     post "/api/v1/feedback", params: {message: "Two"}, as: :json
     assert_response :too_many_requests
   end
+
+  test "the game sync has a budget of its own per OAuth client" do
+    Rack::Attack.throttles["game-sync"].stubs(:limit).returns(1)
+    Rack::Attack.throttles["api"].stubs(:limit).returns(100)
+    headers = oauth_headers_for(create(:user), scopes: "game:write")
+
+    post "/api/v1/hangar/game-sync", params: {channel: "live", sessions: []}, headers:, as: :json
+    assert_response :success
+
+    post "/api/v1/hangar/game-sync", params: {channel: "live", sessions: []}, headers:, as: :json
+    assert_response :too_many_requests
+  end
 end

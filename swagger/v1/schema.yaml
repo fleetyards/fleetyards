@@ -15449,6 +15449,88 @@ paths:
                 "$ref": "#/components/schemas/FleetchartLayout"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
+  "/hangar/game-state":
+    get:
+      summary: The wallet and tracked contract synced from the game
+      tags:
+      - Hangar
+      operationId: hangarGameState
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - game:wallet
+        - game:contract
+      - OpenId:
+        - game:wallet
+        - game:contract
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/GameState"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+    parameters:
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+  "/hangar/game-sync":
+    post:
+      summary: Sync what the overlay read from the game
+      tags:
+      - Hangar
+      operationId: syncGame
+      security:
+      - Oauth2:
+        - game:write
+      - OpenId:
+        - game:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/GameSyncInput"
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/GameSyncResult"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+    delete:
+      summary: Remove everything synced from the game
+      tags:
+      - Hangar
+      operationId: destroyGameSync
+      security:
+      - Oauth2:
+        - game:write
+      - OpenId:
+        - game:write
+      responses:
+        '204':
+          description: successful
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+    parameters:
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
   "/hangar/groups":
     post:
       summary: HangarGroup create
@@ -18264,6 +18346,35 @@ paths:
                 "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
+    parameters:
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+  "/hangar/starmap":
+    get:
+      summary: Where the hangar's ships are and where the player was last seen
+      tags:
+      - Hangar
+      operationId: hangarStarmap
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - hangar
+        - hangar:read
+      - OpenId:
+        - hangar
+        - hangar:read
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/HangarStarmap"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
     parameters:
     - "$ref": "#/components/parameters/ScDataSourceParameter"
   "/hangar/stats":
@@ -27785,6 +27896,13 @@ paths:
       tags:
       - VehicleLogEntries
       operationId: vehicleLogEntries
+      parameters:
+      - name: includeTestChannels
+        in: query
+        schema:
+          type: boolean
+        required: false
+        description: Include sessions synced from a test build (PTU, Evocati)
       security:
       - SessionCookie: []
       - Oauth2:
@@ -41711,6 +41829,61 @@ components:
       - name
       - slug
       title: Gallery
+    GameChannelEnum:
+      type: string
+      enum:
+      - live
+      - ptu
+      - eptu
+      x-enumNames:
+      - LIVE
+      - PTU
+      - EPTU
+      title: GameChannelEnum
+    GameContract:
+      type:
+      - object
+      - 'null'
+      properties:
+        contractId:
+          type:
+          - string
+          - 'null'
+        title:
+          type:
+          - string
+          - 'null'
+        giverName:
+          type:
+          - string
+          - 'null'
+        currentObjective:
+          type:
+          - string
+          - 'null'
+        objectivesCompleted:
+          type:
+          - integer
+          - 'null'
+        objectivesTotal:
+          type:
+          - integer
+          - 'null'
+        endsAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+      additionalProperties: false
+      required:
+      - contractId
+      - title
+      - giverName
+      - currentObjective
+      - objectivesCompleted
+      - objectivesTotal
+      - endsAt
+      title: GameContract
     GameEvent:
       type: object
       properties:
@@ -41764,6 +41937,60 @@ components:
       - meta
       - items
       title: GameEvents
+    GameLocationInput:
+      type: object
+      properties:
+        id:
+          type:
+          - string
+          - 'null'
+          maxLength: 255
+        displayName:
+          type:
+          - string
+          - 'null'
+          maxLength: 255
+        hierarchy:
+          type: array
+          items:
+            "$ref": "#/components/schemas/GameLocationNodeInput"
+          maxItems: 20
+        jurisdiction:
+          "$ref": "#/components/schemas/GameLocationNodeInput"
+        armisticeZone:
+          type:
+          - boolean
+          - 'null'
+      additionalProperties: false
+      title: GameLocationInput
+    GameLocationNode:
+      type: object
+      properties:
+        id:
+          type:
+          - string
+          - 'null'
+        displayName:
+          type:
+          - string
+          - 'null'
+      additionalProperties: false
+      title: GameLocationNode
+    GameLocationNodeInput:
+      type: object
+      properties:
+        id:
+          type:
+          - string
+          - 'null'
+          maxLength: 255
+        displayName:
+          type:
+          - string
+          - 'null'
+          maxLength: 255
+      additionalProperties: false
+      title: GameLocationNodeInput
     GameMission:
       type: object
       properties:
@@ -42379,6 +42606,276 @@ components:
       - meta
       - items
       title: GameMissions
+    GameState:
+      type: object
+      properties:
+        uecBalance:
+          type:
+          - integer
+          - 'null'
+        uecBalanceAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        contract:
+          "$ref": "#/components/schemas/GameContract"
+        contractAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+      additionalProperties: false
+      required:
+      - uecBalance
+      - uecBalanceAt
+      - contract
+      - contractAt
+      title: GameState
+    GameSyncClientInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        version:
+          type: string
+          maxLength: 50
+      additionalProperties: false
+      title: GameSyncClientInput
+    GameSyncContractInput:
+      type:
+      - object
+      - 'null'
+      properties:
+        contractId:
+          type:
+          - string
+          - 'null'
+          maxLength: 255
+        title:
+          type:
+          - string
+          - 'null'
+          maxLength: 255
+        giverName:
+          type:
+          - string
+          - 'null'
+          maxLength: 255
+        currentObjective:
+          type:
+          - string
+          - 'null'
+          maxLength: 1000
+        objectivesCompleted:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+        objectivesTotal:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+        endsAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        at:
+          type: string
+          format: date-time
+      additionalProperties: false
+      required:
+      - at
+      title: GameSyncContractInput
+    GameSyncInput:
+      type: object
+      properties:
+        client:
+          "$ref": "#/components/schemas/GameSyncClientInput"
+        gameVersion:
+          type:
+          - string
+          - 'null'
+          maxLength: 50
+        channel:
+          "$ref": "#/components/schemas/GameChannelEnum"
+        sessions:
+          type: array
+          items:
+            "$ref": "#/components/schemas/GameSyncSessionInput"
+          maxItems: 100
+        wallet:
+          "$ref": "#/components/schemas/GameSyncWalletInput"
+        contract:
+          "$ref": "#/components/schemas/GameSyncContractInput"
+      additionalProperties: false
+      required:
+      - channel
+      title: GameSyncInput
+    GameSyncQuantumJumpInput:
+      type: object
+      properties:
+        at:
+          type: string
+          format: date-time
+        destination:
+          "$ref": "#/components/schemas/GameLocationNodeInput"
+      additionalProperties: false
+      title: GameSyncQuantumJumpInput
+    GameSyncResult:
+      type: object
+      properties:
+        sessions:
+          type: array
+          items:
+            "$ref": "#/components/schemas/GameSyncSessionResult"
+        unmatchedLocations:
+          type: array
+          items:
+            "$ref": "#/components/schemas/GameLocationNode"
+        walletStored:
+          type: boolean
+        contractStored:
+          type: boolean
+      additionalProperties: false
+      required:
+      - sessions
+      - unmatchedLocations
+      - walletStored
+      - contractStored
+      title: GameSyncResult
+    GameSyncSessionInput:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        className:
+          type: string
+          maxLength: 255
+          description: The game's class name for the ship
+        name:
+          type:
+          - string
+          - 'null'
+          maxLength: 255
+        manufacturer:
+          type:
+          - string
+          - 'null'
+          maxLength: 255
+        vehicleId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: The hangar ship the player picked after an ambiguous result
+        crewRole:
+          type:
+          - string
+          - 'null'
+          maxLength: 100
+        startedAt:
+          type: string
+          format: date-time
+        endedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        startLocation:
+          "$ref": "#/components/schemas/GameLocationInput"
+        endLocation:
+          "$ref": "#/components/schemas/GameLocationInput"
+        leftAt:
+          "$ref": "#/components/schemas/GameLocationInput"
+        quantumJumps:
+          type: array
+          items:
+            "$ref": "#/components/schemas/GameSyncQuantumJumpInput"
+          maxItems: 500
+      additionalProperties: false
+      required:
+      - id
+      - className
+      - startedAt
+      title: GameSyncSessionInput
+    GameSyncSessionOutcomeEnum:
+      type: string
+      enum:
+      - logged
+      - ambiguous
+      - not_in_hangar
+      - unmatched
+      - invalid
+      x-enumNames:
+      - LOGGED
+      - AMBIGUOUS
+      - NOT_IN_HANGAR
+      - UNMATCHED
+      - INVALID
+      title: GameSyncSessionOutcomeEnum
+    GameSyncSessionResult:
+      type: object
+      properties:
+        id:
+          type: string
+          description: The session id the client sent
+        outcome:
+          "$ref": "#/components/schemas/GameSyncSessionOutcomeEnum"
+        vehicleId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: Where it was logged
+        logEntryId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        vehicleIds:
+          type:
+          - array
+          - 'null'
+          items:
+            type: string
+            format: uuid
+          description: The hangar ships of that model to pick from, on an ambiguous
+            result
+        modelId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: The matched model, to offer adding it
+        heldAsLoaner:
+          type:
+          - boolean
+          - 'null'
+          description: The hangar holds the model as a loaner
+      additionalProperties: false
+      required:
+      - id
+      - outcome
+      title: GameSyncSessionResult
+    GameSyncWalletInput:
+      type: object
+      properties:
+        uecBalance:
+          type: integer
+          minimum: 0
+        at:
+          type: string
+          format: date-time
+      additionalProperties: false
+      required:
+      - uecBalance
+      - at
+      title: GameSyncWalletInput
     Hangar:
       type: object
       properties:
@@ -45399,6 +45896,91 @@ components:
       - shareUrl
       additionalProperties: false
       title: HangarShare
+    HangarStarmap:
+      type: object
+      properties:
+        ships:
+          type: array
+          items:
+            "$ref": "#/components/schemas/HangarStarmapShip"
+        lastSeen:
+          anyOf:
+          - "$ref": "#/components/schemas/HangarStarmapLastSeen"
+          - type: 'null'
+      additionalProperties: false
+      required:
+      - ships
+      - lastSeen
+      title: HangarStarmap
+    HangarStarmapLastSeen:
+      type: object
+      properties:
+        location:
+          "$ref": "#/components/schemas/LocationLink"
+        path:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: The place and every place it lies in, nearest first
+        at:
+          type: string
+          format: date-time
+      additionalProperties: false
+      required:
+      - location
+      - path
+      - at
+      title: HangarStarmapLastSeen
+    HangarStarmapShip:
+      type: object
+      properties:
+        vehicleId:
+          type: string
+          format: uuid
+        name:
+          type:
+          - string
+          - 'null'
+        modelName:
+          type:
+          - string
+          - 'null'
+        modelSlug:
+          type:
+          - string
+          - 'null'
+        angledView:
+          anyOf:
+          - "$ref": "#/components/schemas/MediaFile"
+          - type: 'null'
+          description: The model's angled view, coloured where there is one
+        locationSyncedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: When the game sync set the place; null where the owner set
+            it
+        location:
+          "$ref": "#/components/schemas/LocationLink"
+        path:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: The place and every place it lies in, nearest first
+      additionalProperties: false
+      required:
+      - vehicleId
+      - name
+      - modelName
+      - modelSlug
+      - angledView
+      - locationSyncedAt
+      - location
+      - path
+      title: HangarStarmapShip
     HangarStats:
       type: object
       properties:
@@ -53067,6 +53649,21 @@ components:
       - FAILED
       - 'NULL'
       title: NullableFleetRsiVerificationStatusEnum
+    NullableGameChannelEnum:
+      type:
+      - string
+      - 'null'
+      enum:
+      - live
+      - ptu
+      - eptu
+      -
+      x-enumNames:
+      - LIVE
+      - PTU
+      - EPTU
+      - 'NULL'
+      title: NullableGameChannelEnum
     NullableGameMissionLocationKindEnum:
       type:
       - string
@@ -58532,6 +59129,10 @@ components:
           format: date-time
         public:
           type: boolean
+        source:
+          "$ref": "#/components/schemas/VehicleLogEntrySourceEnum"
+        channel:
+          "$ref": "#/components/schemas/NullableGameChannelEnum"
         createdAt:
           type: string
           format: date-time
@@ -58545,6 +59146,8 @@ components:
       - body
       - loggedAt
       - public
+      - source
+      - channel
       - createdAt
       - updatedAt
       title: VehicleLogEntry
@@ -58590,6 +59193,15 @@ components:
       - body
       - loggedAt
       title: VehicleLogEntryPublic
+    VehicleLogEntrySourceEnum:
+      type: string
+      enum:
+      - manual
+      - game_sync
+      x-enumNames:
+      - MANUAL
+      - GAME_SYNC
+      title: VehicleLogEntrySourceEnum
     VehicleLogEntryUpdateInput:
       type: object
       properties:
@@ -59284,6 +59896,9 @@ components:
             fleet: Full Fleet Access
             fleet:read: Read Fleet
             fleet:write: Manage Fleet
+            game:write: Write game sessions and ship locations
+            game:wallet: Read aUEC balance from the game
+            game:contract: Read tracked contract from the game
             openid: Authenticate your account
     OpenId:
       type: openIdConnect

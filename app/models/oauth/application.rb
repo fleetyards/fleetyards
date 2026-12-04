@@ -22,6 +22,22 @@ module Oauth
 
     scope :pending_review, -> { where(aasm_state: "pending") }
 
+    # The overlay ships this client ID, so it is fixed rather than generated.
+    OVERLAY_UID = "M1uN7pWvW7FYuJ8itlU5scf7vX28nPbY8EDfIyJGC7g"
+    OVERLAY_REDIRECT_URI = "http://127.0.0.1/callback"
+    OVERLAY_SCOPES = "public profile:read hangar:read game:write game:wallet game:contract"
+
+    def self.ensure_overlay!
+      find_or_create_by!(uid: OVERLAY_UID) do |application|
+        application.name = "Fleetyards Overlay"
+        application.confidential = false
+        application.redirect_uri = OVERLAY_REDIRECT_URI
+        application.scopes = OVERLAY_SCOPES
+        application.aasm_state = "approved"
+        application.approved_at = Time.current
+      end
+    end
+
     DEFAULT_SORTING_PARAMS = "created_at desc"
     ADMIN_SORTING_PARAMS = [
       "name asc", "name desc", "aasmState asc", "aasmState desc",
@@ -99,6 +115,15 @@ module Oauth
     # answer hands a stranger a working client.
     def usable_as_client?
       approved?
+    end
+
+    def first_party?
+      uid == OVERLAY_UID
+    end
+
+    # Fleetyards' own clients belong to no account.
+    def validate_owner?
+      !first_party? && super
     end
 
     private def clear_rejection

@@ -5,6 +5,7 @@ import piniaPluginPersistedstate from "pinia-plugin-persistedstate";
 import { queryClient } from "@/frontend/plugins/QueryClient";
 import {
   getFleetRsiVerificationQueryKey,
+  getHangarStarmapQueryKey,
   getLocationPeopleQueryKey,
   getMyRsiVerificationQueryKey,
   getMySupporterClaimKeyQueryKey,
@@ -155,6 +156,19 @@ describe("session store", () => {
 
     expect(
       queryClient.getQueryData(getLocationPeopleQueryKey("lorville")),
+    ).toBeUndefined();
+  });
+
+  it("drops where the reader's ships are and were last seen on logout", async () => {
+    queryClient.setQueryData(getHangarStarmapQueryKey(), {
+      ships: [],
+      lastSeen: null,
+    });
+
+    await useSessionStore().logout();
+
+    expect(
+      queryClient.getQueryData(getHangarStarmapQueryKey()),
     ).toBeUndefined();
   });
 

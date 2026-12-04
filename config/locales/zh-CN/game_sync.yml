@@ -1,0 +1,10 @@
+---
+zh-CN:
+  game_sync:
+    title:
+      route: "飞行：%{from} → %{to}，%{duration}"
+      at: "在%{place}飞行，%{duration}"
+      plain: "飞行，%{duration}"
+    duration:
+      hours_minutes: "%{hours} 小时 %{minutes} 分钟"
+      minutes: "%{minutes} 分钟"

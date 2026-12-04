@@ -18,6 +18,7 @@ module Api
         authorize! with: VehicleLogEntryPolicy
 
         @log_entries = @vehicle.log_entries.chronological
+        @log_entries = @log_entries.without_test_channels unless ActiveModel::Type::Boolean.new.cast(params[:include_test_channels])
       end
 
       def create
