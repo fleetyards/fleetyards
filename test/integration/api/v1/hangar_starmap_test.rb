@@ -61,10 +61,43 @@ class Api::V1::HangarStarmapTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "GET is open to a client with hangar access" do
+  test "GET shows a client with hangar access the ships but not where the player was" do
+    create(:user_game_state, user: @user, last_location: @planet, last_location_at: 1.hour.ago)
+
     assert_api_response :get, 200, headers: oauth_headers_for(@user, scopes: "hangar:read") do
       assert_equal 1, parsed_body["ships"].size
+      assert_nil parsed_body["lastSeen"]
     end
+  end
+
+  test "GET shows the game sync's own client where the player was" do
+    create(:user_game_state, user: @user, last_location: @planet, last_location_at: 1.hour.ago)
+
+    assert_api_response :get, 200, headers: oauth_headers_for(@user, scopes: "hangar:read game:write") do
+      assert_equal "Hurston", parsed_body.dig("lastSeen", "location", "name")
+    end
+  end
+
+  test "GET reads each level of places once, however many ships there are" do
+    5.times do
+      station = create(:location, parent: @planet, system: @system)
+      create(:vehicle, user: @user, location_id: station.id)
+    end
+    sign_in @user
+    get "/api/v1/hangar/starmap"
+
+    queries = count_location_queries { get "/api/v1/hangar/starmap" }
+    create(:vehicle, user: @user, location_id: create(:location, parent: @planet, system: @system).id)
+
+    assert_equal queries, count_location_queries { get "/api/v1/hangar/starmap" }
+    assert_equal 7, parsed_body["ships"].size
+  end
+
+  private def count_location_queries
+    count = 0
+    counter = ->(*, payload) { count += 1 if payload[:sql].include?('FROM "locations"') }
+    ActiveSupport::Notifications.subscribed(counter, "sql.active_record") { yield }
+    count
   end
 
   test "GET needs a user" do
