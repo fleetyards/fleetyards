@@ -6,6 +6,7 @@ module Api
     # for the starmap. Owner-only.
     class HangarStarmapsController < ::Api::BaseController
       LOCATION_PRELOADS = %i[parent build last_build].freeze
+      MODEL_PRELOADS = {angled_view_colored_attachment: :blob, angled_view_attachment: :blob}.freeze
 
       before_action :authenticate_user!, only: []
       before_action -> { doorkeeper_authorize! "hangar", "hangar:read" },
@@ -16,7 +17,7 @@ module Api
 
         @vehicles = current_resource_owner.vehicles.purchased
           .where.not(location_id: nil)
-          .includes(:model, linked_location: LOCATION_PRELOADS)
+          .includes(model: MODEL_PRELOADS, linked_location: LOCATION_PRELOADS)
           .order(:created_at)
         @game_state = UserGameState.includes(last_location: LOCATION_PRELOADS).find_by(user: current_resource_owner) if last_seen_visible?
         @paths = paths_for([*@vehicles.map(&:linked_location), @game_state&.last_location].compact)

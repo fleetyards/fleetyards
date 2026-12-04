@@ -14,6 +14,10 @@ module V1
             name: {type: [:string, :null]},
             modelName: {type: [:string, :null]},
             modelSlug: {type: [:string, :null]},
+            angledView: {
+              anyOf: [::Shared::V1::Schemas::MediaFile, {type: :null}],
+              description: "The model's angled view, coloured where there is one"
+            },
             locationSyncedAt: {
               type: [:string, :null], format: "date-time",
               description: "When the game sync set the place; null where the owner set it"
@@ -25,7 +29,7 @@ module V1
             }
           },
           additionalProperties: false,
-          required: %w[vehicleId name modelName modelSlug locationSyncedAt location path]
+          required: %w[vehicleId name modelName modelSlug angledView locationSyncedAt location path]
         })
       end
     end

@@ -45950,6 +45950,11 @@ components:
           type:
           - string
           - 'null'
+        angledView:
+          anyOf:
+          - "$ref": "#/components/schemas/MediaFile"
+          - type: 'null'
+          description: The model's angled view, coloured where there is one
         locationSyncedAt:
           type:
           - string
@@ -45971,6 +45976,7 @@ components:
       - name
       - modelName
       - modelSlug
+      - angledView
       - locationSyncedAt
       - location
       - path

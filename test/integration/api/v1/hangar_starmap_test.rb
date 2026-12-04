@@ -78,6 +78,30 @@ class Api::V1::HangarStarmapTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "GET shows each ship by its model's angled view, the coloured one first" do
+    @vehicle.model.angled_view.attach(io: file_fixture("test.png").open, filename: "angled.png", content_type: "image/png")
+    @vehicle.model.angled_view_colored.attach(io: file_fixture("test.png").open, filename: "angled-colored.png", content_type: "image/png")
+    other = create(:vehicle, user: @user, location_id: @planet.id)
+    sign_in @user
+
+    assert_api_response :get, 200 do
+      views = parsed_body["ships"].to_h { |ship| [ship["vehicleId"], ship["angledView"]] }
+      assert_equal "angled-colored.png", views.dig(@vehicle.id, "name")
+      assert_predicate views.dig(@vehicle.id, "smallUrl"), :present?
+      assert_nil views[other.id]
+    end
+  end
+
+  test "GET loads the models' views once, however many ships there are" do
+    sign_in @user
+    get "/api/v1/hangar/starmap"
+    queries = count_queries('FROM "active_storage_attachments"') { get "/api/v1/hangar/starmap" }
+
+    3.times { create(:vehicle, user: @user, location_id: @city.id) }
+
+    assert_equal queries, count_queries('FROM "active_storage_attachments"') { get "/api/v1/hangar/starmap" }
+  end
+
   test "GET reads each level of places once, however many ships there are" do
     5.times do
       station = create(:location, parent: @planet, system: @system)
@@ -93,9 +117,13 @@ class Api::V1::HangarStarmapTest < ActionDispatch::IntegrationTest
     assert_equal 7, parsed_body["ships"].size
   end
 
-  private def count_location_queries
+  private def count_location_queries(&)
+    count_queries('FROM "locations"', &)
+  end
+
+  private def count_queries(table)
     count = 0
-    counter = ->(*, payload) { count += 1 if payload[:sql].include?('FROM "locations"') }
+    counter = ->(*, payload) { count += 1 if payload[:sql].include?(table) }
     ActiveSupport::Notifications.subscribed(counter, "sql.active_record") { yield }
     count
   end
