@@ -146,8 +146,39 @@ module GameSync
     end
 
     test "returns the levels of a left-at place it could not resolve" do
-      result = import([session(left_at: {id: "h4", display_name: "Hangar 04", hierarchy: [{id: "l", display_name: "Lorville"}]})])
+      result = import([session(end_location: nil, left_at: {id: "h4", display_name: "Hangar 04", hierarchy: [{id: "l", display_name: "Lorville"}]})])
 
+      assert_equal [{id: "h4", display_name: "Hangar 04"}], result.unmatched_locations
+    end
+
+    test "remembers where the player's latest live flight ended" do
+      port = create(:location, name: "Port Tressler", kind: "station")
+      import([session])
+
+      assert_equal port.id, @user.reload.game_state.last_location_id
+      assert_equal Time.zone.parse("2026-12-04T19:38:00Z"), @user.game_state.last_location_at
+    end
+
+    test "falls back to where the ship was left when the flight names no end" do
+      import([session(end_location: nil, left_at: {id: "l", display_name: "Lorville"})])
+
+      assert_equal @lorville.id, @user.reload.game_state.last_location_id
+    end
+
+    test "an older flight, a test build or an open flight does not move the player" do
+      create(:location, name: "Port Tressler", kind: "station")
+      import([session(end_location: {id: "l", display_name: "Lorville"})])
+      import([session(ended_at: "2026-12-04T10:00:00Z")])
+      import([session(ended_at: "2026-12-04T23:00:00Z")], channel: "ptu")
+      import([session(ended_at: nil)])
+
+      assert_equal @lorville.id, @user.reload.game_state.last_location_id
+    end
+
+    test "returns the levels of an end place it could not resolve" do
+      result = import([session(end_location: {id: "h4", display_name: "Hangar 04", hierarchy: [{id: "l", display_name: "Lorville"}]})])
+
+      assert_equal @lorville.id, @user.reload.game_state.last_location_id
       assert_equal [{id: "h4", display_name: "Hangar 04"}], result.unmatched_locations
     end
 

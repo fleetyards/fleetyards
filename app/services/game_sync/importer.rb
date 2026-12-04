@@ -91,6 +91,7 @@ module GameSync
       )
 
       update_location(vehicle, session)
+      update_last_location(session)
 
       logged(session, entry)
     rescue ActiveRecord::RecordNotUnique
@@ -120,6 +121,19 @@ module GameSync
       return if left_at.nil? || newer_location?(vehicle, left_at)
 
       vehicle.update(location: result.location.name, location_id: result.location.id, location_synced_at: left_at)
+    end
+
+    # Where the player last got out, for the owner's starmap: the end of their
+    # latest live flight.
+    private def update_last_location(session)
+      node = session[:end_location].presence || session[:left_at].presence
+      ended_at = time(session[:ended_at])
+      return if @channel != "live" || node.blank? || ended_at.nil?
+      return if game_state.last_location_at && game_state.last_location_at > ended_at
+
+      result = resolver.resolve(node)
+      @unmatched_locations.concat(result.unmatched.map { |unmatched| unmatched.slice(:id, :display_name) })
+      game_state.update!(last_location: result.location, last_location_at: ended_at) if result.location
     end
 
     private def newer_location?(vehicle, left_at)

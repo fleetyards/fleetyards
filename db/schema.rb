@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_130200) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "hstore"
   enable_extension "pg_catalog.plpgsql"
@@ -3438,6 +3438,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_130200) do
     t.datetime "contract_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.uuid "last_location_id"
+    t.datetime "last_location_at"
+    t.index ["last_location_id"], name: "index_user_game_states_on_last_location_id"
     t.index ["user_id"], name: "index_user_game_states_on_user_id", unique: true
   end
 
@@ -4005,6 +4008,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_130200) do
   add_foreign_key "trade_routes", "terminals", column: "origin_terminal_id", on_delete: :cascade
   add_foreign_key "user_blueprints", "blueprints", on_delete: :cascade
   add_foreign_key "user_blueprints", "users", on_delete: :cascade
+  add_foreign_key "user_game_states", "locations", column: "last_location_id", on_delete: :nullify
   add_foreign_key "user_game_states", "users", on_delete: :cascade
   add_foreign_key "users", "fleets", column: "supported_fleet_id", on_delete: :nullify
   add_foreign_key "users", "locations", column: "current_location_id", on_delete: :nullify
