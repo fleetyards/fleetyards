@@ -11,3 +11,6 @@ zh-CN:
       fleet: 完整舰队访问权限
       fleet:read: 读取舰队
       fleet:write: 管理舰队
+      game:write: 写入游戏会话和舰船位置
+      game:wallet: 从游戏读取 aUEC 余额
+      game:contract: 从游戏读取已追踪的合同

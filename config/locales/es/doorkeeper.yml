@@ -11,3 +11,6 @@ es:
       fleet: Acceso completo a la flota
       fleet:read: Leer flota
       fleet:write: Administrar flota
+      game:write: Escribir sesiones de juego y ubicaciones de naves
+      game:wallet: Leer el saldo de aUEC del juego
+      game:contract: Leer el contrato seguido del juego

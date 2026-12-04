@@ -11,3 +11,6 @@ zh-TW:
       fleet: 完整艦隊存取權限
       fleet:read: 讀取艦隊
       fleet:write: 管理艦隊
+      game:write: 寫入遊戲會話和艦船位置
+      game:wallet: 從遊戲讀取 aUEC 餘額
+      game:contract: 從遊戲讀取已追蹤的合約

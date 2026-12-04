@@ -8,6 +8,9 @@ export const AVAILABLE_SCOPES = [
   "fleet",
   "fleet:read",
   "fleet:write",
+  "game:write",
+  "game:wallet",
+  "game:contract",
   "openid",
 ] as const;
 
