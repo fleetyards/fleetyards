@@ -742,6 +742,8 @@
         "totalIngameValue": "Hangar aUEC-Wert",
         "totalCrew": "Besatzung",
         "totalCargo": "Gesamtfracht",
+        "uecBalance": "aUEC-Kontostand",
+        "trackedContract": "Verfolgter Auftrag",
         "largestShip": "Größtes Schiff",
         "smallestShip": "Kleinstes Schiff",
         "averagePledgePrice": "Ø Pledge-Preis",
@@ -5342,7 +5344,14 @@
         "stats": "Das Logbuch",
         "statsEntries": "Einträge",
         "statsPublic": "Öffentlich",
-        "statsSince": "Seit"
+        "statsSince": "Seit",
+        "fromGame": "Aus dem Spiel",
+        "showTestChannels": "Sitzungen aus Testversionen anzeigen",
+        "gameSync": "Spielsynchronisierung",
+        "channels": {
+          "ptu": "PTU",
+          "eptu": "EPTU"
+        }
       },
       "vehicleEdit": {
         "tabs": {

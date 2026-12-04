@@ -49,6 +49,8 @@ const logEntry: VehicleLogEntry = {
   body: "Stanton to Pyro",
   loggedAt: "2026-10-01T16:30:00Z",
   public: false,
+  source: "manual",
+  channel: null,
   createdAt: "2026-10-01T16:30:00Z",
   updatedAt: "2026-10-01T16:30:00Z",
 };

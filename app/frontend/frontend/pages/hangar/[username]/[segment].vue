@@ -54,7 +54,7 @@ const wanted = computed(() => !!vehicle.value?.wanted);
 const vehicleId = computed(() => vehicle.value?.id ?? "");
 
 // The same queries the overview's cards run, so asking here costs nothing more.
-const { data: logEntries } = useVehicleLogEntries(vehicleId, {
+const { data: logEntries } = useVehicleLogEntries(vehicleId, undefined, {
   query: { enabled: wanted },
 });
 

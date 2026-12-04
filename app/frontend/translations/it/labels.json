@@ -742,6 +742,8 @@
         "totalIngameValue": "Valore aUEC hangar",
         "totalCrew": "Equipaggio",
         "totalCargo": "Carico Totale",
+        "uecBalance": "Saldo aUEC",
+        "trackedContract": "Contratto seguito",
         "largestShip": "Nave più grande",
         "smallestShip": "Nave più piccola",
         "averagePledgePrice": "Prezzo Pledge medio",
@@ -5342,7 +5344,14 @@
         "stats": "Il diario",
         "statsEntries": "Voci",
         "statsPublic": "Pubbliche",
-        "statsSince": "Dal"
+        "statsSince": "Dal",
+        "fromGame": "Dal gioco",
+        "showTestChannels": "Mostra sessioni delle versioni di prova",
+        "gameSync": "Sincronizzazione del gioco",
+        "channels": {
+          "ptu": "PTU",
+          "eptu": "EPTU"
+        }
       },
       "vehicleEdit": {
         "tabs": {

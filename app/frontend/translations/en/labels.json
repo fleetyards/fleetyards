@@ -742,6 +742,8 @@
         "totalIngameValue": "Hangar aUEC Value",
         "totalCrew": "Crew",
         "totalCargo": "Total Cargo",
+        "uecBalance": "aUEC Balance",
+        "trackedContract": "Tracked Contract",
         "largestShip": "Largest Ship",
         "smallestShip": "Smallest Ship",
         "averagePledgePrice": "Avg. Pledge Price",
@@ -5356,7 +5358,14 @@
         "stats": "The log",
         "statsEntries": "Entries",
         "statsPublic": "Public",
-        "statsSince": "Since"
+        "statsSince": "Since",
+        "fromGame": "From the game",
+        "showTestChannels": "Show test build sessions",
+        "gameSync": "Game sync",
+        "channels": {
+          "ptu": "PTU",
+          "eptu": "EPTU"
+        }
       },
       "vehicleEdit": {
         "tabs": {
