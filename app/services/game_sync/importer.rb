@@ -71,10 +71,12 @@ module GameSync
       SessionResult.new(id: session[:id], outcome: "invalid")
     end
 
+    # A pick that no longer names a candidate -- the ship was removed since --
+    # does not keep the session waiting when only one is left.
     private def pick(candidates, vehicle_id)
-      return candidates.find { |vehicle| vehicle.id == vehicle_id } if vehicle_id.present?
+      picked = candidates.find { |vehicle| vehicle.id == vehicle_id } if vehicle_id.present?
 
-      candidates.first if candidates.one?
+      picked || (candidates.first if candidates.one?)
     end
 
     private def log(session, vehicle)
@@ -84,7 +86,7 @@ module GameSync
         channel: @channel,
         public: false,
         logged_at: time(session[:ended_at]) || time(session[:started_at]) || Time.current,
-        title: I18n.with_locale(:en) { SessionTitle.new(session).to_s },
+        title: I18n.with_locale(:en) { SessionTitle.new(session).to_s }.truncate(255),
         data: session_data(session)
       )
 

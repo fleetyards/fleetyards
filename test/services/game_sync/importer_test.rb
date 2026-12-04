@@ -180,6 +180,21 @@ module GameSync
       assert_equal "Keep me", @user.reload.game_state.contract["title"]
     end
 
+    test "falls back to the only ship left when the picked one is gone" do
+      result = import([session(vehicle_id: SecureRandom.uuid)]).sessions.first
+
+      assert_equal "logged", result.outcome
+      assert_equal @vehicle.id, result.vehicle_id
+    end
+
+    test "logs a session whose places make the title too long, shortening it" do
+      long = "Outpost #{"X" * 200}"
+      result = import([session(start_location: {display_name: long}, end_location: {display_name: "#{long} B"})]).sessions.first
+
+      assert_equal "logged", result.outcome
+      assert_equal 255, VehicleLogEntry.find(result.log_entry_id).title.length
+    end
+
     test "a late session does not overwrite a location the owner typed after it" do
       @vehicle.update!(location: "Area18")
 
