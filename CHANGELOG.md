@@ -2,6 +2,30 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.78.0](https://github.com/fleetyards/fleetyards/compare/v9.77.0...v9.78.0) (2026-12-04)
+
+
+### Features
+
+* **game-sync:** overlay OAuth client and the game sync API ([#6632](https://github.com/fleetyards/fleetyards/issues/6632)) ([1494ec5](https://github.com/fleetyards/fleetyards/commit/1494ec5b96b9b40a5a6ba59101b2a7b383c39b19))
+
+
+### Bug Fixes
+
+* **task-forces:** send the picked home's id, not the typed text, when creating one ([dc97951](https://github.com/fleetyards/fleetyards/commit/dc979517fe97b769a8e8cd7d3968f1d3e7ce1078))
+
+
+### Chores
+
+* **deps-dev:** bump eslint-plugin-vue from 10.12.1 to 10.13.0 ([#6624](https://github.com/fleetyards/fleetyards/issues/6624)) ([bd301a2](https://github.com/fleetyards/fleetyards/commit/bd301a2e1b48c286ae643c2d4dcc954c28af9085))
+* **deps-dev:** bump orval from 8.50.0 to 8.51.0 ([#6628](https://github.com/fleetyards/fleetyards/issues/6628)) ([b18188a](https://github.com/fleetyards/fleetyards/commit/b18188aa035336a57a1de460a333fbe54e94d2f9))
+* **deps-dev:** bump oxfmt from 0.80.0 to 0.81.0 ([#6623](https://github.com/fleetyards/fleetyards/issues/6623)) ([f46a275](https://github.com/fleetyards/fleetyards/commit/f46a275846a78233268d4b073994c3c4fcf2a726))
+* **deps-dev:** bump oxlint from 1.95.0 to 1.96.0 ([#6629](https://github.com/fleetyards/fleetyards/issues/6629)) ([2456b01](https://github.com/fleetyards/fleetyards/commit/2456b01a64817e089d366c596c60acb96f21fecf))
+* **deps:** bump geocoder from 1.8.6 to 1.8.7 ([#6630](https://github.com/fleetyards/fleetyards/issues/6630)) ([c1cf882](https://github.com/fleetyards/fleetyards/commit/c1cf8825b7305769b34bb1d0775ddea148fa374a))
+* **deps:** bump omniauth_openid_connect from 0.8.1 to 0.8.2 ([#6627](https://github.com/fleetyards/fleetyards/issues/6627)) ([6cc560f](https://github.com/fleetyards/fleetyards/commit/6cc560ff6b756bad474696f3526570de7b0033be))
+* **deps:** bump psych from 5.5.0 to 5.5.1 ([#6626](https://github.com/fleetyards/fleetyards/issues/6626)) ([d7cfe5e](https://github.com/fleetyards/fleetyards/commit/d7cfe5e5846510abbd50e47bac4c436b53ad2132))
+* **deps:** bump vue-router from 5.5.3 to 5.6.0 ([#6625](https://github.com/fleetyards/fleetyards/issues/6625)) ([a561853](https://github.com/fleetyards/fleetyards/commit/a561853a35b178d20b57f25ffe8a3b6fe8539a4f))
+
 ## [9.77.0](https://github.com/fleetyards/fleetyards/compare/v9.76.0...v9.77.0) (2026-12-03)
 
 
