@@ -202,5 +202,14 @@ module GameSync
 
       assert_nil @vehicle.reload.location_id
     end
+
+    test "stores the wallet when another batch created the game state meanwhile" do
+      importer = Importer.new(user: @user, channel: "live", wallet_allowed: true)
+      @user.game_state
+      create(:user_game_state, user: @user, uec_balance: 1, uec_balance_at: 1.day.ago)
+
+      assert importer.call(wallet: {uec_balance: 500, at: Time.current.iso8601}).wallet_stored
+      assert_equal 500, @user.reload.game_state.uec_balance
+    end
   end
 end

@@ -149,7 +149,9 @@ module GameSync
     end
 
     private def game_state
-      @game_state ||= @user.game_state || @user.build_game_state
+      # Two batches of one player can arrive together; the row is unique per
+      # user, so the second one finds the first one's row.
+      @game_state ||= @user.game_state || UserGameState.create_or_find_by!(user: @user)
     end
 
     private def session_data(session)
