@@ -77,11 +77,12 @@ The overlay can sign in through OAuth (public client, PKCE, loopback redirect), 
 - **2026-12-04** Initial research and plan creation. Doorkeeper already supports PKCE, public clients and port-agnostic loopback matching, but `force_ssl_in_redirect_uri` rejects `http://127.0.0.1` outside dev/test. No OAuth apps are seeded today; apps are user-registered and admin-approved.
 
 - **2026-12-04** Phase 1: the overlay app is first-party with no owner (`validate_owner?` skips it); the admin views already handle a nil owner. A public client without a code challenge is refused with a 400 redirect carrying `error=invalid_request`. `./bin/generate-schema` is still due: the Oauth2 security scheme lists every Doorkeeper scope, and CI's schema check regenerates it.
+- **2026-12-04** Phases 2-6: only live sessions move a ship's location (a test build keeps its own hangar), and an older session or wallet/contract value never overwrites a newer one. Session ids are checked as UUIDs before the idempotency lookup, since a non-UUID casts to nil and would match manual entries. Outcome values follow the snake_case enum convention (`not_in_hangar`). A missing scope answers 401, as everywhere in the API. Added `GET /hangar/game-state` (owner-only; OAuth sees only what `game:wallet` / `game:contract` cover) for the hangar page. Loaner rows are never logged into; `heldAsLoaner` tells the overlay not to suggest adding such a ship.
 
 ## Progress
-- [x] Phase 1: OAuth for the overlay (OpenAPI scope list regenerates with Phase 4)
-- [ ] Phase 2: Schema
-- [ ] Phase 3: Matching services
-- [ ] Phase 4: Endpoints
-- [ ] Phase 5: Titles and PTU visibility
-- [ ] Phase 6: Frontend
+- [x] Phase 1: OAuth for the overlay
+- [x] Phase 2: Schema
+- [x] Phase 3: Matching services
+- [x] Phase 4: Endpoints
+- [x] Phase 5: Titles and PTU visibility
+- [x] Phase 6: Frontend
