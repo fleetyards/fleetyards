@@ -439,8 +439,12 @@ const hasHangarMarks = computed(
 
 const showHangar = ref(true);
 
+// Gated as well as cleared on sign-out: a disabled query still serves its
+// cache.
+const hangarShown = computed(() => isAuthenticated.value && showHangar.value);
+
 const hangarMarks = computed(() =>
-  showHangar.value && scene.value
+  hangarShown.value && scene.value
     ? starmapMarks(
         new Set(scene.value.items.map((item) => item.key)),
         hangarStarmap.value,
@@ -449,7 +453,7 @@ const hangarMarks = computed(() =>
 );
 
 const held = computed(() =>
-  showHangar.value ? heldAt(focused.value?.key, hangarStarmap.value) : null,
+  hangarShown.value ? heldAt(focused.value?.key, hangarStarmap.value) : null,
 );
 
 // The rail starts open where there is room for it beside the map.
@@ -898,7 +902,9 @@ watch(
                 <dd>
                   <ul class="starmap__held-ships">
                     <li v-for="ship in held.ships" :key="ship.vehicleId">
-                      {{ ship.name || ship.modelName }}
+                      {{
+                        ship.name || ship.modelName || t("starmap.route.ship")
+                      }}
                       <span class="starmap__held-place">
                         {{ ship.location.name }}
                       </span>

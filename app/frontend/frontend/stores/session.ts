@@ -14,6 +14,8 @@ import {
   getMySupporterClaimKeyQueryKey,
   getHangarAllInventoryStockQueryKey,
   getMyFleetsQueryKey,
+  getHangarStarmapQueryKey,
+  getHangarGameStateQueryKey,
 } from "@/services/fyApi";
 
 interface SessionState {
@@ -144,6 +146,11 @@ export const useSessionStore = defineStore("session", {
       // the previous one's cart.
       queryClient.removeQueries({ queryKey: getCartQueryKey() });
       queryClient.removeQueries({ queryKey: getCartListsQueryKey() });
+
+      // Where the reader's ships are and where they were last seen, which the
+      // public starmap draws from, and what the game sync stored for them.
+      queryClient.removeQueries({ queryKey: getHangarStarmapQueryKey() });
+      queryClient.removeQueries({ queryKey: getHangarGameStateQueryKey() });
 
       // A manager's view of the fleet's RSI verification, token included.
       queryClient.removeQueries({
