@@ -902,6 +902,18 @@ watch(
                 <dd>
                   <ul class="starmap__held-ships">
                     <li v-for="ship in held.ships" :key="ship.vehicleId">
+                      <img
+                        v-if="ship.angledView?.smallUrl"
+                        :src="ship.angledView.smallUrl"
+                        alt=""
+                        loading="lazy"
+                        class="starmap__held-view"
+                      />
+                      <i
+                        v-else
+                        class="fa-duotone fa-rocket starmap__held-view"
+                        aria-hidden="true"
+                      />
                       {{
                         ship.name || ship.modelName || t("starmap.route.ship")
                       }}
@@ -1416,13 +1428,21 @@ $bottom: var(--starmap-bottom);
     li {
       display: flex;
       gap: 6px;
-      align-items: baseline;
+      align-items: center;
     }
 
     i {
       font-size: 11px;
       color: var(--color-text-dim);
     }
+  }
+
+  &__held-view {
+    flex: none;
+    width: 32px;
+    height: 18px;
+    object-fit: contain;
+    text-align: center;
   }
 
   &__held-place {

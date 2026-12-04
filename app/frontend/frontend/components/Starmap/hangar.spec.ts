@@ -18,6 +18,7 @@ const ship = (vehicleId: string, path: string[]): HangarStarmapShip => ({
   name: null,
   modelName: "Cutlass Black",
   modelSlug: "cutlass-black",
+  angledView: null,
   locationSyncedAt: null,
   location,
   path,

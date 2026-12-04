@@ -59,6 +59,7 @@ const hangar = {
       name: "Jolly Roger",
       modelName: "Cutlass Black",
       modelSlug: "cutlass-black",
+      angledView: null,
       locationSyncedAt: "2026-12-04T19:38:00Z",
       location: { ...stanton, id: "lorville", name: "Lorville" },
       path: ["lorville", "hurston", "stanton"],

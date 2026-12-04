@@ -100,7 +100,16 @@ const shipRoute = (ship: HangarStarmapShip) => {
         class="location-my-ships__row"
         data-test="location-my-ship"
       >
+        <img
+          v-if="ship.angledView?.smallUrl"
+          :src="ship.angledView.smallUrl"
+          alt=""
+          loading="lazy"
+          class="location-my-ships__view"
+          data-test="location-my-ship-view"
+        />
         <i
+          v-else
           class="fa-duotone fa-rocket location-my-ships__icon"
           aria-hidden="true"
         />
@@ -152,7 +161,8 @@ const shipRoute = (ship: HangarStarmapShip) => {
 </template>
 
 <style lang="scss" scoped>
-// The people card's rows, with an icon where a person has an avatar.
+// The people card's rows, with the ship's angled view where a person has an
+// avatar.
 .location-my-ships {
   margin-bottom: 20px;
 
@@ -181,10 +191,18 @@ const shipRoute = (ship: HangarStarmapShip) => {
   }
 
   &__icon {
-    width: 20px;
+    flex: none;
+    width: 40px;
     margin-top: 2px;
     text-align: center;
     color: var(--color-text-dim, #959595);
+  }
+
+  &__view {
+    flex: none;
+    width: 40px;
+    height: 24px;
+    object-fit: contain;
   }
 
   &__body {

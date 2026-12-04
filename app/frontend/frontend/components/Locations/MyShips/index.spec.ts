@@ -56,6 +56,7 @@ const ship = (
   name: null,
   modelName: "Cutlass Black",
   modelSlug: "cutlass-black",
+  angledView: null,
   locationSyncedAt: null,
   location: hurston,
   path: ["hurston", "stanton"],
@@ -95,6 +96,32 @@ describe("LocationMyShips", () => {
     expect(rows[0].text()).toContain("Cutlass Black");
     expect(rows[0].text()).not.toContain("Lorville");
     expect(rows[1].text()).toContain("Lorville");
+  });
+
+  it("shows each ship by its angled view, with an icon for a model without one", async () => {
+    const wrapper = await mount({
+      ships: [
+        ship("a", {
+          angledView: {
+            name: "angled.png",
+            contentType: "image/png",
+            size: 1,
+            url: "/angled.png",
+            smallUrl: "/angled-small.png",
+          },
+        }),
+        ship("b"),
+      ],
+    });
+
+    const rows = wrapper.findAll('[data-test="location-my-ship"]');
+    expect(
+      rows[0].find('[data-test="location-my-ship-view"]').attributes("src"),
+    ).toBe("/angled-small.png");
+    expect(rows[1].find('[data-test="location-my-ship-view"]').exists()).toBe(
+      false,
+    );
+    expect(rows[1].find(".fa-rocket").exists()).toBe(true);
   });
 
   it("marks the ships the game sync placed", async () => {
