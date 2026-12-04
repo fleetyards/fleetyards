@@ -144,7 +144,7 @@ const onSubmit = handleSubmit(async (formValues) => {
         v-model="homeLocation"
         v-model:location-id="homeLocationId"
         :linked="taskForce?.homeLocation"
-        name="homeLocationId"
+        name="homeLocation"
         :label="t('taskForces.fields.home')"
       />
       <p class="task-force-form__hint">{{ t("taskForces.fields.homeHint") }}</p>
