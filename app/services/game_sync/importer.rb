@@ -48,6 +48,10 @@ module GameSync
     private def import_session(session)
       return SessionResult.new(id: session[:id], outcome: "invalid") unless UUID_FORMAT.match?(session[:id].to_s)
 
+      # Whatever ship it was flown in: a rental or a crewmate's ship still says
+      # where the player got out.
+      update_last_location(session)
+
       model = matcher.match(session[:class_name])
       return SessionResult.new(id: session[:id], outcome: "unmatched") if model.nil?
 
@@ -91,7 +95,6 @@ module GameSync
       )
 
       update_location(vehicle, session)
-      update_last_location(session)
 
       logged(session, entry)
     rescue ActiveRecord::RecordNotUnique
@@ -124,16 +127,20 @@ module GameSync
     end
 
     # Where the player last got out, for the owner's starmap: the end of their
-    # latest live flight.
+    # latest live flight. Compared and written in one statement, since two
+    # batches of one player can arrive together.
     private def update_last_location(session)
       node = session[:end_location].presence || session[:left_at].presence
       ended_at = time(session[:ended_at])
       return if @channel != "live" || node.blank? || ended_at.nil?
-      return if game_state.last_location_at && game_state.last_location_at > ended_at
 
       result = resolver.resolve(node)
       @unmatched_locations.concat(result.unmatched.map { |unmatched| unmatched.slice(:id, :display_name) })
-      game_state.update!(last_location: result.location, last_location_at: ended_at) if result.location
+      return if result.location.nil?
+
+      UserGameState.where(id: game_state.id)
+        .where("last_location_at IS NULL OR last_location_at <= ?", ended_at)
+        .update_all(last_location_id: result.location.id, last_location_at: ended_at, updated_at: Time.current)
     end
 
     private def newer_location?(vehicle, left_at)

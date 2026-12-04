@@ -175,6 +175,13 @@ module GameSync
       assert_equal @lorville.id, @user.reload.game_state.last_location_id
     end
 
+    test "a flight in a ship that is not in the hangar still moves the player" do
+      result = import([session(class_name: "XNAA_SanTokYai", end_location: {id: "l", display_name: "Lorville"})])
+
+      assert_equal "unmatched", result.sessions.first.outcome
+      assert_equal @lorville.id, @user.reload.game_state.last_location_id
+    end
+
     test "returns the levels of an end place it could not resolve" do
       result = import([session(end_location: {id: "h4", display_name: "Hangar 04", hierarchy: [{id: "l", display_name: "Lorville"}]})])
 
