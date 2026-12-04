@@ -80,4 +80,15 @@ class VehicleLogEntryTest < ActiveSupport::TestCase
       create(:vehicle_log_entry, :game_sync, vehicle: entry.vehicle, external_id: entry.external_id)
     end
   end
+
+  test "a synced entry keeps the title its owner wrote" do
+    entry = create(:vehicle_log_entry, :game_sync, title: "Flight, 0 min", data: {"started_at" => "2026-12-04T18:00:00Z"})
+
+    assert_equal "Flight, 0 min", entry.display_title
+
+    entry.update!(title: "Maiden voyage")
+
+    assert_equal "Maiden voyage", entry.reload.display_title
+    assert entry.data["title_edited"]
+  end
 end

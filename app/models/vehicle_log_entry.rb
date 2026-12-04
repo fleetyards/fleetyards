@@ -23,6 +23,17 @@ class VehicleLogEntry < ApplicationRecord
   after_commit :refresh_public_count, if: :public_count_affected?
 
   validates :title, presence: true, length: {maximum: 255}
+
+  # A synced entry's title is generated in the reader's language until the
+  # owner writes their own.
+  before_save -> { self.data = (data || {}).merge("title_edited" => true) },
+    if: -> { source_game_sync? && persisted? && will_save_change_to_title? }
+
+  def display_title
+    return title unless source_game_sync? && data.present? && !data["title_edited"]
+
+    GameSync::SessionTitle.new(data).to_s
+  end
   validates :logged_at, presence: true
 
   private def public_count_affected?
