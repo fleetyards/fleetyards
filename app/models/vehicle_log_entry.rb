@@ -25,9 +25,11 @@ class VehicleLogEntry < ApplicationRecord
   validates :title, presence: true, length: {maximum: 255}
 
   # A synced entry's title is generated in the reader's language until the
-  # owner writes their own.
-  before_save -> { self.data = (data || {}).merge("title_edited" => true) },
-    if: -> { source_game_sync? && persisted? && will_save_change_to_title? }
+  # owner writes their own. The editor sends back the title it was shown, so a
+  # save that only changes the body or visibility carries the generated title
+  # in the reader's language, which is not an edit.
+  before_save :track_title_edit,
+    if: -> { source_game_sync? && persisted? && will_save_change_to_title? && !data&.dig("title_edited") }
 
   def display_title
     return title unless source_game_sync? && data.present? && !data["title_edited"]
@@ -35,6 +37,14 @@ class VehicleLogEntry < ApplicationRecord
     GameSync::SessionTitle.new(data).to_s
   end
   validates :logged_at, presence: true
+
+  private def track_title_edit
+    if data.present? && title == GameSync::SessionTitle.new(data).to_s
+      restore_attributes([:title])
+    else
+      self.data = (data || {}).merge("title_edited" => true)
+    end
+  end
 
   private def public_count_affected?
     destroyed? ? public? : saved_change_to_public?

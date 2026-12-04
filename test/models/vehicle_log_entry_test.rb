@@ -91,4 +91,17 @@ class VehicleLogEntryTest < ActiveSupport::TestCase
     assert_equal "Maiden voyage", entry.reload.display_title
     assert entry.data["title_edited"]
   end
+
+  test "saving a synced entry with the title it was shown is not an edit" do
+    data = {"start_location" => {"display_name" => "Lorville"}, "started_at" => "2026-12-04T18:00:00Z", "ended_at" => "2026-12-04T18:30:00Z"}
+    entry = create(:vehicle_log_entry, :game_sync, title: "Flight at Lorville, 30 min", data:)
+
+    I18n.with_locale(:de) { entry.update!(title: entry.display_title, public: true) }
+
+    entry.reload
+
+    assert_equal "Flight at Lorville, 30 min", entry.title
+    assert_nil entry.data["title_edited"]
+    assert_equal "Flug bei Lorville, 30 Min.", I18n.with_locale(:de) { entry.display_title }
+  end
 end
