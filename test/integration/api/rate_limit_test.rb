@@ -25,6 +25,19 @@ class Api::RateLimitTest < ActionDispatch::IntegrationTest
     assert_response :too_many_requests
   end
 
+  test "a 429 says how many seconds are left until the window resets" do
+    freeze_time do
+      get "/api/v1/models"
+      get "/api/v1/models"
+
+      assert_response :too_many_requests
+      retry_after = Integer(response.headers["Retry-After"])
+
+      assert_includes 1..3600, retry_after
+      assert_equal (Time.zone.now + retry_after).iso8601, response.headers["X-RateLimit-Reset"]
+    end
+  end
+
   test "a spoofed fleetyards.net referer no longer bypasses the throttle" do
     referer = {"HTTP_REFERER" => "https://fleetyards.net/"}
 
