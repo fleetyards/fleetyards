@@ -5,106 +5,192 @@ export default {
 </script>
 
 <script lang="ts" setup>
-import Panel from "@/shared/components/base/Panel/index.vue";
-import PanelBody from "@/shared/components/base/Panel/Body/index.vue";
 import BaseText from "@/shared/components/base/Text/index.vue";
-import BreadCrumbs from "@/shared/components/BreadCrumbs/index.vue";
-import Heading from "@/shared/components/base/Heading/index.vue";
-import { HeadingSizeEnum } from "@/shared/components/base/Heading/types";
-import { useI18n } from "@/shared/composables/useI18n";
+import BaseTable from "@/shared/components/base/Table/index.vue";
+import type { BaseTableCol } from "@/shared/components/base/Table/types";
+import PageHeader from "@/docs/components/PageHeader/index.vue";
+import SectionHeading from "@/docs/components/SectionHeading/index.vue";
+import CodeExample from "@/docs/components/CodeExample/index.vue";
 
-const { t } = useI18n();
+const apiEndpoint = window.API_ENDPOINT;
+
+interface Param {
+  name: string;
+  description: string;
+}
+
+const params: Param[] = [
+  {
+    name: "page",
+    description:
+      "The page to return, counted from 1. Leave it out for the first page.",
+  },
+  {
+    name: "perPage",
+    description:
+      "Items per page. A size above the list's maximum gets the maximum; a value that is not a number gets the default. Lists that offer it take all to return everything at once.",
+  },
+];
+
+const paramColumns: BaseTableCol<Param>[] = [
+  { name: "name", label: "Parameter", width: "160px" },
+  { name: "description", label: "Description" },
+];
+
+interface MetaField {
+  name: string;
+  description: string;
+}
+
+const metaFields: MetaField[] = [
+  { name: "totalCount", description: "Items across all pages." },
+  { name: "currentPage", description: "The page this response holds." },
+  { name: "totalPages", description: "How many pages there are." },
+  { name: "perPage", description: "Items per page in this response." },
+  { name: "defaultPerPage", description: "The size used without perPage." },
+  { name: "maxPerPage", description: "The largest size this list allows." },
+  {
+    name: "perPageSteps",
+    description: "Suggested sizes, with all where the list allows it.",
+  },
+];
+
+const requestExample = `curl '${apiEndpoint}/models?page=2&perPage=48'`;
+
+const responseExample = `{
+  "items": [ ... ],
+  "meta": {
+    "pagination": {
+      "totalCount": 251,
+      "currentPage": 2,
+      "totalPages": 6,
+      "perPage": 48,
+      "defaultPerPage": 24,
+      "maxPerPage": 240,
+      "perPageSteps": [12, 24, 48, 96, 144, 240, "all"]
+    }
+  }
+}`;
+
+const loopExample = `let page = 1;
+let totalPages = 1;
+
+do {
+  const response = await fetch(
+    \`${apiEndpoint}/models?page=\${page}&perPage=240\`,
+  );
+  const { items, meta } = await response.json();
+
+  handle(items);
+
+  totalPages = meta.pagination.totalPages;
+  page += 1;
+} while (page <= totalPages);`;
+
+const linkExample = `Link: <${apiEndpoint}/models/anvl-carrack/images/>; rel="self",
+      <${apiEndpoint}/models/anvl-carrack/images/?page=1&per_page=5>; rel="first",
+      <${apiEndpoint}/models/anvl-carrack/images/?page=2&per_page=5>; rel="next",
+      <${apiEndpoint}/models/anvl-carrack/images/?page=26&per_page=5>; rel="last"`;
 </script>
 
 <template>
-  <BreadCrumbs :crumbs="[{ to: { name: 'api-v1' }, label: t('nav.apiV1') }]" />
+  <PageHeader
+    eyebrow="API v1"
+    title="Pagination"
+    lead="Lists return one page at a time. Each list has its own default and maximum page size, and every response says where it stands."
+  />
 
-  <Heading :size="HeadingSizeEnum.HERO" hero>Pagination</Heading>
+  <BaseTable
+    :records="params"
+    :columns="paramColumns"
+    primary-key="name"
+    data-test="pagination-params"
+  >
+    <template #col-name="{ record }">
+      <code class="pagination-code">{{ record.name }}</code>
+    </template>
+  </BaseTable>
 
-  <Panel>
-    <PanelBody>
-      <BaseText>
-        Requests that return multiple items will be paginated to
-        <code class="hljs p-1 rounded">30</code> items by default. You can
-        specify further pages with the
-        <code class="hljs p-1 rounded">?page</code> parameter. For some
-        resources, you can also set a custom page size up to
-        <code class="hljs p-1 rounded">200</code> with the
-        <code class="hljs p-1 rounded">?perPage</code> parameter. Note that for
-        technical reasons not all endpoints respect the
-        <code class="hljs p-1 rounded">?perPage</code> parameter, see events for
-        example.
-      </BaseText>
+  <CodeExample :code="requestExample" language="bash" />
 
-      <BaseText>
-        <code class="hljs p-1 rounded"
-          >curl 'https://api.fleetyards.net/models?page=2&perPage=200'</code
-        >
-      </BaseText>
-      <BaseText>
-        Note that page numbering is 1-based and that omitting the
-        <code class="hljs p-1 rounded">?page</code> parameter will return the
-        first page.
-      </BaseText>
+  <SectionHeading
+    title="Where you are"
+    lead="A paginated list answers with its items and a meta.pagination block. Read the sizes from there rather than hard-coding them: they differ between lists."
+  />
 
-      <h3 class="text-xl font-semibold">Link Header</h3>
+  <div class="pagination-meta">
+    <CodeExample
+      :code="responseExample"
+      language="json"
+      class="pagination-meta__code"
+    />
+    <dl class="pagination-meta__fields">
+      <div v-for="field in metaFields" :key="field.name">
+        <dt><code class="pagination-code">{{ field.name }}</code></dt>
+        <dd>{{ field.description }}</dd>
+      </div>
+    </dl>
+  </div>
 
-      <BaseText>The Link header includes pagination information:</BaseText>
+  <SectionHeading
+    title="Walking every page"
+    lead="Ask for the largest page the list allows and stop at totalPages."
+  />
+  <CodeExample :code="loopExample" language="javascript" />
 
-      <BaseText>
-        <code class="hljs p-1 rounded"
-          >Link: &lt;https://api.fleetyards.net/models?page=1&perPage=200&gt;;
-          rel="next",<br />
-          &lt;https://api.fleetyards.net/models?page=2&perPage=200&gt;;
-          rel="last"</code
-        >
-      </BaseText>
-
-      <BaseText>The example includes a line break for readability.</BaseText>
-
-      <BaseText>
-        This Link response header contains one or more Hypermedia link
-        relations, some of which may require expansion as URI templates.
-      </BaseText>
-
-      <BaseText>
-        The possible <code class="hljs p-1 rounded">rel</code> values are:
-      </BaseText>
-
-      <table class="table-auto w-full mb-4">
-        <thead>
-          <tr>
-            <th class="px-4 py-2">Name</th>
-            <th class="px-4 py-2">Description</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td class="border px-4 py-2">next</td>
-            <td class="border px-4 py-2">
-              The link relation for the immediate next page of results.
-            </td>
-          </tr>
-          <tr>
-            <td class="border px-4 py-2">last</td>
-            <td class="border px-4 py-2">
-              The link relation for the last page of results.
-            </td>
-          </tr>
-          <tr>
-            <td class="border px-4 py-2">first</td>
-            <td class="border px-4 py-2">
-              The link relation for the first page of results.
-            </td>
-          </tr>
-          <tr>
-            <td class="border px-4 py-2">prev</td>
-            <td class="border px-4 py-2">
-              The link relation for the immediate previous page of results.
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </PanelBody>
-  </Panel>
+  <SectionHeading
+    title="Link header"
+    lead="Some lists also send a Link header with the neighbouring pages, as GitHub's API does."
+  />
+  <CodeExample :code="linkExample" language="http" />
+  <BaseText muted class="pagination-note">
+    Not every list sends it, so treat it as a convenience and use
+    meta.pagination as the source of truth.
+  </BaseText>
 </template>
+
+<style lang="scss" scoped>
+.pagination-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-lifted);
+}
+
+.pagination-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 0 2rem;
+  align-items: start;
+}
+
+.pagination-meta__fields {
+  margin: 1.5rem 0;
+  padding: 0.25rem 1.25rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-edge);
+  border-radius: 12px;
+
+  > div:last-child {
+    border-bottom: 0;
+  }
+
+  > div {
+    display: grid;
+    grid-template-columns: 9.5rem 1fr;
+    gap: 1rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--color-edge);
+  }
+
+  dd {
+    margin: 0;
+    color: var(--color-text-dim);
+    font-size: 14px;
+  }
+}
+
+.pagination-note {
+  max-width: 760px;
+}
+</style>
