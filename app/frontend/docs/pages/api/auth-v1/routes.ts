@@ -19,11 +19,15 @@ export const routes: RouteRecordRaw[] = [
       nav: "hidden",
     },
   },
-  // Unnamed, so the tab strip leaves it out; old links still land on the guide.
+  // Old links still land on the guide. Unnamed, so the tab strip leaves it out,
+  // and hidden, or the sidebar would link to it as the section's only page.
   {
     path: "openid/",
     redirect: {
       name: "api-auth-v1-guide",
+    },
+    meta: {
+      nav: "hidden",
     },
   },
 ];
