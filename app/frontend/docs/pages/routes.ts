@@ -6,11 +6,11 @@ export const routes: RouteRecordRaw[] = [
   {
     path: "/",
     name: "home",
-    redirect: {
-      name: "api-v1-schema",
-    },
+    component: () => import("@/docs/pages/index.vue"),
     meta: {
-      nav: "hidden",
+      title: "docsOverview",
+      icon: "fa-duotone fa-compass",
+      mobileNav: 0,
     },
   },
   {
@@ -33,7 +33,7 @@ export const routes: RouteRecordRaw[] = [
     meta: {
       title: "apiV1",
       icon: "fa-duotone fa-brackets-curly",
-      mobileNav: 0,
+      mobileNav: 1,
     },
     children: apiV1Routes,
   },
@@ -42,14 +42,24 @@ export const routes: RouteRecordRaw[] = [
     name: "api-auth-v1",
     component: () => import("@/docs/pages/api/auth-v1.vue"),
     redirect: {
-      name: "api-auth-v1-schema",
+      name: "api-auth-v1-guide",
     },
     meta: {
       title: "authApiV1",
       icon: "fa-duotone fa-shield-check",
-      mobileNav: 1,
+      mobileNav: 2,
     },
     children: authApiV1Routes,
+  },
+  {
+    path: "/game-sync/",
+    name: "game-sync",
+    component: () => import("@/docs/pages/game-sync.vue"),
+    meta: {
+      title: "gameSync",
+      icon: "fa-duotone fa-satellite-dish",
+      mobileNav: 3,
+    },
   },
   {
     path: "/embed/",
@@ -58,7 +68,7 @@ export const routes: RouteRecordRaw[] = [
     meta: {
       title: "embed",
       icon: "fa-duotone fa-arrow-up-from-square",
-      mobileNav: 2,
+      mobileNav: 4,
     },
   },
   {
@@ -68,7 +78,7 @@ export const routes: RouteRecordRaw[] = [
     meta: {
       title: "media",
       icon: "fa-duotone fa-photo-film",
-      mobileNav: 3,
+      mobileNav: 5,
     },
   },
 ];
