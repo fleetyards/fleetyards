@@ -16,6 +16,22 @@
       "search": "Trouver un lieu",
       "noMatches": "Aucun lieu ne porte ce nom.",
       "reframe": "Recentrer",
+      "people": {
+        "toggle": "Amis et membres de flotte",
+        "count": {
+          "one": "%{count} ami ou membre de flotte",
+          "other": "%{count} amis et membres de flotte"
+        },
+        "title": "Amis et flotte ici"
+      },
+      "members": {
+        "toggle": "Membres de la flotte",
+        "count": {
+          "one": "%{count} membre de la flotte",
+          "other": "%{count} membres de la flotte"
+        },
+        "title": "Membres de la flotte ici"
+      },
       "hangar": {
         "toggle": "Vos vaisseaux",
         "ships": {

@@ -16,6 +16,22 @@
       "search": "Find a place",
       "noMatches": "Nothing here goes by that name.",
       "reframe": "Recentre",
+      "people": {
+        "toggle": "Friends and fleet mates",
+        "count": {
+          "one": "%{count} friend or fleet mate",
+          "other": "%{count} friends and fleet mates"
+        },
+        "title": "Friends & fleet here"
+      },
+      "members": {
+        "toggle": "Fleet members",
+        "count": {
+          "one": "%{count} fleet member",
+          "other": "%{count} fleet members"
+        },
+        "title": "Fleet members here"
+      },
       "hangar": {
         "toggle": "Your ships",
         "ships": {

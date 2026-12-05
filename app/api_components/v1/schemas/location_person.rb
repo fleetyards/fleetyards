@@ -17,11 +17,15 @@ module V1
           online: {type: :boolean},
           # Where exactly: the place itself or one inside it.
           currentLocation: {anyOf: [::Shared::V1::Schemas::LocationLink, {type: :null}]},
+          path: {
+            type: :array, items: {type: :string, format: :uuid},
+            description: "The current location and every place it lies in, nearest first"
+          },
           friend: {type: :boolean},
           fleets: {type: :array, items: ::V1::Schemas::FleetRef}
         },
         additionalProperties: false,
-        required: %w[id username currentLocation friend fleets]
+        required: %w[id username currentLocation path friend fleets]
       })
     end
   end

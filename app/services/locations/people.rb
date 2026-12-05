@@ -2,7 +2,7 @@
 
 module Locations
   # The reader, their friends and their fleet mates whose current location is
-  # the place or somewhere inside it. Nobody turns up here who is not already shown with
+  # the place or somewhere inside it, or anywhere at all without a place. Nobody turns up here who is not already shown with
   # their location elsewhere: a friend once the friendship is accepted, as the
   # friends list shows them, and a fleet mate only from a fleet whose roster
   # the reader may read, as the roster shows them.
@@ -14,10 +14,13 @@ module Locations
 
     # `online` answers for a user the way the reader may see it: true, false, or
     # nil where they get no answer, which ranks with the offline.
-    def initialize(location, reader, fleets: true, online: ->(_user) {})
+    # `fleet` narrows the list to that fleet's members, where the reader may
+    # read its roster: no friends, and not the reader unless they are one.
+    def initialize(location, reader, fleets: true, fleet: nil, online: ->(_user) {})
       @location = location
       @reader = reader
       @fleets = fleets
+      @fleet = fleet
       @online = online
     end
 
@@ -25,12 +28,12 @@ module Locations
     # reader can meet now. A 400-member fleet can all be in one system; the
     # count says how many more.
     def call(limit:)
-      friend_ids = friends_here
+      friend_ids = @fleet ? Set.new : friends_here
       fleet_ids_by_user = fleet_mates
 
-      ids = (friend_ids.to_a + fleet_ids_by_user.keys + [@reader.id]).uniq
+      ids = (friend_ids.to_a + fleet_ids_by_user.keys + (@fleet ? [] : [@reader.id])).uniq
 
-      ranked = User.where(id: ids, current_location_id: subtree_ids)
+      ranked = located(User.where(id: ids))
         .select(:id, :normalized_username, :show_online_status)
         .sort_by { |user| [(user.id == @reader.id) ? 0 : 1, @online.call(user) ? 0 : 1, user.normalized_username] }
       return Result.new([], 0) if ranked.empty?
@@ -47,7 +50,7 @@ module Locations
     end
 
     private def friends_here
-      User.where(id: Friendship.partner_ids_for(@reader), current_location_id: subtree_ids).pluck(:id).to_set
+      located(User.where(id: Friendship.partner_ids_for(@reader))).pluck(:id).to_set
     end
 
     private def fleet_mates
@@ -56,14 +59,19 @@ module Locations
       fleet_ids = @reader.kept_fleet_memberships.accepted.includes(:fleet_role)
         .select { |membership| membership.has_access?(READ_MEMBERS) }
         .map(&:fleet_id)
+      fleet_ids &= [@fleet.id] if @fleet
       return {} if fleet_ids.empty?
 
       FleetMembership.kept.accepted
         .where(fleet_id: Fleet.kept.where(id: fleet_ids).select(:id))
-        .joins(:user).where(users: {current_location_id: subtree_ids})
+        .joins(:user).merge(located(User.all))
         .pluck(:user_id, :fleet_id)
         .group_by(&:first)
         .transform_values { |pairs| pairs.map(&:last) }
+    end
+
+    private def located(users)
+      @location ? users.where(current_location_id: subtree_ids) : users.where.not(current_location_id: nil)
     end
 
     # The place and everything below it. UNION rather than UNION ALL, so a loop

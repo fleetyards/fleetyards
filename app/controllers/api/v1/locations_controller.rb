@@ -3,12 +3,12 @@
 module Api
   module V1
     class LocationsController < ::Api::PublicBaseController
-      skip_verify_authorized only: %i[index show tree starmap contents shops people jump_points]
+      skip_verify_authorized only: %i[index show tree starmap contents shops people people_anywhere jump_points]
 
       PEOPLE_LIMIT = 50
       PEOPLE_MAX_LIMIT = 200
 
-      before_action :doorkeeper_authorize!, unless: :user_signed_in?, only: %i[people]
+      before_action :doorkeeper_authorize!, unless: :user_signed_in?, only: %i[people people_anywhere]
 
       after_action -> { pagination_header(:locations) }, only: [:index]
 
@@ -63,12 +63,17 @@ module Api
       # Who of the reader's friends and fleet mates is there. Per reader, so not
       # on the place itself, which every reader shares.
       def people
-        @people = ::Locations::People.new(
-          find_location,
-          current_resource_owner,
-          fleets: doorkeeper_token.blank? || doorkeeper_token.acceptable?(%w[fleet fleet:read]),
-          online: ->(user) { online_status_for(user) }
-        ).call(limit: people_limit)
+        @people = find_people(find_location)
+        @paths = people_paths
+      end
+
+      # The same people wherever they are, for a map of every system. With
+      # `fleetSlug`, that fleet's members alone.
+      def people_anywhere
+        fleet = Fleet.kept.find_by!(slug: params[:fleet_slug].to_s.downcase) if params[:fleet_slug].present?
+        @people = find_people(nil, fleet:)
+        @paths = people_paths
+        render :people
       end
 
       # What a resource name stands for in the commodity catalogue, matched on
@@ -79,6 +84,20 @@ module Api
         return {} if names.empty?
 
         Commodity.with_facts(true).where("lower(#{Commodity.fact_sql(:name)}) IN (?)", names).index_by { |commodity| commodity.name.downcase }
+      end
+
+      private def find_people(location, fleet: nil)
+        ::Locations::People.new(
+          location,
+          current_resource_owner,
+          fleets: doorkeeper_token.blank? || doorkeeper_token.acceptable?(%w[fleet fleet:read]),
+          fleet:,
+          online: ->(user) { online_status_for(user) }
+        ).call(limit: people_limit)
+      end
+
+      private def people_paths
+        ::Locations::Paths.new(@people.entries.map { it.user.current_location }).call
       end
 
       private def people_limit

@@ -70,6 +70,7 @@ class Api::V1::LocationsPeopleTest < ActionDispatch::IntegrationTest
       alpha, bravo = people
 
       assert_equal "lorville-clinic", alpha.dig("currentLocation", "slug")
+      assert_equal [@clinic.id, @lorville.id, @hurston.id, @stanton.id], alpha["path"]
       assert alpha["friend"]
       assert_empty alpha["fleets"]
 

@@ -1,8 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { createRouter, createWebHashHistory } from "vue-router";
 import { mountWithDefaults } from "@/shared/utils/TestUtils";
+import type { StarmapMark } from "@/frontend/components/Starmap/hangar";
 import { LocationKindEnum, type LocationTreeNode } from "@/services/fyApi";
 import Component from "./index.vue";
+
+const marks = await vi.hoisted(async () => {
+  const { ref } = await import("vue");
+  return ref(new Map<string, StarmapMark>());
+});
+
+vi.mock("@/frontend/composables/usePlaceMarks", () => ({
+  usePlaceMarks: () => ({ marks }),
+}));
 
 const router = async () => {
   const instance = createRouter({
@@ -77,6 +87,56 @@ const mount = async (props: Record<string, unknown>) =>
   });
 
 describe("LocationSystemStrip", () => {
+  beforeEach(() => {
+    marks.value = new Map();
+  });
+
+  it("marks the star and each body with the reader's ships and people", async () => {
+    const mark = (ships: number, people: number): StarmapMark => ({
+      ships: Array.from({ length: ships }, (_, index) => ({
+        vehicleId: `v${index}`,
+        name: null,
+        modelName: "Cutlass Black",
+        modelSlug: "cutlass-black",
+        angledView: null,
+        locationSyncedAt: null,
+        location: nyx.location,
+        path: [],
+      })),
+      people: Array.from({ length: people }, (_, index) => ({
+        id: `u${index}`,
+        username: `user${index}`,
+        currentLocation: nyx.location,
+        path: [],
+        friend: true,
+        fleets: [],
+      })),
+      lastSeen: false,
+    });
+    marks.value = new Map([
+      ["nyx-system", mark(2, 1)],
+      ["delamar", mark(0, 1)],
+    ]);
+
+    const wrapper = await mount({});
+
+    const badges = wrapper.findAll("[data-test='location-presence-badge']");
+    expect(badges).toHaveLength(2);
+    expect(wrapper.get(".location-strip__star").text()).toContain("2");
+    expect(
+      wrapper
+        .findAll(".location-strip__body")[1]
+        .find("[data-test='location-presence-badge']")
+        .exists(),
+    ).toBe(true);
+    expect(
+      wrapper
+        .findAll(".location-strip__body")[0]
+        .find("[data-test='location-presence-badge']")
+        .exists(),
+    ).toBe(false);
+  });
+
   it("lays the bodies out from the star in orbit order", async () => {
     const wrapper = await mount({});
 
