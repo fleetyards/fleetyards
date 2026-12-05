@@ -6,7 +6,7 @@ export default {
 
 <script lang="ts" setup>
 import PageHeader from "@/docs/components/PageHeader/index.vue";
-import SwaggerReference from "@/docs/components/SwaggerReference/index.vue";
+import ApiReference from "@/docs/components/ApiReference/index.vue";
 
 const schemaUrl = `${window.OAUTH_ENDPOINT}/v1/schema.yaml`;
 </script>
@@ -18,5 +18,5 @@ const schemaUrl = `${window.OAUTH_ENDPOINT}/v1/schema.yaml`;
     lead="The consent step of the authorization flow: what the authorize page asks for, grants and denies. Token, revocation and introspection follow the OAuth 2 standards; the OAuth guide shows them."
   />
 
-  <SwaggerReference :schema-url="schemaUrl" dom-id="swagger-ui-auth" />
+  <ApiReference :schema-url="schemaUrl" />
 </template>
