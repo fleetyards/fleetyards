@@ -57,3 +57,26 @@ export const preferServer = (
 
   return [current, ...servers.filter((server) => server !== current)];
 };
+
+// A schema served from a host it does not list, such as a local worktree, gets
+// that host as its first server, so requests go where the reader is.
+export const withSchemaServer = (
+  servers: OpenApiServer[] | undefined,
+  schemaUrl: string,
+) => {
+  const ordered = preferServer(servers, schemaUrl);
+  if (!ordered?.length || ordered !== servers) return ordered;
+
+  const schema = new URL(schemaUrl);
+  for (const server of servers) {
+    const serverPath = new URL(server.url).pathname.replace(/\/$/, "");
+    const index = schema.pathname.indexOf(`${serverPath}/`);
+    if (serverPath && index !== -1) {
+      const url = `${schema.origin}${schema.pathname.slice(0, index + serverPath.length)}`;
+      if (servers.some((known) => known.url === url)) return ordered;
+      return [{ url, description: "This server" }, ...servers];
+    }
+  }
+
+  return ordered;
+};

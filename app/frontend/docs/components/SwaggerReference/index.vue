@@ -10,11 +10,11 @@ import PanelBody from "@/shared/components/base/Panel/Body/index.vue";
 import Btn from "@/shared/components/base/Btn/index.vue";
 import BasePill from "@/shared/components/base/Pill/index.vue";
 import { PillVariantsEnum } from "@/shared/components/base/Pill/types";
-import { SwaggerUIBundle } from "swagger-ui-dist";
+import Loader from "@/shared/components/Loader/index.vue";
 import { useCopy } from "@/docs/composables/useCopy";
 import {
   countOperations,
-  preferServer,
+  withSchemaServer,
   type OpenApiSpec,
 } from "@/docs/components/SwaggerReference/spec";
 
@@ -52,7 +52,7 @@ const prepareSpec = (spec: OpenApiSpec) => {
 
   // Swagger preselects the first server, which in the committed schema is the
   // development one.
-  spec.servers = preferServer(spec.servers, props.schemaUrl);
+  spec.servers = withSchemaServer(spec.servers, props.schemaUrl);
 
   return spec;
 };
@@ -115,10 +115,15 @@ const fixVirtualListOffset = (root: HTMLElement) => {
 const container = ref<HTMLElement>();
 let observer: MutationObserver | undefined;
 
-onMounted(() => {
+const loading = ref(true);
+const failed = ref(false);
+
+onMounted(async () => {
   if (container.value) {
     observer = fixVirtualListOffset(container.value);
   }
+
+  const { SwaggerUIBundle } = await import("swagger-ui-dist");
 
   const swagger = SwaggerUIBundle({
     dom_id: `#${props.domId}`,
@@ -131,7 +136,22 @@ onMounted(() => {
     defaultModelExpandDepth: 3,
     defaultModelsExpandDepth: 0,
     oauth2RedirectUrl: `${window.location.origin}/oauth2-redirect.html`,
+    // The docs run on their own subdomain; the session cookie only goes along
+    // to the API and the consent endpoints when credentials are included.
+    withCredentials: true,
     plugins: [SpecPlugin],
+    onComplete: () => {
+      loading.value = false;
+      failed.value = !operationCount.value;
+    },
+    // Swagger never completes when the schema request fails.
+    responseInterceptor: (response: { url: string; ok: boolean }) => {
+      if (response.url === props.schemaUrl && !response.ok) {
+        loading.value = false;
+        failed.value = true;
+      }
+      return response;
+    },
   });
 
   swagger.initOAuth({
@@ -172,7 +192,17 @@ onBeforeUnmount(() => {
           </Btn>
         </div>
       </div>
-      <div :id="domId" ref="container" class="docs-swagger__ui" />
+      <Loader :loading="loading" relative />
+      <p v-if="failed" class="docs-swagger__failed">
+        The schema could not be loaded. Reload the page, or open the YAML
+        directly.
+      </p>
+      <div
+        :id="domId"
+        ref="container"
+        class="docs-swagger__ui"
+        :class="{ 'docs-swagger__ui--loading': loading }"
+      />
     </PanelBody>
   </Panel>
 </template>
@@ -195,6 +225,15 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 0.75rem;
   min-width: 0;
+}
+
+.docs-swagger__ui--loading {
+  min-height: 12rem;
+}
+
+.docs-swagger__failed {
+  margin: 1.5rem 0 0;
+  color: var(--color-text-dim);
 }
 
 .docs-swagger__label {

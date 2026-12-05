@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countOperations, preferServer } from "./spec";
+import { countOperations, preferServer, withSchemaServer } from "./spec";
 
 const servers = [
   { url: "http://api.fleetyards.test/v1", description: "Dev Server" },
@@ -37,6 +37,46 @@ describe("preferServer", () => {
     expect(preferServer(servers, "https://example.com/schema.yaml")).toEqual(
       servers,
     );
+  });
+});
+
+describe("withSchemaServer", () => {
+  it("adds the host the API schema is served from", () => {
+    const result = withSchemaServer(
+      servers,
+      "http://localhost:8304/api/v1/schema.yaml",
+    );
+
+    expect(result?.[0]).toEqual({
+      url: "http://localhost:8304/api/v1",
+      description: "This server",
+    });
+    expect(result).toHaveLength(4);
+  });
+
+  it("keeps the auth API at its own path, not the schema's", () => {
+    const result = withSchemaServer(
+      [
+        { url: "http://fleetyards.test/oauth", description: "Dev Server" },
+        { url: "https://fleetyards.net/oauth", description: "Production" },
+      ],
+      "http://localhost:8304/oauth/v1/schema.yaml",
+    );
+
+    expect(result?.[0].url).toBe("http://localhost:8304/oauth");
+  });
+
+  it("only reorders when a listed server matches", () => {
+    const result = withSchemaServer(
+      servers,
+      "https://api.fleetyards.net/v1/schema.yaml",
+    );
+
+    expect(result?.map((server) => server.description)).toEqual([
+      "Production Server",
+      "Dev Server",
+      "Staging Server",
+    ]);
   });
 });
 
