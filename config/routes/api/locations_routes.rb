@@ -5,6 +5,9 @@ resources :locations, only: %i[index show], param: :slug do
     # Every jump point in the listed systems and the system it leads to: what
     # the systems page joins the systems with.
     get "jump-points", to: "locations#jump_points"
+    # Who of the reader's friends and fleet mates has a place set, anywhere:
+    # what the starmap marks on every system.
+    get :people, to: "locations#people_anywhere"
   end
 
   member do

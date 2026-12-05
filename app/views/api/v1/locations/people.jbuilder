@@ -14,6 +14,7 @@ json.people @people.entries do |entry|
   json.online online unless online.nil?
 
   json.partial! "api/v1/locations/linked", key: :current_location, location: user.current_location
+  json.path @paths.fetch(user.current_location_id, [])
   json.friend entry.friend
   json.fleets entry.fleets do |fleet|
     json.id fleet.id
