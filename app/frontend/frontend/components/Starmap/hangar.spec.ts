@@ -2,8 +2,15 @@ import {
   LocationKindEnum,
   type HangarStarmap,
   type HangarStarmapShip,
+  type LocationPerson,
 } from "@/services/fyApi";
-import { heldAt, starmapMarks } from "./hangar";
+import {
+  heldAt,
+  markTooltip,
+  marksByPlace,
+  peopleAt,
+  starmapMarks,
+} from "./hangar";
 
 const location: HangarStarmapShip["location"] = {
   id: "lorville",
@@ -37,19 +44,51 @@ const data: HangarStarmap = {
   },
 };
 
+const person = (id: string, path: string[]): LocationPerson => ({
+  id,
+  username: id,
+  currentLocation: location,
+  path,
+  friend: true,
+  fleets: [],
+});
+
+const people = [
+  person("alpha", ["lorville", "hurston", "stanton"]),
+  person("bravo", ["ruin", "pyro"]),
+];
+
+const vehicleIds = (ships: HangarStarmapShip[]) =>
+  ships.map((entry) => entry.vehicleId);
+
 describe("starmapMarks", () => {
   it("puts each ship on the nearest place the map draws", () => {
     const marks = starmapMarks(new Set(["lorville", "hurston", "port"]), data);
 
-    expect(marks.get("lorville")).toEqual({ ships: 2, lastSeen: true });
-    expect(marks.get("port")).toEqual({ ships: 1, lastSeen: false });
+    expect(vehicleIds(marks.get("lorville")!.ships)).toEqual(["a", "b"]);
+    expect(marks.get("lorville")!.lastSeen).toBe(true);
+    expect(vehicleIds(marks.get("port")!.ships)).toEqual(["c"]);
+    expect(marks.get("port")!.lastSeen).toBe(false);
     expect(marks.has("hurston")).toBe(false);
   });
 
   it("gathers them on their systems on the ring", () => {
     const marks = starmapMarks(new Set(["stanton", "pyro"]), data);
 
-    expect([...marks]).toEqual([["stanton", { ships: 3, lastSeen: true }]]);
+    expect([...marks.keys()]).toEqual(["stanton"]);
+    expect(marks.get("stanton")!.ships).toHaveLength(3);
+  });
+
+  it("puts each person on the nearest place the map draws", () => {
+    const marks = starmapMarks(new Set(["stanton", "pyro"]), null, people);
+
+    expect(marks.get("stanton")!.people.map((entry) => entry.id)).toEqual([
+      "alpha",
+    ]);
+    expect(marks.get("pyro")!.people.map((entry) => entry.id)).toEqual([
+      "bravo",
+    ]);
+    expect(marks.get("pyro")!.ships).toEqual([]);
   });
 
   it("marks nothing without data or a place it can show", () => {
@@ -65,5 +104,53 @@ describe("heldAt", () => {
     expect(held.ships.map((entry) => entry.vehicleId)).toEqual(["a", "b"]);
     expect(held.lastSeen).toBe(data.lastSeen);
     expect(heldAt("crusader", data).lastSeen).toBeNull();
+  });
+});
+
+describe("peopleAt", () => {
+  it("lists who is at a place or anywhere in it", () => {
+    expect(peopleAt("hurston", people).map((entry) => entry.id)).toEqual([
+      "alpha",
+    ]);
+    expect(peopleAt(null, people)).toEqual([]);
+  });
+});
+
+describe("marksByPlace", () => {
+  it("counts what is at a place on it and on every place it lies in", () => {
+    const marks = marksByPlace(data, people);
+
+    expect(marks.get("stanton")!.ships).toHaveLength(3);
+    expect(marks.get("stanton")!.people).toHaveLength(1);
+    expect(marks.get("hurston")!.ships).toHaveLength(2);
+    expect(marks.get("hurston")!.lastSeen).toBe(true);
+    expect(marks.get("crusader")!.lastSeen).toBe(false);
+    expect(marks.get("pyro")!.people).toHaveLength(1);
+  });
+});
+
+describe("markTooltip", () => {
+  const t = (scope: string, options?: Record<string, unknown>) =>
+    typeof options?.count === "number" ? `${scope}(${options.count})` : scope;
+
+  it("names the ships and the people, a line each", () => {
+    const mark = marksByPlace(data, people).get("stanton")!;
+
+    expect(markTooltip(mark, t).split("\n")).toEqual([
+      "starmap.hangar.ships(3): Cutlass Black, Cutlass Black, Cutlass Black",
+      "starmap.people.count(1): alpha",
+      "starmap.hangar.lastSeen",
+    ]);
+  });
+
+  it("counts the names past the first few", () => {
+    const crowd = Array.from({ length: 7 }, (_, index) =>
+      person(`p${index}`, ["stanton"]),
+    );
+    const mark = marksByPlace(null, crowd).get("stanton")!;
+
+    expect(markTooltip(mark, t, "members")).toBe(
+      "starmap.members.count(7): p0, p1, p2, p3, p4 starmap.group.more(2)",
+    );
   });
 });

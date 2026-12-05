@@ -6,13 +6,16 @@ export default {
 
 <script lang="ts" setup>
 import { useI18n } from "@/shared/composables/useI18n";
+import type { StarmapPeopleLabel } from "./hangar";
 
 interface Props {
   ships: number;
+  people?: number;
   lastSeen: boolean;
+  peopleLabel?: StarmapPeopleLabel;
 }
 
-defineProps<Props>();
+withDefaults(defineProps<Props>(), { people: 0, peopleLabel: "people" });
 
 const { t } = useI18n();
 </script>
@@ -26,6 +29,17 @@ const { t } = useI18n();
       {{ ships }}
       <span class="sr-only">{{
         t("starmap.hangar.ships", { count: ships })
+      }}</span>
+    </span>
+    <span
+      v-if="people"
+      class="starmap-hangar-badge__part"
+      data-test="starmap-people-badge"
+    >
+      <i class="fa-duotone fa-user-group" aria-hidden="true" />
+      {{ people }}
+      <span class="sr-only">{{
+        t(`starmap.${peopleLabel}.count`, { count: people })
       }}</span>
     </span>
     <span
@@ -60,7 +74,10 @@ const { t } = useI18n();
   font-weight: 500;
   line-height: 14px;
   white-space: nowrap;
-  pointer-events: none;
+  cursor: default;
+  // Html sets none on its wrapper, which the badge would inherit: it is
+  // hovered for its tooltip.
+  pointer-events: auto;
   color: var(--color-lifted);
 
   &__part {

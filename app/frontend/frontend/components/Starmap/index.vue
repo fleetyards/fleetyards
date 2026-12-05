@@ -26,9 +26,11 @@ import {
   useLocationStarmap,
   useLocations,
   useHangarStarmap,
+  useLocationPeopleAnywhere,
 } from "@/services/fyApi";
+import Avatar from "@/shared/components/Avatar/index.vue";
 import { useSessionStore } from "@/frontend/stores/session";
-import { heldAt, starmapMarks } from "./hangar";
+import { heldAt, peopleAt, starmapMarks } from "./hangar";
 import StarmapScene from "./Scene.vue";
 import StarmapPanel from "./Panel.vue";
 import StarmapRoutePanel from "./RoutePanel.vue";
@@ -45,6 +47,14 @@ import {
   type StarmapItem,
   type StarmapScene as Scene,
 } from "./layout";
+
+interface Props {
+  // One fleet's map: its members instead of the reader's friends, fleet mates
+  // and ships.
+  fleetSlug?: string;
+}
+
+const props = withDefaults(defineProps<Props>(), { fleetSlug: undefined });
 
 const { t, toNumber, l } = useI18n();
 
@@ -428,11 +438,12 @@ const showOrbits = ref(true);
 const { isAuthenticated } = storeToRefs(useSessionStore());
 
 const { data: hangarStarmap } = useHangarStarmap({
-  query: { enabled: isAuthenticated },
+  query: { enabled: computed(() => isAuthenticated.value && !props.fleetSlug) },
 });
 
 const hasHangarMarks = computed(
   () =>
+    !props.fleetSlug &&
     !!hangarStarmap.value &&
     (hangarStarmap.value.ships.length > 0 || !!hangarStarmap.value.lastSeen),
 );
@@ -441,19 +452,47 @@ const showHangar = ref(true);
 
 // Gated as well as cleared on sign-out: a disabled query still serves its
 // cache.
-const hangarShown = computed(() => isAuthenticated.value && showHangar.value);
+const hangarShown = computed(
+  () => isAuthenticated.value && !props.fleetSlug && showHangar.value,
+);
+
+// Where the reader's friends and fleet mates are, or one fleet's members, by
+// the place they set.
+const PEOPLE_LIMIT = 200;
+
+const { data: peopleData } = useLocationPeopleAnywhere(
+  computed(() => ({ limit: PEOPLE_LIMIT, fleetSlug: props.fleetSlug })),
+  { query: { enabled: isAuthenticated } },
+);
+
+const peopleLabel = computed(() => (props.fleetSlug ? "members" : "people"));
+
+const hasPeopleMarks = computed(() => !!peopleData.value?.people.length);
+
+const showPeople = ref(true);
+
+const peopleShown = computed(() => isAuthenticated.value && showPeople.value);
+
+const shownPeople = computed(() =>
+  peopleShown.value ? (peopleData.value?.people ?? []) : [],
+);
 
 const hangarMarks = computed(() =>
-  hangarShown.value && scene.value
+  scene.value && (hangarShown.value || peopleShown.value)
     ? starmapMarks(
         new Set(scene.value.items.map((item) => item.key)),
-        hangarStarmap.value,
+        hangarShown.value ? hangarStarmap.value : null,
+        shownPeople.value,
       )
     : new Map(),
 );
 
 const held = computed(() =>
   hangarShown.value ? heldAt(focused.value?.key, hangarStarmap.value) : null,
+);
+
+const peopleHere = computed(() =>
+  peopleAt(focused.value?.key, shownPeople.value),
 );
 
 // The rail starts open where there is room for it beside the map.
@@ -639,6 +678,7 @@ watch(
           :show-orbits="showOrbits"
           :route="sceneRoute"
           :marks="hangarMarks"
+          :people-label="peopleLabel"
           @focus="onFocus"
           @enter="enter"
           @release="release"
@@ -838,6 +878,19 @@ watch(
               >
                 <i class="fa-light fa-rocket" aria-hidden="true" />
               </button>
+              <button
+                v-if="isAuthenticated && hasPeopleMarks"
+                type="button"
+                class="starmap__icon-btn"
+                :class="{ 'starmap__icon-btn--on': showPeople }"
+                :aria-pressed="showPeople"
+                :aria-label="t(`starmap.${peopleLabel}.toggle`)"
+                :title="t(`starmap.${peopleLabel}.toggle`)"
+                data-test="starmap-people-toggle"
+                @click="showPeople = !showPeople"
+              >
+                <i class="fa-light fa-user-group" aria-hidden="true" />
+              </button>
             </div>
             <div
               class="starmap__group"
@@ -937,6 +990,35 @@ watch(
                 <dd>
                   {{ held.lastSeen.location.name }} ·
                   {{ l(held.lastSeen.at, "datetime.formats.default") }}
+                </dd>
+              </div>
+            </dl>
+            <dl
+              v-if="peopleHere.length"
+              class="starmap__facts starmap__held"
+              data-test="starmap-people"
+            >
+              <div>
+                <dt class="starmap__micro">
+                  {{ t(`starmap.${peopleLabel}.title`) }}
+                </dt>
+                <dd>
+                  <ul class="starmap__held-ships">
+                    <li v-for="person in peopleHere" :key="person.id">
+                      <Avatar
+                        :avatar="person.avatar?.smallUrl"
+                        size="xsmall"
+                        :online="person.online"
+                      />
+                      {{ person.username }}
+                      <span
+                        v-if="person.currentLocation"
+                        class="starmap__held-place"
+                      >
+                        {{ person.currentLocation.name }}
+                      </span>
+                    </li>
+                  </ul>
                 </dd>
               </div>
             </dl>

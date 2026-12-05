@@ -7,6 +7,8 @@ export default {
 <script lang="ts" setup>
 import LocationGlobe from "@/frontend/components/Locations/Globe/index.vue";
 import LocationKindIcon from "@/frontend/components/Locations/KindIcon/index.vue";
+import LocationPresenceBadge from "@/frontend/components/Locations/PresenceBadge/index.vue";
+import { usePlaceMarks } from "@/frontend/composables/usePlaceMarks";
 import { globeStyle, sunStyle } from "@/shared/utils/LocationGlobe";
 import { useI18n } from "@/shared/composables/useI18n";
 import { LocationKindEnum, type LocationTreeNode } from "@/services/fyApi";
@@ -24,6 +26,10 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const { t } = useI18n();
+
+// The reader's ships and the people they know, on the star for the whole
+// system and on each body for what is on or around it.
+const { marks } = usePlaceMarks();
 
 const star = computed(() =>
   props.tree.children.find((node) => node.location.kind === "star"),
@@ -57,12 +63,18 @@ const litBody = computed(() =>
       :to="{ name: 'location', params: { slug: tree.location.slug } }"
       class="location-strip__star"
     >
-      <span
-        class="location-strip__sun"
-        :class="{ 'location-strip__sun--unstable': star.location.unstable }"
-        :style="sunStyle(star.location)"
-        aria-hidden="true"
-      />
+      <span class="location-strip__globe">
+        <span
+          class="location-strip__sun"
+          :class="{ 'location-strip__sun--unstable': star.location.unstable }"
+          :style="sunStyle(star.location)"
+          aria-hidden="true"
+        />
+        <LocationPresenceBadge
+          class="location-strip__badge"
+          :mark="marks.get(tree.location.id)"
+        />
+      </span>
       <span class="location-strip__name">{{ star.location.name }}</span>
       <span
         v-if="star.location.unstable"
@@ -86,10 +98,16 @@ const litBody = computed(() =>
           class="location-strip__body-link"
           :aria-current="path.at(-1) === body.location.id ? 'page' : undefined"
         >
-          <LocationGlobe
-            class="location-strip__planet"
-            :location="body.location"
-          />
+          <span class="location-strip__globe">
+            <LocationGlobe
+              class="location-strip__planet"
+              :location="body.location"
+            />
+            <LocationPresenceBadge
+              class="location-strip__badge"
+              :mark="marks.get(body.location.id)"
+            />
+          </span>
           <span class="location-strip__name">{{ body.location.name }}</span>
         </router-link>
 

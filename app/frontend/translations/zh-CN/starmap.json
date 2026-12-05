@@ -16,6 +16,22 @@
       "search": "查找地点",
       "noMatches": "没有叫这个名字的地点。",
       "reframe": "重新居中",
+      "people": {
+        "toggle": "好友和舰队成员",
+        "count": {
+          "one": "%{count} 位好友或舰队成员",
+          "other": "%{count} 位好友和舰队成员"
+        },
+        "title": "在此的好友与舰队成员"
+      },
+      "members": {
+        "toggle": "舰队成员",
+        "count": {
+          "one": "%{count} 位舰队成员",
+          "other": "%{count} 位舰队成员"
+        },
+        "title": "在此的舰队成员"
+      },
       "hangar": {
         "toggle": "你的舰船",
         "ships": {

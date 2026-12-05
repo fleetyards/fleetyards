@@ -19074,6 +19074,59 @@ paths:
                 "$ref": "#/components/schemas/LocationJumpPointsList"
     parameters:
     - "$ref": "#/components/parameters/ScDataSourceParameter"
+  "/locations/people":
+    get:
+      summary: People anywhere
+      tags:
+      - Locations
+      operationId: locationPeopleAnywhere
+      description: The reader's friends and fleet mates with a place set, wherever
+        it is. A token lists fleet mates only with the fleet or fleet:read scope
+      parameters:
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+        description: How many to list, online first, then by name. Defaults to 50;
+          totalCount says how many there are in all
+      - name: fleetSlug
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Only that fleet's members, where the reader may read its roster
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - public
+      - OpenId:
+        - public
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/LocationPeople"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+    parameters:
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
   "/locations/{slug}":
     get:
       summary: Location detail
@@ -48603,6 +48656,12 @@ components:
           anyOf:
           - "$ref": "#/components/schemas/LocationLink"
           - type: 'null'
+        path:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: The current location and every place it lies in, nearest first
         friend:
           type: boolean
         fleets:
@@ -48614,6 +48673,7 @@ components:
       - id
       - username
       - currentLocation
+      - path
       - friend
       - fleets
       title: LocationPerson

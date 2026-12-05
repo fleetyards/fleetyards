@@ -64,6 +64,19 @@
     height: 44px;
   }
 
+  &__globe {
+    position: relative;
+    display: block;
+  }
+
+  // On the globe's upper right, the way the starmap marks a place.
+  &__badge {
+    position: absolute;
+    bottom: 100%;
+    left: 70%;
+    transform: translateY(50%);
+  }
+
   &__name {
     font-size: 0.8125rem;
     font-weight: 600;

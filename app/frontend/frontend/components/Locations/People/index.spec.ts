@@ -51,6 +51,7 @@ const person = (overrides: Partial<LocationPerson>): LocationPerson => ({
   id: "user",
   username: "alpha",
   currentLocation: lorville,
+  path: ["lorville"],
   friend: false,
   fleets: [],
   ...overrides,
