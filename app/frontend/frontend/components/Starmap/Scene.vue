@@ -40,7 +40,11 @@ import { Html } from "@tresjs/cientos";
 import StarmapLabel from "./Label.vue";
 import StarmapGroupBadge from "./GroupBadge.vue";
 import StarmapHangarBadge from "./HangarBadge.vue";
-import type { StarmapMark } from "./hangar";
+import {
+  markTooltip,
+  type StarmapMark,
+  type StarmapPeopleLabel,
+} from "./hangar";
 import { sun, surfaceTexture, type StarmapSun } from "./bodies";
 import { useI18n } from "@/shared/composables/useI18n";
 import {
@@ -76,8 +80,12 @@ type Props = {
   // The jumps of a planned route within this system, each from one point to
   // the next, in scene units.
   route?: [StarmapVector, StarmapVector][];
-  // The reader's own ships and last flight, by the item they are shown on.
+  // The reader's own ships and last flight, and the people they know, by the
+  // item they are shown on.
   marks?: Map<string, StarmapMark>;
+  // Whom the people in the marks are: the reader's friends and fleet mates,
+  // or one fleet's members.
+  peopleLabel?: StarmapPeopleLabel;
 };
 
 const props = withDefaults(defineProps<Props>(), {
@@ -87,6 +95,7 @@ const props = withDefaults(defineProps<Props>(), {
   waiting: false,
   route: () => [],
   marks: () => new Map(),
+  peopleLabel: "people",
 });
 
 const emit = defineEmits<{
@@ -2677,9 +2686,9 @@ const holderOf = (key: string, heads: Map<string, string>) => {
   return undefined;
 };
 
-const hangarBadges = shallowRef<
-  { item: StarmapItem; ships: number; lastSeen: boolean }[]
->([]);
+type HangarBadge = StarmapMark & { item: StarmapItem };
+
+const hangarBadges = shallowRef<HangarBadge[]>([]);
 
 const placeMarks = (perPixel: number) => {
   if (!props.marks.size) {
@@ -2692,16 +2701,19 @@ const placeMarks = (perPixel: number) => {
     for (const key of members) heads.set(key, head);
   }
 
-  const held = new Map<
-    string,
-    { item: StarmapItem; ships: number; lastSeen: boolean }
-  >();
+  const held = new Map<string, HangarBadge>();
   for (const [key, mark] of props.marks) {
     const item = holderOf(key, heads);
     if (!item) continue;
 
-    const badge = held.get(item.key) ?? { item, ships: 0, lastSeen: false };
-    badge.ships += mark.ships;
+    const badge = held.get(item.key) ?? {
+      item,
+      ships: [],
+      people: [],
+      lastSeen: false,
+    };
+    badge.ships = [...badge.ships, ...mark.ships];
+    badge.people = [...badge.people, ...mark.people];
     badge.lastSeen ||= mark.lastSeen;
     held.set(item.key, badge);
   }
@@ -2709,7 +2721,10 @@ const placeMarks = (perPixel: number) => {
   const next = [...held.values()];
   const signature = (list: typeof next) =>
     list
-      .map((badge) => `${badge.item.key}:${badge.ships}:${badge.lastSeen}`)
+      .map(
+        (badge) =>
+          `${badge.item.key}:${badge.ships.length}:${badge.people.length}:${badge.lastSeen}`,
+      )
       .join("|");
   if (signature(next) !== signature(hangarBadges.value)) {
     hangarBadges.value = next;
@@ -2733,6 +2748,9 @@ const placeMarks = (perPixel: number) => {
     }
   }
 };
+
+const badgeTooltip = (badge: HangarBadge) =>
+  markTooltip(badge, t, props.peopleLabel);
 
 const hangarBadgeElements = new Map<string, HTMLElement>();
 
@@ -2814,9 +2832,19 @@ defineExpose({ reframe: () => flyTo(focused.value), zoomStep, leave });
       pointer-events="none"
       :z-index-range="[1, 10]"
     >
+      <!-- The tooltip is bound here rather than in the badge: Html renders
+           its content outside the app, where the badge could not resolve the
+           directive itself. -->
       <StarmapHangarBadge
-        :ships="badge.ships"
+        v-tooltip="{
+          content: badgeTooltip(badge),
+          preserveLineBreaks: true,
+          multiline: true,
+        }"
+        :ships="badge.ships.length"
+        :people="badge.people.length"
         :last-seen="badge.lastSeen"
+        :people-label="peopleLabel"
         :data-starmap-hangar="badge.item.key"
       />
     </Html>

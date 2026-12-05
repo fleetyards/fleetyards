@@ -16,6 +16,22 @@
       "search": "Buscar un lugar",
       "noMatches": "Ningún lugar se llama así.",
       "reframe": "Recentrar",
+      "people": {
+        "toggle": "Amigos y compañeros de flota",
+        "count": {
+          "one": "%{count} amigo o compañero de flota",
+          "other": "%{count} amigos y compañeros de flota"
+        },
+        "title": "Amigos y flota aquí"
+      },
+      "members": {
+        "toggle": "Miembros de la flota",
+        "count": {
+          "one": "%{count} miembro de la flota",
+          "other": "%{count} miembros de la flota"
+        },
+        "title": "Miembros de la flota aquí"
+      },
       "hangar": {
         "toggle": "Tus naves",
         "ships": {

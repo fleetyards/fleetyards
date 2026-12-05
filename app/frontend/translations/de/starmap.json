@@ -16,6 +16,22 @@
       "search": "Ort finden",
       "noMatches": "Kein Ort trägt diesen Namen.",
       "reframe": "Zentrieren",
+      "people": {
+        "toggle": "Freunde und Flottenkameraden",
+        "count": {
+          "one": "%{count} Freund oder Flottenkamerad",
+          "other": "%{count} Freunde und Flottenkameraden"
+        },
+        "title": "Freunde & Flotte hier"
+      },
+      "members": {
+        "toggle": "Flottenmitglieder",
+        "count": {
+          "one": "%{count} Flottenmitglied",
+          "other": "%{count} Flottenmitglieder"
+        },
+        "title": "Flottenmitglieder hier"
+      },
       "hangar": {
         "toggle": "Deine Schiffe",
         "ships": {

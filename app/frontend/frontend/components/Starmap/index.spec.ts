@@ -29,15 +29,18 @@ vi.mock("@tresjs/cientos", () => ({
   Html: { template: "<div />" },
 }));
 
-const { useHangarStarmap, useLocations } = vi.hoisted(() => ({
-  useHangarStarmap: vi.fn(),
-  useLocations: vi.fn(),
-}));
+const { useHangarStarmap, useLocations, useLocationPeopleAnywhere } =
+  vi.hoisted(() => ({
+    useHangarStarmap: vi.fn(),
+    useLocations: vi.fn(),
+    useLocationPeopleAnywhere: vi.fn(),
+  }));
 
 vi.mock("@/services/fyApi", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/services/fyApi")>()),
   useHangarStarmap,
   useLocations,
+  useLocationPeopleAnywhere,
 }));
 
 const { LocationKindEnum } = await import("@/services/fyApi");
@@ -71,8 +74,32 @@ const hangar = {
 const marksOf = (scene: { props: (name: "marks") => unknown }) =>
   scene.props("marks") as Map<string, StarmapMark>;
 
-const mount = ({ signedIn = false } = {}) =>
+const people = {
+  totalCount: 1,
+  people: [
+    {
+      id: "u1",
+      username: "alpha",
+      currentLocation: { ...stanton, id: "lorville", name: "Lorville" },
+      path: ["lorville", "hurston", "stanton"],
+      friend: true,
+      fleets: [],
+    },
+  ],
+};
+
+const countsOf = (marks: Map<string, StarmapMark>) =>
+  [...marks].map(([key, mark]) => [
+    key,
+    { ships: mark.ships.length, people: mark.people.length },
+  ]);
+
+const mount = ({
+  signedIn = false,
+  props = {},
+}: { signedIn?: boolean; props?: { fleetSlug?: string } } = {}) =>
   mountWithDefaults<typeof Starmap>(Starmap, {
+    props,
     initialState: signedIn ? { session: { authenticated: true } } : {},
   });
 
@@ -80,6 +107,7 @@ describe("Starmap", () => {
   // The map's view controls go into the app's header.
   beforeEach(() => {
     useHangarStarmap.mockReturnValue({ data: ref(undefined) });
+    useLocationPeopleAnywhere.mockReturnValue({ data: ref(undefined) });
     useLocations.mockReturnValue({
       data: ref({ items: [] }),
       isLoading: ref(false),
@@ -139,8 +167,8 @@ describe("Starmap", () => {
       const wrapper = await mount({ signedIn: true });
       const scene = wrapper.findComponent(StarmapScene);
 
-      expect([...marksOf(scene)]).toEqual([
-        ["stanton", { ships: 1, lastSeen: false }],
+      expect(countsOf(marksOf(scene))).toEqual([
+        ["stanton", { ships: 1, people: 0 }],
       ]);
 
       (inHeader("[data-test='starmap-hangar-toggle']") as HTMLElement).click();
@@ -167,6 +195,66 @@ describe("Starmap", () => {
     it("offers no ship control to a reader who is not signed in", async () => {
       await mount();
 
+      expect(inHeader("[data-test='starmap-hangar-toggle']")).toBeNull();
+    });
+  });
+
+  describe("with friends and fleet mates", () => {
+    beforeEach(() => {
+      useHangarStarmap.mockReturnValue({ data: ref(hangar) });
+      useLocationPeopleAnywhere.mockReturnValue({ data: ref(people) });
+      useLocations.mockReturnValue({
+        data: ref({ items: [stanton] }),
+        isLoading: ref(false),
+      });
+    });
+
+    it("marks the system they are in, with a control to hide them", async () => {
+      const wrapper = await mount({ signedIn: true });
+      const scene = wrapper.findComponent(StarmapScene);
+
+      expect(countsOf(marksOf(scene))).toEqual([
+        ["stanton", { ships: 1, people: 1 }],
+      ]);
+
+      (inHeader("[data-test='starmap-people-toggle']") as HTMLElement).click();
+      await nextTick();
+
+      expect(countsOf(marksOf(scene))).toEqual([
+        ["stanton", { ships: 1, people: 0 }],
+      ]);
+    });
+
+    it("lists who is in the picked system on its card", async () => {
+      const wrapper = await mount({ signedIn: true });
+      const scene = wrapper.findComponent(StarmapScene).props("scene") as {
+        items: StarmapItem[];
+      };
+      const system = scene.items.find((item) => item.key === "stanton");
+
+      wrapper.findComponent(StarmapScene).vm.$emit("focus", system);
+      await nextTick();
+
+      expect(wrapper.find("[data-test='starmap-people']").text()).toContain(
+        "alpha",
+      );
+    });
+
+    it("shows a fleet's members alone on the fleet's map", async () => {
+      const wrapper = await mount({
+        signedIn: true,
+        props: { fleetSlug: "ninetails" },
+      });
+      const scene = wrapper.findComponent(StarmapScene);
+
+      expect(useLocationPeopleAnywhere.mock.lastCall?.[0].value).toEqual({
+        limit: 200,
+        fleetSlug: "ninetails",
+      });
+      expect(countsOf(marksOf(scene))).toEqual([
+        ["stanton", { ships: 0, people: 1 }],
+      ]);
+      expect(scene.props("peopleLabel")).toBe("members");
       expect(inHeader("[data-test='starmap-hangar-toggle']")).toBeNull();
     });
   });
