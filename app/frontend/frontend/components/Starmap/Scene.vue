@@ -40,6 +40,9 @@ import { Html } from "@tresjs/cientos";
 import StarmapLabel from "./Label.vue";
 import StarmapGroupBadge from "./GroupBadge.vue";
 import StarmapHangarBadge from "./HangarBadge.vue";
+// Imported rather than resolved: TresCanvas renders the scene with its own
+// renderer, outside the app the directive is registered on.
+import { vTooltip } from "@/shared/plugins/Tooltip";
 import {
   markTooltip,
   type StarmapMark,
@@ -2832,9 +2835,6 @@ defineExpose({ reframe: () => flyTo(focused.value), zoomStep, leave });
       pointer-events="none"
       :z-index-range="[1, 10]"
     >
-      <!-- The tooltip is bound here rather than in the badge: Html renders
-           its content outside the app, where the badge could not resolve the
-           directive itself. -->
       <StarmapHangarBadge
         v-tooltip="{
           content: badgeTooltip(badge),

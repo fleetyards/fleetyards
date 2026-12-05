@@ -393,7 +393,7 @@ function isKeyboardFocus(el: HTMLElement) {
   }
 }
 
-const vTooltip: Directive = {
+export const vTooltip: Directive = {
   mounted(el: HTMLElement, binding: DirectiveBinding) {
     cleanup(el);
 
