@@ -10,13 +10,23 @@ import { useCopy } from "@/docs/composables/useCopy";
 
 type Props = {
   code: string;
-  language?: "javascript" | "html" | "markdown" | "plaintext";
+  language?:
+    | "javascript"
+    | "html"
+    | "markdown"
+    | "plaintext"
+    | "bash"
+    | "json"
+    | "http";
+  // Names the snippet in the bar above it, in place of the language.
+  title?: string;
   flush?: boolean;
   copyOnClick?: boolean;
 };
 
 const props = withDefaults(defineProps<Props>(), {
   language: "javascript",
+  title: undefined,
   flush: false,
   copyOnClick: true,
 });
@@ -26,6 +36,18 @@ const props = withDefaults(defineProps<Props>(), {
 const highlighted = computed(
   () => hljs.highlight(props.code, { language: props.language }).value,
 );
+
+const languageLabels: Record<NonNullable<Props["language"]>, string> = {
+  javascript: "JavaScript",
+  html: "HTML",
+  markdown: "Markdown",
+  plaintext: "Text",
+  bash: "Shell",
+  json: "JSON",
+  http: "HTTP",
+};
+
+const label = computed(() => props.title || languageLabels[props.language]);
 
 const { copy } = useCopy();
 
@@ -37,46 +59,83 @@ const onClick = () => {
 </script>
 
 <template>
-  <div
-    class="code-example"
-    :class="{
-      'code-example--flush': flush,
-      'code-example--copyable': copyOnClick,
-    }"
-    @click="onClick"
-  >
-    <i v-if="copyOnClick" class="fa-solid fa-copy code-example__copy"></i>
+  <div class="code-example" :class="{ 'code-example--flush': flush }">
+    <div v-if="copyOnClick" class="code-example__bar">
+      <span class="code-example__label">{{ label }}</span>
+      <button
+        type="button"
+        class="code-example__copy"
+        :aria-label="`Copy ${label}`"
+        @click="onClick"
+      >
+        <i class="fa-light fa-copy" aria-hidden="true"></i>
+        <span>Copy</span>
+      </button>
+    </div>
     <!-- eslint-disable-next-line vue/no-v-html -->
-    <pre><code :class="`hljs language-${language}`" class="rounded !py-5 !px-4" v-html="highlighted"></code></pre>
+    <pre><code :class="`hljs language-${language}`" v-html="highlighted"></code></pre>
   </div>
 </template>
 
 <style lang="scss" scoped>
-.code-example {
-  position: relative;
-  margin: 2.5rem 0;
+@import "@/shared/components/rowLabel";
 
-  @media (min-width: 1024px) {
-    margin-left: 6rem;
-    margin-right: 6rem;
-  }
+.code-example {
+  margin: 1.5rem 0;
+  overflow: hidden;
+  background: var(--color-gray-black);
+  border: 1px solid var(--color-edge);
+  border-radius: 12px;
 
   pre {
-    margin: 0 !important;
-    border-radius: 0.375rem !important;
-    border: 0.3em solid hsl(30, 20%, 40%);
-    padding: 0.3rem;
+    margin: 0;
     overflow-x: auto;
   }
 
   pre > code {
-    padding: 20px 15px;
-    background: #282c34 !important;
+    display: block;
+    padding: 1rem 1.25rem;
+    background: transparent;
+    font-size: 13px;
+    line-height: 1.6;
   }
 }
 
-.code-example--copyable {
+.code-example__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.375rem 0.5rem 0.375rem 1.25rem;
+  border-bottom: 1px solid var(--color-edge);
+  background: rgb(255 255 255 / 3%);
+}
+
+.code-example__label {
+  @include row-label;
+  font-size: 10px;
+}
+
+.code-example__copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.625rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-dim);
+  font-size: 12px;
   cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+
+  &:hover,
+  &:focus-visible {
+    background: rgb(255 255 255 / 8%);
+    color: var(--color-lifted);
+  }
 }
 
 .code-example--flush {
@@ -86,22 +145,5 @@ const onClick = () => {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
-
-  @media (min-width: 1024px) {
-    margin-left: 0;
-    margin-right: 0;
-  }
-}
-
-.code-example__copy {
-  position: absolute;
-  right: 2rem;
-  top: 2rem;
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-
-.code-example:hover .code-example__copy {
-  opacity: 1;
 }
 </style>
