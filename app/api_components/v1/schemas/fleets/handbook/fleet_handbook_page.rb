@@ -20,7 +20,7 @@ module V1
               updatedAt: {type: :string, format: "date-time"}
             },
             additionalProperties: false,
-            required: %w[id title body minFleetRole minFleetAward author createdAt updatedAt]
+            required: %w[id title createdAt updatedAt]
           })
         end
       end

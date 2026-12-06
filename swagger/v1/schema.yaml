@@ -37706,10 +37706,6 @@ components:
       required:
       - id
       - title
-      - body
-      - minFleetRole
-      - minFleetAward
-      - author
       - createdAt
       - updatedAt
       title: FleetHandbookPage
@@ -37773,8 +37769,6 @@ components:
       required:
       - id
       - title
-      - minFleetRole
-      - minFleetAward
       - createdAt
       - updatedAt
       title: FleetHandbookPageRef
