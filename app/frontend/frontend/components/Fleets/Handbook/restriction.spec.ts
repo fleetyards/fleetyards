@@ -36,6 +36,10 @@ describe("restriction", () => {
       ),
     ).toEqual({ minFleetRoleId: null, minFleetAwardId: "a1" });
     expect(restrictionValue()).toBe(ALL_MEMBERS);
+    expect(restrictionParams(null)).toEqual({
+      minFleetRoleId: null,
+      minFleetAwardId: null,
+    });
     expect(restrictionParams(ALL_MEMBERS)).toEqual({
       minFleetRoleId: null,
       minFleetAwardId: null,

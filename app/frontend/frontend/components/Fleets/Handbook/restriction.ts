@@ -34,9 +34,9 @@ export const restrictionValue = (
 };
 
 export const restrictionParams = (
-  value: string,
+  value: string | null | undefined,
 ): { minFleetRoleId: string | null; minFleetAwardId: string | null } => {
-  const [kind, id] = value.split(":");
+  const [kind, id] = (value ?? ALL_MEMBERS).split(":");
 
   return {
     minFleetRoleId: kind === "role" ? id : null,

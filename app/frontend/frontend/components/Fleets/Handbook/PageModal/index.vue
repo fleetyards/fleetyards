@@ -234,6 +234,7 @@ const remove = async () => {
         name="restriction"
         :options="restrictionOptions"
         :label="t('fleetHandbook.fields.restriction')"
+        :nullable="false"
         unsorted
         data-test="fleet-handbook-restriction"
       />
