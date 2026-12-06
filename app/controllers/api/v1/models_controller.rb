@@ -443,7 +443,7 @@ module Api
 
         @salvager = SalvageReach.salvager_for(model)
         @targets = if @salvager
-          Model.visible.active.where.not(id: model.id).filter_map do |target|
+          Model.visible.active.where.not(id: model.id).select(:id, :slug, :name, *SalvageReach::DIMENSIONS).filter_map do |target|
             radius = SalvageReach.hull_radius(target)
             [target, radius] if radius
           end.sort_by { |target, radius| [radius, target.name] }

@@ -44,6 +44,8 @@ class SalvageReach
 
   ACTIONS = %w[disintegrate fracture out_of_reach].freeze
 
+  DIMENSIONS = %i[sc_length sc_beam sc_height length beam height].freeze
+
   # Half the bounding-box diagonal, from the game-file dimensions where the
   # loader wrote all three, else from the curated ones. The curated figures
   # are sometimes a deliberate pick -- the Hull C is listed expanded -- while the
@@ -59,25 +61,14 @@ class SalvageReach
   # Every visible ship that carries a structural salvage controller, with the
   # figures of its strongest arm.
   def self.salvagers(scope = Model.visible.active)
-    arm_ids = ComponentBuild.current(Component.served_source).where(STRUCTURAL_SQL).pluck(:component_id).to_set
+    arm_ids = ComponentBuild.current(Component.served_source).where(STRUCTURAL_SQL).pluck(:component_id)
     return [] if arm_ids.empty?
 
-    source = ::ScData::Source.current.served_for(HardpointBuild)
-    slots = Hardpoint.in_build
-      .where(component_id: arm_ids.to_a)
-      .or(Hardpoint.in_build.where(id: HardpointBuild.current(source).where(component_id: arm_ids.to_a).select(:hardpoint_id)))
-      .includes(build: :component, component: :build)
+    model_arms = mounted_on_models(arm_ids)
+    arms = Component.where(id: model_arms.values.flatten.uniq).includes(:build, :last_build).index_by(&:id)
 
-    arms_by_model_id = slots.each_with_object(Hash.new { |hash, key| hash[key] = [] }) do |slot, arms|
-      component = slot.facts.component
-      next unless component && arm_ids.include?(component.id)
-
-      root = root_of(slot)
-      arms[root.id] << component if root.is_a?(Model)
-    end
-
-    scope.where(id: arms_by_model_id.keys).order(:name).filter_map do |model|
-      salvagers = arms_by_model_id[model.id].map do |arm|
+    scope.where(id: model_arms.keys).order(:name).filter_map do |model|
+      salvagers = model_arms[model.id].filter_map { |arm_id| arms[arm_id] }.map do |arm|
         figures = arm.type_data&.dig("salvage") || {}
         Salvager.new(model:, disintegration: figures["disintegration"], fracture: figures["fracture"])
       end
@@ -90,9 +81,43 @@ class SalvageReach
     salvagers(Model.where(id: model.id)).first
   end
 
-  private_class_method def self.root_of(slot)
-    node = slot
-    node = node.parent while node.is_a?(Hardpoint)
-    node
+  # { model id => [arm component ids] } for the slots of the served build that
+  # hold one of the arms. Read off the served build rows rather than through
+  # `Hardpoint#build`, which answers for the configured build and comes back
+  # empty while the served one lags behind it.
+  private_class_method def self.mounted_on_models(arm_ids)
+    source = ::ScData::Source.current.served_for(HardpointBuild)
+    slot_arms = HardpointBuild.current(source).where(component_id: arm_ids).pluck(:hardpoint_id, :component_id)
+    slot_arms += Hardpoint.in_build(source)
+      .where(component_id: arm_ids)
+      .where.not(id: HardpointBuild.current(source).select(:hardpoint_id))
+      .pluck(:id, :component_id)
+
+    roots = roots_of(slot_arms.map(&:first))
+
+    slot_arms.each_with_object(Hash.new { |hash, key| hash[key] = [] }) do |(slot_id, arm_id), models|
+      model_id = roots[slot_id]
+      models[model_id] << arm_id if model_id
+    end
+  end
+
+  # { slot id => model id }, one query per level of nesting rather than per slot.
+  private_class_method def self.roots_of(slot_ids)
+    pending = slot_ids.to_h { |id| [id, id] }
+    roots = {}
+
+    until pending.empty?
+      parents = Hardpoint.where(id: pending.values.uniq).pluck(:id, :parent_type, :parent_id).to_h { |id, type, parent_id| [id, [type, parent_id]] }
+
+      pending = pending.each_with_object({}) do |(slot_id, node_id), next_level|
+        type, parent_id = parents[node_id]
+        case type
+        when "Hardpoint" then next_level[slot_id] = parent_id
+        when "Model" then roots[slot_id] = parent_id
+        end
+      end
+    end
+
+    roots
   end
 end
