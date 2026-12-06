@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.79.0](https://github.com/fleetyards/fleetyards/compare/v9.78.0...v9.79.0) (2026-12-06)
+
+
+### Features
+
+* **starmap:** friends, fleet mates and ships on the starmap and the system strip ([#6634](https://github.com/fleetyards/fleetyards/issues/6634)) ([a9dad49](https://github.com/fleetyards/fleetyards/commit/a9dad4987fae9fa9d058f2061c2b61eb736f591a))
+
 ## [9.78.0](https://github.com/fleetyards/fleetyards/compare/v9.77.0...v9.78.0) (2026-12-04)
 
 
