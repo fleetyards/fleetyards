@@ -1,0 +1,47 @@
+{
+  "zh-CN": {
+    "fleetHandbook": {
+      "nav": "手册",
+      "headline": "手册",
+      "intro": "供舰队成员阅读的页面。页面可以仅对某个角色或军衔及以上的成员开放，这样负责培训某一军衔的人能看到受训者看不到的内容。",
+      "create": "新建页面",
+      "edit": "编辑页面",
+      "confirmRemove": "删除此页面？",
+      "noBody": "此页面还没有内容。",
+      "updatedAt": "更新于 %{date}",
+      "empty": {
+        "headline": "还没有页面",
+        "info": "记录流程、培训资料以及舰队成员需要了解的一切。"
+      },
+      "notFound": {
+        "headline": "找不到页面",
+        "info": "该页面已被删除，或你的军衔无权查看。"
+      },
+      "actions": {
+        "moveUp": "上移",
+        "moveDown": "下移"
+      },
+      "fields": {
+        "title": "标题",
+        "body": "内容",
+        "restriction": "谁可以阅读",
+        "restrictionHint": "低于所选角色或军衔的成员完全看不到此页面。管理手册的人可以看到所有页面。",
+        "roleCategory": "舰队角色"
+      },
+      "restriction": {
+        "all": "所有成员",
+        "role": "%{role} 及以上",
+        "rank": "%{track}：%{rank} 及以上",
+        "roleOption": "%{role} 及以上",
+        "rankOption": "%{rank} 及以上"
+      },
+      "messages": {
+        "saved": "页面已保存。",
+        "saveFailed": "无法保存页面。",
+        "removed": "页面已删除。",
+        "removeFailed": "无法删除页面。",
+        "moveFailed": "无法移动页面。"
+      }
+    }
+  }
+}

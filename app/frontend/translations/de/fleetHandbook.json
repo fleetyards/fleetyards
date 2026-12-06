@@ -1,0 +1,47 @@
+{
+  "de": {
+    "fleetHandbook": {
+      "nav": "Handbuch",
+      "headline": "Handbuch",
+      "intro": "Seiten für die Mitglieder der Flotte. Eine Seite kann Mitgliedern ab einer Rolle oder einem Rang vorbehalten werden, damit die Ausbilder eines Rangs lesen können, was ihre Auszubildenden nicht sehen.",
+      "create": "Neue Seite",
+      "edit": "Seite bearbeiten",
+      "confirmRemove": "Diese Seite löschen?",
+      "noBody": "Diese Seite hat noch keinen Inhalt.",
+      "updatedAt": "Aktualisiert %{date}",
+      "empty": {
+        "headline": "Noch keine Seiten",
+        "info": "Halte Abläufe, Ausbildungsmaterial und alles andere fest, was die Mitglieder der Flotte wissen sollten."
+      },
+      "notFound": {
+        "headline": "Seite nicht gefunden",
+        "info": "Sie wurde gelöscht, oder dein Rang gibt sie nicht frei."
+      },
+      "actions": {
+        "moveUp": "Nach oben",
+        "moveDown": "Nach unten"
+      },
+      "fields": {
+        "title": "Titel",
+        "body": "Inhalt",
+        "restriction": "Wer sie lesen kann",
+        "restrictionHint": "Mitglieder unter der gewählten Rolle oder dem gewählten Rang sehen die Seite gar nicht. Wer das Handbuch verwaltet, sieht alle Seiten.",
+        "roleCategory": "Flottenrollen"
+      },
+      "restriction": {
+        "all": "Alle Mitglieder",
+        "role": "%{role} und höher",
+        "rank": "%{track}: %{rank} und höher",
+        "roleOption": "%{role} und höher",
+        "rankOption": "%{rank} und höher"
+      },
+      "messages": {
+        "saved": "Seite gespeichert.",
+        "saveFailed": "Seite konnte nicht gespeichert werden.",
+        "removed": "Seite gelöscht.",
+        "removeFailed": "Seite konnte nicht gelöscht werden.",
+        "moveFailed": "Seite konnte nicht verschoben werden."
+      }
+    }
+  }
+}

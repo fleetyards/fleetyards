@@ -1261,7 +1261,8 @@
             "notifications": "Notifications",
             "announcements": "Announcements",
             "task_forces": "Task Forces",
-            "awards": "Awards"
+            "awards": "Awards",
+            "handbook": "Handbook"
           },
           "privileges": {
             "fleet:update": "Update Fleet",
@@ -1333,7 +1334,8 @@
             "fleet:notifications:manage": "Manage Notification Settings",
             "fleet:announcements:manage": "Manage Announcements",
             "fleet:task_forces:manage": "Manage Task Forces",
-            "fleet:awards:manage": "Manage Awards"
+            "fleet:awards:manage": "Manage Awards",
+            "fleet:handbook:manage": "Manage Handbook"
           },
           "name": "Name",
           "rank": "Rank"

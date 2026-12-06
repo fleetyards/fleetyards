@@ -1261,7 +1261,8 @@
             "notifications": "通知",
             "announcements": "公告",
             "task_forces": "特遣隊",
-            "awards": "獎項"
+            "awards": "獎項",
+            "handbook": "手冊"
           },
           "privileges": {
             "fleet:update": "更新艦隊",
@@ -1333,7 +1334,8 @@
             "fleet:notifications:manage": "管理通知設定",
             "fleet:announcements:manage": "管理公告",
             "fleet:task_forces:manage": "管理特遣隊",
-            "fleet:awards:manage": "管理獎項"
+            "fleet:awards:manage": "管理獎項",
+            "fleet:handbook:manage": "管理手冊"
           },
           "name": "名稱",
           "rank": "階級"

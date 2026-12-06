@@ -1,0 +1,47 @@
+{
+  "fr": {
+    "fleetHandbook": {
+      "nav": "Manuel",
+      "headline": "Manuel",
+      "intro": "Des pages pour les membres de la flotte. Une page peut être réservée aux membres à partir d'un rôle ou d'un grade, pour que ceux qui forment un grade lisent ce que leurs élèves ne peuvent pas voir.",
+      "create": "Nouvelle page",
+      "edit": "Modifier la page",
+      "confirmRemove": "Supprimer cette page ?",
+      "noBody": "Cette page n'a pas encore de contenu.",
+      "updatedAt": "Mise à jour %{date}",
+      "empty": {
+        "headline": "Aucune page pour l'instant",
+        "info": "Notez les procédures, le matériel de formation et tout ce que les membres de la flotte doivent savoir."
+      },
+      "notFound": {
+        "headline": "Page introuvable",
+        "info": "Elle a été supprimée, ou votre grade n'y donne pas accès."
+      },
+      "actions": {
+        "moveUp": "Monter",
+        "moveDown": "Descendre"
+      },
+      "fields": {
+        "title": "Titre",
+        "body": "Contenu",
+        "restriction": "Qui peut la lire",
+        "restrictionHint": "Les membres en dessous du rôle ou du grade choisi ne voient pas la page du tout. Ceux qui gèrent le manuel voient toutes les pages.",
+        "roleCategory": "Rôles de la flotte"
+      },
+      "restriction": {
+        "all": "Tous les membres",
+        "role": "%{role} et plus",
+        "rank": "%{track} : %{rank} et plus",
+        "roleOption": "%{role} et plus",
+        "rankOption": "%{rank} et plus"
+      },
+      "messages": {
+        "saved": "Page enregistrée.",
+        "saveFailed": "La page n'a pas pu être enregistrée.",
+        "removed": "Page supprimée.",
+        "removeFailed": "La page n'a pas pu être supprimée.",
+        "moveFailed": "La page n'a pas pu être déplacée."
+      }
+    }
+  }
+}

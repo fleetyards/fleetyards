@@ -60,6 +60,8 @@ const {
   squadronsNavActive,
   showTaskForcesNav,
   taskForcesNavActive,
+  showHandbookNav,
+  handbookNavActive,
   showBlueprintsNav,
   blueprintsNavActive,
   showLogisticsNav,
@@ -124,6 +126,14 @@ const tiles = computed<Tile[]>(() => {
       feature: FeatureFlagName.FLEET_TASK_FORCES,
       icon: "fa-duotone fa-flag-swallowtail",
       active: taskForcesNavActive.value,
+    },
+    showHandbookNav.value && {
+      key: "handbook",
+      to: { name: "fleet-handbook", params },
+      label: t("fleetHandbook.nav"),
+      feature: FeatureFlagName.FLEET_HANDBOOK,
+      icon: "fa-duotone fa-book",
+      active: handbookNavActive.value,
     },
     showBlueprintsNav.value && {
       key: "blueprints",

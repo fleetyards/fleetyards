@@ -92,6 +92,10 @@
           "index": "%{fleet} Task Forces",
           "show": "%{fleet} Task Force"
         },
+        "handbook": {
+          "index": "%{fleet} Handbook",
+          "show": "%{fleet} Handbook Page"
+        },
         "squadrons": {
           "index": "%{fleet} Squadrons",
           "overview": "%{fleet} Squadron Overview",
