@@ -1829,7 +1829,22 @@
         "yield": "Resa",
         "yieldValue": "%{amount} SCU/m³ %{resource}",
         "alignment": "Bonus di allineamento",
-        "alignmentValue": "fino a %{speed}× velocità · %{yield}× resa"
+        "alignmentValue": "fino a %{speed}× velocità · %{yield}× resa",
+        "salvagedBy": "Recuperato da",
+        "salvagedByHint": "Raggio dello scafo %{radius}. I tempi sono un passaggio a ritmo base, senza allineare il campo.",
+        "reachTitle": "Portata di recupero",
+        "reachSummary": "Disintegra %{disintegrate} scafi su %{total} interi e ne frattura altri %{fracture}.",
+        "reachLimits": "Disintegrazione fino a %{disintegration} di raggio, frattura fino a %{fracture}.",
+        "ship": "Nave",
+        "hullRadius": "Raggio dello scafo",
+        "passTime": "Un passaggio",
+        "seconds": "%{seconds} s",
+        "minutes": "%{minutes}:%{seconds} min",
+        "actions": {
+          "disintegrate": "Disintegra",
+          "fracture": "Prima frattura",
+          "outOfReach": "Fuori portata"
+        }
       },
       "refuelBoom": {
         "fuelFlowSub": "trasferimento idrogeno",

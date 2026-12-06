@@ -1829,7 +1829,22 @@
         "yield": "Yield",
         "yieldValue": "%{amount} SCU/m³ %{resource}",
         "alignment": "Alignment Bonus",
-        "alignmentValue": "up to %{speed}× speed · %{yield}× yield"
+        "alignmentValue": "up to %{speed}× speed · %{yield}× yield",
+        "salvagedBy": "Salvaged by",
+        "salvagedByHint": "Hull radius %{radius}. Times are one pass at the base rate, before the field is aligned.",
+        "reachTitle": "Salvage Reach",
+        "reachSummary": "Disintegrates %{disintegrate} of %{total} hulls whole and fractures %{fracture} more.",
+        "reachLimits": "Disintegration up to %{disintegration} radius, fracture up to %{fracture}.",
+        "ship": "Ship",
+        "hullRadius": "Hull Radius",
+        "passTime": "One Pass",
+        "seconds": "%{seconds} s",
+        "minutes": "%{minutes}:%{seconds} min",
+        "actions": {
+          "disintegrate": "Disintegrate",
+          "fracture": "Fracture first",
+          "outOfReach": "Out of reach"
+        }
       },
       "refuelBoom": {
         "fuelFlowSub": "hydrogen transfer",

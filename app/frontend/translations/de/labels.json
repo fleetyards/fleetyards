@@ -1829,7 +1829,22 @@
         "yield": "Ertrag",
         "yieldValue": "%{amount} SCU/m³ %{resource}",
         "alignment": "Ausrichtungsbonus",
-        "alignmentValue": "bis %{speed}× Tempo · %{yield}× Ertrag"
+        "alignmentValue": "bis %{speed}× Tempo · %{yield}× Ertrag",
+        "salvagedBy": "Geborgen von",
+        "salvagedByHint": "Rumpfradius %{radius}. Zeiten gelten für einen Durchgang mit Grundtempo, ohne ausgerichtetes Feld.",
+        "reachTitle": "Bergungsreichweite",
+        "reachSummary": "Zersetzt %{disintegrate} von %{total} Rümpfen am Stück und zerbricht %{fracture} weitere.",
+        "reachLimits": "Zersetzung bis %{disintegration} Radius, Zerbrechen bis %{fracture}.",
+        "ship": "Schiff",
+        "hullRadius": "Rumpfradius",
+        "passTime": "Ein Durchgang",
+        "seconds": "%{seconds} s",
+        "minutes": "%{minutes}:%{seconds} min",
+        "actions": {
+          "disintegrate": "Zersetzen",
+          "fracture": "Erst zerbrechen",
+          "outOfReach": "Außer Reichweite"
+        }
       },
       "refuelBoom": {
         "fuelFlowSub": "Hydrogen-Transfer",

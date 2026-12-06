@@ -1,0 +1,144 @@
+<script lang="ts">
+export default {
+  name: "ModelsSalvagersList",
+};
+</script>
+
+<script lang="ts" setup>
+import ModelSection from "@/frontend/components/Models/Section/index.vue";
+import AsyncData from "@/shared/components/AsyncData.vue";
+import Panel from "@/shared/components/base/Panel/index.vue";
+import PanelHeading from "@/shared/components/base/Panel/Heading/index.vue";
+import { PanelHeadingShadowEnum } from "@/shared/components/base/Panel/Heading/types";
+import { HeadingLevelEnum } from "@/shared/components/base/Heading/types";
+import Pill from "@/shared/components/base/Pill/index.vue";
+import { PillVariantsEnum } from "@/shared/components/base/Pill/types";
+import { useI18n } from "@/shared/composables/useI18n";
+import { useMobile } from "@/shared/composables/useMobile";
+import { useWebpCheck } from "@/shared/composables/useWebpCheck";
+import { useSalvageLabels } from "@/frontend/composables/useSalvageLabels";
+import fallbackImageJpg from "@/images/fallback/store_image.jpg";
+import fallbackImage from "@/images/fallback/store_image.webp";
+import {
+  type ModelSalvager,
+  SalvageActionEnum,
+  useModelSalvagers,
+} from "@/services/fyApi";
+
+type Props = {
+  modelSlug: string;
+};
+
+const props = defineProps<Props>();
+
+const { data, ...asyncStatus } = useModelSalvagers(props.modelSlug);
+
+const { t } = useI18n();
+
+const { actionLabel, actionVariant, passTime, radius } = useSalvageLabels();
+
+const mobile = useMobile();
+
+const { supported: webpSupported } = useWebpCheck();
+
+const order = [
+  SalvageActionEnum.DISINTEGRATE,
+  SalvageActionEnum.FRACTURE,
+  SalvageActionEnum.OUT_OF_REACH,
+];
+
+const salvagers = computed(() =>
+  [...(data.value?.salvagers ?? [])].sort(
+    (a, b) =>
+      order.indexOf(a.action) - order.indexOf(b.action) ||
+      (a.seconds ?? 0) - (b.seconds ?? 0),
+  ),
+);
+
+const isEmpty = computed(
+  () =>
+    !salvagers.value.length &&
+    (asyncStatus.isSuccess.value || asyncStatus.isError.value),
+);
+
+const storeImage = (item: ModelSalvager) => {
+  if (mobile.value && item.storeImage?.mediumUrl) {
+    return item.storeImage.mediumUrl;
+  }
+
+  if (item.storeImage?.largeUrl) {
+    return item.storeImage.largeUrl;
+  }
+
+  return webpSupported.value ? fallbackImage : fallbackImageJpg;
+};
+</script>
+
+<template>
+  <ModelSection
+    v-if="!isEmpty"
+    anchor="salvaged-by"
+    :model-slug="modelSlug"
+    :title="t('labels.salvageMetrics.salvagedBy')"
+  >
+    <AsyncData :async-status="asyncStatus" inline-spinner hide-error>
+      <template #resolved>
+        <p class="text-muted">
+          {{
+            t("labels.salvageMetrics.salvagedByHint", {
+              radius: radius(data?.hullRadius),
+            })
+          }}
+        </p>
+        <transition-group name="fade-list" class="row" tag="div" appear>
+          <div
+            v-for="item in salvagers"
+            :key="`salvaged-by-${item.slug}`"
+            class="col-12 col-md-6 col-lg-3 col-xl-2 fade-list-item"
+            data-test="salvager"
+          >
+            <router-link
+              class="salvagers__link"
+              :to="{
+                name: 'ship',
+                params: { slug: item.slug },
+                hash: '#salvage-reach',
+              }"
+            >
+              <Panel :bg-image="storeImage(item)">
+                <PanelHeading
+                  :shadow="PanelHeadingShadowEnum.TOP"
+                  :level="HeadingLevelEnum.H3"
+                >
+                  {{ item.name }}
+
+                  <template #actions>
+                    <Pill :variant="actionVariant(item.action)" uppercase>
+                      {{ actionLabel(item.action) }}
+                    </Pill>
+                    <Pill
+                      v-if="passTime(item.seconds)"
+                      :variant="PillVariantsEnum.NEUTRAL"
+                      uppercase
+                    >
+                      {{ passTime(item.seconds) }}
+                    </Pill>
+                  </template>
+                </PanelHeading>
+              </Panel>
+            </router-link>
+          </div>
+        </transition-group>
+      </template>
+    </AsyncData>
+  </ModelSection>
+</template>
+
+<style lang="scss" scoped>
+.salvagers__link {
+  --panel-image-height: 160px;
+
+  display: block;
+  text-decoration: none;
+}
+</style>

@@ -1829,7 +1829,22 @@
         "yield": "Rendimiento",
         "yieldValue": "%{amount} SCU/m³ %{resource}",
         "alignment": "Bonificación de alineación",
-        "alignmentValue": "hasta %{speed}× velocidad · %{yield}× rendimiento"
+        "alignmentValue": "hasta %{speed}× velocidad · %{yield}× rendimiento",
+        "salvagedBy": "Recuperado por",
+        "salvagedByHint": "Radio del casco %{radius}. Los tiempos son una pasada a ritmo base, sin alinear el campo.",
+        "reachTitle": "Alcance de recuperación",
+        "reachSummary": "Desintegra %{disintegrate} de %{total} cascos enteros y fractura %{fracture} más.",
+        "reachLimits": "Desintegración hasta %{disintegration} de radio, fractura hasta %{fracture}.",
+        "ship": "Nave",
+        "hullRadius": "Radio del casco",
+        "passTime": "Una pasada",
+        "seconds": "%{seconds} s",
+        "minutes": "%{minutes}:%{seconds} min",
+        "actions": {
+          "disintegrate": "Desintegrar",
+          "fracture": "Fracturar antes",
+          "outOfReach": "Fuera de alcance"
+        }
       },
       "refuelBoom": {
         "fuelFlowSub": "transferencia de hidrógeno",

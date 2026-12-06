@@ -1829,7 +1829,22 @@
         "yield": "產量",
         "yieldValue": "%{amount} SCU/立方公尺 %{resource}",
         "alignment": "對準加成",
-        "alignmentValue": "最高 %{speed}× 速度 · %{yield}× 產量"
+        "alignmentValue": "最高 %{speed}× 速度 · %{yield}× 產量",
+        "salvagedBy": "可打撈此船的艦船",
+        "salvagedByHint": "船體半徑 %{radius}。時間為基礎速率下的一次處理，未對齊力場。",
+        "reachTitle": "打撈範圍",
+        "reachSummary": "可整體分解 %{total} 艘船體中的 %{disintegrate} 艘，另可破碎 %{fracture} 艘。",
+        "reachLimits": "分解半徑最高 %{disintegration}，破碎最高 %{fracture}。",
+        "ship": "艦船",
+        "hullRadius": "船體半徑",
+        "passTime": "單次處理",
+        "seconds": "%{seconds} 秒",
+        "minutes": "%{minutes}:%{seconds} 分鐘",
+        "actions": {
+          "disintegrate": "分解",
+          "fracture": "先破碎",
+          "outOfReach": "超出範圍"
+        }
       },
       "refuelBoom": {
         "fuelFlowSub": "氫燃料輸送",
