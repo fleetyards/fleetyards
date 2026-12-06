@@ -59,8 +59,14 @@ const badgesFor = (page: FleetHandbookPageRef) => {
 
 const moveMutation = useMoveFleetHandbookPage();
 
+// One move at a time: the next position is counted from the list, which is
+// stale until the refetch after the previous move lands.
+const moving = ref(false);
+
 const move = async (page: FleetHandbookPageRef, offset: number) => {
   const position = pages.value.indexOf(page) + offset;
+
+  moving.value = true;
 
   try {
     await moveMutation.mutateAsync({
@@ -72,7 +78,8 @@ const move = async (page: FleetHandbookPageRef, offset: number) => {
     displayAlert({ text: t("fleetHandbook.messages.moveFailed") });
   }
 
-  void refetch();
+  await refetch();
+  moving.value = false;
 };
 
 const openCreate = () => {
@@ -134,7 +141,7 @@ const crumbs = computed<Crumb[]>(() => [
             <Btn
               :variant="BtnVariantsEnum.BARE"
               :size="BtnSizesEnum.SM"
-              :disabled="pages.indexOf(record) === 0"
+              :disabled="moving || pages.indexOf(record) === 0"
               :aria-label="t('fleetHandbook.actions.moveUp')"
               @click="move(record, -1)"
             >
@@ -143,7 +150,7 @@ const crumbs = computed<Crumb[]>(() => [
             <Btn
               :variant="BtnVariantsEnum.BARE"
               :size="BtnSizesEnum.SM"
-              :disabled="pages.indexOf(record) === pages.length - 1"
+              :disabled="moving || pages.indexOf(record) === pages.length - 1"
               :aria-label="t('fleetHandbook.actions.moveDown')"
               @click="move(record, 1)"
             >
