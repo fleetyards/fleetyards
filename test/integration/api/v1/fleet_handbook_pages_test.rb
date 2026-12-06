@@ -245,6 +245,13 @@ class Api::V1::FleetHandbookPagesTest < ActionDispatch::IntegrationTest
       body: {title: ""}
   end
 
+  test "POST handbook refuses a restriction that does not exist" do
+    sign_in @officer
+
+    assert_api_response :post, 400, api_path: COLLECTION_PATH, path_params: {fleetSlug: @fleet.slug},
+      body: {title: "Gone", minFleetAwardId: SecureRandom.uuid}
+  end
+
   test "POST handbook refuses a plain member" do
     sign_in @member
 

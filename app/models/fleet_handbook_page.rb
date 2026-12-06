@@ -87,18 +87,24 @@ class FleetHandbookPage < ApplicationRecord
     errors.add(:base, :one_restriction)
   end
 
+  # Read under a share lock: a role or step being deleted right now either
+  # waits for this page to commit and then sees it, or is already gone here.
   private def role_belongs_to_the_fleet
-    return if min_fleet_role.blank? || min_fleet_role.fleet_id == fleet_id
+    return if min_fleet_role_id.blank?
 
-    errors.add(:min_fleet_role, :not_this_fleets)
+    role = FleetRole.lock("FOR SHARE").find_by(id: min_fleet_role_id)
+
+    errors.add(:min_fleet_role, :not_this_fleets) if role.blank? || role.fleet_id != fleet_id
   end
 
   private def award_is_a_step_of_this_fleet
-    return if min_fleet_award.blank?
+    return if min_fleet_award_id.blank?
 
-    if min_fleet_award.fleet_id != fleet_id
+    award = FleetAward.lock("FOR SHARE").find_by(id: min_fleet_award_id)
+
+    if award.blank? || award.fleet_id != fleet_id
       errors.add(:min_fleet_award, :not_this_fleets)
-    elsif !min_fleet_award.rank?
+    elsif !award.rank?
       errors.add(:min_fleet_award, :not_a_rank)
     end
   end

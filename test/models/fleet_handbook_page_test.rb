@@ -88,6 +88,11 @@ class FleetHandbookPageTest < ActiveSupport::TestCase
     assert build(:fleet_handbook_page, fleet: @fleet, min_fleet_award: create(:fleet_award, :rank, fleet: other)).invalid?
   end
 
+  test "a page refuses a role or step that does not exist" do
+    assert build(:fleet_handbook_page, fleet: @fleet, min_fleet_role_id: SecureRandom.uuid).invalid?
+    assert build(:fleet_handbook_page, fleet: @fleet, min_fleet_award_id: SecureRandom.uuid).invalid?
+  end
+
   test "a page refuses an award that is not a rank step" do
     page = build(:fleet_handbook_page, fleet: @fleet, min_fleet_award: create(:fleet_award, fleet: @fleet))
 
