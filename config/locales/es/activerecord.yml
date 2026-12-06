@@ -648,6 +648,21 @@ es:
             fleet_award_track:
               only_for_ranks: "solo es para rangos"
               not_this_fleets: "debe pertenecer a esta flota"
+            base:
+              restricts_handbook_pages: "No se puede eliminar un rango que restringe páginas del manual: cambia primero su restricción"
+        fleet_award_track:
+          attributes:
+            base:
+              restricts_handbook_pages: "No se puede eliminar una escala cuyos rangos restringen páginas del manual: cambia primero su restricción"
+        fleet_handbook_page:
+          attributes:
+            base:
+              one_restriction: "Una página se restringe por un rol o por un rango, no por ambos"
+            min_fleet_role:
+              not_this_fleets: "debe pertenecer a esta flota"
+            min_fleet_award:
+              not_this_fleets: "debe pertenecer a esta flota"
+              not_a_rank: "debe ser un escalón de una escala de rangos"
         fleet_membership_award:
           attributes:
             fleet_award:
@@ -713,6 +728,7 @@ es:
             base:
               cannot_destroy_with_members: No se puede eliminar un rol que todavía está asignado a miembros
               cannot_destroy_default: "No se puede eliminar el rol que reciben los miembros nuevos: primero haz predeterminado otro rol"
+              restricts_handbook_pages: "No se puede eliminar un rol que restringe páginas del manual: cambia primero su restricción"
             new_member_default:
               permanent: "no puede ser el rol de Admin: un miembro nuevo nunca debe recibir el control total de la flota"
               required: "es necesario: haz predeterminado otro rol en su lugar"

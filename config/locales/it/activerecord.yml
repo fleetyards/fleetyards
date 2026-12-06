@@ -648,6 +648,21 @@ it:
             fleet_award_track:
               only_for_ranks: "è solo per i gradi"
               not_this_fleets: "deve appartenere a questa flotta"
+            base:
+              restricts_handbook_pages: "Impossibile eliminare un grado che limita pagine del manuale: modifica prima la loro restrizione"
+        fleet_award_track:
+          attributes:
+            base:
+              restricts_handbook_pages: "Impossibile eliminare una scala i cui gradi limitano pagine del manuale: modifica prima la loro restrizione"
+        fleet_handbook_page:
+          attributes:
+            base:
+              one_restriction: "Una pagina è limitata da un ruolo o da un grado, non da entrambi"
+            min_fleet_role:
+              not_this_fleets: "deve appartenere a questa flotta"
+            min_fleet_award:
+              not_this_fleets: "deve appartenere a questa flotta"
+              not_a_rank: "deve essere un livello di una scala di gradi"
         fleet_membership_award:
           attributes:
             fleet_award:
@@ -713,6 +728,7 @@ it:
             base:
               cannot_destroy_with_members: Non è possibile eliminare un ruolo ancora assegnato ai membri
               cannot_destroy_default: "Impossibile eliminare il ruolo assegnato ai nuovi membri: imposta prima un altro ruolo come predefinito"
+              restricts_handbook_pages: "Impossibile eliminare un ruolo che limita pagine del manuale: modifica prima la loro restrizione"
             new_member_default:
               permanent: "non può essere il ruolo Admin: un nuovo membro non deve mai ottenere il controllo completo della flotta"
               required: "è necessario: imposta invece un altro ruolo come predefinito"

@@ -50,6 +50,11 @@ fleet_task_forces:
 fleet_awards:
   description: "Fleet awards — qualifications, commendations and rank tracks for members"
 
+# Fleet handbook -- markdown pages for members, each readable by everyone or
+# only by members at or above a fleet role or a rank step.
+fleet_handbook:
+  description: "Fleet handbook — pages for members, optionally restricted by rank"
+
 fleet_subscriptions:
   description: "Fleet subscriptions — the supporter-facing surfaces of the premium rollout"
 

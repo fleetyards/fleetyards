@@ -8,6 +8,8 @@ class FleetRole < ApplicationRecord
   belongs_to :fleet, touch: true
   has_many :fleet_memberships,
     dependent: :nullify
+  has_many :restricted_handbook_pages, class_name: "FleetHandbookPage", foreign_key: :min_fleet_role_id,
+    inverse_of: :min_fleet_role, dependent: nil
 
   rank!(group_by: :fleet)
 
@@ -40,7 +42,8 @@ class FleetRole < ApplicationRecord
     "notifications" => FleetNotificationSetting::AVAILABLE_PRIVILEGES,
     "announcements" => FleetAnnouncement::AVAILABLE_PRIVILEGES,
     "task_forces" => FleetTaskForce::AVAILABLE_PRIVILEGES,
-    "awards" => FleetAward::AVAILABLE_PRIVILEGES
+    "awards" => FleetAward::AVAILABLE_PRIVILEGES,
+    "handbook" => FleetHandbookPage::AVAILABLE_PRIVILEGES
   }.freeze
 
   # Reached through FleetMembership: the fleet's `role` filter by slug, the
@@ -114,7 +117,8 @@ class FleetRole < ApplicationRecord
         PayoutLedger::DEFAULT_PRIVILEGES[:admin],
         FleetAnnouncement::DEFAULT_PRIVILEGES[:admin],
         FleetTaskForce::DEFAULT_PRIVILEGES[:admin],
-        FleetAward::DEFAULT_PRIVILEGES[:admin]
+        FleetAward::DEFAULT_PRIVILEGES[:admin],
+        FleetHandbookPage::DEFAULT_PRIVILEGES[:admin]
       ].flatten.uniq,
       officer: [
         Fleet::DEFAULT_PRIVILEGES[:officer],
@@ -133,7 +137,8 @@ class FleetRole < ApplicationRecord
         PayoutLedger::DEFAULT_PRIVILEGES[:officer],
         FleetAnnouncement::DEFAULT_PRIVILEGES[:officer],
         FleetTaskForce::DEFAULT_PRIVILEGES[:officer],
-        FleetAward::DEFAULT_PRIVILEGES[:officer]
+        FleetAward::DEFAULT_PRIVILEGES[:officer],
+        FleetHandbookPage::DEFAULT_PRIVILEGES[:officer]
       ].flatten.uniq,
       member: [
         Fleet::DEFAULT_PRIVILEGES[:member],
@@ -152,7 +157,8 @@ class FleetRole < ApplicationRecord
         PayoutLedger::DEFAULT_PRIVILEGES[:member],
         FleetAnnouncement::DEFAULT_PRIVILEGES[:member],
         FleetTaskForce::DEFAULT_PRIVILEGES[:member],
-        FleetAward::DEFAULT_PRIVILEGES[:member]
+        FleetAward::DEFAULT_PRIVILEGES[:member],
+        FleetHandbookPage::DEFAULT_PRIVILEGES[:member]
       ].flatten.uniq
     }
   end
@@ -220,6 +226,11 @@ class FleetRole < ApplicationRecord
     # Read from the row: the default may have moved since this record loaded.
     if FleetRole.where(id:, new_member_default: true).exists?
       errors.add(:base, I18n.t("activerecord.errors.models.fleet_role.attributes.base.cannot_destroy_default"))
+      throw(:abort)
+    end
+
+    if restricted_handbook_pages.exists?
+      errors.add(:base, :restricts_handbook_pages)
       throw(:abort)
     end
 

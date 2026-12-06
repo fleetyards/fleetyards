@@ -648,6 +648,21 @@ de:
             fleet_award_track:
               only_for_ranks: "gibt es nur für Ränge"
               not_this_fleets: "muss zu dieser Flotte gehören"
+            base:
+              restricts_handbook_pages: "Ein Rang, der Handbuchseiten einschränkt, kann nicht gelöscht werden – ändere zuerst deren Einschränkung"
+        fleet_award_track:
+          attributes:
+            base:
+              restricts_handbook_pages: "Eine Rangliste, deren Ränge Handbuchseiten einschränken, kann nicht gelöscht werden – ändere zuerst deren Einschränkung"
+        fleet_handbook_page:
+          attributes:
+            base:
+              one_restriction: "Eine Seite wird durch eine Rolle oder einen Rang eingeschränkt, nicht durch beides"
+            min_fleet_role:
+              not_this_fleets: "muss zu dieser Flotte gehören"
+            min_fleet_award:
+              not_this_fleets: "muss zu dieser Flotte gehören"
+              not_a_rank: "muss eine Stufe einer Rangliste sein"
         fleet_membership_award:
           attributes:
             fleet_award:
@@ -713,6 +728,7 @@ de:
             base:
               cannot_destroy_with_members: Eine Rolle, die noch Mitgliedern zugewiesen ist, kann nicht gelöscht werden
               cannot_destroy_default: "Die Rolle für neue Mitglieder kann nicht gelöscht werden – mache zuerst eine andere Rolle zum Standard"
+              restricts_handbook_pages: "Eine Rolle, die Handbuchseiten einschränkt, kann nicht gelöscht werden – ändere zuerst deren Einschränkung"
             new_member_default:
               permanent: "kann nicht die Admin-Rolle sein – neue Mitglieder dürfen nie die volle Kontrolle über die Flotte erhalten"
               required: "wird benötigt – mache stattdessen eine andere Rolle zum Standard"

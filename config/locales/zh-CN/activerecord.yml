@@ -648,6 +648,21 @@ zh-CN:
             fleet_award_track:
               only_for_ranks: "仅适用于军衔"
               not_this_fleets: "必须属于此舰队"
+            base:
+              restricts_handbook_pages: "无法删除限制了手册页面的军衔——请先修改这些页面的限制"
+        fleet_award_track:
+          attributes:
+            base:
+              restricts_handbook_pages: "无法删除其军衔限制了手册页面的序列——请先修改这些页面的限制"
+        fleet_handbook_page:
+          attributes:
+            base:
+              one_restriction: "页面只能按角色或军衔之一限制，不能同时使用"
+            min_fleet_role:
+              not_this_fleets: "必须属于此舰队"
+            min_fleet_award:
+              not_this_fleets: "必须属于此舰队"
+              not_a_rank: "必须是军衔序列中的一级"
         fleet_membership_award:
           attributes:
             fleet_award:
@@ -713,6 +728,7 @@ zh-CN:
             base:
               cannot_destroy_with_members: 无法删除仍分配给成员的角色
               cannot_destroy_default: "无法删除新成员获得的角色——请先将其他角色设为默认"
+              restricts_handbook_pages: "无法删除限制了手册页面的角色——请先修改这些页面的限制"
             new_member_default:
               permanent: "不能是管理员角色——新成员绝不能获得舰队的完全控制权"
               required: "是必需的——请改为将其他角色设为默认"
