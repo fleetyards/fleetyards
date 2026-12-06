@@ -102,7 +102,10 @@ const restrictionOptions = computed<FilterOption[]>(() => {
     steps
       .filter((award) => award.trackId === track.id)
       .map((award) => ({
-        label: t("fleetHandbook.restriction.rankOption", { rank: award.name }),
+        label: t("fleetHandbook.restriction.rank", {
+          track: track.name,
+          rank: award.name,
+        }),
         value: `award:${award.id}`,
         category: track.name,
       })),

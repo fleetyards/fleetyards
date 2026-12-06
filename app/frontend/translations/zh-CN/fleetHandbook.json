@@ -32,8 +32,7 @@
         "all": "所有成员",
         "role": "%{role} 及以上",
         "rank": "%{track}：%{rank} 及以上",
-        "roleOption": "%{role} 及以上",
-        "rankOption": "%{rank} 及以上"
+        "roleOption": "%{role} 及以上"
       },
       "messages": {
         "saved": "页面已保存。",

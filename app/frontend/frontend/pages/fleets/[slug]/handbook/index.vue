@@ -129,27 +129,29 @@ const crumbs = computed<Crumb[]>(() => [
         :badges="badgesFor(record)"
         data-test="fleet-handbook-page-row"
       >
+        <template v-if="canManage" #leading>
+          <div class="fleet-handbook-order">
+            <Btn
+              :variant="BtnVariantsEnum.BARE"
+              :size="BtnSizesEnum.SM"
+              :disabled="pages.indexOf(record) === 0"
+              :aria-label="t('fleetHandbook.actions.moveUp')"
+              @click="move(record, -1)"
+            >
+              <i class="fa-light fa-arrow-up" />
+            </Btn>
+            <Btn
+              :variant="BtnVariantsEnum.BARE"
+              :size="BtnSizesEnum.SM"
+              :disabled="pages.indexOf(record) === pages.length - 1"
+              :aria-label="t('fleetHandbook.actions.moveDown')"
+              @click="move(record, 1)"
+            >
+              <i class="fa-light fa-arrow-down" />
+            </Btn>
+          </div>
+        </template>
         <template #name>{{ record.title }}</template>
-        <div v-if="canManage" class="fleet-handbook-order">
-          <Btn
-            :variant="BtnVariantsEnum.BARE"
-            :size="BtnSizesEnum.SM"
-            :disabled="pages.indexOf(record) === 0"
-            :aria-label="t('fleetHandbook.actions.moveUp')"
-            @click="move(record, -1)"
-          >
-            <i class="fa-light fa-arrow-up" />
-          </Btn>
-          <Btn
-            :variant="BtnVariantsEnum.BARE"
-            :size="BtnSizesEnum.SM"
-            :disabled="pages.indexOf(record) === pages.length - 1"
-            :aria-label="t('fleetHandbook.actions.moveDown')"
-            @click="move(record, 1)"
-          >
-            <i class="fa-light fa-arrow-down" />
-          </Btn>
-        </div>
       </RowListItem>
     </template>
   </RowList>

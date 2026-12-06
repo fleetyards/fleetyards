@@ -32,8 +32,7 @@
         "all": "Alle Mitglieder",
         "role": "%{role} und höher",
         "rank": "%{track}: %{rank} und höher",
-        "roleOption": "%{role} und höher",
-        "rankOption": "%{rank} und höher"
+        "roleOption": "%{role} und höher"
       },
       "messages": {
         "saved": "Seite gespeichert.",
