@@ -168,6 +168,10 @@ en:
       update: Award could not be updated.
       destroy: Award could not be deleted.
       adopt: Awards could not be adopted from the catalogue.
+    fleet_handbook_pages:
+      create: "Handbook page could not be created."
+      update: "Handbook page could not be updated."
+      destroy: "Handbook page could not be deleted."
     fleet_membership_awards:
       create: Award could not be given.
     fleet_squadron_members:

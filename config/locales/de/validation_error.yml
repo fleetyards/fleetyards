@@ -132,6 +132,10 @@ de:
       update: Auszeichnung konnte nicht aktualisiert werden.
       destroy: Auszeichnung konnte nicht gelöscht werden.
       adopt: Auszeichnungen konnten nicht aus dem Katalog übernommen werden.
+    fleet_handbook_pages:
+      create: "Handbuchseite konnte nicht erstellt werden."
+      update: "Handbuchseite konnte nicht aktualisiert werden."
+      destroy: "Handbuchseite konnte nicht gelöscht werden."
     fleet_membership_awards:
       create: Auszeichnung konnte nicht verliehen werden.
     fleet_squadron_members:

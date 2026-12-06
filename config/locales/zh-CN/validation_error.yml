@@ -124,6 +124,10 @@ zh-CN:
       update: 无法更新奖项。
       destroy: 无法删除奖项。
       adopt: 无法从目录中采用奖项。
+    fleet_handbook_pages:
+      create: "无法创建手册页面。"
+      update: "无法更新手册页面。"
+      destroy: "无法删除手册页面。"
     fleet_membership_awards:
       create: 无法授予奖项。
     fleet_squadron_members:

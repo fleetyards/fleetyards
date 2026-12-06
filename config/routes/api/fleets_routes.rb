@@ -210,6 +210,9 @@ resources :fleets, param: :slug, only: %i[show create update destroy] do
   resources :fleet_award_tracks, path: "award-tracks", only: %i[index create update destroy] do
     put :move, on: :member
   end
+  resources :fleet_handbook_pages, path: "handbook", only: %i[index show create update destroy] do
+    put :move, on: :member
+  end
   get "events.ics", to: "fleet_calendars#ics", as: :calendar_feed, defaults: {format: "ics"}, constraints: {format: "ics"}
 
   resource :calendar_subscription, path: "calendar/subscription", only: %i[show create destroy] do

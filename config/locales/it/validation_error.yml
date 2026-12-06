@@ -125,6 +125,10 @@ it:
       update: Impossibile aggiornare il riconoscimento.
       destroy: Impossibile eliminare il riconoscimento.
       adopt: Impossibile adottare i riconoscimenti dal catalogo.
+    fleet_handbook_pages:
+      create: "Impossibile creare la pagina del manuale."
+      update: "Impossibile aggiornare la pagina del manuale."
+      destroy: "Impossibile eliminare la pagina del manuale."
     fleet_membership_awards:
       create: Impossibile conferire il riconoscimento.
     fleet_squadron_members:
