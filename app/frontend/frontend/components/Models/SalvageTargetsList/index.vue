@@ -20,9 +20,9 @@ import {
   useModelSalvageTargets,
 } from "@/services/fyApi";
 
-type Props = {
+interface Props {
   modelSlug: string;
-};
+}
 
 const props = defineProps<Props>();
 
@@ -49,6 +49,19 @@ const counts = computed(() =>
       targets.value.filter((target) => target.action === action).length,
     ]),
   ),
+);
+
+// Opens on the first group with anything in it, so an arm without one of
+// the two fields does not open on an empty table.
+watch(
+  counts,
+  (value) => {
+    if (value[selected.value]) return;
+
+    const first = actions.find((action) => value[action]);
+    if (first) selected.value = first;
+  },
+  { immediate: true },
 );
 
 const visibleTargets = computed(() =>
@@ -87,7 +100,7 @@ const columns = computed<BaseTableCol<ModelSalvageTarget>[]>(() => [
   >
     <AsyncData :async-status="asyncStatus" inline-spinner hide-error>
       <template #resolved>
-        <p class="text-muted">
+        <p class="salvage-targets__summary">
           {{
             t("labels.salvageMetrics.reachSummary", {
               disintegrate: counts[SalvageActionEnum.DISINTEGRATE],
@@ -95,7 +108,9 @@ const columns = computed<BaseTableCol<ModelSalvageTarget>[]>(() => [
               total: targets.length,
             })
           }}
-          <template v-if="data?.disintegrationMaxRadius">
+          <template
+            v-if="data?.disintegrationMaxRadius && data?.fractureMaxRadius"
+          >
             {{
               t("labels.salvageMetrics.reachLimits", {
                 disintegration: radius(data.disintegrationMaxRadius),
@@ -144,6 +159,10 @@ const columns = computed<BaseTableCol<ModelSalvageTarget>[]>(() => [
 </template>
 
 <style lang="scss" scoped>
+.salvage-targets__summary {
+  color: color.adjust($text-color, $lightness: -20%);
+}
+
 .salvage-targets__filter {
   display: flex;
   flex-wrap: wrap;

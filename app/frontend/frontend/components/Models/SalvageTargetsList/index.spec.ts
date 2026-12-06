@@ -92,4 +92,20 @@ describe("ModelsSalvageTargetsList", () => {
     expect(wrapper.text()).toContain("Cutlass");
     expect(wrapper.text()).not.toContain("Pisces");
   });
+
+  it("opens on the first group with hulls in it", async () => {
+    targets.value = [
+      {
+        slug: "cutlass",
+        name: "Cutlass",
+        hullRadius: 20,
+        action: "fracture",
+        seconds: 41.6,
+      },
+    ];
+
+    const wrapper = await mount();
+
+    expect(wrapper.text()).toContain("Cutlass");
+  });
 });

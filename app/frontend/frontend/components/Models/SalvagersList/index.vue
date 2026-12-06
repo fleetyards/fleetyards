@@ -25,9 +25,9 @@ import {
   useModelSalvagers,
 } from "@/services/fyApi";
 
-type Props = {
+interface Props {
   modelSlug: string;
-};
+}
 
 const props = defineProps<Props>();
 
@@ -41,18 +41,19 @@ const mobile = useMobile();
 
 const { supported: webpSupported } = useWebpCheck();
 
-const order = [
+const order: SalvageActionEnum[] = [
   SalvageActionEnum.DISINTEGRATE,
   SalvageActionEnum.FRACTURE,
-  SalvageActionEnum.OUT_OF_REACH,
 ];
 
 const salvagers = computed(() =>
-  [...(data.value?.salvagers ?? [])].sort(
-    (a, b) =>
-      order.indexOf(a.action) - order.indexOf(b.action) ||
-      (a.seconds ?? 0) - (b.seconds ?? 0),
-  ),
+  (data.value?.salvagers ?? [])
+    .filter((salvager) => order.includes(salvager.action))
+    .sort(
+      (a, b) =>
+        order.indexOf(a.action) - order.indexOf(b.action) ||
+        (a.seconds ?? 0) - (b.seconds ?? 0),
+    ),
 );
 
 const isEmpty = computed(
@@ -83,18 +84,23 @@ const storeImage = (item: ModelSalvager) => {
   >
     <AsyncData :async-status="asyncStatus" inline-spinner hide-error>
       <template #resolved>
-        <p class="text-muted">
+        <p class="salvagers__hint">
           {{
             t("labels.salvageMetrics.salvagedByHint", {
               radius: radius(data?.hullRadius),
             })
           }}
         </p>
-        <transition-group name="fade-list" class="row" tag="div" appear>
+        <transition-group
+          name="fade-list"
+          class="salvagers__grid"
+          tag="div"
+          appear
+        >
           <div
             v-for="item in salvagers"
             :key="`salvaged-by-${item.slug}`"
-            class="col-12 col-md-6 col-lg-3 col-xl-2 fade-list-item"
+            class="fade-list-item"
             data-test="salvager"
           >
             <router-link
@@ -135,6 +141,16 @@ const storeImage = (item: ModelSalvager) => {
 </template>
 
 <style lang="scss" scoped>
+.salvagers__hint {
+  color: color.adjust($text-color, $lightness: -20%);
+}
+
+.salvagers__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
 .salvagers__link {
   --panel-image-height: 160px;
 
