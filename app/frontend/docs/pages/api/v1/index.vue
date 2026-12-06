@@ -15,7 +15,7 @@ const schemaUrl = `${window.API_ENDPOINT}/schema.yaml`;
   <PageHeader
     eyebrow="API v1"
     title="API Reference"
-    lead="Every endpoint of the public API, generated from the OpenAPI schema the API validates its requests against. Search it with ⌘K, and sign in with OAuth under Authentication to try personal endpoints."
+    lead="Every endpoint of the public API, generated from the OpenAPI schema the API validates its requests against. Open a group to see its endpoints, and open an endpoint to read it and try it."
   />
 
   <ApiReference :schema-url="schemaUrl" />
