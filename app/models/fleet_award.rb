@@ -103,6 +103,7 @@ class FleetAward < ApplicationRecord
   end
 
   private def check_restricted_handbook_pages
+    lock!
     return unless restricted_handbook_pages.exists?
 
     errors.add(:base, :restricts_handbook_pages)

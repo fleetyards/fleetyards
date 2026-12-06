@@ -26,7 +26,8 @@ class FleetAwardTrack < ApplicationRecord
   before_create :set_rank
 
   private def check_restricted_handbook_pages
-    return unless FleetHandbookPage.where(min_fleet_award_id: fleet_awards.select(:id)).exists?
+    award_ids = FleetAward.where(fleet_award_track_id: id).lock.pluck(:id)
+    return unless FleetHandbookPage.where(min_fleet_award_id: award_ids).exists?
 
     errors.add(:base, :restricts_handbook_pages)
     throw(:abort)

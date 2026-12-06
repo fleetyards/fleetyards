@@ -229,6 +229,9 @@ class FleetRole < ApplicationRecord
       throw(:abort)
     end
 
+    # Locked so a page being saved against this role either commits first and
+    # is seen here, or waits and finds the role gone.
+    lock!
     if restricted_handbook_pages.exists?
       errors.add(:base, :restricts_handbook_pages)
       throw(:abort)
