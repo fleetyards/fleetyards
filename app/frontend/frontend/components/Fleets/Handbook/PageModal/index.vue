@@ -26,6 +26,7 @@ import { useFormDirty } from "@/shared/composables/useFormDirty";
 import { useFeatures } from "@/frontend/composables/useFeatures";
 import {
   ALL_MEMBERS,
+  restrictionLabel,
   restrictionParams,
   restrictionValue,
 } from "@/frontend/components/Fleets/Handbook/restriction";
@@ -111,10 +112,21 @@ const restrictionOptions = computed<FilterOption[]>(() => {
       })),
   );
 
+  const options = [...roleOptions, ...stepOptions];
+
+  // A step stays listed when the fleet has since turned awards off, so the
+  // picker never reads as open to everyone while the page is not.
+  const current = restrictionValue(props.page);
+  const currentLabel = props.page ? restrictionLabel(props.page, t) : undefined;
+  const kept =
+    currentLabel && !options.some((option) => option.value === current)
+      ? [{ label: currentLabel, value: current }]
+      : [];
+
   return [
     { label: t("fleetHandbook.restriction.all"), value: ALL_MEMBERS },
-    ...roleOptions,
-    ...stepOptions,
+    ...kept,
+    ...options,
   ];
 });
 
