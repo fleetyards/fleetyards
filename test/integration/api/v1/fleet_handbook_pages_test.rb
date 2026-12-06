@@ -134,6 +134,10 @@ class Api::V1::FleetHandbookPagesTest < ActionDispatch::IntegrationTest
 
       response(204, "successful")
 
+      response(400, "bad request") do
+        schema ::Shared::V1::Schemas::ValidationError
+      end
+
       response(403, "forbidden") do
         schema ::Shared::V1::Schemas::StandardError
       end
@@ -309,5 +313,17 @@ class Api::V1::FleetHandbookPagesTest < ActionDispatch::IntegrationTest
       body: {position: 0}
 
     assert_equal [second, first], @fleet.fleet_handbook_pages.reload.to_a
+  end
+
+  test "PUT move says so when the page cannot be saved" do
+    create(:fleet_handbook_page, fleet: @fleet)
+    broken = create(:fleet_handbook_page, fleet: @fleet)
+    broken.update_column(:title, "x" * (FleetHandbookPage::TITLE_LIMIT + 1))
+
+    sign_in @officer
+
+    put "/api/v1/fleets/#{@fleet.slug}/handbook/#{broken.id}/move", params: {position: 0}, as: :json
+
+    assert_response :bad_request
   end
 end

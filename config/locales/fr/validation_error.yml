@@ -129,6 +129,7 @@ fr:
       create: "La page du manuel n'a pas pu être créée."
       update: "La page du manuel n'a pas pu être mise à jour."
       destroy: "La page du manuel n'a pas pu être supprimée."
+      move: "La page du manuel n'a pas pu être déplacée."
     fleet_membership_awards:
       create: "La distinction n'a pas pu être décernée."
     fleet_squadron_members:

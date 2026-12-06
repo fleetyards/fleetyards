@@ -172,6 +172,7 @@ en:
       create: "Handbook page could not be created."
       update: "Handbook page could not be updated."
       destroy: "Handbook page could not be deleted."
+      move: "Handbook page could not be moved."
     fleet_membership_awards:
       create: Award could not be given.
     fleet_squadron_members:

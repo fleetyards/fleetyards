@@ -67,9 +67,10 @@ module Api
       def move
         authorize! @fleet_handbook_page, context: {fleet: @fleet}
 
-        @fleet_handbook_page.move_to!(params.require(:position).to_i)
+        return head :no_content if @fleet_handbook_page.move_to!(params.require(:position).to_i)
 
-        head :no_content
+        render json: ValidationError.new("fleet_handbook_pages.move", errors: @fleet_handbook_page.errors),
+          status: :bad_request
       end
 
       private def fleet_handbook_page_params

@@ -128,6 +128,7 @@ zh-CN:
       create: "无法创建手册页面。"
       update: "无法更新手册页面。"
       destroy: "无法删除手册页面。"
+      move: "无法移动手册页面。"
     fleet_membership_awards:
       create: 无法授予奖项。
     fleet_squadron_members:

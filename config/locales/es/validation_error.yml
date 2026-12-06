@@ -132,6 +132,7 @@ es:
       create: "No se pudo crear la página del manual."
       update: "No se pudo actualizar la página del manual."
       destroy: "No se pudo eliminar la página del manual."
+      move: "No se pudo mover la página del manual."
     fleet_membership_awards:
       create: No se pudo otorgar la distinción.
     fleet_squadron_members:
