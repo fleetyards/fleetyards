@@ -264,9 +264,6 @@ importers:
       sortablejs:
         specifier: ^1.15.7
         version: 1.15.7
-      swagger-ui-dist:
-        specifier: ^5.36.0
-        version: 5.36.0
       three:
         specifier: 0.186.1
         version: 0.186.1
@@ -285,6 +282,9 @@ importers:
       vue3-swatches:
         specifier: ^1.2.4
         version: 1.2.4(vue@3.5.46(typescript@6.0.3))
+      yaml:
+        specifier: ^2.9.1
+        version: 2.9.1
     devDependencies:
       '@axe-core/playwright':
         specifier: ^4.14.1
@@ -334,12 +334,6 @@ importers:
       '@types/sortablejs':
         specifier: ^1.15.9
         version: 1.15.9
-      '@types/swagger-ui':
-        specifier: ^5.32.1
-        version: 5.32.1
-      '@types/swagger-ui-dist':
-        specifier: ^3.30.6
-        version: 3.30.6
       '@types/three':
         specifier: ^0.186.0
         version: 0.186.0
@@ -3590,12 +3584,6 @@ packages:
   '@types/stats.js@0.17.4':
     resolution: {integrity: sha512-jIBvWWShCvlBqBNIZt0KAshWpvSjhkwkEu4ZUcASoAvhmrgAUI2t1dXrjSL4xXVLB4FznPrIsX3nKXFl/Dt4vA==}
 
-  '@types/swagger-ui-dist@3.30.6':
-    resolution: {integrity: sha512-FVxN7wjLYRtJsZBscOcOcf8oR++m38vbUFjT33Mr9HBuasX9bRDrJsp7iwixcOtKSHEEa2B7o2+4wEiXqC+Ebw==}
-
-  '@types/swagger-ui@5.32.1':
-    resolution: {integrity: sha512-OUXp62ZBhiLg6YZvumn/GM06dtnuw8sy/gc2SLQ+C7OzTqIjKx/mPwENuIVQUxvrITi/Ot1mulYw/ej74qmkHQ==}
-
   '@types/three@0.186.0':
     resolution: {integrity: sha512-mxYSBpDC+D0pLfSP6sW4WZTcT+nrtmZcimMqnVmy36Hte3XpeYSrvgg4TRdaM1GemGog1AWzI5qL2VoIfMXbJQ==}
 
@@ -6695,9 +6683,6 @@ packages:
 
   svg-tags@1.0.0:
     resolution: {integrity: sha512-ovssysQTa+luh7A5Weu3Rta6FJlFBBbInjOh722LIt6klpU2/HtdUbszju/G4devcvk8PGt7FCLv5wftu3THUA==}
-
-  swagger-ui-dist@5.36.0:
-    resolution: {integrity: sha512-Lt6/Kb0gXmLdiabLhvso4VdJP9V7qJWB0zh0gzeXUV3+CMOTzMmvpJRSXN7EAjfwixwmoi9ezDbLHiexC7lA9A==}
 
   table@6.9.0:
     resolution: {integrity: sha512-9kY+CygyYM6j02t5YFHbNz2FN5QmYGv9zAjVp4lCDjlCw7amdckXlEt/bjMhUIfj4ThGRE4gCUH5+yGnNuPo5A==}
@@ -10371,10 +10356,6 @@ snapshots:
 
   '@types/stats.js@0.17.4': {}
 
-  '@types/swagger-ui-dist@3.30.6': {}
-
-  '@types/swagger-ui@5.32.1': {}
-
   '@types/three@0.186.0':
     dependencies:
       '@dimforge/rapier3d-compat': 0.12.0
@@ -14009,10 +13990,6 @@ snapshots:
       - '@typescript-eslint/types'
 
   svg-tags@1.0.0: {}
-
-  swagger-ui-dist@5.36.0:
-    dependencies:
-      '@scarf/scarf': 1.4.0
 
   table@6.9.0:
     dependencies:

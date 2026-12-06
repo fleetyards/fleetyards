@@ -17,6 +17,14 @@ class ContentSecurityPolicyTest < ActiveSupport::TestCase
     end
   end
 
+  test "connect-src allows the main domain the docs app loads the OAuth schema from" do
+    assert_includes directive("connect-src"), URI.parse(OAUTH_ENDPOINT).origin
+  end
+
+  private def directive(name)
+    Rails.application.config.content_security_policy.directives.fetch(name)
+  end
+
   private def form_action_sources
     Rails.application.config.content_security_policy.directives.fetch("form-action")
   end

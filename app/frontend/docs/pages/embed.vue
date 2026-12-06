@@ -6,145 +6,336 @@ export default {
 
 <script lang="ts" setup>
 import Panel from "@/shared/components/base/Panel/index.vue";
-import PanelHeading from "@/shared/components/base/Panel/Heading/index.vue";
 import PanelBody from "@/shared/components/base/Panel/Body/index.vue";
 import BaseText from "@/shared/components/base/Text/index.vue";
-import BasePill from "@/shared/components/base/Pill/index.vue";
-import CodeExample from "@/docs/components/CodeExample/index.vue";
+import BaseTable from "@/shared/components/base/Table/index.vue";
+import type { BaseTableCol } from "@/shared/components/base/Table/types";
 import Heading from "@/shared/components/base/Heading/index.vue";
-import { HeadingSizeEnum } from "@/shared/components/base/Heading/types";
+import {
+  HeadingLevelEnum,
+  HeadingSizeEnum,
+} from "@/shared/components/base/Heading/types";
+import PageHeader from "@/docs/components/PageHeader/index.vue";
+import SectionHeading from "@/docs/components/SectionHeading/index.vue";
+import CodeExample from "@/docs/components/CodeExample/index.vue";
 
-const widgetExample = `\<div id="fleetyards-view"\>\</div\>
-\<script\>
-    window.FleetYardsFleetchartConfig = {
-        details: true, // Set to false if you want to display a minimal version of the Ship Panel
-        grouped: true, // Set to false if you want to display the same Ships multiple times in your Fleetview.
-        fleetchart: false, // Set to true if you want to display a Fleetchart instead of the normal Ship Panels.
-        fleetchartGrouped: false, // Set to true if you want to group the Ships on the Fleetchart View or not.
-        fleetchartScale: 50, // Initial Scale of the Fleetchart
-        groupedButton: false, // Allow the User to toggle Groupped Views
-        fleetchartSlider: false, // Set to true to display a slider which allows users to scale the Fleetchart
-        ships: ['100i', '300i', '600i-touring', '890-jump'], // Replace the Array with a List of Shipnames (slugs) you want to display,
-        users: ['torlekmaru', 'johndoe'], // Replace the Array with a list of Fleetyards.net usernames, alternative to the ships option. Hint: make sure the users hangar is set to public.
-        fleetId: 'maru', // Replace the value with a your Fleetyards.net fleet id, alternative to the ships option. Hint: make sure the fleets ship list is set to public.
-    };
-    (function() {
-        var d = document, s = d.createElement('script');
-        s.src = 'https://fleetyards.net/embed-v2.js#' + new Date().getTime();
-        (d.head || d.body).appendChild(s);
-    })();
-\<\/script\>
-\<noscript\>Please enable JavaScript to view your custom Fleetview powered by FleetYards.net.\</noscript\>
-`;
+const frontendEndpoint = window.FRONTEND_ENDPOINT;
+const apiEndpoint = window.API_ENDPOINT;
+
+const widgetExample = `<div id="fleetyards-view"></div>
+<script>
+  window.FleetYardsFleetchartConfig = {
+    ships: ["100i", "300i", "600i-touring", "890-jump"],
+    details: true,
+    grouped: true,
+    fleetchart: false,
+  };
+  (function () {
+    var d = document, s = d.createElement("script");
+    s.src = "${frontendEndpoint}/embed-v2.js#" + new Date().getTime();
+    (d.head || d.body).appendChild(s);
+  })();
+<\/script>
+<noscript>
+  Please enable JavaScript to view this Fleetview powered by FleetYards.net.
+</noscript>`;
+
+const sources = [
+  {
+    key: "ships",
+    icon: "fa-duotone fa-rocket-launch",
+    option: "ships",
+    title: "A list of ships",
+    text: "Ship slugs, as many times as you want each ship to appear.",
+    example: `ships: ["100i", "300i", "890-jump"]`,
+  },
+  {
+    key: "users",
+    icon: "fa-duotone fa-users",
+    option: "users",
+    title: "Hangars",
+    text: "FleetYards.net usernames. Shows the ships in their public hangars.",
+    example: `users: ["johndoe"]`,
+  },
+  {
+    key: "fleet",
+    icon: "fa-duotone fa-people-group",
+    option: "fleetId",
+    title: "A fleet",
+    text: "A fleet's id. Its ship list has to be public.",
+    example: `fleetId: "maru"`,
+  },
+];
+
+interface Option {
+  name: string;
+  type: string;
+  default: string;
+  description: string;
+}
+
+const options: Option[] = [
+  {
+    name: "details",
+    type: "boolean",
+    default: "true",
+    description: "Show each ship's details, or a minimal panel.",
+  },
+  {
+    name: "grouped",
+    type: "boolean",
+    default: "true",
+    description: "Show a ship listed more than once as one panel with a count.",
+  },
+  {
+    name: "groupedButton",
+    type: "boolean",
+    default: "false",
+    description: "Let visitors switch the grouping on and off.",
+  },
+  {
+    name: "fleetchart",
+    type: "boolean",
+    default: "false",
+    description: "Draw a fleetchart with the ships to scale instead of panels.",
+  },
+  {
+    name: "fleetchartGrouped",
+    type: "boolean",
+    default: "false",
+    description: "Group duplicate ships on the fleetchart.",
+  },
+  {
+    name: "fleetchartScale",
+    type: "number",
+    default: "10",
+    description:
+      "The fleetchart's starting scale: 10 to 300 on desktop, 10 to 100 on phones.",
+  },
+  {
+    name: "fleetchartSlider",
+    type: "boolean",
+    default: "false",
+    description: "Show a slider that lets visitors change the scale.",
+  },
+];
+
+const optionColumns: BaseTableCol<Option>[] = [
+  { name: "name", label: "Option", width: "22%" },
+  { name: "type", label: "Type", width: "12%" },
+  { name: "default", label: "Default", width: "12%" },
+  { name: "description", label: "Description" },
+];
 </script>
 
 <template>
-  <Heading :size="HeadingSizeEnum.HERO" hero mb>Embed Fleetview</Heading>
-  <Panel>
-    <PanelHeading>Setup</PanelHeading>
-    <PanelBody>
-      <BaseText>
-        To get a custom Ship List on your Website you can just paste the example
-        code on the right side at the position where you want to render a Ship
-        List.
-      </BaseText>
+  <PageHeader
+    eyebrow="Widget"
+    title="Embed Fleetview"
+    lead="Show ships, a hangar or a whole fleet on your own site, as ship panels or as a fleetchart drawn to scale. Paste the snippet where the list should appear and pick what it shows."
+  />
 
-      <CodeExample :code="widgetExample" language="html" />
-    </PanelBody>
-  </Panel>
+  <div class="embed-setup">
+    <div class="embed-setup__steps">
+      <div class="embed-step">
+        <span class="embed-step__number">1</span>
+        <div>
+          <Heading :level="HeadingLevelEnum.H3" :size="HeadingSizeEnum.LG" hero>
+            Paste the snippet
+          </Heading>
+          <BaseText no-spacing muted>
+            Put it where the list should render. The widget fills the
+            <code>#fleetyards-view</code> element.
+          </BaseText>
+        </div>
+      </div>
+      <div class="embed-step">
+        <span class="embed-step__number">2</span>
+        <div>
+          <Heading :level="HeadingLevelEnum.H3" :size="HeadingSizeEnum.LG" hero>
+            Choose what it shows
+          </Heading>
+          <BaseText no-spacing muted>
+            Give it ships, usernames or a fleet id, one of the three.
+          </BaseText>
+        </div>
+      </div>
+      <div class="embed-step">
+        <span class="embed-step__number">3</span>
+        <div>
+          <Heading :level="HeadingLevelEnum.H3" :size="HeadingSizeEnum.LG" hero>
+            Tune the look
+          </Heading>
+          <BaseText no-spacing muted>
+            Switch to a fleetchart, group duplicates or let visitors scale it.
+          </BaseText>
+        </div>
+      </div>
+    </div>
+    <CodeExample
+      :code="widgetExample"
+      language="html"
+      title="Snippet"
+      class="embed-setup__code"
+    />
+  </div>
 
-  <Panel>
-    <PanelHeading>Options</PanelHeading>
-    <PanelBody>
-      <Heading :size="HeadingSizeEnum.XL">Show Details</Heading>
-      <BaseText>
-        <BasePill> <strong>details</strong>: true|false </BasePill>
-        (boolean) default is `true`
-      </BaseText>
+  <SectionHeading
+    title="What it shows"
+    lead="Set one of these in window.FleetYardsFleetchartConfig."
+  />
+  <div class="embed-sources">
+    <Panel
+      v-for="source in sources"
+      :key="source.key"
+      variant="slim"
+      :outer-spacing="false"
+      fill-height
+    >
+      <PanelBody class="embed-sources__body">
+        <i
+          :class="source.icon"
+          class="embed-sources__icon"
+          aria-hidden="true"
+        ></i>
+        <Heading :level="HeadingLevelEnum.H3" :size="HeadingSizeEnum.XL" hero>
+          {{ source.title }}
+        </Heading>
+        <BaseText no-spacing muted class="embed-sources__text">
+          {{ source.text }}
+        </BaseText>
+        <code class="embed-sources__example">{{ source.example }}</code>
+      </PanelBody>
+    </Panel>
+  </div>
+  <BaseText muted class="embed-note">
+    Ship slugs are listed at
+    <a :href="`${apiEndpoint}/models/slugs`" target="_blank" rel="noopener">
+      {{ apiEndpoint }}/models/slugs</a
+    >.
+  </BaseText>
 
-      <BaseText
-        >Display details about the given Ship or just a minimal
-        version.</BaseText
-      >
-
-      <Heading :size="HeadingSizeEnum.XL">Grouped View</Heading>
-
-      <BaseText>
-        <BasePill> <strong>grouped</strong>: true|false </BasePill>
-        (boolean) default is `true`
-      </BaseText>
-      <BaseText
-        >Group duplicated Ships and Show a count on each Ship Panel.</BaseText
-      >
-
-      <Heading :size="HeadingSizeEnum.XL">Render as Fleetchart</Heading>
-
-      <BaseText>
-        <BasePill> <strong>fleetchart</strong>: true|false </BasePill>
-        (boolean) default is `false`
-      </BaseText>
-      <BaseText
-        >Display the Fleetview as a Fleetchart with correct Ship Dimensions.
-      </BaseText>
-
-      <Heading :size="HeadingSizeEnum.XL">Grouped View for Fleetchart</Heading>
-
-      <BaseText>
-        <BasePill> <strong>fleetchartGrouped</strong>: true|false </BasePill>
-        (boolean) default is `false`
-      </BaseText>
-      <BaseText>Group duplicated Ships in the Fleetchart</BaseText>
-
-      <Heading :size="HeadingSizeEnum.XL">Initial Fleetchart Scale</Heading>
-
-      <BaseText>
-        <BasePill> <strong>fleetchartScale</strong>: 50 </BasePill>
-        (int) default is `50`
-      </BaseText>
-      <BaseText>
-        Set the initial Scale of the Fleetchart, can be between 10 - 300 for
-        Desktop and 10 - 100 for Mobile.
-      </BaseText>
-
-      <Heading :size="HeadingSizeEnum.XL">Show Fleetchart Slider</Heading>
-
-      <BaseText>
-        <BasePill> <strong>fleetchartSlider</strong>: true|false </BasePill>
-        (boolean) default is `false`
-      </BaseText>
-      <BaseText
-        >Display a slider to allow users to scale the Fleetchart.</BaseText
-      >
-
-      <Heading :size="HeadingSizeEnum.XL">Ships List</Heading>
-
-      <BaseText>
-        <BasePill> <strong>ships</strong>: [] </BasePill>
-        (Array of Strings) default is `[]`
-      </BaseText>
-      <BaseText>
-        The Fleetview expects a List of Shipnames (slugs). If you want to have
-        Ships multiple times in the Fleetview just add them multiple times to
-        the list. To be able to resolve the correct Ships from the
-        Fleetyards.net API you need to provide every Shipname (slug) in the
-        correct Format. Please use
-        <a href="https://api.fleetyards.net/v1/models/slugs" target="_blank">
-          https://api.fleetyards.net/v1/models/slugs
-        </a>
-        to fetch the latest Shipnames.
-      </BaseText>
-
-      <Heading :size="HeadingSizeEnum.XL">Users List</Heading>
-
-      <BaseText>
-        <BasePill><strong>users</strong>: []</BasePill>
-        (Array of Strings) default is `[]`
-      </BaseText>
-      <BaseText>
-        As an alternative to the Ships List you can also provide a list of
-        Fleetyards usernames. You will than get a list of all Ships those Users
-        have in there public Hangar.
-      </BaseText>
-    </PanelBody>
-  </Panel>
+  <SectionHeading title="Options" />
+  <BaseTable
+    :records="options"
+    :columns="optionColumns"
+    primary-key="name"
+    data-test="embed-options"
+  >
+    <template #col-name="{ record }">
+      <code class="embed-code">{{ record.name }}</code>
+    </template>
+    <template #col-default="{ record }">
+      <code class="embed-code embed-code--dim">{{ record.default }}</code>
+    </template>
+  </BaseTable>
 </template>
+
+<style lang="scss" scoped>
+.embed-setup {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 0 2rem;
+  align-items: start;
+
+  @media (min-width: 1200px) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+}
+
+.embed-setup__steps {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin: 1.5rem 0;
+  padding: 1.5rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-edge);
+  border-radius: 12px;
+}
+
+.embed-setup__code {
+  min-width: 0;
+}
+
+.embed-step {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13px;
+  }
+}
+
+.embed-step__number {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--color-primary);
+  border-radius: 999px;
+  font-family: "Orbitron", sans-serif;
+  font-size: 0.875rem;
+  color: var(--color-primary);
+}
+
+.embed-sources {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.embed-sources__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  height: 100%;
+}
+
+.embed-sources__icon {
+  font-size: 1.5rem;
+  color: var(--color-primary);
+}
+
+.embed-sources__text {
+  flex-grow: 1;
+}
+
+.embed-sources__example {
+  display: block;
+  padding: 0.5rem 0.625rem;
+  background: var(--color-field);
+  border: 1px solid var(--color-edge);
+  border-radius: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+.embed-note {
+  max-width: 760px;
+}
+
+.embed-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-lifted);
+}
+
+.embed-code--dim {
+  font-weight: 400;
+  color: var(--color-text-dim);
+}
+</style>

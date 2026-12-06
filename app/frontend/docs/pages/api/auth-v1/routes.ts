@@ -3,6 +3,15 @@ import type { RouteRecordRaw } from "vue-router";
 export const routes: RouteRecordRaw[] = [
   {
     path: "",
+    name: "api-auth-v1-guide",
+    component: () => import("@/docs/pages/api/auth-v1/guide.vue"),
+    meta: {
+      title: "authApiV1Guide",
+      nav: "hidden",
+    },
+  },
+  {
+    path: "schema/",
     name: "api-auth-v1-schema",
     component: () => import("@/docs/pages/api/auth-v1/index.vue"),
     meta: {
@@ -10,12 +19,14 @@ export const routes: RouteRecordRaw[] = [
       nav: "hidden",
     },
   },
+  // Old links still land on the guide. Unnamed, so the tab strip leaves it out,
+  // and hidden, or the sidebar would link to it as the section's only page.
   {
     path: "openid/",
-    name: "api-auth-v1-openid",
-    component: () => import("@/docs/pages/api/auth-v1/openid.vue"),
+    redirect: {
+      name: "api-auth-v1-guide",
+    },
     meta: {
-      title: "authApiV1OpenId",
       nav: "hidden",
     },
   },

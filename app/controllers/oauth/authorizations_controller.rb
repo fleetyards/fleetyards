@@ -35,11 +35,11 @@ module Oauth
       error_response = get_error_response_from_exception(e)
 
       respond_to do |format|
-        format.html do
-          render :error, locals: {error_response: error_response}
-        end
         format.json do
           render json: error_response.body, status: :bad_request
+        end
+        format.html do
+          render :error, locals: {error_response: error_response}
         end
       end
     end
@@ -48,14 +48,16 @@ module Oauth
       if skip_authorization? || (matching_token? && pre_auth.client.application.confidential?)
         redirect_or_render(authorize_response)
       else
+        # JSON first: a request that accepts any type takes the first format,
+        # and HTML requests are routed to the frontend before they get here.
         respond_to do |format|
-          format.html do
-            render "frontend/index", layout: "application"
-            # render :new
-          end
           format.json do
             @pre_auth = pre_auth
             render "oauth/authorizations/pre_authorization", layout: false
+          end
+          format.html do
+            render "frontend/index", layout: "application"
+            # render :new
           end
         end
       end
@@ -63,13 +65,13 @@ module Oauth
 
     private def render_error
       respond_to do |format|
-        format.html do
-          render "frontend/index", layout: "application"
-          # render :error, locals: {error_response: pre_auth.error_response}
-        end
         format.json do
           render json: pre_auth.error_response.body,
             status: :bad_request
+        end
+        format.html do
+          render "frontend/index", layout: "application"
+          # render :error, locals: {error_response: pre_auth.error_response}
         end
       end
     end

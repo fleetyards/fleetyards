@@ -25,8 +25,10 @@ Rails.application.configure do
     docs_uri = URI.parse(DOCS_ENDPOINT)
     docs_endpoint = "#{docs_uri.scheme}://#{docs_uri.host}"
 
+    # The docs app runs on its own subdomain and reads the OAuth schema, and
+    # sends Swagger's token requests, to the main domain.
     connect_src = [
-      :self, :data, cable_endpoint, api_endpoint, admin_endpoint, docs_endpoint, cdn_endpoint, legacy_cdn_endpoint,
+      :self, :data, FRONTEND_ENDPOINT, cable_endpoint, api_endpoint, admin_endpoint, docs_endpoint, cdn_endpoint, legacy_cdn_endpoint,
       "https://img.youtube.com", "https://fonts.googleapis.com",
       "https://fonts.gstatic.com", "https://pro.fontawesome.com", Rails.configuration.rsi.endpoint,
       "https://kit.fontawesome.com", "https://kit-pro.fontawesome.com",

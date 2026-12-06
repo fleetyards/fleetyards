@@ -22,10 +22,10 @@ const scale = Math.max(Number(config.fleetchartScale) || 0, 10);
 export const useEmbedStore = defineStore("embed", {
   state: (): EmbedState => ({
     storeVersion: window.STORE_VERSION,
-    details: config.details || true,
+    details: config.details ?? true,
     fleetchart: config.fleetchart || false,
     fleetchartScale: scale,
-    grouping: config.grouped || true,
+    grouping: config.grouped ?? true,
     fleetchartGrouping: config.fleetchartGrouped || false,
   }),
   actions: {

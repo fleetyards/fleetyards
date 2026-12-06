@@ -126,16 +126,18 @@ Rack::Attack.blocklisted_responder = lambda do |request|
   end
 end
 
-Rack::Attack.throttled_response_retry_after_header = true
-
+# Only rack-attack's own responder honours `throttled_response_retry_after_header`,
+# so this one sets Retry-After itself.
 Rack::Attack.throttled_responder = lambda do |request|
   now = Time.zone.now
   match_data = request.env["rack.attack.match_data"] || {}
+  retry_after = match_data[:period] - (now.to_i % match_data[:period])
 
   headers = {
+    "Retry-After" => retry_after.to_s,
     "X-RateLimit-Limit" => match_data[:limit].to_s,
     "X-RateLimit-Remaining" => "0",
-    "X-RateLimit-Reset" => (now + (match_data[:period] - (now.to_i % match_data[:period]))).iso8601
+    "X-RateLimit-Reset" => (now + retry_after).iso8601
   }
 
   # An account bucket names an internal user id, which is not the client's to see.
