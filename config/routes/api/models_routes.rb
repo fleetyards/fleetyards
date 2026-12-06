@@ -19,6 +19,8 @@ resources :models, param: :slug, only: %i[index show] do
     get :variants
     get :loaners
     get "snub-crafts" => "models#snub_crafts"
+    get :salvagers
+    get "salvage-targets" => "models#salvage_targets"
     get :modules
     get :module_packages, path: "module-packages"
     get :bodykits

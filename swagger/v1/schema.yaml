@@ -21324,6 +21324,64 @@ paths:
                 "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
+  "/models/{slug}/salvage-targets":
+    parameters:
+    - name: slug
+      in: path
+      schema:
+        type: string
+      description: Model slug
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    get:
+      summary: Model Salvage Targets
+      tags:
+      - Models
+      operationId: modelSalvageTargets
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ModelSalvageTargets"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+  "/models/{slug}/salvagers":
+    parameters:
+    - name: slug
+      in: path
+      schema:
+        type: string
+      description: Model slug
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    get:
+      summary: Model Salvagers
+      tags:
+      - Models
+      operationId: modelSalvagers
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ModelSalvagers"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
   "/models/{slug}/snub-crafts":
     parameters:
     - name: slug
@@ -53078,6 +53136,91 @@ components:
       - salesCount
       additionalProperties: false
       title: ModelSales
+    ModelSalvageTarget:
+      type: object
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+        hullRadius:
+          type: number
+        action:
+          "$ref": "#/components/schemas/SalvageActionEnum"
+        seconds:
+          type:
+          - number
+          - 'null'
+      additionalProperties: false
+      required:
+      - slug
+      - name
+      - hullRadius
+      - action
+      - seconds
+      title: ModelSalvageTarget
+    ModelSalvageTargets:
+      type: object
+      properties:
+        disintegrationMaxRadius:
+          type:
+          - number
+          - 'null'
+        fractureMaxRadius:
+          type:
+          - number
+          - 'null'
+        targets:
+          type: array
+          items:
+            "$ref": "#/components/schemas/ModelSalvageTarget"
+      additionalProperties: false
+      required:
+      - disintegrationMaxRadius
+      - fractureMaxRadius
+      - targets
+      title: ModelSalvageTargets
+    ModelSalvager:
+      type: object
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+        maxRadius:
+          type: number
+        action:
+          "$ref": "#/components/schemas/SalvageActionEnum"
+        seconds:
+          type:
+          - number
+          - 'null'
+        storeImage:
+          "$ref": "#/components/schemas/MediaFile"
+      additionalProperties: false
+      required:
+      - slug
+      - name
+      - maxRadius
+      - action
+      - seconds
+      title: ModelSalvager
+    ModelSalvagers:
+      type: object
+      properties:
+        hullRadius:
+          type:
+          - number
+          - 'null'
+        salvagers:
+          type: array
+          items:
+            "$ref": "#/components/schemas/ModelSalvager"
+      additionalProperties: false
+      required:
+      - hullRadius
+      - salvagers
+      title: ModelSalvagers
     ModelSignatureCrossSection:
       type: object
       properties:
@@ -56952,6 +57095,17 @@ components:
       - page
       - check
       title: RsiPageReportInput
+    SalvageActionEnum:
+      type: string
+      enum:
+      - disintegrate
+      - fracture
+      - out_of_reach
+      x-enumNames:
+      - DISINTEGRATE
+      - FRACTURE
+      - OUT_OF_REACH
+      title: SalvageActionEnum
     SavedFilter:
       type: object
       properties:
