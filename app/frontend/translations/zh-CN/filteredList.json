@@ -14,6 +14,23 @@
         "weapons": "武器",
         "price": "价格",
         "ownership": "拥有情况"
+      },
+      "savedFilters": {
+        "title": "已保存的筛选",
+        "save": "保存当前筛选",
+        "manage": "管理已保存的筛选",
+        "rename": "重命名",
+        "name": "名称",
+        "confirmDelete": "删除？",
+        "empty": "此列表还没有已保存的筛选。",
+        "messages": {
+          "saved": "已保存“%{name}”",
+          "saveFailed": "无法保存筛选条件。",
+          "dropped": {
+            "one": "此组合中有 %{count} 个筛选条件已不存在，已被忽略。",
+            "other": "此组合中有 %{count} 个筛选条件已不存在，已被忽略。"
+          }
+        }
       }
     }
   }

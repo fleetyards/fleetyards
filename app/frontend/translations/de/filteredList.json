@@ -14,6 +14,23 @@
         "weapons": "Waffen",
         "price": "Preis",
         "ownership": "Besitz"
+      },
+      "savedFilters": {
+        "title": "Gespeicherte Filter",
+        "save": "Aktuelle Filter speichern",
+        "manage": "Gespeicherte Filter verwalten",
+        "rename": "Umbenennen",
+        "name": "Name",
+        "confirmDelete": "Löschen?",
+        "empty": "Für diese Liste sind noch keine Filter gespeichert.",
+        "messages": {
+          "saved": "„%{name}“ gespeichert",
+          "saveFailed": "Der Filter konnte nicht gespeichert werden.",
+          "dropped": {
+            "one": "%{count} Filter dieses Sets gibt es nicht mehr; er wurde ausgelassen.",
+            "other": "%{count} Filter dieses Sets gibt es nicht mehr; sie wurden ausgelassen."
+          }
+        }
       }
     }
   }

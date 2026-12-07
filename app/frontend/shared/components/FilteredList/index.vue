@@ -12,6 +12,8 @@ import PaginatorAboveList from "@/shared/components/Paginator/AboveList/index.vu
 import Loader from "@/shared/components/Loader/index.vue";
 import Empty from "@/shared/components/Empty/index.vue";
 import { listFilterKey } from "@/shared/components/Empty/types";
+import { listFilterKeysKey } from "@/shared/components/FilteredList/filterKeys";
+import SavedFilters from "@/shared/components/FilteredList/SavedFilters/index.vue";
 import ServerError from "@/shared/components/ServerError/index.vue";
 import Forbidden from "@/shared/components/Forbidden/index.vue";
 import SubscriptionRequired from "@/shared/components/SubscriptionRequired/index.vue";
@@ -259,6 +261,14 @@ provide(listFilterKey, {
   reset: resetQuery,
 });
 
+const filterKeys = ref<string[]>();
+
+provide(listFilterKeysKey, (keys) => {
+  filterKeys.value = keys;
+});
+
+const currentQuery = computed(() => getQuery());
+
 const emptyVisible = computed(() => {
   return !!(
     props.asyncStatus?.fetchStatus.value === "idle" && !props.records.length
@@ -362,6 +372,12 @@ const openFilters = () => {
               />
               <i v-else class="fa-regular fa-filter" />
             </Btn>
+            <SavedFilters
+              v-if="filterKeys"
+              :accepted-keys="filterKeys"
+              :current-query="currentQuery"
+              :view-keys="viewKeys"
+            />
             <slot name="actions-left" :records="records" />
           </div>
           <div class="filtered-list__selected-filters">

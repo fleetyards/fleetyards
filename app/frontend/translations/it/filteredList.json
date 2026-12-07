@@ -14,6 +14,23 @@
         "weapons": "Armi",
         "price": "Prezzo",
         "ownership": "Proprietà"
+      },
+      "savedFilters": {
+        "title": "Filtri salvati",
+        "save": "Salva i filtri attuali",
+        "manage": "Gestisci i filtri salvati",
+        "rename": "Rinomina",
+        "name": "Nome",
+        "confirmDelete": "Eliminare?",
+        "empty": "Nessun filtro salvato per questo elenco.",
+        "messages": {
+          "saved": "\"%{name}\" salvato",
+          "saveFailed": "Impossibile salvare il filtro.",
+          "dropped": {
+            "one": "%{count} filtro di questo set non esiste più ed è stato tralasciato.",
+            "other": "%{count} filtri di questo set non esistono più e sono stati tralasciati."
+          }
+        }
       }
     }
   }

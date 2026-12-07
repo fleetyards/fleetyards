@@ -14,6 +14,23 @@
         "weapons": "Armes",
         "price": "Prix",
         "ownership": "Possession"
+      },
+      "savedFilters": {
+        "title": "Filtres enregistrés",
+        "save": "Enregistrer les filtres actuels",
+        "manage": "Gérer les filtres enregistrés",
+        "rename": "Renommer",
+        "name": "Nom",
+        "confirmDelete": "Supprimer ?",
+        "empty": "Aucun filtre enregistré pour cette liste.",
+        "messages": {
+          "saved": "« %{name} » enregistré",
+          "saveFailed": "Impossible d'enregistrer le filtre.",
+          "dropped": {
+            "one": "%{count} filtre de cet ensemble n'existe plus et a été ignoré.",
+            "other": "%{count} filtres de cet ensemble n'existent plus et ont été ignorés."
+          }
+        }
       }
     }
   }
