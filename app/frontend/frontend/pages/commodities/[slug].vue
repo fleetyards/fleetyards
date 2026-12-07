@@ -63,8 +63,11 @@ const { data: ores } = useOres(undefined, {
   query: { enabled: computed(() => Boolean(commodity.value?.slug)) },
 });
 
-const ore = computed(() =>
-  ores.value?.find((item) => item.commodity?.slug === commodity.value?.slug),
+// Hand and vehicle mining can each have an ore sold as the same commodity.
+const minedAs = computed(() =>
+  (ores.value || []).filter(
+    (item) => item.commodity?.slug === commodity.value?.slug,
+  ),
 );
 
 // One crumb, not two. `/catalogue/` is a redirect rather than a page of its own,
@@ -202,7 +205,7 @@ watch(
             <CommodityStatsCard
               v-if="
                 stats.length ||
-                ore ||
+                minedAs.length ||
                 commodity.refinesInto ||
                 commodity.refinedFrom?.length
               "
@@ -210,13 +213,14 @@ watch(
             >
               <template #rows>
                 <router-link
-                  v-if="ore"
+                  v-for="(ore, index) in minedAs"
+                  :key="ore.id"
                   :to="{ name: 'ore', params: { slug: ore.slug } }"
                   class="metrics-card__row commodity-page__link-row"
                   data-test="commodity-ore"
                 >
                   <span class="metrics-card__row__label">
-                    {{ t("labels.commodity.mining") }}
+                    {{ index === 0 ? t("labels.commodity.mining") : "" }}
                   </span>
                   <span class="metrics-card__row__value">
                     {{ ore.name }}
