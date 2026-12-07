@@ -46,5 +46,40 @@ export const useSalvageLabels = () => {
   const radius = (value?: number | null) =>
     value === undefined || value === null ? undefined : `${toNumber(value)} m`;
 
-  return { actionLabel, actionVariant, passTime, radius };
+  const reachSummary = (targets: { action: SalvageActionEnum }[]) => {
+    const count = (action: SalvageActionEnum) =>
+      targets.filter((target) => target.action === action).length;
+    const fracture = count(SalvageActionEnum.FRACTURE);
+
+    return t(
+      fracture
+        ? "labels.salvageMetrics.reachSummary"
+        : "labels.salvageMetrics.reachSummaryWhole",
+      {
+        disintegrate: count(SalvageActionEnum.DISINTEGRATE),
+        fracture,
+        total: targets.length,
+      },
+    );
+  };
+
+  const reachLimits = (
+    disintegration?: number | null,
+    fracture?: number | null,
+  ) =>
+    disintegration && fracture
+      ? t("labels.salvageMetrics.reachLimits", {
+          disintegration: radius(disintegration),
+          fracture: radius(fracture),
+        })
+      : undefined;
+
+  return {
+    actionLabel,
+    actionVariant,
+    passTime,
+    radius,
+    reachSummary,
+    reachLimits,
+  };
 };

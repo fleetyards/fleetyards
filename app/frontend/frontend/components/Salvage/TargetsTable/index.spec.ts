@@ -1,30 +1,9 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { createRouter, createWebHashHistory } from "vue-router";
 import { mountWithDefaults } from "@/shared/utils/TestUtils";
+import { type ModelSalvageTarget, SalvageActionEnum } from "@/services/fyApi";
 
-const targets = ref<
-  {
-    slug: string;
-    name: string;
-    hullRadius: number;
-    action: string;
-    seconds: number | null;
-  }[]
->([]);
-
-vi.mock("@/services/fyApi", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/services/fyApi")>()),
-  useModelSalvageTargets: () => ({
-    data: computed(() => ({
-      disintegrationMaxRadius: 18,
-      fractureMaxRadius: 23.4,
-      targets: targets.value,
-    })),
-    isSuccess: ref(true),
-    isError: ref(false),
-    isLoading: ref(false),
-  }),
-}));
+const targets = ref<ModelSalvageTarget[]>([]);
 
 import Component from "./index.vue";
 
@@ -41,41 +20,33 @@ const mount = async () => {
   await router.isReady();
 
   return mountWithDefaults<typeof Component>(Component, {
-    props: { modelSlug: "salvation" },
+    props: { targets: targets.value },
     plugins: [router],
   });
 };
 
-describe("ModelsSalvageTargetsList", () => {
-  it("renders nothing for a ship without a salvage arm", async () => {
-    targets.value = [];
-
-    const wrapper = await mount();
-
-    expect(wrapper.find("#salvage-reach").exists()).toBe(false);
-  });
-
+describe("SalvageTargetsTable", () => {
   it("lists the hulls it grinds down whole until another group is picked", async () => {
     targets.value = [
       {
         slug: "pisces",
         name: "Pisces",
         hullRadius: 7,
-        action: "disintegrate",
+        action: SalvageActionEnum.DISINTEGRATE,
         seconds: 25.5,
       },
       {
         slug: "cutlass",
         name: "Cutlass",
         hullRadius: 20,
-        action: "fracture",
+        action: SalvageActionEnum.FRACTURE,
         seconds: 41.6,
       },
       {
         slug: "carrack",
         name: "Carrack",
         hullRadius: 70,
-        action: "out_of_reach",
+        action: SalvageActionEnum.OUT_OF_REACH,
         seconds: null,
       },
     ];
@@ -99,7 +70,7 @@ describe("ModelsSalvageTargetsList", () => {
         slug: "cutlass",
         name: "Cutlass",
         hullRadius: 20,
-        action: "fracture",
+        action: SalvageActionEnum.FRACTURE,
         seconds: 41.6,
       },
     ];
@@ -115,7 +86,7 @@ describe("ModelsSalvageTargetsList", () => {
         slug: "pisces",
         name: "Pisces",
         hullRadius: 7,
-        action: "disintegrate",
+        action: SalvageActionEnum.DISINTEGRATE,
         seconds: 25.5,
       },
     ];
@@ -128,6 +99,31 @@ describe("ModelsSalvageTargetsList", () => {
     expect(
       wrapper.find('[data-test="salvage-targets-fracture"]').exists(),
     ).toBe(false);
-    expect(wrapper.text()).toContain("Disintegrates 1 of 1 hulls whole.");
+  });
+
+  it("narrows the open group to the ships whose name matches", async () => {
+    targets.value = [
+      {
+        slug: "pisces",
+        name: "Pisces",
+        hullRadius: 7,
+        action: SalvageActionEnum.DISINTEGRATE,
+        seconds: 25.5,
+      },
+      {
+        slug: "aurora",
+        name: "Aurora",
+        hullRadius: 8,
+        action: SalvageActionEnum.DISINTEGRATE,
+        seconds: 29,
+      },
+    ];
+
+    const wrapper = await mount();
+
+    await wrapper.find('input[name="salvage-target-search"]').setValue("aur");
+
+    expect(wrapper.text()).toContain("Aurora");
+    expect(wrapper.text()).not.toContain("Pisces");
   });
 });
