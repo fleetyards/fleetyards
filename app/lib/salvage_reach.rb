@@ -44,11 +44,7 @@ class SalvageReach
 
   # What a salvager puts in its hold, and the form of it a terminal pays for:
   # the grindings of a disintegrated hull sell nowhere until refined.
-  Material = Data.define(:source, :commodity) do
-    def sold
-      (commodity.buy_price.nil? && commodity.refines_into) || commodity
-    end
-  end
+  Material = Data.define(:source, :commodity, :sold)
 
   MATERIAL_SOURCES = %w[disintegration scraping].freeze
 
@@ -98,15 +94,23 @@ class SalvageReach
     commodities = Commodity.current_version
       .where(name: names).or(Commodity.current_version.where(sc_key: RMC_KEY))
       .includes(:item_prices, refines_into: :item_prices)
-    by_name = commodities.index_by(&:name)
+      .order(:id)
+    current_refined = Commodity.current_version.where(id: commodities.filter_map(&:refines_into_id)).pluck(:id).to_set
+    by_name = commodities.group_by(&:name).transform_values(&:first)
     rmc = commodities.find { |commodity| commodity.sc_key == RMC_KEY }
     scrapers = scraping_model_ids
+
+    material = lambda do |source, commodity|
+      refined = commodity.refines_into if current_refined.include?(commodity.refines_into_id)
+      sold = (commodity.buy_price.nil? && refined) || commodity
+      Material.new(source:, commodity:, sold:)
+    end
 
     salvagers.to_h do |salvager|
       resource = by_name[salvager.disintegration&.dig("resource")]
       materials = []
-      materials << Material.new(source: "disintegration", commodity: resource) if resource
-      materials << Material.new(source: "scraping", commodity: rmc) if rmc && scrapers.include?(salvager.model.id)
+      materials << material.call("disintegration", resource) if resource
+      materials << material.call("scraping", rmc) if rmc && scrapers.include?(salvager.model.id)
 
       [salvager.model.id, materials]
     end

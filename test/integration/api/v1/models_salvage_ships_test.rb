@@ -63,6 +63,21 @@ class Api::V1::ModelsSalvageShipsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "GET /models/salvage-ships keeps the raw material when what it refines into is not in the current build" do
+    retired = create(:commodity, name: "Construction Materials", with_build: false)
+    rubble = create(:commodity, name: "Construction Rubble", refines_into: retired)
+    create(:item_price, item: retired, price_type: :buy, price: 10_023)
+    salvation = create(:model, name: "Salvation")
+    create(:hardpoint, parent: salvation, source: :game_files, component: create(:component, type_data: ARM))
+
+    assert_api_response :get, 200 do
+      found = parsed_body["salvagers"].first["materials"].first
+
+      assert_equal rubble.slug, found["soldSlug"]
+      assert_nil found["price"]
+    end
+  end
+
   test "GET /models/salvage-ships names no scraping for a ship without a filler station" do
     create(:commodity, name: "Recycled Material Composite", sc_key: SalvageReach::RMC_KEY)
     salvation = create(:model, name: "Salvation")
