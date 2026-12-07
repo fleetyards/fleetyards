@@ -80,6 +80,14 @@ module ScData
         assert_in_delta 0.75, spawn[:share]
       end
 
+      test "#deposits names a rock the text gives no name after its main ore" do
+        rock("fps_gold", GOLD_ROCK, "@LOC_EMPTY", parts: [[GOLD, 50, 100]])
+        spawning_entity("goldrock", GOLD_ROCK, FPS_PARAMS)
+        provider("system/stanton/hpp_stanton1a", "FPS_Mineables" => {"goldrock" => 1})
+
+        assert_equal "Gold (Ore)", @parser.deposits.sole[:name]
+      end
+
       test "#deposits leaves out rocks nothing spawns and rocks that are not mined for ore" do
         rock("unspawned", UNSPAWNED_ROCK, "@hud_mining_rock_name_1", parts: [[GOLD, 50, 100]])
         rock("cave", CAVE_ROCK, "@hud_mining_rock_name_1", parts: [[IRON, 50, 100]])

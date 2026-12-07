@@ -86,7 +86,7 @@ module ScData
           {
             key: composition[:key].downcase,
             sc_ref: ref,
-            name: localize_name(composition[:values]["depositName"]),
+            name: deposit_name(composition[:values], parts),
             category:,
             setting: SETTINGS[File.basename(File.dirname(composition[:values]["__path"].to_s))],
             minimum_distinct_elements: composition[:values]["minimumDistinctElements"]&.to_i,
@@ -94,6 +94,13 @@ module ScData
             spawns: spawns.sort_by { |spawn| [spawn[:provider_key], -spawn[:share]] }
           }
         end
+      end
+
+      # Ship rocks are named after their main ore, and a rock the text gives no
+      # name falls back to the same.
+      private def deposit_name(values, parts)
+        localize_name(values["depositName"]) ||
+          elements.values.find { |ore| ore[:key] == parts.first[:ore_key] }&.dig(:name)
       end
 
       private def composition_parts(values)
