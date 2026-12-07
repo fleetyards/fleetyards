@@ -183,6 +183,30 @@ module ScData
         assert_nil parsed_ship["interior"]
       end
 
+      # The XML states no speed the game honours on a wheeled vehicle, so the
+      # exporter derives one from the tyre and engine and the parser reads it.
+      test "carries a ground vehicle's speed from the exporter's derived file" do
+        write_ground_vehicle
+        write_ground_vehicle_speeds({entity: "test_rover", maxSpeed: 35.96, reverseSpeed: nil, acceleration: nil, deceleration: nil})
+
+        assert_equal({"max" => 35.96}, parsed_vehicle["speeds"])
+      end
+
+      test "carries reverse and acceleration where the derived file has them" do
+        write_ground_vehicle
+        write_ground_vehicle_speeds({entity: "test_rover", maxSpeed: 32.0, reverseSpeed: 7.0, acceleration: 8.0, deceleration: 8.0})
+
+        expected = {"max" => 32.0, "reverse" => 7.0, "acceleration" => 8.0, "decceleration" => 8.0}
+
+        assert_equal expected, parsed_vehicle["speeds"]
+      end
+
+      test "carries no speeds for a ground vehicle the export has no derived file for" do
+        write_ground_vehicle
+
+        assert_empty parsed_vehicle["speeds"]
+      end
+
       test "carries the services the ship provides to a ship landed on it" do
         write_area_services
         write_ship(components: services_provider)
@@ -365,6 +389,34 @@ module ScData
             </SItemPortLoadoutEntryParams>
           XML
         )
+      end
+
+      private def parsed_vehicle
+        @parser.all
+
+        JSON.parse(File.read("#{@base_folder}/parsed/test/models/test_rover.json"))
+      end
+
+      private def write_ground_vehicle
+        FileUtils.mkdir_p("#{@raw_path}/#{::ScData::Parser::BaseParser::FOUNDRY_PATH}/entities/groundvehicles")
+
+        File.write("#{@raw_path}/#{::ScData::Parser::BaseParser::FOUNDRY_PATH}/entities/groundvehicles/test_rover.xml", <<~XML)
+          <EntityClassDefinition.TEST_Rover __ref="00000000-0000-0000-0000-00000000c0c0">
+            <Components>
+              <VehicleComponentParams vehicleName="@vehicle_NameTEST_Rover" vehicleDefinition="#{DEFINITION_PATH}" />
+            </Components>
+            <StaticEntityClassData>
+              <SEntityInsuranceProperties>
+                <shipInsuranceParams baseWaitTimeMinutes="1" mandatoryWaitTimeMinutes="1" baseExpeditingFee="100" />
+              </SEntityInsuranceProperties>
+            </StaticEntityClassData>
+          </EntityClassDefinition.TEST_Rover>
+        XML
+      end
+
+      private def write_ground_vehicle_speeds(*vehicles)
+        FileUtils.mkdir_p("#{@raw_path}/derived")
+        File.write("#{@raw_path}/#{::ScData::Parser::ModelsParser::GROUND_VEHICLES_FILE}", JSON.generate({vehicles:}))
       end
 
       private def parsed_ship
