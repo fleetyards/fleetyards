@@ -2,6 +2,42 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.79.0](https://github.com/fleetyards/fleetyards/compare/v9.78.0...v9.79.0) (2026-12-07)
+
+
+### Features
+
+* ore catalogue — ores, the rocks that carry them and where they spawn ([#6660](https://github.com/fleetyards/fleetyards/issues/6660)) ([59e8e12](https://github.com/fleetyards/fleetyards/commit/59e8e12dca3058355623b84b220af2c5796248d3))
+* saved filter sets on lists ([#6662](https://github.com/fleetyards/fleetyards/issues/6662)) ([86fb1e8](https://github.com/fleetyards/fleetyards/commit/86fb1e87bff6d454e1eb3614bd3b6752e8b9fd43))
+* **sc_data:** read ground vehicle speeds from the exporter's derived file ([#6663](https://github.com/fleetyards/fleetyards/issues/6663)) ([d87c404](https://github.com/fleetyards/fleetyards/commit/d87c404a2b78062c40363deaefe5c9d5fbe94cf4))
+* **starmap:** friends, fleet mates and ships on the starmap and the system strip ([#6634](https://github.com/fleetyards/fleetyards/issues/6634)) ([a9dad49](https://github.com/fleetyards/fleetyards/commit/a9dad4987fae9fa9d058f2061c2b61eb736f591a))
+
+
+### Bug Fixes
+
+* **locations:** size the set-location button to match the badges beside it ([2d94be3](https://github.com/fleetyards/fleetyards/commit/2d94be3bd131d9e5a5e544b09101e79e829758a5))
+
+
+### Chores
+
+* **deps-dev:** bump @vitejs/plugin-vue from 6.0.11 to 6.1.1 ([#6649](https://github.com/fleetyards/fleetyards/issues/6649)) ([e086395](https://github.com/fleetyards/fleetyards/commit/e086395d6660b8c40ffce0ca650a17ae10b5d051))
+* **deps-dev:** bump @vue/compiler-sfc from 3.5.46 to 3.5.47 ([#6645](https://github.com/fleetyards/fleetyards/issues/6645)) ([c9137df](https://github.com/fleetyards/fleetyards/commit/c9137df41695e0170062590673a6afc415eb907f))
+* **deps-dev:** bump concurrently from 10.0.7 to 10.1.0 ([#6644](https://github.com/fleetyards/fleetyards/issues/6644)) ([e78a077](https://github.com/fleetyards/fleetyards/commit/e78a0775565e7f78ee6e6ef06faaa0cd90617928))
+* **deps-dev:** bump cypress-on-rails from 1.20.1 to 1.21.0 ([#6658](https://github.com/fleetyards/fleetyards/issues/6658)) ([4493b81](https://github.com/fleetyards/fleetyards/commit/4493b816606c28ed3df43952e921598fe7c1c231))
+* **deps-dev:** bump knip from 6.49.0 to 6.51.0 ([#6654](https://github.com/fleetyards/fleetyards/issues/6654)) ([dcc8c83](https://github.com/fleetyards/fleetyards/commit/dcc8c8332c4fba94b58e47d7bff715684d961f06))
+* **deps-dev:** bump the playwright group with 2 updates ([#6642](https://github.com/fleetyards/fleetyards/issues/6642)) ([aec1e62](https://github.com/fleetyards/fleetyards/commit/aec1e621eb467877e433ba29b301fe2379583e0e))
+* **deps-dev:** bump vite from 8.4.0 to 8.4.1 ([#6646](https://github.com/fleetyards/fleetyards/issues/6646)) ([7b810b7](https://github.com/fleetyards/fleetyards/commit/7b810b77b70af1ed683e475689e4157c5f013b1e))
+* **deps-dev:** bump webmock from 4.0.0 to 4.1.0 ([#6656](https://github.com/fleetyards/fleetyards/issues/6656)) ([3370ab3](https://github.com/fleetyards/fleetyards/commit/3370ab33b1c57397d184c0206ad55e0540b08517))
+* **deps:** bump aws-sdk-s3 from 1.246.0 to 1.246.1 ([#6651](https://github.com/fleetyards/fleetyards/issues/6651)) ([db3bcd9](https://github.com/fleetyards/fleetyards/commit/db3bcd90a45a9a924a1decbb32e8565ef9cc3f70))
+* **deps:** bump axios from 1.21.1 to 1.22.0 ([#6648](https://github.com/fleetyards/fleetyards/issues/6648)) ([2c33c39](https://github.com/fleetyards/fleetyards/commit/2c33c39eadba66737f1e03d2e0a9063f88e76a0e))
+* **deps:** bump flipper from 1.5.0 to 1.5.1 ([#6655](https://github.com/fleetyards/fleetyards/issues/6655)) ([a9106eb](https://github.com/fleetyards/fleetyards/commit/a9106eb63a2b5bd8762ee48de21c078b1062d9af))
+* **deps:** bump flipper-active_record from 1.5.0 to 1.5.1 ([#6643](https://github.com/fleetyards/fleetyards/issues/6643)) ([e78933d](https://github.com/fleetyards/fleetyards/commit/e78933de24eb8a0ff34ecf2f744ffb7e13849478))
+* **deps:** bump puma from 8.1.3 to 8.1.4 ([#6647](https://github.com/fleetyards/fleetyards/issues/6647)) ([9ffd98a](https://github.com/fleetyards/fleetyards/commit/9ffd98a22130910ec1404d6179c9df7b35c1666d))
+* **deps:** bump rails-i18n from 8.1.0 to 8.1.1 ([#6657](https://github.com/fleetyards/fleetyards/issues/6657)) ([606c880](https://github.com/fleetyards/fleetyards/commit/606c8804a2458462581041f3722d7ac1a4615bfb))
+* **deps:** bump sidekiq from 8.1.7 to 8.1.8 ([#6641](https://github.com/fleetyards/fleetyards/issues/6641)) ([9207574](https://github.com/fleetyards/fleetyards/commit/92075746642356c3e59ee5cc921e1b6e306829c3))
+* **deps:** bump vue from 3.5.46 to 3.5.47 ([#6650](https://github.com/fleetyards/fleetyards/issues/6650)) ([6964d2f](https://github.com/fleetyards/fleetyards/commit/6964d2fe83424024e8d7b9e5aec0e46196d3eeca))
+* **deps:** bump vue-router from 5.6.0 to 5.6.1 ([#6653](https://github.com/fleetyards/fleetyards/issues/6653)) ([7f6affb](https://github.com/fleetyards/fleetyards/commit/7f6affb6b0fc928ee90c75f8d748b16becbd70a9))
+
 ## [9.78.0](https://github.com/fleetyards/fleetyards/compare/v9.77.0...v9.78.0) (2026-12-04)
 
 
