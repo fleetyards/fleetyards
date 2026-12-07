@@ -14,6 +14,7 @@ import { useAppNotifications } from "@/shared/composables/useAppNotifications";
 import { VIEW_STATE_KEYS } from "@/shared/composables/useFilters";
 import { withoutTrailingSlash } from "@/shared/utils/Paths";
 import {
+  type ListFilterFields,
   sameSavedQuery,
   sanitizeSavedQuery,
   serializeSavedQuery,
@@ -21,11 +22,11 @@ import {
 import { useSessionStore } from "@/frontend/stores/session";
 import { type SavedFilter, useSavedFilters } from "@/services/fyApi";
 
-type Props = {
-  acceptedKeys: string[];
+interface Props {
+  fields: ListFilterFields;
   currentQuery: LocationQueryRaw;
   viewKeys?: string[];
-};
+}
 
 const props = withDefaults(defineProps<Props>(), {
   viewKeys: () => [],
@@ -49,18 +50,26 @@ const { data: savedFilters } = useSavedFilters(() => ({ path: path.value }), {
   query: { enabled: authenticated },
 });
 
-const hasFilter = computed(() => Object.keys(props.currentQuery).length > 0);
+// Only what applying it would keep, so a set never greets its first use with
+// filters it has lost.
+const savableQuery = computed(
+  () =>
+    sanitizeSavedQuery(serializeSavedQuery(props.currentQuery), props.fields)
+      .query,
+);
+
+const hasFilter = computed(() => Object.keys(savableQuery.value).length > 0);
 
 const isActive = (savedFilter: SavedFilter) =>
   sameSavedQuery(
-    sanitizeSavedQuery(savedFilter.query, props.acceptedKeys).query,
+    sanitizeSavedQuery(savedFilter.query, props.fields).query,
     props.currentQuery,
   );
 
 const apply = async (savedFilter: SavedFilter) => {
   const { query, dropped } = sanitizeSavedQuery(
     savedFilter.query,
-    props.acceptedKeys,
+    props.fields,
   );
 
   const viewState = Object.fromEntries(
@@ -91,7 +100,7 @@ const openSave = () => {
       import("@/shared/components/FilteredList/SavedFilters/NameModal/index.vue"),
     props: {
       path: path.value,
-      query: serializeSavedQuery(props.currentQuery),
+      query: serializeSavedQuery(savableQuery.value),
     },
   });
 };

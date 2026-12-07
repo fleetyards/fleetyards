@@ -14,6 +14,7 @@ import Empty from "@/shared/components/Empty/index.vue";
 import { listFilterKey } from "@/shared/components/Empty/types";
 import { listFilterKeysKey } from "@/shared/components/FilteredList/filterKeys";
 import SavedFilters from "@/shared/components/FilteredList/SavedFilters/index.vue";
+import type { ListFilterFields } from "@/shared/utils/SavedFilters";
 import ServerError from "@/shared/components/ServerError/index.vue";
 import Forbidden from "@/shared/components/Forbidden/index.vue";
 import SubscriptionRequired from "@/shared/components/SubscriptionRequired/index.vue";
@@ -261,10 +262,10 @@ provide(listFilterKey, {
   reset: resetQuery,
 });
 
-const filterKeys = ref<string[]>();
+const filterFields = ref<ListFilterFields>();
 
-provide(listFilterKeysKey, (keys) => {
-  filterKeys.value = keys;
+provide(listFilterKeysKey, (fields) => {
+  filterFields.value = fields;
 });
 
 const currentQuery = computed(() => getQuery());
@@ -373,8 +374,8 @@ const openFilters = () => {
               <i v-else class="fa-regular fa-filter" />
             </Btn>
             <SavedFilters
-              v-if="filterKeys"
-              :accepted-keys="filterKeys"
+              v-if="filterFields"
+              :fields="filterFields"
               :current-query="currentQuery"
               :view-keys="viewKeys"
             />

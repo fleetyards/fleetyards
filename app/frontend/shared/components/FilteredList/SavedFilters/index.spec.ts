@@ -63,7 +63,7 @@ const mount = async ({
 
   const wrapper = await mountWithDefaults(Component, {
     props: {
-      acceptedKeys: ["manufacturerIn", "nameCont"],
+      fields: { keys: ["manufacturerIn", "nameCont"], listKeys: [] },
       currentQuery,
       viewKeys: ["fleetchart"],
     },
@@ -95,7 +95,10 @@ describe("FilteredListSavedFilters", () => {
   it("offers nothing to a visitor who is not signed in", async () => {
     const router = await makeRouter();
     const wrapper = await mountWithDefaults(Component, {
-      props: { acceptedKeys: ["nameCont"], currentQuery: {} },
+      props: {
+        fields: { keys: ["nameCont"], listKeys: [] },
+        currentQuery: {},
+      },
       initialState: { session: { authenticated: false } },
       plugins: [router],
     });
@@ -133,8 +136,8 @@ describe("FilteredListSavedFilters", () => {
     expect(item("Old")?.className).not.toContain("active");
   });
 
-  it("only saves when there is a filter to save", async () => {
-    await mount();
+  it("only saves when there is a filter the list still takes", async () => {
+    await mount({ currentQuery: { removedEq: "true" } });
 
     expect(
       document.body

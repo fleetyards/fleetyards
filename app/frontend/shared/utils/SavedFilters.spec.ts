@@ -9,7 +9,7 @@ describe("sanitizeSavedQuery", () => {
   it("keeps the keys the list accepts and its sort", () => {
     const { query, dropped } = sanitizeSavedQuery(
       "nameCont=Arrow&manufacturerIn=rsi&manufacturerIn=anvl&s=name+asc",
-      ["nameCont", "manufacturerIn"],
+      { keys: ["nameCont", "manufacturerIn"], listKeys: [] },
     );
 
     expect(query).toEqual({
@@ -23,7 +23,7 @@ describe("sanitizeSavedQuery", () => {
   it("drops and counts keys the list no longer accepts", () => {
     const { query, dropped } = sanitizeSavedQuery(
       "nameCont=Arrow&renamedEq=true&gone=1",
-      ["nameCont"],
+      { keys: ["nameCont"], listKeys: [] },
     );
 
     expect(query).toEqual({ nameCont: "Arrow" });
@@ -31,15 +31,27 @@ describe("sanitizeSavedQuery", () => {
   });
 
   it("hands a single list value back as a list", () => {
-    const { query } = sanitizeSavedQuery("manufacturerIn=rsi", [
-      "manufacturerIn",
-    ]);
+    const { query } = sanitizeSavedQuery("manufacturerIn=rsi", {
+      keys: ["manufacturerIn"],
+      listKeys: [],
+    });
 
     expect(query).toEqual({ manufacturerIn: ["rsi"] });
   });
 
+  it("hands a single value back as a list where the form holds a list", () => {
+    const { query } = sanitizeSavedQuery("withLandingServices=refuel", {
+      keys: ["withLandingServices"],
+      listKeys: ["withLandingServices"],
+    });
+
+    expect(query).toEqual({ withLandingServices: ["refuel"] });
+  });
+
   it("reads an empty saved query as no filter", () => {
-    expect(sanitizeSavedQuery("", ["nameCont"])).toEqual({
+    expect(
+      sanitizeSavedQuery("", { keys: ["nameCont"], listKeys: [] }),
+    ).toEqual({
       query: {},
       dropped: 0,
     });
@@ -54,7 +66,10 @@ describe("serializeSavedQuery", () => {
     });
 
     expect(
-      sanitizeSavedQuery(saved, ["manufacturerIn", "nameCont"]).query,
+      sanitizeSavedQuery(saved, {
+        keys: ["manufacturerIn", "nameCont"],
+        listKeys: [],
+      }).query,
     ).toEqual({
       manufacturerIn: ["rsi", "anvl"],
       nameCont: "Mercury Star Runner",

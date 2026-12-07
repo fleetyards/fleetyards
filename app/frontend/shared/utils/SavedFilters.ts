@@ -8,6 +8,12 @@ import {
 // A sort is not a filter, but a saved view without its order is half of it.
 export const SAVED_SORT_KEYS = ["s", "sorts"];
 
+// What a list's filter form takes: every key, and the ones it binds as a list.
+export interface ListFilterFields {
+  keys: string[];
+  listKeys: string[];
+}
+
 export const serializeSavedQuery = (query: LocationQueryRaw) =>
   stringifyQuery(query);
 
@@ -19,10 +25,11 @@ export const serializeSavedQuery = (query: LocationQueryRaw) =>
  */
 export const sanitizeSavedQuery = (
   saved: string,
-  acceptedKeys: string[],
+  fields: ListFilterFields,
 ): { query: LocationQuery; dropped: number } => {
   const parsed = parseQuery(saved);
-  const accepted = new Set([...acceptedKeys, ...SAVED_SORT_KEYS]);
+  const accepted = new Set([...fields.keys, ...SAVED_SORT_KEYS]);
+  const lists = new Set(fields.listKeys);
   const query: LocationQuery = {};
   let dropped = 0;
 
@@ -36,7 +43,9 @@ export const sanitizeSavedQuery = (
     // A one-item list comes back from the URL as a bare string, which a
     // multi-select cannot bind and the API drops.
     query[key] =
-      key.endsWith("In") && !Array.isArray(value) && value !== null
+      (lists.has(key) || key.endsWith("In")) &&
+      !Array.isArray(value) &&
+      value !== null
         ? [value]
         : value;
   });
