@@ -147,7 +147,7 @@ module Loaders
 
         progress = Imports::ScData::AllImport.last.progress
 
-        assert_equal ["items", 3, 11], progress.values_at("step", "step_number", "steps")
+        assert_equal ["items", 3, 12], progress.values_at("step", "step_number", "steps")
       end
 
       test "#perform reports the counts each loader produced" do
