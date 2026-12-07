@@ -1832,6 +1832,14 @@
         "alignmentValue": "hasta %{speed}× velocidad · %{yield}× rendimiento",
         "salvagedBy": "Recuperado por",
         "salvagedByHint": "Radio del casco %{radius}. Los tiempos son una pasada a ritmo base, sin alinear el campo.",
+        "salvagedByDisintegrate": {
+          "one": "Desintegrado entero por %{count} nave de salvamento.",
+          "other": "Desintegrado entero por %{count} naves de salvamento."
+        },
+        "salvagedByFracture": {
+          "one": "Fracturado primero por %{count} nave de salvamento.",
+          "other": "Fracturado primero por %{count} naves de salvamento."
+        },
         "reachTitle": "Alcance de recuperación",
         "reachSummary": "Desintegra %{disintegrate} de %{total} cascos enteros y fractura %{fracture} más.",
         "reachSummaryWhole": "Desintegra %{disintegrate} de %{total} cascos enteros.",

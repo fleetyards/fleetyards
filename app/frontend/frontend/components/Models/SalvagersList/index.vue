@@ -56,6 +56,25 @@ const salvagers = computed(() =>
     ),
 );
 
+const countOf = (action: SalvageActionEnum) =>
+  salvagers.value.filter((salvager) => salvager.action === action).length;
+
+const summary = computed(() => {
+  const disintegrate = countOf(SalvageActionEnum.DISINTEGRATE);
+  const fracture = countOf(SalvageActionEnum.FRACTURE);
+
+  return [
+    disintegrate &&
+      t("labels.salvageMetrics.salvagedByDisintegrate", {
+        count: disintegrate,
+      }),
+    fracture &&
+      t("labels.salvageMetrics.salvagedByFracture", { count: fracture }),
+  ]
+    .filter(Boolean)
+    .join(" ");
+});
+
 const isEmpty = computed(
   () =>
     !salvagers.value.length &&
@@ -84,6 +103,9 @@ const storeImage = (item: ModelSalvager) => {
   >
     <AsyncData :async-status="asyncStatus" inline-spinner hide-error>
       <template #resolved>
+        <p class="salvagers__summary" data-test="salvagers-summary">
+          {{ summary }}
+        </p>
         <p class="salvagers__hint">
           {{
             t("labels.salvageMetrics.salvagedByHint", {
@@ -143,6 +165,11 @@ const storeImage = (item: ModelSalvager) => {
 </template>
 
 <style lang="scss" scoped>
+.salvagers__summary {
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+
 .salvagers__hint {
   color: color.adjust($text-color, $lightness: -20%);
 }

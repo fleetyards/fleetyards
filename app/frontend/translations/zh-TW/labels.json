@@ -1832,6 +1832,14 @@
         "alignmentValue": "最高 %{speed}× 速度 · %{yield}× 產量",
         "salvagedBy": "可打撈此船的艦船",
         "salvagedByHint": "船體半徑 %{radius}。時間為基礎速率下的一次處理，未對齊力場。",
+        "salvagedByDisintegrate": {
+          "one": "%{count} 艘打撈船可將其整體分解。",
+          "other": "%{count} 艘打撈船可將其整體分解。"
+        },
+        "salvagedByFracture": {
+          "one": "%{count} 艘打撈船需先將其破碎。",
+          "other": "%{count} 艘打撈船需先將其破碎。"
+        },
         "reachTitle": "打撈範圍",
         "reachSummary": "可整體分解 %{total} 艘船體中的 %{disintegrate} 艘，另可破碎 %{fracture} 艘。",
         "reachSummaryWhole": "可整體分解 %{total} 艘船體中的 %{disintegrate} 艘。",

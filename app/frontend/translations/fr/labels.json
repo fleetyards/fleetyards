@@ -1832,6 +1832,14 @@
         "alignmentValue": "jusqu'à %{speed}× vitesse · %{yield}× rendement",
         "salvagedBy": "Récupéré par",
         "salvagedByHint": "Rayon de coque %{radius}. Les durées valent pour un passage au rythme de base, sans alignement du champ.",
+        "salvagedByDisintegrate": {
+          "one": "Désintégrée d'un seul tenant par %{count} vaisseau de récupération.",
+          "other": "Désintégrée d'un seul tenant par %{count} vaisseaux de récupération."
+        },
+        "salvagedByFracture": {
+          "one": "Fracturée d'abord par %{count} vaisseau de récupération.",
+          "other": "Fracturée d'abord par %{count} vaisseaux de récupération."
+        },
         "reachTitle": "Portée de récupération",
         "reachSummary": "Désintègre %{disintegrate} coques sur %{total} d'un seul tenant et en fracture %{fracture} de plus.",
         "reachSummaryWhole": "Désintègre %{disintegrate} coques sur %{total} d'un seul tenant.",

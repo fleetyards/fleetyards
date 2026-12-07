@@ -1832,6 +1832,14 @@
         "alignmentValue": "up to %{speed}× speed · %{yield}× yield",
         "salvagedBy": "Salvaged by",
         "salvagedByHint": "Hull radius %{radius}. Times are one pass at the base rate, before the field is aligned.",
+        "salvagedByDisintegrate": {
+          "one": "Disintegrated whole by %{count} salvager.",
+          "other": "Disintegrated whole by %{count} salvagers."
+        },
+        "salvagedByFracture": {
+          "one": "Fractured first by %{count} salvager.",
+          "other": "Fractured first by %{count} salvagers."
+        },
         "reachTitle": "Salvage Reach",
         "reachSummary": "Disintegrates %{disintegrate} of %{total} hulls whole and fractures %{fracture} more.",
         "reachSummaryWhole": "Disintegrates %{disintegrate} of %{total} hulls whole.",

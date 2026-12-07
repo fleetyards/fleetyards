@@ -1832,6 +1832,14 @@
         "alignmentValue": "bis %{speed}× Tempo · %{yield}× Ertrag",
         "salvagedBy": "Geborgen von",
         "salvagedByHint": "Rumpfradius %{radius}. Zeiten gelten für einen Durchgang mit Grundtempo, ohne ausgerichtetes Feld.",
+        "salvagedByDisintegrate": {
+          "one": "Am Stück zersetzt von %{count} Bergungsschiff.",
+          "other": "Am Stück zersetzt von %{count} Bergungsschiffen."
+        },
+        "salvagedByFracture": {
+          "one": "Zuerst zerbrochen von %{count} Bergungsschiff.",
+          "other": "Zuerst zerbrochen von %{count} Bergungsschiffen."
+        },
         "reachTitle": "Bergungsreichweite",
         "reachSummary": "Zersetzt %{disintegrate} von %{total} Rümpfen am Stück und zerbricht %{fracture} weitere.",
         "reachSummaryWhole": "Zersetzt %{disintegrate} von %{total} Rümpfen am Stück.",

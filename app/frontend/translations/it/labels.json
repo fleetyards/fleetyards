@@ -1832,6 +1832,14 @@
         "alignmentValue": "fino a %{speed}× velocità · %{yield}× resa",
         "salvagedBy": "Recuperato da",
         "salvagedByHint": "Raggio dello scafo %{radius}. I tempi sono un passaggio a ritmo base, senza allineare il campo.",
+        "salvagedByDisintegrate": {
+          "one": "Disintegrato intero da %{count} nave da recupero.",
+          "other": "Disintegrato intero da %{count} navi da recupero."
+        },
+        "salvagedByFracture": {
+          "one": "Fratturato prima da %{count} nave da recupero.",
+          "other": "Fratturato prima da %{count} navi da recupero."
+        },
         "reachTitle": "Portata di recupero",
         "reachSummary": "Disintegra %{disintegrate} scafi su %{total} interi e ne frattura altri %{fracture}.",
         "reachSummaryWhole": "Disintegra %{disintegrate} scafi su %{total} interi.",
