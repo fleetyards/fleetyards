@@ -39,6 +39,9 @@ class Fleet < ApplicationRecord
 
   before_destroy :preserve_payout_participant_names, prepend: true
 
+  # Before the roles and the awards: a page that a role or a rank step
+  # restricts holds both from being deleted.
+  has_many :fleet_handbook_pages, -> { order(rank: :asc) }, dependent: :destroy
   has_many :fleet_roles,
     dependent: :destroy
   has_many :fleet_memberships,

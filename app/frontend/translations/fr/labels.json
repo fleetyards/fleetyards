@@ -1261,7 +1261,8 @@
             "notifications": "Notifications",
             "announcements": "Annonces",
             "task_forces": "Forces opérationnelles",
-            "awards": "Distinctions"
+            "awards": "Distinctions",
+            "handbook": "Manuel"
           },
           "privileges": {
             "fleet:update": "Mettre à jour la flotte",
@@ -1333,7 +1334,8 @@
             "fleet:notifications:manage": "Gérer les paramètres de notification",
             "fleet:announcements:manage": "Gérer les annonces",
             "fleet:task_forces:manage": "Gérer les forces opérationnelles",
-            "fleet:awards:manage": "Gérer les distinctions"
+            "fleet:awards:manage": "Gérer les distinctions",
+            "fleet:handbook:manage": "Gérer le manuel"
           },
           "name": "Nom",
           "rank": "Rang"

@@ -1,0 +1,46 @@
+{
+  "zh-TW": {
+    "fleetHandbook": {
+      "nav": "手冊",
+      "headline": "手冊",
+      "intro": "供艦隊成員閱讀的頁面。頁面可以僅對某個角色或軍銜以上的成員開放，讓負責訓練某一軍銜的人能看到受訓者看不到的內容。",
+      "create": "新增頁面",
+      "edit": "編輯頁面",
+      "confirmRemove": "刪除此頁面？",
+      "noBody": "此頁面還沒有內容。",
+      "updatedAt": "更新於 %{date}",
+      "empty": {
+        "headline": "還沒有頁面",
+        "info": "記錄流程、訓練資料以及艦隊成員需要知道的一切。"
+      },
+      "notFound": {
+        "headline": "找不到頁面",
+        "info": "該頁面已被刪除，或你的軍銜無權查看。"
+      },
+      "actions": {
+        "moveUp": "上移",
+        "moveDown": "下移"
+      },
+      "fields": {
+        "title": "標題",
+        "body": "內容",
+        "restriction": "誰可以閱讀",
+        "restrictionHint": "低於所選角色或軍銜的成員完全看不到此頁面。管理手冊的人可以看到所有頁面。",
+        "roleCategory": "艦隊角色"
+      },
+      "restriction": {
+        "all": "所有成員",
+        "role": "%{role} 以上",
+        "rank": "%{track}：%{rank} 以上",
+        "roleOption": "%{role} 以上"
+      },
+      "messages": {
+        "saved": "頁面已儲存。",
+        "saveFailed": "無法儲存頁面。",
+        "removed": "頁面已刪除。",
+        "removeFailed": "無法刪除頁面。",
+        "moveFailed": "無法移動頁面。"
+      }
+    }
+  }
+}

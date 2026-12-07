@@ -1,0 +1,46 @@
+{
+  "it": {
+    "fleetHandbook": {
+      "nav": "Manuale",
+      "headline": "Manuale",
+      "intro": "Pagine per i membri della flotta. Una pagina può essere riservata ai membri a partire da un ruolo o da un grado, così chi forma un grado legge ciò che i suoi allievi non possono vedere.",
+      "create": "Nuova pagina",
+      "edit": "Modifica pagina",
+      "confirmRemove": "Eliminare questa pagina?",
+      "noBody": "Questa pagina non ha ancora contenuti.",
+      "updatedAt": "Aggiornata %{date}",
+      "empty": {
+        "headline": "Ancora nessuna pagina",
+        "info": "Annota procedure, materiale di addestramento e tutto ciò che i membri della flotta devono sapere."
+      },
+      "notFound": {
+        "headline": "Pagina non trovata",
+        "info": "È stata eliminata, oppure il tuo grado non vi dà accesso."
+      },
+      "actions": {
+        "moveUp": "Sposta su",
+        "moveDown": "Sposta giù"
+      },
+      "fields": {
+        "title": "Titolo",
+        "body": "Contenuto",
+        "restriction": "Chi può leggerla",
+        "restrictionHint": "I membri sotto il ruolo o il grado scelto non vedono affatto la pagina. Chi gestisce il manuale vede tutte le pagine.",
+        "roleCategory": "Ruoli della flotta"
+      },
+      "restriction": {
+        "all": "Tutti i membri",
+        "role": "%{role} e superiori",
+        "rank": "%{track}: %{rank} e superiori",
+        "roleOption": "%{role} e superiori"
+      },
+      "messages": {
+        "saved": "Pagina salvata.",
+        "saveFailed": "Impossibile salvare la pagina.",
+        "removed": "Pagina eliminata.",
+        "removeFailed": "Impossibile eliminare la pagina.",
+        "moveFailed": "Impossibile spostare la pagina."
+      }
+    }
+  }
+}

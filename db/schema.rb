@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "hstore"
   enable_extension "pg_catalog.plpgsql"
@@ -1247,6 +1247,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_140000) do
     t.index ["fid"], name: "index_fleet_fid_claims_on_open_fid", unique: true, where: "((state)::text = 'open'::text)"
     t.index ["holder_id"], name: "index_fleet_fid_claims_on_holder_id"
     t.index ["state", "ends_at"], name: "index_fleet_fid_claims_on_state_and_ends_at"
+  end
+
+  create_table "fleet_handbook_pages", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "fleet_id", null: false
+    t.uuid "author_id"
+    t.string "title", null: false
+    t.text "body"
+    t.text "rank", null: false, collation: "C"
+    t.uuid "min_fleet_role_id"
+    t.uuid "min_fleet_award_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["author_id"], name: "index_fleet_handbook_pages_on_author_id"
+    t.index ["fleet_id", "rank"], name: "index_fleet_handbook_pages_on_fleet_id_and_rank", unique: true
+    t.index ["min_fleet_award_id"], name: "index_fleet_handbook_pages_on_min_fleet_award_id"
+    t.index ["min_fleet_role_id"], name: "index_fleet_handbook_pages_on_min_fleet_role_id"
+    t.check_constraint "min_fleet_role_id IS NULL OR min_fleet_award_id IS NULL", name: "fleet_handbook_pages_one_restriction"
   end
 
   create_table "fleet_inventories", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -3817,6 +3834,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_140000) do
   add_foreign_key "fleet_events", "users", column: "created_by_id"
   add_foreign_key "fleet_fid_claims", "fleets", column: "claimant_id", on_delete: :cascade
   add_foreign_key "fleet_fid_claims", "fleets", column: "holder_id", on_delete: :nullify
+  add_foreign_key "fleet_handbook_pages", "fleet_awards", column: "min_fleet_award_id"
+  add_foreign_key "fleet_handbook_pages", "fleet_roles", column: "min_fleet_role_id"
+  add_foreign_key "fleet_handbook_pages", "fleets", on_delete: :cascade
+  add_foreign_key "fleet_handbook_pages", "users", column: "author_id", on_delete: :nullify
   add_foreign_key "fleet_inventories", "fleets"
   add_foreign_key "fleet_inventories", "locations", on_delete: :nullify
   add_foreign_key "fleet_inventories", "users", column: "managed_by"

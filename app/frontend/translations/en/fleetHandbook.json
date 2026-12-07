@@ -1,0 +1,46 @@
+{
+  "en": {
+    "fleetHandbook": {
+      "nav": "Handbook",
+      "headline": "Handbook",
+      "intro": "Pages for the fleet's members. A page can be held back for members at or above a role or a rank, so those who teach a rank can read what the ones they teach can't.",
+      "create": "New page",
+      "edit": "Edit page",
+      "confirmRemove": "Delete this page?",
+      "noBody": "This page has no content yet.",
+      "updatedAt": "Updated %{date}",
+      "empty": {
+        "headline": "No pages yet",
+        "info": "Write down procedures, training material and anything else the fleet's members should know."
+      },
+      "notFound": {
+        "headline": "Page not found",
+        "info": "It was deleted, or your rank does not open it."
+      },
+      "actions": {
+        "moveUp": "Move up",
+        "moveDown": "Move down"
+      },
+      "fields": {
+        "title": "Title",
+        "body": "Content",
+        "restriction": "Who can read it",
+        "restrictionHint": "Members below the chosen role or rank don't see the page at all. Those who manage the handbook see every page.",
+        "roleCategory": "Fleet roles"
+      },
+      "restriction": {
+        "all": "Every member",
+        "role": "%{role} and above",
+        "rank": "%{track}: %{rank} and above",
+        "roleOption": "%{role} and above"
+      },
+      "messages": {
+        "saved": "Page saved.",
+        "saveFailed": "Page could not be saved.",
+        "removed": "Page deleted.",
+        "removeFailed": "Page could not be deleted.",
+        "moveFailed": "Page could not be moved."
+      }
+    }
+  }
+}

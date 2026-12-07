@@ -166,6 +166,14 @@ export const useFleetNavAccess = (
       isFleetFeatureEnabled(toValue(fleet), FeatureFlagName.FLEET_TASK_FORCES),
   );
 
+  // Every member reads the pages their rank opens; the list itself filters
+  // out the rest.
+  const showHandbookNav = computed(
+    () =>
+      !!membership.value &&
+      isFleetFeatureEnabled(toValue(fleet), FeatureFlagName.FLEET_HANDBOOK),
+  );
+
   const showContractsNav = computed(
     () =>
       !!membership.value &&
@@ -214,6 +222,10 @@ export const useFleetNavAccess = (
 
   const taskForcesNavActive = computed(() =>
     String(route.name ?? "").startsWith("fleet-task-force"),
+  );
+
+  const handbookNavActive = computed(() =>
+    String(route.name ?? "").startsWith("fleet-handbook"),
   );
 
   const contractsNavActive = computed(() =>
@@ -282,6 +294,8 @@ export const useFleetNavAccess = (
     squadronsNavActive,
     showTaskForcesNav,
     taskForcesNavActive,
+    showHandbookNav,
+    handbookNavActive,
     showContractsNav,
     showEventsNav,
     eventsNavRoute,

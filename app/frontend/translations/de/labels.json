@@ -1261,7 +1261,8 @@
             "notifications": "Benachrichtigungen",
             "announcements": "Ankündigungen",
             "task_forces": "Einsatzverbände",
-            "awards": "Auszeichnungen"
+            "awards": "Auszeichnungen",
+            "handbook": "Handbuch"
           },
           "privileges": {
             "fleet:update": "Flotte bearbeiten",
@@ -1333,7 +1334,8 @@
             "fleet:notifications:manage": "Benachrichtigungseinstellungen verwalten",
             "fleet:announcements:manage": "Ankündigungen verwalten",
             "fleet:task_forces:manage": "Einsatzverbände verwalten",
-            "fleet:awards:manage": "Auszeichnungen verwalten"
+            "fleet:awards:manage": "Auszeichnungen verwalten",
+            "fleet:handbook:manage": "Handbuch verwalten"
           },
           "name": "Name",
           "rank": "Rang"

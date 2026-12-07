@@ -73,6 +73,8 @@ const {
   squadronsNavActive,
   showTaskForcesNav,
   taskForcesNavActive,
+  showHandbookNav,
+  handbookNavActive,
   showContractsNav,
   showEventsNav,
   eventsNavRoute,
@@ -157,6 +159,15 @@ onMounted(() => {
       :feature="FeatureFlagName.FLEET_TASK_FORCES"
       :active="taskForcesNavActive"
       icon="fa-duotone fa-flag-swallowtail"
+    />
+
+    <NavItem
+      v-if="showHandbookNav"
+      :to="{ name: 'fleet-handbook', params: { slug: currentFleet.slug } }"
+      :label="t('fleetHandbook.nav')"
+      :feature="FeatureFlagName.FLEET_HANDBOOK"
+      :active="handbookNavActive"
+      icon="fa-duotone fa-book"
     />
 
     <!-- What the fleet holds between its members: the recipes they can make

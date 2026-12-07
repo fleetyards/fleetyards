@@ -92,6 +92,10 @@
           "index": "%{fleet} 特遣队",
           "show": "%{fleet} 特遣队"
         },
+        "handbook": {
+          "index": "%{fleet} 手册",
+          "show": "%{fleet} 手册页面"
+        },
         "squadrons": {
           "index": "%{fleet} 中队",
           "overview": "%{fleet} 中队概览",

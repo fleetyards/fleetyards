@@ -683,6 +683,21 @@ en:
             fleet_award_track:
               only_for_ranks: "is only for ranks"
               not_this_fleets: "must belong to this fleet"
+            base:
+              restricts_handbook_pages: "Cannot delete a rank that restricts handbook pages — change their restriction first"
+        fleet_award_track:
+          attributes:
+            base:
+              restricts_handbook_pages: "Cannot delete a track whose ranks restrict handbook pages — change their restriction first"
+        fleet_handbook_page:
+          attributes:
+            base:
+              one_restriction: "A page is restricted by a role or by a rank, not both"
+            min_fleet_role:
+              not_this_fleets: "must belong to this fleet"
+            min_fleet_award:
+              not_this_fleets: "must belong to this fleet"
+              not_a_rank: "must be a step on a rank track"
         fleet_membership_award:
           attributes:
             fleet_award:
@@ -742,6 +757,7 @@ en:
             base:
               cannot_destroy_with_members: Cannot delete a role that is still assigned to members
               cannot_destroy_default: "Cannot delete the role new members get — make another role the default first"
+              restricts_handbook_pages: "Cannot delete a role that restricts handbook pages — change their restriction first"
             new_member_default:
               permanent: "cannot be the Admin role — a new member must never get full control of the fleet"
               required: "is needed — make another role the default instead"

@@ -92,6 +92,10 @@
           "index": "Forces opérationnelles de %{fleet}",
           "show": "Force opérationnelle de %{fleet}"
         },
+        "handbook": {
+          "index": "Manuel de %{fleet}",
+          "show": "Page du manuel de %{fleet}"
+        },
         "squadrons": {
           "index": "Escadrons de %{fleet}",
           "overview": "Présentation de l'escadron de %{fleet}",

@@ -37,6 +37,7 @@ type Events = {
   "fleet-squadron-created": () => void | Promise<unknown>;
   "fleet-squadron-updated": () => void | Promise<unknown>;
   "fleet-task-forces-changed": () => void | Promise<unknown>;
+  "fleet-handbook-page-removed": (id: string) => void;
   "fleet-squadron-members-updated": () => void | Promise<unknown>;
   "fleet-squadron-ship-requests-updated": () => void | Promise<unknown>;
   "fleet-inventory-item-created": () => void | Promise<unknown>;

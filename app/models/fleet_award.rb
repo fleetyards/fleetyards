@@ -47,6 +47,11 @@ class FleetAward < ApplicationRecord
   belongs_to :fleet_award_track, optional: true, inverse_of: :fleet_awards
 
   has_many :fleet_membership_awards, dependent: :delete_all
+  has_many :restricted_handbook_pages, class_name: "FleetHandbookPage", foreign_key: :min_fleet_award_id,
+    inverse_of: :min_fleet_award, dependent: nil
+
+  # Deleting the step would open a page it holds back to every member.
+  before_destroy :check_restricted_handbook_pages, prepend: true
 
   alias_attribute :track_id, :fleet_award_track_id
 
@@ -95,6 +100,14 @@ class FleetAward < ApplicationRecord
   # Kind first, then each track's steps together in order.
   def display_sort_key
     [DISPLAY_ORDER.index(kind), rank_group.to_s, rank.to_s]
+  end
+
+  private def check_restricted_handbook_pages
+    lock!
+    return unless restricted_handbook_pages.exists?
+
+    errors.add(:base, :restricts_handbook_pages)
+    throw(:abort)
   end
 
   private def set_rank_group

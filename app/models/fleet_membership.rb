@@ -288,6 +288,7 @@ class FleetMembership < ApplicationRecord
     manage_announcements: ["fleet:manage", "fleet:announcements:manage"],
     manage_task_forces: ["fleet:manage", "fleet:task_forces:manage"],
     manage_awards: ["fleet:manage", "fleet:awards:manage"],
+    manage_handbook: ["fleet:manage", "fleet:handbook:manage"],
     read_roles: ["fleet:manage", "fleet:roles:manage", "fleet:roles:read"],
     update_roles: ["fleet:manage", "fleet:roles:manage", "fleet:roles:update"],
     manage_fleet: ["fleet:manage"],

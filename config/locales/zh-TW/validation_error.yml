@@ -124,6 +124,11 @@ zh-TW:
       update: 無法更新獎項。
       destroy: 無法刪除獎項。
       adopt: 無法從目錄中採用獎項。
+    fleet_handbook_pages:
+      create: "無法建立手冊頁面。"
+      update: "無法更新手冊頁面。"
+      destroy: "無法刪除手冊頁面。"
+      move: "無法移動手冊頁面。"
     fleet_membership_awards:
       create: 無法授予獎項。
     fleet_squadron_members:

@@ -6643,6 +6643,236 @@ paths:
                 "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
+  "/fleets/{fleetSlug}/handbook":
+    parameters:
+    - name: fleetSlug
+      in: path
+      schema:
+        type: string
+      description: Fleet slug
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    get:
+      summary: Fleet Handbook Pages
+      tags:
+      - FleetHandbook
+      operationId: fleetHandbookPages
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - fleet
+        - fleet:read
+      - OpenId:
+        - fleet
+        - fleet:read
+      responses:
+        '200':
+          description: successful - the pages the reader's rank opens, in the fleet's
+            order
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/FleetHandbookPagesList"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+    post:
+      summary: Create Fleet Handbook Page
+      tags:
+      - FleetHandbook
+      operationId: createFleetHandbookPage
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - fleet
+        - fleet:write
+      - OpenId:
+        - fleet
+        - fleet:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/FleetHandbookPageInput"
+      responses:
+        '201':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/FleetHandbookPage"
+        '400':
+          description: bad request
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+  "/fleets/{fleetSlug}/handbook/{id}":
+    parameters:
+    - name: fleetSlug
+      in: path
+      schema:
+        type: string
+      description: Fleet slug
+      required: true
+    - name: id
+      in: path
+      schema:
+        type: string
+        format: uuid
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    get:
+      summary: Fleet Handbook Page
+      tags:
+      - FleetHandbook
+      operationId: fleetHandbookPage
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - fleet
+        - fleet:read
+      - OpenId:
+        - fleet
+        - fleet:read
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/FleetHandbookPage"
+        '404':
+          description: not found - also for a page the reader's rank does not open
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+    put:
+      summary: Update Fleet Handbook Page
+      tags:
+      - FleetHandbook
+      operationId: updateFleetHandbookPage
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - fleet
+        - fleet:write
+      - OpenId:
+        - fleet
+        - fleet:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/FleetHandbookPageInput"
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/FleetHandbookPage"
+        '400':
+          description: bad request
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+    delete:
+      summary: Delete Fleet Handbook Page
+      tags:
+      - FleetHandbook
+      operationId: destroyFleetHandbookPage
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - fleet
+        - fleet:write
+      - OpenId:
+        - fleet
+        - fleet:write
+      responses:
+        '204':
+          description: successful
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+  "/fleets/{fleetSlug}/handbook/{id}/move":
+    parameters:
+    - name: fleetSlug
+      in: path
+      schema:
+        type: string
+      description: Fleet slug
+      required: true
+    - name: id
+      in: path
+      schema:
+        type: string
+        format: uuid
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    put:
+      summary: Move Fleet Handbook Page
+      tags:
+      - FleetHandbook
+      operationId: moveFleetHandbookPage
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - fleet
+        - fleet:write
+      - OpenId:
+        - fleet
+        - fleet:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/FleetHandbookPageMoveInput"
+      responses:
+        '204':
+          description: successful
+        '400':
+          description: bad request
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
   "/fleets/{fleetSlug}/inventories":
     parameters:
     - name: fleetSlug
@@ -33742,6 +33972,7 @@ components:
       - dressing_room
       - fleet_awards
       - fleet_contracts
+      - fleet_handbook
       - fleet_logistics
       - fleet_mission_builder
       - fleet_squadron_flights
@@ -33769,6 +34000,7 @@ components:
       - DRESSING_ROOM
       - FLEET_AWARDS
       - FLEET_CONTRACTS
+      - FLEET_HANDBOOK
       - FLEET_LOGISTICS
       - FLEET_MISSION_BUILDER
       - FLEET_SQUADRON_FLIGHTS
@@ -37444,6 +37676,151 @@ components:
       - id
       - modelId
       title: FleetFleetchartShip
+    FleetHandbookPage:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        body:
+          type:
+          - string
+          - 'null'
+        minFleetRole:
+          anyOf:
+          - "$ref": "#/components/schemas/FleetHandbookRoleRestriction"
+          - type: 'null'
+        minFleetAward:
+          anyOf:
+          - "$ref": "#/components/schemas/FleetHandbookRankRestriction"
+          - type: 'null'
+        author:
+          anyOf:
+          - "$ref": "#/components/schemas/UserRefWithAvatar"
+          - type: 'null'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      additionalProperties: false
+      required:
+      - id
+      - title
+      - createdAt
+      - updatedAt
+      title: FleetHandbookPage
+    FleetHandbookPageInput:
+      type: object
+      properties:
+        title:
+          type: string
+        body:
+          type:
+          - string
+          - 'null'
+        minFleetRoleId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: Lowest fleet role that may read the page
+        minFleetAwardId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: Lowest rank step on an award track that may read the page
+      additionalProperties: false
+      title: FleetHandbookPageInput
+    FleetHandbookPageMoveInput:
+      type: object
+      properties:
+        position:
+          type: integer
+          minimum: 0
+          description: Zero-based place among the fleet's pages
+      required:
+      - position
+      additionalProperties: false
+      title: FleetHandbookPageMoveInput
+    FleetHandbookPageRef:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        minFleetRole:
+          anyOf:
+          - "$ref": "#/components/schemas/FleetHandbookRoleRestriction"
+          - type: 'null'
+        minFleetAward:
+          anyOf:
+          - "$ref": "#/components/schemas/FleetHandbookRankRestriction"
+          - type: 'null'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      additionalProperties: false
+      required:
+      - id
+      - title
+      - createdAt
+      - updatedAt
+      title: FleetHandbookPageRef
+    FleetHandbookPagesList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            "$ref": "#/components/schemas/FleetHandbookPageRef"
+      required:
+      - items
+      title: FleetHandbookPagesList
+    FleetHandbookRankRestriction:
+      type: object
+      description: The lowest step on an award track that may read the page
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        trackId:
+          type: string
+          format: uuid
+        trackName:
+          type: string
+      additionalProperties: false
+      required:
+      - id
+      - name
+      - trackId
+      - trackName
+      title: FleetHandbookRankRestriction
+    FleetHandbookRoleRestriction:
+      type: object
+      description: The lowest fleet role that may read the page
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      additionalProperties: false
+      required:
+      - id
+      - name
+      title: FleetHandbookRoleRestriction
     FleetInventoriesList:
       type: object
       properties:
@@ -39124,6 +39501,8 @@ components:
           type: boolean
         manageAwards:
           type: boolean
+        manageHandbook:
+          type: boolean
         readRoles:
           type: boolean
         updateRoles:
@@ -39173,6 +39552,7 @@ components:
       - manageAnnouncements
       - manageTaskForces
       - manageAwards
+      - manageHandbook
       - readRoles
       - updateRoles
       - manageFleet
@@ -39642,6 +40022,7 @@ components:
       - fleet:announcements:manage
       - fleet:task_forces:manage
       - fleet:awards:manage
+      - fleet:handbook:manage
       x-enumNames:
       - FLEET_UPDATE
       - FLEET_UPDATE_IMAGES
@@ -39713,6 +40094,7 @@ components:
       - FLEET_ANNOUNCEMENTS_MANAGE
       - FLEET_TASK_FORCES_MANAGE
       - FLEET_AWARDS_MANAGE
+      - FLEET_HANDBOOK_MANAGE
       title: FleetRoleResourceAccessEnum
     FleetRoleUpdateInput:
       type: object

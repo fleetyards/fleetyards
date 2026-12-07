@@ -1261,7 +1261,8 @@
             "notifications": "Notifiche",
             "announcements": "Annunci",
             "task_forces": "Forze operative",
-            "awards": "Riconoscimenti"
+            "awards": "Riconoscimenti",
+            "handbook": "Manuale"
           },
           "privileges": {
             "fleet:update": "Aggiorna flotta",
@@ -1333,7 +1334,8 @@
             "fleet:notifications:manage": "Gestisci impostazioni notifiche",
             "fleet:announcements:manage": "Gestisci annunci",
             "fleet:task_forces:manage": "Gestire le forze operative",
-            "fleet:awards:manage": "Gestire i riconoscimenti"
+            "fleet:awards:manage": "Gestire i riconoscimenti",
+            "fleet:handbook:manage": "Gestire il manuale"
           },
           "name": "Nome",
           "rank": "Rango"

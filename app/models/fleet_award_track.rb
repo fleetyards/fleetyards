@@ -14,12 +14,24 @@ class FleetAwardTrack < ApplicationRecord
 
   has_many :fleet_awards, -> { order(rank: :asc) }, dependent: :destroy, inverse_of: :fleet_award_track
 
+  # Checked here as well as on each step: the steps are destroyed one by one,
+  # and a step that refuses would leave the track half deleted.
+  before_destroy :check_restricted_handbook_pages, prepend: true
+
   validates :name,
     presence: true,
     length: {maximum: 255},
     uniqueness: {case_sensitive: false, scope: :fleet_id}
 
   before_create :set_rank
+
+  private def check_restricted_handbook_pages
+    award_ids = FleetAward.where(fleet_award_track_id: id).lock.pluck(:id)
+    return unless FleetHandbookPage.where(min_fleet_award_id: award_ids).exists?
+
+    errors.add(:base, :restricts_handbook_pages)
+    throw(:abort)
+  end
 
   private def set_rank
     return if rank.present?

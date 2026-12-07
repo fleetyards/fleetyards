@@ -92,6 +92,10 @@
           "index": "%{fleet} Einsatzverbände",
           "show": "%{fleet} Einsatzverband"
         },
+        "handbook": {
+          "index": "%{fleet} Handbuch",
+          "show": "%{fleet} Handbuchseite"
+        },
         "squadrons": {
           "index": "%{fleet} Staffeln",
           "overview": "Staffelübersicht – %{fleet}",
