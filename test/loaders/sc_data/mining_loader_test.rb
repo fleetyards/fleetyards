@@ -36,6 +36,18 @@ module ScData
         assert_equal commodity, ore.commodity
       end
 
+      test "#all leaves the commodity link to the environment readers get by default" do
+        live = create(:commodity, sc_key: "items_commodities_iron_ore")
+        ore = create(:ore, sc_key: "iron_ore", sc_ref: "05708bae-1cb1-4e63-bb95-ec7f4a3ef430", commodity: live)
+
+        live.update!(sc_key: "items_commodities_renamed")
+        ptu = loader
+        ptu.stubs(:default_environment?).returns(false)
+        ptu.all
+
+        assert_equal live, ore.reload.commodity
+      end
+
       test "#all files a hand ore under its own name" do
         loader.all
 

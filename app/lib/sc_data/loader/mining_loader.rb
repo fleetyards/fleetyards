@@ -29,13 +29,18 @@ module ScData
         ore ||= Ore.new
 
         Ore.transaction do
-          apply(ore, {
+          params = {
             sc_ref: ore_data["sc_ref"],
             sc_key: ore_data["key"],
             name: ore_data["name"],
-            commodity: commodities[ore_data["commodity_sc_key"]],
             version: sc_version
-          })
+          }
+
+          # On the shared row, so only the environment readers get by default
+          # writes it: a ptu load must not hand live readers a ptu commodity.
+          params[:commodity] = commodities[ore_data["commodity_sc_key"]] if default_environment? || ore.new_record?
+
+          apply(ore, params)
 
           apply_build(ore, ore_data.slice(*OreBuild::FACTS.map(&:to_s)))
         end
