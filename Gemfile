@@ -29,7 +29,7 @@ gem "rollups"
 
 gem "accept_language"
 gem "i18n"
-gem "rails-i18n", "~> 8.0"
+gem "rails-i18n", "~> 8.1"
 
 gem "js_cookie_rails"
 
