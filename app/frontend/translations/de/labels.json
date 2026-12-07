@@ -60,6 +60,7 @@
           "harvestables": "Erntegut",
           "creatures": "Kreaturen"
         },
+        "mining": "Bergbau",
         "resources": "Ressourcen",
         "moonsBadge": "Monde",
         "planets": "Planeten",
@@ -4627,6 +4628,7 @@
         "pieceVolume": "Volumen pro Stück (SCU)",
         "consumable": "Verzehrbar",
         "refinesInto": "Wird raffiniert zu",
+        "mining": "Bergbau",
         "refinedFrom": "Raffiniert aus",
         "availability": {
           "retired": "Preise werden für den Build erfasst, auf dem der Katalog steht, und diese Handelsware ist nicht darin.",
@@ -5455,6 +5457,33 @@
         "vehicle": "Dein Schiff",
         "hasPlaque": "hat eine Plakette",
         "captainInfo": "Der Name, den die Plakette als Kapitän des Schiffs nennt."
+      },
+      "ore": {
+        "name": "Erz",
+        "category": "Abgebaut mit",
+        "allCategories": "Alle",
+        "categories": {
+          "ship": "Schiff",
+          "vehicle": "Fahrzeug",
+          "hand": "Hand"
+        },
+        "settings": {
+          "asteroid": "Asteroid",
+          "surface": "Oberfläche"
+        },
+        "properties": "Eigenschaften",
+        "resistance": "Widerstand",
+        "instability": "Instabilität",
+        "optimalWindow": "Optimales Fenster",
+        "optimalWindowValue": "%{midpoint} ± %{randomness}",
+        "optimalWindowThinness": "Fensterenge",
+        "explosionMultiplier": "Explosionsmultiplikator",
+        "clusterFactor": "Clusterfaktor",
+        "commodity": "Verkauft als",
+        "deposits": "Gesteine",
+        "depositsHint": "Die Gesteine, die es enthalten, und welchen Anteil es an jedem ausmacht. Jeder Ort zeigt den Anteil des Gesteins an den Gesteinen, die dort mit diesem Werkzeug abgebaut werden.",
+        "shareRange": "%{min}–%{max}",
+        "noSpawns": "Nur in Asteroidenfeldern, denen das Spiel keinen Namen gibt."
       },
       "faction": {
         "name": "Fraktion",

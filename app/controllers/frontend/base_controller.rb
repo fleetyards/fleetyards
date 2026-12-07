@@ -131,6 +131,17 @@ module Frontend
       render_frontend
     end
 
+    def ore
+      @ore = Ore.find_by(slug: params[:slug].to_s.downcase)
+
+      if @ore.present?
+        @title = @ore.name
+        @og_type = "article"
+      end
+
+      render_frontend
+    end
+
     def location
       @location = Location.find_by(slug: params[:slug].to_s.downcase)
 

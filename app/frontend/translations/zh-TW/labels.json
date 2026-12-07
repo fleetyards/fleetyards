@@ -60,6 +60,7 @@
           "harvestables": "可採集物",
           "creatures": "生物"
         },
+        "mining": "採礦",
         "resources": "資源",
         "moonsBadge": "衛星",
         "planets": "行星",
@@ -4624,6 +4625,7 @@
         "pieceVolume": "每件體積（SCU）",
         "consumable": "可消耗",
         "refinesInto": "精煉為",
+        "mining": "採礦",
         "refinedFrom": "精煉自",
         "availability": {
           "retired": "價格僅針對目錄所在的版本記錄，而該商品不在其中。",
@@ -5452,6 +5454,33 @@
         "vehicle": "你的艦船",
         "hasPlaque": "已有銘牌",
         "captainInfo": "銘牌上作為艦長顯示的名字。"
+      },
+      "ore": {
+        "name": "礦石",
+        "category": "開採方式",
+        "allCategories": "全部",
+        "categories": {
+          "ship": "飛船",
+          "vehicle": "載具",
+          "hand": "手持"
+        },
+        "settings": {
+          "asteroid": "小行星",
+          "surface": "地表"
+        },
+        "properties": "屬性",
+        "resistance": "抗性",
+        "instability": "不穩定性",
+        "optimalWindow": "最佳窗口",
+        "optimalWindowValue": "%{midpoint} ± %{randomness}",
+        "optimalWindowThinness": "窗口窄度",
+        "explosionMultiplier": "爆炸倍率",
+        "clusterFactor": "聚簇係數",
+        "commodity": "出售名稱",
+        "deposits": "岩石",
+        "depositsHint": "含有該礦石的岩石，以及它在每種岩石中所佔的比例。每個地點顯示該岩石在當地用該工具可開採的岩石中所佔的比例。",
+        "shareRange": "%{min}–%{max}",
+        "noSpawns": "僅出現在遊戲未命名的小行星帶中。"
       },
       "faction": {
         "name": "勢力",

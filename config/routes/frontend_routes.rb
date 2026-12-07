@@ -42,6 +42,9 @@ namespace :frontend, **frontend_options do
   # The same, for a faction.
   get "catalogue/factions/:slug", to: "base#faction", as: :faction
 
+  # The same, for an ore.
+  get "catalogue/ores/:slug", to: "base#ore", as: :ore
+
   # The same, for a place. Top level rather than under the catalogue: a place
   # is somewhere you go, not something you buy or fit.
   get "locations/:slug", to: "base#location", as: :location

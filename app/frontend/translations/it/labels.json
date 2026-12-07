@@ -60,6 +60,7 @@
           "harvestables": "Raccoglibili",
           "creatures": "Creature"
         },
+        "mining": "Estrazione",
         "resources": "Risorse",
         "moonsBadge": "Lune",
         "planets": "Pianeti",
@@ -4627,6 +4628,7 @@
         "pieceVolume": "Volume per pezzo (SCU)",
         "consumable": "Consumabile",
         "refinesInto": "Si raffina in",
+        "mining": "Estrazione",
         "refinedFrom": "Raffinato da",
         "availability": {
           "retired": "I prezzi sono tracciati per la build su cui si trova il catalogo, e questa merce non è presente.",
@@ -5455,6 +5457,33 @@
         "vehicle": "La tua nave",
         "hasPlaque": "ha una targa",
         "captainInfo": "Il nome che la targa indica come capitano della nave."
+      },
+      "ore": {
+        "name": "Minerale",
+        "category": "Estratto con",
+        "allCategories": "Tutti",
+        "categories": {
+          "ship": "Nave",
+          "vehicle": "Veicolo",
+          "hand": "A mano"
+        },
+        "settings": {
+          "asteroid": "Asteroide",
+          "surface": "Superficie"
+        },
+        "properties": "Proprietà",
+        "resistance": "Resistenza",
+        "instability": "Instabilità",
+        "optimalWindow": "Finestra ottimale",
+        "optimalWindowValue": "%{midpoint} ± %{randomness}",
+        "optimalWindowThinness": "Strettezza della finestra",
+        "explosionMultiplier": "Moltiplicatore di esplosione",
+        "clusterFactor": "Fattore di raggruppamento",
+        "commodity": "Venduto come",
+        "deposits": "Rocce",
+        "depositsHint": "Le rocce che lo contengono e quanta parte di ogni roccia rappresenta. Ogni luogo mostra la quota di quella roccia tra quelle che vi si trovano con quello strumento.",
+        "shareRange": "%{min}–%{max}",
+        "noSpawns": "Solo in campi di asteroidi a cui il gioco non dà un nome."
       },
       "faction": {
         "name": "Fazione",

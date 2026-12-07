@@ -618,6 +618,9 @@
       "factions": {
         "index": "Facciones"
       },
+      "ores": {
+        "index": "Minerales"
+      },
       "missions": {
         "index": "Misiones"
       },

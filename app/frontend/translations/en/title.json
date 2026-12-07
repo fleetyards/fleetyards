@@ -459,6 +459,9 @@
       "equipmentItem": "%{name}",
       "factions": {
         "index": "Factions"
+      },
+      "ores": {
+        "index": "Ores"
       }
     }
   }

@@ -417,7 +417,8 @@
         "blueprints": "蓝图",
         "missions": "任务",
         "equipment": "装备",
-        "factions": "势力"
+        "factions": "势力",
+        "ores": "矿石"
       },
       "equipment": {
         "index": "装备"

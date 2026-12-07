@@ -417,7 +417,8 @@
         "blueprints": "Progetti",
         "missions": "Missioni",
         "equipment": "Equipaggiamento",
-        "factions": "Fazioni"
+        "factions": "Fazioni",
+        "ores": "Minerali"
       },
       "equipment": {
         "index": "Equipaggiamento"

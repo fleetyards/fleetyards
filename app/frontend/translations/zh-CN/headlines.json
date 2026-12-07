@@ -618,6 +618,9 @@
       "factions": {
         "index": "势力"
       },
+      "ores": {
+        "index": "矿石"
+      },
       "missions": {
         "index": "任务"
       },

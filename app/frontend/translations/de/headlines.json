@@ -618,6 +618,9 @@
       "factions": {
         "index": "Fraktionen"
       },
+      "ores": {
+        "index": "Erze"
+      },
       "missions": {
         "index": "Missionen"
       },

@@ -417,7 +417,8 @@
         "blueprints": "Blueprints",
         "missions": "Missions",
         "equipment": "Equipment",
-        "factions": "Factions"
+        "factions": "Factions",
+        "ores": "Ores"
       },
       "equipment": {
         "index": "Equipment"
