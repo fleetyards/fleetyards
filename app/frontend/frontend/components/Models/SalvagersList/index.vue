@@ -14,16 +14,9 @@ import { HeadingLevelEnum } from "@/shared/components/base/Heading/types";
 import Pill from "@/shared/components/base/Pill/index.vue";
 import { PillVariantsEnum } from "@/shared/components/base/Pill/types";
 import { useI18n } from "@/shared/composables/useI18n";
-import { useMobile } from "@/shared/composables/useMobile";
-import { useWebpCheck } from "@/shared/composables/useWebpCheck";
 import { useSalvageLabels } from "@/frontend/composables/useSalvageLabels";
-import fallbackImageJpg from "@/images/fallback/store_image.jpg";
-import fallbackImage from "@/images/fallback/store_image.webp";
-import {
-  type ModelSalvager,
-  SalvageActionEnum,
-  useModelSalvagers,
-} from "@/services/fyApi";
+import { useStoreImageUrl } from "@/frontend/composables/useStoreImageUrl";
+import { SalvageActionEnum, useModelSalvagers } from "@/services/fyApi";
 
 interface Props {
   modelSlug: string;
@@ -37,9 +30,7 @@ const { t } = useI18n();
 
 const { actionLabel, actionVariant, passTime, radius } = useSalvageLabels();
 
-const mobile = useMobile();
-
-const { supported: webpSupported } = useWebpCheck();
+const storeImageUrl = useStoreImageUrl();
 
 const order: SalvageActionEnum[] = [
   SalvageActionEnum.DISINTEGRATE,
@@ -80,18 +71,6 @@ const isEmpty = computed(
     !salvagers.value.length &&
     (asyncStatus.isSuccess.value || asyncStatus.isError.value),
 );
-
-const storeImage = (item: ModelSalvager) => {
-  if (mobile.value && item.storeImage?.mediumUrl) {
-    return item.storeImage.mediumUrl;
-  }
-
-  if (item.storeImage?.largeUrl) {
-    return item.storeImage.largeUrl;
-  }
-
-  return webpSupported.value ? fallbackImage : fallbackImageJpg;
-};
 </script>
 
 <template>
@@ -133,7 +112,7 @@ const storeImage = (item: ModelSalvager) => {
                 hash: '#salvage-reach',
               }"
             >
-              <Panel :bg-image="storeImage(item)">
+              <Panel :bg-image="storeImageUrl(item.storeImage)">
                 <PanelHeading
                   :shadow="PanelHeadingShadowEnum.TOP"
                   :level="HeadingLevelEnum.H3"
