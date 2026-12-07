@@ -174,7 +174,7 @@ GEM
       addressable
       ssrf_filter (~> 1.5)
     csv (3.3.7)
-    cypress-on-rails (1.20.1)
+    cypress-on-rails (1.21.0)
       rack
     data_migrate (11.3.1)
       activerecord (>= 6.1)
@@ -1062,7 +1062,7 @@ CHECKSUMS
   crass (1.0.8) sha256=7a0145c7a2c59f8e7923b3a69ce819c444823a00a5127d805298fea13be24efe
   css_parser (3.0.0) sha256=eaf0e9283fd581d06e815235ceef4f0910c0b394c606355dbc69f93e84443885
   csv (3.3.7) sha256=15a3f16f6628da8664d455eb634e7f22031bcf53044923caf56975109e71b9f8
-  cypress-on-rails (1.20.1) sha256=a5c64285630505117352b4d4af0edd59411d4327fa20008f230cdaa9bdafb9cc
+  cypress-on-rails (1.21.0) sha256=450e19d0bcde17b8b6ae906c751fc8b871b98d5946acade8031320bd3e0fab2a
   data_migrate (11.3.1) sha256=18b9b2189d15e482d5335f3fc2248b8b447204bd8257ded872dd077737168ffb
   database_cleaner-active_record (2.2.2) sha256=88296b9f3088c31f7c0d4fcec10f68e4b71c96698043916de59b04debec10388
   database_cleaner-core (2.0.1) sha256=8646574c32162e59ed7b5258a97a208d3c44551b854e510994f24683865d846c
