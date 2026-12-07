@@ -11,6 +11,7 @@ import {
   type RowListItemTag,
 } from "@/shared/components/RowListItem/types";
 import { useI18n } from "@/shared/composables/useI18n";
+import { useOreFigures } from "@/frontend/composables/useOreFigures";
 import { type Ore } from "@/services/fyApi";
 
 type Props = {
@@ -19,7 +20,8 @@ type Props = {
 
 const props = defineProps<Props>();
 
-const { t, toNumber } = useI18n();
+const { t } = useI18n();
+const { number, percent } = useOreFigures();
 
 const tags = computed<RowListItemTag[]>(() =>
   props.ore.categories.map((category) => ({
@@ -32,18 +34,12 @@ const badges = computed<RowListItemBadge[]>(() => [
   {
     key: "resistance",
     label: t("labels.ore.resistance"),
-    value:
-      props.ore.resistance == null
-        ? "-"
-        : String(toNumber(props.ore.resistance * 100, "percent")),
+    value: percent(props.ore.resistance) ?? "-",
   },
   {
     key: "instability",
     label: t("labels.ore.instability"),
-    value:
-      props.ore.instability == null
-        ? "-"
-        : String(toNumber(props.ore.instability)),
+    value: number(props.ore.instability) ?? "-",
   },
 ]);
 </script>

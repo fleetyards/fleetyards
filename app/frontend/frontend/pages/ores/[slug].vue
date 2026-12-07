@@ -12,9 +12,11 @@ import OreDeposits from "@/frontend/components/Ores/Deposits/index.vue";
 import { type Crumb } from "@/shared/components/BreadCrumbs/types";
 import { useI18n } from "@/shared/composables/useI18n";
 import { useMetaInfo } from "@/shared/composables/useMetaInfo";
+import { useOreFigures } from "@/frontend/composables/useOreFigures";
 import { useOre } from "@/services/fyApi";
 
-const { t, toNumber } = useI18n();
+const { t } = useI18n();
+const { number, percent } = useOreFigures();
 const { updateMetaInfo } = useMetaInfo();
 const route = useRoute();
 
@@ -25,12 +27,6 @@ const { data: ore, ...asyncStatus } = useOre(slug);
 const crumbs = computed<Crumb[]>(() => [
   { to: { name: "ores" }, label: t("nav.catalogue.ores") },
 ]);
-
-const percent = (value?: number | null) =>
-  value == null ? undefined : String(toNumber(value * 100, "percent"));
-
-const number = (value?: number | null) =>
-  value == null ? undefined : String(toNumber(value));
 
 const properties = computed(() => {
   const value = ore.value;
