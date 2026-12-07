@@ -8,10 +8,8 @@ An `/ores` catalogue that shows, for each ore, its properties, the deposits that
 
 ## Open questions
 
-- Ore slugs and names: use the `resourceType` commodity's display name (e.g. "Gold") or the element key (`Gold_Ore`)? Both raw and refined commodities exist, so the page has to pick one name.
-- How to present the deposit percentages: a min–max range is a single figure, the range the game rolls, so it doesn't break the one-value rule. Confirm before building the UI.
-- Do the FPS and ROC deposits come from their own composition presets? Check `rockcompositionpresets` outside the `asteroidshipmining` and `surfaceshipmining` folders.
-- How to label the spawn probability: as a relative weight within the body's group, or as a percentage of that group?
+- Re-parse live and ptu and push the parsed tree, so the loaders find `ores/` and `deposits/`.
+- Asteroid fields with neither a place nor a name in the game's text are stored but not shown. Should they get curated names?
 
 ## What changed
 
@@ -24,10 +22,11 @@ An `/ores` catalogue that shows, for each ore, its properties, the deposits that
 1. Models: `Ore` (with a link to the `Commodity` it yields), `Deposit` (a composition with its category), `DepositOre` (percentage range, probability, quality scale) and `DepositSpawn` (location + probability), versioned per build like the commodities are.
 2. `ScData::Loader::MiningLoader`, registered with the other loaders.
 3. `GET /ores`, `GET /ores/{slug}` and `GET /locations/{slug}/deposits`, with schemas and the regenerated clients.
+4. `Ore`, `OreBuild`, `Deposit`, `DepositBuild`, `DepositOre` (an ore's slices summed into one range) and `DepositSpawn` (location or name, plus a share of the mining group).
 
 ### Phase 3: frontend
 1. `pages/ores/index.vue` and `pages/ores/[slug].vue` with routes, following the pattern of `pages/commodities`.
-2. The location page lists mineables from the deposit data, linked to ores. This replaces the description-text `resources` for the `ship_mineables` kind.
+2. The location page gets a Mining card with the rocks the place spawns, linked to ores. It sits beside the description's resources rather than replacing them.
 3. Link the ore page from its commodity page.
 4. Translate every locale by hand.
 
@@ -62,10 +61,12 @@ An `/ores` catalogue that shows, for each ore, its properties, the deposits that
 ## Discovery Log
 
 - **2026-12-07** Initial research. Rock entities carry `Mass="1"`, and `miningglobalparamsship` has `defaultMass="100"`, so mass is sized at runtime.
+- **2026-12-07** 4.10.3-live parses to 56 rocks (26 asteroid ship, 23 surface ship, 4 hand, 3 vehicle) and 33 ores. Every rock's maximums sum to exactly 100 %, and every part has probability 1. Spawned ship rocks are keyed by rarity (`common…`, `uncommon…`, `rare…`, `epic…`, `legendary…shipmineables[asteroid]_<ore>`); the per-type asteroid compositions (`asteroid_ctype_*`) are not spawned by any preset. The 595 dangling harvestable references are all in the salvage groups.
 
 ## Progress
 
-- [ ] Phase 1: parse
-- [ ] Phase 2: load + API
-- [ ] Phase 3: frontend
+- [x] Phase 1: parse
+- [x] Phase 2: load + API
+- [x] Phase 3: frontend
+- [ ] Re-parse and push the parsed tree
 - [ ] Phase 4: Mining Reach
