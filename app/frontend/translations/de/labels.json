@@ -1818,6 +1818,16 @@
         "perPod": "pro Pod"
       },
       "salvageMetrics": {
+        "tileUpTo": "bis %{radius} Radius",
+        "tileFractureInside": "Feld %{radius}, innerhalb der Zersetzungsreichweite",
+        "tileLargerThan": "größer als %{radius}",
+        "tilePassRange": "kürzester bis längster Rumpf",
+        "hullsUnit": {
+          "one": "Rumpf",
+          "other": "Rümpfe"
+        },
+        "shipPage": "Schiffsseite",
+        "hullsFor": "Rümpfe für die %{name}",
         "heads": "Bergungsköpfe",
         "largestCrate": "Größte Kiste",
         "fillTime": "%{time} s pro SCU zum Befüllen",

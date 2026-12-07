@@ -1818,6 +1818,16 @@
         "perPod": "par nacelle"
       },
       "salvageMetrics": {
+        "tileUpTo": "jusqu'à %{radius} de rayon",
+        "tileFractureInside": "champ de %{radius}, dans sa portée de désintégration",
+        "tileLargerThan": "plus de %{radius}",
+        "tilePassRange": "de la plus petite à la plus grande coque",
+        "hullsUnit": {
+          "one": "coque",
+          "other": "coques"
+        },
+        "shipPage": "Page du vaisseau",
+        "hullsFor": "Coques que le %{name} peut traiter",
         "heads": "Têtes de récupération",
         "largestCrate": "Plus grande caisse",
         "fillTime": "%{time} s par SCU pour remplir",

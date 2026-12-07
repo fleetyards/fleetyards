@@ -1818,6 +1818,16 @@
         "perPod": "per pod"
       },
       "salvageMetrics": {
+        "tileUpTo": "fino a %{radius} di raggio",
+        "tileFractureInside": "campo di %{radius}, entro la portata di disintegrazione",
+        "tileLargerThan": "oltre %{radius}",
+        "tilePassRange": "dallo scafo più breve al più lungo",
+        "hullsUnit": {
+          "one": "scafo",
+          "other": "scafi"
+        },
+        "shipPage": "Pagina della nave",
+        "hullsFor": "Scafi che la %{name} può lavorare",
         "heads": "Testine di recupero",
         "largestCrate": "Cassa più grande",
         "fillTime": "%{time} s per SCU per riempire",

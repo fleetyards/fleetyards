@@ -1818,6 +1818,16 @@
         "perPod": "por pod"
       },
       "salvageMetrics": {
+        "tileUpTo": "hasta %{radius} de radio",
+        "tileFractureInside": "campo de %{radius}, dentro de su alcance de desintegración",
+        "tileLargerThan": "más de %{radius}",
+        "tilePassRange": "del casco más corto al más largo",
+        "hullsUnit": {
+          "one": "casco",
+          "other": "cascos"
+        },
+        "shipPage": "Página de la nave",
+        "hullsFor": "Cascos que la %{name} puede trabajar",
         "heads": "Cabezales de salvamento",
         "largestCrate": "Caja más grande",
         "fillTime": "%{time} s por SCU para llenar",

@@ -17,7 +17,7 @@ import { PanelHeadingShadowEnum } from "@/shared/components/base/Panel/Heading/t
 import { PanelTonesEnum } from "@/shared/components/base/Panel/types";
 import Pill from "@/shared/components/base/Pill/index.vue";
 import { PillVariantsEnum } from "@/shared/components/base/Pill/types";
-import SalvageMaterials from "@/frontend/components/Salvage/Materials/index.vue";
+import SalvageSummary from "@/frontend/components/Salvage/Summary/index.vue";
 import SalvageTargetsTable from "@/frontend/components/Salvage/TargetsTable/index.vue";
 import { useI18n } from "@/shared/composables/useI18n";
 import { useSalvageLabels } from "@/frontend/composables/useSalvageLabels";
@@ -32,7 +32,7 @@ const { t } = useI18n();
 
 const route = useRoute();
 
-const { radius, reachSummary, reachLimits } = useSalvageLabels();
+const { radius } = useSalvageLabels();
 
 const storeImageUrl = useStoreImageUrl();
 
@@ -151,39 +151,12 @@ const targets = computed(() => reach.value?.targets ?? []);
       </div>
 
       <template v-if="current">
-        <Heading :level="HeadingLevelEnum.H2" :size="HeadingSizeEnum.XXL">
-          {{ current.name }}
-        </Heading>
-        <p class="salvage-page__summary" data-test="salvage-page-summary">
-          <template v-if="targets.length">
-            {{ reachSummary(targets) }}
-          </template>
-          {{
-            reachLimits(
-              current.disintegrationMaxRadius,
-              current.fractureMaxRadius,
-            )
-          }}
-        </p>
-        <p class="salvage-page__hint">
-          {{ t("labels.salvageMetrics.overviewHint") }}
-        </p>
-
-        <template v-if="current.materials.length">
-          <Heading :level="HeadingLevelEnum.H3" :size="HeadingSizeEnum.LG">
-            {{ t("labels.salvageMetrics.materialsTitle") }}
-          </Heading>
-          <p class="salvage-page__hint">
-            {{ t("labels.salvageMetrics.materialsHint") }}
-          </p>
-          <SalvageMaterials :materials="current.materials" />
-        </template>
-
-        <Heading :level="HeadingLevelEnum.H3" :size="HeadingSizeEnum.LG">
-          {{ t("labels.salvageMetrics.hullsTitle") }}
-        </Heading>
         <AsyncData :async-status="reachStatus" inline-spinner>
           <template #resolved>
+            <SalvageSummary :salvager="current" :targets="targets" />
+            <Heading :level="HeadingLevelEnum.H2" :size="HeadingSizeEnum.XXL">
+              {{ t("labels.salvageMetrics.hullsFor", { name: current.name }) }}
+            </Heading>
             <SalvageTargetsTable :targets="targets" />
           </template>
         </AsyncData>

@@ -1818,6 +1818,16 @@
         "perPod": "每个挂舱"
       },
       "salvageMetrics": {
+        "tileUpTo": "半径最大 %{radius}",
+        "tileFractureInside": "场半径 %{radius}，在其分解范围之内",
+        "tileLargerThan": "大于 %{radius}",
+        "tilePassRange": "从最短到最长的船体",
+        "hullsUnit": {
+          "one": "个船体",
+          "other": "个船体"
+        },
+        "shipPage": "舰船页面",
+        "hullsFor": "%{name} 可处理的船体",
         "heads": "回收头",
         "largestCrate": "最大货箱",
         "fillTime": "每 SCU 装填 %{time} 秒",

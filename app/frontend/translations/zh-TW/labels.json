@@ -1818,6 +1818,16 @@
         "perPod": "每個燃料艙"
       },
       "salvageMetrics": {
+        "tileUpTo": "半徑最大 %{radius}",
+        "tileFractureInside": "場半徑 %{radius}，在其分解範圍之內",
+        "tileLargerThan": "大於 %{radius}",
+        "tilePassRange": "從最短到最長的船體",
+        "hullsUnit": {
+          "one": "個船體",
+          "other": "個船體"
+        },
+        "shipPage": "艦船頁面",
+        "hullsFor": "%{name} 可處理的船體",
         "heads": "打撈頭",
         "largestCrate": "最大貨箱",
         "fillTime": "每 SCU 裝填 %{time} 秒",

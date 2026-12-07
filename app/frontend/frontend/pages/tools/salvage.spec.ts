@@ -144,7 +144,7 @@ describe("ToolsSalvagePage", () => {
     expect(wrapper.find('[data-test="salvage-page-unknown"]').exists()).toBe(
       true,
     );
-    expect(wrapper.find('[data-test="salvage-page-summary"]').exists()).toBe(
+    expect(wrapper.find('[data-test="salvage-summary"]').exists()).toBe(
       false,
     );
   });
