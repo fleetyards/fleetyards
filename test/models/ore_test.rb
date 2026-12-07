@@ -12,6 +12,14 @@ class OreTest < ActiveSupport::TestCase
     assert_equal "beradom", create(:ore, sc_key: "minableelement_groundvehicle_beradom").slug
   end
 
+  test "keeps the tool in the slug of a namesake from another tool" do
+    create(:ore, sc_key: "minableelement_fps_carinite")
+    vehicle = create(:ore, sc_key: "minableelement_groundvehicle_carinite")
+
+    assert_equal "carinite-vehicle", vehicle.slug
+    assert_equal "carinite-vehicle", vehicle.reload.tap(&:validate).slug
+  end
+
   test "reads its facts through the current build" do
     ore = create(:ore, name: "Gold (Ore)", resistance: 0.5)
 

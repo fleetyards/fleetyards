@@ -6,9 +6,13 @@ class Ore < ApplicationRecord
 
   # Hand and vehicle ores are filed under their tool: `minableelement_fps_aphorite`
   # is `aphorite`.
-  KEY_PREFIX = /\Aminableelement_(?:fps|groundvehicle)_/
+  KEY_PREFIX = /\Aminableelement_(?<tool>fps|groundvehicle)_/
 
-  belongs_to :commodity, optional: true
+  # Hand and vehicle mining can each have an ore of the same name -- the files
+  # carry a carinite for both -- and the second to arrive keeps its tool.
+  TOOL_SLUGS = {"fps" => "hand", "groundvehicle" => "vehicle"}.freeze
+
+  belongs_to :commodity, optional: true, inverse_of: :ores
 
   has_many :builds, class_name: "OreBuild", dependent: :destroy
 
@@ -94,7 +98,17 @@ class Ore < ApplicationRecord
       .order(max_percentage: :desc)
   end
 
+  # Kept once set, so a page keeps its URL when a namesake arrives later.
   private def assign_slug
-    self.slug = self.class.slug_for_key(sc_key)
+    return if slug.present? && !sc_key_changed?
+
+    base = self.class.slug_for_key(sc_key)
+    tool = TOOL_SLUGS[sc_key.to_s[KEY_PREFIX, :tool]]
+
+    self.slug = if tool && self.class.where(slug: base).where.not(id:).exists?
+      "#{base}-#{tool}"
+    else
+      base
+    end
   end
 end
