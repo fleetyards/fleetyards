@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "hstore"
   enable_extension "pg_catalog.plpgsql"
@@ -3341,6 +3341,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_100000) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "saved_filters", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "path", null: false
+    t.string "name", null: false
+    t.string "query", default: "", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "path", "name"], name: "index_saved_filters_on_user_id_and_path_and_name", unique: true
+  end
+
   create_table "sc_data_unlisted_models", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "identifier", null: false
     t.string "name"
@@ -4102,6 +4112,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_100000) do
   add_foreign_key "raffle_entries", "raffles", on_delete: :cascade
   add_foreign_key "raffle_entries", "users", on_delete: :nullify
   add_foreign_key "raffles", "admin_users", column: "drawn_by_id", on_delete: :nullify
+  add_foreign_key "saved_filters", "users"
   add_foreign_key "sc_data_unlisted_models", "models", column: "base_model_id", on_delete: :nullify
   add_foreign_key "sc_data_unlisted_models", "models", on_delete: :nullify
   add_foreign_key "shops", "locations", on_delete: :cascade

@@ -232,6 +232,9 @@ en:
     fleetchart_layouts:
       create: "Could not save the layout"
       update: "Could not update the layout"
+    saved_filters:
+      create: "Could not save the filter"
+      update: "Could not update the filter"
     hangar_plans:
       create: "Plan could not be created."
       update: "Plan could not be updated."

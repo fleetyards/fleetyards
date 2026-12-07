@@ -188,6 +188,9 @@ zh-TW:
     fleetchart_layouts:
       create: "無法儲存版面配置"
       update: "無法更新版面配置"
+    saved_filters:
+      create: "無法儲存篩選條件"
+      update: "無法更新篩選條件"
     hangar_plans:
       create: "無法建立計畫。"
       update: "無法更新計畫。"

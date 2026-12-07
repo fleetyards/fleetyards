@@ -25248,6 +25248,157 @@ paths:
                 "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
+  "/saved-filters":
+    get:
+      summary: Saved Filters
+      tags:
+      - SavedFilters
+      operationId: savedFilters
+      parameters:
+      - name: path
+        in: query
+        schema:
+          type: string
+        required: false
+        description: Only the filters saved for this list
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - hangar
+        - hangar:read
+      - OpenId:
+        - hangar
+        - hangar:read
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SavedFiltersList"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+    post:
+      summary: Create Saved Filter
+      tags:
+      - SavedFilters
+      operationId: createSavedFilter
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - hangar
+        - hangar:write
+      - OpenId:
+        - hangar
+        - hangar:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/SavedFilterCreateInput"
+      responses:
+        '201':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SavedFilter"
+        '400':
+          description: validation error
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+    parameters:
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+  "/saved-filters/{id}":
+    parameters:
+    - name: id
+      in: path
+      schema:
+        type: string
+        format: uuid
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    put:
+      summary: Update Saved Filter
+      tags:
+      - SavedFilters
+      operationId: updateSavedFilter
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - hangar
+        - hangar:write
+      - OpenId:
+        - hangar
+        - hangar:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/SavedFilterUpdateInput"
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SavedFilter"
+        '400':
+          description: validation error
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+    delete:
+      summary: Delete Saved Filter
+      tags:
+      - SavedFilters
+      operationId: destroySavedFilter
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - hangar
+        - hangar:write
+      - OpenId:
+        - hangar
+        - hangar:write
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SuccessResponse"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
   "/sc-data/builds":
     get:
       summary: SC Data Builds
@@ -56565,6 +56716,62 @@ components:
       - page
       - check
       title: RsiPageReportInput
+    SavedFilter:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        path:
+          type: string
+        name:
+          type: string
+        query:
+          type: string
+          description: The list's URL query, without the leading question mark
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+      - id
+      - path
+      - name
+      - query
+      - createdAt
+      - updatedAt
+      title: SavedFilter
+    SavedFilterCreateInput:
+      type: object
+      properties:
+        path:
+          type: string
+        name:
+          type: string
+        query:
+          type: string
+      required:
+      - path
+      - name
+      - query
+      additionalProperties: false
+      title: SavedFilterCreateInput
+    SavedFilterUpdateInput:
+      type: object
+      properties:
+        name:
+          type: string
+        query:
+          type: string
+      additionalProperties: false
+      title: SavedFilterUpdateInput
+    SavedFiltersList:
+      type: array
+      items:
+        "$ref": "#/components/schemas/SavedFilter"
+      title: SavedFiltersList
     ScDataBuild:
       type: object
       properties:

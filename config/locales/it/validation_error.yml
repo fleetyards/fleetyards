@@ -189,6 +189,9 @@ it:
     fleetchart_layouts:
       create: "Impossibile salvare la disposizione"
       update: "Impossibile aggiornare la disposizione"
+    saved_filters:
+      create: "Impossibile salvare il filtro"
+      update: "Impossibile aggiornare il filtro"
     hangar_plans:
       create: "Impossibile creare il piano."
       update: "Impossibile aggiornare il piano."

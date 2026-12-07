@@ -192,6 +192,9 @@ es:
     fleetchart_layouts:
       create: "No se pudo guardar la disposición"
       update: "No se pudo actualizar la disposición"
+    saved_filters:
+      create: "No se pudo guardar el filtro"
+      update: "No se pudo actualizar el filtro"
     hangar_plans:
       create: "No se pudo crear el plan."
       update: "No se pudo actualizar el plan."

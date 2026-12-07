@@ -196,6 +196,9 @@ de:
     fleetchart_layouts:
       create: "Das Layout konnte nicht gespeichert werden"
       update: "Das Layout konnte nicht aktualisiert werden"
+    saved_filters:
+      create: "Der Filter konnte nicht gespeichert werden"
+      update: "Der Filter konnte nicht aktualisiert werden"
     hangar_plans:
       create: "Plan konnte nicht erstellt werden."
       update: "Plan konnte nicht aktualisiert werden."
