@@ -427,6 +427,13 @@ module Api
           .order(name: :asc)
       end
 
+      # Every ship with a structural salvage arm, with the limits of its
+      # strongest one.
+      def salvage_ships
+        @salvagers = SalvageReach.salvagers
+        @materials = SalvageReach.materials(@salvagers)
+      end
+
       def salvagers
         @model = find_model_by_slug!
         return if performed?

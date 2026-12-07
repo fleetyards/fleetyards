@@ -8,6 +8,7 @@ resources :models, param: :slug, only: %i[index show] do
     get :updated
     get :embed
     get :defenses
+    get "salvage-ships" => "models#salvage_ships"
   end
   member do
     get :hardpoints

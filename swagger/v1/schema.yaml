@@ -20721,6 +20721,21 @@ paths:
                 "$ref": "#/components/schemas/ModelsList"
     parameters:
     - "$ref": "#/components/parameters/ScDataSourceParameter"
+  "/models/salvage-ships":
+    get:
+      summary: Salvage Ships
+      tags:
+      - Models
+      operationId: salvageShips
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ModelSalvageShips"
+    parameters:
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
   "/models/slugs":
     get:
       summary: Available Model-Slugs
@@ -53136,6 +53151,72 @@ components:
       - salesCount
       additionalProperties: false
       title: ModelSales
+    ModelSalvageMaterial:
+      type: object
+      properties:
+        source:
+          "$ref": "#/components/schemas/SalvageMaterialSourceEnum"
+        slug:
+          type: string
+        name:
+          type: string
+        soldSlug:
+          type: string
+        soldName:
+          type: string
+        price:
+          type:
+          - number
+          - 'null'
+      additionalProperties: false
+      required:
+      - source
+      - slug
+      - name
+      - soldSlug
+      - soldName
+      - price
+      title: ModelSalvageMaterial
+    ModelSalvageShip:
+      type: object
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+        disintegrationMaxRadius:
+          type:
+          - number
+          - 'null'
+        fractureMaxRadius:
+          type:
+          - number
+          - 'null'
+        materials:
+          type: array
+          items:
+            "$ref": "#/components/schemas/ModelSalvageMaterial"
+        storeImage:
+          "$ref": "#/components/schemas/MediaFile"
+      additionalProperties: false
+      required:
+      - slug
+      - name
+      - disintegrationMaxRadius
+      - fractureMaxRadius
+      - materials
+      title: ModelSalvageShip
+    ModelSalvageShips:
+      type: object
+      properties:
+        salvagers:
+          type: array
+          items:
+            "$ref": "#/components/schemas/ModelSalvageShip"
+      additionalProperties: false
+      required:
+      - salvagers
+      title: ModelSalvageShips
     ModelSalvageTarget:
       type: object
       properties:
@@ -57106,6 +57187,15 @@ components:
       - FRACTURE
       - OUT_OF_REACH
       title: SalvageActionEnum
+    SalvageMaterialSourceEnum:
+      type: string
+      enum:
+      - disintegration
+      - scraping
+      x-enumNames:
+      - DISINTEGRATION
+      - SCRAPING
+      title: SalvageMaterialSourceEnum
     SavedFilter:
       type: object
       properties:

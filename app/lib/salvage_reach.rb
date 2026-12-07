@@ -42,6 +42,20 @@ class SalvageReach
 
   Reach = Data.define(:action, :seconds)
 
+  # What a salvager puts in its hold, and the form of it a terminal pays for:
+  # the grindings of a disintegrated hull sell nowhere until refined.
+  Material = Data.define(:source, :commodity) do
+    def sold
+      (commodity.buy_price.nil? && commodity.refines_into) || commodity
+    end
+  end
+
+  MATERIAL_SOURCES = %w[disintegration scraping].freeze
+
+  RMC_KEY = "items_commodities_type_rmc"
+
+  FILLER_SQL = "type_data -> 'salvage' -> 'crates' IS NOT NULL"
+
   ACTIONS = %w[disintegrate fracture out_of_reach].freeze
 
   DIMENSIONS = %i[sc_length sc_beam sc_height length beam height].freeze
@@ -77,8 +91,36 @@ class SalvageReach
     end
   end
 
+  # { salvager model id => [Material] }: the arm's disintegration resource,
+  # and RMC for a ship whose filler stations pack what its heads scrape.
+  def self.materials(salvagers)
+    names = salvagers.filter_map { |salvager| salvager.disintegration&.dig("resource") }.uniq
+    commodities = Commodity.current_version
+      .where(name: names).or(Commodity.current_version.where(sc_key: RMC_KEY))
+      .includes(:item_prices, refines_into: :item_prices)
+    by_name = commodities.index_by(&:name)
+    rmc = commodities.find { |commodity| commodity.sc_key == RMC_KEY }
+    scrapers = scraping_model_ids
+
+    salvagers.to_h do |salvager|
+      resource = by_name[salvager.disintegration&.dig("resource")]
+      materials = []
+      materials << Material.new(source: "disintegration", commodity: resource) if resource
+      materials << Material.new(source: "scraping", commodity: rmc) if rmc && scrapers.include?(salvager.model.id)
+
+      [salvager.model.id, materials]
+    end
+  end
+
   def self.salvager_for(model)
     salvagers(Model.where(id: model.id)).first
+  end
+
+  private_class_method def self.scraping_model_ids
+    filler_ids = ComponentBuild.current(Component.served_source).where(FILLER_SQL).pluck(:component_id)
+    return Set.new if filler_ids.empty?
+
+    mounted_on_models(filler_ids).keys.to_set
   end
 
   # { model id => [arm component ids] } for the slots of the served build that
