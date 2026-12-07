@@ -112,7 +112,7 @@
     "@typescript-eslint/eslint-plugin": "8.74.0",
     "@typescript-eslint/parser": "8.74.0",
     "@vitejs/plugin-vue": "^6.1.1",
-    "@vue/compiler-sfc": "^3.5.46",
+    "@vue/compiler-sfc": "^3.5.47",
     "@vue/test-utils": "2.6.0",
     "asyncapi-cable": "^0.3.0",
     "c8": "12.0.0",
