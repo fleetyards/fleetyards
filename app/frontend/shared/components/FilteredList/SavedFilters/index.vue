@@ -5,7 +5,7 @@ export default {
 </script>
 
 <script lang="ts" setup>
-import type { LocationQueryRaw } from "vue-router";
+import type { LocationQueryRaw, RouteLocationRaw } from "vue-router";
 import Btn from "@/shared/components/base/Btn/index.vue";
 import BtnDropdown from "@/shared/components/base/BtnDropdown/index.vue";
 import { useI18n } from "@/shared/composables/useI18n";
@@ -24,6 +24,10 @@ import { type SavedFilter, useSavedFilters } from "@/services/fyApi";
 
 interface Props {
   fields: ListFilterFields;
+  // The list's own navigation: its filter form copies the URL only when it
+  // mounts, and has to be remounted around the change or it writes its old
+  // values straight back.
+  navigate: (to: RouteLocationRaw) => Promise<void>;
   currentQuery: LocationQueryRaw;
   viewKeys?: string[];
 }
@@ -36,7 +40,6 @@ const { t } = useI18n();
 const comlink = useComlink();
 const { displayInfo } = useAppNotifications();
 const route = useRoute();
-const router = useRouter();
 
 const path = computed(() => withoutTrailingSlash(route.path) || "/");
 
@@ -78,12 +81,10 @@ const apply = async (savedFilter: SavedFilter) => {
     ),
   );
 
-  await router
-    .push({
-      path: route.path,
-      query: { ...query, ...viewState, perPage: route.query.perPage },
-    })
-    .catch(() => {});
+  await props.navigate({
+    path: route.path,
+    query: { ...query, ...viewState, perPage: route.query.perPage },
+  });
 
   if (dropped) {
     displayInfo({

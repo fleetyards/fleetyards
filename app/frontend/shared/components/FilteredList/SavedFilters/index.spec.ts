@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { flushPromises } from "@vue/test-utils";
-import { createMemoryHistory, createRouter } from "vue-router";
+import {
+  createMemoryHistory,
+  createRouter,
+  type RouteLocationRaw,
+} from "vue-router";
 import { mountWithDefaults } from "@/shared/utils/TestUtils";
 import Component from "./index.vue";
 
@@ -66,6 +70,9 @@ const mount = async ({
       fields: { keys: ["manufacturerIn", "nameCont"], listKeys: [] },
       currentQuery,
       viewKeys: ["fleetchart"],
+      navigate: async (to: RouteLocationRaw) => {
+        await router.push(to);
+      },
     },
     initialState: { session: { authenticated } },
     plugins: [router],
@@ -98,6 +105,7 @@ describe("FilteredListSavedFilters", () => {
       props: {
         fields: { keys: ["nameCont"], listKeys: [] },
         currentQuery: {},
+        navigate: async () => {},
       },
       initialState: { session: { authenticated: false } },
       plugins: [router],
