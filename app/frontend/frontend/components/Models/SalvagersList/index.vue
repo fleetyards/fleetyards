@@ -118,17 +118,19 @@ const storeImage = (item: ModelSalvager) => {
                 >
                   {{ item.name }}
 
-                  <template #actions>
-                    <Pill :variant="actionVariant(item.action)" uppercase>
-                      {{ actionLabel(item.action) }}
-                    </Pill>
-                    <Pill
-                      v-if="passTime(item.seconds)"
-                      :variant="PillVariantsEnum.NEUTRAL"
-                      uppercase
-                    >
-                      {{ passTime(item.seconds) }}
-                    </Pill>
+                  <template #subtitle>
+                    <span class="salvagers__pills">
+                      <Pill :variant="actionVariant(item.action)" uppercase>
+                        {{ actionLabel(item.action) }}
+                      </Pill>
+                      <Pill
+                        v-if="passTime(item.seconds)"
+                        :variant="PillVariantsEnum.NEUTRAL"
+                        uppercase
+                      >
+                        {{ passTime(item.seconds) }}
+                      </Pill>
+                    </span>
                   </template>
                 </PanelHeading>
               </Panel>
@@ -149,6 +151,13 @@ const storeImage = (item: ModelSalvager) => {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 1rem;
+}
+
+.salvagers__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
 }
 
 .salvagers__link {
