@@ -26,6 +26,7 @@
         "messages": {
           "saved": "« %{name} » enregistré",
           "saveFailed": "Impossible d'enregistrer le filtre.",
+          "deleteFailed": "Impossible de supprimer le filtre.",
           "dropped": {
             "one": "%{count} filtre de cet ensemble n'existe plus et a été ignoré.",
             "other": "%{count} filtres de cet ensemble n'existent plus et ont été ignorés."

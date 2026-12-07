@@ -26,6 +26,7 @@
         "messages": {
           "saved": "已保存“%{name}”",
           "saveFailed": "无法保存筛选条件。",
+          "deleteFailed": "无法删除筛选条件。",
           "dropped": {
             "one": "此组合中有 %{count} 个筛选条件已不存在，已被忽略。",
             "other": "此组合中有 %{count} 个筛选条件已不存在，已被忽略。"

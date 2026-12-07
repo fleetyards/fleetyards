@@ -26,6 +26,7 @@
         "messages": {
           "saved": "«%{name}» guardado",
           "saveFailed": "No se pudo guardar el filtro.",
+          "deleteFailed": "No se pudo eliminar el filtro.",
           "dropped": {
             "one": "%{count} filtro de este conjunto ya no existe y se ha omitido.",
             "other": "%{count} filtros de este conjunto ya no existen y se han omitido."

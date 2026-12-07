@@ -26,6 +26,7 @@
         "messages": {
           "saved": "Saved \"%{name}\"",
           "saveFailed": "The filter could not be saved.",
+          "deleteFailed": "The filter could not be deleted.",
           "dropped": {
             "one": "%{count} filter in this set no longer exists and was left out.",
             "other": "%{count} filters in this set no longer exist and were left out."

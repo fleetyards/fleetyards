@@ -26,6 +26,7 @@
         "messages": {
           "saved": "„%{name}“ gespeichert",
           "saveFailed": "Der Filter konnte nicht gespeichert werden.",
+          "deleteFailed": "Der Filter konnte nicht gelöscht werden.",
           "dropped": {
             "one": "%{count} Filter dieses Sets gibt es nicht mehr; er wurde ausgelassen.",
             "other": "%{count} Filter dieses Sets gibt es nicht mehr; sie wurden ausgelassen."

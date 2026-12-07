@@ -22,9 +22,9 @@ import {
   useUpdateSavedFilter,
 } from "@/services/fyApi";
 
-type Props = {
+interface Props {
   path: string;
-};
+}
 
 const props = defineProps<Props>();
 
@@ -37,18 +37,26 @@ const { data: savedFilters } = useSavedFilters(() => ({ path: props.path }));
 const refresh = () =>
   queryClient.invalidateQueries({ queryKey: getSavedFiltersQueryKey() });
 
-const showFailure = (error: unknown) => {
-  displayAlert({
-    text:
-      firstErrorMessageFrom(error) ||
-      t("filteredList.savedFilters.messages.saveFailed"),
-  });
+const failureWith = (fallback: () => string) => (error: unknown) => {
+  displayAlert({ text: firstErrorMessageFrom(error) || fallback() });
 };
 
-const mutation = { mutation: { onSuccess: refresh, onError: showFailure } };
-
-const updateMutation = useUpdateSavedFilter(mutation);
-const destroyMutation = useDestroySavedFilter(mutation);
+const updateMutation = useUpdateSavedFilter({
+  mutation: {
+    onSuccess: refresh,
+    onError: failureWith(() =>
+      t("filteredList.savedFilters.messages.saveFailed"),
+    ),
+  },
+});
+const destroyMutation = useDestroySavedFilter({
+  mutation: {
+    onSuccess: refresh,
+    onError: failureWith(() =>
+      t("filteredList.savedFilters.messages.deleteFailed"),
+    ),
+  },
+});
 
 const editingId = ref<string>();
 const editingName = ref("");
@@ -141,7 +149,7 @@ const destroy = (savedFilter: SavedFilter) => {
   </Modal>
 </template>
 
-<style scoped>
+<style lang="scss" scoped>
 .saved-filters-manage {
   display: flex;
   flex-direction: column;

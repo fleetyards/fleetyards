@@ -26,6 +26,7 @@
         "messages": {
           "saved": "\"%{name}\" salvato",
           "saveFailed": "Impossibile salvare il filtro.",
+          "deleteFailed": "Impossibile eliminare il filtro.",
           "dropped": {
             "one": "%{count} filtro di questo set non esiste più ed è stato tralasciato.",
             "other": "%{count} filtri di questo set non esistono più e sono stati tralasciati."

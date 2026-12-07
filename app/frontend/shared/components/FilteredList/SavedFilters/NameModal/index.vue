@@ -18,30 +18,23 @@ import { useModalDirty } from "@/shared/components/AppModal/dirty";
 import { useFormDirty } from "@/shared/composables/useFormDirty";
 import { firstErrorMessageFrom } from "@/shared/utils/ApiErrors";
 import {
-  type SavedFilter,
   getSavedFiltersQueryKey,
   useCreateSavedFilter,
-  useUpdateSavedFilter,
 } from "@/services/fyApi";
 
-type Props = {
-  path?: string;
-  query?: string;
-  savedFilter?: SavedFilter;
-};
+interface Props {
+  path: string;
+  query: string;
+}
 
-const props = withDefaults(defineProps<Props>(), {
-  path: undefined,
-  query: undefined,
-  savedFilter: undefined,
-});
+const props = defineProps<Props>();
 
 const { t } = useI18n();
 const { displayAlert, displaySuccess } = useAppNotifications();
 const comlink = useComlink();
 const queryClient = useQueryClient();
 
-const initialValues = { name: props.savedFilter?.name ?? "" };
+const initialValues = { name: "" };
 
 const { defineField, handleSubmit, values } = useForm({ initialValues });
 
@@ -50,34 +43,18 @@ useModalDirty(useFormDirty(values, initialValues));
 const [name, nameProps] = defineField("name");
 
 const createMutation = useCreateSavedFilter();
-const updateMutation = useUpdateSavedFilter();
-
-const submitting = computed(
-  () => createMutation.isPending.value || updateMutation.isPending.value,
-);
 
 const onSubmit = handleSubmit(async (values) => {
   try {
-    if (props.savedFilter) {
-      await updateMutation.mutateAsync({
-        id: props.savedFilter.id,
-        data: { name: values.name },
-      });
-    } else {
-      await createMutation.mutateAsync({
-        data: {
-          path: props.path ?? "",
-          name: values.name,
-          query: props.query ?? "",
-        },
-      });
+    await createMutation.mutateAsync({
+      data: { path: props.path, name: values.name, query: props.query },
+    });
 
-      displaySuccess({
-        text: t("filteredList.savedFilters.messages.saved", {
-          name: values.name,
-        }),
-      });
-    }
+    displaySuccess({
+      text: t("filteredList.savedFilters.messages.saved", {
+        name: values.name,
+      }),
+    });
 
     await queryClient.invalidateQueries({
       queryKey: getSavedFiltersQueryKey(),
@@ -95,13 +72,7 @@ const onSubmit = handleSubmit(async (values) => {
 </script>
 
 <template>
-  <Modal
-    :title="
-      savedFilter
-        ? t('filteredList.savedFilters.rename')
-        : t('filteredList.savedFilters.save')
-    "
-  >
+  <Modal :title="t('filteredList.savedFilters.save')">
     <form id="saved-filter-form" @submit.prevent="onSubmit">
       <FormInput
         v-model="name"
@@ -118,7 +89,7 @@ const onSubmit = handleSubmit(async (values) => {
       <Btn
         :type="BtnTypesEnum.SUBMIT"
         form="saved-filter-form"
-        :loading="submitting"
+        :loading="createMutation.isPending.value"
         data-test="saved-filter-submit"
       >
         {{ t("actions.save") }}
