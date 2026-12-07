@@ -42,7 +42,11 @@ const setShipLocation = () =>
 </script>
 
 <template>
-  <BtnDropdown v-if="session.isAuthenticated" data-test="set-location">
+  <BtnDropdown
+    v-if="session.isAuthenticated"
+    size="xs"
+    data-test="set-location"
+  >
     <template #label
       ><i class="fa-duotone fa-location-dot" />
       {{ t("labels.location.setLocation") }}</template
