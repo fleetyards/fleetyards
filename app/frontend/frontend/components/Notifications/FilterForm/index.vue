@@ -5,6 +5,7 @@ export default {
 </script>
 
 <script lang="ts" setup>
+import { useListFilterKeys } from "@/shared/components/FilteredList/filterKeys";
 import RadioList from "@/shared/components/base/RadioList/index.vue";
 import BaseSelect from "@/shared/components/base/Select/index.vue";
 import FormInput from "@/shared/components/base/FormInput/index.vue";
@@ -55,6 +56,8 @@ watch(
   },
   { deep: true },
 );
+
+useListFilterKeys(prefillFormValues);
 </script>
 
 <template>

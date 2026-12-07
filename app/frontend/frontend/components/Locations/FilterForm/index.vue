@@ -5,6 +5,7 @@ export default {
 </script>
 
 <script lang="ts" setup>
+import { useListFilterKeys } from "@/shared/components/FilteredList/filterKeys";
 import BaseSelect, {
   type BaseSelectParams,
 } from "@/shared/components/base/Select/index.vue";
@@ -119,6 +120,8 @@ const starmapValue = computed({
     };
   },
 });
+
+useListFilterKeys(prefillFormValues);
 </script>
 
 <template>

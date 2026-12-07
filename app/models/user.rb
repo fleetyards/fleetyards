@@ -153,6 +153,7 @@ class User < ApplicationRecord
   has_many :hangar_pledge_items, dependent: :delete_all
   has_many :hangar_plans, dependent: :destroy
   has_many :fleetchart_layouts, dependent: :destroy
+  has_many :saved_filters, dependent: :delete_all
   has_many :feedbacks, dependent: :destroy
   has_many :outfits, dependent: :destroy
   belongs_to :default_outfit, class_name: "Outfit", optional: true

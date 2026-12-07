@@ -332,6 +332,10 @@ zh-CN:
           attributes:
             base:
               layout_limit_reached: "最多可保存 %{count} 个布局"
+        saved_filter:
+          attributes:
+            base:
+              saved_filter_limit_reached: "最多可保存 %{count} 个筛选条件"
         hangar_plan:
           attributes:
             base:

@@ -5,6 +5,7 @@ export default {
 </script>
 
 <script lang="ts" setup>
+import { useListFilterKeys } from "@/shared/components/FilteredList/filterKeys";
 import FilterGroup from "@/shared/components/FilterGroup/index.vue";
 import { hasActiveFilters } from "@/shared/utils/Filters";
 import RadioList from "@/shared/components/base/RadioList/index.vue";
@@ -85,6 +86,8 @@ const { booleanOptions, priceOptions, pledgePriceOptions } = useFilterOptions();
 const { options: landingServiceOptions } = useLandingServiceIcons();
 const hasGroupFilters = (keys: string[]) =>
   hasActiveFilters(filters.value, keys);
+
+useListFilterKeys(prefillFormValues);
 </script>
 
 <template>

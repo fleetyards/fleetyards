@@ -5,6 +5,7 @@ export default {
 </script>
 
 <script lang="ts" setup>
+import { useListFilterKeys } from "@/shared/components/FilteredList/filterKeys";
 import { keptOptions } from "@/frontend/utils/Filters";
 import BaseSelect from "@/shared/components/base/Select/index.vue";
 import FormInput from "@/shared/components/base/FormInput/index.vue";
@@ -135,6 +136,8 @@ watch(weaponClasses, (options) => pruneToOptions("weaponClassIn", options), {
 watch(slots, (options) => pruneToOptions("slotIn", options), {
   immediate: true,
 });
+
+useListFilterKeys(prefillFormValues);
 </script>
 
 <template>

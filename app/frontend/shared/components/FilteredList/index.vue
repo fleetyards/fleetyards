@@ -12,11 +12,15 @@ import PaginatorAboveList from "@/shared/components/Paginator/AboveList/index.vu
 import Loader from "@/shared/components/Loader/index.vue";
 import Empty from "@/shared/components/Empty/index.vue";
 import { listFilterKey } from "@/shared/components/Empty/types";
+import { listFilterKeysKey } from "@/shared/components/FilteredList/filterKeys";
+import SavedFilters from "@/shared/components/FilteredList/SavedFilters/index.vue";
+import type { ListFilterFields } from "@/shared/utils/SavedFilters";
 import ServerError from "@/shared/components/ServerError/index.vue";
 import Forbidden from "@/shared/components/Forbidden/index.vue";
 import SubscriptionRequired from "@/shared/components/SubscriptionRequired/index.vue";
 import Offline from "@/shared/components/Offline/index.vue";
 import ClientError from "@/shared/components/ClientError/index.vue";
+import type { RouteLocationRaw } from "vue-router";
 import { useFiltersStore } from "@/shared/stores/filters";
 import { useFilters } from "@/shared/composables/useFilters";
 import { usePaginationStore } from "@/shared/stores/pagination";
@@ -242,15 +246,25 @@ const resettable = computed(() => hasResettableQuery.value);
 // cleared route.
 const filterFormReset = ref(false);
 
-const resetQuery = async () => {
+const withFreshFilterForm = async (change: () => Promise<unknown>) => {
   filterFormReset.value = true;
   await nextTick();
 
-  filtersStore.removeFilter(route.path);
-  await resetFilter();
+  await change();
 
   filterFormReset.value = false;
 };
+
+const resetQuery = () =>
+  withFreshFilterForm(async () => {
+    filtersStore.removeFilter(route.path);
+    await resetFilter();
+  });
+
+const router = useRouter();
+
+const navigateWithFreshFilterForm = (to: RouteLocationRaw) =>
+  withFreshFilterForm(() => router.push(to).catch(() => {}));
 
 // A page that runs its own filter composable knows its own ignore and view
 // keys, so its answer wins; the list's reading of the URL covers the rest.
@@ -258,6 +272,14 @@ provide(listFilterKey, {
   filtered: computed(() => props.isFilterSelected ?? routeFiltered.value),
   reset: resetQuery,
 });
+
+const filterFields = ref<ListFilterFields>();
+
+provide(listFilterKeysKey, (fields) => {
+  filterFields.value = fields;
+});
+
+const currentQuery = computed(() => getQuery());
 
 const emptyVisible = computed(() => {
   return !!(
@@ -362,6 +384,13 @@ const openFilters = () => {
               />
               <i v-else class="fa-regular fa-filter" />
             </Btn>
+            <SavedFilters
+              v-if="filterFields"
+              :fields="filterFields"
+              :current-query="currentQuery"
+              :view-keys="viewKeys"
+              :navigate="navigateWithFreshFilterForm"
+            />
             <slot name="actions-left" :records="records" />
           </div>
           <div class="filtered-list__selected-filters">

@@ -5,6 +5,7 @@ export default {
 </script>
 
 <script lang="ts" setup>
+import { useListFilterKeys } from "@/shared/components/FilteredList/filterKeys";
 import FormInput from "@/shared/components/base/FormInput/index.vue";
 import { useFilters } from "@/shared/composables/useFilters";
 import { useI18n } from "@/shared/composables/useI18n";
@@ -32,6 +33,8 @@ watch(
 );
 
 const label = computed(() => t("labels.filters.fleets.titleFilter"));
+
+useListFilterKeys(() => form.value);
 </script>
 
 <template>

@@ -333,6 +333,10 @@ en:
           attributes:
             base:
               layout_limit_reached: "can hold at most %{count} layouts"
+        saved_filter:
+          attributes:
+            base:
+              saved_filter_limit_reached: "can hold at most %{count} saved filters"
         hangar_plan:
           attributes:
             base:

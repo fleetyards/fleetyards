@@ -188,6 +188,9 @@ zh-CN:
     fleetchart_layouts:
       create: "无法保存布局"
       update: "无法更新布局"
+    saved_filters:
+      create: "无法保存筛选条件"
+      update: "无法更新筛选条件"
     hangar_plans:
       create: "无法创建计划。"
       update: "无法更新计划。"

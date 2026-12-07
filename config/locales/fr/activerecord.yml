@@ -332,6 +332,10 @@ fr:
           attributes:
             base:
               layout_limit_reached: "peut contenir au plus %{count} dispositions"
+        saved_filter:
+          attributes:
+            base:
+              saved_filter_limit_reached: "peut contenir au plus %{count} filtres enregistrés"
         hangar_plan:
           attributes:
             base:

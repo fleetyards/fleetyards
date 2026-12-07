@@ -14,6 +14,24 @@
         "weapons": "武器",
         "price": "價格",
         "ownership": "擁有情況"
+      },
+      "savedFilters": {
+        "title": "已儲存的篩選",
+        "save": "儲存目前的篩選",
+        "manage": "管理已儲存的篩選",
+        "rename": "重新命名",
+        "name": "名稱",
+        "confirmDelete": "刪除？",
+        "empty": "此清單尚無已儲存的篩選。",
+        "messages": {
+          "saved": "已儲存「%{name}」",
+          "saveFailed": "無法儲存篩選條件。",
+          "deleteFailed": "無法刪除篩選條件。",
+          "dropped": {
+            "one": "此組合中有 %{count} 個篩選條件已不存在，已略過。",
+            "other": "此組合中有 %{count} 個篩選條件已不存在，已略過。"
+          }
+        }
       }
     }
   }
