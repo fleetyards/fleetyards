@@ -19,6 +19,7 @@ import Heading from "@/shared/components/base/Heading/index.vue";
 import BodyColumns from "@/frontend/components/Locations/BodyColumns/index.vue";
 import ContentsList from "@/frontend/components/Locations/Contents/index.vue";
 import LocationResources from "@/frontend/components/Locations/Resources/index.vue";
+import LocationDeposits from "@/frontend/components/Locations/Deposits/index.vue";
 import LocationFacilities from "@/frontend/components/Locations/Facilities/index.vue";
 import StarmapFacts from "@/frontend/components/Locations/StarmapFacts/index.vue";
 import SystemStrip from "@/frontend/components/Locations/SystemStrip/index.vue";
@@ -37,6 +38,7 @@ import {
   useGameMissions,
   useLocation,
   useLocationContents,
+  useLocationDeposits,
   useLocationPeople,
   useHangarStarmap,
   useLocationShops,
@@ -57,6 +59,10 @@ const loaded = computed(() => !!locationId.value);
 // The system the place is in, as its bodies: drawn at the top of every page
 // so a reader always sees where they are.
 const { data: tree } = useLocationTree(slug, { query: { enabled: loaded } });
+
+const { data: deposits } = useLocationDeposits(slug, {
+  query: { enabled: loaded },
+});
 
 // A system or its star reads as the whole system laid out; anything else as
 // the place, with the strip shrunk to a header above it.
@@ -486,6 +492,13 @@ watch(
               variant="slim"
             >
               <LocationResources :groups="location.resources" />
+            </MetricsCard>
+            <MetricsCard
+              v-if="deposits?.length"
+              :title="t('labels.location.mining')"
+              variant="slim"
+            >
+              <LocationDeposits :deposits="deposits" />
             </MetricsCard>
 
             <MetricsCard :title="t('labels.location.starmap')" variant="slim">
