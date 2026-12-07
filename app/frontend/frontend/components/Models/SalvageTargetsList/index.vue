@@ -64,6 +64,16 @@ watch(
   { immediate: true },
 );
 
+// A group nothing falls into has no button: an arm whose fracture field is
+// smaller than its disintegration field never fractures anything first.
+const groups = computed(() => actions.filter((action) => counts.value[action]));
+
+const summaryKey = computed(() =>
+  counts.value[SalvageActionEnum.FRACTURE]
+    ? "labels.salvageMetrics.reachSummary"
+    : "labels.salvageMetrics.reachSummaryWhole",
+);
+
 const visibleTargets = computed(() =>
   targets.value.filter((target) => target.action === selected.value),
 );
@@ -102,7 +112,7 @@ const columns = computed<BaseTableCol<ModelSalvageTarget>[]>(() => [
       <template #resolved>
         <p class="salvage-targets__summary">
           {{
-            t("labels.salvageMetrics.reachSummary", {
+            t(summaryKey, {
               disintegrate: counts[SalvageActionEnum.DISINTEGRATE],
               fracture: counts[SalvageActionEnum.FRACTURE],
               total: targets.length,
@@ -122,7 +132,7 @@ const columns = computed<BaseTableCol<ModelSalvageTarget>[]>(() => [
         <div class="salvage-targets__filter">
           <BtnGroup segmented>
             <Btn
-              v-for="action in actions"
+              v-for="action in groups"
               :key="action"
               :active="selected === action"
               :data-test="`salvage-targets-${action}`"

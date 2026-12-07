@@ -1834,6 +1834,7 @@
         "salvagedByHint": "Hull radius %{radius}. Times are one pass at the base rate, before the field is aligned.",
         "reachTitle": "Salvage Reach",
         "reachSummary": "Disintegrates %{disintegrate} of %{total} hulls whole and fractures %{fracture} more.",
+        "reachSummaryWhole": "Disintegrates %{disintegrate} of %{total} hulls whole.",
         "reachLimits": "Disintegration up to %{disintegration} radius, fracture up to %{fracture}.",
         "ship": "Ship",
         "hullRadius": "Hull Radius",

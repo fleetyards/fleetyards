@@ -1834,6 +1834,7 @@
         "salvagedByHint": "Radio del casco %{radius}. Los tiempos son una pasada a ritmo base, sin alinear el campo.",
         "reachTitle": "Alcance de recuperación",
         "reachSummary": "Desintegra %{disintegrate} de %{total} cascos enteros y fractura %{fracture} más.",
+        "reachSummaryWhole": "Desintegra %{disintegrate} de %{total} cascos enteros.",
         "reachLimits": "Desintegración hasta %{disintegration} de radio, fractura hasta %{fracture}.",
         "ship": "Nave",
         "hullRadius": "Radio del casco",

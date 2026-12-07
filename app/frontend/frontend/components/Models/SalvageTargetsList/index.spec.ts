@@ -108,4 +108,26 @@ describe("ModelsSalvageTargetsList", () => {
 
     expect(wrapper.text()).toContain("Cutlass");
   });
+
+  it("leaves out a group nothing falls into", async () => {
+    targets.value = [
+      {
+        slug: "pisces",
+        name: "Pisces",
+        hullRadius: 7,
+        action: "disintegrate",
+        seconds: 25.5,
+      },
+    ];
+
+    const wrapper = await mount();
+
+    expect(
+      wrapper.find('[data-test="salvage-targets-disintegrate"]').exists(),
+    ).toBe(true);
+    expect(
+      wrapper.find('[data-test="salvage-targets-fracture"]').exists(),
+    ).toBe(false);
+    expect(wrapper.text()).toContain("Disintegrates 1 of 1 hulls whole.");
+  });
 });

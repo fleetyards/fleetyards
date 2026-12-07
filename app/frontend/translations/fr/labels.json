@@ -1834,6 +1834,7 @@
         "salvagedByHint": "Rayon de coque %{radius}. Les durées valent pour un passage au rythme de base, sans alignement du champ.",
         "reachTitle": "Portée de récupération",
         "reachSummary": "Désintègre %{disintegrate} coques sur %{total} d'un seul tenant et en fracture %{fracture} de plus.",
+        "reachSummaryWhole": "Désintègre %{disintegrate} coques sur %{total} d'un seul tenant.",
         "reachLimits": "Désintégration jusqu'à %{disintegration} de rayon, fracture jusqu'à %{fracture}.",
         "ship": "Vaisseau",
         "hullRadius": "Rayon de coque",
