@@ -28,7 +28,6 @@ const sourceLabel = (material: ModelSalvageMaterial) =>
   isScraping(material)
     ? t("labels.salvageMetrics.materialSources.scraping")
     : t("labels.salvageMetrics.materialSources.disintegration");
-
 </script>
 
 <template>

@@ -37,8 +37,7 @@ const vulture: ModelSalvageShip = {
 const target = (
   action: SalvageActionEnum,
   seconds: number | null,
-): ModelSalvageTarget =>
-  ({ action, seconds }) as unknown as ModelSalvageTarget;
+): ModelSalvageTarget => ({ action, seconds }) as unknown as ModelSalvageTarget;
 
 const mount = async (
   salvager: ModelSalvageShip,
@@ -53,10 +52,8 @@ const mount = async (
   });
 };
 
-const tileText = (
-  wrapper: Awaited<ReturnType<typeof mount>>,
-  key: string,
-) => wrapper.find(`[data-test="salvage-tile-${key}"]`).text();
+const tileText = (wrapper: Awaited<ReturnType<typeof mount>>, key: string) =>
+  wrapper.find(`[data-test="salvage-tile-${key}"]`).text();
 
 describe("SalvageSummary", () => {
   it("counts the hulls per action and spans the pass times", async () => {

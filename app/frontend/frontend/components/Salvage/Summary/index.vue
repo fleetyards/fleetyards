@@ -44,7 +44,9 @@ const reach = computed(() =>
 // first, so its tile says why it reads zero rather than leaving the reader to
 // work it out from two radii.
 const fractureSub = computed(() =>
-  fracture.value && disintegration.value && fracture.value <= disintegration.value
+  fracture.value &&
+  disintegration.value &&
+  fracture.value <= disintegration.value
     ? t("labels.salvageMetrics.tileFractureInside", {
         radius: radius(fracture.value),
       })
