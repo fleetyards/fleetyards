@@ -90,7 +90,7 @@ class Ore < ApplicationRecord
   # The rocks that carry this ore in the build being read, richest first.
   def current_deposit_ores(source = ::Deposit.served_source)
     deposit_ores.current(source)
-      .includes(deposit_build: [:deposit, {spawns: :location}])
+      .includes(deposit_build: [:deposit, {spawns: {location: [:build, :last_build, :parent]}}])
       .order(max_percentage: :desc)
   end
 
