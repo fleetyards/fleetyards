@@ -277,6 +277,8 @@ module ScData
       create(:game_mission, version: VERSION)
       create(:location, version: VERSION)
       create(:faction, version: VERSION)
+      create(:ore, version: VERSION)
+      create(:deposit_build, version: VERSION)
     end
 
     private def stub_remote_checksum(checksum, environment: ENVIRONMENT)

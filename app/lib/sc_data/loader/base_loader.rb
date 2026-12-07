@@ -34,7 +34,8 @@ module ScData
           ::ScData::Loader::BlueprintsLoader,
           ::ScData::Loader::LocationsLoader,
           ::ScData::Loader::GameMissionsLoader,
-          ::ScData::Loader::FactionsLoader
+          ::ScData::Loader::FactionsLoader,
+          ::ScData::Loader::MiningLoader
         ]
       end
 

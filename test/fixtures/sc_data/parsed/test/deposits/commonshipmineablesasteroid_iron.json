@@ -1,0 +1,104 @@
+{
+  "key": "commonshipmineablesasteroid_iron",
+  "sc_ref": "ece23c39-ebb8-4a72-871b-5413e70619bf",
+  "name": "Iron (Ore)",
+  "category": "ship",
+  "setting": "asteroid",
+  "minimum_distinct_elements": 2,
+  "parts": [
+    {
+      "ore_key": "iron_ore",
+      "min_percentage": 9.7,
+      "max_percentage": 15.7,
+      "probability": 1.0,
+      "quality_scale": 1.0
+    },
+    {
+      "ore_key": "iron_ore",
+      "min_percentage": 34.3,
+      "max_percentage": 84.3,
+      "probability": 1.0,
+      "quality_scale": 0.49
+    }
+  ],
+  "spawns": [
+    {
+      "provider_key": "asteroidcluster_low_yield",
+      "location_sc_key": "asteroidcluster_low_yield",
+      "name": null,
+      "share": 0.196
+    },
+    {
+      "provider_key": "asteroidcluster_medium_yield",
+      "location_sc_key": "asteroidcluster_medium_yield",
+      "name": null,
+      "share": 0.196
+    },
+    {
+      "provider_key": "hpp_aaronhalo",
+      "location_sc_key": "aaronhalo",
+      "name": "Aaron Halo",
+      "share": 0.103
+    },
+    {
+      "provider_key": "hpp_lagrange_b",
+      "location_sc_key": "lagrange_b",
+      "name": null,
+      "share": 0.179
+    },
+    {
+      "provider_key": "hpp_lagrange_d",
+      "location_sc_key": "lagrange_d",
+      "name": null,
+      "share": 0.179
+    },
+    {
+      "provider_key": "hpp_lagrange_e",
+      "location_sc_key": "lagrange_e",
+      "name": null,
+      "share": 0.179
+    },
+    {
+      "provider_key": "hpp_lagrange_g",
+      "location_sc_key": "lagrange_g",
+      "name": null,
+      "share": 0.179
+    },
+    {
+      "provider_key": "hpp_lagrange_occupied",
+      "location_sc_key": "lagrange_occupied",
+      "name": null,
+      "share": 0.179
+    },
+    {
+      "provider_key": "hpp_nyx_glaciemring",
+      "location_sc_key": "nyx_glaciemring",
+      "name": null,
+      "share": 0.2075
+    },
+    {
+      "provider_key": "hpp_pyro_akirocluster",
+      "location_sc_key": "pyro_akirocluster",
+      "name": null,
+      "share": 0.148
+    },
+    {
+      "provider_key": "hpp_pyro_warm01",
+      "location_sc_key": "pyro_warm01",
+      "name": null,
+      "share": 0.268
+    },
+    {
+      "provider_key": "hpp_pyro_warm02",
+      "location_sc_key": "pyro_warm02",
+      "name": null,
+      "share": 0.268
+    },
+    {
+      "provider_key": "hpp_stanton2c_belt",
+      "location_sc_key": "stanton2c_belt",
+      "name": null,
+      "share": 0.205
+    }
+  ]
+}
