@@ -120,8 +120,8 @@ const isMetric = computed(() => props.tone === PanelHeadingTonesEnum.METRIC);
    deleted PanelShadow component did from inside the panel body. */
 .panel-heading--top {
   @apply items-start;
-  border-top-left-radius: var(--radius-surface-inner, 14px);
-  border-top-right-radius: var(--radius-surface-inner, 14px);
+  border-top-left-radius: var(--panel-inner-radius, 14px);
+  border-top-right-radius: var(--panel-inner-radius, 14px);
   /* Held through the middle rather than fading immediately: a heading that
      carries a subtitle as well as a title had nothing left under the second
      line, and a bright hull swallowed it. */
@@ -135,8 +135,8 @@ const isMetric = computed(() => props.tone === PanelHeadingTonesEnum.METRIC);
 
 .panel-heading--bottom {
   @apply items-end;
-  border-bottom-left-radius: var(--radius-surface-inner, 14px);
-  border-bottom-right-radius: var(--radius-surface-inner, 14px);
+  border-bottom-left-radius: var(--panel-inner-radius, 14px);
+  border-bottom-right-radius: var(--panel-inner-radius, 14px);
   background: linear-gradient(to top, rgb(0 0 0 / 0.8), transparent);
 }
 
@@ -196,6 +196,8 @@ const isMetric = computed(() => props.tone === PanelHeadingTonesEnum.METRIC);
 
 .panel-heading--divider {
   border-bottom: 1px solid var(--color-edge-soft, rgb(122 130 136 / 0.28));
+  border-top-left-radius: var(--panel-inner-radius, 14px);
+  border-top-right-radius: var(--panel-inner-radius, 14px);
   background: rgb(0 0 0 / 0.12);
 }
 

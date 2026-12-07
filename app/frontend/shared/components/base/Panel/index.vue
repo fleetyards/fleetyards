@@ -99,6 +99,8 @@ const hasInner = computed(
  */
 .panel {
   @apply relative bg-surface rounded-surface border-2 border-edge text-text;
+  /* Read by children that paint up to the frame, such as a divider heading. */
+  --panel-inner-radius: var(--radius-surface-inner, 14px);
   box-shadow: var(--shadow-surface, 0 6px 18px -12px rgb(0 0 0 / 0.8));
   /* Was $transition-base-speed - 500ms on border-color alone felt broken. */
   transition: border-color 150ms ease;
@@ -186,6 +188,7 @@ const hasInner = computed(
 
 .panel--slim {
   @apply rounded-surface-slim border;
+  --panel-inner-radius: calc(var(--radius-surface-slim, 12px) - 1px);
   box-shadow: var(--shadow-surface-slim, 0 6px 20px -14px rgb(0 0 0 / 0.9));
 }
 
