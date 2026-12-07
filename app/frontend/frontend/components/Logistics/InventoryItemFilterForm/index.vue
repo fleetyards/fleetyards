@@ -5,6 +5,7 @@ export default {
 </script>
 
 <script lang="ts" setup>
+import { useListFilterKeys } from "@/shared/components/FilteredList/filterKeys";
 import BaseSelect from "@/shared/components/base/Select/index.vue";
 import FormInput from "@/shared/components/base/FormInput/index.vue";
 import { InputTypesEnum } from "@/shared/components/base/FormInput/types";
@@ -55,6 +56,8 @@ const handleSubmit = () => {
 };
 
 defineExpose({ isFilterSelected });
+
+useListFilterKeys(prefillFormValues);
 </script>
 
 <template>

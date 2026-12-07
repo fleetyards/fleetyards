@@ -5,6 +5,7 @@ export default {
 </script>
 
 <script lang="ts" setup>
+import { useListFilterKeys } from "@/shared/components/FilteredList/filterKeys";
 import BaseSelect from "@/shared/components/base/Select/index.vue";
 import RadioList from "@/shared/components/base/RadioList/index.vue";
 import FormCheckbox from "@/shared/components/base/FormCheckbox/index.vue";
@@ -140,6 +141,8 @@ const stateOptions: FilterOption[] = [
     value: "declined",
   },
 ];
+
+useListFilterKeys(() => form.value);
 </script>
 
 <template>

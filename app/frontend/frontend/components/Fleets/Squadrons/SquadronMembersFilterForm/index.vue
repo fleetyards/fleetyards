@@ -5,6 +5,7 @@ export default {
 </script>
 
 <script lang="ts" setup>
+import { useListFilterKeys } from "@/shared/components/FilteredList/filterKeys";
 import FormInput from "@/shared/components/base/FormInput/index.vue";
 import FormDatePicker from "@/shared/components/base/FormDatePicker/index.vue";
 import Btn from "@/shared/components/base/Btn/index.vue";
@@ -39,6 +40,8 @@ const setupForm = () => {
 watch(filters, setupForm, { deep: true, immediate: true });
 
 watch(form, () => filter(form.value), { deep: true });
+
+useListFilterKeys(() => form.value);
 </script>
 
 <template>

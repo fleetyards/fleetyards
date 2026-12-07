@@ -5,6 +5,7 @@ export default {
 </script>
 
 <script lang="ts" setup>
+import { useListFilterKeys } from "@/shared/components/FilteredList/filterKeys";
 import BaseSelect from "@/shared/components/base/Select/index.vue";
 import { useI18n } from "@/shared/composables/useI18n";
 import { useTransferFilters } from "@/frontend/composables/useTransferFilters";
@@ -42,6 +43,8 @@ watch(
   () => filter(form.value),
   { deep: true },
 );
+
+useListFilterKeys(() => form.value);
 
 defineExpose({ isFilterSelected, resetFilter });
 </script>

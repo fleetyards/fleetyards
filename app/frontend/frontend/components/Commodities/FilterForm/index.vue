@@ -5,6 +5,7 @@ export default {
 </script>
 
 <script lang="ts" setup>
+import { useListFilterKeys } from "@/shared/components/FilteredList/filterKeys";
 import BaseSelect from "@/shared/components/base/Select/index.vue";
 import FormInput from "@/shared/components/base/FormInput/index.vue";
 import FormToggle from "@/shared/components/base/FormToggle/index.vue";
@@ -60,6 +61,8 @@ const handleSubmit = () => {
 };
 
 const { data: types } = useCommodityTypesFilters();
+
+useListFilterKeys(prefillFormValues);
 </script>
 
 <template>

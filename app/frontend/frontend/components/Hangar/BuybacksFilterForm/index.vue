@@ -5,6 +5,7 @@ export default {
 </script>
 
 <script lang="ts" setup>
+import { useListFilterKeys } from "@/shared/components/FilteredList/filterKeys";
 import BaseSelect from "@/shared/components/base/Select/index.vue";
 import FormInput from "@/shared/components/base/FormInput/index.vue";
 import Btn from "@/shared/components/base/Btn/index.vue";
@@ -105,6 +106,8 @@ const kindOptions = computed(() =>
     label: t(`labels.buybacks.kinds.${kind}`),
   })),
 );
+
+useListFilterKeys(prefillFormValues);
 </script>
 
 <template>
