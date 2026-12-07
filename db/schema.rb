@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_06_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "hstore"
   enable_extension "pg_catalog.plpgsql"
@@ -585,6 +585,55 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_120000) do
   end
 
   create_table "data_migrations", primary_key: "version", id: :string, force: :cascade do |t|
+  end
+
+  create_table "deposit_builds", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "deposit_id", null: false
+    t.string "environment", null: false
+    t.string "version", null: false
+    t.string "name"
+    t.string "category"
+    t.string "setting"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["deposit_id", "environment", "version"], name: "index_deposit_builds_on_deposit_id_and_environment_and_version", unique: true
+    t.index ["deposit_id"], name: "index_deposit_builds_on_deposit_id"
+    t.index ["environment", "version"], name: "index_deposit_builds_on_environment_and_version"
+  end
+
+  create_table "deposit_ores", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "deposit_build_id", null: false
+    t.uuid "ore_id", null: false
+    t.decimal "min_percentage", precision: 7, scale: 3, null: false
+    t.decimal "max_percentage", precision: 7, scale: 3, null: false
+    t.integer "position", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["deposit_build_id", "ore_id"], name: "index_deposit_ores_on_deposit_build_id_and_ore_id", unique: true
+    t.index ["ore_id"], name: "index_deposit_ores_on_ore_id"
+  end
+
+  create_table "deposit_spawns", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "deposit_build_id", null: false
+    t.uuid "location_id"
+    t.string "provider_key", null: false
+    t.string "name"
+    t.decimal "share", precision: 7, scale: 4, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["deposit_build_id"], name: "index_deposit_spawns_on_deposit_build_id"
+    t.index ["location_id"], name: "index_deposit_spawns_on_location_id"
+  end
+
+  create_table "deposits", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "sc_ref", null: false
+    t.string "sc_key", null: false
+    t.string "name"
+    t.string "version"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["sc_key"], name: "index_deposits_on_sc_key", unique: true
+    t.index ["sc_ref"], name: "index_deposits_on_sc_ref", unique: true
   end
 
   create_table "discord_event_subscriptions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -3083,6 +3132,40 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_120000) do
     t.index ["user_id"], name: "index_omniauth_connections_on_user_id"
   end
 
+  create_table "ore_builds", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "ore_id", null: false
+    t.string "environment", null: false
+    t.string "version", null: false
+    t.string "name"
+    t.decimal "instability", precision: 15, scale: 4
+    t.decimal "resistance", precision: 15, scale: 4
+    t.decimal "optimal_window_midpoint", precision: 15, scale: 4
+    t.decimal "optimal_window_randomness", precision: 15, scale: 4
+    t.decimal "optimal_window_thinness", precision: 15, scale: 4
+    t.decimal "explosion_multiplier", precision: 15, scale: 4
+    t.decimal "cluster_factor", precision: 15, scale: 4
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["environment", "version"], name: "index_ore_builds_on_environment_and_version"
+    t.index ["ore_id", "environment", "version"], name: "index_ore_builds_on_ore_id_and_environment_and_version", unique: true
+    t.index ["ore_id"], name: "index_ore_builds_on_ore_id"
+  end
+
+  create_table "ores", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "sc_ref", null: false
+    t.string "sc_key", null: false
+    t.string "slug", null: false
+    t.string "name"
+    t.string "version"
+    t.uuid "commodity_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["commodity_id"], name: "index_ores_on_commodity_id"
+    t.index ["sc_key"], name: "index_ores_on_sc_key", unique: true
+    t.index ["sc_ref"], name: "index_ores_on_sc_ref", unique: true
+    t.index ["slug"], name: "index_ores_on_slug", unique: true
+  end
+
   create_table "outfit_items", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "outfit_id", null: false
     t.uuid "equipment_id", null: false
@@ -3763,6 +3846,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_120000) do
   add_foreign_key "component_build_changes", "components", on_delete: :cascade
   add_foreign_key "component_builds", "components", on_delete: :cascade
   add_foreign_key "component_hardpoint_transforms", "components", on_delete: :cascade
+  add_foreign_key "deposit_builds", "deposits", on_delete: :cascade
+  add_foreign_key "deposit_ores", "deposit_builds", on_delete: :cascade
+  add_foreign_key "deposit_ores", "ores", on_delete: :cascade
+  add_foreign_key "deposit_spawns", "deposit_builds", on_delete: :cascade
+  add_foreign_key "deposit_spawns", "locations", on_delete: :nullify
   add_foreign_key "discord_member_reads", "fleets"
   add_foreign_key "dock_additions", "docks", on_delete: :cascade
   add_foreign_key "dock_additions", "models", on_delete: :cascade
@@ -3989,6 +4077,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_120000) do
   add_foreign_key "oauth_access_tokens", "users", column: "resource_owner_id"
   add_foreign_key "oauth_openid_requests", "oauth_access_grants", column: "access_grant_id", on_delete: :cascade
   add_foreign_key "omniauth_connections", "users"
+  add_foreign_key "ore_builds", "ores", on_delete: :cascade
+  add_foreign_key "ores", "commodities", on_delete: :nullify
   add_foreign_key "outfit_items", "equipment"
   add_foreign_key "outfit_items", "outfits", on_delete: :cascade
   add_foreign_key "outfit_stored_items", "equipment"

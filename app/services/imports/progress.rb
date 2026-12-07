@@ -10,7 +10,7 @@ module Imports
     STEPS = %w[
       fetch_tree
       manufacturers items models model_modules commodities
-      equipment blueprints locations game_missions factions
+      equipment blueprints locations game_missions factions mining
       ship_views item_views character_bodies character_assets loading_screens
     ].freeze
 

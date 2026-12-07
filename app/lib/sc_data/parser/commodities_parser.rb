@@ -1,6 +1,12 @@
 module ScData
   module Parser
     class CommoditiesParser < ScData::Parser::BaseParser
+      # Refuel and rearm goods — the nine sized ship ammunition supplies, the
+      # two countermeasures, EVA fuel — are bought by volume and hauled in
+      # generic containers, so they have no crate entity and appear in neither
+      # tree. The resource database is the only place they are named.
+      include ScData::Parser::ResourceDatabase
+
       NAME_PREFIX = "items_commodities_"
       TYPE_PREFIX = "items_commodities_type_"
 
@@ -14,18 +20,6 @@ module ScData
       # here so that the one drug the game lets you take is not the only
       # consumable commodity filed as inedible.
       SOURCE_PATHS = [CANONICAL_PATH, "entities/scitem/carryables", "entities/scitem/consumables"]
-
-      # Refuel and rearm goods — the nine sized ship ammunition supplies, the
-      # two countermeasures, EVA fuel — are bought by volume and hauled in
-      # generic containers, so they have no crate entity and appear in neither
-      # tree. This database is the only place they are named.
-      RESOURCE_TYPES_PATH = "resourcetypedatabase/resourcetypedatabase.records.xml"
-
-      # It also holds the label for each group of resources, under the same
-      # "items_commodities_type_*" keys the crates use for theirs. The record
-      # type is what separates a good from the name of a category of them.
-      RESOURCE_TYPE = "ResourceType"
-      RESOURCE_TYPE_GROUP = "ResourceTypeGroup"
 
       # A handful of commodities are named after their own type key. Most are
       # real products (RMC, HPMC, the two fuels); these two are the generic
@@ -229,16 +223,6 @@ module ScData
 
       private def resource_references(values)
         Array.wrap(values.dig("resources", "Reference")).filter_map { |reference| value_or_nil(reference["value"]) }
-      end
-
-      private def resource_database
-        @resource_database ||= begin
-          root = Hash.from_xml(File.read("#{import_path}/#{RESOURCE_TYPES_PATH}")).values.first
-
-          root.is_a?(Hash) ? root.each_value.flat_map { |values| Array.wrap(values) }.select { |values| values.is_a?(Hash) } : []
-        rescue Errno::ENOENT
-          []
-        end
       end
 
       private def parse_commodity(sc_key, record)

@@ -417,7 +417,8 @@
         "blueprints": "藍圖",
         "missions": "任務",
         "equipment": "裝備",
-        "factions": "勢力"
+        "factions": "勢力",
+        "ores": "礦石"
       },
       "equipment": {
         "index": "裝備"

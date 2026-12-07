@@ -60,6 +60,7 @@
           "harvestables": "Récoltables",
           "creatures": "Créatures"
         },
+        "mining": "Minage",
         "resources": "Ressources",
         "moonsBadge": "Lunes",
         "planets": "Planètes",
@@ -373,6 +374,7 @@
             "locations": "Lieux",
             "game_missions": "Missions",
             "factions": "Factions",
+            "mining": "Minage",
             "ship_views": "Vues des vaisseaux",
             "item_views": "Vues des objets",
             "character_bodies": "Corps des personnages",
@@ -4627,6 +4629,7 @@
         "pieceVolume": "Volume par pièce (SCU)",
         "consumable": "Consommable",
         "refinesInto": "Se raffine en",
+        "mining": "Minage",
         "refinedFrom": "Raffiné à partir de",
         "availability": {
           "retired": "Les prix sont suivis pour la version sur laquelle se trouve le catalogue, et cette marchandise n'y figure pas.",
@@ -5455,6 +5458,33 @@
         "vehicle": "Ton vaisseau",
         "hasPlaque": "a une plaque",
         "captainInfo": "Le nom que la plaque donne comme capitaine du vaisseau."
+      },
+      "ore": {
+        "name": "Minerai",
+        "category": "Extrait avec",
+        "allCategories": "Tous",
+        "categories": {
+          "ship": "Vaisseau",
+          "vehicle": "Véhicule",
+          "hand": "À la main"
+        },
+        "settings": {
+          "asteroid": "Astéroïde",
+          "surface": "Surface"
+        },
+        "properties": "Propriétés",
+        "resistance": "Résistance",
+        "instability": "Instabilité",
+        "optimalWindow": "Fenêtre optimale",
+        "optimalWindowValue": "%{midpoint} ± %{randomness}",
+        "optimalWindowThinness": "Étroitesse de la fenêtre",
+        "explosionMultiplier": "Multiplicateur d'explosion",
+        "clusterFactor": "Facteur de regroupement",
+        "commodity": "Vendu comme",
+        "deposits": "Roches",
+        "depositsHint": "Les roches qui le contiennent et la part de chaque roche qu'il représente. Chaque lieu indique la part de cette roche parmi celles qu'on y trouve avec cet outil.",
+        "shareRange": "%{min}–%{max}",
+        "noSpawns": "Uniquement dans des champs d'astéroïdes que le jeu ne nomme pas."
       },
       "faction": {
         "name": "Faction",

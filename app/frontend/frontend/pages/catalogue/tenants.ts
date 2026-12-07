@@ -5,6 +5,7 @@ import { routes as componentsRoutes } from "@/frontend/pages/components/routes";
 import { routes as equipmentRoutes } from "@/frontend/pages/equipment/routes";
 import { routes as factionsRoutes } from "@/frontend/pages/factions/routes";
 import { routes as missionsRoutes } from "@/frontend/pages/missions/routes";
+import { routes as oresRoutes } from "@/frontend/pages/ores/routes";
 
 export type CatalogueTenant = {
   // The segment under `/catalogue/`, and the `nav.catalogue.*` key.
@@ -60,6 +61,14 @@ export const CATALOGUE_TENANTS: CatalogueTenant[] = [
     detailRoutes: ["commodity"],
     component: () => import("@/frontend/pages/commodities.vue"),
     children: commoditiesRoutes,
+  },
+  {
+    key: "ores",
+    icon: "fa-duotone fa-gem",
+    listRoute: "ores",
+    detailRoutes: ["ore"],
+    component: () => import("@/frontend/pages/ores.vue"),
+    children: oresRoutes,
   },
   {
     key: "missions",

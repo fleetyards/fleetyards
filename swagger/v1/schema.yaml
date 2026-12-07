@@ -19415,6 +19415,35 @@ paths:
           "$ref": "#/components/responses/SchemaValidationError"
     parameters:
     - "$ref": "#/components/parameters/ScDataSourceParameter"
+  "/locations/{slug}/deposits":
+    get:
+      summary: Location deposits
+      tags:
+      - Locations
+      operationId: locationDeposits
+      parameters:
+      - name: slug
+        in: path
+        schema:
+          type: string
+        required: true
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/LocationDepositsList"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+    parameters:
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
   "/locations/{slug}/people":
     get:
       summary: Location people
@@ -22307,6 +22336,58 @@ paths:
                 "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
+  "/ores":
+    get:
+      summary: Ores
+      tags:
+      - Ores
+      operationId: ores
+      parameters:
+      - name: category
+        in: query
+        schema:
+          "$ref": "#/components/schemas/MiningCategoryEnum"
+        required: false
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/OresList"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+    parameters:
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+  "/ores/{slug}":
+    get:
+      summary: Ore detail
+      tags:
+      - Ores
+      operationId: ore
+      parameters:
+      - name: slug
+        in: path
+        schema:
+          type: string
+        required: true
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/OreDetail"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+    parameters:
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
   "/otp/disable":
     post:
       summary: Disable OTP Setup
@@ -48801,6 +48882,52 @@ components:
       - count
       - entries
       title: LocationContentsGroup
+    LocationDeposit:
+      type: object
+      properties:
+        name:
+          type: string
+        category:
+          "$ref": "#/components/schemas/MiningCategoryEnum"
+        setting:
+          "$ref": "#/components/schemas/NullableDepositSettingEnum"
+        share:
+          type: number
+        ores:
+          type: array
+          items:
+            "$ref": "#/components/schemas/LocationDepositOre"
+      additionalProperties: false
+      required:
+      - name
+      - category
+      - setting
+      - share
+      - ores
+      title: LocationDeposit
+    LocationDepositOre:
+      type: object
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+        minPercentage:
+          type: number
+        maxPercentage:
+          type: number
+      additionalProperties: false
+      required:
+      - slug
+      - name
+      - minPercentage
+      - maxPercentage
+      title: LocationDepositOre
+    LocationDepositsList:
+      type: array
+      items:
+        "$ref": "#/components/schemas/LocationDeposit"
+      title: LocationDepositsList
     LocationFacilities:
       type: object
       properties:
@@ -49660,6 +49787,17 @@ components:
           "$ref": "#/components/schemas/Pagination"
       additionalProperties: false
       title: Meta
+    MiningCategoryEnum:
+      type: string
+      enum:
+      - ship
+      - vehicle
+      - hand
+      x-enumNames:
+      - SHIP
+      - VEHICLE
+      - HAND
+      title: MiningCategoryEnum
     Mission:
       type: object
       properties:
@@ -53469,6 +53607,19 @@ components:
       - name
       - slug
       title: NullableCommodityRef
+    NullableDepositSettingEnum:
+      type:
+      - string
+      - 'null'
+      enum:
+      - asteroid
+      - surface
+      -
+      x-enumNames:
+      - ASTEROID
+      - SURFACE
+      - 'NULL'
+      title: NullableDepositSettingEnum
     NullableFleetActivityEnum:
       type:
       - string
@@ -54660,6 +54811,156 @@ components:
       - CITIZENID
       - PATREON
       title: OmniauthProviderEnum
+    Ore:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        name:
+          type: string
+        categories:
+          type: array
+          items:
+            "$ref": "#/components/schemas/MiningCategoryEnum"
+        resistance:
+          type:
+          - number
+          - 'null'
+        instability:
+          type:
+          - number
+          - 'null'
+        commodity:
+          anyOf:
+          - "$ref": "#/components/schemas/LocationResourceCommodity"
+          - type: 'null'
+      additionalProperties: false
+      required:
+      - id
+      - slug
+      - name
+      - categories
+      - resistance
+      - instability
+      - commodity
+      title: Ore
+    OreDeposit:
+      type: object
+      properties:
+        name:
+          type: string
+        category:
+          "$ref": "#/components/schemas/MiningCategoryEnum"
+        setting:
+          "$ref": "#/components/schemas/NullableDepositSettingEnum"
+        minPercentage:
+          type: number
+        maxPercentage:
+          type: number
+        spawns:
+          type: array
+          items:
+            "$ref": "#/components/schemas/OreSpawn"
+      additionalProperties: false
+      required:
+      - name
+      - category
+      - setting
+      - minPercentage
+      - maxPercentage
+      - spawns
+      title: OreDeposit
+    OreDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        name:
+          type: string
+        categories:
+          type: array
+          items:
+            "$ref": "#/components/schemas/MiningCategoryEnum"
+        resistance:
+          type:
+          - number
+          - 'null'
+        instability:
+          type:
+          - number
+          - 'null'
+        commodity:
+          anyOf:
+          - "$ref": "#/components/schemas/LocationResourceCommodity"
+          - type: 'null'
+        optimalWindowMidpoint:
+          type:
+          - number
+          - 'null'
+        optimalWindowRandomness:
+          type:
+          - number
+          - 'null'
+        optimalWindowThinness:
+          type:
+          - number
+          - 'null'
+        explosionMultiplier:
+          type:
+          - number
+          - 'null'
+        clusterFactor:
+          type:
+          - number
+          - 'null'
+        deposits:
+          type: array
+          items:
+            "$ref": "#/components/schemas/OreDeposit"
+      additionalProperties: false
+      required:
+      - id
+      - slug
+      - name
+      - categories
+      - resistance
+      - instability
+      - commodity
+      - optimalWindowMidpoint
+      - optimalWindowRandomness
+      - optimalWindowThinness
+      - explosionMultiplier
+      - clusterFactor
+      - deposits
+      title: OreDetail
+    OreSpawn:
+      type: object
+      properties:
+        name:
+          type: string
+        location:
+          anyOf:
+          - "$ref": "#/components/schemas/LocationLink"
+          - type: 'null'
+        share:
+          type: number
+      additionalProperties: false
+      required:
+      - name
+      - location
+      - share
+      title: OreSpawn
+    OresList:
+      type: array
+      items:
+        "$ref": "#/components/schemas/Ore"
+      title: OresList
     OtpBackupCodes:
       type: object
       properties:

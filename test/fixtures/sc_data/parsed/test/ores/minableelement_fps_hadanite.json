@@ -1,0 +1,13 @@
+{
+  "key": "minableelement_fps_hadanite",
+  "sc_ref": "3af2af8d-5850-4900-ac7a-f9b38a959a07",
+  "name": "Hadanite",
+  "commodity_sc_key": "items_commodities_hadanite",
+  "instability": 200.0,
+  "resistance": 0.0,
+  "optimal_window_midpoint": 0.6,
+  "optimal_window_randomness": 0.2,
+  "optimal_window_thinness": 0.0,
+  "explosion_multiplier": 1.0,
+  "cluster_factor": 0.0
+}

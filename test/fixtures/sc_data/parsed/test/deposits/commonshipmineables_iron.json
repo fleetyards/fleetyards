@@ -1,0 +1,110 @@
+{
+  "key": "commonshipmineables_iron",
+  "sc_ref": "6d8ce739-5180-4479-a43b-e1c2a580d72d",
+  "name": "Iron (Ore)",
+  "category": "ship",
+  "setting": "surface",
+  "minimum_distinct_elements": 2,
+  "parts": [
+    {
+      "ore_key": "iron_ore",
+      "min_percentage": 9.7,
+      "max_percentage": 15.7,
+      "probability": 1.0,
+      "quality_scale": 1.0
+    },
+    {
+      "ore_key": "iron_ore",
+      "min_percentage": 34.3,
+      "max_percentage": 84.3,
+      "probability": 1.0,
+      "quality_scale": 0.49
+    }
+  ],
+  "spawns": [
+    {
+      "provider_key": "hpp_pyro1",
+      "location_sc_key": "pyro1",
+      "name": "Pyro I",
+      "share": 0.3273
+    },
+    {
+      "provider_key": "hpp_pyro2",
+      "location_sc_key": "pyro2",
+      "name": "Monox",
+      "share": 0.3263
+    },
+    {
+      "provider_key": "hpp_pyro3",
+      "location_sc_key": "pyro3",
+      "name": "Bloom",
+      "share": 0.35
+    },
+    {
+      "provider_key": "hpp_pyro4",
+      "location_sc_key": "pyro4",
+      "name": "Pyro IV",
+      "share": 0.2573
+    },
+    {
+      "provider_key": "hpp_pyro5b",
+      "location_sc_key": "pyro5b",
+      "name": null,
+      "share": 0.36
+    },
+    {
+      "provider_key": "hpp_pyro5c",
+      "location_sc_key": "pyro5c",
+      "name": null,
+      "share": 0.435
+    },
+    {
+      "provider_key": "hpp_pyro5d",
+      "location_sc_key": "pyro5d",
+      "name": null,
+      "share": 0.267
+    },
+    {
+      "provider_key": "hpp_pyro5e",
+      "location_sc_key": "pyro5e",
+      "name": null,
+      "share": 0.268
+    },
+    {
+      "provider_key": "hpp_pyro5f",
+      "location_sc_key": "pyro5f",
+      "name": null,
+      "share": 0.268
+    },
+    {
+      "provider_key": "hpp_stanton1c",
+      "location_sc_key": "stanton1c",
+      "name": "Magda ",
+      "share": 0.348
+    },
+    {
+      "provider_key": "hpp_stanton3a",
+      "location_sc_key": "stanton3a",
+      "name": "Lyria",
+      "share": 0.3477
+    },
+    {
+      "provider_key": "hpp_stanton3b",
+      "location_sc_key": "stanton3b",
+      "name": "Wala",
+      "share": 0.257
+    },
+    {
+      "provider_key": "hpp_stanton4",
+      "location_sc_key": "stanton4",
+      "name": "microTech",
+      "share": 0.326
+    },
+    {
+      "provider_key": "hpp_stanton4a",
+      "location_sc_key": "stanton4a",
+      "name": "Calliope",
+      "share": 0.3273
+    }
+  ]
+}

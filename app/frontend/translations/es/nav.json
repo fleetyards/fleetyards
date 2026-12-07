@@ -417,7 +417,8 @@
         "blueprints": "Planos",
         "missions": "Misiones",
         "equipment": "Equipo",
-        "factions": "Facciones"
+        "factions": "Facciones",
+        "ores": "Minerales"
       },
       "equipment": {
         "index": "Equipo"

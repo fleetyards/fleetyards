@@ -1,0 +1,13 @@
+{
+  "key": "iron_ore",
+  "sc_ref": "05708bae-1cb1-4e63-bb95-ec7f4a3ef430",
+  "name": "Iron (Ore)",
+  "commodity_sc_key": "items_commodities_iron_ore",
+  "instability": 50.0,
+  "resistance": -0.4,
+  "optimal_window_midpoint": 0.6,
+  "optimal_window_randomness": 0.0,
+  "optimal_window_thinness": -0.9,
+  "explosion_multiplier": 20.0,
+  "cluster_factor": 0.4
+}

@@ -599,6 +599,7 @@ components:
       - locations
       - game_missions
       - factions
+      - mining
       - ship_views
       - item_views
       - character_bodies
@@ -616,6 +617,7 @@ components:
       - LOCATIONS
       - GAME_MISSIONS
       - FACTIONS
+      - MINING
       - SHIP_VIEWS
       - ITEM_VIEWS
       - CHARACTER_BODIES

@@ -39,6 +39,7 @@ class Location < ApplicationRecord
   has_many :shops, dependent: :destroy
   has_many :game_mission_locations, dependent: :destroy
   has_many :game_missions, -> { distinct }, through: :game_mission_locations
+  has_many :deposit_spawns, dependent: :nullify
 
   has_many :builds, class_name: "LocationBuild", dependent: :destroy
 

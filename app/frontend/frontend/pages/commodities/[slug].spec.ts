@@ -1,11 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { mount } from "@vue/test-utils";
 import { createRouter, createMemoryHistory, type Router } from "vue-router";
-import type { CommodityDetail } from "@/services/fyApi";
+import type { CommodityDetail, Ore } from "@/services/fyApi";
 
 const commodity = vi.hoisted(() => ({
   value: undefined as CommodityDetail | undefined,
 }));
+
+const ores = vi.hoisted(() => ({ value: [] as Ore[] }));
 
 vi.mock("@/services/fyApi", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/services/fyApi")>()),
@@ -17,6 +19,7 @@ vi.mock("@/services/fyApi", async (importOriginal) => ({
   }),
   useCommodityPriceHistory: () => ({ data: ref([]) }),
   useBlueprints: () => ({ data: ref({ items: [] }), isPending: ref(false) }),
+  useOres: () => ({ data: toRef(ores, "value") }),
 }));
 
 vi.mock("@/shared/composables/useI18n", () => ({
@@ -74,6 +77,11 @@ const mountPage = async () => {
         component: { template: "<div />" },
       },
       {
+        path: "/catalogue/ores/:slug/",
+        name: "ore",
+        component: { template: "<div />" },
+      },
+      {
         path: "/blueprints/:slug/",
         name: "blueprint",
         component: { template: "<div />" },
@@ -114,6 +122,30 @@ const refinementRows = (wrapper: Awaited<ReturnType<typeof mountPage>>) =>
 describe("CommodityPage", () => {
   beforeEach(() => {
     commodity.value = record();
+    ores.value = [];
+  });
+
+  it("links the ore mined as this commodity", async () => {
+    commodity.value = record({ name: "Gold (Ore)", slug: "gold-ore" });
+    ores.value = [
+      {
+        id: "o1",
+        slug: "gold-ore",
+        name: "Gold (Ore)",
+        categories: ["ship"],
+        resistance: 0.5,
+        instability: 550,
+        commodity: { name: "Gold (Ore)", slug: "gold-ore" },
+      },
+    ];
+
+    expect(refinementRows(await mountPage())).toEqual([
+      {
+        label: "labels.commodity.mining",
+        value: "Gold (Ore)",
+        href: "/catalogue/ores/gold-ore/",
+      },
+    ]);
   });
 
   it("links every raw form it is refined from, labelled once", async () => {

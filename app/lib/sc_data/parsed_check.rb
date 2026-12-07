@@ -58,6 +58,7 @@ module ScData
       "blueprint_pools" => Catalogue.new(key: %w[key ref], floor: 120, icons: false),
       "blueprints" => Catalogue.new(key: %w[key ref], floor: 1280, icons: false),
       "commodities" => Catalogue.new(key: "sc_key", floor: 180, icons: true),
+      "deposits" => Catalogue.new(key: %w[key sc_ref], floor: 44, icons: false),
       "equipment" => Catalogue.new(key: "key", floor: 3800, icons: false),
       # Both fields again, for the crafting catalogues' reason: a mission is
       # found by its `sc_key` and matched on to its `sc_ref`, and a record
@@ -68,7 +69,8 @@ module ScData
       "items" => Catalogue.new(key: "key", floor: 6200, icons: true),
       "locations" => Catalogue.new(key: "sc_key", floor: 1480, icons: false),
       "manufacturers" => Catalogue.new(key: "code", floor: 90, icons: true),
-      "models" => Catalogue.new(key: "key", floor: 880, icons: false)
+      "models" => Catalogue.new(key: "key", floor: 880, icons: false),
+      "ores" => Catalogue.new(key: %w[key sc_ref], floor: 26, icons: false)
     }.freeze
 
     # Places that have had hangars in every build since the exporter began

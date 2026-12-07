@@ -1,0 +1,115 @@
+{
+  "key": "fps_composition_hadanitedeposit",
+  "sc_ref": "b67114a3-683b-49be-b6a5-c712e7338901",
+  "name": "Hadanite",
+  "category": "hand",
+  "setting": null,
+  "minimum_distinct_elements": 1,
+  "parts": [
+    {
+      "ore_key": "minableelement_fps_hadanite",
+      "min_percentage": 50.0,
+      "max_percentage": 100.0,
+      "probability": 1.0,
+      "quality_scale": 1.0
+    }
+  ],
+  "spawns": [
+    {
+      "provider_key": "hpp_pyro1",
+      "location_sc_key": "pyro1",
+      "name": "Pyro I",
+      "share": 0.06
+    },
+    {
+      "provider_key": "hpp_pyro2",
+      "location_sc_key": "pyro2",
+      "name": "Monox",
+      "share": 0.06
+    },
+    {
+      "provider_key": "hpp_pyro4",
+      "location_sc_key": "pyro4",
+      "name": "Pyro IV",
+      "share": 0.06
+    },
+    {
+      "provider_key": "hpp_pyro5a",
+      "location_sc_key": "pyro5a",
+      "name": null,
+      "share": 0.06
+    },
+    {
+      "provider_key": "hpp_pyro5b",
+      "location_sc_key": "pyro5b",
+      "name": null,
+      "share": 0.06
+    },
+    {
+      "provider_key": "hpp_pyro5c",
+      "location_sc_key": "pyro5c",
+      "name": null,
+      "share": 0.06
+    },
+    {
+      "provider_key": "hpp_pyro5d",
+      "location_sc_key": "pyro5d",
+      "name": null,
+      "share": 0.06
+    },
+    {
+      "provider_key": "hpp_pyro5f",
+      "location_sc_key": "pyro5f",
+      "name": null,
+      "share": 0.06
+    },
+    {
+      "provider_key": "hpp_stanton1",
+      "location_sc_key": "stanton1",
+      "name": "Hurston",
+      "share": 0.06
+    },
+    {
+      "provider_key": "hpp_stanton1a",
+      "location_sc_key": "stanton1a",
+      "name": "Arial",
+      "share": 0.06
+    },
+    {
+      "provider_key": "hpp_stanton1b",
+      "location_sc_key": "stanton1b",
+      "name": "Aberdeen",
+      "share": 0.06
+    },
+    {
+      "provider_key": "hpp_stanton1c",
+      "location_sc_key": "stanton1c",
+      "name": "Magda ",
+      "share": 0.06
+    },
+    {
+      "provider_key": "hpp_stanton1d",
+      "location_sc_key": "stanton1d",
+      "name": "Ita",
+      "share": 0.06
+    },
+    {
+      "provider_key": "hpp_stanton2a",
+      "location_sc_key": "stanton2a",
+      "name": "Cellin",
+      "share": 0.06
+    },
+    {
+      "provider_key": "hpp_stanton2b",
+      "location_sc_key": "stanton2b",
+      "name": "Daymar",
+      "share": 0.06
+    },
+    {
+      "provider_key": "hpp_stanton2c",
+      "location_sc_key": "stanton2c",
+      "name": "Yela",
+      "share": 0.06
+    }
+  ]
+}

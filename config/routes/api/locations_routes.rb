@@ -21,6 +21,8 @@ resources :locations, only: %i[index show], param: :slug do
     get :contents
     # The shops UEX lists at the place, with what each sells.
     get :shops
+    # The rocks that spawn there, with the ores each holds.
+    get :deposits
     # Who of the reader's friends and fleet mates is there, or inside it.
     get :people
   end

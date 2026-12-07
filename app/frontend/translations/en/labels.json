@@ -60,6 +60,7 @@
           "harvestables": "Harvestables",
           "creatures": "Creatures"
         },
+        "mining": "Mining",
         "resources": "Resources",
         "moonsBadge": "Moons",
         "planets": "Planets",
@@ -373,6 +374,7 @@
             "locations": "Locations",
             "game_missions": "Missions",
             "factions": "Factions",
+            "mining": "Mining",
             "ship_views": "Ship views",
             "item_views": "Item views",
             "character_bodies": "Character bodies",
@@ -4641,6 +4643,7 @@
         "pieceVolume": "Volume per piece (SCU)",
         "consumable": "Consumable",
         "refinesInto": "Refines into",
+        "mining": "Mining",
         "refinedFrom": "Refined from",
         "availability": {
           "retired": "Prices are tracked for the build the catalogue is on, and this commodity is not in it.",
@@ -5469,6 +5472,33 @@
         "vehicle": "Your ship",
         "hasPlaque": "has a plaque",
         "captainInfo": "The name the plaque gives as the ship's captain."
+      },
+      "ore": {
+        "name": "Ore",
+        "category": "Mined with",
+        "allCategories": "All",
+        "categories": {
+          "ship": "Ship",
+          "vehicle": "Vehicle",
+          "hand": "Hand"
+        },
+        "settings": {
+          "asteroid": "Asteroid",
+          "surface": "Surface"
+        },
+        "properties": "Properties",
+        "resistance": "Resistance",
+        "instability": "Instability",
+        "optimalWindow": "Optimal window",
+        "optimalWindowValue": "%{midpoint} ± %{randomness}",
+        "optimalWindowThinness": "Window thinness",
+        "explosionMultiplier": "Explosion multiplier",
+        "clusterFactor": "Cluster factor",
+        "commodity": "Sold as",
+        "deposits": "Rocks",
+        "depositsHint": "The rocks that carry it and how much of each rock it makes up. Each place shows the rock's share of the rocks found there with that tool.",
+        "shareRange": "%{min}–%{max}",
+        "noSpawns": "Found only in asteroid fields the game gives no name."
       },
       "faction": {
         "name": "Faction",

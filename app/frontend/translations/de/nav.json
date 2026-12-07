@@ -417,7 +417,8 @@
         "blueprints": "Baupläne",
         "missions": "Missionen",
         "equipment": "Ausrüstung",
-        "factions": "Fraktionen"
+        "factions": "Fraktionen",
+        "ores": "Erze"
       },
       "equipment": {
         "index": "Ausrüstung"
