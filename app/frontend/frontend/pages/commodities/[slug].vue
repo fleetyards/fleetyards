@@ -26,6 +26,7 @@ import {
   useBlueprints as useBlueprintsQuery,
   useCommodity as useCommodityQuery,
   useCommodityPriceHistory as usePriceHistoryQuery,
+  useOres,
   InventoryItemTypeEnum,
 } from "@/services/fyApi";
 
@@ -55,6 +56,16 @@ const { data: blueprints, isPending: recipesPending } = useBlueprintsQuery(
 );
 
 const recipes = computed(() => blueprints.value?.items || []);
+
+// Every ore at once is a few dozen rows, so the one mined as this commodity is
+// found here rather than carried on every commodity's payload.
+const { data: ores } = useOres(undefined, {
+  query: { enabled: computed(() => Boolean(commodity.value?.slug)) },
+});
+
+const ore = computed(() =>
+  ores.value?.find((item) => item.commodity?.slug === commodity.value?.slug),
+);
 
 // One crumb, not two. `/catalogue/` is a redirect rather than a page of its own,
 // so a "Catalogue" step above would point at whichever tenant happens to be
@@ -191,12 +202,27 @@ watch(
             <CommodityStatsCard
               v-if="
                 stats.length ||
+                ore ||
                 commodity.refinesInto ||
                 commodity.refinedFrom?.length
               "
               :commodity="commodity"
             >
               <template #rows>
+                <router-link
+                  v-if="ore"
+                  :to="{ name: 'ore', params: { slug: ore.slug } }"
+                  class="metrics-card__row commodity-page__link-row"
+                  data-test="commodity-ore"
+                >
+                  <span class="metrics-card__row__label">
+                    {{ t("labels.commodity.mining") }}
+                  </span>
+                  <span class="metrics-card__row__value">
+                    {{ ore.name }}
+                  </span>
+                </router-link>
+
                 <router-link
                   v-if="commodity.refinesInto"
                   :to="{
