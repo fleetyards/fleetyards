@@ -1861,6 +1861,8 @@
         "whereToSell": "Where to sell",
         "tradeRoutes": "Trade routes",
         "hullsTitle": "Hulls",
+        "noSalvagers": "No salvage ships are listed yet.",
+        "unknownSalvager": "That ship is not one of the salvagers listed here. Pick one below.",
         "reachLimits": "Disintegration up to %{disintegration} radius, fracture up to %{fracture}.",
         "ship": "Ship",
         "hullRadius": "Hull Radius",

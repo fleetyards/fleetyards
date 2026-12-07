@@ -1861,6 +1861,8 @@
         "whereToSell": "Dove vendere",
         "tradeRoutes": "Rotte commerciali",
         "hullsTitle": "Scafi",
+        "noSalvagers": "Non ci sono ancora navi da recupero in elenco.",
+        "unknownSalvager": "Quella nave non è tra le navi da recupero elencate qui. Scegline una qui sotto.",
         "reachLimits": "Disintegrazione fino a %{disintegration} di raggio, frattura fino a %{fracture}.",
         "ship": "Nave",
         "hullRadius": "Raggio dello scafo",

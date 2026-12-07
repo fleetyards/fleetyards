@@ -118,7 +118,7 @@ describe("ToolsSalvagePage", () => {
     expect(
       wrapper
         .find('[data-test="salvage-pick-aegs-reclaimer"]')
-        .attributes("aria-pressed"),
+        .attributes("aria-current"),
     ).toBe("true");
     expect(requested).toEqual(["aegs-reclaimer"]);
   });
@@ -136,5 +136,16 @@ describe("ToolsSalvagePage", () => {
     expect(router.currentRoute.value.query.salvager).toBe("aegs-reclaimer");
     expect(requested.at(-1)).toBe("aegs-reclaimer");
     expect(wrapper.text()).toContain("Recycled Material Composite");
+  });
+
+  it("names no stand-in for a salvager it does not list", async () => {
+    const wrapper = await mount({ salvager: "hidden-ship" });
+
+    expect(wrapper.find('[data-test="salvage-page-unknown"]').exists()).toBe(
+      true,
+    );
+    expect(wrapper.find('[data-test="salvage-page-summary"]').exists()).toBe(
+      false,
+    );
   });
 });

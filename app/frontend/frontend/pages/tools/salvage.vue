@@ -22,12 +22,15 @@ import SalvageTargetsTable from "@/frontend/components/Salvage/TargetsTable/inde
 import { useI18n } from "@/shared/composables/useI18n";
 import { useSalvageLabels } from "@/frontend/composables/useSalvageLabels";
 import { useStoreImageUrl } from "@/frontend/composables/useStoreImageUrl";
-import { useModelSalvageTargets, useSalvageShips } from "@/services/fyApi";
+import {
+  type ModelSalvageShip,
+  useModelSalvageTargets,
+  useSalvageShips,
+} from "@/services/fyApi";
 
 const { t } = useI18n();
 
 const route = useRoute();
-const router = useRouter();
 
 const { radius, reachSummary, reachLimits } = useSalvageLabels();
 
@@ -35,28 +38,37 @@ const storeImageUrl = useStoreImageUrl();
 
 const { data: salvageShips, ...shipsStatus } = useSalvageShips();
 
+const reachOf = (salvager: ModelSalvageShip) =>
+  Math.max(
+    salvager.disintegrationMaxRadius ?? 0,
+    salvager.fractureMaxRadius ?? 0,
+  );
+
 // Furthest reach first, so the picker reads from the ship that takes the
 // largest hulls down to the smallest.
 const salvagers = computed(() =>
   [...(salvageShips.value?.salvagers ?? [])].sort(
-    (a, b) =>
-      (b.disintegrationMaxRadius ?? 0) - (a.disintegrationMaxRadius ?? 0) ||
-      a.name.localeCompare(b.name),
+    (a, b) => reachOf(b) - reachOf(a) || a.name.localeCompare(b.name),
   ),
 );
 
-const current = computed(() => {
-  const slug = route.query.salvager;
+const requestedSlug = computed(() => {
+  const value = route.query.salvager;
 
-  return (
-    salvagers.value.find((salvager) => salvager.slug === slug) ??
-    salvagers.value[0]
-  );
+  return typeof value === "string" && value ? value : undefined;
 });
 
-const select = (slug: string) => {
-  router.replace({ query: { ...route.query, salvager: slug } });
-};
+// A link naming a ship we do not list gets no stand-in: showing another
+// salvager's hulls under its slug would read as that ship's.
+const current = computed(() =>
+  requestedSlug.value
+    ? salvagers.value.find((salvager) => salvager.slug === requestedSlug.value)
+    : salvagers.value[0],
+);
+
+const pickLink = (slug: string) => ({
+  query: { ...route.query, salvager: slug },
+});
 
 const currentSlug = computed(() => current.value?.slug ?? "");
 
@@ -76,15 +88,25 @@ const targets = computed(() => reach.value?.targets ?? []);
 
   <AsyncData :async-status="shipsStatus">
     <template #resolved>
-      <div class="salvage-page__picker" role="group">
-        <button
+      <p v-if="!salvagers.length" class="salvage-page__hint">
+        {{ t("labels.salvageMetrics.noSalvagers") }}
+      </p>
+      <p
+        v-else-if="!current"
+        class="salvage-page__hint"
+        data-test="salvage-page-unknown"
+      >
+        {{ t("labels.salvageMetrics.unknownSalvager") }}
+      </p>
+      <div class="salvage-page__picker">
+        <router-link
           v-for="salvager in salvagers"
           :key="salvager.slug"
-          type="button"
+          :to="pickLink(salvager.slug)"
+          replace
           class="salvage-page__pick"
-          :aria-pressed="salvager.slug === current?.slug"
+          :aria-current="salvager.slug === current?.slug ? 'true' : undefined"
           :data-test="`salvage-pick-${salvager.slug}`"
-          @click="select(salvager.slug)"
         >
           <Panel
             :bg-image="storeImageUrl(salvager.storeImage)"
@@ -125,7 +147,7 @@ const targets = computed(() => reach.value?.targets ?? []);
               </template>
             </PanelHeading>
           </Panel>
-        </button>
+        </router-link>
       </div>
 
       <template v-if="current">
@@ -187,12 +209,8 @@ const targets = computed(() => reach.value?.targets ?? []);
   --panel-image-height: 140px;
 
   display: block;
-  padding: 0;
-  border: 0;
-  background: none;
   color: inherit;
-  text-align: left;
-  cursor: pointer;
+  text-decoration: none;
 }
 
 .salvage-page__limits {

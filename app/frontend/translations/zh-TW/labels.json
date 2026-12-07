@@ -1861,6 +1861,8 @@
         "whereToSell": "出售地點",
         "tradeRoutes": "貿易路線",
         "hullsTitle": "船體",
+        "noSalvagers": "目前還沒有列出打撈船。",
+        "unknownSalvager": "該艦船不在此處列出的打撈船中。請在下方選擇一艘。",
         "reachLimits": "分解半徑最高 %{disintegration}，破碎最高 %{fracture}。",
         "ship": "艦船",
         "hullRadius": "船體半徑",

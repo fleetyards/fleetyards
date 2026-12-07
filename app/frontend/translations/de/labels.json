@@ -1861,6 +1861,8 @@
         "whereToSell": "Wo verkaufen",
         "tradeRoutes": "Handelsrouten",
         "hullsTitle": "Rümpfe",
+        "noSalvagers": "Noch sind keine Bergungsschiffe gelistet.",
+        "unknownSalvager": "Dieses Schiff ist keines der hier gelisteten Bergungsschiffe. Wähle unten eines aus.",
         "reachLimits": "Zersetzung bis %{disintegration} Radius, Zerbrechen bis %{fracture}.",
         "ship": "Schiff",
         "hullRadius": "Rumpfradius",

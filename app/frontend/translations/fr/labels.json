@@ -1861,6 +1861,8 @@
         "whereToSell": "Où vendre",
         "tradeRoutes": "Routes commerciales",
         "hullsTitle": "Coques",
+        "noSalvagers": "Aucun vaisseau de récupération n'est encore répertorié.",
+        "unknownSalvager": "Ce vaisseau ne fait pas partie des vaisseaux de récupération listés ici. Choisissez-en un ci-dessous.",
         "reachLimits": "Désintégration jusqu'à %{disintegration} de rayon, fracture jusqu'à %{fracture}.",
         "ship": "Vaisseau",
         "hullRadius": "Rayon de coque",

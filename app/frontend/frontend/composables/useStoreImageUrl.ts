@@ -3,7 +3,10 @@ import { useWebpCheck } from "@/shared/composables/useWebpCheck";
 import fallbackImageJpg from "@/images/fallback/store_image.jpg";
 import fallbackImage from "@/images/fallback/store_image.webp";
 
-type StoreImage = { mediumUrl?: string | null; largeUrl?: string | null };
+interface StoreImage {
+  mediumUrl?: string | null;
+  largeUrl?: string | null;
+}
 
 // The smaller picture on a phone, the larger one otherwise, and a fallback in
 // the format the browser can read.

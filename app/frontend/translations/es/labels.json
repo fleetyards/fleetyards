@@ -1861,6 +1861,8 @@
         "whereToSell": "Dónde vender",
         "tradeRoutes": "Rutas comerciales",
         "hullsTitle": "Cascos",
+        "noSalvagers": "Todavía no hay naves de salvamento en la lista.",
+        "unknownSalvager": "Esa nave no es una de las naves de salvamento de esta lista. Elige una abajo.",
         "reachLimits": "Desintegración hasta %{disintegration} de radio, fractura hasta %{fracture}.",
         "ship": "Nave",
         "hullRadius": "Radio del casco",
