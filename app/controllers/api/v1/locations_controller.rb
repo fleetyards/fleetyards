@@ -3,7 +3,7 @@
 module Api
   module V1
     class LocationsController < ::Api::PublicBaseController
-      skip_verify_authorized only: %i[index show tree starmap contents shops people people_anywhere jump_points]
+      skip_verify_authorized only: %i[index show tree starmap contents shops deposits people people_anywhere jump_points]
 
       PEOPLE_LIMIT = 50
       PEOPLE_MAX_LIMIT = 200
@@ -58,6 +58,16 @@ module Api
 
       def shops
         @shops = ::Locations::Shops.new(find_location).call
+      end
+
+      # By tool, then the rocks the place spawns most often first.
+      def deposits
+        @deposits = DepositBuild.current(Deposit.served_source)
+          .joins(:spawns)
+          .where(deposit_spawns: {location_id: find_location.id})
+          .select("deposit_builds.*", "deposit_spawns.share AS share")
+          .includes(deposit_ores: {ore: [:build, :last_build]})
+          .sort_by { |build| [DepositBuild::CATEGORIES.index(build.category), -build.share] }
       end
 
       # Who of the reader's friends and fleet mates is there. Per reader, so not
