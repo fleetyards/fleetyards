@@ -5456,6 +5456,29 @@
         "hasPlaque": "已有铭牌",
         "captainInfo": "铭牌上作为舰长显示的名字。"
       },
+      "miningReach": {
+        "intro": "在给定抗性下，一套采矿配置能击碎的最重岩石。请从扫描仪读取抗性：岩石抗性不在游戏文件中，无法查询。",
+        "loadout": "配置",
+        "head": "采矿头",
+        "module": "模块 %{number}",
+        "modulePower": "功率 %{value}",
+        "moduleResistance": "抗性 %{value}",
+        "activation": {
+          "passive": "被动",
+          "active": "主动"
+        },
+        "resistance": "岩石抗性",
+        "resistanceHint": "以扫描仪显示为准。",
+        "result": "可击碎岩石至",
+        "explain": "破碎功率 %{power} · 抗性系数 ×%{factor}",
+        "verdicts": {
+          "all": "全部可击碎",
+          "some": "较轻的可击碎",
+          "none": "过重",
+          "unknown": "尺寸未知"
+        },
+        "unknownHint": "没有尺寸的岩石尚未包含在导出中。"
+      },
       "ore": {
         "name": "矿石",
         "category": "开采方式",

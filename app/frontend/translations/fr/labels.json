@@ -5459,6 +5459,29 @@
         "hasPlaque": "a une plaque",
         "captainInfo": "Le nom que la plaque donne comme capitaine du vaisseau."
       },
+      "miningReach": {
+        "intro": "La roche la plus lourde qu'un équipement de minage fracture à une résistance donnée. Lisez la résistance sur votre scanner : elle ne figure pas dans les fichiers du jeu et ne peut donc pas être consultée.",
+        "loadout": "Équipement",
+        "head": "Tête de minage",
+        "module": "Module %{number}",
+        "modulePower": "puissance %{value}",
+        "moduleResistance": "résistance %{value}",
+        "activation": {
+          "passive": "Passif",
+          "active": "Actif"
+        },
+        "resistance": "Résistance de la roche",
+        "resistanceHint": "Telle que l'affiche votre scanner.",
+        "result": "Fracture les roches jusqu'à",
+        "explain": "Puissance de fracture %{power} · facteur de résistance ×%{factor}",
+        "verdicts": {
+          "all": "Toutes se fracturent",
+          "some": "Les plus légères se fracturent",
+          "none": "Trop lourde",
+          "unknown": "Taille inconnue"
+        },
+        "unknownHint": "Les roches sans taille ne figurent pas encore dans l'export."
+      },
       "ore": {
         "name": "Minerai",
         "category": "Extrait avec",

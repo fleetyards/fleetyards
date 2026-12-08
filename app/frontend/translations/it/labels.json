@@ -5459,6 +5459,29 @@
         "hasPlaque": "ha una targa",
         "captainInfo": "Il nome che la targa indica come capitano della nave."
       },
+      "miningReach": {
+        "intro": "La roccia più pesante che un equipaggiamento da estrazione frattura a una data resistenza. Leggi la resistenza sullo scanner: non è nei file di gioco, quindi non si può consultare.",
+        "loadout": "Equipaggiamento",
+        "head": "Testa mineraria",
+        "module": "Modulo %{number}",
+        "modulePower": "potenza %{value}",
+        "moduleResistance": "resistenza %{value}",
+        "activation": {
+          "passive": "Passivo",
+          "active": "Attivo"
+        },
+        "resistance": "Resistenza della roccia",
+        "resistanceHint": "Come la mostra il tuo scanner.",
+        "result": "Frattura rocce fino a",
+        "explain": "Potenza di frattura %{power} · fattore di resistenza ×%{factor}",
+        "verdicts": {
+          "all": "Tutte si fratturano",
+          "some": "Le più leggere si fratturano",
+          "none": "Troppo pesante",
+          "unknown": "Dimensione sconosciuta"
+        },
+        "unknownHint": "Le rocce senza dimensione non sono ancora nell'esportazione."
+      },
       "ore": {
         "name": "Minerale",
         "category": "Estratto con",

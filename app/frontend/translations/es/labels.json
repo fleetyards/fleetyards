@@ -5459,6 +5459,29 @@
         "hasPlaque": "tiene una placa",
         "captainInfo": "El nombre que la placa da como capitán de la nave."
       },
+      "miningReach": {
+        "intro": "La roca más pesada que un equipo de minería fractura con una resistencia dada. Lee la resistencia en tu escáner: no está en los archivos del juego, así que no se puede consultar.",
+        "loadout": "Equipo",
+        "head": "Cabezal de minería",
+        "module": "Módulo %{number}",
+        "modulePower": "potencia %{value}",
+        "moduleResistance": "resistencia %{value}",
+        "activation": {
+          "passive": "Pasivo",
+          "active": "Activo"
+        },
+        "resistance": "Resistencia de la roca",
+        "resistanceHint": "Tal como la muestra tu escáner.",
+        "result": "Fractura rocas de hasta",
+        "explain": "Potencia de fractura %{power} · factor de resistencia ×%{factor}",
+        "verdicts": {
+          "all": "Todas se fracturan",
+          "some": "Las más ligeras se fracturan",
+          "none": "Demasiado pesada",
+          "unknown": "Tamaño desconocido"
+        },
+        "unknownHint": "Las rocas sin tamaño aún no están en la exportación."
+      },
       "ore": {
         "name": "Mineral",
         "category": "Se extrae con",

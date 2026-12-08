@@ -231,6 +231,12 @@ export const TOOLS_ITEMS: NavEntry[] = [
     icon: "fa-duotone fa-thin fa-cubes",
   },
   {
+    key: "mining-reach",
+    route: "mining-reach",
+    labelKey: "nav.tools.miningReach",
+    icon: "fa-duotone fa-pickaxe",
+  },
+  {
     key: "plaque-tool",
     route: "plaque-tool",
     labelKey: "nav.tools.plaque",
