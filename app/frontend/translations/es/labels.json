@@ -5473,7 +5473,22 @@
         "resistance": "Resistencia de la roca",
         "resistanceHint": "Tal como la muestra tu escáner.",
         "result": "Fractura rocas de hasta",
-        "explain": "Potencia de fractura %{power} · factor de resistencia ×%{factor}",
+        "mountedOn": "En %{models}",
+        "headPower": "Potencia",
+        "headResistance": "Resistencia",
+        "headSlots": "Ranuras",
+        "moduleSlots": "Ranuras de módulo",
+        "fracturePower": "Potencia de fractura",
+        "resistanceFactor": "Factor de resistencia",
+        "showRocks": "Mostrar rocas",
+        "reachLegend": "Tu alcance en el rango de masa de cada roca",
+        "noRocks": "Ninguna roca encaja en este filtro con este equipamiento y resistencia.",
+        "filters": {
+          "any": "Todas",
+          "all": "Cada una",
+          "some": "Las ligeras",
+          "none": "Demasiado pesadas"
+        },
         "verdicts": {
           "all": "Todas se fracturan",
           "some": "Las más ligeras se fracturan",

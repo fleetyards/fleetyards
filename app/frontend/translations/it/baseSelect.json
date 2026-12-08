@@ -1,6 +1,10 @@
 {
   "it": {
     "baseSelect": {
+      "miningModule": {
+        "prompt": "Slot vuoto",
+        "nullablePrompt": "Slot vuoto"
+      },
       "homepageSetting": {
         "featuredModels": {
           "label": "Navi in evidenza",

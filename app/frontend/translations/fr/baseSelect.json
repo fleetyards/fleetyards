@@ -1,6 +1,10 @@
 {
   "fr": {
     "baseSelect": {
+      "miningModule": {
+        "prompt": "Emplacement vide",
+        "nullablePrompt": "Emplacement vide"
+      },
       "homepageSetting": {
         "featuredModels": {
           "label": "Vaisseaux à la une",

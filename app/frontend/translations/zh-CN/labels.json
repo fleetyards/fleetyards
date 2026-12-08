@@ -5470,7 +5470,22 @@
         "resistance": "岩石抗性",
         "resistanceHint": "以扫描仪显示为准。",
         "result": "可击碎岩石至",
-        "explain": "破碎功率 %{power} · 抗性系数 ×%{factor}",
+        "mountedOn": "搭载于 %{models}",
+        "headPower": "功率",
+        "headResistance": "抗性",
+        "headSlots": "槽位",
+        "moduleSlots": "模块槽位",
+        "fracturePower": "破碎功率",
+        "resistanceFactor": "抗性系数",
+        "showRocks": "显示岩石",
+        "reachLegend": "你的上限在每块岩石质量范围中的位置",
+        "noRocks": "在此配置和抗性下，没有符合该筛选的岩石。",
+        "filters": {
+          "any": "全部岩石",
+          "all": "全部可破",
+          "some": "较轻的可破",
+          "none": "过重"
+        },
         "verdicts": {
           "all": "全部可击碎",
           "some": "较轻的可击碎",

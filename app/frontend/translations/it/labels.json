@@ -5473,7 +5473,22 @@
         "resistance": "Resistenza della roccia",
         "resistanceHint": "Come la mostra il tuo scanner.",
         "result": "Frattura rocce fino a",
-        "explain": "Potenza di frattura %{power} · fattore di resistenza ×%{factor}",
+        "mountedOn": "Su %{models}",
+        "headPower": "Potenza",
+        "headResistance": "Resistenza",
+        "headSlots": "Slot",
+        "moduleSlots": "Slot modulo",
+        "fracturePower": "Potenza di frattura",
+        "resistanceFactor": "Fattore di resistenza",
+        "showRocks": "Mostra rocce",
+        "reachLegend": "La tua portata sull'intervallo di massa di ogni roccia",
+        "noRocks": "Nessuna roccia corrisponde a questo filtro con questo equipaggiamento e questa resistenza.",
+        "filters": {
+          "any": "Tutte",
+          "all": "Ognuna",
+          "some": "Le più leggere",
+          "none": "Troppo pesanti"
+        },
         "verdicts": {
           "all": "Tutte si fratturano",
           "some": "Le più leggere si fratturano",
