@@ -25,6 +25,9 @@ const emit = defineEmits<{
 const { camera, renderer } = useTres();
 
 const raycaster = new Raycaster();
+// Hold outlines are fat lines, which only report a hit on the drawn stroke
+// unless given a margin, in screen pixels, to grab them by.
+raycaster.params.Line2 = { threshold: 16 };
 const mouse = new Vector2();
 const dragPlane = new Plane(new Vector3(0, 1, 0), 0);
 const dragStartPoint = new Vector3();
