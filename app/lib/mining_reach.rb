@@ -32,7 +32,7 @@ class MiningReach
   MINING_TOOL_SQL = "stats -> 'tool_actions' @> '[{\"kind\": \"mining\"}]'"
 
   def self.lasers
-    builds = ComponentBuild.current(Component.served_source).where(MINING_LASER_SQL)
+    builds = ComponentBuild.current(Component.served_source).where(MINING_LASER_SQL).where(hidden: false)
     components = mining_components(builds)
     models = mounted_on_models(components.map(&:id))
 
@@ -60,7 +60,7 @@ class MiningReach
   # Modules that change what cracking takes: power or resistance. The rest
   # tune the charge window or the extraction beam.
   def self.modules
-    builds = ComponentBuild.current(Component.served_source).where(MINING_MODULE_SQL)
+    builds = ComponentBuild.current(Component.served_source).where(MINING_MODULE_SQL).where(hidden: false)
 
     mining_components(builds).filter_map do |component|
       figures = component.type_data

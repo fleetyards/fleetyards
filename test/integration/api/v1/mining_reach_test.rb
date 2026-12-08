@@ -29,6 +29,7 @@ class Api::V1::MiningReachTest < ActionDispatch::IntegrationTest
 
     create(:component, name: "Arbor MHV Mining Laser", size: "0", sc_key: "mining_laser_grin_arbor_s0", type_data: ROC_HEAD)
     create(:component, name: "Arbor MH2 Mining Laser", size: "2", sc_key: "mining_laser_s2_template", type_data: ARBOR)
+    create(:component, name: "Arbor MH3 Mining Laser", size: "3", sc_key: "mining_laser_grin_arbor_s3", type_data: ARBOR, hidden: true)
 
     create(:component, name: "Rieger-C3 Module", sc_key: "mining_modules_passive_rieger_mk3",
       type_data: {"mining_module" => true, "activation" => "passive", "fracture_power" => 25.0})
