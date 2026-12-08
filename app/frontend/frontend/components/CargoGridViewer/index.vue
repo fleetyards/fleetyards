@@ -816,14 +816,36 @@ const cameraPosition = computed<[number, number, number]>(() => {
   return [-distance * 0.35, distance * 0.3, distance * 0.45];
 });
 
-const containerEdgeMaterial = (color: string) =>
-  new LineBasicMaterial({
-    color: new Color(color),
-    linewidth: 1,
-  });
+// Built once per colour and size rather than on every render: each call
+// uploads a new buffer to the GPU, and three never frees one on its own.
+const containerEdgeMaterials = new Map<string, LineBasicMaterial>();
 
-const createEdgesGeometry = (dims: [number, number, number]) =>
-  new EdgesGeometry(new BoxGeometry(...dims));
+const containerEdgeMaterial = (color: string) => {
+  let material = containerEdgeMaterials.get(color);
+
+  if (!material) {
+    material = new LineBasicMaterial({ color: new Color(color), linewidth: 1 });
+    containerEdgeMaterials.set(color, material);
+  }
+
+  return material;
+};
+
+const edgesGeometries = new Map<string, EdgesGeometry>();
+
+const createEdgesGeometry = (dims: [number, number, number]) => {
+  const key = dims.join("x");
+  let geometry = edgesGeometries.get(key);
+
+  if (!geometry) {
+    const box = new BoxGeometry(...dims);
+    geometry = new EdgesGeometry(box);
+    box.dispose();
+    edgesGeometries.set(key, geometry);
+  }
+
+  return geometry;
+};
 
 // A hold's outline is drawn as screen-space fat lines: WebGL renders a
 // LineBasicMaterial one pixel wide whatever its linewidth, and at that width an
@@ -867,6 +889,33 @@ const holdOutline = (
 
   return outline;
 };
+
+const disposeSceneCaches = () => {
+  for (const outline of holdOutlines.values()) {
+    outline.geometry.dispose();
+  }
+
+  for (const cache of [
+    holdOutlineMaterials,
+    containerEdgeMaterials,
+    edgesGeometries,
+  ]) {
+    for (const item of cache.values()) {
+      item.dispose();
+    }
+  }
+
+  holdOutlines.clear();
+  holdOutlineMaterials.clear();
+  containerEdgeMaterials.clear();
+  edgesGeometries.clear();
+};
+
+// Outlines are keyed by ship position and colour, which removing a ship
+// reshuffles, so the cache is dropped whenever the ships themselves change.
+watch([() => props.ships, () => props.cargoHolds], disposeSceneCaches);
+
+onBeforeUnmount(disposeSceneCaches);
 
 const singleShipColor = computed(() => props.ships[0]?.color ?? SHIP_COLORS[0]);
 
@@ -968,6 +1017,9 @@ const canvasKey = ref(0);
 const resetCamera = () => {
   snappedCameraPosition.value = cameraPosition.value;
   snappedSceneCenter.value = sceneCenter.value;
+  // The remounted canvas disposes everything in the old scene, cached
+  // objects included, so it starts from fresh ones.
+  disposeSceneCaches();
   canvasKey.value++;
 };
 
