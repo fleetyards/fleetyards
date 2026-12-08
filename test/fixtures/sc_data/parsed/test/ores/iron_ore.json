@@ -3,6 +3,7 @@
   "sc_ref": "05708bae-1cb1-4e63-bb95-ec7f4a3ef430",
   "name": "Iron (Ore)",
   "commodity_sc_key": "items_commodities_iron_ore",
+  "density": 7.874,
   "instability": 50.0,
   "resistance": -0.4,
   "optimal_window_midpoint": 0.6,

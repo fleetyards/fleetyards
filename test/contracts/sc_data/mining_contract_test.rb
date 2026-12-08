@@ -33,6 +33,15 @@ module ScData
 
         assert_empty maximums.reject { |_build, total| (total - 100).abs < 0.01 }
       end
+
+      test "every rock is sized, and a larger rock is never lighter" do
+        real_tree_loader(::ScData::Loader::MiningLoader).all
+
+        assert_empty DepositBuild.where(scu_max: nil).or(DepositBuild.where(mass_max: nil)).pluck(:name),
+          "a rock the export has no shape for gets no yield or mass"
+        assert_empty DepositBuild.where("scu_min > scu_max OR mass_min > mass_max").pluck(:name)
+        assert_empty DepositBuild.where(decay_per_mass: nil).pluck(:name)
+      end
     end
   end
 end

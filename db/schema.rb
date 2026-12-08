@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "hstore"
   enable_extension "pg_catalog.plpgsql"
@@ -596,6 +596,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_120000) do
     t.string "setting"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.decimal "scu_min", precision: 15, scale: 4
+    t.decimal "scu_max", precision: 15, scale: 4
+    t.decimal "mass_min", precision: 15, scale: 4
+    t.decimal "mass_max", precision: 15, scale: 4
+    t.decimal "decay_per_mass", precision: 7, scale: 4
     t.index ["deposit_id", "environment", "version"], name: "index_deposit_builds_on_deposit_id_and_environment_and_version", unique: true
     t.index ["deposit_id"], name: "index_deposit_builds_on_deposit_id"
     t.index ["environment", "version"], name: "index_deposit_builds_on_environment_and_version"
@@ -3146,6 +3151,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_120000) do
     t.decimal "cluster_factor", precision: 15, scale: 4
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.decimal "density", precision: 7, scale: 3
     t.index ["environment", "version"], name: "index_ore_builds_on_environment_and_version"
     t.index ["ore_id", "environment", "version"], name: "index_ore_builds_on_ore_id_and_environment_and_version", unique: true
     t.index ["ore_id"], name: "index_ore_builds_on_ore_id"
