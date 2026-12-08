@@ -117,6 +117,18 @@ describe("Models/PickerModal", () => {
     expect(wrapper.emitted("submit")?.[0]).toEqual([[{ option, quantity: 1 }]]);
   });
 
+  it("starts on the search typed before it opened", async () => {
+    const wrapper = await mount({ initialSearch: "cutlass" });
+
+    expect(
+      (
+        wrapper.find('input[name="model-picker-search"]')
+          .element as HTMLInputElement
+      ).value,
+    ).toBe("cutlass");
+    expect(lastQuery()?.searchCont).toBe("cutlass");
+  });
+
   it("submits the clicked ship straight away in single mode", async () => {
     const wrapper = await mount({ single: true });
 

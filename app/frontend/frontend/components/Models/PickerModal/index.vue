@@ -70,6 +70,8 @@ type Props = {
   // The load the filter starts on. Editing it here only narrows or widens what
   // the picker offers - the list you opened it from keeps the load it had.
   containerFit?: ContainerFitQuery;
+  // What the search field starts on, typed before the picker opened.
+  initialSearch?: string;
   // Offers the hangar as a filter. Signed-out visitors have no hangar to filter
   // by, so they never see it.
   hangarFilter?: boolean;
@@ -88,6 +90,7 @@ const props = withDefaults(defineProps<Props>(), {
   query: undefined,
   containerFilter: false,
   containerFit: undefined,
+  initialSearch: "",
   hangarFilter: false,
   single: false,
 });
@@ -106,8 +109,8 @@ const hangarOffered = computed(
   () => props.hangarFilter && sessionStore.isAuthenticated,
 );
 
-const search = ref<string>("");
-const searchTerm = ref<string>("");
+const search = ref<string>(props.initialSearch);
+const searchTerm = ref<string>(props.initialSearch);
 const manufacturerIn = ref<string[]>([]);
 const classificationIn = ref<string[]>([]);
 const hangarOnly = ref(false);

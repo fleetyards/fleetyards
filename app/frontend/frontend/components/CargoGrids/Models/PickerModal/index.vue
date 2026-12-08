@@ -21,10 +21,12 @@ type Props = {
   // The load the picker's container filter starts on. The page keeps its own
   // counts either way - what happens here only decides which ships are offered.
   containerFit?: ContainerFitQuery;
+  initialSearch?: string;
 };
 
 const props = withDefaults(defineProps<Props>(), {
   containerFit: undefined,
+  initialSearch: "",
 });
 
 const { t } = useI18n();
@@ -60,6 +62,7 @@ const submit = (selection: ModelPickerSelection[]) => {
     :taken-note="t('modelPicker.badges.onCargoGrid')"
     :query="query"
     :container-fit="props.containerFit"
+    :initial-search="props.initialSearch"
     container-filter
     hangar-filter
     @submit="submit"
