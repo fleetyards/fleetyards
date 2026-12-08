@@ -5469,6 +5469,10 @@
           "asteroid": "小行星",
           "surface": "地表"
         },
+        "yield": "产量",
+        "mass": "质量",
+        "density": "密度",
+        "densityValue": "%{value} g/cm³",
         "properties": "属性",
         "resistance": "抗性",
         "instability": "不稳定性",

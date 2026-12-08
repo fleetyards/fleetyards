@@ -13,6 +13,10 @@ const deposit = (attrs: Partial<LocationDeposit> = {}): LocationDeposit => ({
   category: MiningCategoryEnum.SHIP,
   setting: NullableDepositSettingEnum.SURFACE,
   share: 0.3263,
+  scuMin: 0.47,
+  scuMax: 59.16,
+  massMin: 272.09,
+  massMax: 66542.89,
   ores: [
     {
       slug: "iron-ore",
@@ -71,6 +75,14 @@ describe("Locations/Deposits", () => {
       "location-deposits-ship",
       "location-deposits-hand",
     ]);
+  });
+
+  it("states how much each rock yields and weighs", async () => {
+    const wrapper = await mount([deposit()]);
+
+    expect(wrapper.find('[data-test="rock-size"]').text()).toMatch(
+      /0[.,]47–59[.,]2 SCU.*272–66[.,\s\u202f]?543 t/s,
+    );
   });
 
   it("shows each rock's share of the place and links its ores", async () => {

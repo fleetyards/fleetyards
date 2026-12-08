@@ -5472,6 +5472,10 @@
           "asteroid": "Asteroide",
           "surface": "Superficie"
         },
+        "yield": "Resa",
+        "mass": "Massa",
+        "density": "Densità",
+        "densityValue": "%{value} g/cm³",
         "properties": "Proprietà",
         "resistance": "Resistenza",
         "instability": "Instabilità",
