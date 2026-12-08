@@ -161,9 +161,17 @@ module ScData
 
         deposit = @parser.deposits.sole
 
-        assert_nil deposit[:scu_max]
-        assert_nil deposit[:mass_max]
+        assert_equal({scu_min: nil, scu_max: nil, mass_min: nil, mass_max: nil}, deposit.slice(:scu_min, :scu_max, :mass_min, :mass_max))
         assert_in_delta 0.2, deposit[:decay_per_mass]
+      end
+
+      test "#deposits sizes a rock only from the entities mined with its own tool" do
+        rock("fps_gold", GOLD_ROCK, "@items_commodities_gold_ore", parts: [[GOLD, 50, 100]])
+        spawning_entity("goldrock", GOLD_ROCK, FPS_PARAMS)
+        provider("system/stanton/hpp_stanton1a", "FPS_Mineables" => {"goldrock" => 1})
+        mineables_export("MiningGlobalParamsShip", GOLD_ROCK, presets: [["goldrock", 0.5, 1]])
+
+        assert_nil @parser.deposits.sole[:scu_max]
       end
 
       test "#ores reads each ore's density" do

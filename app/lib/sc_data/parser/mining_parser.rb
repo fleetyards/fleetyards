@@ -114,7 +114,7 @@ module ScData
             setting:,
             minimum_distinct_elements: composition[:values]["minimumDistinctElements"]&.to_i,
             decay_per_mass: category_params[category]&.dig(:decay_per_mass),
-            **rock_size(ref, parts, setting),
+            **rock_size(ref, parts, category, setting),
             parts:,
             spawns: spawns.sort_by { |spawn| [spawn[:provider_key], -spawn[:share]] }
           }
@@ -137,11 +137,15 @@ module ScData
       #   mass   = volume x the density of its mix
       #
       # Checked against eight scanned ship rocks, each within 0.1 %.
-      private def rock_size(ref, parts, setting)
-        volumes = Hash.new { |hash, key| hash[key] = [] }
+      # Always every key, nil where the export cannot size the rock, so a reload
+      # of the same build clears a size it no longer has.
+      private def rock_size(ref, parts, category, setting)
+        unsized = {scu_min: nil, scu_max: nil, mass_min: nil, mass_max: nil}
+        sizes = []
 
         Array.wrap(mineables_export[ref]).each do |mineable|
-          category = CATEGORIES[mineable["globalParams"]]
+          next unless CATEGORIES[mineable["globalParams"]] == category
+
           presets = Array.wrap(mineable["presets"]).select { |preset| spawned_harvestables.include?(preset["ref"]) }
           shapes = Array.wrap(mineable["geometries"]).select do |shape|
             spawned_shape?(shape["tag"], setting) && shape["volume"].to_f >= MIN_VOLUME
@@ -151,16 +155,15 @@ module ScData
             multiplier = (shape["scaleMultiplier"] || 1).to_f
 
             %w[minScale maxScale].each do |scale|
-              volumes[category] << shape["volume"].to_f * (preset[scale].to_f * multiplier)**3
+              sizes << shape["volume"].to_f * (preset[scale].to_f * multiplier)**3
             end
           end
         end
 
-        category, sizes = volumes.max_by { |_category, values| values.size }
         scu_per_volume = category_params[category]&.dig(:scu_per_volume)
         density = mix_density(parts)
 
-        return {} if sizes.blank? || scu_per_volume.blank? || density.blank?
+        return unsized if sizes.blank? || scu_per_volume.blank? || density.blank?
 
         {
           scu_min: (sizes.min * scu_per_volume / 100).round(4),
