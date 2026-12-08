@@ -207,18 +207,15 @@ const syncUrl = () => {
 // the URL follows them instead of being rewritten only when a ship changes.
 watch(containerRequests, () => syncUrl(), { deep: true });
 
+const shipSearch = ref<string>("");
+
 /**
  * Opens the shared ship picker, carrying the load typed into the form over as its
  * container filter - the ships worth offering are the ones that can take it. The
  * filter is editable in the modal, and widening it there leaves the page's counts
  * alone.
  */
-const shipSearch = ref<string>("");
-
 const openPicker = () => {
-  const initialSearch = shipSearch.value.trim();
-  shipSearch.value = "";
-
   comlink.emit("open-modal", {
     component: () =>
       import("@/frontend/components/CargoGrids/Models/PickerModal/index.vue"),
@@ -226,7 +223,7 @@ const openPicker = () => {
       taken: selectedSlugs.value,
       max: MAX_SHIPS,
       containerFit: containerFit.value,
-      initialSearch,
+      initialSearch: shipSearch.value.trim(),
     },
     wide: true,
   });
@@ -245,6 +242,7 @@ const addShips = (slugs: string[]) => {
   }
 
   selectedSlugs.value = next;
+  shipSearch.value = "";
   syncUrl();
 };
 
@@ -314,12 +312,15 @@ const resetFilters = () => {
             class="ship-search"
             :label="t('labels.cargoGridViewer.searchShip')"
             :placeholder="t('labels.cargoGridViewer.searchShip')"
-            icon="fa-light fa-magnifying-glass"
             :disabled="full"
             no-label
             inline
             standalone
-          />
+          >
+            <template #prefix>
+              <i class="fa-light fa-magnifying-glass" />
+            </template>
+          </FormInput>
           <!-- The tooltip hangs on the wrapper, not the button: a disabled
                button dispatches no pointer events, so the one case that has
                something to say could never say it. -->
