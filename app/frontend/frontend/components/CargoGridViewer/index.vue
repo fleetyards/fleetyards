@@ -1000,16 +1000,14 @@ const onDragEnd = (_shipIndex: number) => {
           :cast-shadow="!mobile"
         />
 
-        <!-- SCU floor grid in the holo viewer's gold. Its cells stay dim
-             rather than taking the holo's teal, which is the first ship's
-             hold outline here. -->
+        <!-- SCU floor grid -->
         <Grid
           :args="[10, 10]"
           :position="[0, -0.01, 0]"
-          cell-color="#6b4c19"
+          cell-color="#666666"
           :cell-size="1.25"
           :cell-thickness="1.5"
-          section-color="#fbb03b"
+          section-color="#555555"
           :section-size="3.75"
           :section-thickness="1.5"
           :infinite-grid="true"
