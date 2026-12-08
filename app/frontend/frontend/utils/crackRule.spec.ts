@@ -59,5 +59,6 @@ describe("crackRule", () => {
     expect(crackVerdict({ massMin: null, massMax: null }, 50)).toBe(
       CrackVerdict.UNKNOWN,
     );
+    expect(crackVerdict(rock, undefined)).toBe(CrackVerdict.UNKNOWN);
   });
 });

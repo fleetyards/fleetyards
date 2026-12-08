@@ -94,17 +94,24 @@ const headOptions = computed(() =>
 );
 
 // Opens on the head the most ships carry, so the page answers something
-// before the reader has picked anything.
+// before the reader has picked anything. A pick that is still on offer is
+// kept, so a refetch of the catalogue does not undo the reader's loadout.
 const pickDefaultHead = () => {
+  if (heads.value.some((item) => item.slug === headSlug.value)) return;
+
   const mounted = [...heads.value].sort(
     (a, b) => b.models.length - a.models.length,
   );
 
   headSlug.value = mounted[0]?.slug;
-  moduleSlugs.value = [];
 };
 
-watch([heads, category], pickDefaultHead, { immediate: true });
+watch(heads, pickDefaultHead, { immediate: true });
+
+// Modules belong to the head they were picked for.
+watch(headSlug, () => {
+  moduleSlugs.value = [];
+});
 
 const head = computed(() =>
   heads.value.find((item) => item.slug === headSlug.value),
@@ -167,7 +174,9 @@ const rocks = computed(() =>
 
 // Every category divides by the same decay today, but each rock states its
 // own, so the reach is worked out per rock rather than assumed.
-const decay = computed(() => rocks.value[0]?.decayPerMass ?? undefined);
+const decay = computed(
+  () => rocks.value.find((rock) => rock.decayPerMass != null)?.decayPerMass,
+);
 
 const reach = computed(() =>
   decay.value == null
@@ -180,12 +189,14 @@ const verdicts = computed(() =>
     rock,
     verdict: crackVerdict(
       rock,
-      maxMass(
-        power.value,
-        factor.value,
-        resistance.value / 100,
-        rock.decayPerMass ?? 0,
-      ),
+      rock.decayPerMass == null
+        ? undefined
+        : maxMass(
+            power.value,
+            factor.value,
+            resistance.value / 100,
+            rock.decayPerMass,
+          ),
     ),
   })),
 );

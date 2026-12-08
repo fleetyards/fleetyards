@@ -4,8 +4,9 @@
 //
 // where P is the head's fracture power times each module's power change, r
 // the rock's resistance off the scanner and R the head's resistance factor:
-// 1 + its modifier, times each module's. Modules multiply -- the HUD's 148 %
-// for a Helix II with +25, +25 and -5 is 1.25 x 1.25 x 0.95. Checked against
+// 1 + its modifier, times each module's. Power changes multiply -- the HUD's
+// 148 % for a Helix II with +25, +25 and -5 is 1.25 x 1.25 x 0.95 -- and
+// resistance changes are taken to multiply the same way. Checked against
 // five cracks in game; the curve factor, the Easy/Medium/Hard bands and heads
 // stacking on one rock are not part of it.
 
@@ -62,8 +63,10 @@ export const maxMass = (
   return Math.max(0, (power * (1 - resistance * factor)) / decayPerMass);
 };
 
-export const crackVerdict = (rock: SizedRock, reach: number) => {
-  if (rock.massMin == null || rock.massMax == null) return CrackVerdict.UNKNOWN;
+export const crackVerdict = (rock: SizedRock, reach?: number) => {
+  if (reach == null || rock.massMin == null || rock.massMax == null) {
+    return CrackVerdict.UNKNOWN;
+  }
   if (reach >= rock.massMax) return CrackVerdict.ALL;
   if (reach >= rock.massMin) return CrackVerdict.SOME;
 
