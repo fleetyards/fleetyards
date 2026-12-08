@@ -44,7 +44,8 @@ class Api::V1::OresTest < ActionDispatch::IntegrationTest
     @gold = create(:ore, sc_key: "gold_ore", name: "Gold (Ore)", commodity: @commodity)
     @hadanite = create(:ore, sc_key: "minableelement_fps_hadanite", name: "Hadanite")
 
-    @rock = create(:deposit_build, name: "Gold (Ore)", category: "ship", setting: "asteroid")
+    @rock = create(:deposit_build, name: "Gold (Ore)", category: "ship", setting: "asteroid",
+      scu_min: 7.0024, scu_max: 59.1567, mass_min: 1865.6, mass_max: 23_933.1)
     create(:deposit_ore, deposit_build: @rock, ore: @gold, min_percentage: 42, max_percentage: 90)
 
     @arial = create(:location, name: "Arial", kind: "moon")
@@ -78,6 +79,7 @@ class Api::V1::OresTest < ActionDispatch::IntegrationTest
 
       assert_in_delta 0.5, parsed_body["resistance"]
       assert_equal ["ship", "asteroid", 42.0, 90.0], rock.values_at("category", "setting", "minPercentage", "maxPercentage")
+      assert_equal [7.0024, 59.1567, 1865.6, 23_933.1], rock.values_at("scuMin", "scuMax", "massMin", "massMax")
       assert_equal ["Arial", "Aaron Halo"], rock["spawns"].pluck("name")
       assert_equal @arial.slug, rock["spawns"].first["location"]["slug"]
       assert_nil rock["spawns"].last["location"]

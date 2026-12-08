@@ -15,10 +15,15 @@ module V1
             setting: ::V1::Schemas::Enums::NullableDepositSettingEnum,
             minPercentage: {type: :number},
             maxPercentage: {type: :number},
+            # The smallest and largest rock of the type: SCU, and mass in tonnes.
+            scuMin: {type: [:number, :null]},
+            scuMax: {type: [:number, :null]},
+            massMin: {type: [:number, :null]},
+            massMax: {type: [:number, :null]},
             spawns: {type: :array, items: ::V1::Schemas::Mining::OreSpawn}
           },
           additionalProperties: false,
-          required: %w[name category setting minPercentage maxPercentage spawns]
+          required: %w[name category setting minPercentage maxPercentage scuMin scuMax massMin massMax spawns]
         })
       end
     end

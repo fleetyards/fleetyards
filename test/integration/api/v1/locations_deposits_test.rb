@@ -32,7 +32,8 @@ class Api::V1::LocationsDepositsTest < ActionDispatch::IntegrationTest
 
     rare = create(:deposit_build, name: "Iron (Ore)", category: "ship")
     common = create(:deposit_build, name: "Quartz (Raw)", category: "ship")
-    hand = create(:deposit_build, name: "Hadanite", category: "hand", setting: nil)
+    hand = create(:deposit_build, name: "Hadanite", category: "hand", setting: nil,
+      scu_min: 0.0019, scu_max: 0.0062, mass_min: 0.1032, mass_max: 0.4512)
 
     create(:deposit_ore, deposit_build: rare, ore: iron)
     create(:deposit_ore, deposit_build: hand, ore: hadanite, min_percentage: 50)
@@ -47,6 +48,8 @@ class Api::V1::LocationsDepositsTest < ActionDispatch::IntegrationTest
     assert_api_response :get, 200, params: {slug: @arial.slug} do
       assert_equal ["Quartz (Raw)", "Iron (Ore)", "Hadanite"], parsed_body.pluck("name")
       assert_equal [0.4, 0.1, 0.5], parsed_body.pluck("share")
+      assert_equal [0.0019, 0.0062, 0.1032, 0.4512], parsed_body.third.values_at("scuMin", "scuMax", "massMin", "massMax")
+      assert_nil parsed_body.first["scuMax"]
       assert_equal [["iron-ore", 44.0, 100.0]], parsed_body.second["ores"].map { |ore| ore.values_at("slug", "minPercentage", "maxPercentage") }
     end
   end

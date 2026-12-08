@@ -49044,6 +49044,22 @@ components:
           "$ref": "#/components/schemas/NullableDepositSettingEnum"
         share:
           type: number
+        scuMin:
+          type:
+          - number
+          - 'null'
+        scuMax:
+          type:
+          - number
+          - 'null'
+        massMin:
+          type:
+          - number
+          - 'null'
+        massMax:
+          type:
+          - number
+          - 'null'
         ores:
           type: array
           items:
@@ -49054,6 +49070,10 @@ components:
       - category
       - setting
       - share
+      - scuMin
+      - scuMax
+      - massMin
+      - massMax
       - ores
       title: LocationDeposit
     LocationDepositOre:
@@ -55011,6 +55031,22 @@ components:
           type: number
         maxPercentage:
           type: number
+        scuMin:
+          type:
+          - number
+          - 'null'
+        scuMax:
+          type:
+          - number
+          - 'null'
+        massMin:
+          type:
+          - number
+          - 'null'
+        massMax:
+          type:
+          - number
+          - 'null'
         spawns:
           type: array
           items:
@@ -55022,6 +55058,10 @@ components:
       - setting
       - minPercentage
       - maxPercentage
+      - scuMin
+      - scuMax
+      - massMin
+      - massMax
       - spawns
       title: OreDeposit
     OreDetail:
@@ -55070,6 +55110,10 @@ components:
           type:
           - number
           - 'null'
+        density:
+          type:
+          - number
+          - 'null'
         deposits:
           type: array
           items:
@@ -55088,6 +55132,7 @@ components:
       - optimalWindowThinness
       - explosionMultiplier
       - clusterFactor
+      - density
       - deposits
       title: OreDetail
     OreSpawn:

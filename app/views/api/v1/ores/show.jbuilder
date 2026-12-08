@@ -6,6 +6,7 @@ json.optimal_window_randomness @ore.optimal_window_randomness&.to_f
 json.optimal_window_thinness @ore.optimal_window_thinness&.to_f
 json.explosion_multiplier @ore.explosion_multiplier&.to_f
 json.cluster_factor @ore.cluster_factor&.to_f
+json.density @ore.density&.to_f
 
 json.deposits @deposit_ores do |deposit_ore|
   build = deposit_ore.deposit_build
@@ -15,6 +16,7 @@ json.deposits @deposit_ores do |deposit_ore|
   json.setting build.setting
   json.min_percentage deposit_ore.min_percentage.to_f
   json.max_percentage deposit_ore.max_percentage.to_f
+  json.partial!("api/v1/ores/size", build:)
 
   # A field with neither a page nor a name in the game's text is one no
   # reader could find, so it is left out rather than shown by its file key.
