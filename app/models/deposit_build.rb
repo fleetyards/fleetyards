@@ -13,7 +13,7 @@ class DepositBuild < ApplicationRecord
     -> { order(share: :desc) },
     class_name: "DepositSpawn", inverse_of: :deposit_build, dependent: :destroy
 
-  FACTS = %i[name category setting].freeze
+  FACTS = %i[name category setting scu_min scu_max mass_min mass_max decay_per_mass].freeze
 
   # The tool a rock is mined with.
   CATEGORIES = %w[ship vehicle hand].freeze

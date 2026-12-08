@@ -33,7 +33,20 @@ module ScData
         assert_equal FIXTURE_ENVIRONMENT, build.environment
         assert_in_delta(-0.4, build.resistance)
         assert_in_delta 50, build.instability
+        assert_in_delta 7.874, build.density
         assert_equal commodity, ore.commodity
+      end
+
+      test "#all loads how large a rock gets and what cracking it takes" do
+        loader.all
+
+        build = Deposit.find_by!(sc_key: "commonshipmineables_iron").builds.sole
+
+        assert_in_delta 0.4733, build.scu_min
+        assert_in_delta 59.1567, build.scu_max
+        assert_in_delta 272.0913, build.mass_min
+        assert_in_delta 66_542.8905, build.mass_max
+        assert_in_delta 0.2, build.decay_per_mass
       end
 
       test "#all leaves the commodity link to the environment readers get by default" do

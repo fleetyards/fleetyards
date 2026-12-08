@@ -52,6 +52,13 @@ const properties = computed(() => {
     },
     { key: "explosionMultiplier", value: number(value.explosionMultiplier) },
     { key: "clusterFactor", value: percent(value.clusterFactor) },
+    {
+      key: "density",
+      value:
+        value.density == null
+          ? undefined
+          : t("labels.ore.densityValue", { value: number(value.density) }),
+    },
   ].filter((property): property is { key: string; value: string } =>
     Boolean(property.value),
   );

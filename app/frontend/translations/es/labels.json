@@ -5459,6 +5459,44 @@
         "hasPlaque": "tiene una placa",
         "captainInfo": "El nombre que la placa da como capitán de la nave."
       },
+      "miningReach": {
+        "intro": "La roca más pesada que un equipo de minería fractura con una resistencia dada. Lee la resistencia en tu escáner: no está en los archivos del juego, así que no se puede consultar.",
+        "loadout": "Equipo",
+        "head": "Cabezal de minería",
+        "module": "Módulo %{number}",
+        "modulePower": "potencia %{value}",
+        "moduleResistance": "resistencia %{value}",
+        "activation": {
+          "passive": "Pasivo",
+          "active": "Activo"
+        },
+        "resistance": "Resistencia de la roca",
+        "resistanceHint": "Tal como la muestra tu escáner.",
+        "result": "Fractura rocas de hasta",
+        "mountedOn": "En %{models}",
+        "headPower": "Potencia",
+        "headResistance": "Resistencia",
+        "headSlots": "Ranuras",
+        "moduleSlots": "Ranuras de módulo",
+        "fracturePower": "Potencia de fractura",
+        "resistanceFactor": "Factor de resistencia",
+        "showRocks": "Mostrar rocas",
+        "reachLegend": "Tu alcance en el rango de masa de cada roca",
+        "noRocks": "Ninguna roca encaja en este filtro con este equipamiento y resistencia.",
+        "filters": {
+          "any": "Todas",
+          "all": "Cada una",
+          "some": "Las ligeras",
+          "none": "Demasiado pesadas"
+        },
+        "verdicts": {
+          "all": "Todas se fracturan",
+          "some": "Las más ligeras se fracturan",
+          "none": "Demasiado pesada",
+          "unknown": "Tamaño desconocido"
+        },
+        "unknownHint": "Las rocas sin tamaño aún no están en la exportación."
+      },
       "ore": {
         "name": "Mineral",
         "category": "Se extrae con",
@@ -5472,6 +5510,10 @@
           "asteroid": "Asteroide",
           "surface": "Superficie"
         },
+        "yield": "Rendimiento",
+        "mass": "Masa",
+        "density": "Densidad",
+        "densityValue": "%{value} g/cm³",
         "properties": "Propiedades",
         "resistance": "Resistencia",
         "instability": "Inestabilidad",

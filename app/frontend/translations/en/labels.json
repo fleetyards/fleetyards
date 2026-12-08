@@ -5473,6 +5473,44 @@
         "hasPlaque": "has a plaque",
         "captainInfo": "The name the plaque gives as the ship's captain."
       },
+      "miningReach": {
+        "intro": "The heaviest rock a mining loadout cracks at a given resistance. Read the resistance off your scanner: a rock's resistance is not in the game files, so it cannot be looked up.",
+        "loadout": "Loadout",
+        "head": "Mining head",
+        "module": "Module %{number}",
+        "modulePower": "power %{value}",
+        "moduleResistance": "resistance %{value}",
+        "activation": {
+          "passive": "Passive",
+          "active": "Active"
+        },
+        "resistance": "Rock resistance",
+        "resistanceHint": "As your scanner shows it.",
+        "result": "Cracks rocks up to",
+        "mountedOn": "On %{models}",
+        "headPower": "Power",
+        "headResistance": "Resistance",
+        "headSlots": "Slots",
+        "moduleSlots": "Module slots",
+        "fracturePower": "Fracture power",
+        "resistanceFactor": "Resistance factor",
+        "showRocks": "Show rocks",
+        "reachLegend": "Your reach on each rock's mass range",
+        "noRocks": "No rock fits this filter at this loadout and resistance.",
+        "filters": {
+          "any": "All rocks",
+          "all": "Every one",
+          "some": "Lighter ones",
+          "none": "Too heavy"
+        },
+        "verdicts": {
+          "all": "Every rock cracks",
+          "some": "Lighter ones crack",
+          "none": "Too heavy",
+          "unknown": "Size unknown"
+        },
+        "unknownHint": "Rocks without a size are not in the export yet."
+      },
       "ore": {
         "name": "Ore",
         "category": "Mined with",
@@ -5486,6 +5524,10 @@
           "asteroid": "Asteroid",
           "surface": "Surface"
         },
+        "yield": "Yield",
+        "mass": "Mass",
+        "density": "Density",
+        "densityValue": "%{value} g/cm³",
         "properties": "Properties",
         "resistance": "Resistance",
         "instability": "Instability",

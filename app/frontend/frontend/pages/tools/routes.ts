@@ -32,6 +32,15 @@ export const routes: RouteRecordRaw[] = [
     },
   },
   {
+    path: "mining/",
+    name: "mining-reach",
+    component: () => import("@/frontend/pages/tools/mining.vue"),
+    meta: {
+      title: "tools.miningReach",
+      backgroundImage: "bg-7",
+    },
+  },
+  {
     path: "plaque/",
     name: "plaque-tool",
     component: () => import("@/frontend/pages/tools/plaque.vue"),

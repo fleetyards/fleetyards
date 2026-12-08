@@ -5,6 +5,7 @@ json.array! @deposits do |build|
   json.category build.category
   json.setting build.setting
   json.share build.share.to_f
+  json.partial!("api/v1/ores/size", build:)
   json.ores build.deposit_ores do |deposit_ore|
     json.slug deposit_ore.ore.slug
     json.name deposit_ore.ore.name

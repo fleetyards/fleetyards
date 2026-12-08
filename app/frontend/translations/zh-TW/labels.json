@@ -5456,6 +5456,44 @@
         "hasPlaque": "已有銘牌",
         "captainInfo": "銘牌上作為艦長顯示的名字。"
       },
+      "miningReach": {
+        "intro": "在給定抗性下，一套採礦配置能擊碎的最重岩石。請從掃描儀讀取抗性：岩石抗性不在遊戲檔案中，無法查詢。",
+        "loadout": "配置",
+        "head": "採礦頭",
+        "module": "模組 %{number}",
+        "modulePower": "功率 %{value}",
+        "moduleResistance": "抗性 %{value}",
+        "activation": {
+          "passive": "被動",
+          "active": "主動"
+        },
+        "resistance": "岩石抗性",
+        "resistanceHint": "以掃描儀顯示為準。",
+        "result": "可擊碎岩石至",
+        "mountedOn": "搭載於 %{models}",
+        "headPower": "功率",
+        "headResistance": "抗性",
+        "headSlots": "槽位",
+        "moduleSlots": "模組槽位",
+        "fracturePower": "破碎功率",
+        "resistanceFactor": "抗性係數",
+        "showRocks": "顯示岩石",
+        "reachLegend": "你的上限在每塊岩石質量範圍中的位置",
+        "noRocks": "在此配置和抗性下，沒有符合該篩選的岩石。",
+        "filters": {
+          "any": "全部岩石",
+          "all": "全部可破",
+          "some": "較輕的可破",
+          "none": "過重"
+        },
+        "verdicts": {
+          "all": "全部可擊碎",
+          "some": "較輕的可擊碎",
+          "none": "過重",
+          "unknown": "尺寸未知"
+        },
+        "unknownHint": "沒有尺寸的岩石尚未包含在匯出中。"
+      },
       "ore": {
         "name": "礦石",
         "category": "開採方式",
@@ -5469,6 +5507,10 @@
           "asteroid": "小行星",
           "surface": "地表"
         },
+        "yield": "產量",
+        "mass": "質量",
+        "density": "密度",
+        "densityValue": "%{value} g/cm³",
         "properties": "屬性",
         "resistance": "抗性",
         "instability": "不穩定性",

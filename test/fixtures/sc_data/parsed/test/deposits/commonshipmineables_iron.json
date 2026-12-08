@@ -5,6 +5,11 @@
   "category": "ship",
   "setting": "surface",
   "minimum_distinct_elements": 2,
+  "decay_per_mass": 0.2,
+  "scu_min": 0.4733,
+  "scu_max": 59.1567,
+  "mass_min": 272.0913,
+  "mass_max": 66542.8905,
   "parts": [
     {
       "ore_key": "iron_ore",

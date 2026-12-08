@@ -20347,6 +20347,21 @@ paths:
                 "$ref": "#/components/schemas/StandardError"
     parameters:
     - "$ref": "#/components/parameters/ScDataSourceParameter"
+  "/mining-reach":
+    get:
+      summary: Mining reach
+      tags:
+      - Ores
+      operationId: miningReach
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/MiningReach"
+    parameters:
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
   "/mission-slots":
     post:
       summary: Create Mission Slot
@@ -49044,6 +49059,22 @@ components:
           "$ref": "#/components/schemas/NullableDepositSettingEnum"
         share:
           type: number
+        scuMin:
+          type:
+          - number
+          - 'null'
+        scuMax:
+          type:
+          - number
+          - 'null'
+        massMin:
+          type:
+          - number
+          - 'null'
+        massMax:
+          type:
+          - number
+          - 'null'
         ores:
           type: array
           items:
@@ -49054,6 +49085,10 @@ components:
       - category
       - setting
       - share
+      - scuMin
+      - scuMax
+      - massMin
+      - massMax
       - ores
       title: LocationDeposit
     LocationDepositOre:
@@ -49949,6 +49984,182 @@ components:
       - VEHICLE
       - HAND
       title: MiningCategoryEnum
+    MiningLaser:
+      type: object
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+        size:
+          type: string
+        manufacturer:
+          type:
+          - string
+          - 'null'
+        category:
+          "$ref": "#/components/schemas/MiningCategoryEnum"
+        fracturePower:
+          type: number
+        resistanceModifier:
+          type:
+          - number
+          - 'null'
+        moduleSlots:
+          type: integer
+        models:
+          type: array
+          items:
+            "$ref": "#/components/schemas/MiningLink"
+      additionalProperties: false
+      required:
+      - slug
+      - name
+      - size
+      - manufacturer
+      - category
+      - fracturePower
+      - resistanceModifier
+      - moduleSlots
+      - models
+      title: MiningLaser
+    MiningLink:
+      type: object
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+      additionalProperties: false
+      required:
+      - slug
+      - name
+      title: MiningLink
+    MiningModule:
+      type: object
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+        activation:
+          "$ref": "#/components/schemas/MiningModuleActivationEnum"
+        fracturePower:
+          type:
+          - number
+          - 'null'
+        resistanceModifier:
+          type:
+          - number
+          - 'null'
+      additionalProperties: false
+      required:
+      - slug
+      - name
+      - activation
+      - fracturePower
+      - resistanceModifier
+      title: MiningModule
+    MiningModuleActivationEnum:
+      type: string
+      enum:
+      - passive
+      - active
+      x-enumNames:
+      - PASSIVE
+      - ACTIVE
+      title: MiningModuleActivationEnum
+    MiningReach:
+      type: object
+      properties:
+        lasers:
+          type: array
+          items:
+            "$ref": "#/components/schemas/MiningLaser"
+        modules:
+          type: array
+          items:
+            "$ref": "#/components/schemas/MiningModule"
+        tools:
+          type: array
+          items:
+            "$ref": "#/components/schemas/MiningTool"
+        rocks:
+          type: array
+          items:
+            "$ref": "#/components/schemas/MiningRock"
+      additionalProperties: false
+      required:
+      - lasers
+      - modules
+      - tools
+      - rocks
+      title: MiningReach
+    MiningRock:
+      type: object
+      properties:
+        name:
+          type: string
+        category:
+          "$ref": "#/components/schemas/MiningCategoryEnum"
+        setting:
+          "$ref": "#/components/schemas/NullableDepositSettingEnum"
+        scuMin:
+          type:
+          - number
+          - 'null'
+        scuMax:
+          type:
+          - number
+          - 'null'
+        massMin:
+          type:
+          - number
+          - 'null'
+        massMax:
+          type:
+          - number
+          - 'null'
+        decayPerMass:
+          type:
+          - number
+          - 'null'
+        ores:
+          type: array
+          items:
+            "$ref": "#/components/schemas/MiningLink"
+      additionalProperties: false
+      required:
+      - name
+      - category
+      - setting
+      - scuMin
+      - scuMax
+      - massMin
+      - massMax
+      - decayPerMass
+      - ores
+      title: MiningRock
+    MiningTool:
+      type: object
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+        fracturePower:
+          type: number
+        resistanceModifier:
+          type:
+          - number
+          - 'null'
+      additionalProperties: false
+      required:
+      - slug
+      - name
+      - fracturePower
+      - resistanceModifier
+      title: MiningTool
     Mission:
       type: object
       properties:
@@ -55011,6 +55222,22 @@ components:
           type: number
         maxPercentage:
           type: number
+        scuMin:
+          type:
+          - number
+          - 'null'
+        scuMax:
+          type:
+          - number
+          - 'null'
+        massMin:
+          type:
+          - number
+          - 'null'
+        massMax:
+          type:
+          - number
+          - 'null'
         spawns:
           type: array
           items:
@@ -55022,6 +55249,10 @@ components:
       - setting
       - minPercentage
       - maxPercentage
+      - scuMin
+      - scuMax
+      - massMin
+      - massMax
       - spawns
       title: OreDeposit
     OreDetail:
@@ -55070,6 +55301,10 @@ components:
           type:
           - number
           - 'null'
+        density:
+          type:
+          - number
+          - 'null'
         deposits:
           type: array
           items:
@@ -55088,6 +55323,7 @@ components:
       - optimalWindowThinness
       - explosionMultiplier
       - clusterFactor
+      - density
       - deposits
       title: OreDetail
     OreSpawn:

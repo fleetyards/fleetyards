@@ -5,6 +5,7 @@ export default {
 </script>
 
 <script lang="ts" setup>
+import RockSize from "@/frontend/components/Ores/RockSize/index.vue";
 import { useI18n } from "@/shared/composables/useI18n";
 import { type LocationDeposit, MiningCategoryEnum } from "@/services/fyApi";
 
@@ -57,6 +58,14 @@ const groups = computed(() =>
           <span class="location-deposits__share">
             {{ percent(deposit.share * 100) }}
           </span>
+
+          <RockSize
+            class="location-deposits__size"
+            :scu-min="deposit.scuMin"
+            :scu-max="deposit.scuMax"
+            :mass-min="deposit.massMin"
+            :mass-max="deposit.massMax"
+          />
 
           <span class="location-deposits__ores">
             <router-link
@@ -136,6 +145,10 @@ const groups = computed(() =>
     font-size: 0.8125rem;
     font-variant-numeric: tabular-nums;
     color: var(--color-text-dim, #959595);
+  }
+
+  &__size {
+    grid-column: 1 / -1;
   }
 
   &__ores {

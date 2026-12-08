@@ -1,6 +1,10 @@
 {
   "de": {
     "baseSelect": {
+      "miningModule": {
+        "prompt": "Leerer Platz",
+        "nullablePrompt": "Leerer Platz"
+      },
       "homepageSetting": {
         "featuredModels": {
           "label": "Vorgestellte Schiffe",

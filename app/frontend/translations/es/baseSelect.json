@@ -1,6 +1,10 @@
 {
   "es": {
     "baseSelect": {
+      "miningModule": {
+        "prompt": "Ranura vacía",
+        "nullablePrompt": "Ranura vacía"
+      },
       "homepageSetting": {
         "featuredModels": {
           "label": "Naves destacadas",

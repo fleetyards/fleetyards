@@ -1,6 +1,10 @@
 {
   "zh-CN": {
     "baseSelect": {
+      "miningModule": {
+        "prompt": "空槽位",
+        "nullablePrompt": "空槽位"
+      },
       "homepageSetting": {
         "featuredModels": {
           "label": "精选舰船",

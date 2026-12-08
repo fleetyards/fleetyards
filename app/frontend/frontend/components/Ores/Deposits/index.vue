@@ -5,6 +5,7 @@ export default {
 </script>
 
 <script lang="ts" setup>
+import RockSize from "@/frontend/components/Ores/RockSize/index.vue";
 import { useI18n } from "@/shared/composables/useI18n";
 import { type OreDeposit } from "@/services/fyApi";
 
@@ -44,6 +45,13 @@ const percent = (value: number) => String(toNumber(value, "percent"));
           }}
         </span>
       </div>
+
+      <RockSize
+        :scu-min="deposit.scuMin"
+        :scu-max="deposit.scuMax"
+        :mass-min="deposit.massMin"
+        :mass-max="deposit.massMax"
+      />
 
       <ul v-if="deposit.spawns.length" class="ore-deposits__spawns">
         <li v-for="spawn in deposit.spawns" :key="spawn.name">

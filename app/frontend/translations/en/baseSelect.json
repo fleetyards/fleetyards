@@ -1,6 +1,10 @@
 {
   "en": {
     "baseSelect": {
+      "miningModule": {
+        "prompt": "Empty slot",
+        "nullablePrompt": "Empty slot"
+      },
       "homepageSetting": {
         "featuredModels": {
           "label": "Featured ships",

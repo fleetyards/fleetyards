@@ -5459,6 +5459,44 @@
         "hasPlaque": "hat eine Plakette",
         "captainInfo": "Der Name, den die Plakette als Kapitän des Schiffs nennt."
       },
+      "miningReach": {
+        "intro": "Der schwerste Felsen, den eine Abbau-Ausrüstung bei einem bestimmten Widerstand knackt. Lies den Widerstand vom Scanner ab: Er steht nicht in den Spieldateien und lässt sich nicht nachschlagen.",
+        "loadout": "Ausrüstung",
+        "head": "Abbaukopf",
+        "module": "Modul %{number}",
+        "modulePower": "Kraft %{value}",
+        "moduleResistance": "Widerstand %{value}",
+        "activation": {
+          "passive": "Passiv",
+          "active": "Aktiv"
+        },
+        "resistance": "Gesteinswiderstand",
+        "resistanceHint": "Wie ihn dein Scanner anzeigt.",
+        "result": "Knackt Felsen bis",
+        "mountedOn": "Auf %{models}",
+        "headPower": "Kraft",
+        "headResistance": "Widerstand",
+        "headSlots": "Plätze",
+        "moduleSlots": "Modulplätze",
+        "fracturePower": "Bruchkraft",
+        "resistanceFactor": "Widerstandsfaktor",
+        "showRocks": "Felsen zeigen",
+        "reachLegend": "Deine Reichweite im Massenbereich jedes Felsens",
+        "noRocks": "Kein Felsen passt bei diesem Loadout und Widerstand zu diesem Filter.",
+        "filters": {
+          "any": "Alle Felsen",
+          "all": "Jeder",
+          "some": "Leichtere",
+          "none": "Zu schwer"
+        },
+        "verdicts": {
+          "all": "Alle knacken",
+          "some": "Leichtere knacken",
+          "none": "Zu schwer",
+          "unknown": "Größe unbekannt"
+        },
+        "unknownHint": "Felsen ohne Größe sind noch nicht im Export."
+      },
       "ore": {
         "name": "Erz",
         "category": "Abgebaut mit",
@@ -5472,6 +5510,10 @@
           "asteroid": "Asteroid",
           "surface": "Oberfläche"
         },
+        "yield": "Ertrag",
+        "mass": "Masse",
+        "density": "Dichte",
+        "densityValue": "%{value} g/cm³",
         "properties": "Eigenschaften",
         "resistance": "Widerstand",
         "instability": "Instabilität",

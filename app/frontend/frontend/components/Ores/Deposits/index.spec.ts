@@ -15,6 +15,10 @@ const deposit = (attrs: Partial<OreDeposit> = {}): OreDeposit => ({
   setting: NullableDepositSettingEnum.ASTEROID,
   minPercentage: 42,
   maxPercentage: 90,
+  scuMin: 0.47,
+  scuMax: 59.16,
+  massMin: 272.09,
+  massMax: 66542.89,
   spawns: [
     {
       name: "Arial",
@@ -81,6 +85,23 @@ describe("Ores/Deposits", () => {
     expect(spawns[0].text()).toMatch(/Arial\s*12%/);
     expect(spawns[1].element.tagName).toBe("SPAN");
     expect(spawns[1].text()).toMatch(/Aaron Halo\s*10[.,]3%/);
+  });
+
+  it("states how much a rock yields and weighs, from a pebble to a boulder", async () => {
+    const wrapper = await mount([deposit()]);
+
+    const size = wrapper.find('[data-test="rock-size"]').text();
+
+    expect(size).toMatch(/0[.,]47–59[.,]2 SCU/);
+    expect(size).toMatch(/272–66[.,\s\u202f]?543 t/);
+  });
+
+  it("leaves the size out for a rock the export has not sized", async () => {
+    const wrapper = await mount([
+      deposit({ scuMin: null, scuMax: null, massMin: null, massMax: null }),
+    ]);
+
+    expect(wrapper.find('[data-test="rock-size"]').exists()).toBe(false);
   });
 
   it("says so when the rock spawns nowhere a reader could find", async () => {

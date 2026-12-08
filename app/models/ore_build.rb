@@ -6,7 +6,7 @@ class OreBuild < ApplicationRecord
 
   FACTS = %i[
     name instability resistance optimal_window_midpoint optimal_window_randomness
-    optimal_window_thinness explosion_multiplier cluster_factor
+    optimal_window_thinness explosion_multiplier cluster_factor density
   ].freeze
 
   validates :environment, presence: true
