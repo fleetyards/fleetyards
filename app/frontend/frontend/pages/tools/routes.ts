@@ -28,7 +28,8 @@ export const routes: RouteRecordRaw[] = [
     component: () => import("@/frontend/pages/tools/cargo-grids.vue"),
     meta: {
       title: "tools.cargoGrids",
-      backgroundImage: "bg-7",
+      backgroundImage: "bg-none",
+      hideHeaderSearch: true,
     },
   },
   {

@@ -16,6 +16,7 @@ import {
 } from "@/frontend/components/CargoGridViewer/constants";
 import FormInput from "@/shared/components/base/FormInput/index.vue";
 import Btn from "@/shared/components/base/Btn/index.vue";
+import { BtnTypesEnum } from "@/shared/components/base/Btn/types";
 import ViewImage from "@/shared/components/ViewImage/index.vue";
 import { LazyImageVariantsEnum } from "@/shared/components/LazyImage/types";
 import { useI18n } from "@/shared/composables/useI18n";
@@ -212,7 +213,12 @@ watch(containerRequests, () => syncUrl(), { deep: true });
  * filter is editable in the modal, and widening it there leaves the page's counts
  * alone.
  */
+const shipSearch = ref<string>("");
+
 const openPicker = () => {
+  const initialSearch = shipSearch.value.trim();
+  shipSearch.value = "";
+
   comlink.emit("open-modal", {
     component: () =>
       import("@/frontend/components/CargoGrids/Models/PickerModal/index.vue"),
@@ -220,6 +226,7 @@ const openPicker = () => {
       taken: selectedSlugs.value,
       max: MAX_SHIPS,
       containerFit: containerFit.value,
+      initialSearch,
     },
     wide: true,
   });
@@ -296,7 +303,23 @@ const resetFilters = () => {
 
     <div class="row toolbar">
       <div class="col-12 col-lg-8">
-        <div class="ship-selector-row" data-test="ship-entries">
+        <form
+          class="ship-selector-row"
+          data-test="ship-entries"
+          @submit.prevent="openPicker()"
+        >
+          <FormInput
+            v-model="shipSearch"
+            name="cargo-grid-ship-search"
+            class="ship-search"
+            :label="t('labels.cargoGridViewer.searchShip')"
+            :placeholder="t('labels.cargoGridViewer.searchShip')"
+            icon="fa-light fa-magnifying-glass"
+            :disabled="full"
+            no-label
+            inline
+            standalone
+          />
           <!-- The tooltip hangs on the wrapper, not the button: a disabled
                button dispatches no pointer events, so the one case that has
                something to say could never say it. -->
@@ -306,9 +329,9 @@ const resetFilters = () => {
             "
           >
             <Btn
+              :type="BtnTypesEnum.SUBMIT"
               :disabled="full"
               data-test="cargo-grid-add-ships"
-              @click="openPicker()"
             >
               <i class="fa-light fa-plus" />
               {{ t("labels.cargoGridViewer.addShip") }}
@@ -322,7 +345,7 @@ const resetFilters = () => {
           >
             <i class="fa-light fa-undo" />
           </Btn>
-        </div>
+        </form>
 
         <div class="container-fields">
           <div

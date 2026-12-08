@@ -3565,6 +3565,7 @@
         "didNotFit": "No cabe",
         "enoughShips": "Cuatro naves llenan la grilla.",
         "addShip": "Añadir nave",
+        "searchShip": "Busca una nave para añadir…",
         "removeShip": "Remove",
         "autoFillShip": "Auto-fill"
       },
