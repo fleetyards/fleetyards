@@ -8,7 +8,7 @@ export default {
 import { BtnTonesEnum } from "@/shared/components/base/Btn/types";
 import WebglFallback from "@/shared/components/WebglFallback/index.vue";
 import { useWebglSupport } from "@/shared/composables/useWebglSupport";
-import { TresCanvas } from "@tresjs/core";
+import { TresCanvas, useLoop } from "@tresjs/core";
 import { OrbitControls, Grid, Html } from "@tresjs/cientos";
 import type { Group } from "three";
 import CargoGridDragHandler from "./CargoGridDragHandler.vue";
@@ -19,8 +19,18 @@ import {
   SCU_UNIT,
   CONTAINER_DEFS,
   CONTAINER_COLORS,
+  SHIP_COLORS,
 } from "./constants";
-import { BoxGeometry, EdgesGeometry, LineBasicMaterial, Color } from "three";
+import {
+  BoxGeometry,
+  EdgesGeometry,
+  LineBasicMaterial,
+  Color,
+  Vector2,
+} from "three";
+import { LineSegments2 } from "three/examples/jsm/lines/LineSegments2.js";
+import { LineSegmentsGeometry } from "three/examples/jsm/lines/LineSegmentsGeometry.js";
+import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import Btn from "@/shared/components/base/Btn/index.vue";
 
 import { useI18n } from "@/shared/composables/useI18n";
@@ -751,13 +761,6 @@ const multiShipPackResults = computed<ShipPackResult[]>(() => {
   return results;
 });
 
-const shipEdgeMaterials = computed(() =>
-  props.ships.map(
-    (ship) =>
-      new LineBasicMaterial({ color: new Color(ship.color), linewidth: 1 }),
-  ),
-);
-
 // Camera based on hold geometry only (not affected by container changes)
 const holdGeometry = computed(() => {
   if (isMultiShipMode.value) {
@@ -813,11 +816,6 @@ const cameraPosition = computed<[number, number, number]>(() => {
   return [-distance * 0.35, distance * 0.3, distance * 0.45];
 });
 
-const holdEdgeMaterial = new LineBasicMaterial({
-  color: new Color("#82dbc5"),
-  linewidth: 1,
-});
-
 const containerEdgeMaterial = (color: string) =>
   new LineBasicMaterial({
     color: new Color(color),
@@ -826,6 +824,72 @@ const containerEdgeMaterial = (color: string) =>
 
 const createEdgesGeometry = (dims: [number, number, number]) =>
   new EdgesGeometry(new BoxGeometry(...dims));
+
+// A hold's outline is drawn as screen-space fat lines: WebGL renders a
+// LineBasicMaterial one pixel wide whatever its linewidth, and at that width an
+// empty hold disappeared into the floor grid.
+const HOLD_OUTLINE_WIDTH = 2.5;
+
+const holdOutlineMaterials = new Map<string, LineMaterial>();
+
+const holdOutlineMaterial = (color: string) => {
+  let material = holdOutlineMaterials.get(color);
+
+  if (!material) {
+    material = new LineMaterial({
+      color: new Color(color).getHex(),
+      linewidth: HOLD_OUTLINE_WIDTH,
+      worldUnits: false,
+    });
+    holdOutlineMaterials.set(color, material);
+  }
+
+  return material;
+};
+
+const holdOutlines = new Map<string, LineSegments2>();
+
+const holdOutline = (
+  key: string,
+  dims: [number, number, number],
+  color: string,
+) => {
+  const cacheKey = `${key}:${dims.join("x")}:${color}`;
+  let outline = holdOutlines.get(cacheKey);
+
+  if (!outline) {
+    const geometry = new LineSegmentsGeometry().fromEdgesGeometry(
+      createEdgesGeometry(dims),
+    );
+    outline = new LineSegments2(geometry, holdOutlineMaterial(color));
+    holdOutlines.set(cacheKey, outline);
+  }
+
+  return outline;
+};
+
+const singleShipColor = computed(() => props.ships[0]?.color ?? SHIP_COLORS[0]);
+
+// Fat lines size themselves from the viewport, which only the render loop knows.
+const outlineResolution = new Vector2();
+
+const OutlineResolution = defineComponent({
+  setup() {
+    const { onBeforeRender } = useLoop();
+
+    onBeforeRender(({ renderer }) => {
+      if (!renderer) return;
+
+      renderer.getSize(outlineResolution);
+
+      for (const material of holdOutlineMaterials.values()) {
+        material.resolution.copy(outlineResolution);
+      }
+    });
+
+    return () => null;
+  },
+});
 
 const gridFadeDistance = computed(() => {
   const g = previewGeometry.value || holdGeometry.value;
@@ -1000,6 +1064,8 @@ const onDragEnd = (_shipIndex: number) => {
           :cast-shadow="!mobile"
         />
 
+        <OutlineResolution />
+
         <!-- SCU floor grid -->
         <Grid
           :args="[10, 10]"
@@ -1085,9 +1151,14 @@ const onDragEnd = (_shipIndex: number) => {
                 :position="layout.position"
               >
                 <!-- Hold wireframe in ship color -->
-                <TresLineSegments
-                  :geometry="createEdgesGeometry(layout.dimensions)"
-                  :material="shipEdgeMaterials[shipResult.shipIndex]"
+                <primitive
+                  :object="
+                    holdOutline(
+                      `${shipResult.shipIndex}-${layout.holdIndex}`,
+                      layout.dimensions,
+                      shipResult.color,
+                    )
+                  "
                 />
 
                 <!-- Containers inside hold -->
@@ -1128,9 +1199,14 @@ const onDragEnd = (_shipIndex: number) => {
               :position="layout.position"
             >
               <!-- Hold wireframe outline -->
-              <TresLineSegments
-                :geometry="createEdgesGeometry(layout.dimensions)"
-                :material="holdEdgeMaterial"
+              <primitive
+                :object="
+                  holdOutline(
+                    `single-${layout.holdIndex}`,
+                    layout.dimensions,
+                    singleShipColor,
+                  )
+                "
               />
 
               <!-- Containers inside hold -->
