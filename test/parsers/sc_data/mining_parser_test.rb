@@ -36,13 +36,15 @@ module ScData
           Stanton1a=Arial
         INI
 
-        global_params("miningglobalparamsship", "MiningGlobalParamsShip", SHIP_PARAMS)
-        global_params("miningglobalparamsfps", "MiningGlobalParamsFPS", FPS_PARAMS)
+        global_params("miningglobalparamsship", "MiningGlobalParamsShip", SHIP_PARAMS,
+          cSCUPerVolume: 0.7, decayPerMass: 0.2)
+        global_params("miningglobalparamsfps", "MiningGlobalParamsFPS", FPS_PARAMS,
+          cSCUPerVolume: 3, decayPerMass: 0.2)
         global_params("miningglobalparamsfps_obstacle", "MiningGlobalParamsFPS_Obstacle", OBSTACLE_PARAMS)
 
         resource_types(
-          %(<ResourceType.Gold_Ore displayName="@items_commodities_gold_ore" __type="ResourceType" __ref="#{GOLD_RESOURCE}" />),
-          %(<ResourceType.Iron_Ore displayName="@items_commodities_iron_ore" __type="ResourceType" __ref="#{IRON_RESOURCE}" />)
+          density_record("Gold_Ore", "items_commodities_gold_ore", GOLD_RESOURCE, 19.32),
+          density_record("Iron_Ore", "items_commodities_iron_ore", IRON_RESOURCE, 7.874)
         )
 
         element("gold_ore", GOLD, GOLD_RESOURCE, resistance: 0.5, instability: 550)
@@ -121,8 +123,91 @@ module ScData
         assert_equal "hand", @parser.deposits.sole[:category]
       end
 
-      private def global_params(key, name, ref)
-        write("mining/#{key}", "MiningGlobalParams", ref, "", element_name: name)
+      # Gold weighs 19.32 and iron 7.874; inert counts as 1.
+      #
+      #   lightest mix: 1 + 18.32 x 0.50 + 6.874 x 0.05 = 10.5037
+      #   heaviest mix: 1 + 18.32 x 0.90 + 6.874 x 0.10 = 18.1754
+      test "#deposits sizes a rock from the shapes it spawns as and the presets that spawn it" do
+        rock("asteroidshipmining/commonshipmineablesasteroid_gold", GOLD_ROCK, "@items_commodities_gold_ore",
+          parts: [[GOLD, 50, 90], [IRON, 5, 10]])
+        spawning_entity("goldrock", GOLD_ROCK, SHIP_PARAMS)
+        provider("system/stanton/hpp_stanton1a", "SpaceShip_Mineables" => {"goldrock" => 1})
+        mineables_export("MiningGlobalParamsShip", GOLD_ROCK, presets: [["goldrock", 0.5, 1], ["unused", 0.1, 3]])
+
+        deposit = @parser.deposits.sole
+
+        # 1000 x 0.5^3 = 125 up to the tagged 2000 x 1^3, at 0.7 cSCU a unit.
+        assert_in_delta 0.875, deposit[:scu_min]
+        assert_in_delta 14.0, deposit[:scu_max]
+        assert_in_delta 125 * 10.5037, deposit[:mass_min], 0.01
+        assert_in_delta 2000 * 18.1754, deposit[:mass_max], 0.01
+        assert_in_delta 0.2, deposit[:decay_per_mass]
+      end
+
+      test "#deposits sizes a surface rock by its own shape alone" do
+        rock("surfaceshipmining/commonshipmineables_gold", GOLD_ROCK, "@items_commodities_gold_ore",
+          parts: [[GOLD, 50, 90], [IRON, 5, 10]])
+        spawning_entity("goldrock", GOLD_ROCK, SHIP_PARAMS)
+        provider("system/stanton/hpp_stanton1a", "SpaceShip_Mineables" => {"goldrock" => 1})
+        mineables_export("MiningGlobalParamsShip", GOLD_ROCK, presets: [["goldrock", 0.5, 1]])
+
+        assert_in_delta 7.0, @parser.deposits.sole[:scu_max]
+      end
+
+      test "#deposits leaves a rock unsized when the export has no file for it" do
+        rock("fps_gold", GOLD_ROCK, "@items_commodities_gold_ore", parts: [[GOLD, 50, 100]])
+        spawning_entity("goldrock", GOLD_ROCK, FPS_PARAMS)
+        provider("system/stanton/hpp_stanton1a", "FPS_Mineables" => {"goldrock" => 1})
+
+        deposit = @parser.deposits.sole
+
+        assert_nil deposit[:scu_max]
+        assert_nil deposit[:mass_max]
+        assert_in_delta 0.2, deposit[:decay_per_mass]
+      end
+
+      test "#ores reads each ore's density" do
+        rock("fps_gold", GOLD_ROCK, "@items_commodities_gold_ore", parts: [[GOLD, 50, 100]])
+        spawning_entity("goldrock", GOLD_ROCK, FPS_PARAMS)
+        provider("system/stanton/hpp_stanton1a", "FPS_Mineables" => {"goldrock" => 1})
+
+        assert_in_delta 19.32, @parser.ores.sole[:density]
+      end
+
+      private def global_params(key, name, ref, **attributes)
+        write("mining/#{key}", "MiningGlobalParams", ref, "", element_name: name, **attributes)
+      end
+
+      private def density_record(name, key, ref, density)
+        unit = %(<GramsPerCubicCentimeter gramsPerCubicCentimeter="#{density}" />)
+
+        density = "<densityType><ResourceTypeDensity><densityUnit>#{unit}</densityUnit></ResourceTypeDensity></densityType>"
+
+        %(<ResourceType.#{name} displayName="@#{key}" __type="ResourceType" __ref="#{ref}">#{density}</ResourceType.#{name}>)
+      end
+
+      # One mineable entity of the rock, with its own untagged shape, a tagged
+      # asteroid shape, the crystal it is stored as and a shape the exporter
+      # read as next to nothing. `presets` are harvestable keys with their
+      # scale; one no provider lists is a preset that never spawns it.
+      private def mineables_export(params, composition, presets:)
+        file = "#{@raw_path}/#{::ScData::Parser::MiningParser::MINEABLES_FILE}"
+        FileUtils.mkdir_p(File.dirname(file))
+
+        File.write(file, JSON.generate(
+          mineables: [{
+            entity: "rock",
+            globalParams: params,
+            composition:,
+            geometries: [
+              {tag: nil, volume: 1000, scaleMultiplier: 1},
+              {tag: "Asteroid1", volume: 2000, scaleMultiplier: 1},
+              {tag: "inventoryStoredEntity", volume: 5000, scaleMultiplier: 1},
+              {tag: nil, volume: 0.001, scaleMultiplier: 1}
+            ],
+            presets: presets.map { |key, min, max| {ref: harvestable_ref(key), minScale: min, maxScale: max} }
+          }]
+        ))
       end
 
       private def element(key, ref, resource, resistance:, instability:)
