@@ -68,6 +68,11 @@ test.describe("Cargo Grids", () => {
   });
 
   test("Hides the header search", async ({ page }) => {
+    await page.goto("/ships/");
+    await expect(page.getByTestId("home-search-submit")).toBeVisible();
+
+    await page.goto("/tools/cargo-grids/");
+    await page.getByTestId("cargo-grid-add-ships").waitFor();
     await expect(page.getByTestId("home-search-submit")).toHaveCount(0);
   });
 
