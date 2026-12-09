@@ -3565,6 +3565,7 @@
         "didNotFit": "Passte nicht",
         "enoughShips": "Vier Schiffe füllen das Raster.",
         "addShip": "Schiff hinzufügen",
+        "searchShip": "Schiff suchen und hinzufügen…",
         "removeShip": "Entfernen",
         "autoFillShip": "Auto-Fill"
       },

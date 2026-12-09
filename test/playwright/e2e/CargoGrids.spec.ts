@@ -51,6 +51,31 @@ test.describe("Cargo Grids", () => {
     await expect(page.getByTestId("cargo-grid-viewer-stats")).toBeVisible();
   });
 
+  test("Opens the picker on the ship name typed into the toolbar", async ({
+    page,
+  }) => {
+    await page.locator('input[name="cargo-grid-ship-search"]').fill("cater");
+    await page.locator('input[name="cargo-grid-ship-search"]').press("Enter");
+
+    await page.getByTestId("modal").waitFor({ state: "visible" });
+
+    await expect(page.locator('input[name="model-picker-search"]')).toHaveValue(
+      "cater",
+    );
+    await expect(
+      page.getByTestId("model-picker-card-drak-caterpillar"),
+    ).toBeVisible();
+  });
+
+  test("Hides the header search", async ({ page }) => {
+    await page.goto("/ships/");
+    await expect(page.getByTestId("home-search-submit")).toBeVisible();
+
+    await page.goto("/tools/cargo-grids/");
+    await page.getByTestId("cargo-grid-add-ships").waitFor();
+    await expect(page.getByTestId("home-search-submit")).toHaveCount(0);
+  });
+
   test("Selects a model via URL query parameter", async ({ page }) => {
     await page.goto("/tools/cargo-grids/?ship=drak-caterpillar");
 

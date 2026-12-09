@@ -3562,6 +3562,7 @@
         "didNotFit": "放不下",
         "enoughShips": "四艘飞船已填满网格。",
         "addShip": "添加飞船",
+        "searchShip": "搜索要添加的飞船…",
         "removeShip": "Remove",
         "autoFillShip": "Auto-fill"
       },

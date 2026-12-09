@@ -16,6 +16,7 @@ import {
 } from "@/frontend/components/CargoGridViewer/constants";
 import FormInput from "@/shared/components/base/FormInput/index.vue";
 import Btn from "@/shared/components/base/Btn/index.vue";
+import { BtnTypesEnum } from "@/shared/components/base/Btn/types";
 import ViewImage from "@/shared/components/ViewImage/index.vue";
 import { LazyImageVariantsEnum } from "@/shared/components/LazyImage/types";
 import { useI18n } from "@/shared/composables/useI18n";
@@ -206,6 +207,8 @@ const syncUrl = () => {
 // the URL follows them instead of being rewritten only when a ship changes.
 watch(containerRequests, () => syncUrl(), { deep: true });
 
+const shipSearch = ref<string>("");
+
 /**
  * Opens the shared ship picker, carrying the load typed into the form over as its
  * container filter - the ships worth offering are the ones that can take it. The
@@ -220,6 +223,7 @@ const openPicker = () => {
       taken: selectedSlugs.value,
       max: MAX_SHIPS,
       containerFit: containerFit.value,
+      initialSearch: shipSearch.value.trim(),
     },
     wide: true,
   });
@@ -238,6 +242,7 @@ const addShips = (slugs: string[]) => {
   }
 
   selectedSlugs.value = next;
+  shipSearch.value = "";
   syncUrl();
 };
 
@@ -296,7 +301,26 @@ const resetFilters = () => {
 
     <div class="row toolbar">
       <div class="col-12 col-lg-8">
-        <div class="ship-selector-row" data-test="ship-entries">
+        <form
+          class="ship-selector-row"
+          data-test="ship-entries"
+          @submit.prevent="openPicker()"
+        >
+          <FormInput
+            v-model="shipSearch"
+            name="cargo-grid-ship-search"
+            class="ship-search"
+            :label="t('labels.cargoGridViewer.searchShip')"
+            :placeholder="t('labels.cargoGridViewer.searchShip')"
+            :disabled="full"
+            no-label
+            inline
+            standalone
+          >
+            <template #prefix>
+              <i class="fa-light fa-magnifying-glass" />
+            </template>
+          </FormInput>
           <!-- The tooltip hangs on the wrapper, not the button: a disabled
                button dispatches no pointer events, so the one case that has
                something to say could never say it. -->
@@ -306,9 +330,9 @@ const resetFilters = () => {
             "
           >
             <Btn
+              :type="BtnTypesEnum.SUBMIT"
               :disabled="full"
               data-test="cargo-grid-add-ships"
-              @click="openPicker()"
             >
               <i class="fa-light fa-plus" />
               {{ t("labels.cargoGridViewer.addShip") }}
@@ -322,7 +346,7 @@ const resetFilters = () => {
           >
             <i class="fa-light fa-undo" />
           </Btn>
-        </div>
+        </form>
 
         <div class="container-fields">
           <div
