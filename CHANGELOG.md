@@ -2,6 +2,29 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.80.0](https://github.com/fleetyards/fleetyards/compare/v9.79.0...v9.80.0) (2026-12-09)
+
+
+### Features
+
+* **cargo-grids:** plain background and a ship search that adds to the grid ([#6673](https://github.com/fleetyards/fleetyards/issues/6673)) ([ea310ad](https://github.com/fleetyards/fleetyards/commit/ea310ad5adae220b3c14899d444b44a65a0525ca))
+* **mining:** mining reach calculator and rock yields ([#6672](https://github.com/fleetyards/fleetyards/issues/6672)) ([3552ee6](https://github.com/fleetyards/fleetyards/commit/3552ee6e6fdf750c9f3764b9d8718b92ffd708fb))
+
+
+### Bug Fixes
+
+* **panel:** round a divider heading's corners to the panel's inner radius ([8186e20](https://github.com/fleetyards/fleetyards/commit/8186e20c0b147df2e073b378126a80c0a5bca193))
+
+
+### Chores
+
+* **deps-dev:** bump knip from 6.51.0 to 6.51.1 ([#6670](https://github.com/fleetyards/fleetyards/issues/6670)) ([a028fa1](https://github.com/fleetyards/fleetyards/commit/a028fa1237caed6cf87a067d45e8bfd514350391))
+* **deps-dev:** bump msw from 3.0.8 to 3.0.9 ([#6668](https://github.com/fleetyards/fleetyards/issues/6668)) ([10b2983](https://github.com/fleetyards/fleetyards/commit/10b298361fc562486b547a6d55b685e84d70129e))
+* **deps-dev:** bump webmock from 4.1.0 to 4.3.0 ([#6665](https://github.com/fleetyards/fleetyards/issues/6665)) ([0a23415](https://github.com/fleetyards/fleetyards/commit/0a23415283ce7f5e582c6afdb7ec6d46722e7508))
+* **deps:** bump aws-sdk-s3 from 1.246.1 to 1.247.0 ([#6666](https://github.com/fleetyards/fleetyards/issues/6666)) ([4c742c4](https://github.com/fleetyards/fleetyards/commit/4c742c4402ec5538893fd3b49a809429d7c35dd0))
+* **deps:** bump image_processing from 2.2.2 to 2.3.0 ([#6669](https://github.com/fleetyards/fleetyards/issues/6669)) ([eeae873](https://github.com/fleetyards/fleetyards/commit/eeae873766a215499cb7e22ef150e35ec0b30e90))
+* **deps:** bump rails-i18n from 8.1.1 to 8.1.2 ([#6667](https://github.com/fleetyards/fleetyards/issues/6667)) ([5542e2b](https://github.com/fleetyards/fleetyards/commit/5542e2bc783dc0322cc62630d133a21a1f2a6354))
+
 ## [9.79.0](https://github.com/fleetyards/fleetyards/compare/v9.78.0...v9.79.0) (2026-12-07)
 
 
