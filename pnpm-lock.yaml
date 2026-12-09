@@ -154,8 +154,8 @@ importers:
         specifier: ^8.1.401
         version: 8.1.401
       '@tanstack/vue-query':
-        specifier: ^5.108.4
-        version: 5.108.4(vue@3.5.47(typescript@6.0.3))
+        specifier: ^5.108.5
+        version: 5.108.5(vue@3.5.47(typescript@6.0.3))
       '@tiptap/core':
         specifier: ^3.35.1
         version: 3.35.1(@tiptap/pm@3.35.1)
@@ -390,7 +390,7 @@ importers:
         version: 3.0.9(@types/node@26.6.11)(graphql@16.14.2)(supports-color@8.1.1)(typescript@6.0.3)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.108.2)(terser@5.46.2)(yaml@2.9.1))
       orval:
         specifier: ^8.51.0
-        version: 8.51.0(@faker-js/faker@10.6.0)(@tanstack/vue-query@5.108.4(vue@3.5.47(typescript@6.0.3)))(msw@3.0.9(@types/node@26.6.11)(graphql@16.14.2)(supports-color@8.1.1)(typescript@6.0.3)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.108.2)(terser@5.46.2)(yaml@2.9.1)))(prettier@3.10.1)(typedoc-plugin-markdown@4.13.0(typedoc@0.28.20(typescript@6.0.3)))(typedoc@0.28.20(typescript@6.0.3))(zod@4.6.7)
+        version: 8.51.0(@faker-js/faker@10.6.0)(@tanstack/vue-query@5.108.5(vue@3.5.47(typescript@6.0.3)))(msw@3.0.9(@types/node@26.6.11)(graphql@16.14.2)(supports-color@8.1.1)(typescript@6.0.3)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.108.2)(terser@5.46.2)(yaml@2.9.1)))(prettier@3.10.1)(typedoc-plugin-markdown@4.13.0(typedoc@0.28.20(typescript@6.0.3)))(typedoc@0.28.20(typescript@6.0.3))(zod@4.6.7)
       oxfmt:
         specifier: 0.81.0
         version: 0.81.0(svelte@5.57.0(@typescript-eslint/types@8.70.0))
@@ -3260,11 +3260,11 @@ packages:
     resolution: {integrity: sha512-aPkUQctDzpXLSWhlx7jUDi3mInsI18xcnrK1hvIyIa88ab1ax88cACr7xU+BKMCGB4NZYNwh4SoNSEbv3RY2NA==}
     engines: {node: '>=20'}
 
-  '@tanstack/query-core@5.108.4':
-    resolution: {integrity: sha512-2Ks5dlLWz4eXJrthOyG0qW3SLt3xx0RrQmAmN0rnmogiaaOYuWiAe6HAm9KE2b2v8nig+vraNz8fsfZ6fF6zFg==}
+  '@tanstack/query-core@5.108.5':
+    resolution: {integrity: sha512-jdRxvdXnM+BnmwRtKUjeSeML/Tqi/Nwe4tzMe9OtnQAZNGDe3fi2W2OeC3Tj1v77o5BtOEJQgjMKXVz+OOxKFQ==}
 
-  '@tanstack/vue-query@5.108.4':
-    resolution: {integrity: sha512-yvvIjGz3g8vxN+CCBFS7HC6o+RtIsMtgTQFbXsxxeNjOro219CT+55peW6APpGlkxU9FZGIVy6KuNgWlL7agnQ==}
+  '@tanstack/vue-query@5.108.5':
+    resolution: {integrity: sha512-tojyyTAu7wK60rXlnn+il1/p/a6XEdbVUNDm9Y2XMsejQVmqo3kLVx3TwgW4k1J9HPU7h0V5eQGiJoBdzN1O0A==}
     peerDependencies:
       '@vue/composition-api': ^1.1.2
       vue: ^2.6.0 || ^3.3.0
@@ -8963,12 +8963,12 @@ snapshots:
       - '@faker-js/faker'
       - '@modelcontextprotocol/server'
 
-  '@orval/query@8.51.0(@faker-js/faker@10.6.0)(@tanstack/vue-query@5.108.4(vue@3.5.47(typescript@6.0.3)))':
+  '@orval/query@8.51.0(@faker-js/faker@10.6.0)(@tanstack/vue-query@5.108.5(vue@3.5.47(typescript@6.0.3)))':
     dependencies:
       '@orval/core': 8.51.0(@faker-js/faker@10.6.0)
       '@orval/fetch': 8.51.0(@faker-js/faker@10.6.0)
     optionalDependencies:
-      '@tanstack/vue-query': 5.108.4(vue@3.5.47(typescript@6.0.3))
+      '@tanstack/vue-query': 5.108.5(vue@3.5.47(typescript@6.0.3))
     transitivePeerDependencies:
       - '@faker-js/faker'
       - '@modelcontextprotocol/server'
@@ -10005,12 +10005,12 @@ snapshots:
     dependencies:
       remove-accents: 0.5.0
 
-  '@tanstack/query-core@5.108.4': {}
+  '@tanstack/query-core@5.108.5': {}
 
-  '@tanstack/vue-query@5.108.4(vue@3.5.47(typescript@6.0.3))':
+  '@tanstack/vue-query@5.108.5(vue@3.5.47(typescript@6.0.3))':
     dependencies:
       '@tanstack/match-sorter-utils': 9.1.2
-      '@tanstack/query-core': 5.108.4
+      '@tanstack/query-core': 5.108.5
       '@vue/devtools-api': 6.6.4
       vue: 3.5.47(typescript@6.0.3)
       vue-demi: 0.14.10(vue@3.5.47(typescript@6.0.3))
@@ -12886,7 +12886,7 @@ snapshots:
 
   orderedmap@2.1.1: {}
 
-  orval@8.51.0(@faker-js/faker@10.6.0)(@tanstack/vue-query@5.108.4(vue@3.5.47(typescript@6.0.3)))(msw@3.0.9(@types/node@26.6.11)(graphql@16.14.2)(supports-color@8.1.1)(typescript@6.0.3)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.108.2)(terser@5.46.2)(yaml@2.9.1)))(prettier@3.10.1)(typedoc-plugin-markdown@4.13.0(typedoc@0.28.20(typescript@6.0.3)))(typedoc@0.28.20(typescript@6.0.3))(zod@4.6.7):
+  orval@8.51.0(@faker-js/faker@10.6.0)(@tanstack/vue-query@5.108.5(vue@3.5.47(typescript@6.0.3)))(msw@3.0.9(@types/node@26.6.11)(graphql@16.14.2)(supports-color@8.1.1)(typescript@6.0.3)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.108.2)(terser@5.46.2)(yaml@2.9.1)))(prettier@3.10.1)(typedoc-plugin-markdown@4.13.0(typedoc@0.28.20(typescript@6.0.3)))(typedoc@0.28.20(typescript@6.0.3))(zod@4.6.7):
     dependencies:
       '@commander-js/extra-typings': 15.0.0(commander@15.0.0)
       '@orval/angular': 8.51.0(@faker-js/faker@10.6.0)
@@ -12898,7 +12898,7 @@ snapshots:
       '@orval/mcp': 8.51.0(@faker-js/faker@10.6.0)(zod@4.6.7)
       '@orval/mock': 8.51.0(@faker-js/faker@10.6.0)(msw@3.0.9(@types/node@26.6.11)(graphql@16.14.2)(supports-color@8.1.1)(typescript@6.0.3)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.108.2)(terser@5.46.2)(yaml@2.9.1)))
       '@orval/pinia-colada': 8.51.0(@faker-js/faker@10.6.0)
-      '@orval/query': 8.51.0(@faker-js/faker@10.6.0)(@tanstack/vue-query@5.108.4(vue@3.5.47(typescript@6.0.3)))
+      '@orval/query': 8.51.0(@faker-js/faker@10.6.0)(@tanstack/vue-query@5.108.5(vue@3.5.47(typescript@6.0.3)))
       '@orval/solid-start': 8.51.0(@faker-js/faker@10.6.0)
       '@orval/swr': 8.51.0(@faker-js/faker@10.6.0)
       '@orval/valibot': 8.51.0(@faker-js/faker@10.6.0)
