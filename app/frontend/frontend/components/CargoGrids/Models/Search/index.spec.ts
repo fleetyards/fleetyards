@@ -4,6 +4,11 @@ const response = vi.hoisted(() => ({
   params: undefined as unknown,
   fetching: false,
   items: [] as unknown[],
+  total: 0,
+  error: false,
+  paused: false,
+  placeholder: false,
+  refetch: vi.fn(),
 }));
 
 vi.mock("@/services/fyApi", async (importOriginal) => ({
@@ -11,9 +16,15 @@ vi.mock("@/services/fyApi", async (importOriginal) => ({
   useModelOptions: (params: unknown) => {
     response.params = params;
     return {
-      data: computed(() => ({ items: response.items })),
+      data: computed(() => ({
+        items: response.items,
+        meta: { pagination: { totalCount: response.total } },
+      })),
       isFetching: ref(response.fetching),
-      isError: ref(false),
+      isError: ref(response.error),
+      isPaused: ref(response.paused),
+      isPlaceholderData: ref(response.placeholder),
+      refetch: response.refetch,
     };
   },
 }));
@@ -23,6 +34,8 @@ vi.mock("@/shared/composables/useI18n", () => ({
 }));
 
 import Search from "./index.vue";
+
+const scrollIntoView = vi.fn();
 
 const option = (slug: string) => ({
   id: slug,
@@ -52,6 +65,13 @@ beforeEach(() => {
   vi.useFakeTimers();
   response.items = [option("cutter"), option("caterpillar"), option("corsair")];
   response.fetching = false;
+  response.total = 3;
+  response.error = false;
+  response.paused = false;
+  response.placeholder = false;
+  response.refetch.mockReset();
+  scrollIntoView.mockReset();
+  Element.prototype.scrollIntoView = scrollIntoView;
 });
 
 afterEach(() => {
@@ -119,5 +139,61 @@ describe("CargoGridsModelsSearch", () => {
       containerFit: { "32": 3 },
       q: { withCargoGrids: true, searchCont: "ca" },
     });
+  });
+
+  it("puts the ships named like the search first", async () => {
+    const wrapper = mountSearch();
+    const input = await type(wrapper, "cat");
+
+    await input.trigger("keydown", { key: "Enter" });
+
+    expect(wrapper.emitted("add")).toEqual([["caterpillar"]]);
+  });
+
+  it("scrolls to the ship stepped to", async () => {
+    const wrapper = mountSearch();
+    const input = await type(wrapper, "c");
+    await type(wrapper, "ca");
+    scrollIntoView.mockClear();
+
+    await input.trigger("keydown", { key: "ArrowDown" });
+    await flushPromises();
+
+    expect(scrollIntoView).toHaveBeenCalled();
+  });
+
+  it("tries a failed search again on Enter", async () => {
+    response.error = true;
+    response.items = [];
+    const wrapper = mountSearch();
+    const input = await type(wrapper, "ca");
+
+    await input.trigger("keydown", { key: "Enter" });
+
+    expect(response.refetch).toHaveBeenCalled();
+  });
+
+  it("offers no earlier matches while offline", async () => {
+    response.paused = true;
+    response.placeholder = true;
+    const wrapper = mountSearch();
+    const input = await type(wrapper, "ca");
+
+    await input.trigger("keydown", { key: "Enter" });
+
+    expect(
+      wrapper.find("[data-test='cargo-grid-search-failed']").exists(),
+    ).toBe(true);
+    expect(wrapper.emitted("add")).toBeUndefined();
+  });
+
+  it("opens the picker for the matches it does not show", async () => {
+    response.total = 30;
+    const wrapper = mountSearch();
+    await type(wrapper, "ca");
+
+    await wrapper.find("[data-test='cargo-grid-search-more']").trigger("click");
+
+    expect(wrapper.emitted("browse")).toHaveLength(1);
   });
 });

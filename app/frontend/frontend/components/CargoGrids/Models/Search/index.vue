@@ -30,13 +30,17 @@ const props = withDefaults(defineProps<Props>(), {
 
 const emit = defineEmits<{
   add: [slug: string];
+  browse: [];
 }>();
 
 const search = defineModel<string>({ default: "" });
 
 const MIN_LENGTH = 2;
 
-const PER_PAGE = "8";
+const SHOWN = 8;
+
+// More than are shown, so the ships named like the search can be put first.
+const PER_PAGE = "24";
 
 const { t } = useI18n();
 
@@ -53,7 +57,14 @@ const fit = computed(() =>
   Object.keys(props.containerFit ?? {}).length ? props.containerFit : undefined,
 );
 
-const { data, isFetching, isError } = useModelOptions(
+const {
+  data,
+  isFetching,
+  isError: errored,
+  isPaused,
+  isPlaceholderData,
+  refetch,
+} = useModelOptions(
   computed(() => ({
     page: "1",
     perPage: PER_PAGE,
@@ -68,12 +79,35 @@ const { data, isFetching, isError } = useModelOptions(
   },
 );
 
-const results = computed<ModelOption[]>(() => data.value?.items ?? []);
+// The search matches manufacturers too, and the answer is sorted by name.
+const rank = ({ name }: ModelOption) => {
+  const position = name.toLowerCase().indexOf(term.value.toLowerCase());
+
+  if (position < 0) return 2;
+
+  return position === 0 ? 0 : 1;
+};
+
+const results = computed<ModelOption[]>(() =>
+  [...(data.value?.items ?? [])]
+    .sort((a, b) => rank(a) - rank(b))
+    .slice(0, SHOWN),
+);
+
+const hasMore = computed(
+  () => (data.value?.meta.pagination?.totalCount ?? 0) > results.value.length,
+);
 
 const isTaken = (option: ModelOption) => props.taken.includes(option.slug);
 
 const answered = computed(
-  () => term.value === query.value && !isFetching.value,
+  () =>
+    term.value === query.value && !isFetching.value && !isPlaceholderData.value,
+);
+
+// Offline, a search waits rather than fails.
+const failed = computed(
+  () => term.value === query.value && (errored.value || isPaused.value),
 );
 
 const showList = computed(() => open.value && query.value.length >= MIN_LENGTH);
@@ -87,6 +121,15 @@ watch(
   },
   { immediate: true },
 );
+
+const list = useTemplateRef<HTMLElement>("list");
+
+watch(active, async () => {
+  await nextTick();
+  list.value
+    ?.querySelector(".cargo-grid-search__option--active")
+    ?.scrollIntoView({ block: "nearest" });
+});
 
 const searchNow = () => {
   term.value = query.value;
@@ -114,6 +157,11 @@ const add = (option: ModelOption) => {
 const submit = () => {
   if (query.value.length < MIN_LENGTH) return;
 
+  if (failed.value && showList.value) {
+    void refetch();
+    return;
+  }
+
   if (!showList.value || !answered.value) {
     open.value = true;
     searchNow();
@@ -122,6 +170,17 @@ const submit = () => {
 
   const option = results.value[active.value];
   if (option) add(option);
+};
+
+const browse = () => {
+  open.value = false;
+  emit("browse");
+};
+
+const onFocusout = (event: FocusEvent) => {
+  const search = event.currentTarget as HTMLElement;
+
+  if (!search.contains(event.relatedTarget as Node | null)) open.value = false;
 };
 
 const step = (by: 1 | -1) => {
@@ -141,7 +200,9 @@ const onKeydown = (event: KeyboardEvent) => {
   // An input method editor takes these keys while composing.
   if (event.isComposing) return;
 
-  if (event.key === "Enter") {
+  const typing = (event.target as HTMLElement).tagName === "INPUT";
+
+  if (event.key === "Enter" && typing) {
     event.preventDefault();
     submit();
   } else if (event.key === "Escape") {
@@ -163,7 +224,7 @@ const onKeydown = (event: KeyboardEvent) => {
     class="cargo-grid-search"
     @keydown="onKeydown"
     @focusin="open = true"
-    @focusout="open = false"
+    @focusout="onFocusout"
   >
     <FormInput
       :model-value="search"
@@ -192,21 +253,21 @@ const onKeydown = (event: KeyboardEvent) => {
       @mousedown.prevent
     >
       <div
-        v-if="!answered"
+        v-if="failed && !isFetching"
+        class="cargo-grid-search__state"
+        aria-live="polite"
+        data-test="cargo-grid-search-failed"
+      >
+        {{ t("home.landing.searchFailed") }}
+      </div>
+      <div
+        v-else-if="!answered"
         class="cargo-grid-search__state"
         aria-live="polite"
         data-test="cargo-grid-search-searching"
       >
         <i class="fa-light fa-spinner-third fa-spin" aria-hidden="true" />
         {{ t("home.landing.searching") }}
-      </div>
-      <div
-        v-else-if="isError"
-        class="cargo-grid-search__state"
-        aria-live="polite"
-        data-test="cargo-grid-search-failed"
-      >
-        {{ t("home.landing.searchFailed") }}
       </div>
       <div
         v-else-if="!results.length"
@@ -218,6 +279,7 @@ const onKeydown = (event: KeyboardEvent) => {
       </div>
       <ul
         v-else
+        ref="list"
         class="cargo-grid-search__list"
         role="listbox"
         :aria-label="t('home.landing.searchResults')"
@@ -261,6 +323,16 @@ const onKeydown = (event: KeyboardEvent) => {
           />
         </li>
       </ul>
+      <button
+        v-if="answered && results.length && hasMore"
+        type="button"
+        class="cargo-grid-search__more"
+        data-test="cargo-grid-search-more"
+        @click="browse"
+      >
+        {{ t("home.landing.searchShowMore") }}
+        <i class="fa-light fa-arrow-right" aria-hidden="true" />
+      </button>
     </div>
   </div>
 </template>

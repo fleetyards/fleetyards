@@ -309,6 +309,7 @@ const resetFilters = () => {
             :container-fit="containerFit"
             :disabled="full"
             @add="addShips([$event])"
+            @browse="openPicker"
           />
           <!-- The tooltip hangs on the wrapper, not the button: a disabled
                button dispatches no pointer events, so the one case that has
