@@ -861,6 +861,10 @@ const {
   () => modelsReady.value,
 );
 
+// Nothing lands without a canvas to draw it.
+const onItsWay = (ship: number) =>
+  webglSupported.value ? (airborne.value[ship] ?? 0) : 0;
+
 const ContainerLoading = defineComponent({
   setup() {
     const { onBeforeRender } = useLoop();
@@ -1475,7 +1479,7 @@ const onDragEnd = (_shipIndex: number) => {
                 t("labels.cargoGridViewer.packed")
               }}</span>
               <span class="cargo-grid-viewer__stat-value"
-                >{{ packedSCU - (airborne[0] ?? 0) }} SCU</span
+                >{{ packedSCU - onItsWay(0) }} SCU</span
               >
             </div>
             <div
@@ -1581,9 +1585,7 @@ const onDragEnd = (_shipIndex: number) => {
               t("labels.cargoGridViewer.packed")
             }}</span>
             <span class="cargo-grid-viewer__stat-value"
-              >{{
-                shipResult.packedSCU - (airborne[shipResult.shipIndex] ?? 0)
-              }}
+              >{{ shipResult.packedSCU - onItsWay(shipResult.shipIndex) }}
               SCU</span
             >
           </div>
