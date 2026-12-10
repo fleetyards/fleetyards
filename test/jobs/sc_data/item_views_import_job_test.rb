@@ -43,7 +43,9 @@ module ScData
     private def fetched
       @client.api_requests
         .select { |request| request[:operation_name] == :get_object }
-        .map { |request| File.basename(request[:params][:key]) }
+        .map { |request| request[:params][:key] }
+        .reject { |key| key.start_with?("item-views/cargo_containers/") }
+        .map { |key| File.basename(key) }
     end
 
     private def perform(*)
@@ -84,6 +86,28 @@ module ScData
       assert_no_difference -> { Import.count } do
         perform("Component", @component.id)
       end
+      assert @component.angled_view.attached?
+    end
+
+    test "attaches a cargo container's renders once the build's mapping names it" do
+      publish("crate_metal_8scu", {"holo_textured.gltf" => HOLO, "angled.png" => PNG})
+      @objects["cargo_containers/#{::ScData::Source.current.version}.json"] = {
+        containers: [{key: "crate_metal_8scu", name: "Metal Crate, 8 SCU", size: 8, default: true, commodities: []}]
+      }.to_json
+
+      perform
+
+      container = CargoContainer.find_by!(sc_key: "crate_metal_8scu")
+      assert container.holo_textured.attached?
+      assert container.angled_view.attached?
+    end
+
+    test "still takes in the rest where the mapping cannot be read" do
+      publish(@component.sc_key, {"angled.png" => PNG})
+      @objects["cargo_containers/#{::ScData::Source.current.version}.json"] = "not json"
+
+      perform
+
       assert @component.angled_view.attached?
     end
 
