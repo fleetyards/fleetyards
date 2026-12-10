@@ -1,0 +1,83 @@
+.cargo-grid-search {
+  position: relative;
+
+  &__popover {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    left: 0;
+    // Over the page's module buttons and the grid viewer.
+    z-index: 100;
+    max-height: min(420px, 60dvh);
+    overflow-y: auto;
+    background-color: var(--color-gray-darker, #272b30);
+    border: 1px solid var(--color-edge, rgb(122 130 136 / 0.5));
+    border-radius: var(--radius-control, 8px);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+  }
+
+  &__state {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 16px;
+    color: var(--color-text-dim, #959595);
+    font-size: 0.8125rem;
+    text-align: center;
+  }
+
+  &__list {
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+  }
+
+  &__option {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    min-height: 52px;
+    padding: 6px 10px;
+    color: var(--color-text-dim, #959595);
+    border-radius: 6px;
+    cursor: pointer;
+
+    &--active {
+      color: var(--color-lifted, #eee);
+      background: var(--color-control-hover, rgb(52 58 64 / 0.95));
+    }
+
+    &--taken {
+      cursor: default;
+      opacity: 0.5;
+    }
+  }
+
+  &__image {
+    flex: 0 0 64px;
+    width: 64px;
+    height: 36px;
+    object-fit: cover;
+    border-radius: 4px;
+  }
+
+  &__text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__name {
+    overflow: hidden;
+    color: var(--color-lifted, #eee);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__meta {
+    color: var(--color-text-dim, #959595);
+    font-size: 0.75rem;
+  }
+}

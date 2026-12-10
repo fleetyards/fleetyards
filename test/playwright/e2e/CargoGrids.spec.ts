@@ -51,11 +51,22 @@ test.describe("Cargo Grids", () => {
     await expect(page.getByTestId("cargo-grid-viewer-stats")).toBeVisible();
   });
 
+  test("Adds a ship found by typing its name", async ({ page }) => {
+    await page.locator('input[name="cargo-grid-ship-search"]').fill("cater");
+    await page.getByTestId("cargo-grid-search-result-drak-caterpillar").click();
+
+    await expect(page).toHaveURL(/ship=drak-caterpillar/);
+    await expect(page.getByTestId("cargo-grid-viewer")).toBeVisible();
+    await expect(
+      page.locator('input[name="cargo-grid-ship-search"]'),
+    ).toHaveValue("");
+  });
+
   test("Opens the picker on the ship name typed into the toolbar", async ({
     page,
   }) => {
     await page.locator('input[name="cargo-grid-ship-search"]').fill("cater");
-    await page.locator('input[name="cargo-grid-ship-search"]').press("Enter");
+    await page.getByTestId("cargo-grid-add-ships").click();
 
     await page.getByTestId("modal").waitFor({ state: "visible" });
 
