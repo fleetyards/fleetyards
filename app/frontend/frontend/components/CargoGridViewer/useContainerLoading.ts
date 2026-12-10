@@ -8,7 +8,12 @@ const STAGGER_MS = 50;
 const LOADING_MS = 3000;
 const DROP_HEIGHT = 5 * SCU_UNIT;
 
-export type LoadedContainer = { key: string; size: number; ship: number };
+export type LoadedContainer = {
+  key: string;
+  size: number;
+  ship: number;
+  commodity?: string;
+};
 
 export const dropAt = (elapsed: number) => {
   const time = Math.max(0, Math.min(1, elapsed / DROP_MS));

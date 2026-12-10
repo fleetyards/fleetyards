@@ -2,8 +2,8 @@
 
 module ScData
   # Attaches the renders sc-tools publishes to the item-views bucket to the
-  # component or piece of equipment whose game-file key the item is listed
-  # under. Filenames follow the ship renders' rules; a name for a field an item
+  # component, piece of equipment or cargo container whose key the item is
+  # listed under. Filenames follow the ship renders' rules; a name for a field an item
   # does not have -- a coloured, extended or landed view -- is skipped.
   #
   # Renders go live without review, so every run logs what it attached.
@@ -39,6 +39,7 @@ module ScData
     private def sync(record_type, record_id, force)
       @restore_detached = record_id.present?
       store = ::ScData::ItemViewsStore.new
+      import_cargo_containers(store) unless record_id
       items = store.items
 
       if record_id
@@ -91,19 +92,27 @@ module ScData
       {attached:, unknown:}
     end
 
+    # Renders that have no record to go on yet are still worth the rest.
+    private def import_cargo_containers(store)
+      ::ScData::CargoContainersImport.new(store, logger: method(:log)).call
+    rescue => e
+      log(:error, "cargo containers failed: #{e.class}: #{e.message}")
+      Appsignal.report_error(e)
+    end
+
     # The record of every listed item. The loaders file a game-file key as
     # either a component or equipment, but each table is only unique on its
-    # own, and a key both carry names neither.
+    # own, and a key two of them carry names neither.
     private def records_for(items)
       keys = items.values.pluck("scKey").compact
 
-      by_sc_key = [Component, Equipment]
+      by_sc_key = [Component, Equipment, CargoContainer]
         .flat_map { |klass| klass.where(sc_key: keys).to_a }
         .group_by(&:sc_key)
         .filter_map do |sc_key, records|
           next [sc_key, records.first] if records.one?
 
-          log(:warn, "#{sc_key} is both a component and equipment, skipped")
+          log(:warn, "#{sc_key} is both a #{records.map { |record| record.class.name.underscore.humanize.downcase }.join(" and a ")}, skipped")
           nil
         end
         .to_h

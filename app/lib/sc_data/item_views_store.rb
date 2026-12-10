@@ -10,6 +10,14 @@ module ScData
       index.fetch("items", {}).to_h { |path, entry| [path, {"scKey" => path}.merge(entry)] }
     end
 
+    # Which container look carries which commodities in one build, or nil where
+    # none is published for it.
+    def cargo_containers(version)
+      JSON.parse(client.get_object(bucket:, key: key_for("cargo_containers/#{version}.json")).body.read)
+    rescue Aws::S3::Errors::NoSuchKey
+      nil
+    end
+
     private def prefix
       "item-views"
     end

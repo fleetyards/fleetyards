@@ -228,6 +228,21 @@ paths:
                 "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
+  "/cargo-containers":
+    get:
+      summary: Cargo containers
+      tags:
+      - Commodities
+      operationId: cargoContainers
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/CargoContainersList"
+    parameters:
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
   "/cart":
     get:
       summary: Cart
@@ -29760,6 +29775,42 @@ components:
       - feedUrl
       additionalProperties: false
       title: CalendarSubscription
+    CargoContainer:
+      type: object
+      properties:
+        key:
+          type: string
+          description: The look's name in the export, e.g. crate_idl_metal_8scu
+        name:
+          type: string
+        size:
+          type: number
+          description: In SCU
+        default:
+          type: boolean
+          description: Whether a container of this size looks like this when what
+            is in it is unknown
+        commodities:
+          type: array
+          items:
+            type: string
+          description: The slugs of the commodities hauled in it
+        holoTextured:
+          "$ref": "#/components/schemas/MediaFile"
+      additionalProperties: false
+      required:
+      - key
+      - name
+      - size
+      - default
+      - commodities
+      - holoTextured
+      title: CargoContainer
+    CargoContainersList:
+      type: array
+      items:
+        "$ref": "#/components/schemas/CargoContainer"
+      title: CargoContainersList
     CargoHold:
       type: object
       properties:
