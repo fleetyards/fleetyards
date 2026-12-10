@@ -146,8 +146,6 @@ type Props = {
   pickable?: boolean;
   // Shown full screen: a figure stands without its pedestal there.
   fullscreen?: boolean;
-  // Builds up from nose to tail as it first shows.
-  materialize?: boolean;
 };
 
 const props = withDefaults(defineProps<Props>(), {
@@ -159,7 +157,6 @@ const props = withDefaults(defineProps<Props>(), {
   hologram: false,
   pickable: false,
   fullscreen: false,
-  materialize: false,
 });
 
 // One pair for the whole holo, made once: a colour change recolours them
@@ -673,7 +670,15 @@ const tweens = new Set<Tween>();
 let materializing: Materialize | undefined;
 let materializeElapsed = 0;
 
+const endMaterialize = () => {
+  if (!materializing) return;
+
+  materializing.finish();
+  materializing = undefined;
+};
+
 const startMaterialize = (scene: Group) => {
+  endMaterialize();
   if (props.model.rig || prefersReducedMotion()) return;
 
   (renderer as WebGLRenderer).localClippingEnabled = true;
@@ -681,14 +686,6 @@ const startMaterialize = (scene: Group) => {
   materializing = buildMaterialize(scene);
   stage.value.add(materializing.root);
   invalidate();
-};
-
-const endMaterialize = () => {
-  if (!materializing) return;
-
-  materializing.finish();
-  materializing = undefined;
-  (renderer as WebGLRenderer).localClippingEnabled = false;
 };
 
 // Capped as a tween is: the first frames of a large ship take far longer than
@@ -1829,9 +1826,6 @@ const setup = async (scene: Group, animations: AnimationClip[]) => {
 
   if (props.model.rig) refreshSkeletons(scene);
 
-  // Read first: a caller may turn it off for the next model as this one loads.
-  const materialize = props.materialize;
-
   emit("loaded", size, scene);
 
   if (!props.model.frameMounts) void attachMounts(scene);
@@ -1840,7 +1834,7 @@ const setup = async (scene: Group, animations: AnimationClip[]) => {
   placeDoors(scene);
   placeBuiltIns(scene);
 
-  if (materialize) startMaterialize(scene);
+  startMaterialize(scene);
 };
 
 watch(
