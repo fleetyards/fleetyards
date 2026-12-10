@@ -7,6 +7,19 @@
   border: 1px solid rgba($primary, 0.28);
   border-radius: 16px;
   background-color: rgba(10, 18, 28, 0.9);
+
+  @media (min-width: $desktop-breakpoint) {
+    padding: 28px 56px;
+  }
+}
+
+// The grid, on a layer of its own so it can be drawn before the rest.
+.blueprint::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
   background-image:
     linear-gradient(rgba($primary, 0.1) 1px, transparent 1px),
     linear-gradient(90deg, rgba($primary, 0.1) 1px, transparent 1px),
@@ -17,13 +30,42 @@
     120px 120px,
     24px 24px,
     24px 24px;
+}
 
-  @media (min-width: $desktop-breakpoint) {
-    padding: 28px 56px;
+.blueprint--waiting::before,
+.blueprint--waiting .blueprint__head,
+.blueprint--waiting .blueprint__views {
+  opacity: 0;
+}
+
+.blueprint--drawing::before {
+  animation: blueprint-grid 0.63s ease-out both;
+}
+
+.blueprint--drawing .blueprint__head {
+  animation: blueprint-fade 0.5s ease 0.15s both;
+}
+
+@keyframes blueprint-grid {
+  from {
+    clip-path: inset(0 100% 0 0);
+    opacity: 0;
+  }
+
+  to {
+    clip-path: inset(0);
+    opacity: 1;
+  }
+}
+
+@keyframes blueprint-fade {
+  from {
+    opacity: 0;
   }
 }
 
 .blueprint__head {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
