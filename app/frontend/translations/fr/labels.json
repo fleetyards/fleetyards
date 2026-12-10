@@ -3572,6 +3572,7 @@
           "title": "Cargaison",
           "add": "Ajouter une cargaison",
           "edit": "Modifier la cargaison",
+          "clear": "Vider la cargaison",
           "submit": "Charger",
           "anyCargo": "Toute cargaison",
           "measuredBy": "Mesuré par",

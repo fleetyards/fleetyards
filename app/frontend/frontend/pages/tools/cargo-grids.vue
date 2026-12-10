@@ -321,6 +321,10 @@ const handleFillGreedy = (slotIndex: number) => {
   cargoSets.value = setsFromCounts(shipSlots[slotIndex].getGreedyFillCounts());
 };
 
+const clearCargo = () => {
+  cargoSets.value = [];
+};
+
 const doResetFilters = () => {
   cargoSets.value = [];
   selectedSlugs.value = [];
@@ -375,6 +379,14 @@ const resetFilters = () => {
                 ? t("labels.cargoGridViewer.load.edit")
                 : t("labels.cargoGridViewer.load.add")
             }}
+          </Btn>
+          <Btn
+            v-if="cargoSets.length"
+            data-test="cargo-grid-clear-load"
+            @click="clearCargo"
+          >
+            <i class="fa-light fa-trash" />
+            {{ t("labels.cargoGridViewer.load.clear") }}
           </Btn>
           <Btn
             v-if="selectedSlugs.length > 0 || cargoSets.length > 0"

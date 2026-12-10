@@ -3572,6 +3572,7 @@
           "title": "Carico",
           "add": "Aggiungi carico",
           "edit": "Modifica carico",
+          "clear": "Svuota carico",
           "submit": "Carica",
           "anyCargo": "Qualsiasi carico",
           "measuredBy": "Misurato in",

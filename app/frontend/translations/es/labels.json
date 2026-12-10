@@ -3572,6 +3572,7 @@
           "title": "Carga",
           "add": "Añadir carga",
           "edit": "Editar carga",
+          "clear": "Vaciar carga",
           "submit": "Cargar",
           "anyCargo": "Cualquier carga",
           "measuredBy": "Medido por",

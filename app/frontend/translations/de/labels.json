@@ -3572,6 +3572,7 @@
           "title": "Fracht",
           "add": "Fracht hinzufügen",
           "edit": "Fracht bearbeiten",
+          "clear": "Fracht leeren",
           "submit": "Fracht laden",
           "anyCargo": "Beliebige Fracht",
           "measuredBy": "Angabe als",

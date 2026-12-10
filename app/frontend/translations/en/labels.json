@@ -3572,6 +3572,7 @@
           "title": "Cargo",
           "add": "Add cargo",
           "edit": "Edit cargo",
+          "clear": "Clear cargo",
           "submit": "Load cargo",
           "anyCargo": "Any cargo",
           "measuredBy": "Measured by",

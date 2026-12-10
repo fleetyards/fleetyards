@@ -296,6 +296,10 @@ test.describe("Cargo Grids", () => {
 
     await page.getByTestId("remove-ship-1").click();
     await expect(page).toHaveURL(/ship=rsi-aurora-mr/);
+
+    await page.getByTestId("cargo-grid-clear-load").click();
+    await expect(page.getByTestId("cargo-grid-load-set")).toHaveCount(0);
+    await expect(page).toHaveURL(/ship=rsi-aurora-mr$/);
   });
 
   test("Backward compat: single ship URL still works", async ({ page }) => {

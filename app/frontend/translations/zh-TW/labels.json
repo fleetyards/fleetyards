@@ -3569,6 +3569,7 @@
           "title": "貨物",
           "add": "新增貨物",
           "edit": "編輯貨物",
+          "clear": "清空貨物",
           "submit": "裝載貨物",
           "anyCargo": "任意貨物",
           "measuredBy": "計量方式",
