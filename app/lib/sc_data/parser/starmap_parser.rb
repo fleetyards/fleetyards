@@ -112,6 +112,7 @@ module ScData
         "Outpost_InvalidQT" => "outpost",
         "Asteroid" => "asteroid",
         "Asteroid_ValidQT" => "asteroid",
+        "LagrangePoint" => "asteroid",
         "Anomaly" => "anomaly",
         "JumpPoint" => "jump_point",
         "ManmadeJumpPoint" => "jump_point",

@@ -15,7 +15,8 @@ module ScData
         "Moon" => "00000000-0000-4000-8000-0000000000a4",
         "LandingZone" => "00000000-0000-4000-8000-0000000000a5",
         "Manmade" => "00000000-0000-4000-8000-0000000000a6",
-        "Outpost" => "00000000-0000-4000-8000-0000000000a7"
+        "Outpost" => "00000000-0000-4000-8000-0000000000a7",
+        "LagrangePoint" => "00000000-0000-4000-8000-0000000000a8"
       }.freeze
 
       setup do
@@ -61,6 +62,15 @@ module ScData
         assert_equal "city", location("Stanton3")[:body_type]
         assert_nil location("Stanton1")[:body_type]
         assert_nil location("Stanton2_Belt")[:body_type]
+      end
+
+      test "#locations calls a Lagrange point a station and the gas pockets at it asteroids" do
+        stanton
+        place("Stanton1_L1", "HUR L1", type: "LagrangePoint", parent: "Stanton1")
+        place("Stanton1_L1_01", "HUR L1-A", type: "LagrangePoint", parent: "Stanton1_L1")
+
+        assert_equal "station", location("Stanton1_L1")[:kind]
+        assert_equal "asteroid", location("Stanton1_L1_01")[:kind]
       end
 
       test "#locations calls an outpost inside a station or city a clinic or a district" do
