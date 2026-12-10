@@ -2,6 +2,38 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.81.0](https://github.com/fleetyards/fleetyards/compare/v9.80.0...v9.81.0) (2026-12-10)
+
+
+### Features
+
+* **cargo-grids:** find ships as you type ([#6689](https://github.com/fleetyards/fleetyards/issues/6689)) ([5c4f7d1](https://github.com/fleetyards/fleetyards/commit/5c4f7d12688d304098f02d824381783d3f5f697c))
+* **holo:** build holos up as they load and draw the blueprint in ([#6692](https://github.com/fleetyards/fleetyards/issues/6692)) ([7cf265d](https://github.com/fleetyards/fleetyards/commit/7cf265d253de75d3dfc8746b2568fd8b3de287fe))
+
+
+### Bug Fixes
+
+* **mining:** group rocks by verdict and show loadout figures once ([#6690](https://github.com/fleetyards/fleetyards/issues/6690)) ([f3ae61c](https://github.com/fleetyards/fleetyards/commit/f3ae61cc3179b2638e7d7cb88bb07de172b3a02e))
+* **ship-detail:** let the holo go full screen ([#6688](https://github.com/fleetyards/fleetyards/issues/6688)) ([7e42ae1](https://github.com/fleetyards/fleetyards/commit/7e42ae1396cf9f318ba6fbfa85333d41f4d26b38))
+
+
+### Chores
+
+* **deps-dev:** bump @tanstack/eslint-plugin-query ([#6675](https://github.com/fleetyards/fleetyards/issues/6675)) ([eaff475](https://github.com/fleetyards/fleetyards/commit/eaff475ced3ebe6f8041737c5e8a48e143d6bd8f))
+* **deps-dev:** bump @tanstack/eslint-plugin-query ([#6683](https://github.com/fleetyards/fleetyards/issues/6683)) ([042dead](https://github.com/fleetyards/fleetyards/commit/042dead239ad0bd4f846db2c523312f324dbb53e))
+* **deps-dev:** bump knip from 6.51.1 to 6.52.0 ([#6678](https://github.com/fleetyards/fleetyards/issues/6678)) ([541544d](https://github.com/fleetyards/fleetyards/commit/541544d2a7772529a65cfc4e75b7fb3bfc08c948))
+* **deps-dev:** bump knip from 6.52.0 to 6.53.0 ([#6687](https://github.com/fleetyards/fleetyards/issues/6687)) ([5e003ef](https://github.com/fleetyards/fleetyards/commit/5e003ef42d3629db29d6bdf64f6ab7d72b7da921))
+* **deps-dev:** bump orval from 8.51.0 to 8.52.0 ([#6677](https://github.com/fleetyards/fleetyards/issues/6677)) ([ef681e8](https://github.com/fleetyards/fleetyards/commit/ef681e8767955a6787c659f4cd0fc40bb6b66721))
+* **deps-dev:** bump vue-component-type-helpers from 3.3.14 to 3.4.0 ([#6674](https://github.com/fleetyards/fleetyards/issues/6674)) ([1794e5c](https://github.com/fleetyards/fleetyards/commit/1794e5c0dc028b668c90266c88fb94ddf1ef10b5))
+* **deps-dev:** bump vue-component-type-helpers from 3.4.0 to 3.4.1 ([#6684](https://github.com/fleetyards/fleetyards/issues/6684)) ([e95cebb](https://github.com/fleetyards/fleetyards/commit/e95cebbad72c50432e0bf3e1eeab7153d9a86be2))
+* **deps-dev:** bump webmock from 4.3.0 to 4.4.0 ([#6682](https://github.com/fleetyards/fleetyards/issues/6682)) ([9c22014](https://github.com/fleetyards/fleetyards/commit/9c2201429985c5ceaeeabfcb9805c2be246e8d0a))
+* **deps:** bump @tanstack/vue-query from 5.108.4 to 5.108.5 ([#6676](https://github.com/fleetyards/fleetyards/issues/6676)) ([0723e44](https://github.com/fleetyards/fleetyards/commit/0723e441b4dd8b3ada4e3f54fee05aa5a370c853))
+* **deps:** bump @tanstack/vue-query from 5.108.5 to 5.108.6 ([#6685](https://github.com/fleetyards/fleetyards/issues/6685)) ([42e0972](https://github.com/fleetyards/fleetyards/commit/42e097255abae323e040a393a66f4cfb90d9b7e0))
+* **deps:** bump image_processing from 2.3.0 to 2.3.1 ([#6681](https://github.com/fleetyards/fleetyards/issues/6681)) ([4c3a6d4](https://github.com/fleetyards/fleetyards/commit/4c3a6d4c607a51ade52b86f5db4fb93dd5063ec3))
+* **deps:** bump mini_magick from 5.4.0 to 5.4.1 ([#6680](https://github.com/fleetyards/fleetyards/issues/6680)) ([78e1e05](https://github.com/fleetyards/fleetyards/commit/78e1e057ae3ed0535e369573336531e46391f229))
+* **deps:** bump pg from 1.7.0 to 1.7.1 ([#6686](https://github.com/fleetyards/fleetyards/issues/6686)) ([b8350c7](https://github.com/fleetyards/fleetyards/commit/b8350c703f251f2776e089d853a9aa789c74929a))
+* **sc_data:** bump ptu to 5.0.0-ptu.13392454 ([#6691](https://github.com/fleetyards/fleetyards/issues/6691)) ([cf9e7fe](https://github.com/fleetyards/fleetyards/commit/cf9e7fe8f53d02707170ca7f5c3e57c9749fe712))
+
 ## [9.80.0](https://github.com/fleetyards/fleetyards/compare/v9.79.0...v9.80.0) (2026-12-09)
 
 
