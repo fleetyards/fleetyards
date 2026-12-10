@@ -6,26 +6,15 @@
   }
 }
 
-.container-fields {
+.load-sets {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
   gap: 0.5rem;
+  margin-bottom: 1rem;
 
-  &__actions {
-    display: flex;
-    align-items: flex-end;
-    gap: 0.5rem;
-    margin-bottom: 1rem;
+  &__containers {
+    opacity: 0.75;
   }
-}
-
-// Which sizes are actually being asked for, readable without comparing seven
-// numbers: an empty counter is silent, a filled one is marked.
-.container-field--set :deep(input) {
-  color: var(--color-gold);
-  font-weight: 600;
-  border-color: var(--color-gold);
 }
 
 .toolbar {

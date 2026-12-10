@@ -3567,7 +3567,28 @@
         "addShip": "Aggiungi nave",
         "searchShip": "Cerca una nave da aggiungere…",
         "removeShip": "Remove",
-        "autoFillShip": "Auto-fill"
+        "autoFillShip": "Auto-fill",
+        "load": {
+          "title": "Carico",
+          "add": "Aggiungi carico",
+          "edit": "Modifica carico",
+          "submit": "Carica",
+          "anyCargo": "Qualsiasi carico",
+          "measuredBy": "Misurato in",
+          "amount": "Quantità",
+          "containers": "Container",
+          "amountInScu": "Quantità in SCU",
+          "howMany": "Quanti",
+          "largest": "Container più grande in SCU",
+          "size": "Container in SCU",
+          "nothing": "Ancora niente da caricare",
+          "total": "%{scu} SCU",
+          "ofCapacity": "%{ship}: %{scu} di %{capacity} SCU",
+          "containerCount": "Container: %{count}",
+          "leftOver": "Restano %{scu} SCU, nessun container è abbastanza piccolo",
+          "notForShip": "Troppo grande per le navi scelte",
+          "notForCommodity": "%{commodity} non è disponibile in questa dimensione"
+        }
       },
       "travelTimes": {
         "quantumDrive": "Motore Quantum",

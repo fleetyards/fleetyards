@@ -10,22 +10,23 @@ import CargoGridsModelsSearch from "@/frontend/components/CargoGrids/Models/Sear
 import CargoGridViewer from "@/frontend/components/CargoGridViewer/index.vue";
 import {
   SHIP_COLORS,
-  encodeContainerCounts,
-  parseContainerCounts,
   type ContainerRequest,
   type ShipEntry,
 } from "@/frontend/components/CargoGridViewer/constants";
-import FormInput from "@/shared/components/base/FormInput/index.vue";
+import {
+  encodeCargoSets,
+  packSet,
+  parseCargoSets,
+  setsFromCounts,
+  type CargoSet,
+} from "@/frontend/components/CargoGrids/cargoSets";
 import Btn from "@/shared/components/base/Btn/index.vue";
 import ViewImage from "@/shared/components/ViewImage/index.vue";
 import { LazyImageVariantsEnum } from "@/shared/components/LazyImage/types";
 import { useI18n } from "@/shared/composables/useI18n";
 import { ContainerSizeEnum, type ContainerFitQuery } from "@/services/fyApi";
-import {
-  InputTypesEnum,
-  InputAlignmentsEnum,
-} from "@/shared/components/base/FormInput/types";
-
+import { BtnVariantsEnum } from "@/shared/components/base/Btn/types";
+import { useCargoCommodities } from "@/frontend/composables/useCargoCommodities";
 import { useCargoGridShip } from "@/frontend/composables/useCargoGridShip";
 import { useAppNotifications } from "@/shared/composables/useAppNotifications";
 import { useComlink } from "@/shared/composables/useComlink";
@@ -46,8 +47,6 @@ const mobile = useMobile();
 // from CargoHoldContainerCapacity::CONTAINER_SIZES, so adding a size on the
 // Ruby side reaches this page without an edit.
 const CONTAINER_SIZE_KEYS = Object.values(ContainerSizeEnum);
-
-const CONTAINER_SIZES = CONTAINER_SIZE_KEYS.map(Number);
 
 const MAX_SHIPS = 4;
 
@@ -123,42 +122,54 @@ const ships = computed(() => {
   return result;
 });
 
-// Single-ship mode: use first slot's cargo holds directly
-const singleShipCargoHolds = computed(() => {
-  if (selectedSlugs.value.length !== 1) return [];
-  return shipSlots[0].combinedCargoHolds.value;
-});
-
-// Container requests: how many of each size the user wants to load. A link may
-// arrive with a load already counted out - a ship inventory sends what it holds.
-//
-// Sparse rather than zero-filled: an empty counter reads as "none of these",
-// where a row of zeroes hides which sizes carry a load.
-const containerRequests = ref<Record<number, number>>({
-  ...parseContainerCounts(route.query.containers),
-});
-
-const containerCount = (size: number) =>
-  Number(containerRequests.value[size]) || 0;
-
-const hasContainerRequests = computed(() =>
-  Object.values(containerRequests.value).some((v) => Number(v) > 0),
+const singleShipCargoHolds = computed(() =>
+  ships.value.length === 1 ? ships.value[0].cargoHolds : [],
 );
 
-const requestedContainers = computed<ContainerRequest[]>(() => {
-  return CONTAINER_SIZES.filter((s) => containerCount(s) > 0).map((s) => ({
-    size: s,
-    quantity: containerCount(s),
-  }));
-});
+const shipsLoading = computed(() =>
+  selectedSlugs.value.some((_, idx) => shipSlots[idx].loading.value),
+);
 
-const clearContainers = () => {
-  containerRequests.value = {};
-};
+// What is to be loaded. A link may arrive with a load already counted out - a
+// ship inventory sends what it holds.
+const cargoSets = ref<CargoSet[]>(parseCargoSets(route.query));
 
-// The load typed into the form, in the shape the picker's query takes. Iterated
-// over the enum rather than CONTAINER_SIZES: its values are the literal keys
-// ContainerFitQuery declares, so this indexes without a cast.
+const { nameOf, sizesOf, waitingFor } = useCargoCommodities(() =>
+  cargoSets.value.map(({ commodity }) => commodity),
+);
+
+const packedSets = computed(() =>
+  cargoSets.value
+    .filter(({ commodity }) => !waitingFor(commodity))
+    .map((set) => ({ set, packed: packSet(set, sizesOf(set.commodity)) })),
+);
+
+const loadLabels = computed(() =>
+  packedSets.value.map(({ set, packed }) => ({
+    name: set.commodity
+      ? nameOf(set.commodity)
+      : t("labels.cargoGridViewer.load.anyCargo"),
+    scu: t("labels.cargoGridViewer.load.total", { scu: packed.scu }),
+    containers: packed.parts
+      .map(({ size, quantity }) => `${quantity}×${size}`)
+      .join(", "),
+  })),
+);
+
+const requestedContainers = computed<ContainerRequest[]>(() =>
+  packedSets.value.flatMap(({ set, packed }) =>
+    packed.parts.map((part) => ({ ...part, commodity: set.commodity })),
+  ),
+);
+
+const containerCount = (size: number) =>
+  requestedContainers.value
+    .filter((request) => request.size === size)
+    .reduce((sum, { quantity }) => sum + quantity, 0);
+
+// The load in the shape the picker's query takes. Iterated over the enum: its
+// values are the literal keys ContainerFitQuery declares, so this indexes
+// without a cast.
 const containerFit = computed<ContainerFitQuery>(() => {
   const fit: ContainerFitQuery = {};
 
@@ -186,10 +197,7 @@ const syncUrl = () => {
     query.ships = slugs.join(",");
   }
 
-  const containers = encodeContainerCounts(containerRequests.value);
-  if (containers) {
-    query.containers = containers;
-  }
+  Object.assign(query, encodeCargoSets(cargoSets.value));
 
   // Per-ship modules
   for (let i = 0; i < slugs.length; i++) {
@@ -203,14 +211,48 @@ const syncUrl = () => {
   void router.replace({ query });
 };
 
-// The counts are typed into the form rather than routed through an action, so
-// the URL follows them instead of being rewritten only when a ship changes.
-watch(containerRequests, () => syncUrl(), { deep: true });
+watch(cargoSets, () => syncUrl());
+
+// The hold takes whichever containers its largest bay does.
+const maxContainerSize = computed(() => {
+  const sizes = ships.value.flatMap((ship) =>
+    ship.cargoHolds.map((hold) => hold.maxContainerSize?.size || 32),
+  );
+
+  return sizes.length ? Math.max(...sizes) : undefined;
+});
+
+const openLoad = () => {
+  const [ship] = ships.value;
+
+  comlink.emit("open-modal", {
+    component: () =>
+      import("@/frontend/components/CargoGrids/LoadModal/index.vue"),
+    props: {
+      sets: cargoSets.value,
+      maxSize: maxContainerSize.value,
+      capacity:
+        ships.value.length === 1
+          ? {
+              ship: ship.name,
+              scu: ship.cargoHolds.reduce(
+                (sum, hold) => sum + hold.capacity,
+                0,
+              ),
+            }
+          : undefined,
+      onLoad: (sets: CargoSet[]) => {
+        cargoSets.value = sets;
+      },
+    },
+    wide: true,
+  });
+};
 
 const shipSearch = ref<string>("");
 
 /**
- * Opens the shared ship picker, carrying the load typed into the form over as its
+ * Opens the shared ship picker, carrying the load over as its
  * container filter - the ships worth offering are the ones that can take it. The
  * filter is editable in the modal, and widening it there leaves the page's counts
  * alone.
@@ -269,20 +311,11 @@ const handleToggleModule = (slotIndex: number, moduleSlug: string) => {
 };
 
 const handleFillGreedy = (slotIndex: number) => {
-  const counts = shipSlots[slotIndex].getGreedyFillCounts();
-  const next: Record<number, number> = {};
-
-  for (const size of CONTAINER_SIZES) {
-    if (counts[size] > 0) {
-      next[size] = counts[size];
-    }
-  }
-
-  containerRequests.value = next;
+  cargoSets.value = setsFromCounts(shipSlots[slotIndex].getGreedyFillCounts());
 };
 
 const doResetFilters = () => {
-  clearContainers();
+  cargoSets.value = [];
   selectedSlugs.value = [];
   syncUrl();
 };
@@ -328,8 +361,16 @@ const resetFilters = () => {
               {{ t("labels.cargoGridViewer.addShip") }}
             </Btn>
           </div>
+          <Btn data-test="cargo-grid-load" @click="openLoad">
+            <i class="fa-light fa-boxes-stacked" />
+            {{
+              cargoSets.length
+                ? t("labels.cargoGridViewer.load.edit")
+                : t("labels.cargoGridViewer.load.add")
+            }}
+          </Btn>
           <Btn
-            v-if="selectedSlugs.length > 0"
+            v-if="selectedSlugs.length > 0 || cargoSets.length > 0"
             v-tooltip="t('actions.reset')"
             data-test="reset-filters"
             @click="resetFilters"
@@ -338,32 +379,17 @@ const resetFilters = () => {
           </Btn>
         </div>
 
-        <div class="container-fields">
-          <div
-            v-for="size in CONTAINER_SIZES"
-            :key="size"
-            style="width: 5rem; flex-shrink: 0"
-            class="container-field"
-            :data-test="`container-field-${size}`"
+        <div v-if="loadLabels.length" class="load-sets">
+          <Btn
+            v-for="(label, idx) in loadLabels"
+            :key="idx"
+            :variant="BtnVariantsEnum.GHOST"
+            data-test="cargo-grid-load-set"
+            @click="openLoad"
           >
-            <FormInput
-              v-model.number="containerRequests[size]"
-              :class="{
-                'container-field--set': containerCount(size) > 0,
-              }"
-              :name="`container-${size}`"
-              :label="`${size} SCU`"
-              :type="InputTypesEnum.NUMBER"
-              :min="0"
-              :step="1"
-              :alignment="InputAlignmentsEnum.RIGHT"
-            />
-          </div>
-          <div class="container-fields__actions">
-            <Btn v-if="hasContainerRequests" @click="clearContainers">
-              {{ t("actions.clear") }}
-            </Btn>
-          </div>
+            {{ label.name }} {{ label.scu }}
+            <span class="load-sets__containers">{{ label.containers }}</span>
+          </Btn>
         </div>
 
         <div v-if="hasModules" class="ship-modules">
@@ -434,7 +460,10 @@ const resetFilters = () => {
     </div>
 
     <!-- Preview mode: containers without ship -->
-    <div v-else-if="hasContainerRequests" class="row cargo-grids-page__viewer">
+    <div
+      v-else-if="requestedContainers.length && !shipsLoading"
+      class="row cargo-grids-page__viewer"
+    >
       <div class="col-12">
         <CargoGridViewer
           :cargo-holds="[]"

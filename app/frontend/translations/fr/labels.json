@@ -3567,7 +3567,28 @@
         "addShip": "Ajouter un vaisseau",
         "searchShip": "Rechercher un vaisseau à ajouter…",
         "removeShip": "Remove",
-        "autoFillShip": "Auto-fill"
+        "autoFillShip": "Auto-fill",
+        "load": {
+          "title": "Cargaison",
+          "add": "Ajouter une cargaison",
+          "edit": "Modifier la cargaison",
+          "submit": "Charger",
+          "anyCargo": "Toute cargaison",
+          "measuredBy": "Mesuré par",
+          "amount": "Quantité",
+          "containers": "Conteneurs",
+          "amountInScu": "Quantité en SCU",
+          "howMany": "Combien",
+          "largest": "Plus grand conteneur en SCU",
+          "size": "Conteneur en SCU",
+          "nothing": "Rien à charger pour l'instant",
+          "total": "%{scu} SCU",
+          "ofCapacity": "%{ship} : %{scu} sur %{capacity} SCU",
+          "containerCount": "Conteneurs : %{count}",
+          "leftOver": "Il reste %{scu} SCU, aucun conteneur n'est assez petit",
+          "notForShip": "Trop grand pour les vaisseaux choisis",
+          "notForCommodity": "%{commodity} n'existe pas dans cette taille"
+        }
       },
       "travelTimes": {
         "quantumDrive": "Moteur quantique",
