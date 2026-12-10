@@ -25,6 +25,7 @@ import {
 } from "./layout";
 import Loader from "@/shared/components/Loader/index.vue";
 import BlueprintView from "./View/index.vue";
+import { useDrawIn } from "./useDrawIn";
 
 interface Props {
   model: ModelExtended;
@@ -56,6 +57,8 @@ const viewsWidth = ref(0);
 useResizeObserver(views, (entries) => {
   viewsWidth.value = entries[0]?.contentRect.width ?? 0;
 });
+
+const { drawing, waiting } = useDrawIn(views);
 
 const variant = computed(() => blueprintVariant(viewsWidth.value));
 
@@ -255,7 +258,13 @@ const bandStyle = {
   <section
     v-if="drawable"
     class="blueprint"
-    :class="`blueprint--${variant}`"
+    :class="[
+      `blueprint--${variant}`,
+      {
+        'blueprint--waiting': waiting,
+        'blueprint--drawing': drawing,
+      },
+    ]"
     :style="bandStyle"
     data-test="ship-blueprint"
   >
@@ -337,6 +346,8 @@ const bandStyle = {
                   :height="view.height"
                   :horizontal="view.horizontal"
                   :vertical="view.vertical"
+                  :drawing="drawing"
+                  :late="view.key !== 'top'"
                   :data-test="`ship-blueprint-view-${view.key}`"
                 />
               </div>

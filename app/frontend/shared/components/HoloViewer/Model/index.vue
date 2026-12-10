@@ -38,6 +38,7 @@ import {
   TextureLoader,
   Raycaster,
   Vector2,
+  type WebGLRenderer,
 } from "three";
 import { surfaceArea, surfaceLayers } from "../surfaceArea";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -118,7 +119,17 @@ import {
   paintBuiltIns,
   unmarkBuiltIns,
 } from "../builtIns";
-import { retarget, stepTween, type Tween } from "../reveal";
+import {
+  buildMaterialize,
+  type Materialize,
+  MATERIALIZE_SECONDS,
+} from "../materialize";
+import {
+  prefersReducedMotion,
+  retarget,
+  stepTween,
+  type Tween,
+} from "../reveal";
 import { type Pointed, type TapKind, tapActs } from "../tap";
 import { type HoloModel } from "../index.vue";
 
@@ -651,15 +662,51 @@ const { onBeforeRender } = useLoop();
 
 // A viewer drawing on demand draws a frame only when asked: for every change
 // made here, and each step of a fade until it is done.
-const { invalidate, camera, renderer } = useTres();
+const { invalidate, camera, renderer, scene: stage } = useTres();
 
 // Layers fading in and out, doors opening and closing.
 const tweens = new Set<Tween>();
 
+let materializing: Materialize | undefined;
+let materializeElapsed = 0;
+
+const endMaterialize = () => {
+  if (!materializing) return;
+
+  materializing.finish();
+  materializing = undefined;
+};
+
+const startMaterialize = (scene: Group) => {
+  endMaterialize();
+  if (props.model.rig || prefersReducedMotion()) return;
+
+  (renderer as WebGLRenderer).localClippingEnabled = true;
+  materializeElapsed = 0;
+  materializing = buildMaterialize(scene);
+  stage.value.add(materializing.root);
+  invalidate();
+};
+
+// Capped as a tween is: the first frames of a large ship take far longer than
+// the rest, and would swallow the run.
+const stepMaterialize = (delta: number) => {
+  if (!materializing) return false;
+
+  materializeElapsed += Math.min(delta, 1 / 30);
+  if (materializeElapsed < MATERIALIZE_SECONDS) {
+    materializing.update(materializeElapsed / MATERIALIZE_SECONDS);
+  } else {
+    endMaterialize();
+  }
+
+  return true;
+};
+
 onBeforeRender(({ delta }) => {
   mixer.value?.update(delta);
 
-  let moving = false;
+  let moving = stepMaterialize(delta);
 
   for (const tween of tweens) {
     if (stepTween(tween, delta)) moving = true;
@@ -706,6 +753,7 @@ let unmounted = false;
 
 onUnmounted(() => {
   unmounted = true;
+  endMaterialize();
   releaseMountCache();
   mixer.value?.stopAllAction();
   material.dispose();
@@ -1785,6 +1833,8 @@ const setup = async (scene: Group, animations: AnimationClip[]) => {
   placeCargo(scene);
   placeDoors(scene);
   placeBuiltIns(scene);
+
+  startMaterialize(scene);
 };
 
 watch(
