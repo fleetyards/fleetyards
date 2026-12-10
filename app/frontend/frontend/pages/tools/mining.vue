@@ -377,7 +377,7 @@ const resistanceMarks = (value: number) =>
                   <template v-if="reach != null">{{ mass(reach) }}</template>
                   <template v-else>–</template>
                 </p>
-                <div class="mining-reach__tiles mining-reach__tiles--two">
+                <div class="mining-reach__tiles">
                   <div class="mining-reach__tile">
                     <span class="mining-reach__micro">
                       {{ t("labels.miningReach.fracturePower") }}
@@ -535,13 +535,9 @@ const resistanceMarks = (value: number) =>
 
   &__tiles {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    flex: 1 1 260px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
-
-    &--two {
-      flex: 1 1 260px;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
   }
 
   &__tile {
