@@ -103,8 +103,10 @@ const hasModules = computed(() =>
 );
 
 // Build ships array for the unified viewer
-const ships = computed(() => {
-  const result: ShipEntry[] = [];
+// Each ship drawn, by the slot it was picked into: a ship without holds keeps
+// its slot and is not drawn.
+const drawnShips = computed(() => {
+  const result: { slot: number; entry: ShipEntry }[] = [];
   for (let idx = 0; idx < selectedSlugs.value.length; idx++) {
     const slot = shipSlots[idx];
     const model = slot.model.value;
@@ -112,15 +114,20 @@ const ships = computed(() => {
     const holds = slot.combinedCargoHolds.value;
     if (!holds.length) continue;
     result.push({
-      name: model.name,
-      cargoHolds: holds,
-      color: SHIP_COLORS[idx % SHIP_COLORS.length],
-      image: slot.angledImage.value,
-      route: slot.shipRoute.value,
+      slot: idx,
+      entry: {
+        name: model.name,
+        cargoHolds: holds,
+        color: SHIP_COLORS[idx % SHIP_COLORS.length],
+        image: slot.angledImage.value,
+        route: slot.shipRoute.value,
+      },
     });
   }
   return result;
 });
+
+const ships = computed(() => drawnShips.value.map(({ entry }) => entry));
 
 const singleShipCargoHolds = computed(() =>
   ships.value.length === 1 ? ships.value[0].cargoHolds : [],
@@ -453,8 +460,8 @@ const resetFilters = () => {
           :cargo-holds="singleShipCargoHolds"
           :ships="ships"
           :container-requests="requestedContainers"
-          @auto-fill="handleFillGreedy"
-          @remove-ship="removeShip"
+          @auto-fill="handleFillGreedy(drawnShips[$event].slot)"
+          @remove-ship="removeShip(drawnShips[$event].slot)"
         />
       </div>
     </div>

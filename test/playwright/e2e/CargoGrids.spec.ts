@@ -285,6 +285,19 @@ test.describe("Cargo Grids", () => {
     await expect(page.getByTestId("cargo-grid-viewer")).toBeVisible();
   });
 
+  test("Acts on the ship it shows beside one without cargo holds", async ({
+    page,
+  }) => {
+    await page.goto("/tools/cargo-grids/?ships=rsi-aurora-mr,drak-caterpillar");
+    await expect(page.getByTestId("cargo-grid-viewer")).toBeVisible();
+
+    await page.getByText("Auto-fill").click();
+    await expect(page.getByTestId("cargo-grid-load-set")).not.toHaveCount(0);
+
+    await page.getByTestId("remove-ship-0").click();
+    await expect(page).toHaveURL(/ship=rsi-aurora-mr/);
+  });
+
   test("Backward compat: single ship URL still works", async ({ page }) => {
     await page.goto("/tools/cargo-grids/?ship=drak-caterpillar");
     await page.waitForLoadState("networkidle");
