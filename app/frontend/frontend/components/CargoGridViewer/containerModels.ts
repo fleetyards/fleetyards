@@ -11,21 +11,11 @@ import {
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { prepareGltfLoader } from "@/shared/components/HoloViewer/gltfLoader";
-import { equipmentItem } from "@/services/fyApi";
-
-// The game's own container of each size, by the equipment it is listed as.
-const SLUGS: Record<number, string> = {
-  1: "stor-all-1-scu-self-storage-container",
-  2: "stor-all-2-scu-self-storage-container",
-  4: "stor-all-4-scu-self-storage-container",
-  8: "stor-all-8-scu-self-storage-container",
-};
+import { type ContainerLook } from "./containerLooks";
 
 // Up to 24,000 triangles and five draws each: a larger load keeps the plain
 // boxes with their pictures.
 export const MODEL_LIMIT = 150;
-
-export const hasContainerModel = (size: number) => size in SLUGS;
 
 // What is drawn of a container, its box centred on the origin and its length
 // along X.
@@ -72,11 +62,10 @@ export const prepareContainerModel = (scene: Object3D): ContainerModel => {
   return { parts, size };
 };
 
-const loading = new Map<number, Promise<ContainerModel | undefined>>();
+const loading = new Map<string, Promise<ContainerModel | undefined>>();
 
-const loadModel = async (size: number) => {
-  const { media } = await equipmentItem(SLUGS[size]);
-  const url = media?.holoTextured?.url;
+const loadModel = async (look: ContainerLook) => {
+  const url = await look.url();
   if (!url) return undefined;
 
   const { scene } = await prepareGltfLoader(new GLTFLoader()).loadAsync(url);
@@ -84,17 +73,17 @@ const loadModel = async (size: number) => {
   return prepareContainerModel(scene);
 };
 
-// Loaded once for the page's life; a size that fails keeps its plain box.
-const loadContainerModel = (size: number) => {
-  let model = loading.get(size);
+// Loaded once for the page's life; a look that fails keeps its plain box.
+const loadContainerModel = (look: ContainerLook) => {
+  let model = loading.get(look.id);
 
   if (!model) {
-    model = loadModel(size).catch(() => {
-      loading.delete(size);
+    model = loadModel(look).catch(() => {
+      loading.delete(look.id);
 
       return undefined;
     });
-    loading.set(size, model);
+    loading.set(look.id, model);
   }
 
   return model;
@@ -125,21 +114,28 @@ export const buildContainerModel = (
 // How long a load waits for its models before it goes ahead without.
 const PATIENCE_MS = 4000;
 
-// The models of the sizes wanted, and whether they are all in.
-export const useContainerModels = (sizes: () => number[]) => {
-  const models = shallowRef<Record<number, ContainerModel>>({});
+// The models of the looks wanted, and whether they are all in. Nothing is while
+// the looks themselves are still being asked for.
+export const useContainerModels = (
+  looks: () => ContainerLook[],
+  pending: () => boolean = () => false,
+) => {
+  const models = shallowRef<Record<string, ContainerModel>>({});
   const ready = ref(false);
 
   watch(
-    () => sizes().filter(hasContainerModel).join(","),
-    async (key, _previous, onCleanup) => {
-      const missing = key
-        .split(",")
-        .filter(Boolean)
-        .map(Number)
-        .filter((size) => !models.value[size]);
+    [
+      () =>
+        [...looks()]
+          .map(({ id }) => id)
+          .sort()
+          .join(","),
+      pending,
+    ],
+    async (_wanted, _previous, onCleanup) => {
+      const missing = looks().filter(({ id }) => !models.value[id]);
 
-      ready.value = !missing.length;
+      ready.value = !pending() && !missing.length;
       if (ready.value) return;
 
       let stale = false;
@@ -151,12 +147,14 @@ export const useContainerModels = (sizes: () => number[]) => {
         clearTimeout(patience);
       });
 
+      if (pending()) return;
+
       const loaded = await Promise.all(missing.map(loadContainerModel));
 
       const next = { ...models.value };
-      missing.forEach((size, index) => {
+      missing.forEach(({ id }, index) => {
         const model = loaded[index];
-        if (model) next[size] = model;
+        if (model) next[id] = model;
       });
       models.value = next;
 

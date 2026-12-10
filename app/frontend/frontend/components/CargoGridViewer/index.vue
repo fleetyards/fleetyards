@@ -38,7 +38,9 @@ import { isLowPowerDevice } from "@/shared/composables/useLowPowerDevice";
 import { buildHoldMarking, type HoldMarking } from "./holdMarking";
 import ModelLighting from "./ModelLighting/index.vue";
 import CargoGridViewerContainer from "./Container/index.vue";
+import { type ContainerLook } from "./containerLooks";
 import { MODEL_LIMIT, useContainerModels } from "./containerModels";
+import { useCargoContainers } from "@/frontend/composables/useCargoContainers";
 import {
   type LoadedContainer,
   useContainerLoading,
@@ -815,6 +817,7 @@ const loadOf = (
         .map((container) => ({
           key: containerKey(ship, name, container),
           size: container.size,
+          commodity: container.commodity,
           ship,
         })),
     );
@@ -824,6 +827,7 @@ const load = computed<LoadedContainer[]>(() => {
     return previewContainers.value.map((container, index) => ({
       key: previewKey(container, index),
       size: container.size,
+      commodity: container.commodity,
       ship: 0,
     }));
   }
@@ -837,18 +841,43 @@ const load = computed<LoadedContainer[]>(() => {
   return loadOf(groupLayouts.value, 0, props.ships[0]?.name);
 });
 
-const modelSizes = computed(() =>
-  isLowPowerDevice() || load.value.length > MODEL_LIMIT
-    ? []
-    : [...new Set(load.value.map(({ size }) => size))].sort((a, b) => a - b),
+const drawsModels = computed(
+  () =>
+    webglSupported.value &&
+    !isLowPowerDevice() &&
+    load.value.length > 0 &&
+    load.value.length <= MODEL_LIMIT,
 );
+
+const { lookOf, loading: looksLoading } = useCargoContainers(drawsModels);
+
+// Each container's look, by its key.
+const loadLooks = computed(() => {
+  const looks = new Map<string, ContainerLook>();
+  if (!drawsModels.value || looksLoading.value) return looks;
+
+  for (const { key, size, commodity } of load.value) {
+    const look = lookOf(size, key, commodity);
+    if (look) looks.set(key, look);
+  }
+
+  return looks;
+});
 
 const { models: containerModels, ready: modelsReady } = useContainerModels(
-  () => modelSizes.value,
+  () => [
+    ...new Map(
+      [...loadLooks.value.values()].map((look) => [look.id, look]),
+    ).values(),
+  ],
+  () => drawsModels.value && looksLoading.value,
 );
 
-const modelOf = (size: number) =>
-  modelSizes.value.includes(size) ? containerModels.value[size] : undefined;
+const modelOf = (key: string) => {
+  const look = loadLooks.value.get(key);
+
+  return look && containerModels.value[look.id];
+};
 
 const {
   airborne,
@@ -1260,7 +1289,7 @@ const onDragEnd = (_shipIndex: number) => {
             :dimensions="container.dimensions"
             :color="container.color"
             :edges="createEdgesGeometry(container.dimensions)"
-            :model="modelOf(container.size)"
+            :model="modelOf(previewKey(container, cIdx))"
             :edge-material="containerEdgeMaterial(container.color)"
           />
         </template>
@@ -1344,7 +1373,15 @@ const onDragEnd = (_shipIndex: number) => {
                   :dimensions="container.dimensions"
                   :color="container.color"
                   :edges="createEdgesGeometry(container.dimensions)"
-                  :model="modelOf(container.size)"
+                  :model="
+                    modelOf(
+                      containerKey(
+                        shipResult.shipIndex,
+                        shipResult.name,
+                        container,
+                      ),
+                    )
+                  "
                   :edge-material="containerEdgeMaterial(container.color)"
                 />
               </TresGroup>
@@ -1386,7 +1423,7 @@ const onDragEnd = (_shipIndex: number) => {
                 :dimensions="container.dimensions"
                 :color="container.color"
                 :edges="createEdgesGeometry(container.dimensions)"
-                :model="modelOf(container.size)"
+                :model="modelOf(containerKey(0, ships[0]?.name, container))"
                 :edge-material="containerEdgeMaterial(container.color)"
               />
             </TresGroup>

@@ -7,11 +7,7 @@ import {
   MeshStandardMaterial,
   Vector3,
 } from "three";
-import {
-  buildContainerModel,
-  hasContainerModel,
-  prepareContainerModel,
-} from "./containerModels";
+import { buildContainerModel, prepareContainerModel } from "./containerModels";
 
 // Stands on the floor with its length along Z, as the game's do.
 const exported = () => {
@@ -29,12 +25,6 @@ const exported = () => {
 };
 
 describe("container models", () => {
-  it("has one for the sizes the game has a container of", () => {
-    expect([1, 2, 4, 8, 16, 24, 32].filter(hasContainerModel)).toEqual([
-      1, 2, 4, 8,
-    ]);
-  });
-
   it("draws each material once", () => {
     const { scene, decals } = exported();
     const { parts } = prepareContainerModel(scene);
