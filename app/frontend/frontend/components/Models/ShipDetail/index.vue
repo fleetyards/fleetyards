@@ -295,7 +295,8 @@ useResizeObserver(
     <div class="ship-detail__hero">
       <div class="ship-detail__stage" data-test="ship-detail-stage">
         <!-- Both open on the ship from ahead on its port side, as its angled
-             render shows it, at the zoom a side-on start gives. -->
+             render shows it, at the zoom a side-on start gives. They place
+             themselves: a position set here would override full screen's. -->
         <ModelLoadoutHolo
           v-if="holoOpen && loadoutHoloShown"
           ref="loadoutHoloViewer"
@@ -303,7 +304,6 @@ useResizeObserver(
           :azimuth="STAGE_AZIMUTH"
           :framing-azimuth="STAGE_FRAMING_AZIMUTH"
           :orbit-elevation="LOADOUT_ELEVATION"
-          class="ship-detail__visual"
           @unavailable="loadoutHolo = false"
         />
         <HoloViewer
@@ -311,7 +311,6 @@ useResizeObserver(
           :models="[holoModel]"
           :azimuth="STAGE_AZIMUTH"
           :framing-azimuth="STAGE_FRAMING_AZIMUTH"
-          class="ship-detail__visual"
         />
         <LazyImage
           v-else
