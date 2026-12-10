@@ -12,7 +12,7 @@ const device = vi.hoisted(() => ({
 
 const holoViewerStub = vi.hoisted(() => ({
   name: "HoloViewer",
-  props: ["models"],
+  props: ["models", "materialize"],
   template: "<div />",
 }));
 
@@ -141,6 +141,22 @@ describe("ShipDetail", () => {
     expect(wrapper.find("[data-test='ship-detail-holo-toggle']").exists()).toBe(
       true,
     );
+  });
+
+  it("builds the 3D model up only the first time a ship shows it", async () => {
+    const wrapper = await mountDetail();
+    const viewer = () => wrapper.findComponent({ name: "HoloViewer" });
+    const toggle = wrapper.find("[data-test='ship-detail-holo-toggle']");
+
+    expect(viewer().props("materialize")).toBe(true);
+
+    viewer().vm.$emit("loaded");
+    await toggle.trigger("click");
+    await toggle.trigger("click");
+    expect(viewer().props("materialize")).toBe(false);
+
+    await wrapper.setProps({ model: { ...model, slug: "polaris" } });
+    expect(viewer().props("materialize")).toBe(true);
   });
 
   it("shows the store image once the 3D model is switched off", async () => {
