@@ -25,18 +25,45 @@ test.describe("Cargo Grids", () => {
     await page.getByTestId("modal").waitFor({ state: "hidden" });
   };
 
+  const addCargo = async (
+    page: Page,
+    quantity: string,
+    size: number,
+    mode: "amount" | "count",
+  ) => {
+    await page.getByTestId("cargo-grid-load").click();
+
+    const set = page.getByTestId("cargo-set").last();
+    await set.getByTestId(`cargo-set-${mode}`).click();
+    await set.locator('input[type="number"]').fill(quantity);
+    await set.getByTestId(`cargo-set-size-${size}`).click();
+
+    await page.getByTestId("cargo-load-submit").click();
+    await page.getByTestId("modal").waitFor({ state: "hidden" });
+  };
+
   test("Loads the page", async ({ page }) => {
     await expect(page).toHaveURL(/\/tools\/cargo-grids/);
     await expect(page.locator("h1")).toBeVisible();
   });
 
-  test("Shows container size inputs", async ({ page }) => {
-    const sizes = [1, 2, 4, 8, 16, 24, 32];
-    for (const size of sizes) {
-      await expect(
-        page.locator(`input[name="container-${size}"]`),
-      ).toBeVisible();
-    }
+  test("Splits an amount of cargo into containers", async ({ page }) => {
+    await addCargo(page, "100", 8, "amount");
+
+    await expect(page.getByTestId("cargo-grid-load-set")).toContainText(
+      "12×8, 1×4",
+    );
+    await expect(page).toHaveURL(/cargo=100(@|%40)8/);
+    await expect(page.getByTestId("cargo-grid-viewer")).toBeVisible();
+  });
+
+  test("Opens on a load that is linked to", async ({ page }) => {
+    await page.goto("/tools/cargo-grids/?containers=8x10,4x4");
+
+    await expect(page.getByTestId("cargo-grid-load-set")).toHaveText([
+      /10×8/,
+      /4×4/,
+    ]);
   });
 
   test("Selects a model and displays the cargo grid viewer", async ({
@@ -98,22 +125,16 @@ test.describe("Cargo Grids", () => {
     await expect(page.getByTestId("cargo-grid-viewer-stats")).toBeVisible();
   });
 
-  test("Clears container counts", async ({ page }) => {
-    // Set a container count
-    const input = page.locator('input[name="container-8"]');
-    await input.fill("5");
+  test("Takes cargo out again", async ({ page }) => {
+    await addCargo(page, "5", 8, "count");
+    await expect(page.getByTestId("cargo-grid-load-set")).toHaveCount(1);
 
-    // Clear button should appear
-    const clearBtn = page.getByText("Clear");
-    await expect(clearBtn).toBeVisible();
-    await clearBtn.click();
+    await page.getByTestId("cargo-grid-load-set").click();
+    await page.getByTestId("cargo-set-remove").click();
+    await page.getByTestId("cargo-load-submit").click();
 
-    // Every counter empties out
-    const sizes = [1, 2, 4, 8, 16, 24, 32];
-    for (const size of sizes) {
-      const field = page.locator(`input[name="container-${size}"]`);
-      await expect(field).toHaveValue("");
-    }
+    await expect(page.getByTestId("cargo-grid-load-set")).toHaveCount(0);
+    await expect(page).not.toHaveURL(/containers=/);
   });
 
   test("Shows message when model has no cargo holds", async ({ page }) => {
@@ -131,7 +152,7 @@ test.describe("Cargo Grids", () => {
     await expect(page.getByTestId("cargo-grid-viewer")).toBeVisible();
 
     // Set some container counts
-    await page.locator('input[name="container-8"]').fill("3");
+    await addCargo(page, "3", 8, "count");
 
     // Click reset
     await page.getByTestId("reset-filters").click();
@@ -140,8 +161,8 @@ test.describe("Cargo Grids", () => {
     await page.getByTestId("confirm-dialog").waitFor({ state: "visible" });
     await page.getByTestId("confirm-ok").click();
 
-    // Container inputs should be cleared
-    await expect(page.locator('input[name="container-8"]')).toHaveValue("");
+    // The load should be cleared
+    await expect(page.getByTestId("cargo-grid-load-set")).toHaveCount(0);
 
     // Ship should be removed — viewer gone
     await expect(page.getByTestId("cargo-grid-viewer")).not.toBeVisible();
@@ -151,8 +172,7 @@ test.describe("Cargo Grids", () => {
     page,
   }) => {
     // Set container counts without selecting a model
-    await page.locator('input[name="container-8"]').fill("2");
-    await page.locator('input[name="container-4"]').fill("3");
+    await addCargo(page, "2", 8, "count");
 
     // The viewer draws the load on its own, with no ship to pack it into
     await expect(page.getByTestId("cargo-grid-viewer")).toBeVisible();
@@ -194,7 +214,7 @@ test.describe("Cargo Grids", () => {
   test("Offers only ships the typed load fits into", async ({ page }) => {
     // 3x 32 SCU is more than the Caterpillar's holds take, and more than the
     // Freelancer MAX has room for at all.
-    await page.locator('input[name="container-32"]').fill("3");
+    await addCargo(page, "3", 32, "count");
 
     await page.getByTestId("cargo-grid-add-ships").click();
     await page.getByTestId("modal").waitFor({ state: "visible" });
@@ -220,7 +240,7 @@ test.describe("Cargo Grids", () => {
     await page.locator(".modal-header .close").click();
     await page.getByTestId("modal").waitFor({ state: "hidden" });
 
-    await expect(page.locator('input[name="container-32"]')).toHaveValue("3");
+    await expect(page.getByTestId("cargo-grid-load-set")).toContainText("3×32");
   });
 
   test("Loads multiple ships via URL and shows unified viewer with multi-ship stats", async ({
@@ -263,6 +283,23 @@ test.describe("Cargo Grids", () => {
 
     // Should be back to single-ship view
     await expect(page.getByTestId("cargo-grid-viewer")).toBeVisible();
+  });
+
+  test("Acts on the ship it shows beside one without cargo holds", async ({
+    page,
+  }) => {
+    await page.goto("/tools/cargo-grids/?ships=rsi-aurora-mr,drak-caterpillar");
+    await expect(page.getByTestId("cargo-grid-viewer")).toBeVisible();
+
+    await page.getByText("Auto-fill").click();
+    await expect(page.getByTestId("cargo-grid-load-set")).not.toHaveCount(0);
+
+    await page.getByTestId("remove-ship-1").click();
+    await expect(page).toHaveURL(/ship=rsi-aurora-mr/);
+
+    await page.getByTestId("cargo-grid-clear-load").click();
+    await expect(page.getByTestId("cargo-grid-load-set")).toHaveCount(0);
+    await expect(page).toHaveURL(/ship=rsi-aurora-mr$/);
   });
 
   test("Backward compat: single ship URL still works", async ({ page }) => {

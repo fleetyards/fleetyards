@@ -1,0 +1,73 @@
+.load {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.set {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: var(--radius-control);
+  background: rgba(255, 255, 255, 0.04);
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.75rem 1rem;
+  }
+
+  &__commodity {
+    flex: 1 1 14rem;
+    min-width: 0;
+  }
+
+  &__quantity {
+    width: 9rem;
+  }
+
+  &__sizes {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  &__size-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  &__result {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin: 0;
+  }
+
+  &__part {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  &__quiet {
+    opacity: 0.75;
+  }
+
+  &__warning {
+    color: var(--color-warning);
+  }
+}
+
+.load-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+
+  &--over strong {
+    color: var(--color-warning);
+  }
+}

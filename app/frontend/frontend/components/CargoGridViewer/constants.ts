@@ -12,6 +12,8 @@ export { CONTAINER_COLORS, CONTAINER_DEFS, SCU_UNIT };
 export type ContainerRequest = {
   size: number;
   quantity: number;
+  // The slug of what is in them, where it is known.
+  commodity?: string;
 };
 
 export type ShipEntry = {

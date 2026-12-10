@@ -5,10 +5,9 @@ export default {
 </script>
 
 <script lang="ts" setup>
-import { BtnTonesEnum } from "@/shared/components/base/Btn/types";
 import WebglFallback from "@/shared/components/WebglFallback/index.vue";
 import { useWebglSupport } from "@/shared/composables/useWebglSupport";
-import { TresCanvas, useLoop } from "@tresjs/core";
+import { TresCanvas, useLoop, useTres } from "@tresjs/core";
 import { OrbitControls, Grid, Html } from "@tresjs/cientos";
 import type { Group } from "three";
 import CargoGridDragHandler from "./CargoGridDragHandler.vue";
@@ -28,8 +27,6 @@ import {
   Color,
   Vector2,
 } from "three";
-import { LineSegments2 } from "three/examples/jsm/lines/LineSegments2.js";
-import { LineSegmentsGeometry } from "three/examples/jsm/lines/LineSegmentsGeometry.js";
 import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import Btn from "@/shared/components/base/Btn/index.vue";
 
@@ -37,6 +34,15 @@ import { useI18n } from "@/shared/composables/useI18n";
 import { useMobile } from "@/shared/composables/useMobile";
 import { type CargoHoldGroup, groupCargoHolds } from "./grouping";
 import { holdPlacement } from "./placement";
+import { isLowPowerDevice } from "@/shared/composables/useLowPowerDevice";
+import { buildHoldMarking, type HoldMarking } from "./holdMarking";
+import ModelLighting from "./ModelLighting/index.vue";
+import CargoGridViewerContainer from "./Container/index.vue";
+import { MODEL_LIMIT, useContainerModels } from "./containerModels";
+import {
+  type LoadedContainer,
+  useContainerLoading,
+} from "./useContainerLoading";
 
 const { t } = useI18n();
 
@@ -69,12 +75,15 @@ const props = withDefaults(defineProps<Props>(), {
 
 const emit = defineEmits<{
   autoFill: [shipIndex: number];
-  removeShip: [shipIndex: number];
 }>();
 
 const isMultiShipMode = computed(() => props.ships.length > 1);
 
 type PlacedContainer = {
+  // Which of its ship's containers of that size it is.
+  nth?: number;
+  // The slug of what is in it, where it is known.
+  commodity?: string;
   size: number;
   position: [number, number, number];
   dimensions: [number, number, number];
@@ -249,6 +258,7 @@ const previewContainers = computed<PlacedContainer[]>(() => {
 
       containers.push({
         size: def.size,
+        commodity: req.commodity,
         position: [offsetX + dims[0] / 2, dims[1] / 2, 0],
         dimensions: dims,
         color: CONTAINER_COLORS[def.size] || "#ffffff",
@@ -297,19 +307,30 @@ const previewTotalSCU = computed(() => {
   return total;
 });
 
+// Several commodities may travel in containers of one size.
+const previewCounts = computed(() => {
+  const counts = new Map<number, number>();
+  for (const { size, quantity } of props.containerRequests) {
+    counts.set(size, (counts.get(size) ?? 0) + quantity);
+  }
+  return [...counts].sort(([a], [b]) => b - a);
+});
+
+// Every container asked for, largest first.
+const containersOf = (requests: ContainerRequest[]) =>
+  requests
+    .flatMap(({ size, quantity, commodity }) =>
+      Array.from({ length: quantity }, () => ({ size, commodity })),
+    )
+    .sort((a, b) => b.size - a.size);
+
 const packResult = computed<PackResult>(() => {
   if (!props.cargoHolds?.length) {
     return { groups: [], placed: {}, notPlaced: {} };
   }
 
   // Build a list of individual containers to place (largest first)
-  const containersToPlace: number[] = [];
-  for (const req of props.containerRequests) {
-    for (let i = 0; i < req.quantity; i++) {
-      containersToPlace.push(req.size);
-    }
-  }
-  containersToPlace.sort((a, b) => b - a);
+  const containersToPlace = containersOf(props.containerRequests);
 
   const holdGroups = groupCargoHolds(props.cargoHolds);
 
@@ -394,7 +415,7 @@ const packResult = computed<PackResult>(() => {
     .map((h) => h.hi);
 
   // Pack containers across all holds (largest container first, smallest hold first)
-  for (const containerSize of containersToPlace) {
+  for (const { size: containerSize, commodity } of containersToPlace) {
     const def = CONTAINER_DEFS.find((d) => d.size === containerSize);
     if (!def) {
       notPlaced[containerSize] = (notPlaced[containerSize] || 0) + 1;
@@ -415,6 +436,9 @@ const packResult = computed<PackResult>(() => {
       if (result) {
         wasPlaced = true;
         placed[containerSize] = (placed[containerSize] || 0) + 1;
+        const container = layout.containers[layout.containers.length - 1];
+        container.nth = placed[containerSize];
+        container.commodity = commodity;
         break;
       }
     }
@@ -557,13 +581,7 @@ function packSingleShip(
     return { groups: [], placed: {}, notPlaced: {} };
   }
 
-  const containersToPlace: number[] = [];
-  for (const req of containerRequests) {
-    for (let i = 0; i < req.quantity; i++) {
-      containersToPlace.push(req.size);
-    }
-  }
-  containersToPlace.sort((a, b) => b - a);
+  const containersToPlace = containersOf(containerRequests);
 
   const holdGroups = groupCargoHolds(cargoHolds);
   const groupGapSCU = 2;
@@ -637,7 +655,7 @@ function packSingleShip(
     .sort((a, b) => a.volume - b.volume)
     .map((h) => h.hi);
 
-  for (const containerSize of containersToPlace) {
+  for (const { size: containerSize, commodity } of containersToPlace) {
     const def = CONTAINER_DEFS.find((d) => d.size === containerSize);
     if (!def) {
       notPlaced[containerSize] = (notPlaced[containerSize] || 0) + 1;
@@ -657,6 +675,9 @@ function packSingleShip(
       if (result) {
         wasPlaced = true;
         placed[containerSize] = (placed[containerSize] || 0) + 1;
+        const container = layout.containers[layout.containers.length - 1];
+        container.nth = placed[containerSize];
+        container.commodity = commodity;
         break;
       }
     }
@@ -759,6 +780,98 @@ const multiShipPackResults = computed<ShipPackResult[]>(() => {
   }
 
   return results;
+});
+
+// By its count rather than its place: a load packed anew moves its containers,
+// and only those added to it are new.
+const containerKey = (
+  shipIndex: number,
+  shipName: string | undefined,
+  { size, nth }: PlacedContainer,
+) => [shipIndex, shipName ?? "", size, nth].join("|");
+
+// A container shown on its own moves along as others join it.
+const previewKey = ({ size }: PlacedContainer, index: number) =>
+  ["preview", size, index].join("|");
+
+// In the order they are loaded: hold by hold, from the floor up.
+const loadOf = (
+  groups: HoldGroupLayout[],
+  ship: number,
+  name: string | undefined,
+): LoadedContainer[] =>
+  groups
+    .flatMap((group) => group.holds)
+    .flatMap((layout) =>
+      [...layout.containers]
+        .sort(
+          (a, b) =>
+            a.position[1] -
+              a.dimensions[1] / 2 -
+              (b.position[1] - b.dimensions[1] / 2) ||
+            a.position[2] - b.position[2] ||
+            a.position[0] - b.position[0],
+        )
+        .map((container) => ({
+          key: containerKey(ship, name, container),
+          size: container.size,
+          ship,
+        })),
+    );
+
+const load = computed<LoadedContainer[]>(() => {
+  if (isPreviewMode.value) {
+    return previewContainers.value.map((container, index) => ({
+      key: previewKey(container, index),
+      size: container.size,
+      ship: 0,
+    }));
+  }
+
+  if (isMultiShipMode.value) {
+    return multiShipPackResults.value.flatMap(({ groups, shipIndex, name }) =>
+      loadOf(groups, shipIndex, name),
+    );
+  }
+
+  return loadOf(groupLayouts.value, 0, props.ships[0]?.name);
+});
+
+const modelSizes = computed(() =>
+  isLowPowerDevice() || load.value.length > MODEL_LIMIT
+    ? []
+    : [...new Set(load.value.map(({ size }) => size))].sort((a, b) => a - b),
+);
+
+const { models: containerModels, ready: modelsReady } = useContainerModels(
+  () => modelSizes.value,
+);
+
+const modelOf = (size: number) =>
+  modelSizes.value.includes(size) ? containerModels.value[size] : undefined;
+
+const {
+  airborne,
+  step: stepLoading,
+  refresh: refreshLoading,
+} = useContainerLoading(
+  () => load.value,
+  () => modelsReady.value,
+);
+
+// Nothing lands without a canvas to draw it.
+const onItsWay = (ship: number) =>
+  webglSupported.value ? (airborne.value[ship] ?? 0) : 0;
+
+const ContainerLoading = defineComponent({
+  setup() {
+    const { onBeforeRender } = useLoop();
+    const { scene } = useTres();
+
+    onBeforeRender(({ delta }) => stepLoading(scene.value, delta));
+
+    return () => null;
+  },
 });
 
 // Camera based on hold geometry only (not affected by container changes)
@@ -869,31 +982,26 @@ const holdOutlineMaterial = (color: string) => {
   return material;
 };
 
-const holdOutlines = new Map<string, LineSegments2>();
+const holdMarkings = new Map<string, HoldMarking>();
 
-const holdOutline = (
+const holdMarking = (
   key: string,
   dims: [number, number, number],
   color: string,
 ) => {
   const cacheKey = `${key}:${dims.join("x")}:${color}`;
-  let outline = holdOutlines.get(cacheKey);
+  let cached = holdMarkings.get(cacheKey);
 
-  if (!outline) {
-    const geometry = new LineSegmentsGeometry().fromEdgesGeometry(
-      createEdgesGeometry(dims),
-    );
-    outline = new LineSegments2(geometry, holdOutlineMaterial(color));
-    holdOutlines.set(cacheKey, outline);
+  if (!cached) {
+    cached = buildHoldMarking(dims, color, holdOutlineMaterial(color));
+    holdMarkings.set(cacheKey, cached);
   }
 
-  return outline;
+  return cached.marking;
 };
 
 const disposeSceneCaches = () => {
-  for (const outline of holdOutlines.values()) {
-    outline.geometry.dispose();
-  }
+  for (const { dispose } of holdMarkings.values()) dispose();
 
   for (const cache of [
     holdOutlineMaterials,
@@ -905,13 +1013,13 @@ const disposeSceneCaches = () => {
     }
   }
 
-  holdOutlines.clear();
+  holdMarkings.clear();
   holdOutlineMaterials.clear();
   containerEdgeMaterials.clear();
   edgesGeometries.clear();
 };
 
-// Outlines are keyed by ship position and colour, which removing a ship
+// Markings are keyed by ship position and colour, which removing a ship
 // reshuffles, so the cache is dropped whenever the ships themselves change.
 watch([() => props.ships, () => props.cargoHolds], disposeSceneCaches);
 
@@ -998,6 +1106,9 @@ watch(
   (pos) => {
     if (!arraysEqual(pos, snappedCameraPosition.value)) {
       snappedCameraPosition.value = pos;
+      // A fresh array, as the controls move their own target and one that
+      // looks unchanged would not be set on them again.
+      snappedSceneCenter.value = [...sceneCenter.value];
     }
   },
   { immediate: true },
@@ -1020,6 +1131,7 @@ const resetCamera = () => {
   // The remounted canvas disposes everything in the old scene, cached
   // objects included, so it starts from fresh ones.
   disposeSceneCaches();
+  refreshLoading();
   canvasKey.value++;
 };
 
@@ -1103,6 +1215,7 @@ const onDragEnd = (_shipIndex: number) => {
           :enable-rotate="!isDragging"
           :enable-zoom="!isDragging"
           :zoom-speed="0.5"
+          :zoom-to-cursor="true"
           :enable-pan="!isDragging"
           enable-damping
           :damping-factor="0.25"
@@ -1117,6 +1230,8 @@ const onDragEnd = (_shipIndex: number) => {
         />
 
         <OutlineResolution />
+        <ContainerLoading />
+        <ModelLighting :models="Object.values(containerModels)" />
 
         <!-- SCU floor grid -->
         <Grid
@@ -1136,24 +1251,18 @@ const onDragEnd = (_shipIndex: number) => {
 
         <!-- Preview mode: containers without holds -->
         <template v-if="isPreviewMode">
-          <TresGroup
+          <CargoGridViewerContainer
             v-for="(container, cIdx) in previewContainers"
-            :key="`preview-${cIdx}`"
-          >
-            <TresMesh :position="container.position">
-              <TresBoxGeometry :args="container.dimensions" />
-              <TresMeshStandardMaterial
-                :color="container.color"
-                :transparent="true"
-                :opacity="0.6"
-              />
-            </TresMesh>
-            <TresLineSegments
-              :position="container.position"
-              :geometry="createEdgesGeometry(container.dimensions)"
-              :material="containerEdgeMaterial(container.color)"
-            />
-          </TresGroup>
+            :key="previewKey(container, cIdx)"
+            :container-key="previewKey(container, cIdx)"
+            :size="container.size"
+            :position="container.position"
+            :dimensions="container.dimensions"
+            :color="container.color"
+            :edges="createEdgesGeometry(container.dimensions)"
+            :model="modelOf(container.size)"
+            :edge-material="containerEdgeMaterial(container.color)"
+          />
         </template>
 
         <!-- Drag handler for multi-ship mode -->
@@ -1205,7 +1314,7 @@ const onDragEnd = (_shipIndex: number) => {
                 <!-- Hold wireframe in ship color -->
                 <primitive
                   :object="
-                    holdOutline(
+                    holdMarking(
                       `${shipResult.shipIndex}-${layout.holdIndex}`,
                       layout.dimensions,
                       shipResult.color,
@@ -1214,24 +1323,30 @@ const onDragEnd = (_shipIndex: number) => {
                 />
 
                 <!-- Containers inside hold -->
-                <TresGroup
-                  v-for="(container, cIdx) in layout.containers"
-                  :key="`c-${shipResult.shipIndex}-${layout.holdIndex}-${cIdx}`"
-                >
-                  <TresMesh :position="container.position">
-                    <TresBoxGeometry :args="container.dimensions" />
-                    <TresMeshStandardMaterial
-                      :color="container.color"
-                      :transparent="true"
-                      :opacity="0.6"
-                    />
-                  </TresMesh>
-                  <TresLineSegments
-                    :position="container.position"
-                    :geometry="createEdgesGeometry(container.dimensions)"
-                    :material="containerEdgeMaterial(container.color)"
-                  />
-                </TresGroup>
+                <CargoGridViewerContainer
+                  v-for="container in layout.containers"
+                  :key="
+                    containerKey(
+                      shipResult.shipIndex,
+                      shipResult.name,
+                      container,
+                    )
+                  "
+                  :container-key="
+                    containerKey(
+                      shipResult.shipIndex,
+                      shipResult.name,
+                      container,
+                    )
+                  "
+                  :size="container.size"
+                  :position="container.position"
+                  :dimensions="container.dimensions"
+                  :color="container.color"
+                  :edges="createEdgesGeometry(container.dimensions)"
+                  :model="modelOf(container.size)"
+                  :edge-material="containerEdgeMaterial(container.color)"
+                />
               </TresGroup>
             </TresGroup>
           </TresGroup>
@@ -1253,7 +1368,7 @@ const onDragEnd = (_shipIndex: number) => {
               <!-- Hold wireframe outline -->
               <primitive
                 :object="
-                  holdOutline(
+                  holdMarking(
                     `single-${layout.holdIndex}`,
                     layout.dimensions,
                     singleShipColor,
@@ -1262,24 +1377,18 @@ const onDragEnd = (_shipIndex: number) => {
               />
 
               <!-- Containers inside hold -->
-              <TresGroup
-                v-for="(container, cIdx) in layout.containers"
-                :key="`c-${layout.holdIndex}-${cIdx}`"
-              >
-                <TresMesh :position="container.position">
-                  <TresBoxGeometry :args="container.dimensions" />
-                  <TresMeshStandardMaterial
-                    :color="container.color"
-                    :transparent="true"
-                    :opacity="0.6"
-                  />
-                </TresMesh>
-                <TresLineSegments
-                  :position="container.position"
-                  :geometry="createEdgesGeometry(container.dimensions)"
-                  :material="containerEdgeMaterial(container.color)"
-                />
-              </TresGroup>
+              <CargoGridViewerContainer
+                v-for="container in layout.containers"
+                :key="containerKey(0, ships[0]?.name, container)"
+                :container-key="containerKey(0, ships[0]?.name, container)"
+                :size="container.size"
+                :position="container.position"
+                :dimensions="container.dimensions"
+                :color="container.color"
+                :edges="createEdgesGeometry(container.dimensions)"
+                :model="modelOf(container.size)"
+                :edge-material="containerEdgeMaterial(container.color)"
+              />
             </TresGroup>
           </TresGroup>
         </template>
@@ -1304,19 +1413,17 @@ const onDragEnd = (_shipIndex: number) => {
             >
           </div>
           <div
-            v-for="req in containerRequests"
-            :key="`preview-stat-${req.size}`"
+            v-for="[size, quantity] in previewCounts"
+            :key="`preview-stat-${size}`"
             class="cargo-grid-viewer__stat"
           >
             <span
               class="cargo-grid-viewer__stat-color"
-              :style="{ backgroundColor: CONTAINER_COLORS[req.size] }"
+              :style="{ backgroundColor: CONTAINER_COLORS[size] }"
             />
-            <span class="cargo-grid-viewer__stat-label"
-              >{{ req.size }} SCU</span
-            >
+            <span class="cargo-grid-viewer__stat-label">{{ size }} SCU</span>
             <span class="cargo-grid-viewer__stat-value"
-              >&times;{{ req.quantity }}</span
+              >&times;{{ quantity }}</span
             >
           </div>
         </div>
@@ -1342,14 +1449,6 @@ const onDragEnd = (_shipIndex: number) => {
             <Btn @click="emit('autoFill', 0)">
               {{ t("labels.cargoGridViewer.autoFillShip") }}
             </Btn>
-            <Btn
-              :tone="BtnTonesEnum.DANGER"
-              v-tooltip="t('actions.remove')"
-              data-test="remove-ship-0"
-              @click="emit('removeShip', 0)"
-            >
-              <i class="fa-light fa-times" />
-            </Btn>
           </div>
           <div class="cargo-grid-viewer__stats">
             <div class="cargo-grid-viewer__stat">
@@ -1373,7 +1472,7 @@ const onDragEnd = (_shipIndex: number) => {
                 t("labels.cargoGridViewer.packed")
               }}</span>
               <span class="cargo-grid-viewer__stat-value"
-                >{{ packedSCU }} SCU</span
+                >{{ packedSCU - onItsWay(0) }} SCU</span
               >
             </div>
             <div
@@ -1448,14 +1547,6 @@ const onDragEnd = (_shipIndex: number) => {
           <Btn @click="emit('autoFill', shipResult.shipIndex)">
             {{ t("labels.cargoGridViewer.autoFillShip") }}
           </Btn>
-          <Btn
-            :tone="BtnTonesEnum.DANGER"
-            v-tooltip="t('actions.remove')"
-            :data-test="`remove-ship-${shipResult.shipIndex}`"
-            @click="emit('removeShip', shipResult.shipIndex)"
-          >
-            <i class="fa-light fa-times" />
-          </Btn>
         </div>
         <div class="cargo-grid-viewer__stats">
           <div class="cargo-grid-viewer__stat">
@@ -1479,7 +1570,8 @@ const onDragEnd = (_shipIndex: number) => {
               t("labels.cargoGridViewer.packed")
             }}</span>
             <span class="cargo-grid-viewer__stat-value"
-              >{{ shipResult.packedSCU }} SCU</span
+              >{{ shipResult.packedSCU - onItsWay(shipResult.shipIndex) }}
+              SCU</span
             >
           </div>
           <div

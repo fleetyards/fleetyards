@@ -3564,7 +3564,29 @@
         "addShip": "添加飞船",
         "searchShip": "搜索要添加的飞船…",
         "removeShip": "Remove",
-        "autoFillShip": "Auto-fill"
+        "autoFillShip": "Auto-fill",
+        "load": {
+          "title": "货物",
+          "add": "添加货物",
+          "edit": "编辑货物",
+          "clear": "清空货物",
+          "submit": "装载货物",
+          "anyCargo": "任意货物",
+          "measuredBy": "计量方式",
+          "amount": "数量",
+          "containers": "集装箱",
+          "amountInScu": "数量（SCU）",
+          "howMany": "个数",
+          "largest": "最大集装箱（SCU）",
+          "size": "集装箱（SCU）",
+          "nothing": "暂无可装载的货物",
+          "total": "%{scu} SCU",
+          "ofCapacity": "%{ship}：%{scu} / %{capacity} SCU",
+          "containerCount": "集装箱：%{count}",
+          "leftOver": "剩余 %{scu} SCU，没有足够小的集装箱",
+          "notForShip": "对所选飞船来说太大",
+          "notForCommodity": "%{commodity} 没有此尺寸"
+        }
       },
       "travelTimes": {
         "quantumDrive": "量子引擎",

@@ -3564,7 +3564,29 @@
         "addShip": "新增飛船",
         "searchShip": "搜尋要新增的飛船…",
         "removeShip": "Remove",
-        "autoFillShip": "Auto-fill"
+        "autoFillShip": "Auto-fill",
+        "load": {
+          "title": "貨物",
+          "add": "新增貨物",
+          "edit": "編輯貨物",
+          "clear": "清空貨物",
+          "submit": "裝載貨物",
+          "anyCargo": "任意貨物",
+          "measuredBy": "計量方式",
+          "amount": "數量",
+          "containers": "貨櫃",
+          "amountInScu": "數量（SCU）",
+          "howMany": "個數",
+          "largest": "最大貨櫃（SCU）",
+          "size": "貨櫃（SCU）",
+          "nothing": "尚無可裝載的貨物",
+          "total": "%{scu} SCU",
+          "ofCapacity": "%{ship}：%{scu} / %{capacity} SCU",
+          "containerCount": "貨櫃：%{count}",
+          "leftOver": "剩餘 %{scu} SCU，沒有夠小的貨櫃",
+          "notForShip": "對所選飛船來說太大",
+          "notForCommodity": "%{commodity} 沒有此尺寸"
+        }
       },
       "travelTimes": {
         "quantumDrive": "量子引擎",

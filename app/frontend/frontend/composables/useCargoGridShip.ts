@@ -10,7 +10,7 @@ import type { CargoHold } from "@/services/fyApi";
 export function useCargoGridShip(slug: Ref<string | undefined>) {
   const model = ref<Model>();
 
-  const { data: modelData } = useModelQuery(
+  const { data: modelData, isLoading: loading } = useModelQuery(
     computed(() => slug.value || ""),
     {
       query: {
@@ -96,6 +96,7 @@ export function useCargoGridShip(slug: Ref<string | undefined>) {
 
   return {
     model: computed(() => model.value),
+    loading,
     availableModules,
     modulesWithCargo,
     selectedModuleSlugs: computed(() => selectedModuleSlugs.value),
