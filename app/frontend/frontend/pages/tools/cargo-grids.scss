@@ -58,6 +58,7 @@
 .ship-infos {
   display: flex;
   gap: 1rem;
+  align-items: flex-end;
   justify-content: flex-end;
   flex-wrap: wrap;
   top: 0;
@@ -69,39 +70,34 @@
 }
 
 .ship-info {
-  position: relative;
   pointer-events: auto;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
 
-  &__link {
+  &__picture {
     display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    text-decoration: none;
-    text-align: right;
+    justify-content: flex-end;
   }
 
   &__image {
     max-width: 200px;
   }
 
+  &__caption {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+  }
+
   &__name {
     font-size: 0.9rem;
     font-weight: 600;
-    margin-top: 0.25rem;
+    text-decoration: none;
     transition: opacity 0.15s ease;
-  }
 
-  &__link:hover &__name {
-    opacity: 0.8;
-  }
-
-  &--pictured &__remove {
-    position: absolute;
-    top: 0;
-    right: 0;
+    &:hover {
+      opacity: 0.8;
+    }
   }
 }
 
@@ -112,13 +108,7 @@
     margin-bottom: 1rem;
   }
 
-  .ship-info {
-    &__image {
-      display: none;
-    }
-
-    &--pictured &__remove {
-      position: relative;
-    }
+  .ship-info__picture {
+    display: none;
   }
 }

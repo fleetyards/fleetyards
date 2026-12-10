@@ -26,6 +26,7 @@ import { LazyImageVariantsEnum } from "@/shared/components/LazyImage/types";
 import { useI18n } from "@/shared/composables/useI18n";
 import { ContainerSizeEnum, type ContainerFitQuery } from "@/services/fyApi";
 import {
+  BtnSizesEnum,
   BtnTonesEnum,
   BtnVariantsEnum,
 } from "@/shared/components/base/Btn/types";
@@ -33,8 +34,10 @@ import { useCargoCommodities } from "@/frontend/composables/useCargoCommodities"
 import { useCargoGridShip } from "@/frontend/composables/useCargoGridShip";
 import { useAppNotifications } from "@/shared/composables/useAppNotifications";
 import { useComlink } from "@/shared/composables/useComlink";
+import { useMobile } from "@/shared/composables/useMobile";
 
 const { t } = useI18n();
+const mobile = useMobile();
 
 const route = useRoute();
 const router = useRouter();
@@ -440,43 +443,45 @@ const resetFilters = () => {
             v-for="(slug, idx) in selectedSlugs"
             :key="slug"
             class="ship-info"
-            :class="{
-              'ship-info--pictured': !!shipSlots[idx].angledImage.value,
-            }"
           >
             <router-link
+              v-if="shipSlots[idx].angledImage.value"
               :to="shipSlots[idx].shipRoute.value || {}"
-              class="ship-info__link"
+              class="ship-info__picture"
+              tabindex="-1"
+              aria-hidden="true"
             >
               <ViewImage
-                v-if="shipSlots[idx].angledImage.value"
                 :image="shipSlots[idx].angledImage.value"
                 size="medium"
-                :alt="shipSlots[idx].model.value?.name || slug"
+                alt=""
                 :variant="LazyImageVariantsEnum.WIDE"
                 transparent
                 without-fallback
                 class="ship-info__image"
               />
-              <span
+            </router-link>
+            <div class="ship-info__caption">
+              <router-link
+                :to="shipSlots[idx].shipRoute.value || {}"
                 class="ship-info__name"
                 :style="{
                   color: SHIP_COLORS[idx % SHIP_COLORS.length],
                 }"
               >
                 {{ shipSlots[idx].model.value?.name || slug }}
-              </span>
-            </router-link>
-            <Btn
-              v-tooltip="t('actions.remove')"
-              class="ship-info__remove"
-              :tone="BtnTonesEnum.DANGER"
-              :aria-label="t('actions.remove')"
-              :data-test="`remove-ship-${idx}`"
-              @click="removeShip(idx)"
-            >
-              <i class="fa-light fa-times" />
-            </Btn>
+              </router-link>
+              <Btn
+                v-tooltip="t('actions.remove')"
+                :size="mobile ? BtnSizesEnum.SM : BtnSizesEnum.XS"
+                :tone="BtnTonesEnum.DANGER"
+                :aria-label="t('actions.remove')"
+                :data-test="`remove-ship-${idx}`"
+                @click="removeShip(idx)"
+              >
+                <i class="fa-light fa-times" />
+              </Btn>
+            </div>
           </div>
         </div>
       </div>
