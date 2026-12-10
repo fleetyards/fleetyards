@@ -144,5 +144,6 @@ describe("pages/tools/mining", () => {
     expect(wrapper.find('[data-test="mining-reach-no-rocks"]').exists()).toBe(
       true,
     );
+    expect(wrapper.find(".mining-reach__legend").exists()).toBe(false);
   });
 });

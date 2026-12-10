@@ -403,7 +403,7 @@ const resistanceMarks = (value: number) =>
                 </div>
               </div>
 
-              <p class="mining-reach__legend">
+              <p v-if="groups.length" class="mining-reach__legend">
                 <span class="mining-reach__legend-mark" aria-hidden="true" />
                 {{ t("labels.miningReach.reachLegend") }}
               </p>
