@@ -5472,21 +5472,11 @@
         "resistanceHint": "以掃描儀顯示為準。",
         "result": "可擊碎岩石至",
         "mountedOn": "搭載於 %{models}",
-        "headPower": "功率",
-        "headResistance": "抗性",
-        "headSlots": "槽位",
         "moduleSlots": "模組槽位",
         "fracturePower": "破碎功率",
-        "resistanceFactor": "抗性係數",
-        "showRocks": "顯示岩石",
+        "resistanceModifier": "抗性修正",
         "reachLegend": "你的上限在每塊岩石質量範圍中的位置",
-        "noRocks": "在此配置和抗性下，沒有符合該篩選的岩石。",
-        "filters": {
-          "any": "全部岩石",
-          "all": "全部可破",
-          "some": "較輕的可破",
-          "none": "過重"
-        },
+        "noRocks": "遊戲資料中尚無此類岩石。",
         "verdicts": {
           "all": "全部可擊碎",
           "some": "較輕的可擊碎",

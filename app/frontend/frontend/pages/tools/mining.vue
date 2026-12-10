@@ -229,25 +229,24 @@ const verdicts = computed(() =>
   }),
 );
 
-const ROCK_FILTERS = [
-  "any",
+const GROUP_ORDER = [
   CrackVerdict.ALL,
   CrackVerdict.SOME,
   CrackVerdict.NONE,
-] as const;
+  CrackVerdict.UNKNOWN,
+];
 
-type RockFilter = (typeof ROCK_FILTERS)[number];
-
-const rockFilter = ref<RockFilter>("any");
-
-const shownRocks = computed(() =>
-  rockFilter.value === "any"
-    ? verdicts.value
-    : verdicts.value.filter(({ verdict }) => verdict === rockFilter.value),
+const groups = computed(() =>
+  GROUP_ORDER.map((verdict) => ({
+    verdict,
+    rocks: verdicts.value.filter((entry) => entry.verdict === verdict),
+  })).filter((group) => group.rocks.length),
 );
 
-const sizeUnknown = computed(() =>
-  verdicts.value.some(({ verdict }) => verdict === CrackVerdict.UNKNOWN),
+// Rounded so a product of factors that lands near 1 does not read as float
+// noise like "+0.00000000000002 %".
+const resistanceModifier = computed(
+  () => Math.round((factor.value - 1) * 10000) / 100,
 );
 
 const clampResistance = (value: number | string | undefined) => {
@@ -309,40 +308,12 @@ const resistanceMarks = (value: number) =>
                     })
                   }}
                 </p>
-                <div v-if="head" class="mining-reach__tiles">
-                  <div class="mining-reach__tile">
-                    <span class="mining-reach__micro">
-                      {{ t("labels.miningReach.headPower") }}
-                    </span>
-                    <span class="mining-reach__value">
-                      {{ amount(head.fracturePower) }}
-                    </span>
-                  </div>
-                  <div
-                    v-if="head.resistanceModifier != null"
-                    class="mining-reach__tile"
-                  >
-                    <span class="mining-reach__micro">
-                      {{ t("labels.miningReach.headResistance") }}
-                    </span>
-                    <span class="mining-reach__value">
-                      {{ signed(head.resistanceModifier) }}
-                    </span>
-                  </div>
-                  <div v-if="head.moduleSlots" class="mining-reach__tile">
-                    <span class="mining-reach__micro">
-                      {{ t("labels.miningReach.headSlots") }}
-                    </span>
-                    <span class="mining-reach__value">
-                      {{ head.moduleSlots }}
-                    </span>
-                  </div>
-                </div>
               </div>
 
               <div v-if="head?.moduleSlots" class="mining-reach__slots">
                 <span class="mining-reach__micro">
-                  {{ t("labels.miningReach.moduleSlots") }}
+                  {{ t("labels.miningReach.moduleSlots") }} ·
+                  {{ head.moduleSlots }}
                 </span>
                 <div
                   v-for="index in head.moduleSlots"
@@ -406,7 +377,7 @@ const resistanceMarks = (value: number) =>
                   <template v-if="reach != null">{{ mass(reach) }}</template>
                   <template v-else>–</template>
                 </p>
-                <div class="mining-reach__tiles mining-reach__tiles--two">
+                <div class="mining-reach__tiles">
                   <div class="mining-reach__tile">
                     <span class="mining-reach__micro">
                       {{ t("labels.miningReach.fracturePower") }}
@@ -420,98 +391,93 @@ const resistanceMarks = (value: number) =>
                   </div>
                   <div class="mining-reach__tile">
                     <span class="mining-reach__micro">
-                      {{ t("labels.miningReach.resistanceFactor") }}
+                      {{ t("labels.miningReach.resistanceModifier") }}
                     </span>
                     <span
                       class="mining-reach__value"
-                      data-test="mining-reach-factor"
+                      data-test="mining-reach-modifier"
                     >
-                      ×{{ amount(factor) }}
+                      {{ signed(resistanceModifier) }}
                     </span>
                   </div>
                 </div>
               </div>
 
-              <div class="mining-reach__toolbar">
-                <BtnGroup
-                  segmented
-                  :aria-label="t('labels.miningReach.showRocks')"
-                >
-                  <Btn
-                    v-for="value in ROCK_FILTERS"
-                    :key="value"
-                    :active="rockFilter === value"
-                    :data-test="`mining-reach-filter-${value}`"
-                    @click="rockFilter = value"
-                  >
-                    {{ t(`labels.miningReach.filters.${value}`) }}
-                  </Btn>
-                </BtnGroup>
-                <span class="mining-reach__legend">
-                  <span class="mining-reach__legend-mark" aria-hidden="true" />
-                  {{ t("labels.miningReach.reachLegend") }}
-                </span>
-              </div>
+              <p v-if="groups.length" class="mining-reach__legend">
+                <span class="mining-reach__legend-mark" aria-hidden="true" />
+                {{ t("labels.miningReach.reachLegend") }}
+              </p>
 
-              <ul class="mining-reach__rocks">
-                <li
-                  v-for="(
-                    { rock, verdict, scu, massMin, massMax, share }, index
-                  ) in shownRocks"
-                  :key="`${rock.name}-${rock.setting}-${index}`"
-                  class="mining-reach__rock"
-                  :class="`mining-reach__rock--${verdict}`"
-                  data-test="mining-reach-rock"
-                >
-                  <div class="mining-reach__rock-title">
-                    <span class="mining-reach__rock-name">{{ rock.name }}</span>
-                    <span class="mining-reach__rock-meta">
-                      <template v-if="rock.setting">
-                        {{ t(`labels.ore.settings.${rock.setting}`) }}
-                      </template>
-                      <template v-if="rock.setting && scu"> · </template>
-                      <template v-if="scu">{{ scu }}</template>
-                    </span>
-                  </div>
-                  <div
-                    v-if="share != null"
-                    class="mining-reach__range"
-                    data-test="mining-reach-range"
-                  >
-                    <div class="mining-reach__track">
-                      <div
-                        class="mining-reach__fill"
-                        :style="{ width: `${share}%` }"
-                      />
-                      <div
-                        v-if="verdict === CrackVerdict.SOME"
-                        class="mining-reach__marker"
-                        :style="{ left: `${share}%` }"
-                      />
-                    </div>
-                    <div class="mining-reach__range-ends">
-                      <span>{{ massMin }}</span>
-                      <span>{{ massMax }}</span>
-                    </div>
-                  </div>
-                  <span v-else class="mining-reach__range" />
-                  <span
-                    class="mining-reach__verdict"
-                    :data-test="`mining-reach-verdict-${verdict}`"
-                  >
-                    {{ t(`labels.miningReach.verdicts.${verdict}`) }}
+              <section
+                v-for="group in groups"
+                :key="group.verdict"
+                class="mining-reach__group"
+                :class="`mining-reach__group--${group.verdict}`"
+                :data-test="`mining-reach-group-${group.verdict}`"
+              >
+                <h3 class="mining-reach__group-title">
+                  {{ t(`labels.miningReach.verdicts.${group.verdict}`) }}
+                  <span class="mining-reach__group-count">
+                    {{ group.rocks.length }}
                   </span>
-                </li>
-              </ul>
+                </h3>
+                <ul class="mining-reach__rocks">
+                  <li
+                    v-for="(
+                      { rock, scu, massMin, massMax, share }, index
+                    ) in group.rocks"
+                    :key="`${rock.name}-${rock.setting}-${index}`"
+                    class="mining-reach__rock"
+                    data-test="mining-reach-rock"
+                  >
+                    <div class="mining-reach__rock-title">
+                      <span class="mining-reach__rock-name">{{
+                        rock.name
+                      }}</span>
+                      <span class="mining-reach__rock-meta">
+                        <template v-if="rock.setting">
+                          {{ t(`labels.ore.settings.${rock.setting}`) }}
+                        </template>
+                        <template v-if="rock.setting && scu"> · </template>
+                        <template v-if="scu">{{ scu }}</template>
+                      </span>
+                    </div>
+                    <div
+                      v-if="share != null"
+                      class="mining-reach__range"
+                      data-test="mining-reach-range"
+                    >
+                      <div class="mining-reach__track">
+                        <div
+                          class="mining-reach__fill"
+                          :style="{ width: `${share}%` }"
+                        />
+                        <div
+                          v-if="group.verdict === CrackVerdict.SOME"
+                          class="mining-reach__marker"
+                          :style="{ left: `${share}%` }"
+                        />
+                      </div>
+                      <div class="mining-reach__range-ends">
+                        <span>{{ massMin }}</span>
+                        <span>{{ massMax }}</span>
+                      </div>
+                    </div>
+                  </li>
+                </ul>
+                <p
+                  v-if="group.verdict === CrackVerdict.UNKNOWN"
+                  class="mining-reach__hint"
+                >
+                  {{ t("labels.miningReach.unknownHint") }}
+                </p>
+              </section>
               <p
-                v-if="!shownRocks.length"
+                v-if="!groups.length"
                 class="mining-reach__hint"
                 data-test="mining-reach-no-rocks"
               >
                 {{ t("labels.miningReach.noRocks") }}
-              </p>
-              <p v-if="sizeUnknown" class="mining-reach__hint">
-                {{ t("labels.miningReach.unknownHint") }}
               </p>
             </PanelBody>
           </Panel>
@@ -569,13 +535,9 @@ const resistanceMarks = (value: number) =>
 
   &__tiles {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    flex: 1 1 260px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
-
-    &--two {
-      flex: 1 1 260px;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
   }
 
   &__tile {
@@ -679,15 +641,8 @@ const resistanceMarks = (value: number) =>
     color: var(--color-lifted, #eee);
   }
 
-  &__toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
   &__legend {
+    margin: 0;
     font-size: 0.75rem;
     color: var(--color-text-dim, #959595);
   }
@@ -701,6 +656,30 @@ const resistanceMarks = (value: number) =>
     background-color: var(--color-lifted, #eee);
   }
 
+  &__group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  &__group-title {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 0;
+    font-family: "Orbitron", tahoma, sans-serif;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-text-dim, #959595);
+  }
+
+  &__group-count {
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-dim, #959595);
+  }
+
   &__rocks {
     display: flex;
     flex-direction: column;
@@ -712,7 +691,7 @@ const resistanceMarks = (value: number) =>
 
   &__rock {
     display: grid;
-    grid-template-columns: minmax(150px, 1.2fr) minmax(180px, 2fr) auto;
+    grid-template-columns: minmax(150px, 1fr) minmax(180px, 2fr);
     align-items: center;
     gap: 6px 20px;
     padding: 10px 14px;
@@ -721,7 +700,7 @@ const resistanceMarks = (value: number) =>
     border-radius: var(--radius-surface-slim, 12px);
 
     @media (width <= 575.98px) {
-      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 
@@ -748,11 +727,6 @@ const resistanceMarks = (value: number) =>
     flex-direction: column;
     gap: 5px;
     min-width: 0;
-
-    @media (width <= 575.98px) {
-      grid-column: 1 / -1;
-      grid-row: 2;
-    }
   }
 
   &__track {
@@ -787,31 +761,23 @@ const resistanceMarks = (value: number) =>
     color: var(--color-text-dim, #959595);
   }
 
-  &__verdict {
-    justify-self: end;
-    font-size: 0.75rem;
-    font-weight: 600;
-    white-space: nowrap;
-    color: var(--color-text-dim, #959595);
-  }
-
-  &__rock--all &__verdict {
+  &__group--all &__group-title {
     color: var(--color-success, #5cb85c);
   }
 
-  &__rock--all &__fill {
+  &__group--all &__fill {
     background-color: var(--color-success, #5cb85c);
   }
 
-  &__rock--some &__verdict {
+  &__group--some &__group-title {
     color: var(--color-warning, #fa6800);
   }
 
-  &__rock--some &__fill {
+  &__group--some &__fill {
     background-color: var(--color-warning, #fa6800);
   }
 
-  &__rock--none &__verdict {
+  &__group--none &__group-title {
     color: var(--color-danger, #dc3545);
   }
 }
