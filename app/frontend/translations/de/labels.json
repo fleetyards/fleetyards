@@ -5475,21 +5475,11 @@
         "resistanceHint": "Wie ihn dein Scanner anzeigt.",
         "result": "Knackt Felsen bis",
         "mountedOn": "Auf %{models}",
-        "headPower": "Kraft",
-        "headResistance": "Widerstand",
-        "headSlots": "Plätze",
         "moduleSlots": "Modulplätze",
         "fracturePower": "Bruchkraft",
-        "resistanceFactor": "Widerstandsfaktor",
-        "showRocks": "Felsen zeigen",
+        "resistanceModifier": "Widerstandsmodifikator",
         "reachLegend": "Deine Reichweite im Massenbereich jedes Felsens",
-        "noRocks": "Kein Felsen passt bei diesem Loadout und Widerstand zu diesem Filter.",
-        "filters": {
-          "any": "Alle Felsen",
-          "all": "Jeder",
-          "some": "Leichtere",
-          "none": "Zu schwer"
-        },
+        "noRocks": "Für diese Art gibt es noch keine Felsen in den Spieldaten.",
         "verdicts": {
           "all": "Alle knacken",
           "some": "Leichtere knacken",

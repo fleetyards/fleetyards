@@ -5489,21 +5489,11 @@
         "resistanceHint": "As your scanner shows it.",
         "result": "Cracks rocks up to",
         "mountedOn": "On %{models}",
-        "headPower": "Power",
-        "headResistance": "Resistance",
-        "headSlots": "Slots",
         "moduleSlots": "Module slots",
         "fracturePower": "Fracture power",
-        "resistanceFactor": "Resistance factor",
-        "showRocks": "Show rocks",
+        "resistanceModifier": "Resistance modifier",
         "reachLegend": "Your reach on each rock's mass range",
-        "noRocks": "No rock fits this filter at this loadout and resistance.",
-        "filters": {
-          "any": "All rocks",
-          "all": "Every one",
-          "some": "Lighter ones",
-          "none": "Too heavy"
-        },
+        "noRocks": "No rocks of this kind are in the game data yet.",
         "verdicts": {
           "all": "Every rock cracks",
           "some": "Lighter ones crack",

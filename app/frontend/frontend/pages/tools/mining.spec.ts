@@ -106,20 +106,34 @@ describe("pages/tools/mining", () => {
     expect(fills).toEqual(["width: 100%;", "width: 50%;", "width: 0%;"]);
   });
 
-  it("filters the rocks by verdict", async () => {
+  it("groups the rocks by verdict", async () => {
     const wrapper = await mount();
 
-    await wrapper
-      .find('[data-test="mining-reach-filter-none"]')
-      .trigger("click");
+    const groups = wrapper
+      .findAll('[data-test^="mining-reach-group-"]')
+      .map((group) => [
+        group.attributes("data-test"),
+        group
+          .findAll('[data-test="mining-reach-rock"]')
+          .map((row) => row.text()),
+      ]);
 
-    const rows = wrapper.findAll('[data-test="mining-reach-rock"]');
-
-    expect(rows).toHaveLength(1);
-    expect(rows[0].text()).toContain("Heavy (Ore)");
+    expect(groups).toEqual([
+      ["mining-reach-group-all", [expect.stringContaining("Light (Ore)")]],
+      ["mining-reach-group-some", [expect.stringContaining("Middling (Ore)")]],
+      ["mining-reach-group-none", [expect.stringContaining("Heavy (Ore)")]],
+    ]);
   });
 
-  it("says so when no rock is left to show", async () => {
+  it("states the loadout's resistance modifier as a percentage", async () => {
+    const wrapper = await mount();
+
+    expect(wrapper.find('[data-test="mining-reach-modifier"]').text()).toMatch(
+      /^\+25\s%$/,
+    );
+  });
+
+  it("says so when a tool has no rocks", async () => {
     const wrapper = await mount();
 
     await wrapper
