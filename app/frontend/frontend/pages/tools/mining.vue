@@ -243,7 +243,11 @@ const groups = computed(() =>
   })).filter((group) => group.rocks.length),
 );
 
-const resistanceModifier = computed(() => (factor.value - 1) * 100);
+// Rounded so a product of factors that lands near 1 does not read as float
+// noise like "+0.00000000000002 %".
+const resistanceModifier = computed(
+  () => Math.round((factor.value - 1) * 10000) / 100,
+);
 
 const clampResistance = (value: number | string | undefined) => {
   const number = Number(value);
