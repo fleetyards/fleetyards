@@ -1108,6 +1108,9 @@ watch(
   (pos) => {
     if (!arraysEqual(pos, snappedCameraPosition.value)) {
       snappedCameraPosition.value = pos;
+      // A fresh array, as the controls move their own target and one that
+      // looks unchanged would not be set on them again.
+      snappedSceneCenter.value = [...sceneCenter.value];
     }
   },
   { immediate: true },
