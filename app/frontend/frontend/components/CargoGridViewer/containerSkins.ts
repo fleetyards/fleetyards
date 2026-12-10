@@ -109,14 +109,13 @@ export const buildSkinnedContainer = (
   const turned = z > x;
   const [top, side, end] = [faces.top, faces.side, faces.end].map(faceMaterial);
 
-  const mesh = new Mesh(new BoxGeometry(Math.max(x, z), y, Math.min(x, z)), [
-    end,
-    end,
-    top,
-    top,
-    side,
-    side,
-  ]);
+  // Two faces to a draw rather than one: the box is what large loads and weak
+  // devices get.
+  const geometry = new BoxGeometry(Math.max(x, z), y, Math.min(x, z));
+  geometry.clearGroups();
+  [0, 1, 2].forEach((pair) => geometry.addGroup(pair * 12, 12, pair));
+
+  const mesh = new Mesh(geometry, [end, top, side]);
   if (turned) mesh.rotation.y = Math.PI / 2;
 
   return mesh;
