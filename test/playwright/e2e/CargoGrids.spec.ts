@@ -294,7 +294,7 @@ test.describe("Cargo Grids", () => {
     await page.getByText("Auto-fill").click();
     await expect(page.getByTestId("cargo-grid-load-set")).not.toHaveCount(0);
 
-    await page.getByTestId("remove-ship-0").click();
+    await page.getByTestId("remove-ship-1").click();
     await expect(page).toHaveURL(/ship=rsi-aurora-mr/);
   });
 

@@ -25,12 +25,14 @@ import ViewImage from "@/shared/components/ViewImage/index.vue";
 import { LazyImageVariantsEnum } from "@/shared/components/LazyImage/types";
 import { useI18n } from "@/shared/composables/useI18n";
 import { ContainerSizeEnum, type ContainerFitQuery } from "@/services/fyApi";
-import { BtnVariantsEnum } from "@/shared/components/base/Btn/types";
+import {
+  BtnTonesEnum,
+  BtnVariantsEnum,
+} from "@/shared/components/base/Btn/types";
 import { useCargoCommodities } from "@/frontend/composables/useCargoCommodities";
 import { useCargoGridShip } from "@/frontend/composables/useCargoGridShip";
 import { useAppNotifications } from "@/shared/composables/useAppNotifications";
 import { useComlink } from "@/shared/composables/useComlink";
-import { useMobile } from "@/shared/composables/useMobile";
 
 const { t } = useI18n();
 
@@ -40,8 +42,6 @@ const router = useRouter();
 const { displayConfirm } = useAppNotifications();
 
 const comlink = useComlink();
-
-const mobile = useMobile();
 
 // Derived from the schema rather than repeated: ContainerSizeEnum is generated
 // from CargoHoldContainerCapacity::CONTAINER_SIZES, so adding a size on the
@@ -422,33 +422,50 @@ const resetFilters = () => {
           </template>
         </div>
       </div>
-      <div v-if="selectedSlugs.length && !mobile" class="col-12 col-lg-4">
+      <div v-if="selectedSlugs.length" class="col-12 col-lg-4">
         <div class="ship-infos">
-          <router-link
+          <div
             v-for="(slug, idx) in selectedSlugs"
             :key="slug"
-            :to="shipSlots[idx].shipRoute.value || {}"
             class="ship-info"
+            :class="{
+              'ship-info--pictured': !!shipSlots[idx].angledImage.value,
+            }"
           >
-            <ViewImage
-              v-if="shipSlots[idx].angledImage.value"
-              :image="shipSlots[idx].angledImage.value"
-              size="medium"
-              :alt="shipSlots[idx].model.value?.name || slug"
-              :variant="LazyImageVariantsEnum.WIDE"
-              transparent
-              without-fallback
-              class="ship-info__image"
-            />
-            <span
-              class="ship-info__name"
-              :style="{
-                color: SHIP_COLORS[idx % SHIP_COLORS.length],
-              }"
+            <router-link
+              :to="shipSlots[idx].shipRoute.value || {}"
+              class="ship-info__link"
             >
-              {{ shipSlots[idx].model.value?.name || slug }}
-            </span>
-          </router-link>
+              <ViewImage
+                v-if="shipSlots[idx].angledImage.value"
+                :image="shipSlots[idx].angledImage.value"
+                size="medium"
+                :alt="shipSlots[idx].model.value?.name || slug"
+                :variant="LazyImageVariantsEnum.WIDE"
+                transparent
+                without-fallback
+                class="ship-info__image"
+              />
+              <span
+                class="ship-info__name"
+                :style="{
+                  color: SHIP_COLORS[idx % SHIP_COLORS.length],
+                }"
+              >
+                {{ shipSlots[idx].model.value?.name || slug }}
+              </span>
+            </router-link>
+            <Btn
+              v-tooltip="t('actions.remove')"
+              class="ship-info__remove"
+              :tone="BtnTonesEnum.DANGER"
+              :aria-label="t('actions.remove')"
+              :data-test="`remove-ship-${idx}`"
+              @click="removeShip(idx)"
+            >
+              <i class="fa-light fa-times" />
+            </Btn>
+          </div>
         </div>
       </div>
     </div>
@@ -461,7 +478,6 @@ const resetFilters = () => {
           :ships="ships"
           :container-requests="requestedContainers"
           @auto-fill="handleFillGreedy(drawnShips[$event].slot)"
-          @remove-ship="removeShip(drawnShips[$event].slot)"
         />
       </div>
     </div>

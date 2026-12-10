@@ -5,7 +5,6 @@ export default {
 </script>
 
 <script lang="ts" setup>
-import { BtnTonesEnum } from "@/shared/components/base/Btn/types";
 import WebglFallback from "@/shared/components/WebglFallback/index.vue";
 import { useWebglSupport } from "@/shared/composables/useWebglSupport";
 import { TresCanvas, useLoop, useTres } from "@tresjs/core";
@@ -76,7 +75,6 @@ const props = withDefaults(defineProps<Props>(), {
 
 const emit = defineEmits<{
   autoFill: [shipIndex: number];
-  removeShip: [shipIndex: number];
 }>();
 
 const isMultiShipMode = computed(() => props.ships.length > 1);
@@ -1451,14 +1449,6 @@ const onDragEnd = (_shipIndex: number) => {
             <Btn @click="emit('autoFill', 0)">
               {{ t("labels.cargoGridViewer.autoFillShip") }}
             </Btn>
-            <Btn
-              :tone="BtnTonesEnum.DANGER"
-              v-tooltip="t('actions.remove')"
-              data-test="remove-ship-0"
-              @click="emit('removeShip', 0)"
-            >
-              <i class="fa-light fa-times" />
-            </Btn>
           </div>
           <div class="cargo-grid-viewer__stats">
             <div class="cargo-grid-viewer__stat">
@@ -1556,14 +1546,6 @@ const onDragEnd = (_shipIndex: number) => {
           </span>
           <Btn @click="emit('autoFill', shipResult.shipIndex)">
             {{ t("labels.cargoGridViewer.autoFillShip") }}
-          </Btn>
-          <Btn
-            :tone="BtnTonesEnum.DANGER"
-            v-tooltip="t('actions.remove')"
-            :data-test="`remove-ship-${shipResult.shipIndex}`"
-            @click="emit('removeShip', shipResult.shipIndex)"
-          >
-            <i class="fa-light fa-times" />
           </Btn>
         </div>
         <div class="cargo-grid-viewer__stats">
