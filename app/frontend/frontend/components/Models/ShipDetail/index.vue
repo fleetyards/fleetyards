@@ -209,6 +209,11 @@ watch(
   { immediate: true },
 );
 
+// A ship's holo builds up the first time it shows: not again for another pose,
+// its loadout, or the 3D view switched off and on.
+const seenHoloSlug = ref<string>();
+const holoUnseen = computed(() => seenHoloSlug.value !== props.model.slug);
+
 // Whether the blueprint is drawn, which carries the state switch otherwise.
 const blueprintDrawn = ref(false);
 
@@ -304,6 +309,8 @@ useResizeObserver(
           :azimuth="STAGE_AZIMUTH"
           :framing-azimuth="STAGE_FRAMING_AZIMUTH"
           :orbit-elevation="LOADOUT_ELEVATION"
+          :materialize="holoUnseen"
+          @loaded="seenHoloSlug = model.slug"
           @unavailable="loadoutHolo = false"
         />
         <HoloViewer
@@ -311,6 +318,8 @@ useResizeObserver(
           :models="[holoModel]"
           :azimuth="STAGE_AZIMUTH"
           :framing-azimuth="STAGE_FRAMING_AZIMUTH"
+          :materialize="holoUnseen"
+          @loaded="seenHoloSlug = model.slug"
         />
         <LazyImage
           v-else

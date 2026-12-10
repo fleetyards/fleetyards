@@ -192,6 +192,8 @@ type Props = {
   // Every button but the turn in one menu, for a frame a row of them would
   // cross. Full screen has the room and keeps the row.
   collapseActions?: boolean;
+  // The model builds up from nose to tail as it first shows.
+  materialize?: boolean;
 };
 
 const props = withDefaults(defineProps<Props>(), {
@@ -221,6 +223,7 @@ const props = withDefaults(defineProps<Props>(), {
   fullscreenActions: false,
   edgeToEdge: false,
   collapseActions: false,
+  materialize: false,
 });
 
 // Nothing will be drawn: no WebGL, or a holo that would not load. A caller with
@@ -1403,6 +1406,7 @@ defineExpose({
           :hologram="hologram"
           :pickable="pickable"
           :fullscreen="internalFullscreen"
+          :materialize="materialize"
           :offsetModel="shownModels[shownModels.indexOf(model) - 1]"
           @loaded="handleModelLoaded"
           @error="handleModelError(models[index], model, $event)"
