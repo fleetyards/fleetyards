@@ -63,6 +63,19 @@ const cssClasses = computed(() => {
   return `fade-list-item base-grid__cell ${gridClasses.value}`;
 });
 
+// The transition group measures the cards on every render, so a second render in
+// the same update measures them where they already moved to and nothing glides.
+// After the flush, the new records get a render of their own.
+const shownRecords = shallowRef(props.records);
+
+watch(
+  () => props.records,
+  (records) => {
+    shownRecords.value = records;
+  },
+  { flush: "post" },
+);
+
 const primaryValue = (record: T) => {
   return record[props.primaryKey] as string | number;
 };
@@ -191,7 +204,7 @@ onUnmounted(() => {
     @before-leave="pinLeavingCell"
   >
     <div
-      v-for="(record, index) in records"
+      v-for="(record, index) in shownRecords"
       :key="primaryValue(record)"
       :class="cssClasses"
     >

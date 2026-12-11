@@ -163,6 +163,66 @@ describe("BaseGrid", () => {
     config.global.stubs = stubs;
   });
 
+  it("glides the remaining cards when its parent renders twice in one update", async () => {
+    const stubs = config.global.stubs;
+    config.global.stubs = { ...stubs, "transition-group": false };
+
+    const styles = vi.spyOn(window, "getComputedStyle").mockReturnValue({
+      transitionDelay: "0s",
+      transitionDuration: "0.25s",
+      transitionProperty: "transform",
+    } as CSSStyleDeclaration);
+    const rect = vi
+      .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+      .mockImplementation(function (this: HTMLElement) {
+        const inFlow = Array.from(this.parentElement?.children ?? []).filter(
+          (cell) => (cell as HTMLElement).style.position !== "absolute",
+        );
+
+        return new DOMRect(inFlow.indexOf(this) * 100, 0, 100, 100);
+      });
+
+    const list = ref(records);
+    const renders = ref(0);
+
+    const Sibling = defineComponent({
+      props: { list: { type: Array, required: true } },
+      setup(props) {
+        watch(
+          () => props.list,
+          () => {
+            renders.value += 1;
+          },
+        );
+
+        return () => null;
+      },
+    });
+
+    const Parent = defineComponent(() => () => [
+      h(Component as never, {
+        records: list.value,
+        primaryKey: "id",
+        "data-renders": renders.value,
+      }),
+      h(Sibling, { list: list.value }),
+    ]);
+
+    const wrapper = await mountWithDefaults(Parent);
+
+    list.value = [records[2]];
+    await nextTick();
+
+    expect(renders.value).toBe(1);
+    expect(
+      wrapper.findAll(".fade-list-move:not(.fade-list-leave-active)"),
+    ).toHaveLength(1);
+
+    rect.mockRestore();
+    styles.mockRestore();
+    config.global.stubs = stubs;
+  });
+
   // Every step divides 12, so the page sizes (multiples of 12) fill each row.
   describe("compact", () => {
     const cellClasses = async (filterVisible: boolean) => {
