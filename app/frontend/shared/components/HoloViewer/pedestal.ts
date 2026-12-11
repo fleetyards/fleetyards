@@ -210,6 +210,7 @@ export const buildPedestal = (figure: Box3, color: string) => {
         blending: opacity < 1 ? AdditiveBlending : undefined,
         depthWrite: opacity >= 1,
         side: DoubleSide,
+        forceSinglePass: true,
       }),
     );
     ring.rotation.x = -Math.PI / 2;
