@@ -28,6 +28,7 @@ vi.mock("@/shared/composables/useI18n", () => ({
     tExists: () => false,
     l: (value: string) => value,
     toNumber: (value: number) => String(value),
+    toQuantity: (value: number) => String(value),
   }),
 }));
 

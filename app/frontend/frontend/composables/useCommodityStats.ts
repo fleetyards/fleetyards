@@ -22,6 +22,9 @@ export const useCommodityTypeLabel = (
   });
 };
 
+// The smallest piece in the catalogue takes up a millionth of an SCU.
+const SCU_PRECISION = 6;
+
 type Options = {
   // Off where the type is already named, such as a hover card's eyebrow.
   withType?: MaybeRefOrGetter<boolean>;
@@ -31,7 +34,7 @@ export const useCommodityStats = (
   commodity: MaybeRefOrGetter<Commodity | undefined>,
   options: Options = {},
 ) => {
-  const { t, toNumber } = useI18n();
+  const { t, toQuantity } = useI18n();
 
   const typeLabel = useCommodityTypeLabel(commodity);
 
@@ -49,7 +52,9 @@ export const useCommodityStats = (
         // one SCU up to the 32 freight crates.
         label: t("labels.commodity.containerSizes"),
         value: value.containerSizes?.length
-          ? value.containerSizes.map((size) => toNumber(size)).join(" · ")
+          ? value.containerSizes
+              .map((size) => toQuantity(size, SCU_PRECISION))
+              .join(" · ")
           : undefined,
         wide: true,
       },
@@ -59,7 +64,7 @@ export const useCommodityStats = (
         label: t("labels.commodity.pieceVolume"),
         value:
           value.pieceVolume != null
-            ? String(toNumber(value.pieceVolume))
+            ? toQuantity(value.pieceVolume, SCU_PRECISION)
             : undefined,
       },
       {
