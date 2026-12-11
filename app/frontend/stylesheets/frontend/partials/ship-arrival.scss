@@ -1,0 +1,25 @@
+// A ship's card growing into its page.
+::view-transition-group(ship-picture),
+::view-transition-group(ship-name) {
+  animation-duration: 0.48s;
+  animation-timing-function: cubic-bezier(0.3, 0.7, 0.1, 1);
+}
+
+::view-transition-group(ship-picture) {
+  overflow: clip;
+  border-radius: 16px;
+}
+
+// Both pictures fill the frame on its way, whatever shape they were taken in.
+::view-transition-old(ship-picture),
+::view-transition-new(ship-picture) {
+  height: 100%;
+  object-fit: cover;
+}
+
+// Drawn at their own proportions, so the name does not stretch.
+::view-transition-old(ship-name),
+::view-transition-new(ship-name) {
+  width: auto;
+  height: 100%;
+}

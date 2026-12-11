@@ -6,6 +6,7 @@ export default {
 
 <script lang="ts" setup>
 import { ModelProductionStatusEnum, type Model } from "@/services/fyApi";
+import { SHIP_NAME } from "@/frontend/composables/useShipArrival";
 import { useI18n } from "@/shared/composables/useI18n";
 import { fociText } from "@/shared/utils/Foci";
 
@@ -53,7 +54,7 @@ const flightReady = computed(
       />
       <div>
         <h1 class="ship-header__name" data-test="model-headline">
-          {{ model.name }}
+          <span :data-arrival="SHIP_NAME">{{ model.name }}</span>
         </h1>
         <div class="ship-header__manufacturer">
           <RouterLink

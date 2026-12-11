@@ -24,6 +24,7 @@ import ShipDetailHeader from "./Header/index.vue";
 import ShipDetailActions from "./Actions/index.vue";
 import ShipDetailFigureStrip from "./FigureStrip/index.vue";
 import ShipDetailBlueprint from "./Blueprint/index.vue";
+import { useShipArrival } from "@/frontend/composables/useShipArrival";
 import { useFeatures } from "@/frontend/composables/useFeatures";
 import { useModelHolo } from "@/frontend/composables/useModelHolo";
 import { useLoadoutHolo } from "@/frontend/composables/useLoadoutHolo";
@@ -209,6 +210,19 @@ watch(
   { immediate: true },
 );
 
+const { arrival } = useShipArrival();
+
+// The ship whose 3D model or still has come up on the stage.
+const shownSlug = ref<string>();
+
+// The card's picture holds the stage until then.
+const arrivalPicture = computed(() =>
+  shownSlug.value !== props.model.slug &&
+  arrival.value?.model.slug === props.model.slug
+    ? arrival.value?.picture
+    : undefined,
+);
+
 // Whether the blueprint is drawn, which carries the state switch otherwise.
 const blueprintDrawn = ref(false);
 
@@ -297,6 +311,15 @@ useResizeObserver(
         <!-- Both open on the ship from ahead on its port side, as its angled
              render shows it, at the zoom a side-on start gives. They place
              themselves: a position set here would override full screen's. -->
+        <Transition name="ship-detail-arrival">
+          <img
+            v-if="arrivalPicture && holoOpen && (loadoutHoloShown || holoModel)"
+            :src="arrivalPicture"
+            alt=""
+            class="ship-detail__visual ship-detail__arrival"
+            data-test="ship-detail-arrival-picture"
+          />
+        </Transition>
         <ModelLoadoutHolo
           v-if="holoOpen && loadoutHoloShown"
           ref="loadoutHoloViewer"
@@ -304,6 +327,7 @@ useResizeObserver(
           :azimuth="STAGE_AZIMUTH"
           :framing-azimuth="STAGE_FRAMING_AZIMUTH"
           :orbit-elevation="LOADOUT_ELEVATION"
+          @loaded="shownSlug = model.slug"
           @unavailable="loadoutHolo = false"
         />
         <HoloViewer
@@ -311,13 +335,27 @@ useResizeObserver(
           :models="[holoModel]"
           :azimuth="STAGE_AZIMUTH"
           :framing-azimuth="STAGE_FRAMING_AZIMUTH"
+          @loaded="shownSlug = model.slug"
+          @unavailable="shownSlug = model.slug"
         />
         <LazyImage
           v-else
           :src="still.url"
           class="ship-detail__visual ship-detail__still"
           :class="{ 'ship-detail__still--angled': still.angled }"
-        />
+          @loaded="shownSlug = model.slug"
+        >
+          <!-- Over the still, which fades in from its own dark ground. -->
+          <Transition name="ship-detail-arrival">
+            <img
+              v-if="arrivalPicture"
+              :src="arrivalPicture"
+              alt=""
+              class="ship-detail__visual ship-detail__arrival"
+              data-test="ship-detail-arrival-picture"
+            />
+          </Transition>
+        </LazyImage>
 
         <Btn
           v-if="holoOffered"
