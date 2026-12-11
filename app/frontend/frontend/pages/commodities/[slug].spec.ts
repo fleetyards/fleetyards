@@ -57,6 +57,7 @@ const record = (overrides: Partial<CommodityDetail> = {}): CommodityDetail => ({
   refinedFrom: [],
   retired: false,
   availability: { boughtAt: [], soldAt: [] },
+  containers: [],
   createdAt: "2026-09-01T00:00:00Z",
   updatedAt: "2026-09-02T00:00:00Z",
   ...overrides,

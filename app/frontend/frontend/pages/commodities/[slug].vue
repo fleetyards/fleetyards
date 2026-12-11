@@ -12,6 +12,7 @@ import CartAddToCart from "@/frontend/components/Cart/AddToCart/index.vue";
 import BreadCrumbs from "@/shared/components/BreadCrumbs/index.vue";
 import Chart from "@/shared/components/Chart/index.vue";
 import Chip from "@/shared/components/base/Chip/index.vue";
+import CommodityContainers from "@/frontend/components/Commodities/Containers/index.vue";
 import CommodityIcon from "@/frontend/components/Commodities/Icon/index.vue";
 import MetricsCard from "@/frontend/components/Models/MetricsCard/index.vue";
 import CatalogueItemPopover from "@/frontend/components/CatalogueItemPopover/index.vue";
@@ -185,21 +186,25 @@ watch(
         </p>
 
         <div class="commodity-page__columns">
-          <!-- The one catalogue page on the site that can open with a chart
-               rather than a table. The window is 90 days; the snapshots only
-               began in September, so it is short and grows. -->
-          <MetricsCard :title="t('headlines.commodity.priceHistory')">
-            <Chart
-              :key="`commodity-prices-${commodity.slug}`"
-              name="commodity-prices"
-              type="line"
-              :async-status="priceHistoryStatus"
-              :series="series"
-              :categories="categories"
-              :value-suffix="t('number.units.uec')"
-              :height="360"
-            />
-          </MetricsCard>
+          <div class="commodity-page__main">
+            <!-- The one catalogue page on the site that can open with a chart
+                 rather than a table. The window is 90 days; the snapshots only
+                 began in September, so it is short and grows. -->
+            <MetricsCard :title="t('headlines.commodity.priceHistory')">
+              <Chart
+                :key="`commodity-prices-${commodity.slug}`"
+                name="commodity-prices"
+                type="line"
+                :async-status="priceHistoryStatus"
+                :series="series"
+                :categories="categories"
+                :value-suffix="t('number.units.uec')"
+                :height="360"
+              />
+            </MetricsCard>
+
+            <CommodityContainers :containers="commodity.containers" />
+          </div>
 
           <div class="commodity-page__rail">
             <CommodityStatsCard

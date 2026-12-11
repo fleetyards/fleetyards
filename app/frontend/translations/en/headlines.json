@@ -603,6 +603,7 @@
       },
       "commodity": {
         "priceHistory": "Price History",
+        "containers": "Containers",
         "identity": "Details",
         "usedIn": "Used In"
       },

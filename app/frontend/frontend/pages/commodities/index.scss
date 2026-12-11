@@ -82,8 +82,9 @@
     }
   }
 
-  // The narrow column's own stack. Without it the cards are grid children and
-  // the third wraps back under the wide one instead of following the second.
+  // Each column's own stack. Without it the cards are grid children and the
+  // third wraps back under the wide one instead of following the second.
+  &__main,
   &__rail {
     display: flex;
     flex-direction: column;

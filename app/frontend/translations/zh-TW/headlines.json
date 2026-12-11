@@ -601,6 +601,7 @@
       },
       "commodity": {
         "priceHistory": "價格歷史",
+        "containers": "貨櫃",
         "identity": "詳情",
         "usedIn": "用於"
       },
