@@ -39,6 +39,10 @@ const props = withDefaults(defineProps<Props>(), {
   gallery: false,
 });
 
+const emit = defineEmits<{
+  loaded: [];
+}>();
+
 const uuid = ref<string>(uuidv4());
 
 onMounted(() => {
@@ -59,6 +63,14 @@ watch(wrapperRef, (value) => {
 });
 
 const { loadedSrc, isLoaded, hasError } = useLazyLoad(wrapperEl, imageSrc);
+
+watch(
+  isLoaded,
+  (loaded) => {
+    if (loaded) emit("loaded");
+  },
+  { immediate: true },
+);
 
 const errorSrc = computed(() => {
   return placeholderImage;
