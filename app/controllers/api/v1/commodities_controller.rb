@@ -63,6 +63,8 @@ module Api
         # is also why it is preloaded.
         @refined_from = @commodity.refined_from.with_facts
           .includes(:build).order(Commodity.fact_sql(:name))
+
+        @containers = @commodity.cargo_containers.pictured
       end
 
       def price_history

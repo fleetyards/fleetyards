@@ -126,6 +126,39 @@ class Api::V1::CommoditiesShowTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "GET /commodities/{slug} lists the pictured containers it is hauled in, smallest first" do
+    large = create(:cargo_container, :with_angled_view, :with_textured_holo, size: 8, commodities: [@gold])
+    small = create(:cargo_container, :with_angled_view, size: 0.125, commodities: [@gold])
+    create(:cargo_container, size: 1, commodities: [@gold])
+    create(:cargo_container, :with_angled_view, size: 2)
+
+    assert_api_response :get, 200, params: {slug: @gold.slug} do
+      containers = parsed_body["containers"]
+
+      assert_equal [small.sc_key, large.sc_key], containers.pluck("key")
+      assert_equal [0.125, 8.0], containers.pluck("size")
+      assert_equal %w[test.png test.png], containers.map { |container| container.dig("media", "angledView", "name") }
+      assert_nil containers.first.dig("media", "holoTextured")
+      assert_equal "plain.glb", containers.last.dig("media", "holoTextured", "name")
+    end
+  end
+
+  test "GET /commodities/{slug} picks up a container pictured after it was cached" do
+    container = create(:cargo_container, commodities: [@gold])
+
+    with_fragment_caching do
+      assert_api_response :get, 200, params: {slug: @gold.slug} do
+        assert_empty parsed_body["containers"]
+      end
+
+      container.angled_view.attach(io: file_fixture("test.png").open, filename: "angled.png", content_type: "image/png")
+
+      assert_api_response :get, 200, params: {slug: @gold.slug} do
+        assert_equal [container.sc_key], parsed_body["containers"].pluck("key")
+      end
+    end
+  end
+
   # A literal slug rather than a generated one: the factory names commodities
   # from Faker, which has drawn a name containing the probe string before.
   test "GET /commodities/{slug} 404s for a slug nobody has" do

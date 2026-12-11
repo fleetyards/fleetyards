@@ -22,4 +22,12 @@ class CargoContainer < ApplicationRecord
       .with_attached_holo_textured
       .order(:size, default: :desc, sc_key: :asc)
   }
+
+  scope :pictured, -> {
+    joins(:angled_view_attachment)
+      .with_attached_angled_view
+      .with_attached_holo
+      .with_attached_holo_textured
+      .order(:size, :sc_key)
+  }
 end
