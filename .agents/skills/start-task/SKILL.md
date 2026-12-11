@@ -80,6 +80,17 @@ The issue body should follow this structure:
 
 Show the created issue URL to the user.
 
+### 4b. Put the issue under its epic
+
+List the open epics and make the issue a sub-issue of the one it belongs to:
+
+```bash
+gh issue list --repo fleetyards/fleetyards --search "type:Epic" --json number,title
+gh issue edit <number> --repo fleetyards/fleetyards --parent <epic>
+```
+
+If none fits, leave a one-off standalone; for a topic that will take several PRs, ask the user whether to start an epic.
+
 ### 5. Continue with the start-issue flow
 
 From here, follow the exact same steps as the `start-issue` skill starting from **step 5** (assign is already done via `--assignee @me`):
