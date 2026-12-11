@@ -142,7 +142,11 @@
     // everything", so here the plate takes the panel's whole width.
     align-self: stretch;
     justify-content: stretch;
-    margin-right: 0;
+    // Over the panel's rounded bottom corners, which would otherwise pinch in
+    // where a plate as wide as the panel meets it. Its own top border takes
+    // the place of the panel's bottom one.
+    margin: calc(-1 * var(--radius-surface, 16px)) 0 0;
+    border-top: 2px solid var(--color-edge, rgb(122 130 136 / 0.5));
     border-radius: 0 0 var(--radius-surface, 16px) var(--radius-surface, 16px);
 
     :deep(.btn) {
