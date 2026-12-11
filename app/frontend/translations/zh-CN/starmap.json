@@ -61,6 +61,8 @@
         "fuel": "燃料",
         "scu": "%{value} SCU",
         "exceedsTank": "即使在有载具服务的地方加油，也没有一串跃迁能用一箱燃料到达：这条航线消耗 %{needed} 量子燃料，油箱只能装 %{tank}。",
+        "fly": "沿航线飞行",
+        "stopFlight": "停止",
         "tunnel": "跳跃隧道",
         "refuel": "在 %{name} 加油",
         "missingLoadout": "该配置不属于你，因此航线使用舰船的原厂引擎。",

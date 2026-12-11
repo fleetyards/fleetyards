@@ -5,12 +5,14 @@ export default {
 </script>
 
 <script lang="ts" setup>
+import Btn from "@/shared/components/base/Btn/index.vue";
 import BaseSelect from "@/shared/components/base/Select/index.vue";
 import Alert from "@/shared/components/base/Alert/index.vue";
 import { AlertVariantsEnum } from "@/shared/components/base/Alert/types";
 import ModelPickerSelect from "@/frontend/components/Models/PickerSelect/index.vue";
 import KindIcon from "@/frontend/components/Locations/KindIcon/index.vue";
 import { useI18n } from "@/shared/composables/useI18n";
+import { usePreferredReducedMotion } from "@vueuse/core";
 import { toTime } from "@/shared/utils/Time";
 import type { RouteLoadoutOption } from "@/frontend/composables/useRouteDrive";
 import type { QuantumRoute } from "@/frontend/utils/quantumRoute";
@@ -29,6 +31,10 @@ type Props = {
   missingLoadout: boolean;
   loadoutsFailed: boolean;
   route: QuantumRoute | null;
+  // The jump being flown on the map, an index into the route's.
+  flyingLeg?: number | null;
+  // There is a map to fly the route on.
+  canFly?: boolean;
   // A ship is picked and its drive is known.
   hasDrive: boolean;
   loading: boolean;
@@ -37,13 +43,18 @@ type Props = {
   focused: { slug: string; name: string } | null;
 };
 
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), {
+  flyingLeg: null,
+  canFly: false,
+});
 
 const emit = defineEmits<{
   "update:from": [slug: string | null];
   "update:to": [slug: string | null];
   "update:ship": [slug: string | null];
   "update:loadout": [id: string | null];
+  fly: [];
+  stop: [];
 }>();
 
 const { t, toNumber } = useI18n();
@@ -100,6 +111,17 @@ const swap = () => {
   emit("update:from", to);
   emit("update:to", from);
 };
+
+const reducedMotion = usePreferredReducedMotion();
+
+const flyable = computed(
+  () =>
+    props.canFly &&
+    reducedMotion.value !== "reduce" &&
+    !!props.route?.legs.some((leg) => leg.kind === "quantum"),
+);
+
+const flying = computed(() => props.flyingLeg !== null);
 
 const formatLength = (metres: number) =>
   metres >= 1e9
@@ -253,11 +275,26 @@ const status = computed(() => {
         }}
       </Alert>
 
+      <Btn
+        v-if="flyable"
+        block
+        class="starmap-route__fly"
+        data-test="starmap-route-fly"
+        @click="flying ? emit('stop') : emit('fly')"
+      >
+        {{ t(flying ? "starmap.route.stopFlight" : "starmap.route.fly") }}
+      </Btn>
+
       <ol class="starmap-route__legs" data-test="starmap-route-legs">
         <li
           v-for="(leg, index) in route.legs"
           :key="`${index}-${leg.to.id}`"
           class="starmap-route__leg"
+          :class="{
+            'starmap-route__leg--flown':
+              flyingLeg !== null && index < flyingLeg,
+            'starmap-route__leg--flying': index === flyingLeg,
+          }"
         >
           <KindIcon class="starmap-route__glyph" :kind="leg.to.kind" />
           <span class="starmap-route__name">
@@ -388,6 +425,11 @@ const status = computed(() => {
     }
   }
 
+  // The panel's column would squeeze it once its content is taller.
+  &__fly {
+    flex: none;
+  }
+
   &__legs {
     display: flex;
     flex-direction: column;
@@ -410,6 +452,15 @@ const status = computed(() => {
   &__glyph {
     grid-row: span 2;
     color: var(--color-text-dim);
+    transition: color 0.3s;
+  }
+
+  &__leg--flown &__glyph {
+    color: var(--color-success);
+  }
+
+  &__leg--flying &__glyph {
+    color: var(--color-lifted);
   }
 
   &__name {

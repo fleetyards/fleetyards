@@ -46,6 +46,7 @@ vi.mock("@/services/fyApi", async (importOriginal) => ({
 const { LocationKindEnum } = await import("@/services/fyApi");
 const { default: Starmap } = await import("./index.vue");
 const { default: StarmapScene } = await import("./Scene.vue");
+const { default: StarmapRoutePanel } = await import("./RoutePanel.vue");
 
 const stanton = {
   id: "stanton",
@@ -135,6 +136,21 @@ describe("Starmap", () => {
 
     expect(inHeader("[data-test='starmap-reset']")).toBeNull();
     expect(wrapper.find("[data-test='starmap-reset']").exists()).toBe(true);
+  });
+
+  it("gives the map back on a phone once a route is flown", async () => {
+    mobile.value = true;
+
+    const wrapper = await mount();
+    await wrapper.find(".starmap__reopen").trigger("click");
+    await wrapper.find("[data-test='starmap-tab-route']").trigger("click");
+    expect(wrapper.findComponent(StarmapScene).props("covered")).toBe(true);
+
+    wrapper.findComponent(StarmapRoutePanel).vm.$emit("fly");
+    await nextTick();
+
+    expect(wrapper.findComponent(StarmapRoutePanel).exists()).toBe(false);
+    expect(wrapper.findComponent(StarmapScene).props("covered")).toBe(false);
   });
 
   it("starts at the systems, with nothing selected", async () => {
