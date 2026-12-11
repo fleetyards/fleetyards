@@ -249,7 +249,7 @@ Each fact has one home, so the three never have to be kept in sync:
 
 - At most five epics are In Progress at once. Start another by moving one back to Backlog.
 - Every new feature issue becomes a sub-issue of the epic it belongs to. A feature that fits none stays standalone.
-- A feature PR links its issue with `Resolves #<number>`, or its epic with `Part of #<number>` when it has no issue of its own. Small fixes and chores need neither.
+- A feature PR links its issue with `Resolves #<number>`, or its epic with `Part of #<number>` when it has no issue of its own. Small fixes and chores need neither. The `issue-link` CI job fails a PR titled `feat`, or without a type, whose description names no open issue.
 - A new rollout flag is listed under the epic's "Done when".
 
 An exec-plan does not outlive its branch. In the PR's last commit before merge:
