@@ -203,11 +203,18 @@ const containerCount = (size: number) =>
     .filter((request) => request.size === size)
     .reduce((sum, { quantity }) => sum + quantity, 0);
 
+// The load a hold was filled with, for as long as it is the load on the page.
+// Every other change puts a new list in place, which ends it.
+const filledSets = shallowRef<CargoSet[]>();
+
 // The load in the shape the picker's query takes. Iterated over the enum: its
 // values are the literal keys ContainerFitQuery declares, so this indexes
-// without a cast.
+// without a cast. A filled hold asks nothing of the next ship: offering only
+// ships at least as big as the first would hide every smaller one.
 const containerFit = computed<ContainerFitQuery>(() => {
   const fit: ContainerFitQuery = {};
+
+  if (filledSets.value && filledSets.value === cargoSets.value) return fit;
 
   for (const size of CONTAINER_SIZE_KEYS) {
     const quantity = containerCount(Number(size));
@@ -387,6 +394,7 @@ const handleToggleModule = (slotIndex: number, moduleSlug: string) => {
 
 const handleFillGreedy = (slotIndex: number) => {
   cargoSets.value = setsFromCounts(shipSlots[slotIndex].getGreedyFillCounts());
+  filledSets.value = cargoSets.value;
 };
 
 // The first ship picked with nothing to load comes filled, so it shows what it

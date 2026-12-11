@@ -2,6 +2,7 @@ import { flushPromises } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMemoryHistory, createRouter } from "vue-router";
 import { mountWithDefaults } from "@/shared/utils/TestUtils";
+import { useComlink } from "@/shared/composables/useComlink";
 import Component from "./cargo-grids.vue";
 
 const { stub, mocked } = vi.hoisted(() => ({
@@ -76,7 +77,7 @@ const mountAt = async (query: Record<string, string>) => {
     await flushPromises();
   };
 
-  return { router, saved, apply };
+  return { router, saved, apply, wrapper };
 };
 
 describe("pages/tools/cargo-grids", () => {
@@ -93,6 +94,35 @@ describe("pages/tools/cargo-grids", () => {
       ship: "freelancer",
       containers: "32x2",
     });
+  });
+
+  it("asks nothing of the next ship for a filled hold", async () => {
+    mocked.model = freelancer;
+    const { wrapper } = await mountAt({ ship: "freelancer" });
+    await flushPromises();
+
+    const opened = vi.fn();
+    const off = useComlink().on("open-modal", opened);
+    await wrapper.find("[data-test='cargo-grid-add-ships']").trigger("click");
+    off();
+
+    expect(opened.mock.calls[0][0].props.containerFit).toEqual({});
+  });
+
+  it("offers the next ships a load that was entered", async () => {
+    mocked.model = freelancer;
+    const { wrapper } = await mountAt({
+      ship: "freelancer",
+      containers: "8x1",
+    });
+    await flushPromises();
+
+    const opened = vi.fn();
+    const off = useComlink().on("open-modal", opened);
+    await wrapper.find("[data-test='cargo-grid-add-ships']").trigger("click");
+    off();
+
+    expect(opened.mock.calls[0][0].props.containerFit).toEqual({ 8: 1 });
   });
 
   it("keeps the load a link arrives with", async () => {
