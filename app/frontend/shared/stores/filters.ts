@@ -77,7 +77,8 @@ export const restoreSavedFilter = (
 
   const saved = useFiltersStore().savedFilters[key];
 
-  if (!saved) return;
+  // Restoring nothing would redirect here again without end.
+  if (!saved || !Object.keys(saved.query).length) return;
 
   // The restored query always carries a key of its own, which is what ends the
   // redirect it starts.

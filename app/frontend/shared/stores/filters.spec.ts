@@ -115,6 +115,14 @@ describe("restoreSavedFilter", () => {
     ).toBeUndefined();
   });
 
+  it("leaves a list alone whose saved filter is empty", () => {
+    useFiltersStore().saveFilter("/ships", { query: {}, viewKeys: [] });
+
+    expect(
+      restoreSavedFilter(location("/ships"), location("/hangar")),
+    ).toBeUndefined();
+  });
+
   it("leaves a list nothing was saved for alone", () => {
     expect(
       restoreSavedFilter(location("/components"), location("/hangar")),

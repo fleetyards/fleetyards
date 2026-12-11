@@ -23,6 +23,7 @@ import ClientError from "@/shared/components/ClientError/index.vue";
 import type { RouteLocationRaw } from "vue-router";
 import { useFiltersStore } from "@/shared/stores/filters";
 import { useFilters } from "@/shared/composables/useFilters";
+import { useSavedQuery } from "@/shared/composables/useSavedQuery";
 import { usePaginationStore } from "@/shared/stores/pagination";
 import { provideListGeometry } from "@/shared/composables/useListGeometry";
 import { useMinimumDuration } from "@/shared/composables/useMinimumDuration";
@@ -97,11 +98,6 @@ const filterVisible = computed(() => {
 });
 
 const route = useRoute();
-
-// The route moves on before the list unmounts, and what it reads then is the
-// next page's query, not this list's. The record, not the path: `/ships` and
-// `/ships/` are one list, and so is the same list for another fleet.
-const listRecord = route.matched[route.matched.length - 1];
 
 const slots = useSlots();
 
@@ -287,24 +283,10 @@ const emptyVisible = computed(() => {
   );
 });
 
-const saveFilters = () => {
-  if (route.matched[route.matched.length - 1] !== listRecord) return;
-
-  const query = getQuery();
-
-  if (!Object.keys(query).length) {
-    filtersStore.removeFilter(route.path);
-
-    return;
-  }
-
-  filtersStore.saveFilter(route.path, {
-    query,
-    viewKeys: props.viewKeys,
-  });
-};
-
-watch(() => route.query, saveFilters, { deep: true });
+useSavedQuery(
+  () => getQuery(),
+  () => props.viewKeys,
+);
 
 const onOffCanvasClosed = ref();
 
@@ -316,7 +298,6 @@ onMounted(() => {
   }
 
   toggleFullscreen();
-  saveFilters();
 
   onOffCanvasClosed.value = comlink.on("off-canvas-closed", () => {
     filtersStore.hide(props.name);
