@@ -104,12 +104,13 @@ const overCapacity = computed(
   () => cargoCapacity.value > 0 && totalScu.value > cargoCapacity.value,
 );
 
-// The viewer opens on what the ship is actually carrying: the measured volume
-// counted out into the crates it would travel in.
+// The viewer loads what the ship is carrying itself; the measured volume,
+// counted out into crates, is what it falls back to.
 const cargoGridsRoute = computed(() => ({
   name: "cargo-grids",
   query: {
     ship: props.inventory.vehicle?.model?.slug,
+    vehicle: props.inventory.vehicle?.id,
     containers: encodeContainerCounts(
       containersForVolume(props.inventory.totalVolumeScu ?? 0),
     ),

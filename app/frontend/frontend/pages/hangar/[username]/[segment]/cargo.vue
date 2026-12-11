@@ -27,6 +27,7 @@ import {
   containersForVolume,
   encodeContainerCounts,
 } from "@/frontend/components/CargoGridViewer/constants";
+import { setsFromStock } from "@/frontend/components/CargoGrids/stockSets";
 import { useInventoryItemFilters } from "@/frontend/composables/useInventoryItemFilters";
 import { useInventoryStockList } from "@/frontend/composables/useInventoryStockList";
 import type {
@@ -133,12 +134,13 @@ const overCapacity = computed(
   () => totalCapacity.value > 0 && storedScu.value > totalCapacity.value,
 );
 
-// The viewer opens on what the ship is actually carrying: the measured volume
-// counted out into the crates it would travel in.
+// The viewer loads what the ship is carrying itself; the measured volume,
+// counted out into crates, is what it falls back to.
 const cargoGridsRoute = computed(() => ({
   name: "cargo-grids",
   query: {
     ship: props.vehicle.model?.slug,
+    vehicle: props.vehicle.id,
     containers: encodeContainerCounts(containersForVolume(storedScu.value)),
   },
 }));
@@ -149,7 +151,7 @@ const showCargoGridsLink = computed(
   () =>
     !!props.vehicle.model?.slug &&
     cargoCapacity.value > 0 &&
-    storedScu.value >= 1,
+    setsFromStock(stockData.value ?? []).length > 0,
 );
 
 // Only once the ship has an inventory to move out of -- one does not exist

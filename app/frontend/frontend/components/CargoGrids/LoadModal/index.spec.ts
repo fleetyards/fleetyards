@@ -1,13 +1,22 @@
 import { mountWithDefaults } from "@/shared/utils/TestUtils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { flushPromises } from "@vue/test-utils";
-import { CargoSetModesEnum, type CargoSet } from "../cargoSets";
+import {
+  CargoItemKindsEnum,
+  CargoSetModesEnum,
+  type CargoSet,
+} from "../cargoSets";
 import Component from "./index.vue";
 
 const onLoad = vi.fn<(sets: CargoSet[]) => void>();
 
 vi.mock("@/services/fyApi", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/services/fyApi")>()),
+  component: vi.fn().mockResolvedValue({
+    name: "MISC Ore Pod",
+    gridCells: { x: 2, y: 2, z: 2 },
+    media: {},
+  }),
   commodities: vi.fn().mockResolvedValue({ items: [] }),
   useCommodities: () => ({
     data: ref({
@@ -98,6 +107,26 @@ describe("CargoGridsLoadModal", () => {
 
     expect(onLoad).toHaveBeenCalledWith([
       { ...amount(3, 16), mode: CargoSetModesEnum.COUNT },
+    ]);
+  });
+
+  it("keeps what is loaded as it is", async () => {
+    const pods = {
+      item: { kind: CargoItemKindsEnum.COMPONENT, slug: "misc-ore-pod" },
+      mode: CargoSetModesEnum.COUNT,
+      quantity: 2,
+      size: 0,
+    };
+    const wrapper = await mountModal([pods]);
+
+    expect(wrapper.find('[data-test="cargo-set-item"]').text()).toBe(
+      "MISC Ore Pod",
+    );
+    expect(wrapper.find('[data-test="cargo-set-amount"]').exists()).toBe(false);
+
+    await wrapper.find("form").trigger("submit");
+    expect(onLoad).toHaveBeenCalledWith([
+      expect.objectContaining({ ...pods, size: 8 }),
     ]);
   });
 });

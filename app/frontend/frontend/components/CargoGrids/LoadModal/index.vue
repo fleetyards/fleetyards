@@ -22,10 +22,12 @@ import {
   CARGO_SIZES,
   CargoSetModesEnum,
   MAX_QUANTITY,
+  packItems,
   packSet,
   type CargoSet,
 } from "@/frontend/components/CargoGrids/cargoSets";
 import { useCargoCommodities } from "@/frontend/composables/useCargoCommodities";
+import { useCargoItems } from "@/frontend/composables/useCargoItems";
 import {
   commodities as fetchCommodities,
   type Commodities,
@@ -86,7 +88,10 @@ const { nameOf, sizesOf } = useCargoCommodities(() =>
   drafts.value.map(({ commodity }) => commodity ?? undefined),
 );
 
-const toSet = ({ commodity, mode, quantity, size }: Draft): CargoSet => ({
+const { itemOf } = useCargoItems(() => drafts.value.map(({ item }) => item));
+
+const toSet = ({ item, commodity, mode, quantity, size }: Draft): CargoSet => ({
+  ...(item && { item }),
   commodity: commodity ?? undefined,
   mode,
   quantity: Number(quantity) || 0,
@@ -100,7 +105,8 @@ const rows = computed(() =>
 
     return {
       draft,
-      packed: packSet(set, sizes),
+      name: set.item && (itemOf(set.item)?.name ?? set.item.slug),
+      packed: set.item ? packItems(set, itemOf(set.item)) : packSet(set, sizes),
       sizes: [...CARGO_SIZES].reverse().map((size) => ({
         size,
         unavailable: unavailable(size, sizes, set.commodity),
@@ -190,14 +196,16 @@ const submit = () => {
   <Modal :title="t('labels.cargoGridViewer.load.title')">
     <form id="cargo-grids-load-form" class="load" @submit.prevent="submit">
       <div
-        v-for="{ draft, packed, sizes } in rows"
+        v-for="{ draft, name, packed, sizes } in rows"
         :key="draft.id"
         class="set"
         data-test="cargo-set"
       >
         <div class="set__row">
           <div class="set__commodity">
+            <strong v-if="name" data-test="cargo-set-item">{{ name }}</strong>
             <BaseSelect
+              v-else
               v-model="draft.commodity"
               :name="`cargo-commodity-${draft.id}`"
               :label="t('labels.cargoGridViewer.load.anyCargo')"
@@ -209,6 +217,7 @@ const submit = () => {
             />
           </div>
           <BtnGroup
+            v-if="!draft.item"
             segmented
             :aria-label="t('labels.cargoGridViewer.load.measuredBy')"
           >
@@ -256,6 +265,7 @@ const submit = () => {
             />
           </div>
           <div
+            v-if="!draft.item"
             class="set__sizes"
             role="group"
             :aria-labelledby="`cargo-sizes-${draft.id}`"
