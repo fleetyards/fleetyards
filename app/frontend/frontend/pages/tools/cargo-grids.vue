@@ -17,24 +17,31 @@ import {
 } from "@/frontend/components/CargoGridViewer/constants";
 import {
   encodeCargoSets,
+  packItems,
   packSet,
   parseCargoSets,
   setsFromCounts,
   type CargoSet,
 } from "@/frontend/components/CargoGrids/cargoSets";
+import { setsFromStock } from "@/frontend/components/CargoGrids/stockSets";
 import Btn from "@/shared/components/base/Btn/index.vue";
 import SavedFilters from "@/shared/components/FilteredList/SavedFilters/index.vue";
 import type { ListFilterFields } from "@/shared/utils/SavedFilters";
 import ViewImage from "@/shared/components/ViewImage/index.vue";
 import { LazyImageVariantsEnum } from "@/shared/components/LazyImage/types";
 import { useI18n } from "@/shared/composables/useI18n";
-import { ContainerSizeEnum, type ContainerFitQuery } from "@/services/fyApi";
+import {
+  ContainerSizeEnum,
+  type ContainerFitQuery,
+  useVehicleInventoryStock,
+} from "@/services/fyApi";
 import {
   BtnSizesEnum,
   BtnTonesEnum,
   BtnVariantsEnum,
 } from "@/shared/components/base/Btn/types";
 import { useCargoCommodities } from "@/frontend/composables/useCargoCommodities";
+import { useCargoItems } from "@/frontend/composables/useCargoItems";
 import { useCargoGridShip } from "@/frontend/composables/useCargoGridShip";
 import { useAppNotifications } from "@/shared/composables/useAppNotifications";
 import { useComlink } from "@/shared/composables/useComlink";
@@ -134,9 +141,25 @@ const shipsLoading = computed(() =>
   selectedSlugs.value.some((_, idx) => shipSlots[idx].loading.value),
 );
 
-// What is to be loaded. A link may arrive with a load already counted out - a
-// ship inventory sends what it holds.
-const cargoSets = ref<CargoSet[]>(parseCargoSets(route.query));
+// A link from a ship's inventory names the ship whose cargo is to be loaded.
+const cargoVehicle = ref(
+  typeof route.query.vehicle === "string" ? route.query.vehicle : undefined,
+);
+
+// What is to be loaded. A link may arrive with a load already counted out,
+// which is what an inventory falls back to.
+const linkedSets = parseCargoSets(route.query);
+const cargoSets = ref<CargoSet[]>(cargoVehicle.value ? [] : linkedSets);
+
+const { data: vehicleStock, isError: vehicleStockFailed } =
+  useVehicleInventoryStock(
+    computed(() => cargoVehicle.value ?? ""),
+    { query: { enabled: computed(() => !!cargoVehicle.value) } },
+  );
+
+const { itemOf, waitingForItem } = useCargoItems(() =>
+  cargoSets.value.map(({ item }) => item),
+);
 
 const { nameOf, sizesOf, waitingFor } = useCargoCommodities(() =>
   cargoSets.value.map(({ commodity }) => commodity),
@@ -144,15 +167,24 @@ const { nameOf, sizesOf, waitingFor } = useCargoCommodities(() =>
 
 const packedSets = computed(() =>
   cargoSets.value
-    .filter(({ commodity }) => !waitingFor(commodity))
-    .map((set) => ({ set, packed: packSet(set, sizesOf(set.commodity)) })),
+    .filter(
+      ({ commodity, item }) => !waitingFor(commodity) && !waitingForItem(item),
+    )
+    .map((set) => ({
+      set,
+      packed: set.item
+        ? packItems(set, itemOf(set.item))
+        : packSet(set, sizesOf(set.commodity)),
+    })),
 );
 
 const loadLabels = computed(() =>
   packedSets.value.map(({ set, packed }) => ({
-    name: set.commodity
-      ? nameOf(set.commodity)
-      : t("labels.cargoGridViewer.load.anyCargo"),
+    name: set.item
+      ? (itemOf(set.item)?.name ?? set.item.slug)
+      : set.commodity
+        ? nameOf(set.commodity)
+        : t("labels.cargoGridViewer.load.anyCargo"),
     scu: t("labels.cargoGridViewer.load.total", { scu: packed.scu }),
     containers: packed.parts
       .map(({ size, quantity }) => `${quantity}×${size}`)
@@ -251,6 +283,19 @@ const maxContainerSize = computed(() => {
 
   return sizes.length ? Math.max(...sizes) : undefined;
 });
+
+watch(
+  [cargoVehicle, vehicleStock, vehicleStockFailed, shipsLoading],
+  ([vehicle, stock, failed, loading]) => {
+    if (!vehicle || loading || !(stock || failed)) return;
+
+    cargoSets.value = stock
+      ? setsFromStock(stock, maxContainerSize.value)
+      : linkedSets;
+    cargoVehicle.value = undefined;
+  },
+  { immediate: true },
+);
 
 const openLoad = () => {
   const [ship] = ships.value;

@@ -7,7 +7,12 @@ import {
   MeshStandardMaterial,
   Vector3,
 } from "three";
-import { buildContainerModel, prepareContainerModel } from "./containerModels";
+import {
+  buildContainerModel,
+  prepareContainerModel,
+  drawnAsModels,
+  MODEL_LIMIT,
+} from "./containerModels";
 
 // Stands on the floor with its length along Z, as the game's do.
 const exported = () => {
@@ -50,5 +55,47 @@ describe("container models", () => {
       expect(size.getComponent(axis)).toBeGreaterThan(length * 0.97);
       expect(center.getComponent(axis)).toBeCloseTo(0);
     });
+  });
+
+  it.each([
+    ["at its own size", [5, 2.5, 2.5], [2.4, 1.25, 1.2]],
+    ["no larger than its box", [1.25, 1.25, 1.25], [1.25, 0.651, 0.625]],
+  ] as [string, [number, number, number], number[]][])(
+    "stands an item on the floor %s",
+    (_name, dimensions, expected) => {
+      const model = {
+        ...prepareContainerModel(exported().scene),
+        keepsShape: true,
+      };
+      const box = new Box3().setFromObject(
+        buildContainerModel(model, dimensions),
+      );
+      const size = box.getSize(new Vector3());
+
+      expected.forEach((length, axis) => {
+        expect(size.getComponent(axis)).toBeCloseTo(length * 0.985, 2);
+      });
+      expect(box.min.y).toBeCloseTo(-dimensions[1] / 2, 1);
+    },
+  );
+});
+
+describe("drawnAsModels", () => {
+  const crates = (count: number) => Array.from({ length: count }, () => ({}));
+  const items = (count: number) =>
+    Array.from({ length: count }, () => ({ item: { id: "pod" } }));
+
+  it("draws a load that is small enough whole", () => {
+    expect(drawnAsModels([...items(2), ...crates(148)])).toHaveLength(150);
+  });
+
+  it("gives up the crates before the items", () => {
+    expect(drawnAsModels([...items(2), ...crates(MODEL_LIMIT)])).toEqual(
+      items(2),
+    );
+  });
+
+  it("draws nothing of too many items", () => {
+    expect(drawnAsModels(items(MODEL_LIMIT + 1))).toEqual([]);
   });
 });

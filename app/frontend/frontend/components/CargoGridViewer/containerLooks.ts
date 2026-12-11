@@ -4,6 +4,10 @@ import { equipmentItem, type CargoContainer } from "@/services/fyApi";
 export type ContainerLook = {
   id: string;
   url: () => Promise<string | undefined>;
+  // What is drawn around it, in the same frame of reference.
+  frameUrl?: string;
+  // Not stretched to fill its box.
+  keepsShape?: boolean;
 };
 
 export type ContainerLooks = Map<

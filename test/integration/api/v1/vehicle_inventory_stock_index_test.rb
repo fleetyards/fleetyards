@@ -54,6 +54,21 @@ class Api::V1::VehicleInventoryStockIndexTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "GET /vehicles/:vehicle_id/inventory/stock says what each row takes up" do
+    inventory = create(:inventory, holder: @user, vehicle: @vehicle)
+    pod = create(:component, name: "Ore Pod", inventory_consumption: {"micro_scu" => 8_000_000.0})
+    create(:inventory_item, inventory:, item: pod, name: "Ore Pod", category: :component, quantity: 3, unit: :units)
+    create(:inventory_item, inventory:, name: "Quantanium", quantity: 100, unit: :scu)
+    create(:inventory_item, inventory:, name: "Trinket", category: :other, quantity: 2, unit: :units)
+    sign_in @user
+
+    assert_api_response :get, 200, path_params: {vehicle_id: @vehicle.id} do
+      volumes = parsed_body.to_h { |row| [row["name"], row["volumeScu"]] }
+
+      assert_equal({"Ore Pod" => 24.0, "Quantanium" => 100.0, "Trinket" => nil}, volumes)
+    end
+  end
+
   test "GET /vehicles/:vehicle_id/inventory/stock is empty for an untouched ship" do
     sign_in @user
 

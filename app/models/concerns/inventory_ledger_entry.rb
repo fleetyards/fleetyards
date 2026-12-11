@@ -130,6 +130,14 @@ module InventoryLedgerEntry
     :store_image if item.respond_to?(:store_image) && item.store_image.attached?
   end
 
+  def self.volume_of(item)
+    case item
+    when ::Equipment then item.volume&.to_f
+    when ::Component then item.cargo_volume
+    when ::Commodity then item.piece_volume&.to_f
+    end&.then { |volume| volume if volume.positive? }
+  end
+
   # The recipes the crafted lots among these rows were made from, in one
   # query, keyed by id.
   def self.crafted_blueprints(rows)
@@ -373,19 +381,7 @@ module InventoryLedgerEntry
   # A bulk commodity answers nothing here on purpose: it is already recorded in
   # SCU, so `InventoryStockItem#volume_scu` never asks.
   def item_volume
-    return unless referenced_item?
-
-    case item
-    when ::Equipment then item.volume&.to_f
-    when ::Component then component_item_volume
-    when ::Commodity then item.piece_volume&.to_f
-    end&.then { |volume| volume if volume.positive? }
-  end
-
-  private def component_item_volume
-    micro_scu = item.inventory_consumption.try(:[], "micro_scu").to_f
-
-    micro_scu / 1_000_000 if micro_scu > 1.0
+    InventoryLedgerEntry.volume_of(item) if referenced_item?
   end
 
   # Only goods arriving count, and only where the contract wants them: a

@@ -24,6 +24,24 @@ class ComponentTest < ActiveSupport::TestCase
     end
   end
 
+  test "#grid_cells measures the box, length first" do
+    torpedo = create(:component, cargo_dimensions: {x: 1.0, y: 10.0, z: 0.5}, inventory_consumption: {"micro_scu" => 140_625.0})
+    pod = create(:component, cargo_dimensions: {x: 2.52, y: 2.5, z: 2.5})
+
+    assert_equal({x: 8, y: 1, z: 1}, torpedo.grid_cells)
+    assert_equal({x: 2, y: 2, z: 2}, pod.grid_cells)
+    assert_equal({x: 9, y: 1, z: 1}, create(:component, cargo_dimensions: {x: 1.35, y: 10.5, z: 1.35}).grid_cells)
+  end
+
+  test "#grid_cells falls back to the container the volume fits in" do
+    cells = ->(micro_scu) { create(:component, inventory_consumption: {"micro_scu" => micro_scu}).grid_cells }
+
+    assert_equal({x: 1, y: 1, z: 1}, cells.call(84_000.0))
+    assert_equal({x: 2, y: 2, z: 2}, cells.call(7_560_000.0))
+    assert_equal({x: 30, y: 2, z: 2}, cells.call(120_000_000.0))
+    assert_nil cells.call(1.0)
+  end
+
   test "rejects a second component with the same sc_key" do
     assert_raises(ActiveRecord::RecordNotUnique) do
       Component.create!(name: "Copy", sc_key: "fr66")

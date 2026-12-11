@@ -102,6 +102,18 @@ module ScData
       assert container.angled_view.attached?
     end
 
+    test "attaches a cargo frame's renders once an item names it" do
+      publish("missile_frame_s1_1_a", {"holo_textured.gltf" => HOLO})
+
+      perform
+      assert_empty CargoFrame.all
+
+      @component.update!(cargo_frame: "missile_frame_s1_1_a")
+      perform
+
+      assert CargoFrame.find_by!(sc_key: "missile_frame_s1_1_a").holo_textured.attached?
+    end
+
     test "still takes in the rest where the mapping cannot be read" do
       publish(@component.sc_key, {"angled.png" => PNG})
       @objects["cargo_containers/#{::ScData::Source.current.version}.json"] = "not json"

@@ -64,6 +64,15 @@ end
 # documented as a string it has never been, and correcting that type is a
 # breaking change that belongs with that parser cleanup rather than here. The live power figures are in `typeData.powerRanges` regardless.
 
+# What it takes up on a cargo grid.
+json.grid_cells component.grid_cells
+
+if local_assigns.fetch(:extended, false) && (grid_frame = component.grid_frame)
+  json.grid_frame do
+    json.partial! "api/v1/shared/file", record: grid_frame, attr: :holo_textured
+  end
+end
+
 json.hidden component.hidden
 
 # Not in the build we are on. Until now the API offered a component the

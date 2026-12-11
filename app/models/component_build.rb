@@ -22,7 +22,7 @@ class ComponentBuild < ApplicationRecord
     manufacturer_id name description size grade item_class
     component_type component_sub_type category type_data
     durability power_connection heat_connection ammunition
-    inventory_consumption tracking_signal hidden
+    inventory_consumption cargo_dimensions cargo_frame tracking_signal hidden
   ].freeze
 
   # The facts Component reads through its build. `manufacturer_id` and `hidden`
@@ -40,7 +40,7 @@ class ComponentBuild < ApplicationRecord
   # where a weapon's damage and a cooler's cooling rate actually live.
   STRUCTURED_FACTS = %i[
     type_data durability power_connection heat_connection ammunition
-    inventory_consumption
+    inventory_consumption cargo_dimensions
   ].freeze
 
   # What a patch diff compares, as columns. Derived rather than listed, so a fact
@@ -50,8 +50,8 @@ class ComponentBuild < ApplicationRecord
   # change and an unreadable one to render beside "size 2 -> 3".
   # `manufacturer_id` because the value it would record is a uuid, which says
   # nothing to a reader -- the manufacturer's own change log is where that
-  # belongs.
-  DIFFABLE_FACTS = (FACTS - STRUCTURED_FACTS - %i[description manufacturer_id]).freeze
+  # belongs. `cargo_frame` because it is the name of a file.
+  DIFFABLE_FACTS = (FACTS - STRUCTURED_FACTS - %i[description manufacturer_id cargo_frame]).freeze
 
   # `durability` is one of the shapes above, but every figure in it is a number
   # a reader acts on -- health, mass, how much of each damage type it takes,

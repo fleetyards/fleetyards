@@ -1,6 +1,6 @@
 import type { Material, Mesh, Object3D } from "three";
 import { prefersReducedMotion } from "@/shared/components/HoloViewer/reveal";
-import { SCU_UNIT } from "./constants";
+import { SCU_UNIT, type GridItem } from "./constants";
 
 const DROP_MS = 380;
 const STAGGER_MS = 50;
@@ -13,6 +13,7 @@ export type LoadedContainer = {
   size: number;
   ship: number;
   commodity?: string;
+  item?: GridItem;
 };
 
 export const dropAt = (elapsed: number) => {

@@ -30985,6 +30985,10 @@ components:
             type: string
         inventoryConsumption:
           type: string
+        gridCells:
+          "$ref": "#/components/schemas/ComponentGridCells"
+        gridFrame:
+          "$ref": "#/components/schemas/MediaFile"
         grade:
           type: string
         gradeLabel:
@@ -31396,6 +31400,23 @@ components:
       additionalProperties: false
       example: {}
       title: ComponentFacetFilterQuery
+    ComponentGridCells:
+      type:
+      - object
+      - 'null'
+      properties:
+        x:
+          type: integer
+        "y":
+          type: integer
+        z:
+          type: integer
+      required:
+      - x
+      - "y"
+      - z
+      additionalProperties: false
+      title: ComponentGridCells
     ComponentItemClassEnum:
       type: string
       enum:
@@ -38552,6 +38573,10 @@ components:
           type: integer
         netQuantity:
           type: number
+        volumeScu:
+          type:
+          - number
+          - 'null'
         item:
           "$ref": "#/components/schemas/InventoryStockItemRef"
         image:
@@ -44141,6 +44166,10 @@ components:
           type: integer
         netQuantity:
           type: number
+        volumeScu:
+          type:
+          - number
+          - 'null'
         item:
           "$ref": "#/components/schemas/InventoryStockItemRef"
         image:
@@ -48016,6 +48045,10 @@ components:
           "$ref": "#/components/schemas/InventoryUnitEnum"
         netQuantity:
           type: number
+        volumeScu:
+          type:
+          - number
+          - 'null'
         qualityMin:
           type:
           - integer

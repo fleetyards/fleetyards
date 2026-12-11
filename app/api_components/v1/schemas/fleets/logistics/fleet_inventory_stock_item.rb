@@ -19,6 +19,8 @@ module V1
               qualityMin: {type: :integer},
               qualityMax: {type: :integer},
               netQuantity: {type: :number},
+              # What it takes up in a hold, where anything says.
+              volumeScu: {type: [:number, :null]},
 
               # The catalogue record the position's entries point at, where
               # they agree on one. A position's own name is whatever the

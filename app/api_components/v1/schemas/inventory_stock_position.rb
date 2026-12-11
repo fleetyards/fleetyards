@@ -14,6 +14,8 @@ module V1
           category: ::V1::Schemas::Enums::InventoryCategoryEnum,
           unit: ::V1::Schemas::Enums::InventoryUnitEnum,
           netQuantity: {type: :number},
+          # What it takes up in a hold, where anything says.
+          volumeScu: {type: [:number, :null]},
           qualityMin: {type: [:integer, :null]},
           qualityMax: {type: [:integer, :null]},
           entriesCount: {type: :integer},

@@ -17,11 +17,24 @@ import { type ContainerLook } from "./containerLooks";
 // boxes with their pictures.
 export const MODEL_LIMIT = 150;
 
+// Crates are the first to lose their models, so that what is not one is still
+// told apart on a full ship.
+export const drawnAsModels = <Loaded extends { item?: unknown }>(
+  load: Loaded[],
+): Loaded[] => {
+  const wanted =
+    load.length > MODEL_LIMIT ? load.filter(({ item }) => item) : load;
+
+  return wanted.length > MODEL_LIMIT ? [] : wanted;
+};
+
 // What is drawn of a container, its box centred on the origin and its length
 // along X.
 export type ContainerModel = {
   parts: { geometry: BufferGeometry; material: Material }[];
   size: Vector3;
+  // Not stretched to fill its box.
+  keepsShape?: boolean;
 };
 
 export const prepareContainerModel = (scene: Object3D): ContainerModel => {
@@ -68,9 +81,17 @@ const loadModel = async (look: ContainerLook) => {
   const url = await look.url();
   if (!url) return undefined;
 
-  const { scene } = await prepareGltfLoader(new GLTFLoader()).loadAsync(url);
+  const loader = prepareGltfLoader(new GLTFLoader());
+  const [{ scene }, frame] = await Promise.all([
+    loader.loadAsync(url),
+    look.frameUrl
+      ? loader.loadAsync(look.frameUrl).catch(() => undefined)
+      : undefined,
+  ]);
 
-  return prepareContainerModel(scene);
+  if (frame) scene.add(frame.scene);
+
+  return { ...prepareContainerModel(scene), keepsShape: look.keepsShape };
 };
 
 // Loaded once for the page's life; a look that fails keeps its plain box.
@@ -93,7 +114,7 @@ const loadContainerModel = (look: ContainerLook) => {
 const FIT = 0.985;
 
 export const buildContainerModel = (
-  { parts, size }: ContainerModel,
+  { parts, size, keepsShape }: ContainerModel,
   [x, y, z]: [number, number, number],
 ) => {
   const group = new Group();
@@ -103,9 +124,16 @@ export const buildContainerModel = (
     group.add(new Mesh(geometry, material));
   }
 
-  group.scale
-    .set(Math.max(x, z) / size.x, y / size.y, Math.min(x, z) / size.z)
-    .multiplyScalar(FIT);
+  group.scale.set(Math.max(x, z) / size.x, y / size.y, Math.min(x, z) / size.z);
+
+  // As large as it is, unless its box is too small for it, and on the floor.
+  if (keepsShape) {
+    const scale = Math.min(1, ...group.scale.toArray());
+    group.scale.setScalar(scale);
+    group.position.y = (size.y * scale - y) / 2;
+  }
+
+  group.scale.multiplyScalar(FIT);
   if (turned) group.rotation.y = Math.PI / 2;
 
   return group;

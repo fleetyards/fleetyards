@@ -13536,6 +13536,10 @@ components:
             type: string
         inventoryConsumption:
           type: string
+        gridCells:
+          "$ref": "#/components/schemas/ComponentGridCells"
+        gridFrame:
+          "$ref": "#/components/schemas/MediaFile"
         grade:
           type: string
         gradeLabel:
@@ -13903,6 +13907,23 @@ components:
           type: number
       additionalProperties: false
       title: ComponentEmp
+    ComponentGridCells:
+      type:
+      - object
+      - 'null'
+      properties:
+        x:
+          type: integer
+        "y":
+          type: integer
+        z:
+          type: integer
+      required:
+      - x
+      - "y"
+      - z
+      additionalProperties: false
+      title: ComponentGridCells
     ComponentInput:
       type: object
       properties:

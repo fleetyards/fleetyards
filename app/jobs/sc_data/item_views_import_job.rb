@@ -2,7 +2,7 @@
 
 module ScData
   # Attaches the renders sc-tools publishes to the item-views bucket to the
-  # component, piece of equipment or cargo container whose key the item is
+  # component, piece of equipment, cargo container or cargo frame whose key the item is
   # listed under. Filenames follow the ship renders' rules; a name for a field an item
   # does not have -- a coloured, extended or landed view -- is skipped.
   #
@@ -39,7 +39,10 @@ module ScData
     private def sync(record_type, record_id, force)
       @restore_detached = record_id.present?
       store = ::ScData::ItemViewsStore.new
-      import_cargo_containers(store) unless record_id
+      unless record_id
+        import_cargo_containers(store)
+        ::CargoFrame.ensure_all
+      end
       items = store.items
 
       if record_id
@@ -106,7 +109,7 @@ module ScData
     private def records_for(items)
       keys = items.values.pluck("scKey").compact
 
-      by_sc_key = [Component, Equipment, CargoContainer]
+      by_sc_key = [Component, Equipment, CargoContainer, CargoFrame]
         .flat_map { |klass| klass.where(sc_key: keys).to_a }
         .group_by(&:sc_key)
         .filter_map do |sc_key, records|

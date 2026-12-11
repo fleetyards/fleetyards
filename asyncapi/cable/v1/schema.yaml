@@ -523,6 +523,10 @@ components:
             type: string
         inventoryConsumption:
           type: string
+        gridCells:
+          "$ref": "#/components/schemas/ComponentGridCells"
+        gridFrame:
+          "$ref": "#/components/schemas/MediaFile"
         grade:
           type: string
         gradeLabel:
@@ -866,6 +870,22 @@ components:
           type: number
         signatureIr:
           type: number
+      additionalProperties: false
+    ComponentGridCells:
+      type:
+      - object
+      - 'null'
+      properties:
+        x:
+          type: integer
+        "y":
+          type: integer
+        z:
+          type: integer
+      required:
+      - x
+      - "y"
+      - z
       additionalProperties: false
     ComponentItemClassEnum:
       type: string

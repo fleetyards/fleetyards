@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "hstore"
   enable_extension "pg_catalog.plpgsql"
@@ -353,6 +353,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_200000) do
     t.index ["sc_key"], name: "index_cargo_containers_on_sc_key", unique: true
   end
 
+  create_table "cargo_frames", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "sc_key", null: false
+    t.string "item_views_digest"
+    t.jsonb "item_view_md5s", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["sc_key"], name: "index_cargo_frames_on_sc_key", unique: true
+  end
+
   create_table "cargo_hold_container_capacities", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "cargo_hold_id", null: false
     t.integer "container_size_scu", null: false
@@ -555,6 +564,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_200000) do
     t.string "tags"
     t.string "required_tags"
     t.jsonb "type_data"
+    t.jsonb "cargo_dimensions"
+    t.string "cargo_frame"
     t.index ["component_id", "environment", "version"], name: "index_component_builds_on_component_and_build", unique: true
     t.index ["environment", "version"], name: "index_component_builds_on_environment_and_version"
     t.index ["manufacturer_id"], name: "index_component_builds_on_manufacturer_id"
@@ -598,6 +609,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_200000) do
     t.string "item_views_digest"
     t.jsonb "item_view_md5s", default: {}, null: false
     t.jsonb "attach_points"
+    t.jsonb "cargo_dimensions"
+    t.string "cargo_frame"
     t.index ["manufacturer_id"], name: "index_components_on_manufacturer_id"
     t.index ["name"], name: "index_components_on_name"
     t.index ["sc_key"], name: "index_components_on_sc_key", unique: true
