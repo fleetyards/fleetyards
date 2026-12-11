@@ -646,9 +646,16 @@ class Model < ApplicationRecord
   end
 
   # The export's cargo grids alone, for lists that place every ship's holds:
-  # the rest of the export is far larger and none of their business.
+  # the rest of the export is far larger and none of their business. Measured
+  # with the ship extended where there is such an export, since that is the
+  # pose a ship carries cargo in; a ship that moves no grid there is the same
+  # either way.
   has_one :cargo_grid_export,
-    -> { select(:id, :model_id, Arel.sql("data -> 'cargo_grids' AS cargo_grids")) },
+    -> {
+      select(:id, :model_id, Arel.sql(
+        "COALESCE(NULLIF(extended_cargo_grids, '[]'::jsonb), data -> 'cargo_grids') AS cargo_grids"
+      ))
+    },
     class_name: "ModelHardpointTransforms"
 
   def measured_cargo_placements
@@ -666,6 +673,14 @@ class Model < ApplicationRecord
 
   def holo_doors=(doors)
     (hardpoint_transforms_record || build_hardpoint_transforms_record).doors = doors
+  end
+
+  def extended_cargo_grids
+    hardpoint_transforms_record&.extended_cargo_grids
+  end
+
+  def extended_cargo_grids=(grids)
+    (hardpoint_transforms_record || build_hardpoint_transforms_record).extended_cargo_grids = grids
   end
 
   # The servicing areas placed on the flight holo, numbered as the ship's page

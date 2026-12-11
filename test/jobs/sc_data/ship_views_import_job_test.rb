@@ -361,6 +361,19 @@ module ScData
       assert_equal "thruster", @model.hardpoint_transforms["ports"].last["itemKind"]
     end
 
+    test "keeps the cargo grids of the extended export alone" do
+      grid = {"name" => "Hardpoint_Cargo", "parentPort" => "hardpoint_cargo_strut_5", "position" => [0, 13.72, 9.41],
+              "rotation" => [0.5, 0.5, 0.5, 0.5], "size" => [10.0, 7.5, 10.0], "scu" => 384}
+      extended = JSON.parse(HARDPOINTS).merge("state" => "extended", "cargo_grids" => [grid]).to_json
+      publish({"flight_hardpoints.json" => HARDPOINTS, "extended_hardpoints.json" => extended})
+
+      perform
+
+      assert_equal JSON.parse(HARDPOINTS), @model.hardpoint_transforms
+      assert_equal [grid], @model.extended_cargo_grids
+      assert_equal Digest::MD5.hexdigest(extended), @model.ship_view_md5s["extended_cargo_grids"]
+    end
+
     test "keeps the stored hardpoint transforms when a cargo grid is malformed" do
       @model.update!(hardpoint_transforms: JSON.parse(HARDPOINTS))
       grid = {"name" => "grid", "position" => [0, 0, 0], "rotation" => [0, 0, 0, 1], "size" => [1, 2, 3]}
