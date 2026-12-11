@@ -310,6 +310,9 @@ const flyingLeg = computed(() => {
 // The route is flown in the open system, seen whole; where it does not pass
 // through that system, the one it starts in is opened, which flies it.
 const flyRoute = () => {
+  // On a phone the panel lies over the map.
+  if (mobile.value) railOpen.value = false;
+
   if (sceneRoute.value.length) {
     if (focusSlug.value) navigate(systemSlug.value);
     sceneRef.value?.flyRoute();
@@ -715,6 +718,7 @@ watch(
           :show-labels="showLabels"
           :show-orbits="showOrbits"
           :route="sceneRoute"
+          :covered="mobile && railOpen"
           :marks="hangarMarks"
           :people-label="peopleLabel"
           @focus="onFocus"

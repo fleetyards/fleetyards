@@ -84,6 +84,8 @@ type Props = {
   // The jumps of a planned route within this system, each from one point to
   // the next, in scene units.
   route?: [StarmapVector, StarmapVector][];
+  // Something lies over the map: a route is not flown unasked behind it.
+  covered?: boolean;
   // The reader's own ships and last flight, and the people they know, by the
   // item they are shown on.
   marks?: Map<string, StarmapMark>;
@@ -98,6 +100,7 @@ const props = withDefaults(defineProps<Props>(), {
   cameFrom: null,
   waiting: false,
   route: () => [],
+  covered: false,
   marks: () => new Map(),
   peopleLabel: "people",
 });
@@ -297,6 +300,8 @@ const routePoint = new Vector3();
 // Seconds into the flight, counting up to zero while it waits to start.
 let flightSeconds: number | null = null;
 let flightLeg: number | null = null;
+// Whether the reader asked for the flight, rather than it starting by itself.
+let flightAsked = false;
 
 const reportFlight = (leg: number | null) => {
   if (leg === flightLeg) return;
@@ -305,11 +310,16 @@ const reportFlight = (leg: number | null) => {
 };
 
 const flyRoute = () => {
-  flightSeconds = props.route.length ? 0 : null;
+  if (!props.route.length) return;
+
+  flyTo(undefined);
+  flightSeconds = -FLIGHT_DELAY;
+  flightAsked = true;
 };
 
 const stopRoute = () => {
   flightSeconds = null;
+  flightAsked = false;
   reportFlight(null);
 };
 
@@ -397,7 +407,12 @@ for (const line of [spoolRing, streak]) {
   line.frustumCulled = false;
   line.visible = false;
 }
-world.add(streak, spoolRing, marker);
+// A group of its own, which is drawn after everything outside it: the sun is
+// painted over the bodies and would cover a marker passing in front of it.
+const flightGroup = new Group();
+flightGroup.renderOrder = 3;
+flightGroup.add(streak, spoolRing, marker);
+world.add(flightGroup);
 
 watch(
   () => props.route,
@@ -1941,6 +1956,21 @@ const motionQuery =
     ? window.matchMedia?.("(prefers-reduced-motion: reduce)")
     : undefined;
 
+const inView = (cam: PerspectiveCamera) =>
+  props.route.every((leg) =>
+    leg.every((end) => {
+      projected
+        .set(...end)
+        .sub(origin)
+        .project(cam);
+      return (
+        Math.abs(projected.x) <= 1 &&
+        Math.abs(projected.y) <= 1 &&
+        Math.abs(projected.z) <= 1
+      );
+    }),
+  );
+
 const animateRoute = (
   delta: number,
   elapsed: number,
@@ -1950,12 +1980,21 @@ const animateRoute = (
 ) => {
   const shown = routeGroup.visible && !crossing && !props.waiting;
 
-  if (!motion) flightSeconds = null;
+  if (!motion) {
+    flightSeconds = null;
+    flightAsked = false;
+  }
 
   if (flightSeconds !== null) {
-    // A route is flown from its start once it is in view, however long the
-    // system took to open.
-    flightSeconds = shown
+    // A route is flown from its start once the camera is there to see it: on
+    // the overview a reader who asked is taken to, or wherever they have all
+    // of it in view.
+    const ready =
+      shown &&
+      (flightSeconds >= 0 ||
+        (!flight.active && (flightAsked || (!props.covered && inView(cam)))));
+
+    flightSeconds = ready
       ? flightSeconds + Math.min(delta, 0.1)
       : -FLIGHT_DELAY;
   }
@@ -1966,8 +2005,11 @@ const animateRoute = (
       : null;
   if (!flying && flightSeconds !== null && flightSeconds >= 0) {
     flightSeconds = null;
+    flightAsked = false;
   }
-  reportFlight(flying?.leg ?? null);
+  reportFlight(
+    flying?.leg ?? (flightAsked && flightSeconds !== null ? 0 : null),
+  );
 
   props.route.forEach(([from, to], leg) => {
     routeStart.set(...from);
