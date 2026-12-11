@@ -87,6 +87,46 @@ const { report } = useReportListGeometry("card", cells, {
 // it narrower and most of them taller.
 watch(() => props.filterVisible, report);
 
+type CellBox = { left: number; top: number; width: number; height: number };
+
+const cellBox = (cell: HTMLElement): CellBox => ({
+  left: cell.offsetLeft,
+  top: cell.offsetTop,
+  width: cell.offsetWidth,
+  height: cell.offsetHeight,
+});
+
+const cellBoxes = new Map<Element, CellBox>();
+
+// Read before the patch: by the time one card leaves, another that left ahead
+// of it is already out of flow and the rest have moved.
+onBeforeUpdate(() => {
+  const container = cells.value?.$el as HTMLElement | undefined;
+
+  cellBoxes.clear();
+
+  for (const cell of container?.children ?? []) {
+    cellBoxes.set(cell, cellBox(cell as HTMLElement));
+  }
+});
+
+// A leaving card goes out of flow where it stood, so the others close the gap
+// while it fades.
+const pinLeavingCell = (el: Element) => {
+  const cell = el as HTMLElement;
+  const { left, top, width, height } = cellBoxes.get(cell) ?? cellBox(cell);
+
+  Object.assign(cell.style, {
+    position: "absolute",
+    left: `${left}px`,
+    top: `${top}px`,
+    width: `${width}px`,
+    height: `${height}px`,
+    margin: "0",
+    pointerEvents: "none",
+  });
+};
+
 let sortableInstance: Sortable | null = null;
 
 const initSortable = () => {
@@ -145,9 +185,10 @@ onUnmounted(() => {
   <transition-group
     ref="cells"
     name="fade-list"
-    class="row"
+    class="row base-grid"
     tag="div"
     :appear="true"
+    @before-leave="pinLeavingCell"
   >
     <div
       v-for="(record, index) in records"
@@ -167,6 +208,10 @@ onUnmounted(() => {
  * percentage: the cell is already stretched to the tallest in its flex line, and
  * the card grows to fill what is left.
  */
+.base-grid {
+  position: relative;
+}
+
 .base-grid__cell {
   display: flex;
   flex-direction: column;

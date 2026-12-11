@@ -1,3 +1,4 @@
+import { config } from "@vue/test-utils";
 import { mountWithDefaults } from "@/shared/utils/TestUtils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type Sortable from "sortablejs";
@@ -124,6 +125,42 @@ describe("BaseGrid", () => {
     options?.onEnd?.({ item: moved, oldIndex: 0, newIndex: 2 } as never);
 
     expect(Array.from(container.children).indexOf(moved)).toBe(0);
+  });
+
+  it("pins leaving cards where they stood, so the rest can close the gap", async () => {
+    const stubs = config.global.stubs;
+    config.global.stubs = { ...stubs, "transition-group": false };
+
+    const left = vi
+      .spyOn(HTMLElement.prototype, "offsetLeft", "get")
+      .mockImplementation(function (this: HTMLElement) {
+        return Array.from(this.parentElement?.children ?? []).filter(
+          (cell) =>
+            cell.compareDocumentPosition(this) &
+              Node.DOCUMENT_POSITION_FOLLOWING &&
+            (cell as HTMLElement).style.position !== "absolute",
+        ).length;
+      });
+
+    const wrapper = (await mountWithDefaults(
+      Component as never,
+      {
+        props: { records, primaryKey: "id" },
+      } as never,
+    )) as unknown as GridWrapper & {
+      setProps: (props: { records: Squadron[] }) => Promise<void>;
+    };
+
+    await wrapper.setProps({ records: [records[2]] });
+
+    const pinned = Array.from(
+      wrapper.element.querySelectorAll<HTMLElement>(".base-grid__cell"),
+    ).filter((cell) => cell.style.position === "absolute");
+
+    expect(pinned.map((cell) => cell.style.left)).toEqual(["0px", "1px"]);
+
+    left.mockRestore();
+    config.global.stubs = stubs;
   });
 
   // Every step divides 12, so the page sizes (multiples of 12) fill each row.
