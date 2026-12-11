@@ -2,7 +2,14 @@ import { describe, expect, it } from "vitest";
 import { CARGO_SIZES } from "@/frontend/components/CargoGrids/cargoSets";
 import type { InventoryStockRecord } from "@/frontend/types/logistics";
 import type { CargoHold } from "@/services/fyApi";
-import { MAX_CONTAINERS, drawable, inventoryLoad, stowedGoods } from "./load";
+import {
+  MAX_CONTAINERS,
+  capacityUse,
+  drawable,
+  inventoryLoad,
+  roomHold,
+  stowedGoods,
+} from "./load";
 
 const record = (
   attributes: Partial<InventoryStockRecord>,
@@ -143,5 +150,49 @@ describe("drawable", () => {
     expect(requests.map(({ quantity }) => quantity)[1]).toBe(1);
     expect(drawnScu).toBeLessThan(totalScu);
     expect(requests[0].quantity).toBeLessThanOrEqual(MAX_CONTAINERS);
+  });
+});
+
+describe("roomHold", () => {
+  it("makes a hold of the whole SCU cells a room has", () => {
+    const hold = roomHold({ x: 10.5, y: 5, z: 3 })!;
+
+    expect(hold.dimensions).toEqual({ x: 10.5, y: 5, z: 3 });
+    expect(hold.capacity).toBe(8 * 4 * 2);
+    expect(hold.maxContainerSize.size).toBe(32);
+  });
+
+  it("takes no crate larger than the room, turning it only on the floor", () => {
+    expect(roomHold({ x: 2.5, y: 10, z: 2.5 })!.maxContainerSize.size).toBe(32);
+    expect(roomHold({ x: 10, y: 10, z: 1.25 })!.maxContainerSize.size).toBe(4);
+    expect(roomHold({ x: 1.25, y: 1.25, z: 5 })!.maxContainerSize.size).toBe(1);
+  });
+
+  it("is none where not even one SCU fits", () => {
+    expect(roomHold({ x: 1, y: 10, z: 10 })).toBeUndefined();
+    expect(roomHold(null)).toBeUndefined();
+  });
+
+  it("is packed like a ship's hold", () => {
+    const room = roomHold({ x: 2.5, y: 2.5, z: 1.25 })!;
+
+    expect(
+      pieces(inventoryLoad([{ label: "Gold", scu: 4 }], anySize, [room])),
+    ).toEqual(["1x4"]);
+  });
+});
+
+describe("capacityUse", () => {
+  const goods = [
+    { label: "Gold", scu: 60 },
+    { label: "Gear", scu: 20 },
+  ];
+
+  it("says how much of it the goods take", () => {
+    expect(capacityUse(goods, 100)).toEqual({ used: 80, share: 0.8, over: 0 });
+  });
+
+  it("says by how much they go over it", () => {
+    expect(capacityUse(goods, 50)).toEqual({ used: 80, share: 1, over: 30 });
   });
 });

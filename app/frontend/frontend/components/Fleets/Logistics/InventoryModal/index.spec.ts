@@ -2,7 +2,7 @@ import { mountWithDefaults } from "@/shared/utils/TestUtils";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { VueWrapper } from "@vue/test-utils";
 import { defineRule } from "vee-validate";
-import { required, min } from "@vee-validate/rules";
+import { required, min, min_value, numeric } from "@vee-validate/rules";
 import FormFileInput from "@/shared/components/base/FormFileInput/index.vue";
 import { inventoryDefaultImage } from "@/frontend/composables/useInventoryImage";
 import type { InventoryPanelRecord } from "@/frontend/types/logistics";
@@ -33,6 +33,8 @@ vi.mock("@/shared/components/HoloViewer/index.vue", () => ({
 beforeAll(() => {
   defineRule("required", required);
   defineRule("min", min);
+  defineRule("min_value", min_value);
+  defineRule("numeric", numeric);
 
   vi.stubGlobal(
     "IntersectionObserver",

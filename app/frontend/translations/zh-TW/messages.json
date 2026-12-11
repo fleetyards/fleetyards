@@ -861,6 +861,7 @@
           }
         },
         "inventory": {
+          "roomIncomplete": "請填寫全部三個尺寸，或都不填",
           "create": {
             "success": "Inventory created.",
             "failure": "Could not create inventory."

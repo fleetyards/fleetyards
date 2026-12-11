@@ -871,6 +871,7 @@
           }
         },
         "inventory": {
+          "roomIncomplete": "Give all three measures, or none",
           "create": {
             "success": "Inventory created.",
             "failure": "Could not create inventory."

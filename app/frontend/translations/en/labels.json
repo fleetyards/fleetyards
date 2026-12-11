@@ -4084,10 +4084,20 @@
         "stockView": "Current Stock",
         "logView": "Transaction Log",
         "gridView": "3D View",
+        "capacity": {
+          "title": "Capacity",
+          "hint": "Optional. With length, width and height, the 3D view packs the stock into a room of that size.",
+          "scu": "Holds at most",
+          "dimensionX": "Length",
+          "dimensionY": "Width",
+          "dimensionZ": "Height"
+        },
         "grid": {
           "gear": "Gear",
           "empty": "Nothing here has a size to draw",
-          "partial": "Too much to draw: showing %{drawn} of %{total} SCU"
+          "partial": "Too much to draw: showing %{drawn} of %{total} SCU",
+          "used": "%{used} of %{capacity} SCU used",
+          "over": "%{over} SCU more than it holds"
         },
         "holder": "Held by",
         "unassigned": "Unassigned",

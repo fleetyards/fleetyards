@@ -4067,10 +4067,20 @@
         "stockView": "Current Stock",
         "logView": "Transaction Log",
         "gridView": "3D 檢視",
+        "capacity": {
+          "title": "容量",
+          "hint": "選填。填寫長、寬、高後，3D 檢視會將庫存裝入該尺寸的空間。",
+          "scu": "最多容納",
+          "dimensionX": "長度",
+          "dimensionY": "寬度",
+          "dimensionZ": "高度"
+        },
         "grid": {
           "gear": "裝備",
           "empty": "這裡沒有已知尺寸的物品",
-          "partial": "內容過多，僅顯示 %{total} SCU 中的 %{drawn} SCU"
+          "partial": "內容過多，僅顯示 %{total} SCU 中的 %{drawn} SCU",
+          "used": "已用 %{used} / %{capacity} SCU",
+          "over": "超出容量 %{over} SCU"
         },
         "holder": "持有人",
         "unassigned": "未分配",

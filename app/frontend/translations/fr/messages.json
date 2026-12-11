@@ -865,6 +865,7 @@
           }
         },
         "inventory": {
+          "roomIncomplete": "Indiquez les trois mesures ou aucune",
           "create": {
             "success": "Inventory created.",
             "failure": "Could not create inventory."

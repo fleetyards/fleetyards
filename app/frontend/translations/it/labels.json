@@ -4070,10 +4070,20 @@
         "stockView": "Current Stock",
         "logView": "Transaction Log",
         "gridView": "Vista 3D",
+        "capacity": {
+          "title": "Capacità",
+          "hint": "Facoltativo. Con lunghezza, larghezza e altezza, la vista 3D dispone le scorte in uno spazio di quelle dimensioni.",
+          "scu": "Contiene al massimo",
+          "dimensionX": "Lunghezza",
+          "dimensionY": "Larghezza",
+          "dimensionZ": "Altezza"
+        },
         "grid": {
           "gear": "Equipaggiamento",
           "empty": "Qui nulla ha una dimensione nota",
-          "partial": "Troppo da mostrare: visibili %{drawn} di %{total} SCU"
+          "partial": "Troppo da mostrare: visibili %{drawn} di %{total} SCU",
+          "used": "%{used} di %{capacity} SCU occupati",
+          "over": "%{over} SCU oltre la capacità"
         },
         "holder": "In mano a",
         "unassigned": "Non assegnato",

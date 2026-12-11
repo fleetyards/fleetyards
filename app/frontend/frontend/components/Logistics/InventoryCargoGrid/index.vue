@@ -10,7 +10,14 @@ import { useCargoCommodities } from "@/frontend/composables/useCargoCommodities"
 import { useCargoGridShip } from "@/frontend/composables/useCargoGridShip";
 import type { InventoryStockRecord } from "@/frontend/types/logistics";
 import { useI18n } from "@/shared/composables/useI18n";
-import { drawable, inventoryLoad, stackLabel, stowedGoods } from "./load";
+import {
+  capacityUse,
+  drawable,
+  inventoryLoad,
+  roomHold,
+  stackLabel,
+  stowedGoods,
+} from "./load";
 
 const CargoGridViewer = defineAsyncComponent(
   () => import("@/frontend/components/CargoGridViewer/index.vue"),
@@ -23,12 +30,18 @@ type Props = {
   shipSlug?: string;
   // The modules fitted to it.
   moduleIds?: string[];
+  // What an inventory not in a ship says it holds, and the room it is kept in,
+  // in metres, which its goods are packed into like a hold.
+  capacityScu?: number | null;
+  dimensions?: { x: number; y: number; z: number } | null;
 };
 
 const props = withDefaults(defineProps<Props>(), {
   loading: false,
   shipSlug: undefined,
   moduleIds: () => [],
+  capacityScu: undefined,
+  dimensions: undefined,
 });
 
 const { t } = useI18n();
@@ -50,6 +63,14 @@ watch(
   { immediate: true },
 );
 
+const holds = computed(() => {
+  if (props.shipSlug) return combinedCargoHolds.value;
+
+  const room = roomHold(props.dimensions);
+
+  return room ? [room] : [];
+});
+
 const stowed = computed(() =>
   stowedGoods(props.records, t("labels.logistics.grid.gear")),
 );
@@ -66,9 +87,13 @@ const waiting = computed(
 );
 
 const load = computed(() =>
-  drawable(
-    inventoryLoad(stowed.value.goods, sizesOf, combinedCargoHolds.value),
-  ),
+  drawable(inventoryLoad(stowed.value.goods, sizesOf, holds.value)),
+);
+
+const use = computed(() =>
+  !props.shipSlug && props.capacityScu
+    ? capacityUse(stowed.value.goods, props.capacityScu)
+    : undefined,
 );
 </script>
 
@@ -76,10 +101,31 @@ const load = computed(() =>
   <div class="inventory-cargo-grid" data-test="inventory-cargo-grid">
     <Loader v-if="waiting" :loading="waiting" />
     <template v-else>
+      <div
+        v-if="use"
+        class="inventory-cargo-grid__use"
+        :class="{ 'inventory-cargo-grid__use--over': use.over }"
+        data-test="inventory-cargo-grid-use"
+      >
+        <div class="inventory-cargo-grid__meter">
+          <span :style="{ width: `${use.share * 100}%` }" />
+        </div>
+        <span>
+          {{
+            t("labels.logistics.grid.used", {
+              used: use.used,
+              capacity: capacityScu,
+            })
+          }}
+        </span>
+        <strong v-if="use.over">
+          {{ t("labels.logistics.grid.over", { over: use.over }) }}
+        </strong>
+      </div>
       <CargoGridViewer
         v-if="load.requests.length"
         class="inventory-cargo-grid__viewer"
-        :cargo-holds="combinedCargoHolds"
+        :cargo-holds="holds"
         :container-requests="load.requests"
       />
       <p
@@ -96,11 +142,9 @@ const load = computed(() =>
           :key="index"
           data-test="inventory-cargo-grid-goods"
         >
-          <span
-            v-if="!combinedCargoHolds.length"
-            class="inventory-cargo-grid__mark"
-            >{{ stackLabel(index) }}</span
-          >
+          <span v-if="!holds.length" class="inventory-cargo-grid__mark">{{
+            stackLabel(index)
+          }}</span>
           {{ label }}
           <strong>{{ t("labels.cargoGridViewer.load.total", { scu }) }}</strong>
         </li>
@@ -136,6 +180,38 @@ const load = computed(() =>
 
   &__viewer {
     height: max(420px, calc(100dvh - 320px));
+  }
+
+  &__use {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.85rem;
+
+    &--over strong {
+      color: var(--color-danger);
+    }
+  }
+
+  &__meter {
+    flex: 1 1 8rem;
+    max-width: 16rem;
+    height: 6px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: var(--color-gray-darker);
+
+    span {
+      display: block;
+      height: 100%;
+      background: var(--color-primary);
+    }
+  }
+
+  &__use--over &__meter span {
+    background: var(--color-danger);
   }
 
   &__goods {

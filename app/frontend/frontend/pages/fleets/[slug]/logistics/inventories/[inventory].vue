@@ -431,6 +431,8 @@ const crumbs = computed<Crumb[]>(() => [
               v-if="activeTab === 'grid'"
               :records="stockRecords"
               :loading="stockLoading"
+              :capacity-scu="inventory?.capacityScu"
+              :dimensions="inventory?.dimensions"
             />
             <InventoryLedgerTables
               v-else

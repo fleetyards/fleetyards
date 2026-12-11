@@ -177,3 +177,60 @@ export const drawable = (requests: ContainerRequest[]) => {
 
   return { requests: drawn, drawnScu: scuOf(drawn), totalScu: scuOf(requests) };
 };
+
+type Room = { x: number; y: number; z: number };
+
+const cellsAlong = (metres: number) => Math.floor(metres / SCU_UNIT);
+
+/**
+ * A room somebody measured, as a hold the viewer packs the way it packs a
+ * ship's: length and width on the floor, height up, whole SCU cells only.
+ * Undefined when not even one SCU fits in it.
+ */
+export const roomHold = (room?: Room | null): CargoHold | undefined => {
+  if (!room) return undefined;
+
+  const [x, y, z] = [room.x, room.y, room.z].map(cellsAlong);
+  const capacity = x * y * z;
+  if (!capacity) return undefined;
+
+  // Crates turn on the floor, never onto their side.
+  const largest = CONTAINER_DEFS.find(
+    (def) =>
+      def.z <= z && ((def.x <= x && def.y <= y) || (def.y <= x && def.x <= y)),
+  )!;
+  const cellDimensions = (cx: number, cy: number, cz: number) => ({
+    x: cx * SCU_UNIT,
+    y: cy * SCU_UNIT,
+    z: cz * SCU_UNIT,
+  });
+
+  return {
+    name: null,
+    dimensions: room,
+    capacity,
+    maxContainerSize: {
+      size: largest.size,
+      dimensions: cellDimensions(largest.x, largest.y, largest.z),
+    },
+    limits: {
+      min: { capacity: 1, dimensions: cellDimensions(1, 1, 1) },
+      max: {
+        capacity: largest.size,
+        dimensions: cellDimensions(largest.x, largest.y, largest.z),
+      },
+    },
+  };
+};
+
+// How much of what it says it holds the goods take, and by how much they go
+// over it.
+export const capacityUse = (goods: StowedGoods[], capacityScu: number) => {
+  const used = goods.reduce((sum, { scu }) => sum + scu, 0);
+
+  return {
+    used,
+    share: Math.min(1, used / capacityScu),
+    over: Math.max(0, used - capacityScu),
+  };
+};

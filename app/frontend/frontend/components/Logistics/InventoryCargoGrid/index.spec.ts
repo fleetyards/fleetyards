@@ -95,6 +95,61 @@ describe("InventoryCargoGrid", () => {
     ).toEqual(["hull", "fitted"]);
   });
 
+  it("packs an inventory into the room it is kept in", async () => {
+    const wrapper = await mountWith({
+      records: [gold],
+      dimensions: { x: 10, y: 5, z: 2.5 },
+    });
+    const [room] = wrapper
+      .findComponent({ name: "CargoGridViewer" })
+      .props("cargoHolds");
+
+    expect(room.dimensions).toEqual({ x: 10, y: 5, z: 2.5 });
+    expect(room.capacity).toBe(64);
+    expect(
+      wrapper.find("[data-test='inventory-cargo-grid-goods'] span").exists(),
+    ).toBe(false);
+  });
+
+  it("shows how much of what it holds is used", async () => {
+    const wrapper = await mountWith({ records: [gold], capacityScu: 128 });
+    const use = wrapper.find("[data-test='inventory-cargo-grid-use']");
+
+    expect(use.text()).toContain("32");
+    expect(use.text()).toContain("128");
+    expect(use.classes()).not.toContain("inventory-cargo-grid__use--over");
+  });
+
+  it("marks an inventory holding more than it says it takes", async () => {
+    const wrapper = await mountWith({ records: [gold], capacityScu: 20 });
+
+    expect(
+      wrapper.find("[data-test='inventory-cargo-grid-use']").classes(),
+    ).toContain("inventory-cargo-grid__use--over");
+  });
+
+  it("leaves a ship's inventory to its hold", async () => {
+    model.value = { slug: "ship", name: "Ship", cargoHolds: [hold("hull")] };
+    modules.value = { items: [] };
+
+    const wrapper = await mountWith({
+      records: [gold],
+      shipSlug: "ship",
+      capacityScu: 20,
+      dimensions: { x: 100, y: 100, z: 100 },
+    });
+
+    expect(
+      wrapper
+        .findComponent({ name: "CargoGridViewer" })
+        .props("cargoHolds")
+        .map(({ name }: { name: string }) => name),
+    ).toEqual(["hull"]);
+    expect(
+      wrapper.find("[data-test='inventory-cargo-grid-use']").exists(),
+    ).toBe(false);
+  });
+
   it("says so where nothing has a size", async () => {
     const wrapper = await mountWith({
       records: [{ ...gold, volumeScu: null }],
