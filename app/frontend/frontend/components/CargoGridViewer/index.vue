@@ -32,7 +32,7 @@ import {
 import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import Btn from "@/shared/components/base/Btn/index.vue";
 import Popover from "@/shared/components/Popover/index.vue";
-import { createReusableTemplate } from "@vueuse/core";
+import { createReusableTemplate, useElementSize } from "@vueuse/core";
 import {
   BtnSizesEnum,
   BtnVariantsEnum,
@@ -1042,13 +1042,28 @@ const sceneCenter = computed<[number, number, number]>(() => {
   return [0, g.maxY / 2, 0];
 });
 
+const canvasElement = ref<HTMLElement>();
+const { width: canvasWidth, height: canvasHeight } =
+  useElementSize(canvasElement);
+
+// The field of view is set upright, so a canvas taller than it is wide sees
+// less across than up and needs the camera further back. In tenths, so that a
+// phone's toolbar sliding away does not move the camera from under someone.
+const narrowness = computed(() => {
+  if (!canvasWidth.value || !canvasHeight.value) return 1;
+
+  const needed = (0.75 * canvasHeight.value) / canvasWidth.value;
+
+  return Math.max(1, Math.round(needed * 10) / 10);
+});
+
 const cameraPosition = computed<[number, number, number]>(() => {
   const g = previewGeometry.value || holdGeometry.value;
   if (!g) return [10, 10, 10];
 
   // Use diagonal of bounding box for distance, with FOV-aware scaling
   const diagonal = Math.sqrt(g.totalWidth ** 2 + g.maxY ** 2 + g.maxZ ** 2);
-  const distance = Math.max(diagonal * 2, 5);
+  const distance = Math.max(diagonal * 2, 5) * narrowness.value;
 
   return [-distance * 0.35, distance * 0.3, distance * 0.45];
 });
@@ -1577,7 +1592,7 @@ const onDragEnd = (_shipIndex: number) => {
         <slot name="details" />
       </div>
     </DefineStats>
-    <div class="cargo-grid-viewer__canvas">
+    <div ref="canvasElement" class="cargo-grid-viewer__canvas">
       <Btn
         v-if="webglSupported"
         class="cargo-grid-viewer__reset"

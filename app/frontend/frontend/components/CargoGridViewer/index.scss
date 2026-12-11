@@ -125,8 +125,10 @@
   // stats into a sheet over its bottom edge.
   &--mobile {
     position: relative;
+    // The small viewport, which stays put as the browser's toolbar slides
+    // away, so the canvas does not resize while the page scrolls.
     height: calc(
-      100dvh -
+      100svh -
         #{$navigation-mobile-height + $navigation-mobile-bottom-offset + 24px} -
         env(safe-area-inset-bottom)
     );
