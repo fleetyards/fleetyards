@@ -139,12 +139,13 @@ const pickDefaultHead = () => {
   headSlug.value = defaultHeadSlug.value;
 };
 
-watch(heads, pickDefaultHead, { immediate: true });
-
-// Modules belong to the head they were picked for.
+// Modules belong to the head they were picked for. Watched before the default
+// is picked, which a cached catalogue does right here.
 watch(headSlug, () => {
   moduleSlugs.value = [];
 });
+
+watch(heads, pickDefaultHead, { immediate: true });
 
 // Only what differs from how the page opens.
 const pageQuery = computed(() => {

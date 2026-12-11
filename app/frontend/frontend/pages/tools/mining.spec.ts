@@ -147,6 +147,17 @@ describe("pages/tools/mining", () => {
     });
   });
 
+  it("drops the modules of a head that is gone", async () => {
+    const { wrapper } = await mountAt({
+      head: "removed-head",
+      modules: "rieger-c1",
+    });
+
+    expect(wrapper.find('[data-test="mining-reach-power"]').text()).toMatch(
+      /1\D?000/,
+    );
+  });
+
   it("writes and remembers what is picked, and nothing it opens with", async () => {
     const { wrapper, router } = await mountAt();
     const saveFilter = vi.spyOn(useFiltersStore(), "saveFilter");
