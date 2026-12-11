@@ -5,7 +5,9 @@ export default {
 </script>
 
 <script lang="ts" setup>
+import type { LocationQuery, RouteLocationRaw } from "vue-router";
 import Heading from "@/shared/components/base/Heading/index.vue";
+import ToolsShareBtn from "@/frontend/components/Tools/ShareBtn/index.vue";
 import CargoGridsModelsSearch from "@/frontend/components/CargoGrids/Models/Search/index.vue";
 import CargoGridViewer from "@/frontend/components/CargoGridViewer/index.vue";
 import {
@@ -21,6 +23,8 @@ import {
   type CargoSet,
 } from "@/frontend/components/CargoGrids/cargoSets";
 import Btn from "@/shared/components/base/Btn/index.vue";
+import SavedFilters from "@/shared/components/FilteredList/SavedFilters/index.vue";
+import type { ListFilterFields } from "@/shared/utils/SavedFilters";
 import ViewImage from "@/shared/components/ViewImage/index.vue";
 import { LazyImageVariantsEnum } from "@/shared/components/LazyImage/types";
 import { useI18n } from "@/shared/composables/useI18n";
@@ -35,6 +39,7 @@ import { useCargoGridShip } from "@/frontend/composables/useCargoGridShip";
 import { useAppNotifications } from "@/shared/composables/useAppNotifications";
 import { useComlink } from "@/shared/composables/useComlink";
 import { useMobile } from "@/shared/composables/useMobile";
+import { useSavedQuery } from "@/shared/composables/useSavedQuery";
 
 const { t } = useI18n();
 const mobile = useMobile();
@@ -53,18 +58,16 @@ const CONTAINER_SIZE_KEYS = Object.values(ContainerSizeEnum);
 
 const MAX_SHIPS = 4;
 
-// Parse initial slugs from URL (backward compat: ?ship= or new ?ships=)
-const parseInitialSlugs = (): string[] => {
-  if (route.query.ships) {
-    return (route.query.ships as string).split(",").filter(Boolean);
-  }
-  if (route.query.ship) {
-    return [route.query.ship as string];
-  }
-  return [];
+// A single ship is spelled `ship`, several `ships`.
+const parseSlugs = (query: LocationQuery): string[] => {
+  const slugs = query.ships
+    ? (query.ships as string).split(",").filter(Boolean)
+    : [query.ship as string].filter(Boolean);
+
+  return slugs.slice(0, MAX_SHIPS);
 };
 
-const selectedSlugs = ref<string[]>(parseInitialSlugs());
+const selectedSlugs = ref<string[]>(parseSlugs(route.query));
 
 // Pre-allocate composable slots for each possible ship
 const shipSlots = Array.from({ length: MAX_SHIPS }, (_, i) => {
@@ -72,32 +75,23 @@ const shipSlots = Array.from({ length: MAX_SHIPS }, (_, i) => {
   return useCargoGridShip(slug);
 });
 
-// Parse and apply initial modules from URL
-const applyInitialModules = () => {
-  for (const key of Object.keys(route.query)) {
-    if (key.startsWith("modules.")) {
-      const slug = key.slice("modules.".length);
-      const val = route.query[key] as string;
-      if (val) {
-        const mods = val.split(",").filter(Boolean);
-        const idx = selectedSlugs.value.indexOf(slug);
-        if (idx >= 0) {
-          shipSlots[idx].setModuleSlugs(mods);
-        }
-      }
-    }
-  }
-  // Backward compat: ?modules= applies to single ship
-  if (
-    route.query.modules &&
-    selectedSlugs.value.length === 1 &&
-    selectedSlugs.value[0]
-  ) {
-    const mods = (route.query.modules as string).split(",").filter(Boolean);
-    shipSlots[0].setModuleSlugs(mods);
-  }
+const MODULES_PREFIX = "modules.";
+
+// Links used to carry the modules of their only ship without naming it.
+const parseModules = (query: LocationQuery, slug: string) => {
+  const modules =
+    query[`${MODULES_PREFIX}${slug}`] ||
+    (parseSlugs(query).length === 1 ? query.modules : undefined);
+
+  return ((modules as string | undefined) ?? "").split(",").filter(Boolean);
 };
-applyInitialModules();
+
+const applyModules = (query: LocationQuery) => {
+  selectedSlugs.value.forEach((slug, idx) => {
+    shipSlots[idx].setModuleSlugs(parseModules(query, slug));
+  });
+};
+applyModules(route.query);
 
 const hasModules = computed(() =>
   selectedSlugs.value.some(
@@ -196,8 +190,8 @@ const containerFit = computed<ContainerFitQuery>(() => {
 
 const full = computed(() => selectedSlugs.value.length >= MAX_SHIPS);
 
-// URL sync
-const syncUrl = () => {
+// Everything the page is set to, as its address spells it.
+const pageQuery = computed(() => {
   const query: Record<string, string> = {};
   const slugs = selectedSlugs.value;
 
@@ -214,11 +208,37 @@ const syncUrl = () => {
     const slug = slugs[i];
     const mods = [...shipSlots[i].selectedModuleSlugs.value];
     if (mods.length) {
-      query[`modules.${slug}`] = mods.join(",");
+      query[`${MODULES_PREFIX}${slug}`] = mods.join(",");
     }
   }
 
-  void router.replace({ query });
+  return query;
+});
+
+const syncUrl = () => {
+  void router.replace({ query: pageQuery.value });
+};
+
+useSavedQuery(() => pageQuery.value);
+
+const SAVED_FIELDS: ListFilterFields = {
+  keys: ["ship", "ships", "cargo", "containers"],
+  listKeys: [],
+  keyPrefixes: [MODULES_PREFIX],
+};
+
+// The page reads its address only once, so a saved set is put on the page and
+// the address follows.
+const applySaved = async (to: RouteLocationRaw) => {
+  const { query } = router.resolve(to);
+
+  selectedSlugs.value = parseSlugs(query);
+  cargoSets.value = parseCargoSets(query);
+
+  // A slot drops its modules when its ship changes.
+  await nextTick();
+  applyModules(query);
+  syncUrl();
 };
 
 watch(cargoSets, () => syncUrl());
@@ -391,6 +411,12 @@ const resetFilters = () => {
             <i class="fa-light fa-trash" />
             {{ t("labels.cargoGridViewer.load.clear") }}
           </Btn>
+          <SavedFilters
+            :fields="SAVED_FIELDS"
+            :current-query="pageQuery"
+            :navigate="applySaved"
+          />
+          <ToolsShareBtn :query="pageQuery" />
           <Btn
             v-if="selectedSlugs.length > 0 || cargoSets.length > 0"
             v-tooltip="t('actions.reset')"

@@ -5,6 +5,9 @@ export default {
 </script>
 
 <script lang="ts" setup>
+import debounce from "lodash.debounce";
+import ToolsShareBtn from "@/frontend/components/Tools/ShareBtn/index.vue";
+import ToolsIntro from "@/frontend/components/Tools/Intro/index.vue";
 import AsyncData from "@/shared/components/AsyncData.vue";
 import Btn from "@/shared/components/base/Btn/index.vue";
 import BtnGroup from "@/shared/components/base/BtnGroup/index.vue";
@@ -21,6 +24,7 @@ import {
   InputTypesEnum,
 } from "@/shared/components/base/FormInput/types";
 import { useI18n } from "@/shared/composables/useI18n";
+import { useSavedQuery } from "@/shared/composables/useSavedQuery";
 import { useOreFigures } from "@/frontend/composables/useOreFigures";
 import {
   CrackVerdict,
@@ -49,10 +53,33 @@ const CATEGORY_ICONS: Record<MiningCategoryEnum, string> = {
 
 const { data: catalogue, ...asyncStatus } = useMiningReach();
 
-const category = ref<MiningCategoryEnum>(MiningCategoryEnum.SHIP);
-const headSlug = ref<string>();
-const moduleSlugs = ref<(string | undefined)[]>([]);
-const resistance = ref(0);
+const route = useRoute();
+const router = useRouter();
+
+const queryValue = (key: string) => {
+  const value = [route.query[key]].flat()[0];
+
+  return typeof value === "string" && value ? value : undefined;
+};
+
+const clampedResistance = (value: number | string | undefined) => {
+  const number = Number(value);
+
+  return Number.isFinite(number) ? Math.min(100, Math.max(0, number)) : 0;
+};
+
+const DEFAULT_CATEGORY = MiningCategoryEnum.SHIP;
+
+const category = ref<MiningCategoryEnum>(
+  CATEGORIES.find((value) => value === queryValue("category")) ??
+    DEFAULT_CATEGORY,
+);
+const headSlug = ref<string | undefined>(queryValue("head"));
+// By slot, so an empty one keeps its place in the list.
+const moduleSlugs = ref<(string | undefined)[]>(
+  (queryValue("modules") ?? "").split(",").map((slug) => slug || undefined),
+);
+const resistance = ref(clampedResistance(queryValue("resistance")));
 
 // A head as the calculator needs it, whichever tool it sits on.
 type Head = MiningHead & {
@@ -96,25 +123,65 @@ const headOptions = computed(() =>
   })),
 );
 
+const defaultHeadSlug = computed(
+  () =>
+    [...heads.value].sort((a, b) => b.models.length - a.models.length)[0]?.slug,
+);
+
 // Opens on the head the most ships carry, so the page answers something
 // before the reader has picked anything. A pick that is still on offer is
 // kept, so a refetch of the catalogue does not undo the reader's loadout.
 const pickDefaultHead = () => {
+  // Until the catalogue is in, a head from the address cannot be told from one
+  // that is gone.
+  if (!catalogue.value) return;
+
   if (heads.value.some((item) => item.slug === headSlug.value)) return;
 
-  const mounted = [...heads.value].sort(
-    (a, b) => b.models.length - a.models.length,
-  );
-
-  headSlug.value = mounted[0]?.slug;
+  headSlug.value = defaultHeadSlug.value;
 };
 
-watch(heads, pickDefaultHead, { immediate: true });
-
-// Modules belong to the head they were picked for.
+// Modules belong to the head they were picked for. Watched before the default
+// is picked, which a cached catalogue does right here.
 watch(headSlug, () => {
   moduleSlugs.value = [];
 });
+
+watch(heads, pickDefaultHead, { immediate: true });
+
+// Only what differs from how the page opens.
+const pageQuery = computed(() => {
+  const query: Record<string, string> = {};
+  const picked = moduleSlugs.value.some(Boolean);
+
+  if (category.value !== DEFAULT_CATEGORY) query.category = category.value;
+  // Modules are dropped with their head, so they never travel without it.
+  if (headSlug.value && (picked || headSlug.value !== defaultHeadSlug.value)) {
+    query.head = headSlug.value;
+  }
+  if (picked) query.modules = moduleSlugs.value.join(",");
+  if (resistance.value) query.resistance = String(resistance.value);
+
+  return query;
+});
+
+// Dragging the slider would otherwise rewrite the address on every step.
+const syncUrl = debounce(() => {
+  // Already on the way out, the address is another page's to write.
+  if (route.name !== "mining-reach") return;
+
+  void router.replace({ query: pageQuery.value });
+}, 300);
+
+watch(pageQuery, syncUrl);
+
+// While the next page still loads, writing this one's address would call the
+// way there off.
+onBeforeRouteLeave(() => syncUrl.cancel());
+
+onUnmounted(() => syncUrl.cancel());
+
+useSavedQuery(() => pageQuery.value);
 
 const head = computed(() =>
   heads.value.find((item) => item.slug === headSlug.value),
@@ -250,11 +317,7 @@ const resistanceModifier = computed(
 );
 
 const clampResistance = (value: number | string | undefined) => {
-  const number = Number(value);
-
-  resistance.value = Number.isFinite(number)
-    ? Math.min(100, Math.max(0, number))
-    : 0;
+  resistance.value = clampedResistance(value);
 };
 
 const resistanceMarks = (value: number) =>
@@ -263,7 +326,12 @@ const resistanceMarks = (value: number) =>
 
 <template>
   <Heading>{{ t("headlines.tools.miningReach") }}</Heading>
-  <p class="mining-reach__intro">{{ t("labels.miningReach.intro") }}</p>
+  <ToolsIntro>
+    <p class="mining-reach__intro">{{ t("labels.miningReach.intro") }}</p>
+    <template #actions>
+      <ToolsShareBtn :query="pageQuery" />
+    </template>
+  </ToolsIntro>
 
   <AsyncData :async-status="asyncStatus">
     <template #resolved>

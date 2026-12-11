@@ -5,16 +5,26 @@ export default {
 </script>
 
 <script lang="ts" setup>
+import type { RouteLocationRaw } from "vue-router";
 import Heading from "@/shared/components/base/Heading/index.vue";
 import Btn from "@/shared/components/base/Btn/index.vue";
 import BtnGroup from "@/shared/components/base/BtnGroup/index.vue";
+import SavedFilters from "@/shared/components/FilteredList/SavedFilters/index.vue";
+import {
+  pickQuery,
+  SAVED_SORT_KEYS,
+  type ListFilterFields,
+} from "@/shared/utils/SavedFilters";
 import RowsSkeleton from "@/shared/components/RowsSkeleton/index.vue";
+import ToolsShareBtn from "@/frontend/components/Tools/ShareBtn/index.vue";
+import ToolsIntro from "@/frontend/components/Tools/Intro/index.vue";
 import RunBar from "@/frontend/components/TradeRoutes/RunBar/index.vue";
 import BestRun from "@/frontend/components/TradeRoutes/BestRun/index.vue";
 import RunRow from "@/frontend/components/TradeRoutes/RunRow/index.vue";
 import { useTradeRouteRun } from "@/frontend/composables/useTradeRouteRun";
 import { useI18n } from "@/shared/composables/useI18n";
 import { useComlink } from "@/shared/composables/useComlink";
+import { useSavedQuery } from "@/shared/composables/useSavedQuery";
 import {
   TradeRouteSortingEnum,
   useModel,
@@ -25,10 +35,31 @@ import {
 const { t } = useI18n();
 
 const route = useRoute();
+const router = useRouter();
 
 const comlink = useComlink();
 
 const { modelSlug, origin, sort, apiQuery, update } = useTradeRouteRun();
+
+const SAVED_FIELDS: ListFilterFields = {
+  keys: ["ship", "budget", "system", "commodity", "priceAge", "from", "to"],
+  listKeys: [],
+};
+
+// One purchase's buyers are a detour from the run, not the run to come back to.
+useSavedQuery(() =>
+  origin.value
+    ? undefined
+    : pickQuery(route.query, [...SAVED_FIELDS.keys, ...SAVED_SORT_KEYS]),
+);
+
+const shareQuery = computed(() =>
+  pickQuery(route.query, [...SAVED_FIELDS.keys, ...SAVED_SORT_KEYS, "origin"]),
+);
+
+const applySaved = async (to: RouteLocationRaw) => {
+  await router.push(to);
+};
 
 const { data: ship } = useModel(
   computed(() => modelSlug.value || ""),
@@ -194,7 +225,17 @@ onUnmounted(() => {
 <template>
   <Heading hero>{{ t(`headlines.${route.meta.title}`) }}</Heading>
 
-  <p class="trade-routes__intro">{{ t("labels.tradeRoutes.intro") }}</p>
+  <ToolsIntro>
+    <p class="trade-routes__intro">{{ t("labels.tradeRoutes.intro") }}</p>
+    <template #actions>
+      <SavedFilters
+        :fields="SAVED_FIELDS"
+        :current-query="route.query"
+        :navigate="applySaved"
+      />
+      <ToolsShareBtn :query="shareQuery" />
+    </template>
+  </ToolsIntro>
 
   <div class="trade-routes">
     <RunBar :ship="ship" @pick-ship="openPicker" />

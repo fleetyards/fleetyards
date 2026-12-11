@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
+import { createMemoryHistory, createRouter } from "vue-router";
 import { mountWithDefaults } from "@/shared/utils/TestUtils";
+import { useFiltersStore } from "@/shared/stores/filters";
 import {
   MiningCategoryEnum,
   MiningModuleActivationEnum,
@@ -68,7 +70,25 @@ vi.mock("@/services/fyApi", async (importOriginal) => ({
   }),
 }));
 
-const mount = () => mountWithDefaults(Component);
+const mountAt = async (query: Record<string, string> = {}) => {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      {
+        path: "/tools/mining/",
+        name: "mining-reach",
+        component: { template: "<div />" },
+      },
+    ],
+  });
+  await router.push({ path: "/tools/mining/", query });
+
+  const wrapper = await mountWithDefaults(Component, { plugins: [router] });
+
+  return { wrapper, router };
+};
+
+const mount = async () => (await mountAt()).wrapper;
 
 describe("pages/tools/mining", () => {
   it("names the head alone and the ships that carry it beneath", async () => {
@@ -104,6 +124,57 @@ describe("pages/tools/mining", () => {
       .map((range) => range.find(".mining-reach__fill").attributes("style"));
 
     expect(fills).toEqual(["width: 100%;", "width: 50%;", "width: 0%;"]);
+  });
+
+  it("opens on the loadout in its address", async () => {
+    const { wrapper } = await mountAt({
+      head: "arbor-mh1",
+      modules: "rieger-c1",
+      resistance: "50",
+    });
+    const saveFilter = vi.spyOn(useFiltersStore(), "saveFilter");
+
+    expect(wrapper.find('[data-test="mining-reach-power"]').text()).toMatch(
+      /1\D?200/,
+    );
+    expect(saveFilter).toHaveBeenLastCalledWith("/tools/mining/", {
+      query: {
+        head: "arbor-mh1",
+        modules: "rieger-c1",
+        resistance: "50",
+      },
+      viewKeys: [],
+    });
+  });
+
+  it("drops the modules of a head that is gone", async () => {
+    const { wrapper } = await mountAt({
+      head: "removed-head",
+      modules: "rieger-c1",
+    });
+
+    expect(wrapper.find('[data-test="mining-reach-power"]').text()).toMatch(
+      /1\D?000/,
+    );
+  });
+
+  it("writes and remembers what is picked, and nothing it opens with", async () => {
+    const { wrapper, router } = await mountAt();
+    const saveFilter = vi.spyOn(useFiltersStore(), "saveFilter");
+
+    expect(saveFilter).not.toHaveBeenCalled();
+
+    await wrapper
+      .find('[data-test="mining-reach-category-vehicle"]')
+      .trigger("click");
+
+    expect(saveFilter).toHaveBeenLastCalledWith("/tools/mining/", {
+      query: { category: "vehicle" },
+      viewKeys: [],
+    });
+    await vi.waitFor(() =>
+      expect(router.currentRoute.value.query).toEqual({ category: "vehicle" }),
+    );
   });
 
   it("groups the rocks by verdict", async () => {

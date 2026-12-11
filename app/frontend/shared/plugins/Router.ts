@@ -85,6 +85,9 @@ export const setupRouter = (options: FyRouterOptions) => {
         // page may well have one and it was already scrolled to.
         if (sameApartFromModalQuery(to, from)) {
           resolve(false);
+        } else if (to.meta.keepsScroll && to.path === from.path) {
+          // The page writes what is set on it into its own address.
+          resolve(false);
         } else if (to.hash) {
           resolve({ el: to.hash, behavior: "smooth" });
         } else if (savedPosition) {
