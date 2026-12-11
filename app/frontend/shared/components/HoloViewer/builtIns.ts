@@ -84,6 +84,7 @@ export const markBuiltIns = (scene: Object3D, builtIns: HoloBuiltIn[]) => {
           depthTest: false,
           depthWrite: false,
           side: DoubleSide,
+          forceSinglePass: true,
         }),
       );
       mark.userData.overlay = true;

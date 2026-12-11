@@ -47,6 +47,7 @@ const meshMaterial = (
 ) =>
   new ShaderMaterial({
     side: DoubleSide,
+    forceSinglePass: true,
     transparent: true,
     depthWrite: false,
     blending: AdditiveBlending,

@@ -164,8 +164,9 @@ type Props = {
   hologram?: boolean;
   // Drawn only when something changes rather than every frame, for a holo
   // that mostly stands still. Set once: the renderer cannot switch modes once
-  // it runs.
-  onDemand?: boolean;
+  // it runs. Not `onDemand`: Vue takes an `on-` attribute for a listener, and
+  // an async wrapper drops it.
+  renderOnDemand?: boolean;
   // Mounted parts answer the pointer: hovered and clicked by their mount's id.
   pickable?: boolean;
   // Turned only about its upright axis, without zoom, until shown full
@@ -210,7 +211,7 @@ const props = withDefaults(defineProps<Props>(), {
   elevation: undefined,
   contain: false,
   hologram: false,
-  onDemand: false,
+  renderOnDemand: false,
   pickable: false,
   turntable: false,
   containPadding: 1.35,
@@ -567,7 +568,7 @@ const lightPosition = ref<[x: number, y: number, z: number]>([100, 100, 100]);
 
 // The renderer's mode, fixed as it mounts: switched while running from on
 // demand to always, it never draws again.
-const renderMode = props.onDemand ? "on-demand" : "always";
+const renderMode = props.renderOnDemand ? "on-demand" : "always";
 
 const canvas = ref<{
   context?: { renderer?: { invalidate: () => void } };

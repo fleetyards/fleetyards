@@ -293,7 +293,7 @@ onBeforeUnmount(() => {
       contain-align="end"
       contain
       hologram
-      on-demand
+      render-on-demand
       :pickable="pickable"
       @unavailable="unavailable = true"
       @loaded="loaded = true"

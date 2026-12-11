@@ -163,6 +163,10 @@ const props = withDefaults(defineProps<Props>(), {
 // rather than handing every mesh a fresh pair and leaving the old ones on the
 // GPU.
 const side = props.mobile ? FrontSide : DoubleSide;
+// Both faces in one go: three draws a see-through two-sided material twice and
+// works its shader out afresh for each, every frame, which kept a loadout's
+// hundreds of parts at full CPU while the holo turned.
+const sides = { side, forceSinglePass: true };
 // A hologram has no shine: a highlight that follows the eye would brighten a
 // part from one angle and not another.
 const MaterialClass =
@@ -176,7 +180,7 @@ const hologramLook = props.hologram
 
 const material = new MaterialClass({
   color: props.color,
-  side,
+  ...sides,
   ...hologramLook,
 });
 
@@ -188,7 +192,7 @@ const MODULE_HULL_HIGHLIGHT_OPACITY = 0.38;
 
 const moduleMaterial = new MaterialClass({
   color: MODULE_COLOR,
-  side,
+  ...sides,
   ...hologramLook,
   ...(props.hologram ? { opacity: MODULE_HULL_OPACITY, depthTest: false } : {}),
 });
@@ -284,7 +288,7 @@ const wireLook = { transparent: true, depthWrite: false };
 // so the surface and its edges drawn at that depth still pass.
 const depthMaterial = new MeshBasicMaterial({
   colorWrite: false,
-  side,
+  ...sides,
   polygonOffset: true,
   polygonOffsetFactor: 1,
   polygonOffsetUnits: 1,
@@ -311,7 +315,7 @@ const moduleWireMaterial = new LineBasicMaterial({
 const INTERIOR_OPACITY = 0.25;
 const interiorMaterial = new MaterialClass({
   color: props.color,
-  side,
+  ...sides,
   transparent: true,
   opacity: INTERIOR_OPACITY,
   depthTest: false,
@@ -343,7 +347,7 @@ const windowMaterial = new MaterialClass({
   color: props.windowColor,
   opacity: 0.8,
   transparent: true,
-  side,
+  ...sides,
   ...(props.hologram ? { depthWrite: false } : {}),
 });
 
@@ -517,7 +521,7 @@ const overlayFor = (body: Mesh) => {
       opacity: 0,
       depthTest: false,
       depthWrite: false,
-      side,
+      ...sides,
     }),
   );
   // Marked so a later walk leaves it alone.

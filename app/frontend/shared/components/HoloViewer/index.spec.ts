@@ -1,6 +1,7 @@
 import { mountWithDefaults } from "@/shared/utils/TestUtils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { h } from "vue";
+import { flushPromises } from "@vue/test-utils";
+import { defineAsyncComponent, defineComponent, h } from "vue";
 
 const webglAvailable = vi.hoisted(() => vi.fn(() => true));
 
@@ -88,6 +89,27 @@ describe("HoloViewer", () => {
       .trigger("click");
 
     expect(wrapper.find("[data-test='canvas']").exists()).toBe(true);
+  });
+
+  it("draws on demand when loaded as the pages load it", async () => {
+    setViewport(false);
+    const AsyncHoloViewer = defineAsyncComponent(() =>
+      Promise.resolve(HoloViewer),
+    );
+    const Page = defineComponent({
+      render: () =>
+        h(AsyncHoloViewer, {
+          models: [{ path: "/holo.gltf", length: 20, size: MB }],
+          "render-on-demand": "",
+        }),
+    });
+
+    const wrapper = await mountWithDefaults(Page);
+    await flushPromises();
+
+    expect(wrapper.find("[data-test='canvas']").attributes("render-mode")).toBe(
+      "on-demand",
+    );
   });
 
   it("loads a holo under the limit straight away", async () => {

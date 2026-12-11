@@ -242,6 +242,7 @@ export const buildBackdrop = (
           transparent: true,
           toneMapped: false,
           side: DoubleSide,
+          forceSinglePass: true,
         }),
       );
       panel.position.y = PANEL_HEIGHT / 2 + 0.25;
@@ -258,6 +259,7 @@ export const buildBackdrop = (
           depthWrite: false,
           toneMapped: false,
           side: DoubleSide,
+          forceSinglePass: true,
         }),
       );
       halo.position.set(0, PANEL_HEIGHT / 2 + 0.25, -0.05);
