@@ -7,6 +7,7 @@ export default {
 <script lang="ts" setup>
 import Heading from "@/shared/components/base/Heading/index.vue";
 import ModelPickerSelect from "@/frontend/components/Models/PickerSelect/index.vue";
+import ToolsShareBtn from "@/frontend/components/Tools/ShareBtn/index.vue";
 import PaintBooth from "@/frontend/components/PaintBooth/index.vue";
 import { useModel } from "@/services/fyApi";
 import { useI18n } from "@/shared/composables/useI18n";
@@ -20,7 +21,9 @@ const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 
-useSavedQuery(() => pickQuery(route.query, ["ship", "paint"]));
+const pageQuery = computed(() => pickQuery(route.query, ["ship", "paint"]));
+
+useSavedQuery(() => pageQuery.value);
 
 const queryValue = (key: string) => {
   const value = [route.query[key]].flat()[0];
@@ -91,6 +94,7 @@ const shownModel = computed(() => (shipSlug.value ? model.value : undefined));
           class="paint-booth-page__picker"
           @update:model-value="pickShip"
         />
+        <ToolsShareBtn :query="pageQuery" />
       </template>
     </PaintBooth>
     <div v-else class="paint-booth-page__empty" data-test="paint-booth-empty">

@@ -16,6 +16,8 @@ import {
   type ListFilterFields,
 } from "@/shared/utils/SavedFilters";
 import RowsSkeleton from "@/shared/components/RowsSkeleton/index.vue";
+import ToolsShareBtn from "@/frontend/components/Tools/ShareBtn/index.vue";
+import ToolsIntro from "@/frontend/components/Tools/Intro/index.vue";
 import RunBar from "@/frontend/components/TradeRoutes/RunBar/index.vue";
 import BestRun from "@/frontend/components/TradeRoutes/BestRun/index.vue";
 import RunRow from "@/frontend/components/TradeRoutes/RunRow/index.vue";
@@ -49,6 +51,10 @@ useSavedQuery(() =>
   origin.value
     ? undefined
     : pickQuery(route.query, [...SAVED_FIELDS.keys, ...SAVED_SORT_KEYS]),
+);
+
+const shareQuery = computed(() =>
+  pickQuery(route.query, [...SAVED_FIELDS.keys, ...SAVED_SORT_KEYS, "origin"]),
 );
 
 const applySaved = async (to: RouteLocationRaw) => {
@@ -219,14 +225,17 @@ onUnmounted(() => {
 <template>
   <Heading hero>{{ t(`headlines.${route.meta.title}`) }}</Heading>
 
-  <div class="trade-routes__head">
+  <ToolsIntro>
     <p class="trade-routes__intro">{{ t("labels.tradeRoutes.intro") }}</p>
-    <SavedFilters
-      :fields="SAVED_FIELDS"
-      :current-query="route.query"
-      :navigate="applySaved"
-    />
-  </div>
+    <template #actions>
+      <SavedFilters
+        :fields="SAVED_FIELDS"
+        :current-query="route.query"
+        :navigate="applySaved"
+      />
+      <ToolsShareBtn :query="shareQuery" />
+    </template>
+  </ToolsIntro>
 
   <div class="trade-routes">
     <RunBar :ship="ship" @pick-ship="openPicker" />
@@ -368,13 +377,6 @@ onUnmounted(() => {
 </template>
 
 <style lang="scss" scoped>
-.trade-routes__head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-}
-
 .trade-routes__intro {
   max-width: 640px;
   color: var(--color-text-dim, #959595);

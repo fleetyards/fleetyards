@@ -7,6 +7,7 @@ export default {
 <script lang="ts" setup>
 import type { LocationQuery, RouteLocationRaw } from "vue-router";
 import Heading from "@/shared/components/base/Heading/index.vue";
+import ToolsShareBtn from "@/frontend/components/Tools/ShareBtn/index.vue";
 import CargoGridsModelsSearch from "@/frontend/components/CargoGrids/Models/Search/index.vue";
 import CargoGridViewer from "@/frontend/components/CargoGridViewer/index.vue";
 import {
@@ -415,6 +416,7 @@ const resetFilters = () => {
             :current-query="pageQuery"
             :navigate="applySaved"
           />
+          <ToolsShareBtn :query="pageQuery" />
           <Btn
             v-if="selectedSlugs.length > 0 || cargoSets.length > 0"
             v-tooltip="t('actions.reset')"

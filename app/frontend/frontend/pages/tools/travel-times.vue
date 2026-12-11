@@ -15,6 +15,7 @@ import Chip from "@/shared/components/base/Chip/index.vue";
 import { ChipStatesEnum } from "@/shared/components/base/Chip/types";
 import { useI18n } from "@/shared/composables/useI18n";
 import { useFilters } from "@/shared/composables/useFilters";
+import { pickQuery, SAVED_SORT_KEYS } from "@/shared/utils/SavedFilters";
 import FormInput from "@/shared/components/base/FormInput/index.vue";
 import FilteredList from "@/shared/components/FilteredList/index.vue";
 import BaseTable from "@/shared/components/base/Table/index.vue";
@@ -22,6 +23,8 @@ import {
   type BaseTableCol,
   BaseTableColAlignmentEnum,
 } from "@/shared/components/base/Table/types";
+import ToolsShareBtn from "@/frontend/components/Tools/ShareBtn/index.vue";
+import ToolsIntro from "@/frontend/components/Tools/Intro/index.vue";
 import TravelTime from "@/frontend/components/TravelTime/index.vue";
 import CatalogueItemPopover from "@/frontend/components/CatalogueItemPopover/index.vue";
 import CartAddToCart from "@/frontend/components/Cart/AddToCart/index.vue";
@@ -60,6 +63,10 @@ const DEFAULT_DISTANCE = 20;
 const DEFAULT_SORT = "travel_time asc";
 
 const { filters, filter } = useFilters<TravelTimesFilters>();
+
+const shareQuery = computed(() =>
+  pickQuery(route.query, ["distance", "size", "grade", ...SAVED_SORT_KEYS]),
+);
 
 const numberList = (value?: string) =>
   (value || "")
@@ -356,9 +363,14 @@ const columns = computed<BaseTableCol<Component>[]>(() => {
 <template>
   <Heading hero>{{ t(`headlines.${route.meta.title}`) }}</Heading>
 
-  <p class="travel-times__intro">
-    {{ t("labels.travelTimes.intro") }}
-  </p>
+  <ToolsIntro>
+    <p class="travel-times__intro">
+      {{ t("labels.travelTimes.intro") }}
+    </p>
+    <template #actions>
+      <ToolsShareBtn :query="shareQuery" />
+    </template>
+  </ToolsIntro>
 
   <div class="row">
     <div class="col-12 col-md-4">

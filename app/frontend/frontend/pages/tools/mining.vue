@@ -6,6 +6,8 @@ export default {
 
 <script lang="ts" setup>
 import debounce from "lodash.debounce";
+import ToolsShareBtn from "@/frontend/components/Tools/ShareBtn/index.vue";
+import ToolsIntro from "@/frontend/components/Tools/Intro/index.vue";
 import AsyncData from "@/shared/components/AsyncData.vue";
 import Btn from "@/shared/components/base/Btn/index.vue";
 import BtnGroup from "@/shared/components/base/BtnGroup/index.vue";
@@ -324,7 +326,12 @@ const resistanceMarks = (value: number) =>
 
 <template>
   <Heading>{{ t("headlines.tools.miningReach") }}</Heading>
-  <p class="mining-reach__intro">{{ t("labels.miningReach.intro") }}</p>
+  <ToolsIntro>
+    <p class="mining-reach__intro">{{ t("labels.miningReach.intro") }}</p>
+    <template #actions>
+      <ToolsShareBtn :query="pageQuery" />
+    </template>
+  </ToolsIntro>
 
   <AsyncData :async-status="asyncStatus">
     <template #resolved>
