@@ -225,6 +225,7 @@
       },
       "winner": {
         "title": "Gewinner",
+        "watchDraw": "Ziehung ansehen",
         "pending": "%{username} hat gewonnen und hat bis %{date} Zeit, den Geschenkcode abzuholen.",
         "claimed": "%{username} hat gewonnen und den Geschenkcode abgeholt.",
         "forfeited": "Nicht rechtzeitig abgeholt",

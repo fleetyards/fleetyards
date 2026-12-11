@@ -225,6 +225,7 @@
       },
       "winner": {
         "title": "Ganador",
+        "watchDraw": "Ver el sorteo",
         "pending": "%{username} ha ganado y tiene hasta el %{date} para reclamar el código de regalo.",
         "claimed": "%{username} ha ganado y ha reclamado el código de regalo.",
         "forfeited": "No lo reclamó a tiempo",

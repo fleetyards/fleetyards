@@ -225,6 +225,7 @@
       },
       "winner": {
         "title": "Winner",
+        "watchDraw": "Watch the draw",
         "pending": "%{username} won and has until %{date} to claim the gift code.",
         "claimed": "%{username} won and claimed the gift code.",
         "forfeited": "Did not claim in time",
