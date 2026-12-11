@@ -8,6 +8,56 @@ class InventoryTest < ActiveSupport::TestCase
     @inventory = create(:inventory, holder: @user, name: "Area 18 Locker")
   end
 
+  test "takes a capacity" do
+    @inventory.update!(capacity_scu: 500)
+
+    assert_equal 500, @inventory.reload.capacity_scu
+
+    @inventory.update!(capacity_scu: nil)
+
+    assert_nil @inventory.reload.capacity_scu
+  end
+
+  test "holds what fits in the room it is kept in, whatever capacity it was given" do
+    @inventory.update!(capacity_scu: 500, dimensions: {x: 10, y: 7.5, z: 5})
+
+    assert_equal({x: 10.0, y: 7.5, z: 5.0}, @inventory.reload.dimensions)
+    assert_equal 8 * 6 * 4, @inventory.capacity_scu
+
+    @inventory.update!(dimensions: {x: 8.75, y: 3.7, z: 1.25})
+
+    assert_equal 7 * 2 * 1, @inventory.reload.capacity_scu
+  end
+
+  test "refuses a room with a side shorter than one SCU" do
+    @inventory.dimensions = {x: 10, y: 1, z: 5}
+
+    assert_not @inventory.valid?
+    assert_includes @inventory.errors.attribute_names, :dimension_y
+  end
+
+  test "wants all three of a room's measures or none" do
+    @inventory.dimension_x = 10
+
+    assert_not @inventory.valid?
+    assert_includes @inventory.errors.attribute_names, :dimension_y
+  end
+
+  test "refuses a capacity that is not a whole positive number" do
+    [0, -5, 2.5].each do |capacity_scu|
+      @inventory.capacity_scu = capacity_scu
+
+      assert_not @inventory.valid?, capacity_scu.inspect
+    end
+  end
+
+  test "leaves a ship's inventory to its ship's hold" do
+    inventory = build(:inventory, holder: @user, vehicle: create(:vehicle, user: @user), capacity_scu: 100)
+
+    assert_not inventory.valid?
+    assert_includes inventory.errors.attribute_names, :capacity_scu
+  end
+
   test "generates a slug from the name" do
     assert_equal "area-18-locker", @inventory.slug
   end

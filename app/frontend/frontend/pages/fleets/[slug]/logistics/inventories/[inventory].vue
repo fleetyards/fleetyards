@@ -31,6 +31,7 @@ import { useInventoryDestroy } from "@/frontend/composables/useInventoryDestroy"
 import { useAppNotifications } from "@/shared/composables/useAppNotifications";
 import MemberName from "@/frontend/components/Fleets/MemberName/index.vue";
 import InventoryItemFilterForm from "@/frontend/components/Logistics/InventoryItemFilterForm/index.vue";
+import InventoryCargoGrid from "@/frontend/components/Logistics/InventoryCargoGrid/index.vue";
 import InventoryLedgerTables from "@/frontend/components/Logistics/InventoryLedgerTables/index.vue";
 import { useInventoryItemFilters } from "@/frontend/composables/useInventoryItemFilters";
 import { useInventoryStockList } from "@/frontend/composables/useInventoryStockList";
@@ -56,7 +57,7 @@ const comlink = useComlink();
 const fleetSlug = computed(() => props.fleet.slug);
 const inventorySlug = computed(() => route.params.inventory as string);
 
-const { activeTab } = useLedgerTab();
+const { activeTab } = useLedgerTab(["grid"]);
 
 const {
   data: inventory,
@@ -124,7 +125,7 @@ const itemsList = computed<FleetInventoryItem[]>(
 );
 
 const activeRecords = computed<(FleetInventoryItem | InventoryStockRecord)[]>(
-  () => (activeTab.value === "stock" ? stockRecords.value : itemsList.value),
+  () => (activeTab.value === "log" ? itemsList.value : stockRecords.value),
 );
 
 const canManageInventory = computed(
@@ -376,7 +377,7 @@ const crumbs = computed<Crumb[]>(() => [
           name="inventory-items"
           :records="activeRecords"
           :async-status="logAsyncStatus"
-          :hide-loading="activeTab === 'stock'"
+          :hide-loading="activeTab !== 'log'"
           :hide-empty="true"
           placeholders
           :is-filter-selected="isFilterSelected"
@@ -396,6 +397,15 @@ const crumbs = computed<Crumb[]>(() => [
                 {{ t("labels.logistics.stockView") }}
               </Btn>
               <Btn
+                :active="activeTab === 'grid'"
+                mobile-icon-only
+                data-test="inventory-grid-view"
+                @click="activeTab = 'grid'"
+              >
+                <i class="fa-duotone fa-cube" />
+                {{ t("labels.logistics.gridView") }}
+              </Btn>
+              <Btn
                 :active="activeTab === 'log'"
                 mobile-icon-only
                 @click="activeTab = 'log'"
@@ -405,7 +415,7 @@ const crumbs = computed<Crumb[]>(() => [
               </Btn>
             </BtnGroup>
             <Btn
-              v-if="activeTab === 'stock'"
+              v-if="activeTab !== 'log'"
               :active="heldByMe"
               mobile-icon-only
               data-test="stock-held-by-me"
@@ -417,7 +427,15 @@ const crumbs = computed<Crumb[]>(() => [
           </template>
 
           <template #default>
+            <InventoryCargoGrid
+              v-if="activeTab === 'grid'"
+              :records="stockRecords"
+              :loading="stockLoading"
+              :capacity-scu="inventory?.capacityScu"
+              :dimensions="inventory?.dimensions"
+            />
             <InventoryLedgerTables
+              v-else
               :active-tab="activeTab"
               :stock-records="stockRecords"
               :log-records="itemsList"

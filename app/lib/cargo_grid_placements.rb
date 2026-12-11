@@ -6,30 +6,45 @@
 # loadout preview serves its grids with. A hold carries the quaternion as its
 # `orientation`, since its `rotation` once meant degrees.
 #
-# The cargo grid tool lays holds out on a floor, so it can only draw a grid
-# that stands upright and is turned by a quarter about the vertical. A parent
-# with any other grid is placed not at all, since one laid out half by the
-# export and half by the tool would overlap.
+# A parent with any grid the export does not fully place is placed not at
+# all, since one laid out half by the export and half by the tool would
+# overlap.
 class CargoGridPlacements
-  # Radians a grid's turn may stray from a quarter and still count as one.
-  TOLERANCE = 0.02
-
   def self.call(grids) = new(grids).call
 
   def initialize(grids)
     @grids = Array(grids)
   end
 
-  # {hold name => {"position" => [x, y, z], "orientation" => [x, y, z, w], "size" => [x, y, z]}}
+  # {hold name => [{"position" => [x, y, z], "orientation" => [x, y, z, w], "size" => [x, y, z]}, ...]}
+  #
+  # Names are lower-cased, as the loader writes the holds' names, and each lists
+  # the grids carrying it in the export's order: a ship whose grids share one
+  # name -- the Hull C's eight `Hardpoint_Cargo` -- pairs the holds of that
+  # name with them one by one. Grids sharing a name are the same item, so which
+  # hold lands on which of them changes nothing.
   def call
     placements = @grids.map { |grid| placement(grid) }
     return {} if placements.empty? || placements.any?(&:nil?)
 
-    # A grid on a nested port answers to its own name too, unless a grid at
-    # the top carries that name: those come last, so theirs stands.
-    names = placements.sort_by { |grid, _| nested_name(grid) ? 0 : 1 }.to_h { |grid, placed| [grid["name"], placed] }
-    placements.each { |grid, placed| names[nested_name(grid)] = placed if nested_name(grid) }
-    names
+    top = {}
+    nested_own = {}
+    nested = {}
+
+    placements.each do |grid, placed|
+      name = grid["name"].downcase
+
+      if (nested_name = nested_name(grid))
+        (nested_own[name] ||= []) << placed
+        (nested[nested_name] ||= []) << placed
+      else
+        (top[name] ||= []) << placed
+      end
+    end
+
+    # A grid on a nested port answers to its own name too, unless a grid at the
+    # top carries that name.
+    nested_own.merge(nested).merge(top)
   end
 
   private def placement(grid)
@@ -38,21 +53,9 @@ class CargoGridPlacements
     position = grid["position"]
     rotation = grid["rotation"]
     return unless numbers?(position, 3) && numbers?(rotation, 4)
-    return unless upright_quarter?(*rotation)
 
     size = grid["size"]
     [grid, {"position" => position, "orientation" => rotation, "size" => (size if numbers?(size, 3))}]
-  end
-
-  # Tilted when the quaternion turns about more than the vertical; otherwise
-  # its turn about the vertical has to land on a quarter.
-  private def upright_quarter?(qx, qy, qz, qw)
-    return false if qx.abs > TOLERANCE || qz.abs > TOLERANCE
-
-    turn = 2 * Math.atan2(qy, qw)
-    quarter = Math::PI / 2
-
-    (turn - (turn / quarter).round * quarter).abs <= TOLERANCE
   end
 
   private def numbers?(value, size)
@@ -65,6 +68,6 @@ class CargoGridPlacements
   # which, so a nested grid answers to both.
   private def nested_name(grid)
     parent = grid["parentPort"]
-    "#{parent}-#{grid["name"]}" if parent.is_a?(String) && parent.present?
+    "#{parent}-#{grid["name"]}".downcase if parent.is_a?(String) && parent.present?
   end
 end

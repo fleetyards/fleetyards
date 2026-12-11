@@ -3,6 +3,7 @@
 class Inventory < ApplicationRecord
   include ActiveStorageVariants
   include InventoryStock
+  include InventoryCapacity
 
   has_paper_trail on: ::VersionedItem::RECORDED_EVENTS
 

@@ -3564,7 +3564,8 @@
         "addShip": "添加飞船",
         "searchShip": "搜索要添加的飞船…",
         "removeShip": "Remove",
-        "autoFillShip": "Auto-fill",
+        "fillHold": "装满货舱",
+        "details": "详情",
         "load": {
           "title": "货物",
           "add": "添加货物",
@@ -4066,6 +4067,23 @@
         },
         "stockView": "Current Stock",
         "logView": "Transaction Log",
+        "gridView": "3D 视图",
+        "capacity": {
+          "title": "容量",
+          "hint": "可选。填写最大容量，或填写空间的长、宽、高：3D 视图会将库存装入该空间，并据此计算容量。",
+          "fromRoom": "根据空间尺寸计算",
+          "scu": "最多容纳",
+          "dimensionX": "长度",
+          "dimensionY": "宽度",
+          "dimensionZ": "高度"
+        },
+        "grid": {
+          "gear": "装备",
+          "empty": "这里没有已知尺寸的物品",
+          "partial": "内容过多，仅显示 %{total} SCU 中的 %{drawn} SCU",
+          "used": "已用 %{used} / %{capacity} SCU",
+          "over": "超出容量 %{over} SCU"
+        },
         "holder": "持有人",
         "unassigned": "未分配",
         "heldByMe": "我持有的",

@@ -13,12 +13,18 @@ export type LedgerTab = "stock" | "log";
  * filter and came back a 400. `useFilters` knows the view-state keys now and
  * drops them, which is what makes this safe.
  */
-export const useLedgerTab = () => {
+export const useLedgerTab = <Extra extends string = never>(
+  // The views this page offers beside the two every ledger has.
+  extra: readonly Extra[] = [],
+) => {
   const route = useRoute();
   const router = useRouter();
 
-  const activeTab = computed<LedgerTab>({
-    get: () => (route.query.tab === "log" ? "log" : "stock"),
+  const activeTab = computed<LedgerTab | Extra>({
+    get: () =>
+      route.query.tab === "log"
+        ? "log"
+        : (extra.find((tab) => tab === route.query.tab) ?? "stock"),
     set: (tab) => {
       if (activeTab.value === tab) return;
 
@@ -27,10 +33,10 @@ export const useLedgerTab = () => {
       // the log is not page three of the stock.
       delete query.page;
 
-      if (tab === "log") {
-        query.tab = "log";
-      } else {
+      if (tab === "stock") {
         delete query.tab;
+      } else {
+        query.tab = tab;
       }
 
       void router.push({ query });

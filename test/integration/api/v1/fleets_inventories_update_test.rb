@@ -57,6 +57,17 @@ class Api::V1::FleetsInventoriesUpdateTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "PUT /fleets/:slug/inventories/:slug sets how much the inventory holds and the room it is in" do
+    sign_in @admin
+
+    assert_api_response :put, 200,
+      path_params: {fleetSlug: @fleet.slug, slug: @inventory.slug},
+      body: {dimensions: {x: 20, y: 10, z: 7.5}} do
+      assert_equal 16 * 8 * 6, parsed_body["capacityScu"]
+      assert_equal({"x" => 20.0, "y" => 10.0, "z" => 7.5}, parsed_body["dimensions"])
+    end
+  end
+
   # The picture somebody picked, held next to the attachment rather than as one:
   # the art it names ships with the app, not with the record.
   test "PUT /fleets/:slug/inventories/:slug records the picture that was picked" do

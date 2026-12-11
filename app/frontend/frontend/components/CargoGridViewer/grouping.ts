@@ -106,13 +106,14 @@ export function groupCargoHolds(holds: CargoHold[]): CargoHoldGroup[] {
   const frames = new Map<string, number[]>();
   const loose: number[] = [];
 
-  // The same module fitted twice repeats its holds: each copy is a frame of
-  // its own, told apart by how often a hold's name has come up in it.
+  // The same module fitted twice repeats its holds where they were: each copy
+  // is a frame of its own, told apart by how often a hold has come up in the
+  // same place. Holds that only share a name -- the Hull C's -- sit apart.
   const seen = new Map<string, number>();
 
   holds.forEach((hold, index) => {
     if (hold.placedIn && holdPlacement(hold)) {
-      const name = `${hold.placedIn}:${hold.name ?? index}`;
+      const name = `${hold.placedIn}:${hold.name ?? index}@${hold.position?.join(",")}`;
       const copy = seen.get(name) ?? 0;
       seen.set(name, copy + 1);
 

@@ -77,6 +77,6 @@ class FleetInventoryPolicy < FleetBasePolicy
 
   params_filter do |params|
     params.permit(:name, :description, :managed_by, :visibility, :location, :location_id, :image, :image_preset,
-      fleet_squadron_ids: [])
+      :capacity_scu, :dimensions, fleet_squadron_ids: [], dimensions: %i[x y z])
   end
 end

@@ -40,6 +40,8 @@ export type InventoryStockRecord = {
   qualityMin?: number | null;
   qualityMax?: number | null;
   netQuantity: number;
+  // How much of a hold it fills, where anything has measured it.
+  volumeScu?: number | null;
   inventory?: InventoryReference;
   // Present where every entry in the row names the same catalogue record.
   item?: {

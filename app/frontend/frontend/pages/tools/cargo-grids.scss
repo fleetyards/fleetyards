@@ -1,7 +1,9 @@
 .cargo-grids-page {
   &__viewer {
-    .cargo-grid-viewer {
-      height: calc(100dvh - 200px);
+    @media (width > $desktop-breakpoint) {
+      .cargo-grid-viewer {
+        height: calc(100dvh - 200px);
+      }
     }
   }
 }

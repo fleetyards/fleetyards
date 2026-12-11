@@ -577,7 +577,8 @@
         "tooLarge": "Dieses 3D-Modell ist %{size} MB groß und könnte für dieses Gerät zu groß sein."
       },
       "cargoGridViewer": {
-        "confirmReset": "Möchtest du wirklich alle Schiffe und Container-Einstellungen zurücksetzen?"
+        "confirmReset": "Möchtest du wirklich alle Schiffe und Container-Einstellungen zurücksetzen?",
+        "confirmFill": "Laderaum füllen? Das ersetzt die eingegebene Fracht."
       },
       "confirm": {
         "vehicleLoadout": {
@@ -867,6 +868,7 @@
           }
         },
         "inventory": {
+          "roomIncomplete": "Alle drei Maße angeben oder keines",
           "create": {
             "success": "Inventory created.",
             "failure": "Could not create inventory."

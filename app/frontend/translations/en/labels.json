@@ -3567,7 +3567,8 @@
         "addShip": "Add Ship",
         "searchShip": "Search a ship to add…",
         "removeShip": "Remove",
-        "autoFillShip": "Auto-fill",
+        "fillHold": "Fill hold",
+        "details": "Details",
         "load": {
           "title": "Cargo",
           "add": "Add cargo",
@@ -4083,6 +4084,23 @@
         },
         "stockView": "Current Stock",
         "logView": "Transaction Log",
+        "gridView": "3D View",
+        "capacity": {
+          "title": "Capacity",
+          "hint": "Optional. Give either how much it holds, or the room's length, width and height: the 3D view then packs the stock into that room, and the capacity follows from it.",
+          "fromRoom": "Worked out from the room's size",
+          "scu": "Holds at most",
+          "dimensionX": "Length",
+          "dimensionY": "Width",
+          "dimensionZ": "Height"
+        },
+        "grid": {
+          "gear": "Gear",
+          "empty": "Nothing here has a size to draw",
+          "partial": "Too much to draw: showing %{drawn} of %{total} SCU",
+          "used": "%{used} of %{capacity} SCU used",
+          "over": "%{over} SCU more than it holds"
+        },
         "holder": "Held by",
         "unassigned": "Unassigned",
         "heldByMe": "Held by me",

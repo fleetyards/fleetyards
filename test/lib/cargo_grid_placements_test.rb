@@ -16,20 +16,40 @@ class CargoGridPlacementsTest < ActiveSupport::TestCase
       grid("nose", position: [-0.01, -0.8, -43.74], rotation: STRAIGHT, size: [6.25, 3.75, 5.0])
     ])
 
-    assert_equal({"position" => [0.625, -0.25, -2.625], "orientation" => QUARTER, "size" => [5.0, 5.0, 7.5]}, placements["module"])
-    assert_equal STRAIGHT, placements["nose"]["orientation"]
+    assert_equal [{"position" => [0.625, -0.25, -2.625], "orientation" => QUARTER, "size" => [5.0, 5.0, 7.5]}], placements["module"]
+    assert_equal STRAIGHT, placements["nose"].first["orientation"]
   end
 
-  test "places nothing when a grid is tilted or turned by less than a quarter" do
-    tilted = [Math.sqrt(0.5), 0.0, 0.0, Math.sqrt(0.5)]
+  # The Hull C's grids stand on their sides around its spine, the Hull B's at
+  # an eighth of a turn.
+  test "places a grid however it is turned" do
+    tilted = [0.5, 0.5, 0.5, 0.5]
     eighth = [0.0, Math.sin(Math::PI / 8), 0.0, Math.cos(Math::PI / 8)]
 
-    [tilted, eighth].each do |rotation|
-      assert_empty CargoGridPlacements.call([
-        grid("module", position: [0.0, 0.0, 0.0]),
-        grid("odd", position: [0.0, 0.0, 10.0], rotation:)
-      ])
-    end
+    placements = CargoGridPlacements.call([
+      grid("tilted", position: [0.0, 13.72, 9.41], rotation: tilted),
+      grid("eighth", position: [4.11, 2.58, 20.29], rotation: eighth)
+    ])
+
+    assert_equal tilted, placements["tilted"].first["orientation"]
+    assert_equal eighth, placements["eighth"].first["orientation"]
+  end
+
+  test "lists the grids sharing a name in order, under the name the loader gives the hold" do
+    placements = CargoGridPlacements.call([
+      grid("Hardpoint_Cargo", position: [0.0, 13.72, 9.41]).merge("parentPort" => "hardpoint_cargo_strut_5"),
+      grid("Hardpoint_Cargo", position: [-14.49, -0.77, 9.41]).merge("parentPort" => "hardpoint_cargo_strut_6")
+    ])
+
+    assert_equal [[0.0, 13.72, 9.41], [-14.49, -0.77, 9.41]], placements["hardpoint_cargo"].pluck("position")
+    assert_equal [[-14.49, -0.77, 9.41]], placements["hardpoint_cargo_strut_6-hardpoint_cargo"].pluck("position")
+  end
+
+  test "places nothing when a grid has no turn" do
+    assert_empty CargoGridPlacements.call([
+      grid("module", position: [0.0, 0.0, 0.0]),
+      grid("odd", position: [0.0, 0.0, 10.0], rotation: [0.0, 0.0, 1.0])
+    ])
   end
 
   test "names a grid on a nested port by both names a hold may carry" do

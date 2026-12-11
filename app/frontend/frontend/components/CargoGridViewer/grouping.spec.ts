@@ -100,4 +100,19 @@ describe("groupCargoHolds", () => {
       [2, 3],
     ]);
   });
+
+  it("keeps holds that share a name but sit apart in one frame", () => {
+    // The Hull C: its arms carry eight grids named alike.
+    const holds = [0, 1, 2, 3].map((side) =>
+      hold("hardpoint_cargo", {
+        position: [side * 15, 0, 0],
+        orientation: [0.5, 0.5, 0.5, 0.5],
+        placedIn: "model/misc-hull-c",
+      }),
+    );
+
+    expect(groupCargoHolds(holds).map((group) => group.holdIndices)).toEqual([
+      [0, 1, 2, 3],
+    ]);
+  });
 });

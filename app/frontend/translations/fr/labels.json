@@ -3567,7 +3567,8 @@
         "addShip": "Ajouter un vaisseau",
         "searchShip": "Rechercher un vaisseau à ajouter…",
         "removeShip": "Remove",
-        "autoFillShip": "Auto-fill",
+        "fillHold": "Remplir la soute",
+        "details": "Détails",
         "load": {
           "title": "Cargaison",
           "add": "Ajouter une cargaison",
@@ -4069,6 +4070,23 @@
         },
         "stockView": "Current Stock",
         "logView": "Transaction Log",
+        "gridView": "Vue 3D",
+        "capacity": {
+          "title": "Capacité",
+          "hint": "Facultatif. Indiquez soit la capacité, soit la longueur, la largeur et la hauteur de l'espace : la vue 3D range alors le stock dans cet espace et en déduit la capacité.",
+          "fromRoom": "Calculée à partir de la taille de l'espace",
+          "scu": "Contient au plus",
+          "dimensionX": "Longueur",
+          "dimensionY": "Largeur",
+          "dimensionZ": "Hauteur"
+        },
+        "grid": {
+          "gear": "Équipement",
+          "empty": "Rien ici n’a de taille connue",
+          "partial": "Trop à afficher : %{drawn} SCU sur %{total} visibles",
+          "used": "%{used} SCU occupés sur %{capacity}",
+          "over": "%{over} SCU de plus que sa capacité"
+        },
         "holder": "Détenu par",
         "unassigned": "Non attribué",
         "heldByMe": "Détenu par moi",

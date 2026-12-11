@@ -55,6 +55,30 @@ class Api::V1::HangarInventoriesUpdateTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "PUT /hangar/inventories/:slug sets how much the inventory holds and the room it is in" do
+    sign_in @user
+
+    assert_api_response :put, 200,
+      path_params: {slug: @inventory.slug},
+      body: {capacityScu: 480, dimensions: {x: 10, y: 7.5, z: 5}} do
+      # What the room has space for, not what was sent.
+      assert_equal 192, parsed_body["capacityScu"]
+      assert_equal({"x" => 10.0, "y" => 7.5, "z" => 5.0}, parsed_body["dimensions"])
+    end
+  end
+
+  test "PUT /hangar/inventories/:slug clears the capacity and the room" do
+    @inventory.update!(capacity_scu: 480, dimensions: {x: 10, y: 7.5, z: 5})
+    sign_in @user
+
+    assert_api_response :put, 200,
+      path_params: {slug: @inventory.slug},
+      body: {capacityScu: nil, dimensions: nil} do
+      assert_nil parsed_body["capacityScu"]
+      assert_nil parsed_body["dimensions"]
+    end
+  end
+
   # The picture somebody picked, held next to the attachment rather than as one:
   # the art it names ships with the app, not with the record.
   test "PUT /hangar/inventories/:slug records the picture that was picked" do

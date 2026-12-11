@@ -31,16 +31,27 @@ import {
 } from "three";
 import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import Btn from "@/shared/components/base/Btn/index.vue";
+import Popover from "@/shared/components/Popover/index.vue";
+import { createReusableTemplate, useElementSize } from "@vueuse/core";
+import {
+  BtnSizesEnum,
+  BtnVariantsEnum,
+} from "@/shared/components/base/Btn/types";
 
 import { useI18n } from "@/shared/composables/useI18n";
 import { useMobile } from "@/shared/composables/useMobile";
 import { type CargoHoldGroup, groupCargoHolds } from "./grouping";
 import { holdPlacement } from "./placement";
+import { stackContainers } from "./stacking";
 import { isLowPowerDevice } from "@/shared/composables/useLowPowerDevice";
 import { buildHoldMarking, type HoldMarking } from "./holdMarking";
 import ModelLighting from "./ModelLighting/index.vue";
 import CargoGridViewerContainer from "./Container/index.vue";
 import { type ContainerLook } from "./containerLooks";
+import {
+  containerInstancesKey,
+  createContainerInstances,
+} from "./containerInstances";
 import { drawnAsModels, useContainerModels } from "./containerModels";
 import { useCargoContainers } from "@/frontend/composables/useCargoContainers";
 import {
@@ -78,7 +89,7 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const emit = defineEmits<{
-  autoFill: [shipIndex: number];
+  fillHold: [shipIndex: number];
 }>();
 
 const isMultiShipMode = computed(() => props.ships.length > 1);
@@ -100,6 +111,7 @@ type HoldLayout = {
   holdIndex: number;
   dimensions: [number, number, number];
   position: [number, number, number];
+  rotation: [number, number, number, number];
   containers: PlacedContainer[];
 };
 
@@ -119,12 +131,17 @@ type PackResult = {
 // 2D hold arrangement: find layout with minimum bounding volume
 type Placement = {
   hi: number;
+  // The corner and the reach of the hold's box along the floor (x, y) and up
+  // (z), in SCU.
   ox: number;
   oy: number;
   oz: number;
   gx: number;
   gy: number;
   gz: number;
+  // The cells along the hold's own length, width and height.
+  cells: { x: number; y: number; z: number };
+  rotation: [number, number, number, number];
 };
 type ArrangeResult = {
   boundingVolume: number;
@@ -135,6 +152,7 @@ type ArrangeResult = {
     hi: number;
     pos: [number, number, number];
     dims: [number, number, number];
+    rotation: [number, number, number, number];
     gridX: number;
     gridY: number;
     gridZ: number;
@@ -173,20 +191,24 @@ function placementsToResult(placements: Placement[]): ArrangeResult {
         (p.oy - minY + p.gz / 2) * SCU_UNIT,
         (p.oz - minZ + p.gy / 2) * SCU_UNIT,
       ] as [number, number, number],
-      dims: [p.gx * SCU_UNIT, p.gz * SCU_UNIT, p.gy * SCU_UNIT] as [
-        number,
-        number,
-        number,
-      ],
-      gridX: p.gx,
-      gridY: p.gy,
-      gridZ: p.gz,
+      dims: [
+        p.cells.x * SCU_UNIT,
+        p.cells.z * SCU_UNIT,
+        p.cells.y * SCU_UNIT,
+      ] as [number, number, number],
+      rotation: p.rotation,
+      gridX: p.cells.x,
+      gridY: p.cells.y,
+      gridZ: p.cells.z,
     })),
   };
 }
 
-// A group the hull export placed sits as it does in the ship; any other is set
-// out in a row, plainly not where its holds are.
+const UNTURNED: [number, number, number, number] = [0, 0, 0, 1];
+
+// A group the hull export placed sits as it does in the ship, each hold turned
+// as it is there; any other is set out in a row, plainly not where its holds
+// are.
 function arrangeHoldGroup(
   cargoHolds: CargoHold[],
   group: CargoHoldGroup,
@@ -202,18 +224,19 @@ function arrangeHoldGroup(
   });
 
   if (group.placed) {
-    // A hold turned a quarter about the vertical swaps its length and width.
     return placementsToResult(
       dims.map((d) => {
-        const { offset, turned } = holdPlacement(cargoHolds[d.hi])!;
+        const { centre, extent, rotation } = holdPlacement(cargoHolds[d.hi])!;
         return {
           hi: d.hi,
-          ox: offset.x / SCU_UNIT,
-          oy: offset.z / SCU_UNIT,
-          oz: offset.y / SCU_UNIT,
-          gx: turned ? d.y : d.x,
-          gy: turned ? d.x : d.y,
-          gz: d.z,
+          ox: (centre[0] - extent[0] / 2) / SCU_UNIT,
+          oy: (centre[1] - extent[1] / 2) / SCU_UNIT,
+          oz: (centre[2] - extent[2] / 2) / SCU_UNIT,
+          gx: extent[0] / SCU_UNIT,
+          gy: extent[2] / SCU_UNIT,
+          gz: extent[1] / SCU_UNIT,
+          cells: d,
+          rotation,
         };
       }),
     );
@@ -230,6 +253,8 @@ function arrangeHoldGroup(
         gx: d.x,
         gy: d.y,
         gz: d.z,
+        cells: d,
+        rotation: UNTURNED,
       };
       ox += d.x;
       return placement;
@@ -244,9 +269,23 @@ const isPreviewMode = computed(
     props.containerRequests.length > 0,
 );
 
-// Preview layout: render containers in a row without cargo holds
+// Containers that say what they are stand in stacks rather than in a row.
+const stacked = computed(() =>
+  isPreviewMode.value && props.containerRequests.some(({ label }) => label)
+    ? stackContainers(props.containerRequests)
+    : undefined,
+);
+
+// Preview layout: render containers without cargo holds
 const previewContainers = computed<PlacedContainer[]>(() => {
   if (!isPreviewMode.value) return [];
+
+  if (stacked.value) {
+    return stacked.value.containers.map((container) => ({
+      ...container,
+      color: containerColor(container.size),
+    }));
+  }
 
   const containers: PlacedContainer[] = [];
   let offsetX = 0;
@@ -384,7 +423,15 @@ const packResult = computed<PackResult>(() => {
     const holdLayouts: HoldLayout[] = [];
 
     for (const p of arrangement.positions) {
-      const { hi, pos: holdPos, dims: dims3d, gridX, gridY, gridZ } = p;
+      const {
+        hi,
+        pos: holdPos,
+        dims: dims3d,
+        rotation,
+        gridX,
+        gridY,
+        gridZ,
+      } = p;
 
       const hg: HoldGrid = {
         hold: props.cargoHolds[hi],
@@ -400,6 +447,7 @@ const packResult = computed<PackResult>(() => {
         holdIndex: hi,
         dimensions: dims3d,
         position: holdPos,
+        rotation,
         containers: [],
       };
       layoutsByIndex[hi] = layout;
@@ -512,9 +560,8 @@ function tryPlaceOne(
             }
           }
 
-          const turned = !!hold.placedIn && !!holdPlacement(hold)?.turned;
-          const cargoX = turned ? hold.dimensions.y : hold.dimensions.x;
-          const cargoY = turned ? hold.dimensions.x : hold.dimensions.y;
+          const cargoX = hold.dimensions.x;
+          const cargoY = hold.dimensions.y;
           const cargoZ = hold.dimensions.z;
 
           // Container dims in cargo space
@@ -628,7 +675,15 @@ function packSingleShip(
     const holdLayouts: HoldLayout[] = [];
 
     for (const p of arrangement.positions) {
-      const { hi, pos: holdPos, dims: dims3d, gridX, gridY, gridZ } = p;
+      const {
+        hi,
+        pos: holdPos,
+        dims: dims3d,
+        rotation,
+        gridX,
+        gridY,
+        gridZ,
+      } = p;
       const hg: HoldGrid = {
         hold: cargoHolds[hi],
         holdPosition: holdPos,
@@ -643,6 +698,7 @@ function packSingleShip(
         holdIndex: hi,
         dimensions: dims3d,
         position: holdPos,
+        rotation,
         containers: [],
       };
       layoutsByIndex[hi] = layout;
@@ -935,12 +991,19 @@ const {
 const onItsWay = (ship: number) =>
   webglSupported.value ? (airborne.value[ship] ?? 0) : 0;
 
+const containerInstances = createContainerInstances();
+provide(containerInstancesKey, containerInstances);
+onBeforeUnmount(() => containerInstances.dispose());
+
 const ContainerLoading = defineComponent({
   setup() {
     const { onBeforeRender } = useLoop();
     const { scene } = useTres();
 
-    onBeforeRender(({ delta }) => stepLoading(scene.value, delta));
+    onBeforeRender(({ delta }) => {
+      stepLoading(scene.value, delta);
+      containerInstances.update(scene.value);
+    });
 
     return () => null;
   },
@@ -990,13 +1053,28 @@ const sceneCenter = computed<[number, number, number]>(() => {
   return [0, g.maxY / 2, 0];
 });
 
+const canvasElement = ref<HTMLElement>();
+const { width: canvasWidth, height: canvasHeight } =
+  useElementSize(canvasElement);
+
+// The field of view is set upright, so a canvas taller than it is wide sees
+// less across than up and needs the camera further back. In tenths, so that a
+// phone's toolbar sliding away does not move the camera from under someone.
+const narrowness = computed(() => {
+  if (!canvasWidth.value || !canvasHeight.value) return 1;
+
+  const needed = (0.75 * canvasHeight.value) / canvasWidth.value;
+
+  return Math.max(1, Math.round(needed * 10) / 10);
+});
+
 const cameraPosition = computed<[number, number, number]>(() => {
   const g = previewGeometry.value || holdGeometry.value;
   if (!g) return [10, 10, 10];
 
   // Use diagonal of bounding box for distance, with FOV-aware scaling
   const diagonal = Math.sqrt(g.totalWidth ** 2 + g.maxY ** 2 + g.maxZ ** 2);
-  const distance = Math.max(diagonal * 2, 5);
+  const distance = Math.max(diagonal * 2, 5) * narrowness.value;
 
   return [-distance * 0.35, distance * 0.3, distance * 0.45];
 });
@@ -1162,6 +1240,41 @@ const notPlacedSCU = computed(() => {
   return total;
 });
 
+const hasStats = computed(
+  () =>
+    isMultiShipMode.value || !!props.cargoHolds.length || isPreviewMode.value,
+);
+
+// On a phone the stats fold down to a line per ship over the canvas, so the
+// canvas can take the whole screen, and open in a sheet from there.
+const [DefineStats, ReuseStats] = createReusableTemplate();
+
+const summaries = computed(() => {
+  if (isMultiShipMode.value) {
+    return multiShipPackResults.value.map((result) => ({
+      ship: result.shipIndex,
+      name: result.name,
+      color: result.color,
+      packed: result.packedSCU - onItsWay(result.shipIndex),
+      capacity: result.totalSCU,
+      overflow: result.notPlacedSCU > 0,
+    }));
+  }
+
+  if (isPreviewMode.value || !props.cargoHolds.length) return [];
+
+  return [
+    {
+      ship: 0,
+      name: props.ships[0]?.name,
+      color: singleShipColor.value,
+      packed: packedSCU.value - onItsWay(0),
+      capacity: totalSCU.value,
+      overflow: hasNotPlaced.value,
+    },
+  ];
+});
+
 // Snapshot camera position/target so they only update when the geometry
 // actually changes, not on every container re-pack (which would reset
 // the user's orbit).
@@ -1254,10 +1367,249 @@ const onDragEnd = (_shipIndex: number) => {
 <template>
   <div
     class="cargo-grid-viewer"
-    :class="{ 'cargo-grid-viewer--compact': compact }"
+    :class="{
+      'cargo-grid-viewer--compact': compact,
+      'cargo-grid-viewer--mobile': mobile,
+    }"
     data-test="cargo-grid-viewer"
   >
-    <div class="cargo-grid-viewer__canvas">
+    <DefineStats>
+      <!-- Single-ship stats -->
+      <div
+        v-if="!isMultiShipMode && (cargoHolds.length || isPreviewMode)"
+        class="cargo-grid-viewer__multi-stats"
+        data-test="cargo-grid-viewer-stats"
+      >
+        <div class="cargo-grid-viewer__ship-stats">
+          <div v-if="isPreviewMode" class="cargo-grid-viewer__stats">
+            <div class="cargo-grid-viewer__stat">
+              <span class="cargo-grid-viewer__stat-label">{{
+                t("labels.cargoGridViewer.totalCargo")
+              }}</span>
+              <span class="cargo-grid-viewer__stat-value"
+                >{{ previewTotalSCU }} SCU</span
+              >
+            </div>
+            <div
+              v-for="[size, quantity] in previewCounts"
+              :key="`preview-stat-${size}`"
+              class="cargo-grid-viewer__stat"
+            >
+              <span
+                class="cargo-grid-viewer__stat-color"
+                :style="{ backgroundColor: containerColor(Number(size)) }"
+              />
+              <span class="cargo-grid-viewer__stat-label">{{ size }} SCU</span>
+              <span class="cargo-grid-viewer__stat-value"
+                >&times;{{ quantity }}</span
+              >
+            </div>
+          </div>
+          <template v-else>
+            <div
+              v-if="ships.length === 1"
+              class="cargo-grid-viewer__ship-stats-header"
+            >
+              <span
+                class="cargo-grid-viewer__stat-color"
+                :style="{ backgroundColor: ships[0].color }"
+              />
+              <router-link
+                v-if="ships[0].route"
+                :to="ships[0].route"
+                class="cargo-grid-viewer__ship-stats-name"
+              >
+                {{ ships[0].name }}
+              </router-link>
+              <span v-else class="cargo-grid-viewer__ship-stats-name">
+                {{ ships[0].name }}
+              </span>
+              <Btn
+                :variant="mobile ? BtnVariantsEnum.BARE : undefined"
+                @click="emit('fillHold', 0)"
+              >
+                {{ t("labels.cargoGridViewer.fillHold") }}
+              </Btn>
+            </div>
+            <div class="cargo-grid-viewer__stats">
+              <div class="cargo-grid-viewer__stat">
+                <span class="cargo-grid-viewer__stat-label">{{
+                  t("labels.cargoGridViewer.capacity")
+                }}</span>
+                <span class="cargo-grid-viewer__stat-value"
+                  >{{ totalSCU }} SCU</span
+                >
+              </div>
+              <div class="cargo-grid-viewer__stat">
+                <span class="cargo-grid-viewer__stat-label">{{
+                  t("labels.cargoGridViewer.maxContainerSize")
+                }}</span>
+                <span class="cargo-grid-viewer__stat-value"
+                  >{{ maxContainerSize }} SCU</span
+                >
+              </div>
+              <div class="cargo-grid-viewer__stat">
+                <span class="cargo-grid-viewer__stat-label">{{
+                  t("labels.cargoGridViewer.packed")
+                }}</span>
+                <span class="cargo-grid-viewer__stat-value"
+                  >{{ packedSCU - onItsWay(0) }} SCU</span
+                >
+              </div>
+              <div
+                v-for="(count, size) in containerCounts"
+                :key="size"
+                class="cargo-grid-viewer__stat"
+              >
+                <span
+                  class="cargo-grid-viewer__stat-color"
+                  :style="{ backgroundColor: containerColor(Number(size)) }"
+                />
+                <span class="cargo-grid-viewer__stat-label"
+                  >{{ size }} SCU</span
+                >
+                <span class="cargo-grid-viewer__stat-value"
+                  >&times;{{ count }}</span
+                >
+              </div>
+              <template v-if="hasNotPlaced">
+                <div
+                  class="cargo-grid-viewer__stat cargo-grid-viewer__stat--warning"
+                >
+                  <span class="cargo-grid-viewer__stat-label">{{
+                    t("labels.cargoGridViewer.didNotFit")
+                  }}</span>
+                  <span class="cargo-grid-viewer__stat-value"
+                    >{{ notPlacedSCU }} SCU</span
+                  >
+                </div>
+                <div
+                  v-for="(count, size) in notPlacedCounts"
+                  :key="`np-${size}`"
+                  class="cargo-grid-viewer__stat cargo-grid-viewer__stat--warning"
+                >
+                  <span class="cargo-grid-viewer__stat-label"
+                    >{{ size }} SCU</span
+                  >
+                  <span class="cargo-grid-viewer__stat-value"
+                    >&times;{{ count }}</span
+                  >
+                </div>
+              </template>
+            </div>
+          </template>
+        </div>
+      </div>
+
+      <!-- Multi-ship per-ship stats -->
+      <div
+        v-if="isMultiShipMode"
+        class="cargo-grid-viewer__multi-stats"
+        data-test="cargo-grid-viewer-multi-stats"
+      >
+        <div
+          v-for="shipResult in multiShipPackResults"
+          :key="`stats-${shipResult.shipIndex}`"
+          class="cargo-grid-viewer__ship-stats"
+        >
+          <div class="cargo-grid-viewer__ship-stats-header">
+            <span
+              class="cargo-grid-viewer__stat-color"
+              :style="{ backgroundColor: shipResult.color }"
+            />
+            <router-link
+              v-if="props.ships[shipResult.shipIndex]?.route"
+              :to="props.ships[shipResult.shipIndex].route!"
+              class="cargo-grid-viewer__ship-stats-name"
+            >
+              {{ shipResult.name }}
+            </router-link>
+            <span v-else class="cargo-grid-viewer__ship-stats-name">
+              {{ shipResult.name }}
+            </span>
+            <Btn
+              :variant="mobile ? BtnVariantsEnum.BARE : undefined"
+              @click="emit('fillHold', shipResult.shipIndex)"
+            >
+              {{ t("labels.cargoGridViewer.fillHold") }}
+            </Btn>
+          </div>
+          <div class="cargo-grid-viewer__stats">
+            <div class="cargo-grid-viewer__stat">
+              <span class="cargo-grid-viewer__stat-label">{{
+                t("labels.cargoGridViewer.capacity")
+              }}</span>
+              <span class="cargo-grid-viewer__stat-value"
+                >{{ shipResult.totalSCU }} SCU</span
+              >
+            </div>
+            <div class="cargo-grid-viewer__stat">
+              <span class="cargo-grid-viewer__stat-label">{{
+                t("labels.cargoGridViewer.maxContainerSize")
+              }}</span>
+              <span class="cargo-grid-viewer__stat-value"
+                >{{ shipResult.maxContainerSize }} SCU</span
+              >
+            </div>
+            <div class="cargo-grid-viewer__stat">
+              <span class="cargo-grid-viewer__stat-label">{{
+                t("labels.cargoGridViewer.packed")
+              }}</span>
+              <span class="cargo-grid-viewer__stat-value"
+                >{{ shipResult.packedSCU - onItsWay(shipResult.shipIndex) }}
+                SCU</span
+              >
+            </div>
+            <div
+              v-for="(count, size) in shipResult.placed"
+              :key="`ship-${shipResult.shipIndex}-placed-${size}`"
+              class="cargo-grid-viewer__stat"
+            >
+              <span
+                class="cargo-grid-viewer__stat-color"
+                :style="{ backgroundColor: containerColor(Number(size)) }"
+              />
+              <span class="cargo-grid-viewer__stat-label">{{ size }} SCU</span>
+              <span class="cargo-grid-viewer__stat-value"
+                >&times;{{ count }}</span
+              >
+            </div>
+            <template
+              v-if="
+                Object.values(shipResult.notPlaced).some((v: number) => v > 0)
+              "
+            >
+              <div
+                class="cargo-grid-viewer__stat cargo-grid-viewer__stat--warning"
+              >
+                <span class="cargo-grid-viewer__stat-label">{{
+                  t("labels.cargoGridViewer.didNotFit")
+                }}</span>
+                <span class="cargo-grid-viewer__stat-value"
+                  >{{ shipResult.notPlacedSCU }} SCU</span
+                >
+              </div>
+              <div
+                v-for="(count, size) in shipResult.notPlaced"
+                :key="`ship-${shipResult.shipIndex}-np-${size}`"
+                class="cargo-grid-viewer__stat cargo-grid-viewer__stat--warning"
+              >
+                <span class="cargo-grid-viewer__stat-label"
+                  >{{ size }} SCU</span
+                >
+                <span class="cargo-grid-viewer__stat-value"
+                  >&times;{{ count }}</span
+                >
+              </div>
+            </template>
+          </div>
+        </div>
+      </div>
+      <div v-if="$slots.details" class="cargo-grid-viewer__details">
+        <slot name="details" />
+      </div>
+    </DefineStats>
+    <div ref="canvasElement" class="cargo-grid-viewer__canvas">
       <Btn
         v-if="webglSupported"
         class="cargo-grid-viewer__reset"
@@ -1303,6 +1655,7 @@ const onDragEnd = (_shipIndex: number) => {
 
         <OutlineResolution />
         <ContainerLoading />
+        <primitive :object="containerInstances.group" :dispose="null" />
         <ModelLighting :models="Object.values(containerModels)" />
 
         <!-- SCU floor grid -->
@@ -1335,6 +1688,17 @@ const onDragEnd = (_shipIndex: number) => {
             :model="modelOf(previewKey(container, cIdx))"
             :edge-material="containerEdgeMaterial(container.color)"
           />
+          <Html
+            v-for="stack in stacked?.stacks ?? []"
+            :key="`stack-${stack.label}`"
+            :position="stack.position"
+            :z-index-range="[100, 0]"
+            center
+          >
+            <span class="cargo-grid-viewer__stack-label">{{
+              stack.label
+            }}</span>
+          </Html>
         </template>
 
         <!-- Drag handler for multi-ship mode -->
@@ -1382,6 +1746,7 @@ const onDragEnd = (_shipIndex: number) => {
                 v-for="layout in group.holds"
                 :key="`hold-${shipResult.shipIndex}-${layout.holdIndex}`"
                 :position="layout.position"
+                :quaternion="layout.rotation"
               >
                 <!-- Hold wireframe in ship color -->
                 <primitive
@@ -1444,6 +1809,7 @@ const onDragEnd = (_shipIndex: number) => {
               v-for="layout in group.holds"
               :key="`hold-${layout.holdIndex}`"
               :position="layout.position"
+              :quaternion="layout.rotation"
             >
               <!-- Hold wireframe outline -->
               <primitive
@@ -1476,227 +1842,74 @@ const onDragEnd = (_shipIndex: number) => {
       <WebglFallback v-else />
     </div>
 
-    <!-- Single-ship stats -->
     <div
-      v-if="!isMultiShipMode && (cargoHolds.length || isPreviewMode)"
-      class="cargo-grid-viewer__multi-stats"
-      data-test="cargo-grid-viewer-stats"
+      v-if="mobile && (hasStats || $slots.details)"
+      class="cargo-grid-viewer__bar"
+      data-test="cargo-grid-viewer-sheet"
     >
-      <div class="cargo-grid-viewer__ship-stats">
-        <div v-if="isPreviewMode" class="cargo-grid-viewer__stats">
-          <div class="cargo-grid-viewer__stat">
-            <span class="cargo-grid-viewer__stat-label">{{
-              t("labels.cargoGridViewer.totalCargo")
-            }}</span>
-            <span class="cargo-grid-viewer__stat-value"
-              >{{ previewTotalSCU }} SCU</span
-            >
-          </div>
-          <div
-            v-for="[size, quantity] in previewCounts"
-            :key="`preview-stat-${size}`"
-            class="cargo-grid-viewer__stat"
-          >
-            <span
-              class="cargo-grid-viewer__stat-color"
-              :style="{ backgroundColor: containerColor(Number(size)) }"
-            />
-            <span class="cargo-grid-viewer__stat-label">{{ size }} SCU</span>
-            <span class="cargo-grid-viewer__stat-value"
-              >&times;{{ quantity }}</span
-            >
-          </div>
-        </div>
-        <template v-else>
-          <div
-            v-if="ships.length === 1"
-            class="cargo-grid-viewer__ship-stats-header"
-          >
-            <span
-              class="cargo-grid-viewer__stat-color"
-              :style="{ backgroundColor: ships[0].color }"
-            />
-            <router-link
-              v-if="ships[0].route"
-              :to="ships[0].route"
-              class="cargo-grid-viewer__ship-stats-name"
-            >
-              {{ ships[0].name }}
-            </router-link>
-            <span v-else class="cargo-grid-viewer__ship-stats-name">
-              {{ ships[0].name }}
-            </span>
-            <Btn @click="emit('autoFill', 0)">
-              {{ t("labels.cargoGridViewer.autoFillShip") }}
-            </Btn>
-          </div>
-          <div class="cargo-grid-viewer__stats">
-            <div class="cargo-grid-viewer__stat">
-              <span class="cargo-grid-viewer__stat-label">{{
-                t("labels.cargoGridViewer.capacity")
-              }}</span>
-              <span class="cargo-grid-viewer__stat-value"
-                >{{ totalSCU }} SCU</span
-              >
-            </div>
-            <div class="cargo-grid-viewer__stat">
-              <span class="cargo-grid-viewer__stat-label">{{
-                t("labels.cargoGridViewer.maxContainerSize")
-              }}</span>
-              <span class="cargo-grid-viewer__stat-value"
-                >{{ maxContainerSize }} SCU</span
-              >
-            </div>
-            <div class="cargo-grid-viewer__stat">
-              <span class="cargo-grid-viewer__stat-label">{{
-                t("labels.cargoGridViewer.packed")
-              }}</span>
-              <span class="cargo-grid-viewer__stat-value"
-                >{{ packedSCU - onItsWay(0) }} SCU</span
-              >
-            </div>
-            <div
-              v-for="(count, size) in containerCounts"
-              :key="size"
-              class="cargo-grid-viewer__stat"
-            >
-              <span
-                class="cargo-grid-viewer__stat-color"
-                :style="{ backgroundColor: containerColor(Number(size)) }"
-              />
-              <span class="cargo-grid-viewer__stat-label">{{ size }} SCU</span>
-              <span class="cargo-grid-viewer__stat-value"
-                >&times;{{ count }}</span
-              >
-            </div>
-            <template v-if="hasNotPlaced">
-              <div
-                class="cargo-grid-viewer__stat cargo-grid-viewer__stat--warning"
-              >
-                <span class="cargo-grid-viewer__stat-label">{{
-                  t("labels.cargoGridViewer.didNotFit")
-                }}</span>
-                <span class="cargo-grid-viewer__stat-value"
-                  >{{ notPlacedSCU }} SCU</span
-                >
-              </div>
-              <div
-                v-for="(count, size) in notPlacedCounts"
-                :key="`np-${size}`"
-                class="cargo-grid-viewer__stat cargo-grid-viewer__stat--warning"
-              >
-                <span class="cargo-grid-viewer__stat-label"
-                  >{{ size }} SCU</span
-                >
-                <span class="cargo-grid-viewer__stat-value"
-                  >&times;{{ count }}</span
-                >
-              </div>
-            </template>
-          </div>
-        </template>
-      </div>
-    </div>
-
-    <!-- Multi-ship per-ship stats -->
-    <div
-      v-if="isMultiShipMode"
-      class="cargo-grid-viewer__multi-stats"
-      data-test="cargo-grid-viewer-multi-stats"
-    >
-      <div
-        v-for="shipResult in multiShipPackResults"
-        :key="`stats-${shipResult.shipIndex}`"
-        class="cargo-grid-viewer__ship-stats"
-      >
-        <div class="cargo-grid-viewer__ship-stats-header">
+      <div class="cargo-grid-viewer__summaries">
+        <div
+          v-for="summary in summaries"
+          :key="`summary-${summary.ship}`"
+          class="cargo-grid-viewer__summary"
+          :class="{ 'cargo-grid-viewer__summary--overflow': summary.overflow }"
+        >
           <span
             class="cargo-grid-viewer__stat-color"
-            :style="{ backgroundColor: shipResult.color }"
+            :style="{ backgroundColor: summary.color }"
           />
-          <router-link
-            v-if="props.ships[shipResult.shipIndex]?.route"
-            :to="props.ships[shipResult.shipIndex].route!"
-            class="cargo-grid-viewer__ship-stats-name"
-          >
-            {{ shipResult.name }}
-          </router-link>
-          <span v-else class="cargo-grid-viewer__ship-stats-name">
-            {{ shipResult.name }}
+          <span v-if="summary.name" class="cargo-grid-viewer__summary-name">
+            {{ summary.name }}
           </span>
-          <Btn @click="emit('autoFill', shipResult.shipIndex)">
-            {{ t("labels.cargoGridViewer.autoFillShip") }}
+          <span v-else class="cargo-grid-viewer__stat-label">
+            {{ t("labels.cargoGridViewer.packed") }}
+          </span>
+          <span class="cargo-grid-viewer__stat-value">
+            {{ summary.packed }} / {{ summary.capacity }} SCU
+          </span>
+          <Btn
+            v-if="ships.length"
+            class="cargo-grid-viewer__summary-fill"
+            :size="BtnSizesEnum.SM"
+            :variant="BtnVariantsEnum.BARE"
+            data-test="cargo-grid-viewer-summary-fill"
+            @click="emit('fillHold', summary.ship)"
+          >
+            {{ t("labels.cargoGridViewer.fillHold") }}
           </Btn>
         </div>
-        <div class="cargo-grid-viewer__stats">
-          <div class="cargo-grid-viewer__stat">
-            <span class="cargo-grid-viewer__stat-label">{{
-              t("labels.cargoGridViewer.capacity")
-            }}</span>
-            <span class="cargo-grid-viewer__stat-value"
-              >{{ shipResult.totalSCU }} SCU</span
-            >
-          </div>
-          <div class="cargo-grid-viewer__stat">
-            <span class="cargo-grid-viewer__stat-label">{{
-              t("labels.cargoGridViewer.maxContainerSize")
-            }}</span>
-            <span class="cargo-grid-viewer__stat-value"
-              >{{ shipResult.maxContainerSize }} SCU</span
-            >
-          </div>
-          <div class="cargo-grid-viewer__stat">
-            <span class="cargo-grid-viewer__stat-label">{{
-              t("labels.cargoGridViewer.packed")
-            }}</span>
-            <span class="cargo-grid-viewer__stat-value"
-              >{{ shipResult.packedSCU - onItsWay(shipResult.shipIndex) }}
-              SCU</span
-            >
-          </div>
-          <div
-            v-for="(count, size) in shipResult.placed"
-            :key="`ship-${shipResult.shipIndex}-placed-${size}`"
-            class="cargo-grid-viewer__stat"
+        <span
+          v-if="isPreviewMode"
+          class="cargo-grid-viewer__summary cargo-grid-viewer__stat-value"
+        >
+          {{ previewTotalSCU }} SCU
+        </span>
+      </div>
+      <div class="cargo-grid-viewer__sheet-toggle">
+        <Popover :label="t('labels.cargoGridViewer.details')" click-toggles>
+          <Btn
+            :size="BtnSizesEnum.SM"
+            :variant="BtnVariantsEnum.BARE"
+            :aria-label="t('labels.cargoGridViewer.details')"
+            data-test="cargo-grid-viewer-sheet-toggle"
           >
-            <span
-              class="cargo-grid-viewer__stat-color"
-              :style="{ backgroundColor: containerColor(Number(size)) }"
-            />
-            <span class="cargo-grid-viewer__stat-label">{{ size }} SCU</span>
-            <span class="cargo-grid-viewer__stat-value"
-              >&times;{{ count }}</span
-            >
-          </div>
-          <template
-            v-if="
-              Object.values(shipResult.notPlaced).some((v: number) => v > 0)
-            "
-          >
+            <i class="fa-light fa-chevron-up" />
+          </Btn>
+          <template #content>
             <div
-              class="cargo-grid-viewer__stat cargo-grid-viewer__stat--warning"
+              class="cargo-grid-viewer__sheet"
+              data-test="cargo-grid-viewer-sheet-content"
             >
-              <span class="cargo-grid-viewer__stat-label">{{
-                t("labels.cargoGridViewer.didNotFit")
-              }}</span>
-              <span class="cargo-grid-viewer__stat-value"
-                >{{ shipResult.notPlacedSCU }} SCU</span
-              >
-            </div>
-            <div
-              v-for="(count, size) in shipResult.notPlaced"
-              :key="`ship-${shipResult.shipIndex}-np-${size}`"
-              class="cargo-grid-viewer__stat cargo-grid-viewer__stat--warning"
-            >
-              <span class="cargo-grid-viewer__stat-label">{{ size }} SCU</span>
-              <span class="cargo-grid-viewer__stat-value"
-                >&times;{{ count }}</span
-              >
+              <h3 class="cargo-grid-viewer__sheet-title">
+                {{ t("labels.cargoGridViewer.details") }}
+              </h3>
+              <ReuseStats />
             </div>
           </template>
-        </div>
+        </Popover>
       </div>
     </div>
+    <ReuseStats v-else />
   </div>
 </template>
 

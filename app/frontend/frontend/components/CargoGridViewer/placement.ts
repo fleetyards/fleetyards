@@ -1,25 +1,29 @@
+import { Matrix3, Matrix4, Quaternion, Vector3 } from "three";
 import type { CargoHold } from "@/services/fyApi";
 
 export type HoldPlacement = {
-  // The hold's lowest corner in metres: x along the tool's floor, y across
-  // it, z up.
-  offset: { x: number; y: number; z: number };
-  // Turned a quarter about the vertical, so its length runs across the floor.
-  turned: boolean;
+  // The hold's centre in metres, in the viewer's frame: x along the floor, y
+  // up, z across it.
+  centre: [number, number, number];
+  // Its turn in that frame. Its own axes are its length (x), height (y) and
+  // width (z), the ones its containers are packed along.
+  rotation: [number, number, number, number];
+  // How far it reaches along each of the viewer's axes, turned as it is.
+  extent: [number, number, number];
 };
-
-const QUARTER = Math.PI / 2;
 
 // The tool's unturned hold lies a quarter turn from the hull holo's frame --
 // the Caterpillar's modules are turned -90 degrees in the export and run
 // along the tool's floor -- so the whole ship is turned by that first.
-const SHIP_TURN = -QUARTER;
+const SHIP_TURN = new Quaternion().setFromAxisAngle(
+  new Vector3(0, 1, 0),
+  -Math.PI / 2,
+);
 
 /**
  * Where the cargo grid tool draws a hold the hull export placed: its centre
- * and quaternion in the hull holo's frame (glTF, y up) read into the tool's
- * floor. The API only places a parent whose grids all stand upright and turn
- * by quarters.
+ * and quaternion in the hull holo's frame (glTF, y up), turned into the
+ * tool's.
  */
 export const holdPlacement = (hold: CargoHold): HoldPlacement | undefined => {
   const { position, orientation } = hold;
@@ -31,28 +35,28 @@ export const holdPlacement = (hold: CargoHold): HoldPlacement | undefined => {
   )
     return undefined;
 
-  const [, qy, , qw] = orientation;
-  const turn = 2 * Math.atan2(qy, qw) + SHIP_TURN;
-  const turned = Math.abs(Math.round(turn / QUARTER)) % 2 === 1;
+  const rotation = SHIP_TURN.clone().multiply(
+    new Quaternion().fromArray(orientation).normalize(),
+  );
+  const centre = new Vector3().fromArray(position).applyQuaternion(SHIP_TURN);
 
   const { x: length, y: width, z: height } = hold.dimensions;
-  const [extentX, extentY] = turned ? [width, length] : [length, width];
+  const turn = new Matrix3()
+    .setFromMatrix4(new Matrix4().makeRotationFromQuaternion(rotation))
+    .toArray();
+  const size = [length, height, width];
 
-  // The ship turned by SHIP_TURN about the vertical, then glTF's (x, up, z)
-  // read as the tool's (x, y, up).
-  const [x, up, z] = position;
-  const centre = {
-    x: x * Math.cos(SHIP_TURN) + z * Math.sin(SHIP_TURN),
-    y: -x * Math.sin(SHIP_TURN) + z * Math.cos(SHIP_TURN),
-    z: up,
-  };
+  // Column-major: element 3 * column + row.
+  const extent = [0, 1, 2].map((row) =>
+    [0, 1, 2].reduce(
+      (sum, column) => sum + Math.abs(turn[3 * column + row]) * size[column],
+      0,
+    ),
+  ) as [number, number, number];
 
   return {
-    offset: {
-      x: centre.x - extentX / 2,
-      y: centre.y - extentY / 2,
-      z: centre.z - height / 2,
-    },
-    turned,
+    centre: centre.toArray(),
+    rotation: rotation.toArray() as [number, number, number, number],
+    extent,
   };
 };

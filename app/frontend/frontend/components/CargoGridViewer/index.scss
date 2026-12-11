@@ -19,7 +19,7 @@
     &--warning {
       .cargo-grid-viewer__stat-label,
       .cargo-grid-viewer__stat-value {
-        color: var(--warning);
+        color: var(--color-warning);
       }
     }
   }
@@ -59,6 +59,21 @@
 
   &--compact &__canvas {
     min-height: 250px;
+  }
+
+  &__stack-label {
+    display: block;
+    min-width: 1.5rem;
+    padding: 0 0.35rem;
+    background: rgb(0 0 0 / 75%);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.4rem;
+    text-align: center;
+    pointer-events: none;
+    user-select: none;
   }
 
   &__ship-label {
@@ -104,5 +119,144 @@
     &:hover {
       opacity: 0.7;
     }
+  }
+
+  // A phone gives the canvas the screen down to the navigation, and folds the
+  // stats into a sheet over its bottom edge.
+  &--mobile {
+    position: relative;
+    // The small viewport, which stays put as the browser's toolbar slides
+    // away, so the canvas does not resize while the page scrolls.
+    height: calc(
+      100svh -
+        #{$navigation-mobile-height + $navigation-mobile-bottom-offset + 24px} -
+        env(safe-area-inset-bottom)
+    );
+    min-height: 360px;
+  }
+
+  &--mobile &__canvas {
+    min-height: 0;
+  }
+
+  &--mobile &__reset {
+    top: 10px;
+    bottom: auto;
+  }
+
+  &__details {
+    padding: 10px 0;
+  }
+
+  // The folded stats, floating over the canvas in the material of the site's
+  // other floating controls.
+  &__bar {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    left: 8px;
+    // Over the labels in the scene, which reach up to 100.
+    z-index: 101;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.25rem 0.25rem 0.25rem 0.75rem;
+    background: var(--color-gray-darker, #272b30);
+    border: 1px solid var(--color-edge, rgb(122 130 136 / 50%));
+    border-radius: var(--radius-control, 8px);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 45%);
+  }
+
+  // A line per ship, one above the other, so the toggle beside them stays in
+  // one place however many there are.
+  &__summaries {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+
+  &__summary {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 0;
+
+    &--overflow .cargo-grid-viewer__stat-value {
+      color: var(--color-warning);
+    }
+  }
+
+  &__summary-name {
+    overflow: hidden;
+    max-width: 9rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__summary-fill {
+    margin-left: auto;
+    white-space: nowrap;
+  }
+
+  &__sheet-toggle {
+    flex: none;
+  }
+
+  // The full stats in the sheet the bar opens. Teleported out of the viewer,
+  // so nothing here hangs off its modifiers.
+  &__sheet {
+    padding: 8px 1rem 1rem;
+  }
+
+  // Level with the sheet's close button, which floats over its top end.
+  &__sheet-title {
+    display: flex;
+    align-items: center;
+    min-height: 2.5rem;
+    margin: 0 3rem 0.5rem 0;
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+
+  &__sheet &__multi-stats {
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+  }
+
+  &__sheet &__ship-stats {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+
+    + .cargo-grid-viewer__ship-stats {
+      margin-top: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--color-edge-soft, rgb(122 130 136 / 28%));
+    }
+  }
+
+  // Two even columns, each name to the left of its figure.
+  &__sheet &__stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.3rem 1.25rem;
+    padding: 0;
+  }
+
+  &__sheet &__stats &__stat-value {
+    margin-left: auto;
+  }
+
+  &__sheet &__details {
+    margin-top: 0.75rem;
+    padding: 0.75rem 0 0;
+    border-top: 1px solid var(--color-edge-soft, rgb(122 130 136 / 28%));
   }
 }

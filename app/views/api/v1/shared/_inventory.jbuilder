@@ -27,6 +27,9 @@ json.unmeasured_count volume[:unmeasured]
 # than resolved here: the app it is drawn in is the one that ships the art.
 json.image_preset inventory.image_preset
 
+json.capacity_scu inventory.capacity_scu
+json.dimensions inventory.dimensions
+
 if inventory.image.attached?
   json.image do
     json.partial! "api/v1/shared/file", record: inventory, attr: :image

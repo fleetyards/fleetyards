@@ -1,0 +1,62 @@
+import { describe, expect, it } from "vitest";
+import { SCU_UNIT } from "./constants";
+import { stackContainers } from "./stacking";
+
+type Box = {
+  position: [number, number, number];
+  dimensions: [number, number, number];
+};
+
+const overlaps = (a: Box, b: Box) =>
+  [0, 1, 2].every(
+    (axis) =>
+      Math.abs(a.position[axis] - b.position[axis]) <
+      (a.dimensions[axis] + b.dimensions[axis]) / 2 - 1e-6,
+  );
+
+const load = [
+  { size: 32, quantity: 5, commodity: "gold", label: "Gold" },
+  { size: 8, quantity: 1, commodity: "gold", label: "Gold" },
+  { size: 1, quantity: 3, label: "Gear" },
+  { size: 4, quantity: 7, commodity: "ore", label: "Ore" },
+];
+
+describe("stackContainers", () => {
+  it("draws every container, none inside another", () => {
+    const { containers } = stackContainers(load);
+
+    expect(containers).toHaveLength(16);
+
+    containers.forEach((a, index) => {
+      for (const b of containers.slice(index + 1)) {
+        expect(overlaps(a, b)).toBe(false);
+      }
+    });
+  });
+
+  it("stands them on the floor, no higher than four SCU", () => {
+    const { containers } = stackContainers(load);
+
+    for (const { position, dimensions } of containers) {
+      expect(position[1] - dimensions[1] / 2).toBeGreaterThanOrEqual(0);
+      expect(position[1] + dimensions[1] / 2).toBeLessThanOrEqual(4 * SCU_UNIT);
+    }
+  });
+
+  it("keeps each label to one stack and its commodity with it", () => {
+    const { containers, stacks } = stackContainers(load);
+
+    expect(stacks.map(({ label }) => label).sort()).toEqual([
+      "Gear",
+      "Gold",
+      "Ore",
+    ]);
+    expect(
+      containers.filter(({ commodity }) => commodity === "gold"),
+    ).toHaveLength(6);
+  });
+
+  it("has nothing to stack for an empty load", () => {
+    expect(stackContainers([])).toEqual({ containers: [], stacks: [] });
+  });
+});

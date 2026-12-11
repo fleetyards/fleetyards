@@ -1,0 +1,267 @@
+<script lang="ts">
+export default {
+  name: "InventoryCargoGrid",
+};
+</script>
+
+<script lang="ts" setup>
+import Loader from "@/shared/components/Loader/index.vue";
+import { useCargoCommodities } from "@/frontend/composables/useCargoCommodities";
+import { useCargoGridShip } from "@/frontend/composables/useCargoGridShip";
+import type { InventoryStockRecord } from "@/frontend/types/logistics";
+import { useI18n } from "@/shared/composables/useI18n";
+import {
+  capacityUse,
+  drawable,
+  inventoryLoad,
+  roomHold,
+  stackLabel,
+  stowedGoods,
+} from "./load";
+
+const CargoGridViewer = defineAsyncComponent(
+  () => import("@/frontend/components/CargoGridViewer/index.vue"),
+);
+
+type Props = {
+  records: InventoryStockRecord[];
+  loading?: boolean;
+  // The ship whose hold the goods are in; without one they stand in stacks.
+  shipSlug?: string;
+  // The modules fitted to it.
+  moduleIds?: string[];
+  // What an inventory not in a ship says it holds, and the room it is kept in,
+  // in metres, which its goods are packed into like a hold.
+  capacityScu?: number | null;
+  dimensions?: { x: number; y: number; z: number } | null;
+};
+
+const props = withDefaults(defineProps<Props>(), {
+  loading: false,
+  shipSlug: undefined,
+  moduleIds: () => [],
+  capacityScu: undefined,
+  dimensions: undefined,
+});
+
+const { t } = useI18n();
+
+const {
+  loading: shipLoading,
+  modulesWithCargo,
+  combinedCargoHolds,
+  setModuleSlugs,
+} = useCargoGridShip(computed(() => props.shipSlug));
+
+watch(
+  [modulesWithCargo, () => props.moduleIds],
+  ([modules, ids]) => {
+    setModuleSlugs(
+      modules.filter(({ id }) => ids.includes(id)).map(({ slug }) => slug),
+    );
+  },
+  { immediate: true },
+);
+
+const holds = computed(() => {
+  if (props.shipSlug) return combinedCargoHolds.value;
+
+  const room = roomHold(props.dimensions);
+
+  return room ? [room] : [];
+});
+
+const stowed = computed(() =>
+  stowedGoods(props.records, t("labels.logistics.grid.gear")),
+);
+
+const { sizesOf, waitingFor } = useCargoCommodities(() =>
+  stowed.value.goods.map(({ commodity }) => commodity),
+);
+
+const waiting = computed(
+  () =>
+    props.loading ||
+    shipLoading.value ||
+    stowed.value.goods.some(({ commodity }) => waitingFor(commodity)),
+);
+
+const load = computed(() =>
+  drawable(inventoryLoad(stowed.value.goods, sizesOf, holds.value)),
+);
+
+const use = computed(() =>
+  !props.shipSlug && props.capacityScu
+    ? capacityUse(stowed.value.goods, props.capacityScu)
+    : undefined,
+);
+</script>
+
+<template>
+  <div class="inventory-cargo-grid" data-test="inventory-cargo-grid">
+    <Loader v-if="waiting" :loading="waiting" />
+    <template v-else>
+      <div
+        v-if="use"
+        class="inventory-cargo-grid__use"
+        :class="{ 'inventory-cargo-grid__use--over': use.over }"
+        data-test="inventory-cargo-grid-use"
+      >
+        <div class="inventory-cargo-grid__meter">
+          <span :style="{ width: `${use.share * 100}%` }" />
+        </div>
+        <span>
+          {{
+            t("labels.logistics.grid.used", {
+              used: use.used,
+              capacity: capacityScu,
+            })
+          }}
+        </span>
+        <strong v-if="use.over">
+          {{ t("labels.logistics.grid.over", { over: use.over }) }}
+        </strong>
+      </div>
+      <CargoGridViewer
+        v-if="load.requests.length"
+        class="inventory-cargo-grid__viewer"
+        :cargo-holds="holds"
+        :container-requests="load.requests"
+      >
+        <template #details>
+          <ul v-if="stowed.goods.length" class="inventory-cargo-grid__goods">
+            <li
+              v-for="({ label, scu }, index) in stowed.goods"
+              :key="index"
+              data-test="inventory-cargo-grid-goods"
+            >
+              <span v-if="!holds.length" class="inventory-cargo-grid__mark">{{
+                stackLabel(index)
+              }}</span>
+              {{ label }}
+              <strong>{{
+                t("labels.cargoGridViewer.load.total", { scu })
+              }}</strong>
+            </li>
+          </ul>
+        </template>
+      </CargoGridViewer>
+      <p
+        v-else
+        class="inventory-cargo-grid__hint"
+        data-test="inventory-cargo-grid-empty"
+      >
+        {{ t("labels.logistics.grid.empty") }}
+      </p>
+
+      <p
+        v-if="load.drawnScu < load.totalScu"
+        class="inventory-cargo-grid__hint"
+        data-test="inventory-cargo-grid-partial"
+      >
+        {{
+          t("labels.logistics.grid.partial", {
+            drawn: load.drawnScu,
+            total: load.totalScu,
+          })
+        }}
+      </p>
+      <p
+        v-if="stowed.unmeasured"
+        class="inventory-cargo-grid__hint"
+        data-test="inventory-cargo-grid-unmeasured"
+      >
+        {{ t("labels.logistics.unmeasured", { count: stowed.unmeasured }) }}
+      </p>
+    </template>
+  </div>
+</template>
+
+<style lang="scss" scoped>
+.inventory-cargo-grid {
+  position: relative;
+  min-height: 300px;
+
+  &__viewer {
+    @media (width > $desktop-breakpoint) {
+      height: max(420px, calc(100dvh - 320px));
+    }
+  }
+
+  &__use {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.85rem;
+
+    &--over strong {
+      color: var(--color-danger);
+    }
+  }
+
+  &__meter {
+    flex: 1 1 8rem;
+    max-width: 16rem;
+    height: 6px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: var(--color-gray-darker);
+
+    span {
+      display: block;
+      height: 100%;
+      background: var(--color-primary);
+    }
+  }
+
+  &__use--over &__meter span {
+    background: var(--color-danger);
+  }
+
+  &__goods {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    margin: 0;
+    padding: 0;
+    font-size: 0.85rem;
+    list-style: none;
+
+    @media (max-width: $desktop-breakpoint) {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.3rem 1.25rem;
+
+      li {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+      }
+
+      strong {
+        margin-left: auto;
+      }
+    }
+  }
+
+  &__mark {
+    display: inline-block;
+    min-width: 1.5rem;
+    margin-right: 0.25rem;
+    padding: 0 0.35rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  &__hint {
+    margin: 0 0 0.5rem;
+    color: var(--body-color-secondary);
+    font-size: 0.85rem;
+  }
+}
+</style>

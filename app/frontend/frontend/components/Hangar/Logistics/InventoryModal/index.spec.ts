@@ -2,7 +2,7 @@ import { mountWithDefaults } from "@/shared/utils/TestUtils";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { VueWrapper } from "@vue/test-utils";
 import { defineRule } from "vee-validate";
-import { required, min } from "@vee-validate/rules";
+import { required, min, min_value, numeric } from "@vee-validate/rules";
 import FormFileInput from "@/shared/components/base/FormFileInput/index.vue";
 import { inventoryDefaultImage } from "@/frontend/composables/useInventoryImage";
 import type { InventoryPanelRecord } from "@/frontend/types/logistics";
@@ -27,6 +27,8 @@ vi.mock("@/shared/components/HoloViewer/index.vue", () => ({
 beforeAll(() => {
   defineRule("required", required);
   defineRule("min", min);
+  defineRule("min_value", min_value);
+  defineRule("numeric", numeric);
 
   vi.stubGlobal(
     "IntersectionObserver",
@@ -133,5 +135,30 @@ describe("HangarLogisticsInventoryModal delete", () => {
     const subject = await mount();
 
     expect(destroyBtn(subject).exists()).toBe(false);
+  });
+});
+
+describe("HangarLogisticsInventoryModal capacity", () => {
+  const capacityField = (subject: VueWrapper) =>
+    subject.find("[data-test='inventory-capacity-scu']");
+
+  it("asks how much an inventory holds", async () => {
+    const subject = await mount({
+      inventory: { ...(inventory() as object), capacityScu: 500 },
+    });
+
+    expect(capacityField(subject).exists()).toBe(true);
+    expect(
+      (subject.find("input[name='capacityScu']").element as HTMLInputElement)
+        .value,
+    ).toBe("500");
+  });
+
+  it("leaves a ship's inventory to its ship's hold", async () => {
+    const subject = await mount({
+      inventory: { ...(inventory() as object), vehicle: { id: "ship" } },
+    });
+
+    expect(capacityField(subject).exists()).toBe(false);
   });
 });

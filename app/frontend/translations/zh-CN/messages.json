@@ -571,7 +571,8 @@
         "tooLarge": "此 3D 模型大小为 %{size} MB，对此设备而言可能过大。"
       },
       "cargoGridViewer": {
-        "confirmReset": "Are you sure you want to reset all ships and container settings?"
+        "confirmReset": "Are you sure you want to reset all ships and container settings?",
+        "confirmFill": "装满货舱？这会替换你输入的货物。"
       },
       "confirm": {
         "vehicleLoadout": {
@@ -861,6 +862,7 @@
           }
         },
         "inventory": {
+          "roomIncomplete": "请填写全部三个尺寸，或都不填",
           "create": {
             "success": "Inventory created.",
             "failure": "Could not create inventory."

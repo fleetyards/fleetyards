@@ -291,7 +291,7 @@ test.describe("Cargo Grids", () => {
     await page.goto("/tools/cargo-grids/?ships=rsi-aurora-mr,drak-caterpillar");
     await expect(page.getByTestId("cargo-grid-viewer")).toBeVisible();
 
-    await page.getByText("Auto-fill").click();
+    await page.getByRole("button", { name: "Fill hold" }).click();
     await expect(page.getByTestId("cargo-grid-load-set")).not.toHaveCount(0);
 
     await page.getByTestId("remove-ship-1").click();

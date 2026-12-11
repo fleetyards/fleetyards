@@ -3567,7 +3567,8 @@
         "addShip": "Añadir nave",
         "searchShip": "Busca una nave para añadir…",
         "removeShip": "Remove",
-        "autoFillShip": "Auto-fill",
+        "fillHold": "Llenar bodega",
+        "details": "Detalles",
         "load": {
           "title": "Carga",
           "add": "Añadir carga",
@@ -4069,6 +4070,23 @@
         },
         "stockView": "Current Stock",
         "logView": "Transaction Log",
+        "gridView": "Vista 3D",
+        "capacity": {
+          "title": "Capacidad",
+          "hint": "Opcional. Indica cuánto cabe o el largo, ancho y alto del espacio: la vista 3D coloca entonces el inventario en ese espacio y la capacidad se calcula a partir de él.",
+          "fromRoom": "Calculada a partir del tamaño del espacio",
+          "scu": "Capacidad máxima",
+          "dimensionX": "Largo",
+          "dimensionY": "Ancho",
+          "dimensionZ": "Alto"
+        },
+        "grid": {
+          "gear": "Equipo",
+          "empty": "Nada aquí tiene un tamaño conocido",
+          "partial": "Demasiado para mostrar: se ven %{drawn} de %{total} SCU",
+          "used": "%{used} de %{capacity} SCU ocupados",
+          "over": "%{over} SCU más de lo que cabe"
+        },
         "holder": "En manos de",
         "unassigned": "Sin asignar",
         "heldByMe": "En mis manos",

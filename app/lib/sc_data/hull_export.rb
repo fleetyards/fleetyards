@@ -9,11 +9,16 @@ module ScData
     HARDPOINT_TRANSFORMS_NAME = /\A(?:flight[-_ ]?)?hardpoints\.json\z/i
     # How the doors of the hull holo open. Older exports have none.
     DOORS_NAME = /\A(?:flight[-_ ]?)?doors\.json\z/i
+    # The ports again with the ship extended. Only its cargo grids are kept:
+    # a ship that folds its cargo arms in flight -- the Hull series -- has them
+    # out where they carry anything only in this pose.
+    EXTENDED_HARDPOINTS_NAME = /\Aextended[-_ ]?hardpoints\.json\z/i
 
     module_function
 
     def field_for(basename)
       return "hardpoint_transforms" if HARDPOINT_TRANSFORMS_NAME.match?(basename)
+      return "extended_cargo_grids" if EXTENDED_HARDPOINTS_NAME.match?(basename)
 
       "holo_doors" if DOORS_NAME.match?(basename)
     end
@@ -23,7 +28,11 @@ module ScData
     def read(field, file)
       data = JSON.parse(file.read)
 
-      (field == "holo_doors") ? doors(data) : hardpoint_transforms(data)
+      case field
+      when "holo_doors" then doors(data)
+      when "extended_cargo_grids" then Array(hardpoint_transforms(data)["cargo_grids"])
+      else hardpoint_transforms(data)
+      end
     end
 
     def hardpoint_transforms(transforms)

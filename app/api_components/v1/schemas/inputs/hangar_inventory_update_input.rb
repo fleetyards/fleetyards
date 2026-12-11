@@ -15,7 +15,10 @@ module V1
             # One of our places the text names, where it is one.
             locationId: {type: [:string, :null], format: :uuid},
             image: {type: [:string, :null]},
-            imagePreset: {type: [:string, :null]}
+            imagePreset: {type: [:string, :null]},
+            # The most it takes, or the room it is kept in, in metres.
+            capacityScu: {type: [:integer, :null], minimum: 1, description: "Ignored when dimensions are given: the capacity is then what fits in them"},
+            dimensions: {anyOf: [::Shared::V1::Schemas::CargoHoldDimension, {type: :null}]}
           },
           additionalProperties: false
         })

@@ -37,12 +37,15 @@ describe("pickLook", () => {
 });
 
 describe("buildSkinnedContainer", () => {
-  it.each([1, 2, 4, 8])("draws a %d SCU container as in the game", (size) => {
-    expect(buildSkinnedContainer(size, [1, 1, 1], "a")).toBeDefined();
-  });
+  it.each([1, 2, 4, 8, 16, 24, 32])(
+    "draws a %d SCU container as in the game",
+    (size) => {
+      expect(buildSkinnedContainer(size, [1, 1, 1], "a")).toBeDefined();
+    },
+  );
 
-  it.each([16, 24, 32])("has no pictures of a %d SCU one", (size) => {
-    expect(buildSkinnedContainer(size, [1, 1, 1], "a")).toBeUndefined();
+  it("has no pictures of a size the game does not have", () => {
+    expect(buildSkinnedContainer(3, [1, 1, 1], "a")).toBeUndefined();
   });
 
   it("turns a container that stands across", () => {

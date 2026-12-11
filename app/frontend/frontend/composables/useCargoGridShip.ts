@@ -21,7 +21,7 @@ export function useCargoGridShip(slug: Ref<string | undefined>) {
     },
   );
 
-  const { data: modulesData } = useModelModulesQuery(
+  const { data: modulesData, isLoading: modulesLoading } = useModelModulesQuery(
     computed(() => slug.value || ""),
     undefined,
     {
@@ -90,9 +90,15 @@ export function useCargoGridShip(slug: Ref<string | undefined>) {
     return computeGreedyFill(combinedCargoHolds.value);
   };
 
+  // Loaded with what it can be fitted with, so its holds are all there.
+  const ready = computed(
+    () => !!model.value && !loading.value && !modulesLoading.value,
+  );
+
   return {
     model,
     loading,
+    ready,
     availableModules,
     modulesWithCargo,
     selectedModuleSlugs: computed(() => selectedModuleSlugs.value),

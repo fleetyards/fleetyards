@@ -16,7 +16,15 @@ module DerivedCargoHolds
     holds = projected_cargo_holds
 
     measured = measured_cargo_placements
-    placed = holds.any? && holds.all? { |hold| measured.key?(hold["name"]) }
+    seen = Hash.new(0)
+    picks = holds.map do |hold|
+      name = hold["name"]&.downcase
+      nth = seen[name]
+      seen[name] += 1
+
+      measured.dig(name, nth) if name
+    end
+    placed = holds.any? && picks.all?
 
     # Selected in Ruby rather than with `where`, which would issue a query per
     # record and so ignore a preloaded association -- 50 queries for a page of
@@ -27,7 +35,7 @@ module DerivedCargoHolds
       .index_by(&:position)
 
     holds.each_with_index.map do |hold_data, index|
-      extra = placed ? measured[hold_data["name"]].compact.merge("placed_in" => cargo_placement_frame) : {}
+      extra = placed ? picks[index].compact.merge("placed_in" => cargo_placement_frame) : {}
 
       loadable = limits[index] && loadable_container_size(limits[index])
       extra["max_container_size"] = loadable if loadable

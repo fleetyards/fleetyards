@@ -6,6 +6,11 @@ export default {
 
 <script lang="ts" setup>
 import LocationInput from "@/shared/components/LocationInput/index.vue";
+import InventoryCapacityFields from "@/frontend/components/Logistics/InventoryCapacityFields/index.vue";
+import {
+  capacityPayload,
+  capacityValues,
+} from "@/frontend/components/Logistics/InventoryCapacityFields/capacity";
 import { useForm } from "vee-validate";
 import Modal from "@/shared/components/AppModal/Inner/index.vue";
 import Btn from "@/shared/components/base/Btn/index.vue";
@@ -50,6 +55,9 @@ const submitting = ref(false);
 // Every user keeps their personal inventory; the API refuses to delete it.
 const deletable = computed(() => isEdit.value && !props.inventory?.personal);
 
+// A ship's inventory is its ship's hold, which says how much it takes.
+const measurable = computed(() => !props.inventory?.vehicle);
+
 const validationSchema = {
   name: "required|min:2",
 };
@@ -61,9 +69,10 @@ const initialValues = {
   locationId: props.inventory?.linkedLocation?.id ?? null,
   image: undefined as string | undefined,
   imagePreset: props.inventory?.imagePreset ?? null,
+  ...capacityValues(props.inventory),
 };
 
-const { defineField, handleSubmit, values } = useForm({
+const { defineField, handleSubmit, setFieldError, values } = useForm({
   initialValues,
 });
 
@@ -75,6 +84,10 @@ const [location] = defineField("location");
 const [locationId] = defineField("locationId");
 const [image, imageProps] = defineField("image");
 const [imagePreset] = defineField("imagePreset");
+const [capacityScu] = defineField("capacityScu");
+const [dimensionX] = defineField("dimensionX");
+const [dimensionY] = defineField("dimensionY");
+const [dimensionZ] = defineField("dimensionZ");
 
 /*
  * What the field should show in place. `FormFileInput` draws an image from
@@ -113,6 +126,15 @@ const { deleting, destroyInventory } = useInventoryDestroy({
 });
 
 const onSubmit = handleSubmit(async (values) => {
+  const capacity = capacityPayload(values);
+
+  if (capacity.incomplete.length) {
+    capacity.incomplete.forEach((name) =>
+      setFieldError(name, t("messages.logistics.inventory.roomIncomplete")),
+    );
+    return;
+  }
+
   submitting.value = true;
 
   const data = {
@@ -126,6 +148,7 @@ const onSubmit = handleSubmit(async (values) => {
     // `null` is the field saying it was cleared, and a signed id replaces it.
     image: values.image,
     imagePreset: values.imagePreset,
+    ...(measurable.value ? capacity.data : {}),
   };
 
   const mutation = isEdit.value
@@ -213,6 +236,13 @@ const onSubmit = handleSubmit(async (values) => {
         name="location"
         translation-key="logistics.location"
         :label="t('labels.logistics.location')"
+      />
+      <InventoryCapacityFields
+        v-if="measurable"
+        v-model:capacity-scu="capacityScu"
+        v-model:dimension-x="dimensionX"
+        v-model:dimension-y="dimensionY"
+        v-model:dimension-z="dimensionZ"
       />
     </form>
 

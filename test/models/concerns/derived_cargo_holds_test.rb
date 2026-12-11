@@ -172,6 +172,48 @@ class DerivedCargoHoldsTest < ActiveSupport::TestCase
     assert_equal [0.0, 0.0, 0.0, 1.0], hold_b["orientation"]
   end
 
+  test "pairs holds sharing a name with the grids of that name one by one" do
+    build_holds(@model, [hold("hardpoint_cargo"), hold("hardpoint_cargo")])
+    @model.update!(hardpoint_transforms: {"ports" => [], "cargo_grids" => [
+      {"name" => "Hardpoint_Cargo", "position" => [0.0, 13.72, 9.41], "rotation" => [0.5, 0.5, 0.5, 0.5], "size" => [2.5, 2.5, 2.5]},
+      {"name" => "Hardpoint_Cargo", "position" => [-14.49, -0.77, 9.41], "rotation" => [0.0, 0.707107, 0.707107, 0.0], "size" => [2.5, 2.5, 2.5]}
+    ]})
+
+    holds = Model.find(@model.id).cargo_holds_with_placement
+
+    assert_equal [[0.0, 13.72, 9.41], [-14.49, -0.77, 9.41]], holds.pluck("position")
+  end
+
+  test "places a ship's holds where its extended export has them" do
+    build_holds(@model, [hold("hold_a")])
+    @model.update!(
+      hardpoint_transforms: {"ports" => [], "cargo_grids" => [
+        {"name" => "hold_a", "position" => [0.0, 0.8, 0.0], "rotation" => [0.0, 0.0, 0.0, 1.0], "size" => [2.5, 2.5, 2.5]}
+      ]},
+      extended_cargo_grids: [
+        {"name" => "hold_a", "position" => [0.0, 14.5, 0.0], "rotation" => [0.0, 0.0, 0.0, 1.0], "size" => [2.5, 2.5, 2.5]}
+      ]
+    )
+
+    hold_a, = Model.find(@model.id).cargo_holds_with_placement
+
+    assert_equal [0.0, 14.5, 0.0], hold_a["position"]
+  end
+
+  test "places a ship's holds from its flight export when the extended one has no grids" do
+    build_holds(@model, [hold("hold_a")])
+    @model.update!(
+      hardpoint_transforms: {"ports" => [], "cargo_grids" => [
+        {"name" => "hold_a", "position" => [0.0, 0.8, 0.0], "rotation" => [0.0, 0.0, 0.0, 1.0], "size" => [2.5, 2.5, 2.5]}
+      ]},
+      extended_cargo_grids: []
+    )
+
+    hold_a, = Model.find(@model.id).cargo_holds_with_placement
+
+    assert_equal [0.0, 0.8, 0.0], hold_a["position"]
+  end
+
   test "places no hold when the export places only some of them" do
     build_holds(@model, [hold("hold_a"), hold("hold_b")])
     @model.update!(hardpoint_transforms: {"ports" => [], "cargo_grids" => [
