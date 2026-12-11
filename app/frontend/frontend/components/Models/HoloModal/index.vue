@@ -104,6 +104,7 @@ const quickLookOpen = ref(false);
     <template v-if="loadoutHoloShown" #viewer>
       <ModelLoadoutHolo
         :model-slug="model.slug"
+        :state="activeState"
         :azimuth="STAGE_AZIMUTH"
         :framing-azimuth="STAGE_FRAMING_AZIMUTH"
         :orbit-elevation="LOADOUT_ELEVATION"

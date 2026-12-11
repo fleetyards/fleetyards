@@ -6,6 +6,7 @@ import {
   type LoadoutSlot,
   type ModelLoadoutPreview,
   type ModelLoadoutPreviewPort,
+  ModelLoadoutStateEnum,
 } from "@/services/fyApi";
 import { mountWithDefaults } from "@/shared/utils/TestUtils";
 import { useModelsStore } from "@/frontend/stores/models";
@@ -35,6 +36,8 @@ const port = (
 });
 
 const preview: ModelLoadoutPreview = {
+  state: ModelLoadoutStateEnum.FLIGHT,
+  states: [ModelLoadoutStateEnum.FLIGHT],
   holoHull: {
     name: "flight_holo_hull.glb",
     contentType: "model/gltf-binary",
@@ -94,9 +97,17 @@ const slots: LoadoutSlot[] = [
   },
 ];
 
+const { askedPreview } = vi.hoisted(() => ({
+  askedPreview: vi.fn(),
+}));
+
 vi.mock("@/services/fyApi", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
-  useModelLoadoutPreview: () => ({ data: ref(preview) }),
+  useModelLoadoutPreview: (slug: unknown, params: unknown) => {
+    askedPreview(toValue(slug), toValue(params));
+
+    return { data: ref(preview) };
+  },
   useModelLoadoutSlots: () => ({ data: ref(slots) }),
 }));
 
@@ -130,7 +141,7 @@ vi.mock("@/shared/components/HoloViewer/index.vue", () => ({
   },
 }));
 
-const mountHolo = async (initialState = {}) => {
+const mountHolo = async (initialState = {}, props = {}) => {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
@@ -145,7 +156,7 @@ const mountHolo = async (initialState = {}) => {
   const push = vi.spyOn(router, "push");
 
   const wrapper = await mountWithDefaults(Component, {
-    props: { modelSlug: "prospector" },
+    props: { modelSlug: "prospector", ...props },
     plugins: [router],
     initialState,
   });
@@ -169,6 +180,14 @@ const mountHolo = async (initialState = {}) => {
 };
 
 describe("ModelLoadoutHolo", () => {
+  it("asks for the pose it is shown in", async () => {
+    await mountHolo({}, { state: ModelLoadoutStateEnum.LANDED });
+
+    expect(askedPreview).toHaveBeenLastCalledWith("prospector", {
+      state: ModelLoadoutStateEnum.LANDED,
+    });
+  });
+
   it("picks out the fixed weapons and mining bags, not the thrusters", async () => {
     const { model } = await mountHolo();
 

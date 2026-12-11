@@ -8,6 +8,7 @@ export default {
 import {
   FeatureFlagName,
   type ModelLoadoutPreviewServicingArea,
+  ModelLoadoutStateEnum,
   useModelLoadoutPreview,
 } from "@/services/fyApi";
 import {
@@ -113,9 +114,11 @@ const {
   data: preview,
   isError,
   isSuccess,
-} = useModelLoadoutPreview(() => props.modelSlug, {
-  query: { enabled },
-});
+} = useModelLoadoutPreview(
+  () => props.modelSlug,
+  { state: ModelLoadoutStateEnum.FLIGHT },
+  { query: { enabled } },
+);
 
 // Apart from the boxes, so pointing at an area leaves the parts as they are.
 const mounts = computed(() =>
