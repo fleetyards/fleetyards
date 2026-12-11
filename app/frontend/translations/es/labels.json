@@ -4073,7 +4073,8 @@
         "gridView": "Vista 3D",
         "capacity": {
           "title": "Capacidad",
-          "hint": "Opcional. Con largo, ancho y alto, la vista 3D coloca el inventario en un espacio de ese tamaño.",
+          "hint": "Opcional. Indica cuánto cabe o el largo, ancho y alto del espacio: la vista 3D coloca entonces el inventario en ese espacio y la capacidad se calcula a partir de él.",
+          "fromRoom": "Calculada a partir del tamaño del espacio",
           "scu": "Capacidad máxima",
           "dimensionX": "Largo",
           "dimensionY": "Ancho",

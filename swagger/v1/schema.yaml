@@ -38222,6 +38222,7 @@ components:
           type:
           - integer
           - 'null'
+          description: With dimensions, the whole SCU they have room for
         dimensions:
           anyOf:
           - "$ref": "#/components/schemas/CargoHoldDimension"
@@ -38289,6 +38290,8 @@ components:
           - integer
           - 'null'
           minimum: 1
+          description: 'Ignored when dimensions are given: the capacity is then what
+            fits in them'
         dimensions:
           anyOf:
           - "$ref": "#/components/schemas/CargoHoldDimension"
@@ -38661,6 +38664,8 @@ components:
           - integer
           - 'null'
           minimum: 1
+          description: 'Ignored when dimensions are given: the capacity is then what
+            fits in them'
         dimensions:
           anyOf:
           - "$ref": "#/components/schemas/CargoHoldDimension"
@@ -43939,6 +43944,7 @@ components:
           type:
           - integer
           - 'null'
+          description: With dimensions, the whole SCU they have room for
         dimensions:
           anyOf:
           - "$ref": "#/components/schemas/CargoHoldDimension"
@@ -43996,6 +44002,8 @@ components:
           - integer
           - 'null'
           minimum: 1
+          description: 'Ignored when dimensions are given: the capacity is then what
+            fits in them'
         dimensions:
           anyOf:
           - "$ref": "#/components/schemas/CargoHoldDimension"
@@ -44264,6 +44272,8 @@ components:
           - integer
           - 'null'
           minimum: 1
+          description: 'Ignored when dimensions are given: the capacity is then what
+            fits in them'
         dimensions:
           anyOf:
           - "$ref": "#/components/schemas/CargoHoldDimension"
@@ -47727,6 +47737,7 @@ components:
           type:
           - integer
           - 'null'
+          description: With dimensions, the whole SCU they have room for
         dimensions:
           anyOf:
           - "$ref": "#/components/schemas/CargoHoldDimension"

@@ -61,7 +61,8 @@ class Api::V1::HangarInventoriesUpdateTest < ActionDispatch::IntegrationTest
     assert_api_response :put, 200,
       path_params: {slug: @inventory.slug},
       body: {capacityScu: 480, dimensions: {x: 10, y: 7.5, z: 5}} do
-      assert_equal 480, parsed_body["capacityScu"]
+      # What the room has space for, not what was sent.
+      assert_equal 192, parsed_body["capacityScu"]
       assert_equal({"x" => 10.0, "y" => 7.5, "z" => 5.0}, parsed_body["dimensions"])
     end
   end

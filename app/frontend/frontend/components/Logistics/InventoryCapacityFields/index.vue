@@ -8,6 +8,7 @@ export default {
 import FormInput from "@/shared/components/base/FormInput/index.vue";
 import { InputTypesEnum } from "@/shared/components/base/FormInput/types";
 import { useI18n } from "@/shared/composables/useI18n";
+import { roomCapacity, roomGiven } from "./capacity";
 
 type Measure = string | number | null | undefined;
 
@@ -17,6 +18,23 @@ const dimensionY = defineModel<Measure>("dimensionY");
 const dimensionZ = defineModel<Measure>("dimensionZ");
 
 const { t } = useI18n();
+
+const values = computed(() => ({
+  capacityScu: capacityScu.value,
+  dimensionX: dimensionX.value,
+  dimensionY: dimensionY.value,
+  dimensionZ: dimensionZ.value,
+}));
+
+// A room decides the capacity: what fits in it, worked out rather than typed.
+const byRoom = computed(() => roomGiven(values.value));
+
+watch(
+  () => roomCapacity(values.value),
+  (capacity) => {
+    if (capacity !== undefined) capacityScu.value = capacity;
+  },
+);
 
 // Length, width and height, as a ship's hold measures them.
 const room = [
@@ -38,8 +56,10 @@ const room = [
       v-model="capacityScu"
       name="capacityScu"
       :type="InputTypesEnum.NUMBER"
-      rules="numeric|min_value:1"
+      :rules="byRoom ? undefined : 'numeric|min_value:1'"
       :label="t('labels.logistics.capacity.scu')"
+      :readonly="byRoom"
+      :info="byRoom ? t('labels.logistics.capacity.fromRoom') : undefined"
       :min="1"
       :step="1"
       suffix="SCU"
@@ -53,9 +73,9 @@ const room = [
         v-model="model.value"
         :name="name"
         :type="InputTypesEnum.NUMBER"
-        rules="min_value:0.01"
+        rules="min_value:1.25"
         :label="t(`labels.logistics.capacity.${name}`)"
-        :min="0"
+        :min="1.25"
         :step="0.01"
         suffix="m"
         no-placeholder

@@ -180,7 +180,8 @@ export const drawable = (requests: ContainerRequest[]) => {
 
 type Room = { x: number; y: number; z: number };
 
-const cellsAlong = (metres: number) => Math.floor(metres / SCU_UNIT);
+// A hair of slack, as 8.75 / 1.25 in floats can come to a shade under 7.
+const cellsAlong = (metres: number) => Math.floor(metres / SCU_UNIT + 1e-9);
 
 /**
  * A room somebody measured, as a hold the viewer packs the way it packs a

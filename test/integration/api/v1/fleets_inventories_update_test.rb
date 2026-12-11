@@ -62,8 +62,8 @@ class Api::V1::FleetsInventoriesUpdateTest < ActionDispatch::IntegrationTest
 
     assert_api_response :put, 200,
       path_params: {fleetSlug: @fleet.slug, slug: @inventory.slug},
-      body: {capacityScu: 2000, dimensions: {x: 20, y: 10, z: 7.5}} do
-      assert_equal 2000, parsed_body["capacityScu"]
+      body: {dimensions: {x: 20, y: 10, z: 7.5}} do
+      assert_equal 16 * 8 * 6, parsed_body["capacityScu"]
       assert_equal({"x" => 20.0, "y" => 10.0, "z" => 7.5}, parsed_body["dimensions"])
     end
   end

@@ -4073,7 +4073,8 @@
         "gridView": "3D-Ansicht",
         "capacity": {
           "title": "Kapazität",
-          "hint": "Optional. Mit Länge, Breite und Höhe packt die 3D-Ansicht den Bestand in einen Raum dieser Größe.",
+          "hint": "Optional. Gib entweder an, wie viel es fasst, oder Länge, Breite und Höhe des Raums: Dann packt die 3D-Ansicht den Bestand in diesen Raum, und die Kapazität ergibt sich daraus.",
+          "fromRoom": "Aus der Raumgröße berechnet",
           "scu": "Fasst höchstens",
           "dimensionX": "Länge",
           "dimensionY": "Breite",

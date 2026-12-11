@@ -4073,7 +4073,8 @@
         "gridView": "Vista 3D",
         "capacity": {
           "title": "Capacità",
-          "hint": "Facoltativo. Con lunghezza, larghezza e altezza, la vista 3D dispone le scorte in uno spazio di quelle dimensioni.",
+          "hint": "Facoltativo. Indica quanto contiene oppure lunghezza, larghezza e altezza dello spazio: la vista 3D dispone allora le scorte in quello spazio e ne ricava la capacità.",
+          "fromRoom": "Calcolata dalle dimensioni dello spazio",
           "scu": "Contiene al massimo",
           "dimensionX": "Lunghezza",
           "dimensionY": "Larghezza",

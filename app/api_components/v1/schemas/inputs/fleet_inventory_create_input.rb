@@ -19,8 +19,8 @@ module V1
             locationId: {type: [:string, :null], format: :uuid},
             image: {type: [:string, :null]},
             imagePreset: {type: [:string, :null]},
-            # The most it takes, and the room it is kept in, in metres.
-            capacityScu: {type: [:integer, :null], minimum: 1},
+            # The most it takes, or the room it is kept in, in metres.
+            capacityScu: {type: [:integer, :null], minimum: 1, description: "Ignored when dimensions are given: the capacity is then what fits in them"},
             dimensions: {anyOf: [::Shared::V1::Schemas::CargoHoldDimension, {type: :null}]}
           },
           required: %w[name],

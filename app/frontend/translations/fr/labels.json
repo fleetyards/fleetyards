@@ -4073,7 +4073,8 @@
         "gridView": "Vue 3D",
         "capacity": {
           "title": "Capacité",
-          "hint": "Facultatif. Avec la longueur, la largeur et la hauteur, la vue 3D range le stock dans un espace de cette taille.",
+          "hint": "Facultatif. Indiquez soit la capacité, soit la longueur, la largeur et la hauteur de l'espace : la vue 3D range alors le stock dans cet espace et en déduit la capacité.",
+          "fromRoom": "Calculée à partir de la taille de l'espace",
           "scu": "Contient au plus",
           "dimensionX": "Longueur",
           "dimensionY": "Largeur",

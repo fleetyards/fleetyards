@@ -4087,7 +4087,8 @@
         "gridView": "3D View",
         "capacity": {
           "title": "Capacity",
-          "hint": "Optional. With length, width and height, the 3D view packs the stock into a room of that size.",
+          "hint": "Optional. Give either how much it holds, or the room's length, width and height: the 3D view then packs the stock into that room, and the capacity follows from it.",
+          "fromRoom": "Worked out from the room's size",
           "scu": "Holds at most",
           "dimensionX": "Length",
           "dimensionY": "Width",
