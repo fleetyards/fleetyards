@@ -57,6 +57,7 @@ import {
   MARKER_STATES,
   type MarkerState,
 } from "./icons";
+import { flightAt, pulseAt } from "./flight";
 import { groupMarkers, silhouette, type ScreenMarker } from "./screen";
 import type {
   StarmapHover,
@@ -112,6 +113,9 @@ const emit = defineEmits<{
   curtain: [shown: number];
   // A click on empty space let go of what was picked.
   release: [];
+  // The jump of the route being flown, one past the last once all are, and
+  // null while none is.
+  flight: [leg: number | null];
   // What is under the pointer and where it is on the canvas, in CSS pixels,
   // for the tooltip over it; null once nothing is.
   hover: [hovered: StarmapHover | null];
@@ -250,36 +254,78 @@ routeGroup.renderOrder = 2;
 world.add(routeGroup);
 const routeMaterials: LineMaterial[] = [];
 
+const ROUTE_COLOR = 0x428bca;
+const FLOWN_COLOR = 0x5cb85c;
+
+// What runs along the route: pulses in the direction of travel, and a marker
+// that flies the jumps once, with a ring closing on it as its drive spools
+// and a streak behind it as it jumps. Objects of their own, not points of one
+// geometry, so their positions stay exact.
+const PULSES_PER_LEG = 4;
+const PULSE_PIXELS = 12;
+// A jump shorter than this on screen, in pixels, is too short for pulses.
+const PULSE_LEG_PIXELS = 60;
+const MARKER_PIXELS = 34;
+const SPOOL_PIXELS = [30, 12] as const;
+// How much of a jump the streak covers at its longest.
+const STREAK_SHARE = 0.4;
+// How long a route is on screen before it is flown, in seconds.
+const FLIGHT_DELAY = 0.8;
+
+const glow = (color: number) => {
+  const sprite = new Sprite(
+    new SpriteMaterial({
+      map: starDisc,
+      color,
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+      blending: AdditiveBlending,
+    }),
+  );
+  sprite.renderOrder = 4;
+  return sprite;
+};
+
+let routePulses: Sprite[][] = [];
+
+const FORWARD = new Vector3(0, 0, 1);
+const routeStart = new Vector3();
+const routeEnd = new Vector3();
+const routePoint = new Vector3();
+
+// Seconds into the flight, counting up to zero while it waits to start.
+let flightSeconds: number | null = null;
+let flightLeg: number | null = null;
+
+const reportFlight = (leg: number | null) => {
+  if (leg === flightLeg) return;
+  flightLeg = leg;
+  emit("flight", leg);
+};
+
+const flyRoute = () => {
+  flightSeconds = props.route.length ? 0 : null;
+};
+
+const stopRoute = () => {
+  flightSeconds = null;
+  reportFlight(null);
+};
+
 const disposeRoute = () => {
   routeGroup.traverse((object) => {
     if (object instanceof Line2) object.geometry.dispose();
   });
   for (const material of routeMaterials) material.dispose();
   routeMaterials.length = 0;
+  for (const pulse of routePulses.flat()) {
+    pulse.material.dispose();
+    pulse.removeFromParent();
+  }
+  routePulses = [];
   routeGroup.clear();
 };
-
-watch(
-  () => props.route,
-  (legs) => {
-    disposeRoute();
-
-    for (const [from, to] of legs) {
-      const geometry = new LineGeometry();
-      geometry.setPositions([...from, ...to]);
-
-      const material = new LineMaterial({ color: 0x428bca, linewidth: 2.5 });
-      material.depthTest = false;
-      material.depthWrite = false;
-      routeMaterials.push(material);
-
-      const object = new Line2(geometry, material);
-      object.renderOrder = 2;
-      routeGroup.add(object);
-    }
-  },
-  { immediate: true },
-);
 
 // The stars behind everything, carried with the camera so the sky never comes
 // closer. Built the way a night sky looks: most stars at the edge of seeing,
@@ -311,6 +357,84 @@ const starDisc = (() => {
   }
   return new CanvasTexture(canvas);
 })();
+
+const marker = glow(0xffffff);
+marker.visible = false;
+
+const spoolRing = (() => {
+  const points: number[] = [];
+  for (let step = 0; step <= 64; step += 1) {
+    const angle = (step / 64) * Math.PI * 2;
+    points.push(Math.cos(angle), Math.sin(angle), 0);
+  }
+  const geometry = new LineGeometry();
+  geometry.setPositions(points);
+  return new Line2(
+    geometry,
+    new LineMaterial({ color: 0x92bce0, linewidth: 2, transparent: true }),
+  );
+})();
+
+const streak = (() => {
+  const geometry = new LineGeometry();
+  geometry.setPositions([0, 0, 0, 0, 0, 1]);
+  geometry.setColors([0, 0, 0, 0.75, 0.87, 0.96]);
+  return new Line2(
+    geometry,
+    new LineMaterial({
+      vertexColors: true,
+      linewidth: 4,
+      transparent: true,
+      blending: AdditiveBlending,
+    }),
+  );
+})();
+
+for (const line of [spoolRing, streak]) {
+  line.material.depthTest = false;
+  line.material.depthWrite = false;
+  line.renderOrder = 4;
+  line.frustumCulled = false;
+  line.visible = false;
+}
+world.add(streak, spoolRing, marker);
+
+watch(
+  () => props.route,
+  (legs, drawn) => {
+    // A refetch plans the same route again, which is not to be flown again.
+    if (drawn && JSON.stringify(legs) === JSON.stringify(drawn)) return;
+
+    disposeRoute();
+
+    for (const [from, to] of legs) {
+      const geometry = new LineGeometry();
+      geometry.setPositions([...from, ...to]);
+
+      const material = new LineMaterial({
+        color: ROUTE_COLOR,
+        linewidth: 2.5,
+      });
+      material.depthTest = false;
+      material.depthWrite = false;
+      routeMaterials.push(material);
+
+      const object = new Line2(geometry, material);
+      object.renderOrder = 2;
+      routeGroup.add(object);
+
+      const pulses = Array.from({ length: PULSES_PER_LEG }, () =>
+        glow(0x92bce0),
+      );
+      routePulses.push(pulses);
+      routeGroup.add(...pulses);
+    }
+
+    stopRoute();
+    if (legs.length) flightSeconds = -FLIGHT_DELAY;
+  },
+  { immediate: true },
+);
 
 const PIXEL_RATIO =
   typeof window === "undefined" ? 1 : Math.min(window.devicePixelRatio || 1, 2);
@@ -1817,6 +1941,98 @@ const motionQuery =
     ? window.matchMedia?.("(prefers-reduced-motion: reduce)")
     : undefined;
 
+const animateRoute = (
+  delta: number,
+  elapsed: number,
+  perPixel: number,
+  motion: boolean,
+  cam: PerspectiveCamera,
+) => {
+  const shown = routeGroup.visible && !crossing && !props.waiting;
+
+  if (!motion) flightSeconds = null;
+
+  if (flightSeconds !== null) {
+    // A route is flown from its start once it is in view, however long the
+    // system took to open.
+    flightSeconds = shown
+      ? flightSeconds + Math.min(delta, 0.1)
+      : -FLIGHT_DELAY;
+  }
+
+  const flying =
+    flightSeconds !== null && flightSeconds >= 0
+      ? flightAt(flightSeconds, props.route.length)
+      : null;
+  if (!flying && flightSeconds !== null && flightSeconds >= 0) {
+    flightSeconds = null;
+  }
+  reportFlight(flying?.leg ?? null);
+
+  props.route.forEach(([from, to], leg) => {
+    routeStart.set(...from);
+    routeEnd.set(...to);
+
+    const flown = !!flying && leg < flying.leg;
+    routeMaterials[leg]?.color.setHex(flown ? FLOWN_COLOR : ROUTE_COLOR);
+
+    const middle = routePoint.lerpVectors(routeStart, routeEnd, 0.5);
+    const across =
+      routeStart.distanceTo(routeEnd) /
+      (perPixel * cameraWorld.distanceTo(middle));
+    const pulsing = motion && !flown && across > PULSE_LEG_PIXELS;
+
+    routePulses[leg]?.forEach((pulse, index) => {
+      const along = pulseAt(elapsed, index, PULSES_PER_LEG);
+      pulse.visible = pulsing && !(flying?.leg === leg && flying.along > along);
+      if (!pulse.visible) return;
+
+      pulse.position.lerpVectors(routeStart, routeEnd, along);
+      pulse.scale.setScalar(
+        PULSE_PIXELS * perPixel * cameraWorld.distanceTo(pulse.position),
+      );
+      pulse.material.opacity = Math.sin(along * Math.PI);
+    });
+  });
+
+  const leg = flying
+    ? props.route[Math.min(flying.leg, props.route.length - 1)]
+    : undefined;
+  marker.visible = shown && !!leg;
+  spoolRing.visible = marker.visible && !!flying?.spool;
+  streak.visible = marker.visible && (flying?.streak ?? 0) > 0.01;
+  if (!flying || !leg) return;
+
+  routeStart.set(...leg[0]);
+  routeEnd.set(...leg[1]);
+  const along = flying.leg >= props.route.length ? 1 : flying.along;
+  marker.position.lerpVectors(routeStart, routeEnd, along);
+
+  const pixel = perPixel * cameraWorld.distanceTo(marker.position);
+  marker.scale.setScalar(MARKER_PIXELS * pixel);
+
+  if (spoolRing.visible) {
+    const [wide, tight] = SPOOL_PIXELS;
+    spoolRing.position.copy(marker.position);
+    spoolRing.quaternion.copy(cam.quaternion);
+    spoolRing.scale.setScalar((wide + (tight - wide) * flying.spool) * pixel);
+    spoolRing.material.opacity = flying.spool;
+    spoolRing.material.resolution.copy(resolution);
+  }
+
+  if (streak.visible) {
+    const tail = Math.max(0, along - STREAK_SHARE * flying.streak);
+    streak.position.lerpVectors(routeStart, routeEnd, tail);
+    const length = streak.position.distanceTo(marker.position);
+    streak.visible = length > 0;
+    streak.scale.set(1, 1, Math.max(length, 1e-9));
+    routePoint.subVectors(routeEnd, routeStart).normalize();
+    streak.quaternion.setFromUnitVectors(FORWARD, routePoint);
+    streak.material.opacity = flying.streak;
+    streak.material.resolution.copy(resolution);
+  }
+};
+
 onBeforeRender(({ delta, elapsed }) => {
   const cam = camera.value;
   if (!(cam instanceof PerspectiveCamera)) return;
@@ -2085,6 +2301,7 @@ onBeforeRender(({ delta, elapsed }) => {
   }
 
   routeGroup.visible = curtain.value > 0.5;
+  animateRoute(delta, elapsed, perPixel, motion, cam);
 
   // The ring sits around the focused thing at the size it is drawn.
   const selected = props.focusKey ? meshes.get(props.focusKey) : undefined;
@@ -2459,6 +2676,11 @@ onBeforeUnmount(() => {
   selection.geometry.dispose();
   selectionMaterial.dispose();
   disposeRoute();
+  marker.material.dispose();
+  for (const line of [spoolRing, streak]) {
+    line.geometry.dispose();
+    line.material.dispose();
+  }
   starField.traverse((object) => {
     if (object instanceof Points) {
       object.geometry.dispose();
@@ -2786,7 +3008,13 @@ const zoomStep = (factor: number) => {
   clampGoal();
 };
 
-defineExpose({ reframe: () => flyTo(focused.value), zoomStep, leave });
+defineExpose({
+  reframe: () => flyTo(focused.value),
+  zoomStep,
+  leave,
+  flyRoute,
+  stopRoute,
+});
 </script>
 
 <template>

@@ -61,6 +61,8 @@
         "fuel": "Combustible",
         "scu": "%{value} SCU",
         "exceedsTank": "Ninguna cadena de saltos llega con un depósito, ni repostando donde hay servicios de vehículos: la ruta consume %{needed} de combustible cuántico y el depósito admite %{tank}.",
+        "fly": "Recorrer la ruta",
+        "stopFlight": "Detener",
         "tunnel": "Túnel de salto",
         "refuel": "Repostar en %{name}",
         "missingLoadout": "Esa configuración no es tuya, así que la ruta usa el motor de serie de la nave.",

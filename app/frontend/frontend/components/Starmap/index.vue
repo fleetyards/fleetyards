@@ -286,6 +286,44 @@ const sceneRoute = computed(() => {
   );
 });
 
+// Where the marker is on the part of the route in the open system, as an
+// index into the whole route's jumps.
+const flight = ref<number | null>(null);
+
+const sceneLegs = computed(() => {
+  const opened = openedStarmap.value?.system.id;
+
+  return (plannedRoute.value?.legs ?? []).flatMap((leg, index) =>
+    leg.kind === "quantum" && leg.systemId === opened ? [index] : [],
+  );
+});
+
+const flyingLeg = computed(() => {
+  if (flight.value === null || !sceneLegs.value.length) return null;
+
+  return (
+    sceneLegs.value[flight.value] ??
+    sceneLegs.value[sceneLegs.value.length - 1] + 1
+  );
+});
+
+// The route is flown in the open system, seen whole; where it does not pass
+// through that system, the one it starts in is opened, which flies it.
+const flyRoute = () => {
+  if (sceneRoute.value.length) {
+    if (focusSlug.value) navigate(systemSlug.value);
+    sceneRef.value?.flyRoute();
+    return;
+  }
+
+  const first = plannedRoute.value?.legs.find((leg) => leg.kind === "quantum");
+  const start =
+    first?.kind === "quantum"
+      ? systems.value?.items.find((system) => system.id === first.systemId)
+      : undefined;
+  if (start) navigate(start.slug);
+};
+
 const empty = computed(
   () => !loading.value && !!scene.value && scene.value.items.length === 0,
 );
@@ -684,6 +722,7 @@ watch(
           @release="release"
           @hover="hovered = $event"
           @curtain="curtain = $event"
+          @flight="flight = $event"
         />
       </TresCanvas>
       <WebglFallback v-else />
@@ -794,6 +833,8 @@ watch(
               :missing-loadout="routeMissingLoadout"
               :loadouts-failed="routeLoadoutsFailed"
               :route="plannedRoute"
+              :flying-leg="flyingLeg"
+              :can-fly="webglSupported"
               :has-drive="!!routeDrive"
               :loading="routePlacesLoading || routeDriveLoading"
               :tank-size="routeModel?.metrics?.quantumFuelTankSize ?? null"
@@ -806,6 +847,8 @@ watch(
               @update:to="setRouteParam('to', $event)"
               @update:ship="setRouteParam('ship', $event)"
               @update:loadout="setRouteParam('loadout', $event)"
+              @fly="flyRoute"
+              @stop="sceneRef?.stopRoute()"
             />
           </aside>
           <button
