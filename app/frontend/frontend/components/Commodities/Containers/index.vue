@@ -16,7 +16,7 @@ type Props = {
 
 defineProps<Props>();
 
-const { t, toNumber } = useI18n();
+const { t, toQuantity } = useI18n();
 
 const comlink = useComlink();
 
@@ -61,7 +61,7 @@ const hasHolo = (container: CommodityContainer) => !!container.media.holo?.url;
           loading="lazy"
         />
         <span class="commodity-containers__size">
-          {{ toNumber(container.size, "cargo") }}
+          {{ toQuantity(container.size) }} {{ t("number.units.cargo") }}
         </span>
       </component>
     </div>

@@ -10,8 +10,8 @@ vi.mock("@/shared/composables/useComlink", () => ({
 
 vi.mock("@/shared/composables/useI18n", () => ({
   useI18n: () => ({
-    t: (key: string) => key,
-    toNumber: (value: number) => `${value} SCU`,
+    t: (key: string) => (key === "number.units.cargo" ? "SCU" : key),
+    toQuantity: (value: number) => String(value),
   }),
 }));
 
