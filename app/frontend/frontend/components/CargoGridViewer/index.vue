@@ -36,6 +36,7 @@ import { useI18n } from "@/shared/composables/useI18n";
 import { useMobile } from "@/shared/composables/useMobile";
 import { type CargoHoldGroup, groupCargoHolds } from "./grouping";
 import { holdPlacement } from "./placement";
+import { stackContainers } from "./stacking";
 import { isLowPowerDevice } from "@/shared/composables/useLowPowerDevice";
 import { buildHoldMarking, type HoldMarking } from "./holdMarking";
 import ModelLighting from "./ModelLighting/index.vue";
@@ -244,9 +245,23 @@ const isPreviewMode = computed(
     props.containerRequests.length > 0,
 );
 
-// Preview layout: render containers in a row without cargo holds
+// Containers that say what they are stand in stacks rather than in a row.
+const stacked = computed(() =>
+  isPreviewMode.value && props.containerRequests.some(({ label }) => label)
+    ? stackContainers(props.containerRequests)
+    : undefined,
+);
+
+// Preview layout: render containers without cargo holds
 const previewContainers = computed<PlacedContainer[]>(() => {
   if (!isPreviewMode.value) return [];
+
+  if (stacked.value) {
+    return stacked.value.containers.map((container) => ({
+      ...container,
+      color: containerColor(container.size),
+    }));
+  }
 
   const containers: PlacedContainer[] = [];
   let offsetX = 0;
@@ -1335,6 +1350,17 @@ const onDragEnd = (_shipIndex: number) => {
             :model="modelOf(previewKey(container, cIdx))"
             :edge-material="containerEdgeMaterial(container.color)"
           />
+          <Html
+            v-for="stack in stacked?.stacks ?? []"
+            :key="`stack-${stack.label}`"
+            :position="stack.position"
+            :z-index-range="[100, 0]"
+            center
+          >
+            <span class="cargo-grid-viewer__stack-label">{{
+              stack.label
+            }}</span>
+          </Html>
         </template>
 
         <!-- Drag handler for multi-ship mode -->

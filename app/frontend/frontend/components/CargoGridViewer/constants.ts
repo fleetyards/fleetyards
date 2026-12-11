@@ -30,6 +30,9 @@ export type ContainerRequest = {
   item?: GridItem;
   // The slug of what is in them, where it is known.
   commodity?: string;
+  // Without a hold to go into, what carries the same label is stacked together
+  // under it.
+  label?: string;
 };
 
 export const containerDef = ({
