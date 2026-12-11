@@ -142,7 +142,13 @@
     bottom: auto;
   }
 
-  &--mobile &__sheet {
+  &__details {
+    padding: 10px 0;
+  }
+
+  // The folded stats, floating over the canvas in the material of the site's
+  // other floating controls.
+  &__bar {
     position: absolute;
     right: 8px;
     bottom: 8px;
@@ -150,81 +156,15 @@
     // Over the labels in the scene, which reach up to 100.
     z-index: 101;
     display: flex;
-    flex-direction: column-reverse;
-    overflow: hidden;
-    background: rgb(0 0 0 / 80%);
-    border: 1px solid var(--border-color);
-    border-radius: var(--border-radius);
-    backdrop-filter: blur(6px);
-
-    // The site's border colour is lost against the panel's black.
-    --cargo-grid-viewer-divider: rgb(255 255 255 / 12%);
-  }
-
-  &--mobile &__sheet-body {
-    max-height: 50dvh;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    border-bottom: 1px solid var(--cargo-grid-viewer-divider);
-
-    > * {
-      padding: 0.75rem;
-    }
-
-    > * + * {
-      border-top: 1px solid var(--cargo-grid-viewer-divider);
-    }
-  }
-
-  &--mobile &__multi-stats {
-    flex-direction: column;
-    gap: 0;
-  }
-
-  &--mobile &__ship-stats {
-    min-width: 0;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-
-    + .cargo-grid-viewer__ship-stats {
-      margin-top: 0.75rem;
-      padding-top: 0.75rem;
-      border-top: 1px solid var(--cargo-grid-viewer-divider);
-    }
-  }
-
-  &--mobile &__ship-stats-header {
-    margin-bottom: 0.35rem;
-  }
-
-  &--mobile &__ship-stats-name {
-    font-size: 0.9rem;
-  }
-
-  // Two even columns, each name to the left of its figure.
-  &--mobile &__stats {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.3rem 1.25rem;
-    padding: 0;
-  }
-
-  &--mobile &__stats &__stat-value {
-    margin-left: auto;
-  }
-
-  &__details {
-    padding: 10px 0;
-  }
-
-  &__sheet-bar {
-    display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.25rem 0.75rem;
     min-height: 2.75rem;
     padding: 0.25rem 0.25rem 0.25rem 0.75rem;
+    background: var(--color-gray-darker, #272b30);
+    border: 1px solid var(--color-edge, rgb(122 130 136 / 50%));
+    border-radius: var(--radius-control, 8px);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 45%);
   }
 
   &__summary {
@@ -249,5 +189,53 @@
 
   &__sheet-toggle {
     margin-left: auto;
+  }
+
+  // The full stats in the sheet the bar opens. Teleported out of the viewer,
+  // so nothing here hangs off its modifiers.
+  &__sheet {
+    padding: 1rem;
+  }
+
+  &__sheet-title {
+    margin: 0 2.5rem 0.75rem 0;
+    font-size: 1rem;
+  }
+
+  &__sheet &__multi-stats {
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+  }
+
+  &__sheet &__ship-stats {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+
+    + .cargo-grid-viewer__ship-stats {
+      margin-top: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--color-edge-soft, rgb(122 130 136 / 28%));
+    }
+  }
+
+  // Two even columns, each name to the left of its figure.
+  &__sheet &__stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.3rem 1.25rem;
+    padding: 0;
+  }
+
+  &__sheet &__stats &__stat-value {
+    margin-left: auto;
+  }
+
+  &__sheet &__details {
+    margin-top: 0.75rem;
+    padding: 0.75rem 0 0;
+    border-top: 1px solid var(--color-edge-soft, rgb(122 130 136 / 28%));
   }
 }
