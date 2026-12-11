@@ -8,9 +8,11 @@ import { computeGreedyFill } from "@/frontend/components/CargoGridViewer/constan
 import type { CargoHold } from "@/services/fyApi";
 
 export function useCargoGridShip(slug: Ref<string | undefined>) {
-  const model = ref<Model>();
-
-  const { data: modelData, isLoading: loading } = useModelQuery(
+  const {
+    data: modelData,
+    isLoading: loading,
+    isPlaceholderData,
+  } = useModelQuery(
     computed(() => slug.value || ""),
     {
       query: {
@@ -29,19 +31,13 @@ export function useCargoGridShip(slug: Ref<string | undefined>) {
     },
   );
 
-  watch(
-    modelData,
-    (data) => {
-      if (data) {
-        model.value = data;
-      }
-    },
-    { immediate: true },
+  // Until another ship's answer is in, the query still holds the last one's.
+  const model = computed<Model | undefined>(() =>
+    slug.value && !isPlaceholderData.value ? modelData.value : undefined,
   );
 
   watch(slug, (newSlug, oldSlug) => {
     if (newSlug !== oldSlug) {
-      model.value = undefined;
       selectedModuleSlugs.value = new Set();
     }
   });
@@ -95,7 +91,7 @@ export function useCargoGridShip(slug: Ref<string | undefined>) {
   };
 
   return {
-    model: computed(() => model.value),
+    model,
     loading,
     availableModules,
     modulesWithCargo,
