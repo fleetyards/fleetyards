@@ -3568,6 +3568,7 @@
         "searchShip": "Rechercher un vaisseau à ajouter…",
         "removeShip": "Remove",
         "autoFillShip": "Auto-fill",
+        "details": "Détails",
         "load": {
           "title": "Cargaison",
           "add": "Ajouter une cargaison",

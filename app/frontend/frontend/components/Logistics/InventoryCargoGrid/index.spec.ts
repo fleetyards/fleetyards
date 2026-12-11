@@ -26,7 +26,7 @@ vi.mock("@/frontend/components/CargoGridViewer/index.vue", () => ({
   default: {
     name: "CargoGridViewer",
     props: ["cargoHolds", "containerRequests"],
-    template: "<div />",
+    template: "<div><slot name='details' /></div>",
   },
 }));
 

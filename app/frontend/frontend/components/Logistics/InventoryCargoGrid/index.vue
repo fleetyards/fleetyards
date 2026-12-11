@@ -127,7 +127,25 @@ const use = computed(() =>
         class="inventory-cargo-grid__viewer"
         :cargo-holds="holds"
         :container-requests="load.requests"
-      />
+      >
+        <template #details>
+          <ul v-if="stowed.goods.length" class="inventory-cargo-grid__goods">
+            <li
+              v-for="({ label, scu }, index) in stowed.goods"
+              :key="index"
+              data-test="inventory-cargo-grid-goods"
+            >
+              <span v-if="!holds.length" class="inventory-cargo-grid__mark">{{
+                stackLabel(index)
+              }}</span>
+              {{ label }}
+              <strong>{{
+                t("labels.cargoGridViewer.load.total", { scu })
+              }}</strong>
+            </li>
+          </ul>
+        </template>
+      </CargoGridViewer>
       <p
         v-else
         class="inventory-cargo-grid__hint"
@@ -135,20 +153,6 @@ const use = computed(() =>
       >
         {{ t("labels.logistics.grid.empty") }}
       </p>
-
-      <ul v-if="stowed.goods.length" class="inventory-cargo-grid__goods">
-        <li
-          v-for="({ label, scu }, index) in stowed.goods"
-          :key="index"
-          data-test="inventory-cargo-grid-goods"
-        >
-          <span v-if="!holds.length" class="inventory-cargo-grid__mark">{{
-            stackLabel(index)
-          }}</span>
-          {{ label }}
-          <strong>{{ t("labels.cargoGridViewer.load.total", { scu }) }}</strong>
-        </li>
-      </ul>
 
       <p
         v-if="load.drawnScu < load.totalScu"
@@ -179,7 +183,9 @@ const use = computed(() =>
   min-height: 300px;
 
   &__viewer {
-    height: max(420px, calc(100dvh - 320px));
+    @media (width > $desktop-breakpoint) {
+      height: max(420px, calc(100dvh - 320px));
+    }
   }
 
   &__use {

@@ -3568,6 +3568,7 @@
         "searchShip": "Busca una nave para añadir…",
         "removeShip": "Remove",
         "autoFillShip": "Auto-fill",
+        "details": "Detalles",
         "load": {
           "title": "Carga",
           "add": "Añadir carga",

@@ -120,4 +120,88 @@
       opacity: 0.7;
     }
   }
+
+  // A phone gives the canvas the screen down to the navigation, and folds the
+  // stats into a sheet over its bottom edge.
+  &--mobile {
+    position: relative;
+    height: calc(
+      100dvh -
+        #{$navigation-mobile-height + $navigation-mobile-bottom-offset + 24px} -
+        env(safe-area-inset-bottom)
+    );
+    min-height: 360px;
+  }
+
+  &--mobile &__canvas {
+    min-height: 0;
+  }
+
+  &--mobile &__reset {
+    top: 10px;
+    bottom: auto;
+  }
+
+  &--mobile &__sheet {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    left: 8px;
+    // Over the labels in the scene, which reach up to 100.
+    z-index: 101;
+    display: flex;
+    flex-direction: column-reverse;
+    padding: 0.35rem 0.5rem;
+    background: rgb(0 0 0 / 75%);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    backdrop-filter: blur(6px);
+  }
+
+  &--mobile &__sheet-body {
+    max-height: 50dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  &--mobile &__multi-stats {
+    gap: 0.5rem;
+    padding: 0.25rem 0;
+  }
+
+  &--mobile &__ship-stats {
+    min-width: 100%;
+    padding: 0.5rem;
+  }
+
+  &__sheet-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.75rem;
+  }
+
+  &__summary {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-width: 0;
+
+    &--overflow .cargo-grid-viewer__stat-value {
+      color: var(--warning);
+    }
+  }
+
+  &__summary-name {
+    overflow: hidden;
+    max-width: 9rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__sheet-toggle {
+    margin-left: auto;
+  }
 }

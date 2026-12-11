@@ -3565,6 +3565,7 @@
         "searchShip": "搜索要添加的飞船…",
         "removeShip": "Remove",
         "autoFillShip": "Auto-fill",
+        "details": "详情",
         "load": {
           "title": "货物",
           "add": "添加货物",
