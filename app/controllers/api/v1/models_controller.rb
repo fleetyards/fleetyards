@@ -162,13 +162,19 @@ module Api
       end
 
       def loadout_preview
-        @model = find_model_by_slug!(:hardpoint_transforms_record, {holo_hull_attachment: :blob})
+        @model = find_model_by_slug!(:hardpoint_transforms_record, *Model::LOADOUT_PREVIEW_ATTACHMENT_NAMES.map { |name| {"#{name}_attachment": :blob} })
         return if performed?
 
-        @ports = @model.hardpoint_transforms&.fetch("ports") || []
-        @servicing_areas = @model.holo_servicing_areas
-        @cargo_grids = @model.hardpoint_transforms&.fetch("cargo_grids", nil) || []
-        @doors = @model.holo_doors&.fetch("doors", nil) || []
+        # A pose without its own hull and ports is shown flying.
+        @states = @model.loadout_states
+        @state = @states.include?(params[:state]) ? params[:state] : "flight"
+        @hull = @model.loadout_hull(@state)
+        transforms = @model.loadout_transforms(@state)
+
+        @ports = transforms&.fetch("ports", nil) || []
+        @servicing_areas = @model.holo_servicing_areas(@state)
+        @cargo_grids = transforms&.fetch("cargo_grids", nil) || []
+        @doors = @model.loadout_doors(@state)&.fetch("doors", nil) || []
 
         # The parts the preview draws itself: those the hull leaves out, a part
         # the export never draws among them, unless the holo of the part they

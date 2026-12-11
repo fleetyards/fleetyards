@@ -15,6 +15,9 @@ class Api::V1::ModelsLoadoutPreviewTest < ActionDispatch::IntegrationTest
       tags "Models"
       produces "application/json"
 
+      parameter name: "state", in: :query, schema: ::V1::Schemas::Enums::ModelLoadoutStateEnum, required: false,
+        description: "The pose to show the loadout in"
+
       response(200, "successful") do
         schema ::V1::Schemas::Models::LoadoutPreview::ModelLoadoutPreview
       end
@@ -75,6 +78,34 @@ class Api::V1::ModelsLoadoutPreviewTest < ActionDispatch::IntegrationTest
 
       assert_equal %w[mount_gimbal_s3 shld_godi_s01_securehyde_scitem], parsed_body["items"].pluck("scKey").sort
       assert_match(/holo\.glb/, parsed_body["items"].first["holoUrl"])
+    end
+  end
+
+  test "GET /models/:slug/loadout-preview returns a pose's own hull and ports" do
+    @model.update!(
+      landed_hardpoint_transforms: {"ports" => [{"name" => "hardpoint_gun_nose", "parent" => nil,
+                                                 "position" => [0.0, -2.5, -10.0], "rotation" => [0, 0, 0, 1], "editable" => true, "types" => [],
+                                                 "defaultItem" => "mount_gimbal_s3", "stripped" => true}]},
+      landed_holo_doors: {"doors" => []}
+    )
+    @model.landed_holo_hull.attach(io: File.open(Rails.root.join("test/fixtures/holo/plain.glb")), filename: "landed_holo_hull.glb")
+
+    assert_api_response :get, 200, path_params: {slug: @model.slug}, params: {"state" => "landed"} do
+      assert_equal "landed", parsed_body["state"]
+      assert_equal %w[flight landed], parsed_body["states"]
+      assert_equal "landed_holo_hull.glb", parsed_body.dig("holoHull", "name")
+      assert_equal [[0.0, -2.5, -10.0]], parsed_body["ports"].pluck("position")
+    end
+  end
+
+  test "GET /models/:slug/loadout-preview shows a pose without its own ports flying" do
+    @model.extended_holo_hull.attach(io: File.open(Rails.root.join("test/fixtures/holo/plain.glb")), filename: "extended_holo_hull.glb")
+
+    assert_api_response :get, 200, path_params: {slug: @model.slug}, params: {"state" => "extended"} do
+      assert_equal "flight", parsed_body["state"]
+      assert_equal %w[flight], parsed_body["states"]
+      assert_equal "flight_holo_hull.glb", parsed_body.dig("holoHull", "name")
+      assert_equal 4, parsed_body["ports"].size
     end
   end
 
