@@ -4083,6 +4083,12 @@
         },
         "stockView": "Current Stock",
         "logView": "Transaction Log",
+        "gridView": "3D View",
+        "grid": {
+          "gear": "Gear",
+          "empty": "Nothing here has a size to draw",
+          "partial": "Too much to draw: showing %{drawn} of %{total} SCU"
+        },
         "holder": "Held by",
         "unassigned": "Unassigned",
         "heldByMe": "Held by me",

@@ -4069,6 +4069,12 @@
         },
         "stockView": "Current Stock",
         "logView": "Transaction Log",
+        "gridView": "Vue 3D",
+        "grid": {
+          "gear": "Équipement",
+          "empty": "Rien ici n’a de taille connue",
+          "partial": "Trop à afficher : %{drawn} SCU sur %{total} visibles"
+        },
         "holder": "Détenu par",
         "unassigned": "Non attribué",
         "heldByMe": "Détenu par moi",

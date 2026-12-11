@@ -4069,6 +4069,12 @@
         },
         "stockView": "Current Stock",
         "logView": "Transaction Log",
+        "gridView": "Vista 3D",
+        "grid": {
+          "gear": "Equipaggiamento",
+          "empty": "Qui nulla ha una dimensione nota",
+          "partial": "Troppo da mostrare: visibili %{drawn} di %{total} SCU"
+        },
         "holder": "In mano a",
         "unassigned": "Non assegnato",
         "heldByMe": "In mano a me",

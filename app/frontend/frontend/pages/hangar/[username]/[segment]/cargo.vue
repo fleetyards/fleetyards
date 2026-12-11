@@ -13,6 +13,7 @@ import BtnDropdown from "@/shared/components/base/BtnDropdown/index.vue";
 import FilteredList from "@/shared/components/FilteredList/index.vue";
 import { BtnSizesEnum, BtnTonesEnum } from "@/shared/components/base/Btn/types";
 import InventoryItemFilterForm from "@/frontend/components/Logistics/InventoryItemFilterForm/index.vue";
+import InventoryCargoGrid from "@/frontend/components/Logistics/InventoryCargoGrid/index.vue";
 import InventoryLedgerTables from "@/frontend/components/Logistics/InventoryLedgerTables/index.vue";
 import {
   type InventoryItem,
@@ -55,7 +56,7 @@ const { displaySuccess, displayAlert, displayConfirm } = useAppNotifications();
 
 const vehicleId = computed(() => props.vehicle.id);
 
-const { activeTab } = useLedgerTab();
+const { activeTab } = useLedgerTab(["grid"]);
 
 const target = computed<InventoryTarget>(() => ({
   kind: "vehicle",
@@ -94,7 +95,7 @@ const logLoading = logAsyncStatus.isLoading;
 const itemsList = computed<InventoryItem[]>(() => items.value?.items ?? []);
 
 const activeRecords = computed<(InventoryItem | InventoryStockRecord)[]>(() =>
-  activeTab.value === "stock" ? stockRecords.value : itemsList.value,
+  activeTab.value === "log" ? itemsList.value : stockRecords.value,
 );
 
 const refetch = async () => {
@@ -254,7 +255,7 @@ onMounted(() => {
       name="vehicle-inventory-items"
       :records="activeRecords"
       :async-status="logAsyncStatus"
-      :hide-loading="activeTab === 'stock'"
+      :hide-loading="activeTab !== 'log'"
       :hide-empty="true"
       placeholders
       :is-filter-selected="isFilterSelected"
@@ -301,6 +302,15 @@ onMounted(() => {
             {{ t("labels.logistics.stockView") }}
           </Btn>
           <Btn
+            :active="activeTab === 'grid'"
+            mobile-icon-only
+            data-test="inventory-grid-view"
+            @click="activeTab = 'grid'"
+          >
+            <i class="fa-duotone fa-cube" />
+            {{ t("labels.logistics.gridView") }}
+          </Btn>
+          <Btn
             :active="activeTab === 'log'"
             mobile-icon-only
             @click="activeTab = 'log'"
@@ -312,7 +322,15 @@ onMounted(() => {
       </template>
 
       <template #default>
+        <InventoryCargoGrid
+          v-if="activeTab === 'grid'"
+          :records="stockRecords"
+          :loading="stockLoading"
+          :ship-slug="vehicle.model?.slug"
+          :module-ids="vehicle.modelModuleIds"
+        />
         <InventoryLedgerTables
+          v-else
           :active-tab="activeTab"
           :stock-records="stockRecords"
           :log-records="itemsList"
