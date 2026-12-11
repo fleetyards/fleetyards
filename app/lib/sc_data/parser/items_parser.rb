@@ -71,6 +71,23 @@ module ScData
         paint_logos[item[:manufacturer_ref]]
       end
 
+      # The box an item is held in when it is put on a cargo grid, in metres.
+      private def cargo_dimensions(attach_def)
+        min, max = attach_def.values_at("inventoryOccupancyLocalBoundsMin", "inventoryOccupancyLocalBoundsMax")
+        return unless min && max
+
+        sides = %w[x y z].index_with { |axis| (max[axis].to_f - min[axis].to_f).round(3) }
+
+        sides if sides.values.all?(&:positive?)
+      end
+
+      # What the game stands an item in on a cargo grid, by its geometry's name.
+      private def cargo_frame(values)
+        path = values.dig("StaticEntityClassData", "CargoGridOccupantProperties", "GeometryAddedWhenOnGrid", "path")
+
+        File.basename(path.tr("\\", "/"), ".*").downcase if path.present?
+      end
+
       # The medical beds in the rooms a module brings, by tier, and how many of
       # them a player can respawn at. Keyed by the module's record name.
       private def module_medical_beds(key)
@@ -226,7 +243,9 @@ module ScData
               y: values.dig("Components", "SAttachableComponentParams", "AttachDef", "inventoryOccupancyDimensions", "y").to_f,
               z: values.dig("Components", "SAttachableComponentParams", "AttachDef", "inventoryOccupancyDimensions", "z").to_f
             }
-          }
+          },
+          cargo_dimensions: cargo_dimensions(values.dig("Components", "SAttachableComponentParams", "AttachDef") || {}),
+          cargo_frame: cargo_frame(values)
         }
 
         icon = paint_icon(item)

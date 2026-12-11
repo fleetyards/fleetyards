@@ -106,6 +106,11 @@ module ScData
             update_params[:inventory_consumption] = item[:inventory_consumption]
           end
 
+          # Written even when empty, or a build that drops them goes on serving
+          # the old one's.
+          update_params[:cargo_dimensions] = item[:cargo_dimensions].presence
+          update_params[:cargo_frame] = item[:cargo_frame].presence
+
           if item["manufacturer_ref"].present?
             manufacturer = lookup_manufacturer(item["manufacturer_ref"])
             if manufacturer.present?

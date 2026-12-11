@@ -253,6 +253,58 @@ class Component < ApplicationRecord
     values.stringify_keys.slice(*keys).compact
   end
 
+  SCU_SIDE = 1.25
+
+  # How far over a whole cell an item may reach and still be held by it.
+  GRID_TOLERANCE = 0.1
+
+  # What an item nobody measured takes up on a cargo grid: the cells of the
+  # smallest container its volume fits in, length first and height last.
+  CONTAINER_CELLS = {
+    1 => [1, 1, 1], 2 => [2, 1, 1], 4 => [2, 2, 1], 8 => [2, 2, 2],
+    16 => [4, 2, 2], 24 => [6, 2, 2], 32 => [8, 2, 2]
+  }.freeze
+
+  # The cells it takes up on a cargo grid, or nil where the game does not say.
+  # Its measured box goes first: the volume is made up for most ordnance, a ten
+  # metre torpedo counting a seventh of an SCU.
+  def grid_cells
+    x, y, z = measured_cells || container_cells
+    return unless x
+
+    {x:, y:, z:}
+  end
+
+  # The frame it stands in on a cargo grid, once that has a model.
+  def grid_frame
+    frame = CargoFrame.find_by(sc_key: cargo_frame) if cargo_frame
+
+    frame if frame&.holo_textured&.attached?
+  end
+
+  private def measured_cells
+    sides = cargo_dimensions.to_h.values_at("x", "y", "z").map(&:to_f)
+    return unless sides.all?(&:positive?)
+
+    width, depth, height = sides.map { |side| [((side - GRID_TOLERANCE) / SCU_SIDE).round(3).ceil, 1].max }
+    [*[width, depth].sort.reverse, height]
+  end
+
+  private def container_cells
+    volume = cargo_volume
+    return unless volume
+
+    size = CONTAINER_CELLS.keys.find { |scu| scu >= volume }
+    size ? CONTAINER_CELLS[size] : [(volume / 4).ceil, 2, 2]
+  end
+
+  # In SCU. One microSCU is what the game leaves on an item nobody measured.
+  def cargo_volume
+    micro_scu = inventory_consumption.try(:[], "micro_scu").to_f
+
+    micro_scu / 1_000_000 if micro_scu > 1.0
+  end
+
   # Not in the build we are on. Said out loud in the API, which until now offered
   # a component the export had dropped as though it were current.
   def retired?

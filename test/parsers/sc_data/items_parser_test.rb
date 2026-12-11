@@ -108,6 +108,35 @@ module ScData
         assert_equal "module", parsed_item("rsi_aurora_mk2_module_cargo")["category"]
       end
 
+      test "reads the box an item is held in on a cargo grid" do
+        write_item("misl_s10", name: "@item_NameMissile", attach_extra: <<~XML)
+          <inventoryOccupancyLocalBoundsMin x="-0.5" y="-5" z="-0.25" />
+          <inventoryOccupancyLocalBoundsMax x="0.5" y="5" z="0.25" />
+        XML
+
+        assert_equal({"x" => 1.0, "y" => 10.0, "z" => 0.5}, parsed_item("misl_s10")["cargo_dimensions"])
+      end
+
+      test "names the frame an item stands in on a cargo grid" do
+        write_item("misl_s01", name: "@item_NameMissile", static: <<~XML)
+          <CargoGridOccupantProperties>
+            <GeometryAddedWhenOnGrid path="Objects/prop/munitions_frame/Missile_Frame_S1_1_a.cgf" />
+          </CargoGridOccupantProperties>
+        XML
+
+        assert_equal "missile_frame_s1_1_a", parsed_item("misl_s01")["cargo_frame"]
+        assert_nil parsed_item("armr_aegs_redeemer")["cargo_frame"]
+      end
+
+      test "gives an item without a box no dimensions" do
+        write_item("misl_s10", name: "@item_NameMissile", attach_extra: <<~XML)
+          <inventoryOccupancyLocalBoundsMin x="0" y="0" z="0" />
+          <inventoryOccupancyLocalBoundsMax x="0" y="0" z="0" />
+        XML
+
+        assert_nil parsed_item("misl_s10")["cargo_dimensions"]
+      end
+
       private def parsed
         @parsed ||= begin
           @parser.all
@@ -1135,17 +1164,19 @@ module ScData
         XML
       end
 
-      private def write_item(key, name:, short_name: "@LOC_EMPTY", description: "@LOC_EMPTY", tags: nil, required_tags: nil, category: "armor", type: "Armor", sub_type: "UNDEFINED", components: "")
+      private def write_item(key, name:, short_name: "@LOC_EMPTY", description: "@LOC_EMPTY", tags: nil, required_tags: nil, category: "armor", type: "Armor", sub_type: "UNDEFINED", components: "", attach_extra: "", static: "")
         folder = "#{@raw_path}/#{::ScData::Parser::BaseParser::FOUNDRY_PATH}/entities/scitem/ships/#{category}"
 
         FileUtils.mkdir_p(folder)
 
         File.write("#{folder}/#{key}.xml", <<~XML)
           <EntityClassDefinition.#{key} __ref="00000000-0000-0000-0000-00000000beef">
+            <StaticEntityClassData>#{static}</StaticEntityClassData>
             <Components>
               <SAttachableComponentParams>
                 <AttachDef Type="#{type}" SubType="#{sub_type}" Size="1" Grade="1" Tags="#{tags || key}" RequiredTags="#{required_tags}">
                   <Localization Name="#{name}" ShortName="#{short_name}" Description="#{description}" />
+                  #{attach_extra}
                 </AttachDef>
               </SAttachableComponentParams>
               #{components}
