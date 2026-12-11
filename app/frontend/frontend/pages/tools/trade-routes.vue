@@ -5,9 +5,12 @@ export default {
 </script>
 
 <script lang="ts" setup>
+import type { RouteLocationRaw } from "vue-router";
 import Heading from "@/shared/components/base/Heading/index.vue";
 import Btn from "@/shared/components/base/Btn/index.vue";
 import BtnGroup from "@/shared/components/base/BtnGroup/index.vue";
+import SavedFilters from "@/shared/components/FilteredList/SavedFilters/index.vue";
+import type { ListFilterFields } from "@/shared/utils/SavedFilters";
 import RowsSkeleton from "@/shared/components/RowsSkeleton/index.vue";
 import RunBar from "@/frontend/components/TradeRoutes/RunBar/index.vue";
 import BestRun from "@/frontend/components/TradeRoutes/BestRun/index.vue";
@@ -15,6 +18,7 @@ import RunRow from "@/frontend/components/TradeRoutes/RunRow/index.vue";
 import { useTradeRouteRun } from "@/frontend/composables/useTradeRouteRun";
 import { useI18n } from "@/shared/composables/useI18n";
 import { useComlink } from "@/shared/composables/useComlink";
+import { useSavedQuery } from "@/shared/composables/useSavedQuery";
 import {
   TradeRouteSortingEnum,
   useModel,
@@ -25,10 +29,23 @@ import {
 const { t } = useI18n();
 
 const route = useRoute();
+const router = useRouter();
 
 const comlink = useComlink();
 
 const { modelSlug, origin, sort, apiQuery, update } = useTradeRouteRun();
+
+// One purchase's buyers are a detour from the run, not the run to come back to.
+useSavedQuery(() => (origin.value ? undefined : { ...route.query }));
+
+const SAVED_FIELDS: ListFilterFields = {
+  keys: ["ship", "budget", "system", "commodity", "priceAge", "from", "to"],
+  listKeys: [],
+};
+
+const applySaved = async (to: RouteLocationRaw) => {
+  await router.push(to);
+};
 
 const { data: ship } = useModel(
   computed(() => modelSlug.value || ""),
@@ -194,7 +211,14 @@ onUnmounted(() => {
 <template>
   <Heading hero>{{ t(`headlines.${route.meta.title}`) }}</Heading>
 
-  <p class="trade-routes__intro">{{ t("labels.tradeRoutes.intro") }}</p>
+  <div class="trade-routes__head">
+    <p class="trade-routes__intro">{{ t("labels.tradeRoutes.intro") }}</p>
+    <SavedFilters
+      :fields="SAVED_FIELDS"
+      :current-query="route.query"
+      :navigate="applySaved"
+    />
+  </div>
 
   <div class="trade-routes">
     <RunBar :ship="ship" @pick-ship="openPicker" />
@@ -336,6 +360,13 @@ onUnmounted(() => {
 </template>
 
 <style lang="scss" scoped>
+.trade-routes__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
 .trade-routes__intro {
   max-width: 640px;
   color: var(--color-text-dim, #959595);
