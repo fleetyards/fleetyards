@@ -17,6 +17,11 @@ import { useI18n } from "@/shared/composables/useI18n";
 import fallbackImageJpg from "@/images/fallback/store_image.jpg";
 import fallbackImage from "@/images/fallback/store_image.webp";
 import { useWebpCheck } from "@/shared/composables/useWebpCheck";
+import {
+  departFrom,
+  SHIP_NAME,
+  SHIP_PICTURE,
+} from "@/frontend/composables/useShipArrival";
 import { HeadingLevelEnum } from "@/shared/components/base/Heading/types";
 import {
   PanelRoundedEnum,
@@ -71,6 +76,16 @@ const image = computed(() => {
 });
 
 const route = useRoute();
+
+const depart = (event: MouseEvent) => {
+  const card = (event.currentTarget as HTMLElement).closest<HTMLElement>(
+    ".model-panel",
+  );
+  if (!card || !image.value) return;
+
+  card.querySelector(".panel-bg")?.setAttribute("data-arrival", SHIP_PICTURE);
+  departFrom(card, { model: props.model, picture: image.value }, event);
+};
 </script>
 
 <template>
@@ -94,8 +109,9 @@ const route = useRoute();
                   slug: model.slug,
                 },
               }"
+              @click.capture="depart"
             >
-              <span>{{ model.name }}</span>
+              <span :data-arrival="SHIP_NAME">{{ model.name }}</span>
             </router-link>
           </slot>
         </template>

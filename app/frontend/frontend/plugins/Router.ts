@@ -9,6 +9,7 @@ import {
   successOnScreen,
   type FyRedirectRoute,
 } from "@/shared/plugins/Router";
+import { installShipArrival } from "@/frontend/composables/useShipArrival";
 import { ensureQueryData } from "@/frontend/utils/RouteGuards/queryData";
 import { featuresQueryOptions } from "@/frontend/composables/useFeatures";
 import { getFleetQueryOptions, type FeatureFlagName } from "@/services/fyApi";
@@ -203,5 +204,7 @@ const router = setupRouter({
   afterEach,
   routes,
 });
+
+installShipArrival(router);
 
 export default router;

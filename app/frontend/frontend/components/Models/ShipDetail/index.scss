@@ -77,6 +77,23 @@
   }
 }
 
+.ship-detail__arrival {
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.ship-detail-arrival-leave-active {
+  transition: opacity 0.6s ease;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.ship-detail-arrival-leave-to {
+  opacity: 0;
+}
+
 .ship-detail__controls {
   position: absolute;
   right: 10px;

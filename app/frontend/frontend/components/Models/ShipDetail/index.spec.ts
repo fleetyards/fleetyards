@@ -10,9 +10,21 @@ const device = vi.hoisted(() => ({
   holoPhone: false,
 }));
 
+const card = vi.hoisted(() => ({
+  arrival: undefined as
+    | { model: { slug: string }; picture: string }
+    | undefined,
+}));
+
+vi.mock("@/frontend/composables/useShipArrival", async (original) => ({
+  ...(await original<typeof import("@/frontend/composables/useShipArrival")>()),
+  useShipArrival: () => ({ arrival: computed(() => card.arrival) }),
+}));
+
 const holoViewerStub = vi.hoisted(() => ({
   name: "HoloViewer",
   props: ["models"],
+  emits: ["loaded", "unavailable"],
   template: "<div />",
 }));
 
@@ -98,6 +110,7 @@ beforeEach(() => {
   device.phone = false;
   device.lowPower = false;
   device.holoPhone = false;
+  card.arrival = undefined;
 });
 
 afterEach(() => {
@@ -141,6 +154,51 @@ describe("ShipDetail", () => {
     expect(wrapper.find("[data-test='ship-detail-holo-toggle']").exists()).toBe(
       true,
     );
+  });
+
+  const ARRIVAL_PICTURE = "[data-test='ship-detail-arrival-picture']";
+
+  it("keeps the card's picture behind the 3D model until that shows", async () => {
+    card.arrival = { model: { slug: "galaxy" }, picture: "/card.webp" };
+    const wrapper = await mountDetail();
+
+    expect(wrapper.find(ARRIVAL_PICTURE).attributes("src")).toBe("/card.webp");
+
+    wrapper.findComponent({ name: "HoloViewer" }).vm.$emit("loaded");
+    await flushPromises();
+
+    expect(wrapper.find(ARRIVAL_PICTURE).exists()).toBe(false);
+  });
+
+  it("drops the card's picture where the 3D model cannot show", async () => {
+    card.arrival = { model: { slug: "galaxy" }, picture: "/card.webp" };
+    const wrapper = await mountDetail();
+
+    wrapper.findComponent({ name: "HoloViewer" }).vm.$emit("unavailable");
+    await flushPromises();
+
+    expect(wrapper.find(ARRIVAL_PICTURE).exists()).toBe(false);
+  });
+
+  it("keeps the card's picture over a phone's still until that shows", async () => {
+    device.phone = true;
+    card.arrival = { model: { slug: "galaxy" }, picture: "/card.webp" };
+    const wrapper = await mountDetail();
+
+    expect(wrapper.find(ARRIVAL_PICTURE).exists()).toBe(true);
+
+    wrapper.findComponent({ name: "LazyImage" }).vm.$emit("loaded");
+    await flushPromises();
+
+    expect(wrapper.find(ARRIVAL_PICTURE).exists()).toBe(false);
+  });
+
+  it("has no card's picture where another ship's card was clicked", async () => {
+    card.arrival = { model: { slug: "idris-p" }, picture: "/card.webp" };
+
+    const wrapper = await mountDetail();
+
+    expect(wrapper.find(ARRIVAL_PICTURE).exists()).toBe(false);
   });
 
   it("shows the store image once the 3D model is switched off", async () => {
