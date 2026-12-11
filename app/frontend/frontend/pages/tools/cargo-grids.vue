@@ -389,6 +389,29 @@ const handleFillGreedy = (slotIndex: number) => {
   cargoSets.value = setsFromCounts(shipSlots[slotIndex].getGreedyFillCounts());
 };
 
+// The first ship picked with nothing to load comes filled, so it shows what it
+// carries rather than an empty hold.
+const fillFirstShip = ref(
+  !cargoVehicle.value && !linkedSets.length && selectedSlugs.value.length > 0,
+);
+
+watch(selectedSlugs, (slugs, previous) => {
+  if (!previous.length && slugs.length && !cargoSets.value.length) {
+    fillFirstShip.value = true;
+  }
+});
+
+watch(
+  [fillFirstShip, shipSlots[0].ready],
+  ([pending, ready]) => {
+    if (!pending || !ready) return;
+
+    fillFirstShip.value = false;
+    if (!cargoSets.value.length) handleFillGreedy(0);
+  },
+  { immediate: true },
+);
+
 const clearCargo = () => {
   cargoSets.value = [];
 };
