@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.83.0](https://github.com/fleetyards/fleetyards/compare/v9.82.0...v9.83.0) (2026-12-11)
+
+
+### Features
+
+* **commodities:** show the containers a commodity is hauled in ([#6704](https://github.com/fleetyards/fleetyards/issues/6704)) ([d2e13d9](https://github.com/fleetyards/fleetyards/commit/d2e13d95d5518da854b59ae7025ee6697293fbf6))
+
+
+### Chores
+
+* **deps-dev:** bump @typescript-eslint/parser from 8.74.0 to 8.75.0 ([#6700](https://github.com/fleetyards/fleetyards/issues/6700)) ([2db11a8](https://github.com/fleetyards/fleetyards/commit/2db11a8740684942ab9c94dcd47d753082517df8))
+* **deps-dev:** bump msw from 3.0.9 to 3.0.10 ([#6698](https://github.com/fleetyards/fleetyards/issues/6698)) ([9e308ae](https://github.com/fleetyards/fleetyards/commit/9e308ae9725b827ee732761d528c3be177227d17))
+* **deps-dev:** bump oxlint from 1.96.0 to 1.97.0 ([#6701](https://github.com/fleetyards/fleetyards/issues/6701)) ([ccb8241](https://github.com/fleetyards/fleetyards/commit/ccb8241a7b1a41f57c3efd9a5f02e34e94b68ee0))
+* **deps:** bump psych from 5.5.1 to 5.5.2 ([#6696](https://github.com/fleetyards/fleetyards/issues/6696)) ([ad696a5](https://github.com/fleetyards/fleetyards/commit/ad696a5321a5e8fddc5f4fa25bd5d7c8964a6102))
+* **deps:** bump the tiptap group with 8 updates ([#6697](https://github.com/fleetyards/fleetyards/issues/6697)) ([f968afa](https://github.com/fleetyards/fleetyards/commit/f968afa6c15cf04f95d879442a910e289b281d4e))
+* **sc_data:** bump ptu to 5.0.0-ptu.13405004 ([#6702](https://github.com/fleetyards/fleetyards/issues/6702)) ([719437a](https://github.com/fleetyards/fleetyards/commit/719437a3ba603885d984ded7cb6c29bd7501b725))
+
 ## [9.82.0](https://github.com/fleetyards/fleetyards/compare/v9.81.0...v9.82.0) (2026-12-10)
 
 
