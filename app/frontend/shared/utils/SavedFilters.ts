@@ -16,6 +16,14 @@ export interface ListFilterFields {
   keyPrefixes?: string[];
 }
 
+export const pickQuery = (
+  query: LocationQuery,
+  keys: string[],
+): LocationQuery =>
+  Object.fromEntries(
+    Object.entries(query).filter(([key]) => keys.includes(key)),
+  );
+
 export const serializeSavedQuery = (query: LocationQueryRaw) =>
   stringifyQuery(query);
 

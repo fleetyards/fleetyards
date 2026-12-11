@@ -11,6 +11,7 @@ import PaintBooth from "@/frontend/components/PaintBooth/index.vue";
 import { useModel } from "@/services/fyApi";
 import { useI18n } from "@/shared/composables/useI18n";
 import { useSavedQuery } from "@/shared/composables/useSavedQuery";
+import { pickQuery } from "@/shared/utils/SavedFilters";
 
 const PICKER_QUERY = { withTexturedHolo: true };
 
@@ -19,7 +20,7 @@ const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 
-useSavedQuery(() => ({ ...route.query }));
+useSavedQuery(() => pickQuery(route.query, ["ship", "paint"]));
 
 const queryValue = (key: string) => {
   const value = [route.query[key]].flat()[0];

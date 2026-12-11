@@ -10,7 +10,11 @@ import Heading from "@/shared/components/base/Heading/index.vue";
 import Btn from "@/shared/components/base/Btn/index.vue";
 import BtnGroup from "@/shared/components/base/BtnGroup/index.vue";
 import SavedFilters from "@/shared/components/FilteredList/SavedFilters/index.vue";
-import type { ListFilterFields } from "@/shared/utils/SavedFilters";
+import {
+  pickQuery,
+  SAVED_SORT_KEYS,
+  type ListFilterFields,
+} from "@/shared/utils/SavedFilters";
 import RowsSkeleton from "@/shared/components/RowsSkeleton/index.vue";
 import RunBar from "@/frontend/components/TradeRoutes/RunBar/index.vue";
 import BestRun from "@/frontend/components/TradeRoutes/BestRun/index.vue";
@@ -35,13 +39,17 @@ const comlink = useComlink();
 
 const { modelSlug, origin, sort, apiQuery, update } = useTradeRouteRun();
 
-// One purchase's buyers are a detour from the run, not the run to come back to.
-useSavedQuery(() => (origin.value ? undefined : { ...route.query }));
-
 const SAVED_FIELDS: ListFilterFields = {
   keys: ["ship", "budget", "system", "commodity", "priceAge", "from", "to"],
   listKeys: [],
 };
+
+// One purchase's buyers are a detour from the run, not the run to come back to.
+useSavedQuery(() =>
+  origin.value
+    ? undefined
+    : pickQuery(route.query, [...SAVED_FIELDS.keys, ...SAVED_SORT_KEYS]),
+);
 
 const applySaved = async (to: RouteLocationRaw) => {
   await router.push(to);

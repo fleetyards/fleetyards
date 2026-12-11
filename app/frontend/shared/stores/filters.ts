@@ -1,6 +1,7 @@
 import { defineStore } from "pinia";
 import type { LocationQuery, RouteLocationNormalized } from "vue-router";
 import { VIEW_STATE_KEYS } from "@/shared/composables/useFilters";
+import { MODAL_QUERY_PARAM } from "@/shared/utils/ModalQuery";
 import { withoutTrailingSlash } from "@/shared/utils/Paths";
 
 type SavedFilter = {
@@ -60,6 +61,11 @@ export const useFiltersStore = defineStore("filters", {
   },
 });
 
+// Keys that pick how a page is shown or what is open over it, never what it is
+// filtered to.
+export const isPassingKey = (key: string) =>
+  VIEW_STATE_KEYS.includes(key) || key === MODAL_QUERY_PARAM;
+
 /*
  * Arriving on a list with nothing but view state in the URL brings back the
  * filter and sort it was left with. A link that carries anything else -- a
@@ -77,17 +83,17 @@ export const restoreSavedFilter = (
 
   const saved = useFiltersStore().savedFilters[key];
 
-  // Restoring nothing would redirect here again without end.
-  if (!saved || !Object.keys(saved.query).length) return;
+  if (!saved) return;
 
-  // The restored query always carries a key of its own, which is what ends the
-  // redirect it starts.
-  const ownQuery = Object.keys(to.query).some(
-    (queryKey) =>
-      !VIEW_STATE_KEYS.includes(queryKey) && !saved.viewKeys.includes(queryKey),
-  );
+  const hasOwnKey = (query: LocationQuery) =>
+    Object.keys(query).some(
+      (queryKey) =>
+        !isPassingKey(queryKey) && !saved.viewKeys.includes(queryKey),
+    );
 
-  if (ownQuery) return;
+  // A key of its own in the restored query is what ends the redirect it
+  // starts; without one it would redirect here again without end.
+  if (hasOwnKey(to.query) || !hasOwnKey(saved.query)) return;
 
   return {
     path: to.path,

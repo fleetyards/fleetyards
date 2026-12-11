@@ -1,5 +1,5 @@
 import type { LocationQuery } from "vue-router";
-import { useFiltersStore } from "@/shared/stores/filters";
+import { isPassingKey, useFiltersStore } from "@/shared/stores/filters";
 
 /*
  * Remembers what a page was left with, for the router to bring back when it is
@@ -19,7 +19,7 @@ export const useSavedQuery = (
   // `/ships/` are one list, and so is the same list for another fleet.
   const record = route.matched[route.matched.length - 1];
 
-  const save = () => {
+  const save = ({ arriving = false } = {}) => {
     if (route.matched[route.matched.length - 1] !== record) return;
 
     const current = query();
@@ -28,11 +28,13 @@ export const useSavedQuery = (
 
     // The router keeps a key that was cleared, as undefined.
     const set = Object.fromEntries(
-      Object.entries(current).filter(([, value]) => value != null),
+      Object.entries(current).filter(
+        ([key, value]) => value != null && !isPassingKey(key),
+      ),
     );
 
     if (!Object.keys(set).length) {
-      filtersStore.removeFilter(route.path);
+      if (!arriving) filtersStore.removeFilter(route.path);
 
       return;
     }
@@ -43,7 +45,9 @@ export const useSavedQuery = (
     });
   };
 
-  watch(query, save);
+  watch(query, () => save());
 
-  onMounted(save);
+  // Arriving with nothing set clears nothing: a link with a key the page does
+  // not know was not restored, and is no reason to forget.
+  onMounted(() => save({ arriving: true }));
 };

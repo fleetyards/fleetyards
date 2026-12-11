@@ -123,6 +123,26 @@ describe("restoreSavedFilter", () => {
     ).toBeUndefined();
   });
 
+  it("leaves a list alone whose saved filter is only view state", () => {
+    useFiltersStore().saveFilter("/ships", {
+      query: { view: "x" },
+      viewKeys: [],
+    });
+
+    expect(
+      restoreSavedFilter(location("/ships"), location("/hangar")),
+    ).toBeUndefined();
+  });
+
+  it("brings it back under a modal the link opens", () => {
+    expect(
+      restoreSavedFilter(
+        location("/ships", { modal: "support" }),
+        location("/hangar"),
+      )?.query,
+    ).toEqual({ manufacturerIn: ["rsi"], s: "name asc", modal: "support" });
+  });
+
   it("leaves a list nothing was saved for alone", () => {
     expect(
       restoreSavedFilter(location("/components"), location("/hangar")),

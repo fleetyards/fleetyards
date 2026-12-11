@@ -12,9 +12,11 @@ import { useSavedQuery } from "./useSavedQuery";
 const mountAt = async (
   address: string,
   query?: () => LocationQuery | undefined,
+  saved: ReturnType<typeof useFiltersStore>["savedFilters"] = {},
 ) => {
   const pinia = createPinia();
   setActivePinia(pinia);
+  useFiltersStore().savedFilters = saved;
 
   const router = createRouter({
     history: createMemoryHistory(),
@@ -80,6 +82,20 @@ describe("useSavedQuery", () => {
     await flushPromises();
 
     expect(store.savedFilters).toEqual({});
+  });
+
+  it("remembers neither view state nor an open modal", async () => {
+    const { store } = await mountAt("/tool?ship=arrow&view=x&modal=support");
+
+    expect(store.savedFilters["/tool"].query).toEqual({ ship: "arrow" });
+  });
+
+  it("forgets nothing on arriving without a query of its own", async () => {
+    const { store } = await mountAt("/tool?utm_source=x", () => ({}), {
+      "/tool": { query: { ship: "gladius" }, viewKeys: [] },
+    });
+
+    expect(store.savedFilters["/tool"].query).toEqual({ ship: "gladius" });
   });
 
   it("keeps what it remembered while there is nothing to say", async () => {
