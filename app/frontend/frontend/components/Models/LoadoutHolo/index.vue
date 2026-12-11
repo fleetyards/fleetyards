@@ -235,6 +235,7 @@ const doorsLabel = computed(() =>
     :models="[holoModel]"
     :auto-rotate="false"
     hologram
+    render-on-demand
     pickable
     :collapse-actions="mobile"
     :data-test="testId"
