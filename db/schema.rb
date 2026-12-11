@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_210000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "hstore"
   enable_extension "pg_catalog.plpgsql"
@@ -1366,6 +1366,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_200000) do
     t.string "location"
     t.string "image_preset"
     t.uuid "location_id"
+    t.integer "capacity_scu"
+    t.decimal "dimension_x", precision: 8, scale: 2
+    t.decimal "dimension_y", precision: 8, scale: 2
+    t.decimal "dimension_z", precision: 8, scale: 2
     t.index "fleet_id, lower((name)::text)", name: "index_fleet_inventories_on_fleet_id_and_lower_name", unique: true
     t.index ["fleet_id", "managed_by"], name: "index_fleet_inventories_on_fleet_id_and_managed_by"
     t.index ["fleet_id", "slug"], name: "index_fleet_inventories_on_fleet_id_and_slug", unique: true
@@ -2248,6 +2252,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_200000) do
     t.string "image_preset"
     t.uuid "location_id"
     t.boolean "personal", default: false, null: false
+    t.integer "capacity_scu"
+    t.decimal "dimension_x", precision: 8, scale: 2
+    t.decimal "dimension_y", precision: 8, scale: 2
+    t.decimal "dimension_z", precision: 8, scale: 2
     t.index "holder_type, holder_id, lower((name)::text)", name: "index_inventories_on_holder_and_lower_name", unique: true, where: "(vehicle_id IS NULL)"
     t.index ["holder_type", "holder_id", "slug"], name: "index_inventories_on_holder_type_and_holder_id_and_slug", unique: true, where: "(vehicle_id IS NULL)"
     t.index ["holder_type", "holder_id"], name: "index_inventories_on_holder_personal", unique: true, where: "personal"

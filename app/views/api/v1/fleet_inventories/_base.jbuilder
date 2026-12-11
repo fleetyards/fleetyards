@@ -29,6 +29,9 @@ end
 # than resolved here: the app it is drawn in is the one that ships the art.
 json.image_preset fleet_inventory.image_preset
 
+json.capacity_scu fleet_inventory.capacity_scu
+json.dimensions fleet_inventory.dimensions
+
 if fleet_inventory.image.attached?
   json.image do
     json.partial! "api/v1/shared/file", record: fleet_inventory, attr: :image

@@ -38218,6 +38218,14 @@ components:
           type:
           - string
           - 'null'
+        capacityScu:
+          type:
+          - integer
+          - 'null'
+        dimensions:
+          anyOf:
+          - "$ref": "#/components/schemas/CargoHoldDimension"
+          - type: 'null'
         image:
           "$ref": "#/components/schemas/MediaFile"
         createdAt:
@@ -38276,6 +38284,15 @@ components:
           type:
           - string
           - 'null'
+        capacityScu:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+        dimensions:
+          anyOf:
+          - "$ref": "#/components/schemas/CargoHoldDimension"
+          - type: 'null'
       required:
       - name
       additionalProperties: false
@@ -38639,6 +38656,15 @@ components:
           type:
           - string
           - 'null'
+        capacityScu:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+        dimensions:
+          anyOf:
+          - "$ref": "#/components/schemas/CargoHoldDimension"
+          - type: 'null'
       additionalProperties: false
       title: FleetInventoryUpdateInput
     FleetInventoryVisibilityEnum:
@@ -43909,6 +43935,14 @@ components:
           type:
           - string
           - 'null'
+        capacityScu:
+          type:
+          - integer
+          - 'null'
+        dimensions:
+          anyOf:
+          - "$ref": "#/components/schemas/CargoHoldDimension"
+          - type: 'null'
         image:
           "$ref": "#/components/schemas/MediaFile"
         vehicle:
@@ -43957,6 +43991,15 @@ components:
           type:
           - string
           - 'null'
+        capacityScu:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+        dimensions:
+          anyOf:
+          - "$ref": "#/components/schemas/CargoHoldDimension"
+          - type: 'null'
       required:
       - name
       additionalProperties: false
@@ -44216,6 +44259,15 @@ components:
           type:
           - string
           - 'null'
+        capacityScu:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+        dimensions:
+          anyOf:
+          - "$ref": "#/components/schemas/CargoHoldDimension"
+          - type: 'null'
       additionalProperties: false
       title: HangarInventoryUpdateInput
     HangarItemsList:
@@ -47671,6 +47723,14 @@ components:
           type:
           - string
           - 'null'
+        capacityScu:
+          type:
+          - integer
+          - 'null'
+        dimensions:
+          anyOf:
+          - "$ref": "#/components/schemas/CargoHoldDimension"
+          - type: 'null'
         image:
           "$ref": "#/components/schemas/MediaFile"
         vehicle:

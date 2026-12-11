@@ -25,6 +25,10 @@ module V1
               totalVolumeScu: {type: :number},
               unmeasuredCount: {type: :integer},
               imagePreset: {type: [:string, :null]},
+              # The most it takes, and the room it is kept in, in metres. Neither on a
+              # ship's inventory, which is its ship's hold.
+              capacityScu: {type: [:integer, :null]},
+              dimensions: {anyOf: [::Shared::V1::Schemas::CargoHoldDimension, {type: :null}]},
               image: ::Shared::V1::Schemas::MediaFile,
               vehicle: ::V1::Schemas::InventoryVehicle,
               createdAt: {type: :string, format: "date-time"},

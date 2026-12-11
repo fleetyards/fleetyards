@@ -28,6 +28,10 @@ module V1
               inTransitUnits: {type: :number},
               manager: FleetInventoryManager,
               imagePreset: {type: [:string, :null]},
+              # The most it takes, and the room it is kept in, in metres. Neither on a
+              # ship's inventory, which is its ship's hold.
+              capacityScu: {type: [:integer, :null]},
+              dimensions: {anyOf: [::Shared::V1::Schemas::CargoHoldDimension, {type: :null}]},
               image: ::Shared::V1::Schemas::MediaFile,
               createdAt: {type: :string, format: "date-time"},
               updatedAt: {type: :string, format: "date-time"}
