@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.82.0](https://github.com/fleetyards/fleetyards/compare/v9.81.0...v9.82.0) (2026-12-10)
+
+
+### Features
+
+* **cargo-grids:** draw each commodity in its own container ([#6694](https://github.com/fleetyards/fleetyards/issues/6694)) ([b556e23](https://github.com/fleetyards/fleetyards/commit/b556e23a08450d066e09c9b413b18f6700443b15))
+* **cargo-grids:** drop containers into the hold and put cargo together in a modal ([#6693](https://github.com/fleetyards/fleetyards/issues/6693)) ([e34075f](https://github.com/fleetyards/fleetyards/commit/e34075f85dac70e603b5b361104b5b1627eafdff))
+
 ## [9.81.0](https://github.com/fleetyards/fleetyards/compare/v9.80.0...v9.81.0) (2026-12-10)
 
 
