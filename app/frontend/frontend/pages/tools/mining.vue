@@ -173,6 +173,10 @@ const syncUrl = debounce(() => {
 
 watch(pageQuery, syncUrl);
 
+// While the next page still loads, writing this one's address would call the
+// way there off.
+onBeforeRouteLeave(() => syncUrl.cancel());
+
 onUnmounted(() => syncUrl.cancel());
 
 useSavedQuery(() => pageQuery.value);
