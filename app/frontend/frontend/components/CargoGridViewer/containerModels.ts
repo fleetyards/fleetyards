@@ -14,10 +14,10 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { prepareGltfLoader } from "@/shared/components/HoloViewer/gltfLoader";
 import { type ContainerLook } from "./containerLooks";
 
-// Up to 56,000 triangles and five draws each: a fast desktop GPU keeps 60 fps
-// with 300 of them and drops to 40 at 500. A larger load keeps the plain boxes
-// with their pictures.
-export const MODEL_LIMIT = 300;
+// Up to 56,000 triangles each, drawn together by kind: a fast desktop GPU keeps
+// 50 fps with 1,000 of them. A larger load keeps the plain boxes with their
+// pictures.
+export const MODEL_LIMIT = 1000;
 
 // Crates are the first to lose their models, so that what is not one is still
 // told apart on a full ship.
