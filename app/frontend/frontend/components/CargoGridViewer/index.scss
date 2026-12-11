@@ -19,7 +19,7 @@
     &--warning {
       .cargo-grid-viewer__stat-label,
       .cargo-grid-viewer__stat-value {
-        color: var(--warning);
+        color: var(--color-warning);
       }
     }
   }
@@ -174,7 +174,7 @@
     min-width: 0;
 
     &--overflow .cargo-grid-viewer__stat-value {
-      color: var(--warning);
+      color: var(--color-warning);
     }
   }
 
