@@ -1,6 +1,5 @@
 import { CARGO_SIZES } from "@/frontend/components/CargoGrids/cargoSets";
 import type { ContainerRequest } from "@/frontend/components/CargoGridViewer/constants";
-import { holdPlacement } from "@/frontend/components/CargoGridViewer/placement";
 import type { InventoryStockRecord } from "@/frontend/types/logistics";
 import type { CargoHold } from "@/services/fyApi";
 import {
@@ -102,15 +101,8 @@ const stowedScu = (requests: ContainerRequest[], holds: CargoHold[]) => {
       const x = Math.floor(hold.dimensions.x / SCU_UNIT);
       const y = Math.floor(hold.dimensions.y / SCU_UNIT);
       const z = Math.floor(hold.dimensions.z / SCU_UNIT);
-      const turned = !!hold.placedIn && !!holdPlacement(hold)?.turned;
 
-      return {
-        hold,
-        x: turned ? y : x,
-        y: turned ? x : y,
-        z,
-        occupied: new Uint8Array(x * y * z),
-      };
+      return { hold, x, y, z, occupied: new Uint8Array(x * y * z) };
     });
 
   let stowed = 0;

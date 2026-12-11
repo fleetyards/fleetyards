@@ -101,6 +101,7 @@ type HoldLayout = {
   holdIndex: number;
   dimensions: [number, number, number];
   position: [number, number, number];
+  rotation: [number, number, number, number];
   containers: PlacedContainer[];
 };
 
@@ -120,12 +121,17 @@ type PackResult = {
 // 2D hold arrangement: find layout with minimum bounding volume
 type Placement = {
   hi: number;
+  // The corner and the reach of the hold's box along the floor (x, y) and up
+  // (z), in SCU.
   ox: number;
   oy: number;
   oz: number;
   gx: number;
   gy: number;
   gz: number;
+  // The cells along the hold's own length, width and height.
+  cells: { x: number; y: number; z: number };
+  rotation: [number, number, number, number];
 };
 type ArrangeResult = {
   boundingVolume: number;
@@ -136,6 +142,7 @@ type ArrangeResult = {
     hi: number;
     pos: [number, number, number];
     dims: [number, number, number];
+    rotation: [number, number, number, number];
     gridX: number;
     gridY: number;
     gridZ: number;
@@ -174,20 +181,24 @@ function placementsToResult(placements: Placement[]): ArrangeResult {
         (p.oy - minY + p.gz / 2) * SCU_UNIT,
         (p.oz - minZ + p.gy / 2) * SCU_UNIT,
       ] as [number, number, number],
-      dims: [p.gx * SCU_UNIT, p.gz * SCU_UNIT, p.gy * SCU_UNIT] as [
-        number,
-        number,
-        number,
-      ],
-      gridX: p.gx,
-      gridY: p.gy,
-      gridZ: p.gz,
+      dims: [
+        p.cells.x * SCU_UNIT,
+        p.cells.z * SCU_UNIT,
+        p.cells.y * SCU_UNIT,
+      ] as [number, number, number],
+      rotation: p.rotation,
+      gridX: p.cells.x,
+      gridY: p.cells.y,
+      gridZ: p.cells.z,
     })),
   };
 }
 
-// A group the hull export placed sits as it does in the ship; any other is set
-// out in a row, plainly not where its holds are.
+const UNTURNED: [number, number, number, number] = [0, 0, 0, 1];
+
+// A group the hull export placed sits as it does in the ship, each hold turned
+// as it is there; any other is set out in a row, plainly not where its holds
+// are.
 function arrangeHoldGroup(
   cargoHolds: CargoHold[],
   group: CargoHoldGroup,
@@ -203,18 +214,19 @@ function arrangeHoldGroup(
   });
 
   if (group.placed) {
-    // A hold turned a quarter about the vertical swaps its length and width.
     return placementsToResult(
       dims.map((d) => {
-        const { offset, turned } = holdPlacement(cargoHolds[d.hi])!;
+        const { centre, extent, rotation } = holdPlacement(cargoHolds[d.hi])!;
         return {
           hi: d.hi,
-          ox: offset.x / SCU_UNIT,
-          oy: offset.z / SCU_UNIT,
-          oz: offset.y / SCU_UNIT,
-          gx: turned ? d.y : d.x,
-          gy: turned ? d.x : d.y,
-          gz: d.z,
+          ox: (centre[0] - extent[0] / 2) / SCU_UNIT,
+          oy: (centre[1] - extent[1] / 2) / SCU_UNIT,
+          oz: (centre[2] - extent[2] / 2) / SCU_UNIT,
+          gx: extent[0] / SCU_UNIT,
+          gy: extent[2] / SCU_UNIT,
+          gz: extent[1] / SCU_UNIT,
+          cells: d,
+          rotation,
         };
       }),
     );
@@ -231,6 +243,8 @@ function arrangeHoldGroup(
         gx: d.x,
         gy: d.y,
         gz: d.z,
+        cells: d,
+        rotation: UNTURNED,
       };
       ox += d.x;
       return placement;
@@ -399,7 +413,15 @@ const packResult = computed<PackResult>(() => {
     const holdLayouts: HoldLayout[] = [];
 
     for (const p of arrangement.positions) {
-      const { hi, pos: holdPos, dims: dims3d, gridX, gridY, gridZ } = p;
+      const {
+        hi,
+        pos: holdPos,
+        dims: dims3d,
+        rotation,
+        gridX,
+        gridY,
+        gridZ,
+      } = p;
 
       const hg: HoldGrid = {
         hold: props.cargoHolds[hi],
@@ -415,6 +437,7 @@ const packResult = computed<PackResult>(() => {
         holdIndex: hi,
         dimensions: dims3d,
         position: holdPos,
+        rotation,
         containers: [],
       };
       layoutsByIndex[hi] = layout;
@@ -527,9 +550,8 @@ function tryPlaceOne(
             }
           }
 
-          const turned = !!hold.placedIn && !!holdPlacement(hold)?.turned;
-          const cargoX = turned ? hold.dimensions.y : hold.dimensions.x;
-          const cargoY = turned ? hold.dimensions.x : hold.dimensions.y;
+          const cargoX = hold.dimensions.x;
+          const cargoY = hold.dimensions.y;
           const cargoZ = hold.dimensions.z;
 
           // Container dims in cargo space
@@ -643,7 +665,15 @@ function packSingleShip(
     const holdLayouts: HoldLayout[] = [];
 
     for (const p of arrangement.positions) {
-      const { hi, pos: holdPos, dims: dims3d, gridX, gridY, gridZ } = p;
+      const {
+        hi,
+        pos: holdPos,
+        dims: dims3d,
+        rotation,
+        gridX,
+        gridY,
+        gridZ,
+      } = p;
       const hg: HoldGrid = {
         hold: cargoHolds[hi],
         holdPosition: holdPos,
@@ -658,6 +688,7 @@ function packSingleShip(
         holdIndex: hi,
         dimensions: dims3d,
         position: holdPos,
+        rotation,
         containers: [],
       };
       layoutsByIndex[hi] = layout;
@@ -1408,6 +1439,7 @@ const onDragEnd = (_shipIndex: number) => {
                 v-for="layout in group.holds"
                 :key="`hold-${shipResult.shipIndex}-${layout.holdIndex}`"
                 :position="layout.position"
+                :quaternion="layout.rotation"
               >
                 <!-- Hold wireframe in ship color -->
                 <primitive
@@ -1470,6 +1502,7 @@ const onDragEnd = (_shipIndex: number) => {
               v-for="layout in group.holds"
               :key="`hold-${layout.holdIndex}`"
               :position="layout.position"
+              :quaternion="layout.rotation"
             >
               <!-- Hold wireframe outline -->
               <primitive
