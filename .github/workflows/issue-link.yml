@@ -49,7 +49,9 @@ jobs:
             for (const issue_number of numbers) {
               try {
                 const { data: issue } = await github.rest.issues.get({ owner, repo, issue_number });
-                if (issue.state === "open" && !issue.pull_request) {
+                if (issue.type?.name === "Epic") {
+                  core.info(`#${issue_number} is an epic; a PR names one of its sub-issues.`);
+                } else if (issue.state === "open" && !issue.pull_request) {
                   core.info(`Linked to #${issue_number}: ${issue.title}`);
                   return;
                 }
@@ -59,7 +61,8 @@ jobs:
             }
 
             core.setFailed(
-              "A feature PR names the open issue or epic it belongs to: add `Resolves #<issue>` or " +
-              "`Part of #<epic>` to the description (see AGENTS.md). If this is not a feature, " +
+              "A feature PR names the open issue it works on: add `Resolves #<issue>` to the " +
+              "description, or `Part of #<issue>` if more PRs follow. An epic does not count, so " +
+              "name one of its sub-issues (see AGENTS.md). If this is not a feature, " +
               "give the title its type, such as `fix:` or `chore:`.",
             );

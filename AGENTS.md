@@ -243,13 +243,13 @@ Each fact has one home, so the three never have to be kept in sync:
 
 - **Issue body** — the goal, the decisions (`**Decided: …**`, with the reasoning and rejected alternatives) and acceptance criteria. When a decision changes, edit the body in place; never record one in a comment.
 - **Exec-plan** (`docs/exec-plans/<branch-slug>.md`) — the working plan for one branch: phases, key files, discovery log, progress. It links to the issue for decisions instead of restating them.
-- **PR body** — what changed and `Resolves #<number>` (or `Part of #<epic>`). It links to the issue rather than restating the decisions.
+- **PR body** — what changed and `Resolves #<number>`. It links to the issue rather than restating the decisions.
 
 **Epics** group the work on one topic. An epic is an issue of type Epic whose sub-issues are the work; it closes when they are done and its feature flags are retired.
 
 - At most five epics are In Progress at once. Start another by moving one back to Backlog.
-- Every new feature issue becomes a sub-issue of the epic it belongs to. A feature that fits none stays standalone.
-- A feature PR links its issue with `Resolves #<number>`, or its epic with `Part of #<number>` when it has no issue of its own. Small fixes and chores need neither. The `issue-link` CI job fails a PR titled `feat`, or without a type, whose description names no open issue.
+- Every feature has an issue, which becomes a sub-issue of the epic it belongs to: GitHub doesn't accept PRs as sub-issues, so a PR alone never counts towards the epic. A feature that fits no epic stays standalone.
+- A feature PR says `Resolves #<issue>`, or `Part of #<issue>` while the issue still needs more PRs. It never names the epic. Small fixes and chores need neither. The `issue-link` CI job fails a PR titled `feat`, or without a type, that names no open issue.
 - A new rollout flag is listed under the epic's "Done when".
 
 An exec-plan does not outlive its branch. In the PR's last commit before merge:
