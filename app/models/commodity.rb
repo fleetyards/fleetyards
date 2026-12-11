@@ -37,6 +37,7 @@ class Commodity < ApplicationRecord
   has_many :trade_routes, dependent: :delete_all
   has_many :ores, dependent: :nullify, inverse_of: :commodity
   has_many :cargo_container_commodities, dependent: :delete_all
+  has_many :cargo_containers, through: :cargo_container_commodities
 
   # What each build of the game says about this commodity. Written alongside the
   # columns, and read through in preference to them.

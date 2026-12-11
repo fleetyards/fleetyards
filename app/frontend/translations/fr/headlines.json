@@ -601,6 +601,7 @@
       },
       "commodity": {
         "priceHistory": "Historique des prix",
+        "containers": "Conteneurs",
         "identity": "Détails",
         "usedIn": "Utilisée dans"
       },

@@ -18,9 +18,13 @@ module V1
           # The UEX snapshot prices commodities at every terminal that trades
           # them, which is the whole point of syncing it -- the same shape the
           # component and equipment payloads carry.
-          availability: Shared::V1::Schemas::ItemAvailability
+          availability: Shared::V1::Schemas::ItemAvailability,
+
+          # What it is hauled in, smallest first: a container per size, where
+          # the export has a picture of it.
+          containers: {type: :array, items: ::V1::Schemas::CommodityContainer}
         },
-        required: %w[refinedFrom availability]
+        required: %w[refinedFrom availability containers]
       })
     end
   end

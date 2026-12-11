@@ -28,6 +28,7 @@ vi.mock("@/shared/composables/useI18n", () => ({
     tExists: () => false,
     l: (value: string) => value,
     toNumber: (value: number) => String(value),
+    toQuantity: (value: number) => String(value),
   }),
 }));
 
@@ -57,6 +58,7 @@ const record = (overrides: Partial<CommodityDetail> = {}): CommodityDetail => ({
   refinedFrom: [],
   retired: false,
   availability: { boughtAt: [], soldAt: [] },
+  containers: [],
   createdAt: "2026-09-01T00:00:00Z",
   updatedAt: "2026-09-02T00:00:00Z",
   ...overrides,

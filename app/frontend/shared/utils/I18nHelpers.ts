@@ -113,16 +113,18 @@ export const i18nHelpers = (i18n: I18n) => {
   };
 
   // An amount from a ledger: every decimal it was recorded with -- three at
-  // most, as the game counts cargo -- and zero as a number rather than "not
-  // available", grouped the way `toNumber` groups a stat.
-  const toQuantity = (value?: number | string | null) => {
+  // most unless told otherwise, as the game counts cargo -- and zero as a number
+  // rather than "not available", grouped the way `toNumber` groups a stat.
+  const toQuantity = (value?: number | string | null, precision = 3) => {
     if (value == null || value === "" || !Number.isFinite(Number(value))) {
       return "-";
     }
 
     // Rounded before grouping, so a sum the client added up cannot show a
     // float's tail.
-    return i18n.numberToDelimited(Math.round(Number(value) * 1000) / 1000, {
+    const factor = 10 ** precision;
+
+    return i18n.numberToDelimited(Math.round(Number(value) * factor) / factor, {
       delimiter: "\u202F",
       separator: i18n.t("number.format.separator") || ",",
     });

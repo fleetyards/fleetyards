@@ -30680,6 +30680,26 @@ components:
       - createdAt
       - updatedAt
       title: Commodity
+    CommodityContainer:
+      type: object
+      properties:
+        key:
+          type: string
+          description: The look's name in the export, e.g. crate_idl_metal_8scu
+        name:
+          type: string
+        size:
+          type: number
+          description: In SCU
+        media:
+          "$ref": "#/components/schemas/ItemMedia"
+      additionalProperties: false
+      required:
+      - key
+      - name
+      - size
+      - media
+      title: CommodityContainer
     CommodityDetail:
       type: object
       properties:
@@ -30736,6 +30756,10 @@ components:
             "$ref": "#/components/schemas/CommodityRef"
         availability:
           "$ref": "#/components/schemas/ItemAvailability"
+        containers:
+          type: array
+          items:
+            "$ref": "#/components/schemas/CommodityContainer"
       additionalProperties: false
       required:
       - id
@@ -30749,6 +30773,7 @@ components:
       - updatedAt
       - refinedFrom
       - availability
+      - containers
       title: CommodityDetail
     CommodityPricePoint:
       type: object
