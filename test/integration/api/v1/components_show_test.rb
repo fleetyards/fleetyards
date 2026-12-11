@@ -99,6 +99,31 @@ class Api::V1::ComponentsShowTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "GET /components/{slug} carries what it takes up on a cargo grid" do
+    @component.update_with_facts(cargo_dimensions: {x: 0.5, y: 2.4, z: 0.5})
+
+    assert_api_response :get, 200, params: {slug: @component.slug} do
+      assert_equal({"x" => 2, "y" => 1, "z" => 1}, parsed_body["gridCells"])
+    end
+  end
+
+  test "GET /components/{slug} carries its cargo frame once that has a model" do
+    frame = create(:cargo_frame)
+    @component.update_with_facts(cargo_frame: frame.sc_key)
+
+    with_fragment_caching do
+      assert_api_response :get, 200, params: {slug: @component.slug} do
+        refute parsed_body.key?("gridFrame")
+      end
+
+      frame.holo_textured.attach(io: StringIO.new("glTF"), filename: "holo_textured.glb", content_type: "model/gltf-binary")
+
+      assert_api_response :get, 200, params: {slug: @component.slug} do
+        assert_equal "holo_textured.glb", parsed_body.dig("gridFrame", "name")
+      end
+    end
+  end
+
   test "GET /components/{slug} carries the views and the holos" do
     @component.starboard_view.attach(io: file_fixture("test.png").open, filename: "starboard.png", content_type: "image/png")
     @component.holo.attach(io: StringIO.new("glTF"), filename: "holo.glb", content_type: "model/gltf-binary")

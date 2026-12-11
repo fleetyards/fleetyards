@@ -19,6 +19,10 @@ json.net_quantity position.net_quantity.to_f
 # than by guessing at a user-typed name. The slug is what a row links with.
 linked = local_assigns.fetch(:linked_items, {})[[position.try(:item_type), position.try(:item_id)]]
 
+# What the row takes up in a hold, in SCU, where anything says.
+piece_volume = (position.unit == "scu") ? 1.0 : InventoryLedgerEntry.volume_of(linked)
+json.volume_scu piece_volume && (piece_volume * position.net_quantity.to_f)
+
 if position.respond_to?(:item_id) && position.item_id.present?
   json.item do
     json.id position.item_id

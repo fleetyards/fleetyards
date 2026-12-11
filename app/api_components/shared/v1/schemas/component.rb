@@ -77,6 +77,11 @@ module Shared
             # than a flaky check.
             inventoryConsumption: {type: :string},
 
+            # What it takes up on a cargo grid.
+            gridCells: ::Shared::V1::Schemas::ComponentGridCells,
+            # The model of the frame it stands in there. Detail responses only.
+            gridFrame: ::Shared::V1::Schemas::MediaFile,
+
             grade: {type: :string},
             gradeLabel: {type: :string},
             size: {type: :string},
