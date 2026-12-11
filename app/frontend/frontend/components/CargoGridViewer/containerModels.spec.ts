@@ -8,7 +8,8 @@ import {
   Vector3,
 } from "three";
 import {
-  buildContainerModel,
+  type ContainerModel,
+  modelMatrix,
   prepareContainerModel,
   drawnAsModels,
   MODEL_LIMIT,
@@ -29,6 +30,17 @@ const exported = () => {
   return { scene, decals };
 };
 
+const placed = (
+  model: ContainerModel,
+  dimensions: [number, number, number],
+) => {
+  const group = new Group();
+  group.applyMatrix4(modelMatrix(model, dimensions));
+  for (const { geometry } of model.parts) group.add(new Mesh(geometry));
+
+  return group;
+};
+
 describe("container models", () => {
   it("draws each material once", () => {
     const { scene, decals } = exported();
@@ -44,9 +56,7 @@ describe("container models", () => {
     number,
   ][][])("fills a box of %j", (dimensions) => {
     const model = prepareContainerModel(exported().scene);
-    const box = new Box3().setFromObject(
-      buildContainerModel(model, dimensions),
-    );
+    const box = new Box3().setFromObject(placed(model, dimensions));
     const size = box.getSize(new Vector3());
     const center = box.getCenter(new Vector3());
 
@@ -67,9 +77,7 @@ describe("container models", () => {
         ...prepareContainerModel(exported().scene),
         keepsShape: true,
       };
-      const box = new Box3().setFromObject(
-        buildContainerModel(model, dimensions),
-      );
+      const box = new Box3().setFromObject(placed(model, dimensions));
       const size = box.getSize(new Vector3());
 
       expected.forEach((length, axis) => {

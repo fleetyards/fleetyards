@@ -28,14 +28,14 @@ export const dropAt = (elapsed: number) => {
 };
 
 // Faded by materials of its own, as the ones it wears are shared between
-// containers.
+// containers. What is drawn elsewhere fades by the group's `opacity`.
 const fader = (group: Object3D) => {
   const worn = new Map<Mesh, Mesh["material"]>();
   const own: Material[] = [];
 
   group.traverse((node) => {
     const mesh = node as Mesh;
-    if (!mesh.material) return;
+    if (!mesh.material || !mesh.visible) return;
 
     const copy = (material: Material) => {
       const clone = material.clone();
@@ -54,11 +54,13 @@ const fader = (group: Object3D) => {
 
   return {
     fade: (amount: number) => {
+      group.userData.opacity = amount;
       for (const material of own) {
         material.opacity = material.userData.opacity * amount;
       }
     },
     restore: () => {
+      delete group.userData.opacity;
       for (const [mesh, material] of worn) mesh.material = material;
       for (const material of own) material.dispose();
     },

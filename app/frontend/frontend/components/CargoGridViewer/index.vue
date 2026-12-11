@@ -48,6 +48,10 @@ import { buildHoldMarking, type HoldMarking } from "./holdMarking";
 import ModelLighting from "./ModelLighting/index.vue";
 import CargoGridViewerContainer from "./Container/index.vue";
 import { type ContainerLook } from "./containerLooks";
+import {
+  containerInstancesKey,
+  createContainerInstances,
+} from "./containerInstances";
 import { drawnAsModels, useContainerModels } from "./containerModels";
 import { useCargoContainers } from "@/frontend/composables/useCargoContainers";
 import {
@@ -987,12 +991,19 @@ const {
 const onItsWay = (ship: number) =>
   webglSupported.value ? (airborne.value[ship] ?? 0) : 0;
 
+const containerInstances = createContainerInstances();
+provide(containerInstancesKey, containerInstances);
+onBeforeUnmount(() => containerInstances.dispose());
+
 const ContainerLoading = defineComponent({
   setup() {
     const { onBeforeRender } = useLoop();
     const { scene } = useTres();
 
-    onBeforeRender(({ delta }) => stepLoading(scene.value, delta));
+    onBeforeRender(({ delta }) => {
+      stepLoading(scene.value, delta);
+      containerInstances.update(scene.value);
+    });
 
     return () => null;
   },
@@ -1644,6 +1655,7 @@ const onDragEnd = (_shipIndex: number) => {
 
         <OutlineResolution />
         <ContainerLoading />
+        <primitive :object="containerInstances.group" :dispose="null" />
         <ModelLighting :models="Object.values(containerModels)" />
 
         <!-- SCU floor grid -->

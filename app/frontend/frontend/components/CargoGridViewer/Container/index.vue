@@ -6,7 +6,8 @@ export default {
 
 <script lang="ts" setup>
 import type { EdgesGeometry, LineBasicMaterial } from "three";
-import { buildContainerModel, type ContainerModel } from "../containerModels";
+import { containerAnchor, containerInstancesKey } from "../containerInstances";
+import { modelMatrix, type ContainerModel } from "../containerModels";
 import { buildSkinnedContainer } from "../containerSkins";
 
 interface Props {
@@ -23,9 +24,25 @@ interface Props {
 
 const props = withDefaults(defineProps<Props>(), { model: undefined });
 
-const modelled = computed(() =>
-  props.model ? buildContainerModel(props.model, props.dimensions) : undefined,
+const instances = inject(containerInstancesKey, undefined);
+
+const anchor = computed(() =>
+  props.model ? containerAnchor(props.dimensions) : undefined,
 );
+
+watchEffect((onCleanup) => {
+  const placed = anchor.value;
+  const { model, containerKey } = props;
+  if (!placed || !model || !instances) return;
+
+  instances.add(
+    containerKey,
+    placed,
+    model,
+    modelMatrix(model, props.dimensions),
+  );
+  onCleanup(() => instances.remove(containerKey, placed));
+});
 
 const skinned = computed(() =>
   props.model
@@ -43,7 +60,7 @@ onBeforeUnmount(() => dispose(skinned.value));
 <template>
   <TresGroup :position="position">
     <TresGroup :user-data="{ containerKey }">
-      <primitive v-if="modelled" :object="modelled" :dispose="null" />
+      <primitive v-if="anchor" :object="anchor" :dispose="null" />
       <primitive v-else-if="skinned" :object="skinned" />
       <template v-else>
         <TresMesh>
