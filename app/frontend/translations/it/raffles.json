@@ -225,6 +225,7 @@
       },
       "winner": {
         "title": "Vincitore",
+        "watchDraw": "Guarda l'estrazione",
         "pending": "%{username} ha vinto e ha tempo fino al %{date} per ritirare il codice regalo.",
         "claimed": "%{username} ha vinto e ha ritirato il codice regalo.",
         "forfeited": "Non ritirato in tempo",

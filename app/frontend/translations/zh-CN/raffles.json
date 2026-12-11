@@ -225,6 +225,7 @@
       },
       "winner": {
         "title": "中奖者",
+        "watchDraw": "观看抽奖",
         "pending": "%{username} 中奖了，需在 %{date} 前领取礼品码。",
         "claimed": "%{username} 中奖了，并已领取礼品码。",
         "forfeited": "未按时领取",

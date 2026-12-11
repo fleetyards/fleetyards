@@ -12,8 +12,14 @@ import { PanelVariantsEnum } from "@/shared/components/base/Panel/types";
 import { PanelHeadingTonesEnum } from "@/shared/components/base/Panel/Heading/types";
 import Pill from "@/shared/components/base/Pill/index.vue";
 import { PillVariantsEnum } from "@/shared/components/base/Pill/types";
+import {
+  BtnSizesEnum,
+  BtnVariantsEnum,
+} from "@/shared/components/base/Btn/types";
 import { type Raffle } from "@/services/fyApi";
 import { useI18n } from "@/shared/composables/useI18n";
+import RaffleWinnerReel from "./Reel/index.vue";
+import { useWinnerReveal } from "./useWinnerReveal";
 
 type Props = {
   raffle: Raffle;
@@ -22,6 +28,20 @@ type Props = {
 const props = defineProps<Props>();
 
 const { t, l } = useI18n();
+
+const { available, names, run, showing, drawing, start, finish } =
+  useWinnerReveal(() => props.raffle);
+
+const reel = useTemplateRef<InstanceType<typeof RaffleWinnerReel>>("reel");
+
+const watchDraw = async () => {
+  start();
+  await nextTick();
+  (reel.value?.$el as HTMLElement | undefined)?.scrollIntoView?.({
+    block: "nearest",
+    behavior: "smooth",
+  });
+};
 </script>
 
 <template>
@@ -34,7 +54,17 @@ const { t, l } = useI18n();
       {{ t("raffles.winner.title") }}
     </PanelHeading>
     <PanelBody>
-      <ul class="raffle-winners">
+      <RaffleWinnerReel
+        v-if="showing"
+        ref="reel"
+        :key="run"
+        :names="names"
+        @done="finish"
+      />
+      <ul
+        class="raffle-winners"
+        :class="{ 'raffle-winners--drawing': drawing }"
+      >
         <li
           v-if="props.raffle.currentWinner"
           class="raffle-winners__row"
@@ -77,6 +107,16 @@ const { t, l } = useI18n();
           })
         }}
       </p>
+      <Btn
+        v-if="available"
+        :size="BtnSizesEnum.SM"
+        :variant="BtnVariantsEnum.BARE"
+        :disabled="drawing"
+        data-test="raffle-watch-draw"
+        @click="watchDraw"
+      >
+        {{ t("raffles.winner.watchDraw") }}
+      </Btn>
     </PanelBody>
   </Panel>
 </template>
@@ -89,6 +129,13 @@ const { t, l } = useI18n();
   margin: 0;
   padding: 0;
   list-style: none;
+  transition: opacity 0.4s;
+}
+
+// Out of sight rather than gone, so nothing moves once the winner is drawn
+// and a screen reader has the result all along.
+.raffle-winners--drawing {
+  opacity: 0;
 }
 
 .raffle-winners__row {
