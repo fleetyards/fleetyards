@@ -25,6 +25,7 @@ import PullToRefresh from "@/shared/components/PullToRefresh/index.vue";
 import { useMobile } from "@/shared/composables/useMobile";
 import { useMetaInfo } from "@/shared/composables/useMetaInfo";
 import { useI18n } from "@/shared/composables/useI18n";
+import { usePageFade } from "@/shared/composables/usePageFade";
 import { useDocumentLang } from "@/shared/composables/useDocumentLang";
 import { useSessionStore } from "@/admin/stores/session";
 import { useNavStore } from "@/shared/stores/nav";
@@ -211,6 +212,10 @@ const setNoScroll = () => {
     document.body.classList.remove("no-scroll");
   }
 };
+
+const page = ref<HTMLElement | null>(null);
+
+usePageFade(page, () => pageKey(route));
 </script>
 
 <template>
@@ -258,6 +263,7 @@ const setNoScroll = () => {
                   />
                   <section
                     v-else
+                    ref="page"
                     class="container main"
                     :class="{
                       [route.name || '']: true,

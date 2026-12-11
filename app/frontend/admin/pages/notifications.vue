@@ -807,22 +807,6 @@ const destroySelected = () =>
   }
 }
 
-// Rows change place under you - a new notification arrives at the top, a
-// deleted one leaves a gap - so the list slides rather than jumping. The shared
-// `fade-list` classes still carry Vue 2 names, hence the local ones.
-.fade-list-enter-active,
-.fade-list-leave-active,
-.fade-list-move {
-  transition:
-    opacity 200ms ease,
-    transform 250ms ease;
-}
-
-.fade-list-enter-from,
-.fade-list-leave-to {
-  opacity: 0;
-}
-
 // Out of flow, so the rows below close the gap while it fades.
 .fade-list-leave-active {
   position: absolute;

@@ -22,6 +22,7 @@ import AppNotifications from "@/shared/components/AppNotifications/index.vue";
 import SecurePage from "@/frontend/components/core/SecurePage/index.vue";
 import BackgroundImage from "@/shared/components/BackgroundImage/index.vue";
 import { useI18n } from "@/shared/composables/useI18n";
+import { usePageFade } from "@/shared/composables/usePageFade";
 import { useUpdates } from "@/frontend/composables/useUpdates";
 import { useAppStore } from "@/frontend/stores/app";
 import { useNavStore } from "@/shared/stores/nav";
@@ -306,6 +307,10 @@ const pageKey = (viewRoute: RouteLocationNormalizedLoaded) =>
 const setLocale = (locale: string) => {
   i18nStore.locale = locale;
 };
+
+const page = ref<HTMLElement | null>(null);
+
+usePageFade(page, () => pageKey(route));
 </script>
 
 <template>
@@ -363,6 +368,7 @@ const setLocale = (locale: string) => {
               />
               <section
                 v-else
+                ref="page"
                 class="container main"
                 :class="{
                   [route.name || '']: true,

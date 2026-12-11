@@ -21,6 +21,7 @@ import { useNavStore } from "@/shared/stores/nav";
 import FetchProgressBar from "@/shared/components/FetchProgressBar/index.vue";
 import { useMetaInfo } from "@/shared/composables/useMetaInfo";
 import { useI18n } from "@/shared/composables/useI18n";
+import { usePageFade } from "@/shared/composables/usePageFade";
 
 const { t } = useI18n();
 
@@ -66,6 +67,10 @@ const setNoScroll = () => {
     document.body.classList.remove("no-scroll");
   }
 };
+
+const page = ref<HTMLElement | null>(null);
+
+usePageFade(page, () => `${locale.value}-${route.path}`);
 </script>
 
 <template>
@@ -93,6 +98,7 @@ const setNoScroll = () => {
           <router-view v-slot="{ Component, route: viewRoute }">
             <transition name="fade" mode="out-in">
               <section
+                ref="page"
                 class="container main"
                 :class="{
                   [route.name || '']: true,
