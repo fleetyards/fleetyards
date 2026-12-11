@@ -4,23 +4,26 @@ module ScData
   # The port list and the doors sc-tools exports beside a hull holo -- a ship's,
   # or a module's beside its item holo -- read and checked as one format.
   module HullExport
-    # Where on the hull holo each item port sits. Parts are only mounted on a
-    # ship's flying pose, so there is no landed set.
-    HARDPOINT_TRANSFORMS_NAME = /\A(?:flight[-_ ]?)?hardpoints\.json\z/i
-    # How the doors of the hull holo open. Older exports have none.
-    DOORS_NAME = /\A(?:flight[-_ ]?)?doors\.json\z/i
-    # The ports again with the ship extended. Only its cargo grids are kept:
-    # a ship that folds its cargo arms in flight -- the Hull series -- has them
-    # out where they carry anything only in this pose.
-    EXTENDED_HARDPOINTS_NAME = /\Aextended[-_ ]?hardpoints\.json\z/i
+    # Where on a pose's hull holo each item port sits. Unprefixed is the flight
+    # pose's; an export without the others leaves the loadout preview flying.
+    HARDPOINT_TRANSFORMS_NAME = /\A(?:(flight|extended|landed)[-_ ]?)?hardpoints\.json\z/i
+    # How the doors of a pose's hull holo open. Older exports have none.
+    DOORS_NAME = /\A(?:(flight|extended|landed)[-_ ]?)?doors\.json\z/i
 
     module_function
 
     def field_for(basename)
-      return "hardpoint_transforms" if HARDPOINT_TRANSFORMS_NAME.match?(basename)
-      return "extended_cargo_grids" if EXTENDED_HARDPOINTS_NAME.match?(basename)
+      if (match = HARDPOINT_TRANSFORMS_NAME.match(basename))
+        "#{pose_prefix(match[1])}hardpoint_transforms"
+      elsif (match = DOORS_NAME.match(basename))
+        "#{pose_prefix(match[1])}holo_doors"
+      end
+    end
 
-      "holo_doors" if DOORS_NAME.match?(basename)
+    def pose_prefix(pose)
+      pose = pose.to_s.downcase
+
+      (pose.empty? || pose == "flight") ? "" : "#{pose}_"
     end
 
     # Checked on import rather than where it is served, so a malformed export
@@ -28,11 +31,7 @@ module ScData
     def read(field, file)
       data = JSON.parse(file.read)
 
-      case field
-      when "holo_doors" then doors(data)
-      when "extended_cargo_grids" then Array(hardpoint_transforms(data)["cargo_grids"])
-      else hardpoint_transforms(data)
-      end
+      field.to_s.end_with?("holo_doors") ? doors(data) : hardpoint_transforms(data)
     end
 
     def hardpoint_transforms(transforms)

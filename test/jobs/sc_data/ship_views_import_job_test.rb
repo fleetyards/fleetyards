@@ -361,7 +361,7 @@ module ScData
       assert_equal "thruster", @model.hardpoint_transforms["ports"].last["itemKind"]
     end
 
-    test "keeps the cargo grids of the extended export alone" do
+    test "keeps the extended export whole, its cargo grids with it" do
       grid = {"name" => "Hardpoint_Cargo", "parentPort" => "hardpoint_cargo_strut_5", "position" => [0, 13.72, 9.41],
               "rotation" => [0.5, 0.5, 0.5, 0.5], "size" => [10.0, 7.5, 10.0], "scu" => 384}
       extended = JSON.parse(HARDPOINTS).merge("state" => "extended", "cargo_grids" => [grid]).to_json
@@ -370,8 +370,9 @@ module ScData
       perform
 
       assert_equal JSON.parse(HARDPOINTS), @model.hardpoint_transforms
-      assert_equal [grid], @model.extended_cargo_grids
-      assert_equal Digest::MD5.hexdigest(extended), @model.ship_view_md5s["extended_cargo_grids"]
+      assert_equal JSON.parse(extended), @model.extended_hardpoint_transforms
+      assert_equal [grid], @model.extended_hardpoint_transforms["cargo_grids"]
+      assert_equal Digest::MD5.hexdigest(extended), @model.ship_view_md5s["extended_hardpoint_transforms"]
     end
 
     test "keeps the stored hardpoint transforms when a cargo grid is malformed" do
@@ -393,6 +394,27 @@ module ScData
       assert_equal JSON.parse(DOORS), @model.holo_doors
       assert_equal Digest::MD5.hexdigest(DOORS), @model.ship_view_md5s["holo_doors"]
       assert_equal "listing-1", @model.ship_views_digest
+    end
+
+    test "stores the ports and doors of each pose beside the flight ones" do
+      landed = JSON.parse(HARDPOINTS).merge("state" => "landed").to_json
+      extended = JSON.parse(HARDPOINTS).merge("state" => "extended").to_json
+      publish({
+        "flight_hardpoints.json" => HARDPOINTS,
+        "landed_hardpoints.json" => landed,
+        "landed_doors.json" => DOORS,
+        "extended_hardpoints.json" => extended
+      })
+
+      perform
+
+      assert_equal JSON.parse(HARDPOINTS), @model.hardpoint_transforms
+      assert_equal JSON.parse(landed), @model.landed_hardpoint_transforms
+      assert_equal JSON.parse(extended), @model.extended_hardpoint_transforms
+      assert_equal JSON.parse(DOORS), @model.landed_holo_doors
+      assert_nil @model.holo_doors
+      assert_nil @model.extended_holo_doors
+      assert_equal Digest::MD5.hexdigest(landed), @model.ship_view_md5s["landed_hardpoint_transforms"]
     end
 
     test "stores no doors for an export that has none" do

@@ -633,8 +633,9 @@ class Model < ApplicationRecord
   (DETAIL_ATTACHMENT_NAMES + LITE_HOLO_ATTACHMENT_NAMES).each { |name| has_one_attached name }
 
   # The holo of each pose without the components a player can swap. The loadout
-  # preview mounts the picked ones on the flight hull at `hardpoint_transforms`,
-  # and is served that hull with those rather than in the media payload.
+  # preview mounts the picked ones on a pose's hull at that pose's
+  # `hardpoint_transforms`, and is served that hull with those rather than in
+  # the media payload.
   LOADOUT_PREVIEW_ATTACHMENT_NAMES = %i[holo_hull extended_holo_hull landed_holo_hull].freeze
 
   LOADOUT_PREVIEW_ATTACHMENT_NAMES.each { |name| has_one_attached name }
@@ -653,7 +654,7 @@ class Model < ApplicationRecord
   has_one :cargo_grid_export,
     -> {
       select(:id, :model_id, Arel.sql(
-        "COALESCE(NULLIF(extended_cargo_grids, '[]'::jsonb), data -> 'cargo_grids') AS cargo_grids"
+        "COALESCE(NULLIF(extended_data -> 'cargo_grids', '[]'::jsonb), data -> 'cargo_grids') AS cargo_grids"
       ))
     },
     class_name: "ModelHardpointTransforms"
@@ -675,18 +676,42 @@ class Model < ApplicationRecord
     (hardpoint_transforms_record || build_hardpoint_transforms_record).doors = doors
   end
 
-  def extended_cargo_grids
-    hardpoint_transforms_record&.extended_cargo_grids
+  # The same export for the other poses, placed on that pose's hull holo.
+  HULL_POSES = %w[extended landed].freeze
+
+  HULL_POSES.each do |pose|
+    define_method(:"#{pose}_hardpoint_transforms") { hardpoint_transforms_record&.public_send(:"#{pose}_data") }
+    define_method(:"#{pose}_holo_doors") { hardpoint_transforms_record&.public_send(:"#{pose}_doors") }
+
+    define_method(:"#{pose}_hardpoint_transforms=") do |data|
+      (hardpoint_transforms_record || build_hardpoint_transforms_record).public_send(:"#{pose}_data=", data)
+    end
+
+    define_method(:"#{pose}_holo_doors=") do |doors|
+      (hardpoint_transforms_record || build_hardpoint_transforms_record).public_send(:"#{pose}_doors=", doors)
+    end
   end
 
-  def extended_cargo_grids=(grids)
-    (hardpoint_transforms_record || build_hardpoint_transforms_record).extended_cargo_grids = grids
+  LOADOUT_STATES = ["flight", *HULL_POSES].freeze
+
+  # The poses the loadout preview can show: the flight one, and each other one
+  # whose hull holo and ports are both in.
+  def loadout_states
+    ["flight", *HULL_POSES.select { |pose| loadout_hull(pose).attached? && loadout_transforms(pose)&.dig("ports") }]
   end
 
-  # The servicing areas placed on the flight holo, numbered as the ship's page
+  def loadout_hull(state) = public_send(:"#{loadout_prefix(state)}holo_hull")
+
+  def loadout_transforms(state) = public_send(:"#{loadout_prefix(state)}hardpoint_transforms")
+
+  def loadout_doors(state) = public_send(:"#{loadout_prefix(state)}holo_doors")
+
+  private def loadout_prefix(state) = HULL_POSES.include?(state) ? "#{state}_" : ""
+
+  # The servicing areas placed on a pose's holo, numbered as the ship's page
   # numbers them; an area the build does not list comes after those.
-  def holo_servicing_areas
-    placed = hardpoint_transforms&.fetch("servicing_areas", nil) || []
+  def holo_servicing_areas(state = "flight")
+    placed = loadout_transforms(state)&.fetch("servicing_areas", nil) || []
     listed_areas = servicing_areas || []
     keys = listed_areas.pluck("key")
     unlisted = keys.size
