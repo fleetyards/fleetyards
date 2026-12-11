@@ -19,7 +19,7 @@ import {
   SCU_UNIT,
   CONTAINER_DEFS,
   containerDef,
-  CONTAINER_COLORS,
+  containerColor,
   SHIP_COLORS,
 } from "./constants";
 import {
@@ -268,7 +268,7 @@ const previewContainers = computed<PlacedContainer[]>(() => {
         item: req.item,
         position: [offsetX + dims[0] / 2, dims[1] / 2, 0],
         dimensions: dims,
-        color: CONTAINER_COLORS[def.size] || "#ffffff",
+        color: containerColor(def.size),
       });
 
       offsetX += dims[0] + 0.15;
@@ -548,7 +548,7 @@ function tryPlaceOne(
             size: def.size,
             position: containerPos,
             dimensions: containerDims,
-            color: CONTAINER_COLORS[def.size] || "#ffffff",
+            color: containerColor(def.size),
           });
 
           return true;
@@ -1499,7 +1499,7 @@ const onDragEnd = (_shipIndex: number) => {
           >
             <span
               class="cargo-grid-viewer__stat-color"
-              :style="{ backgroundColor: CONTAINER_COLORS[size] }"
+              :style="{ backgroundColor: containerColor(Number(size)) }"
             />
             <span class="cargo-grid-viewer__stat-label">{{ size }} SCU</span>
             <span class="cargo-grid-viewer__stat-value"
@@ -1562,7 +1562,7 @@ const onDragEnd = (_shipIndex: number) => {
             >
               <span
                 class="cargo-grid-viewer__stat-color"
-                :style="{ backgroundColor: CONTAINER_COLORS[Number(size)] }"
+                :style="{ backgroundColor: containerColor(Number(size)) }"
               />
               <span class="cargo-grid-viewer__stat-label">{{ size }} SCU</span>
               <span class="cargo-grid-viewer__stat-value"
@@ -1661,7 +1661,7 @@ const onDragEnd = (_shipIndex: number) => {
           >
             <span
               class="cargo-grid-viewer__stat-color"
-              :style="{ backgroundColor: CONTAINER_COLORS[Number(size)] }"
+              :style="{ backgroundColor: containerColor(Number(size)) }"
             />
             <span class="cargo-grid-viewer__stat-label">{{ size }} SCU</span>
             <span class="cargo-grid-viewer__stat-value"

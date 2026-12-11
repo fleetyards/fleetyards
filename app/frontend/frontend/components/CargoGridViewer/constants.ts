@@ -9,6 +9,9 @@ import {
 
 export { CONTAINER_COLORS, CONTAINER_DEFS, SCU_UNIT };
 
+export const containerColor = (size: number) =>
+  CONTAINER_COLORS[size] ?? "#ffffff";
+
 // Something standing on the grid as it is rather than in a container.
 export type GridItem = {
   id: string;
