@@ -1,4 +1,8 @@
-import { useLocalStorage, usePreferredReducedMotion } from "@vueuse/core";
+import {
+  useLocalStorage,
+  usePreferredReducedMotion,
+  useTimeoutFn,
+} from "@vueuse/core";
 import type { MaybeRefOrGetter } from "vue";
 import { useRaffleEntrants, type Raffle } from "@/services/fyApi";
 import { buildReel } from "./Reel/reel";
@@ -8,6 +12,9 @@ const ENTRANTS = "100";
 
 // Enough to remember every raffle in recent memory without growing for good.
 const REMEMBERED = 50;
+
+// How long the winner is held back for the entrants to load.
+const PATIENCE_MS = 4000;
 
 /**
  * The drawing of a raffle's winner, played to each visitor once and again
@@ -34,16 +41,34 @@ export const useWinnerReveal = (raffle: MaybeRefOrGetter<Raffle>) => {
       toValue(raffle).entriesCount > 1,
   );
 
-  const { data: entrants, isError } = useRaffleEntrants(
+  const {
+    data: entrants,
+    isError,
+    isPlaceholderData,
+  } = useRaffleEntrants(
     () => toValue(raffle).id,
     { page: "1", perPage: ENTRANTS },
     { query: { enabled: () => available.value && !!shown.value } },
   );
 
+  // Kept for the length of a draw, so a refetch does not reshuffle it.
+  const names = shallowRef<string[]>([]);
+
+  const giveUp = () => {
+    if (!names.value.length) shown.value = undefined;
+  };
+
+  // A request that hangs or waits to be back online never fails.
+  const { start: startPatience } = useTimeoutFn(giveUp, PATIENCE_MS, {
+    immediate: false,
+  });
+
   const start = () => {
+    names.value = [];
     shown.value = key.value;
     over.value = false;
     run.value += 1;
+    startPatience();
   };
 
   watch(
@@ -59,14 +84,12 @@ export const useWinnerReveal = (raffle: MaybeRefOrGetter<Raffle>) => {
     { immediate: true },
   );
 
-  // Kept for the length of a draw, so a refetch does not reshuffle it.
-  const names = shallowRef<string[]>([]);
-
   watch(
-    [entrants, run],
-    ([list], previous) => {
-      if (!list || !winner.value || !shown.value) return;
-      if (names.value.length && run.value === previous?.[1]) return;
+    [entrants, isPlaceholderData, run],
+    ([list, placeholder]) => {
+      // What stands in while a raffle loads is another raffle's entrants.
+      if (!list || placeholder || !winner.value || !shown.value) return;
+      if (names.value.length) return;
 
       names.value = buildReel(
         list.items.map((entrant) => entrant.username),
@@ -81,7 +104,7 @@ export const useWinnerReveal = (raffle: MaybeRefOrGetter<Raffle>) => {
   watch(
     isError,
     (failed) => {
-      if (failed && !names.value.length) shown.value = undefined;
+      if (failed) giveUp();
     },
     { immediate: true },
   );

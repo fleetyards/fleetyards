@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
 import { mountWithDefaults } from "@/shared/utils/TestUtils";
 import type { Raffle } from "@/services/fyApi";
@@ -6,6 +6,7 @@ import type { Raffle } from "@/services/fyApi";
 const motion = ref<"reduce" | "no-preference">("no-preference");
 const entrants = ref<{ items: { username: string }[] }>();
 const failed = ref(false);
+const placeholder = ref(false);
 
 vi.mock("@vueuse/core", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@vueuse/core")>()),
@@ -14,7 +15,11 @@ vi.mock("@vueuse/core", async (importOriginal) => ({
 
 vi.mock("@/services/fyApi", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/services/fyApi")>()),
-  useRaffleEntrants: () => ({ data: entrants, isError: failed }),
+  useRaffleEntrants: () => ({
+    data: entrants,
+    isError: failed,
+    isPlaceholderData: placeholder,
+  }),
 }));
 
 const { default: Winners } = await import("./index.vue");
@@ -44,6 +49,7 @@ describe("RaffleWinners", () => {
     localStorage.clear();
     motion.value = "no-preference";
     failed.value = false;
+    placeholder.value = false;
     entrants.value = {
       items: [{ username: "ada" }, { username: "ben" }, { username: "cleo" }],
     };
@@ -93,6 +99,49 @@ describe("RaffleWinners", () => {
     await nextTick();
 
     expect(wrapper.findComponent(Reel).props("names")).toBe(names);
+  });
+
+  it("draws from the new raffle's entrants, not the last one's", async () => {
+    const wrapper = await mount();
+    wrapper.findComponent(Reel).vm.$emit("done");
+    placeholder.value = true;
+
+    await wrapper.setProps({
+      raffle: {
+        ...raffle,
+        id: "r2",
+        currentWinner: { ...raffle.currentWinner!, username: "dora" },
+      },
+    });
+    expect(wrapper.findComponent(Reel).props("names")).toEqual([]);
+
+    entrants.value = { items: [{ username: "dora" }, { username: "eli" }] };
+    placeholder.value = false;
+    await nextTick();
+
+    expect(
+      new Set(wrapper.findComponent(Reel).props("names") as string[]),
+    ).toEqual(new Set(["dora", "eli"]));
+  });
+
+  describe("while the entrants do not arrive", () => {
+    beforeEach(
+      () => void vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] }),
+    );
+    afterEach(() => void vi.useRealTimers());
+
+    it("names the winner after a while", async () => {
+      entrants.value = undefined;
+      const mounting = mount();
+      await vi.advanceTimersByTimeAsync(0);
+      const wrapper = await mounting;
+      expect(wrapper.find(".raffle-winners--drawing").exists()).toBe(true);
+
+      await vi.advanceTimersByTimeAsync(4000);
+
+      expect(wrapper.find(".raffle-winners--drawing").exists()).toBe(false);
+      expect(wrapper.findComponent(Reel).exists()).toBe(false);
+    });
   });
 
   it.each([
