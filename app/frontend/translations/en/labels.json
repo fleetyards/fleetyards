@@ -3567,7 +3567,7 @@
         "addShip": "Add Ship",
         "searchShip": "Search a ship to add…",
         "removeShip": "Remove",
-        "autoFillShip": "Auto-fill",
+        "fillHold": "Fill hold",
         "details": "Details",
         "load": {
           "title": "Cargo",

@@ -571,7 +571,8 @@
         "tooLarge": "此 3D 模型大小為 %{size} MB，對此裝置而言可能過大。"
       },
       "cargoGridViewer": {
-        "confirmReset": "Are you sure you want to reset all ships and container settings?"
+        "confirmReset": "Are you sure you want to reset all ships and container settings?",
+        "confirmFill": "裝滿貨艙？這會取代你輸入的貨物。"
       },
       "confirm": {
         "vehicleLoadout": {

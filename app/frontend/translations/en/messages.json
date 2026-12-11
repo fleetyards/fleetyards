@@ -581,7 +581,8 @@
         "tooLarge": "This 3D model is %{size} MB and may be too large for this device."
       },
       "cargoGridViewer": {
-        "confirmReset": "Are you sure you want to reset all ships and container settings?"
+        "confirmReset": "Are you sure you want to reset all ships and container settings?",
+        "confirmFill": "Fill the hold? This replaces the cargo you entered."
       },
       "confirm": {
         "vehicleLoadout": {

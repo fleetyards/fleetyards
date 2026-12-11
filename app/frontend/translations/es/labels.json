@@ -3567,7 +3567,7 @@
         "addShip": "Añadir nave",
         "searchShip": "Busca una nave para añadir…",
         "removeShip": "Remove",
-        "autoFillShip": "Auto-fill",
+        "fillHold": "Llenar bodega",
         "details": "Detalles",
         "load": {
           "title": "Carga",

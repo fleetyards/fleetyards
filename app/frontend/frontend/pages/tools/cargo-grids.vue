@@ -412,6 +412,21 @@ watch(
   { immediate: true },
 );
 
+// Filling a hold replaces the whole load, so what someone entered is not
+// thrown away without asking.
+const confirmFill = (slotIndex: number) => {
+  if (!cargoSets.value.length) {
+    handleFillGreedy(slotIndex);
+    return;
+  }
+
+  displayConfirm({
+    text: t("messages.cargoGridViewer.confirmFill"),
+    confirmText: t("labels.cargoGridViewer.fillHold"),
+    onConfirm: () => handleFillGreedy(slotIndex),
+  });
+};
+
 const clearCargo = () => {
   cargoSets.value = [];
 };
@@ -588,7 +603,7 @@ const resetFilters = () => {
           :cargo-holds="singleShipCargoHolds"
           :ships="ships"
           :container-requests="requestedContainers"
-          @auto-fill="handleFillGreedy(drawnShips[$event].slot)"
+          @fill-hold="confirmFill(drawnShips[$event].slot)"
         />
       </div>
     </div>

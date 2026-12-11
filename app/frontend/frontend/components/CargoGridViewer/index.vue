@@ -85,7 +85,7 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const emit = defineEmits<{
-  autoFill: [shipIndex: number];
+  fillHold: [shipIndex: number];
 }>();
 
 const isMultiShipMode = computed(() => props.ships.length > 1);
@@ -1413,8 +1413,11 @@ const onDragEnd = (_shipIndex: number) => {
               <span v-else class="cargo-grid-viewer__ship-stats-name">
                 {{ ships[0].name }}
               </span>
-              <Btn @click="emit('autoFill', 0)">
-                {{ t("labels.cargoGridViewer.autoFillShip") }}
+              <Btn
+                :variant="mobile ? BtnVariantsEnum.BARE : undefined"
+                @click="emit('fillHold', 0)"
+              >
+                {{ t("labels.cargoGridViewer.fillHold") }}
               </Btn>
             </div>
             <div class="cargo-grid-viewer__stats">
@@ -1513,8 +1516,11 @@ const onDragEnd = (_shipIndex: number) => {
             <span v-else class="cargo-grid-viewer__ship-stats-name">
               {{ shipResult.name }}
             </span>
-            <Btn @click="emit('autoFill', shipResult.shipIndex)">
-              {{ t("labels.cargoGridViewer.autoFillShip") }}
+            <Btn
+              :variant="mobile ? BtnVariantsEnum.BARE : undefined"
+              @click="emit('fillHold', shipResult.shipIndex)"
+            >
+              {{ t("labels.cargoGridViewer.fillHold") }}
             </Btn>
           </div>
           <div class="cargo-grid-viewer__stats">
@@ -1829,42 +1835,44 @@ const onDragEnd = (_shipIndex: number) => {
       class="cargo-grid-viewer__bar"
       data-test="cargo-grid-viewer-sheet"
     >
-      <div
-        v-for="summary in summaries"
-        :key="`summary-${summary.ship}`"
-        class="cargo-grid-viewer__summary"
-        :class="{ 'cargo-grid-viewer__summary--overflow': summary.overflow }"
-      >
-        <span
-          class="cargo-grid-viewer__stat-color"
-          :style="{ backgroundColor: summary.color }"
-        />
-        <span v-if="summary.name" class="cargo-grid-viewer__summary-name">
-          {{ summary.name }}
-        </span>
-        <span v-else class="cargo-grid-viewer__stat-label">
-          {{ t("labels.cargoGridViewer.packed") }}
-        </span>
-        <span class="cargo-grid-viewer__stat-value">
-          {{ summary.packed }} / {{ summary.capacity }} SCU
-        </span>
-        <Btn
-          v-if="ships.length"
-          v-tooltip="t('labels.cargoGridViewer.autoFillShip')"
-          :size="BtnSizesEnum.SM"
-          :aria-label="t('labels.cargoGridViewer.autoFillShip')"
-          data-test="cargo-grid-viewer-summary-fill"
-          @click="emit('autoFill', summary.ship)"
+      <div class="cargo-grid-viewer__summaries">
+        <div
+          v-for="summary in summaries"
+          :key="`summary-${summary.ship}`"
+          class="cargo-grid-viewer__summary"
+          :class="{ 'cargo-grid-viewer__summary--overflow': summary.overflow }"
         >
-          <i class="fa-light fa-wand-sparkles" />
-        </Btn>
+          <span
+            class="cargo-grid-viewer__stat-color"
+            :style="{ backgroundColor: summary.color }"
+          />
+          <span v-if="summary.name" class="cargo-grid-viewer__summary-name">
+            {{ summary.name }}
+          </span>
+          <span v-else class="cargo-grid-viewer__stat-label">
+            {{ t("labels.cargoGridViewer.packed") }}
+          </span>
+          <span class="cargo-grid-viewer__stat-value">
+            {{ summary.packed }} / {{ summary.capacity }} SCU
+          </span>
+          <Btn
+            v-if="ships.length"
+            class="cargo-grid-viewer__summary-fill"
+            :size="BtnSizesEnum.SM"
+            :variant="BtnVariantsEnum.BARE"
+            data-test="cargo-grid-viewer-summary-fill"
+            @click="emit('fillHold', summary.ship)"
+          >
+            {{ t("labels.cargoGridViewer.fillHold") }}
+          </Btn>
+        </div>
+        <span
+          v-if="isPreviewMode"
+          class="cargo-grid-viewer__summary cargo-grid-viewer__stat-value"
+        >
+          {{ previewTotalSCU }} SCU
+        </span>
       </div>
-      <span
-        v-if="isPreviewMode"
-        class="cargo-grid-viewer__summary cargo-grid-viewer__stat-value"
-      >
-        {{ previewTotalSCU }} SCU
-      </span>
       <div class="cargo-grid-viewer__sheet-toggle">
         <Popover :label="t('labels.cargoGridViewer.details')" click-toggles>
           <Btn

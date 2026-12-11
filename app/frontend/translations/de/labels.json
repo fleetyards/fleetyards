@@ -3567,7 +3567,7 @@
         "addShip": "Schiff hinzufügen",
         "searchShip": "Schiff suchen und hinzufügen…",
         "removeShip": "Entfernen",
-        "autoFillShip": "Auto-Fill",
+        "fillHold": "Laderaum füllen",
         "details": "Details",
         "load": {
           "title": "Fracht",

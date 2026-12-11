@@ -3567,7 +3567,7 @@
         "addShip": "Ajouter un vaisseau",
         "searchShip": "Rechercher un vaisseau à ajouter…",
         "removeShip": "Remove",
-        "autoFillShip": "Auto-fill",
+        "fillHold": "Remplir la soute",
         "details": "Détails",
         "load": {
           "title": "Cargaison",
