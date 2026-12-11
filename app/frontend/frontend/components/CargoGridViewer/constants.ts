@@ -9,12 +9,31 @@ import {
 
 export { CONTAINER_COLORS, CONTAINER_DEFS, SCU_UNIT };
 
+// Something standing on the grid as it is rather than in a container.
+export type GridItem = {
+  id: string;
+  name: string;
+  // In the grid's cells, length first and height last.
+  cells: { x: number; y: number; z: number };
+  modelUrl?: string;
+  // The model of what it stands in.
+  frameUrl?: string;
+};
+
 export type ContainerRequest = {
   size: number;
   quantity: number;
+  // What takes the place of a container of that size.
+  item?: GridItem;
   // The slug of what is in them, where it is known.
   commodity?: string;
 };
+
+export const containerDef = ({
+  size,
+  item,
+}: Pick<ContainerRequest, "size" | "item">) =>
+  item ? { size, ...item.cells } : CONTAINER_DEFS.find((d) => d.size === size);
 
 export type ShipEntry = {
   name: string;

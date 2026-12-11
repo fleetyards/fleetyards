@@ -14,9 +14,11 @@ import CargoGridDragHandler from "./CargoGridDragHandler.vue";
 import type { CargoHold } from "@/services/fyApi";
 import {
   type ContainerRequest,
+  type GridItem,
   type ShipEntry,
   SCU_UNIT,
   CONTAINER_DEFS,
+  containerDef,
   CONTAINER_COLORS,
   SHIP_COLORS,
 } from "./constants";
@@ -39,7 +41,7 @@ import { buildHoldMarking, type HoldMarking } from "./holdMarking";
 import ModelLighting from "./ModelLighting/index.vue";
 import CargoGridViewerContainer from "./Container/index.vue";
 import { type ContainerLook } from "./containerLooks";
-import { MODEL_LIMIT, useContainerModels } from "./containerModels";
+import { drawnAsModels, useContainerModels } from "./containerModels";
 import { useCargoContainers } from "@/frontend/composables/useCargoContainers";
 import {
   type LoadedContainer,
@@ -86,6 +88,8 @@ type PlacedContainer = {
   nth?: number;
   // The slug of what is in it, where it is known.
   commodity?: string;
+  // What stands there instead of a container.
+  item?: GridItem;
   size: number;
   position: [number, number, number];
   dimensions: [number, number, number];
@@ -248,7 +252,7 @@ const previewContainers = computed<PlacedContainer[]>(() => {
   let offsetX = 0;
 
   for (const req of props.containerRequests) {
-    const def = CONTAINER_DEFS.find((d) => d.size === req.size);
+    const def = containerDef(req);
     if (!def) continue;
 
     for (let i = 0; i < req.quantity; i++) {
@@ -261,6 +265,7 @@ const previewContainers = computed<PlacedContainer[]>(() => {
       containers.push({
         size: def.size,
         commodity: req.commodity,
+        item: req.item,
         position: [offsetX + dims[0] / 2, dims[1] / 2, 0],
         dimensions: dims,
         color: CONTAINER_COLORS[def.size] || "#ffffff",
@@ -321,8 +326,8 @@ const previewCounts = computed(() => {
 // Every container asked for, largest first.
 const containersOf = (requests: ContainerRequest[]) =>
   requests
-    .flatMap(({ size, quantity, commodity }) =>
-      Array.from({ length: quantity }, () => ({ size, commodity })),
+    .flatMap(({ size, quantity, commodity, item }) =>
+      Array.from({ length: quantity }, () => ({ size, commodity, item })),
     )
     .sort((a, b) => b.size - a.size);
 
@@ -417,8 +422,8 @@ const packResult = computed<PackResult>(() => {
     .map((h) => h.hi);
 
   // Pack containers across all holds (largest container first, smallest hold first)
-  for (const { size: containerSize, commodity } of containersToPlace) {
-    const def = CONTAINER_DEFS.find((d) => d.size === containerSize);
+  for (const { size: containerSize, commodity, item } of containersToPlace) {
+    const def = containerDef({ size: containerSize, item });
     if (!def) {
       notPlaced[containerSize] = (notPlaced[containerSize] || 0) + 1;
       continue;
@@ -441,6 +446,7 @@ const packResult = computed<PackResult>(() => {
         const container = layout.containers[layout.containers.length - 1];
         container.nth = placed[containerSize];
         container.commodity = commodity;
+        container.item = item;
         break;
       }
     }
@@ -657,8 +663,8 @@ function packSingleShip(
     .sort((a, b) => a.volume - b.volume)
     .map((h) => h.hi);
 
-  for (const { size: containerSize, commodity } of containersToPlace) {
-    const def = CONTAINER_DEFS.find((d) => d.size === containerSize);
+  for (const { size: containerSize, commodity, item } of containersToPlace) {
+    const def = containerDef({ size: containerSize, item });
     if (!def) {
       notPlaced[containerSize] = (notPlaced[containerSize] || 0) + 1;
       continue;
@@ -680,6 +686,7 @@ function packSingleShip(
         const container = layout.containers[layout.containers.length - 1];
         container.nth = placed[containerSize];
         container.commodity = commodity;
+        container.item = item;
         break;
       }
     }
@@ -818,6 +825,7 @@ const loadOf = (
           key: containerKey(ship, name, container),
           size: container.size,
           commodity: container.commodity,
+          item: container.item,
           ship,
         })),
     );
@@ -828,6 +836,7 @@ const load = computed<LoadedContainer[]>(() => {
       key: previewKey(container, index),
       size: container.size,
       commodity: container.commodity,
+      item: container.item,
       ship: 0,
     }));
   }
@@ -841,24 +850,58 @@ const load = computed<LoadedContainer[]>(() => {
   return loadOf(groupLayouts.value, 0, props.ships[0]?.name);
 });
 
-const drawsModels = computed(
-  () =>
-    webglSupported.value &&
-    !isLowPowerDevice() &&
-    load.value.length > 0 &&
-    load.value.length <= MODEL_LIMIT,
+const modelledLoad = computed(() =>
+  webglSupported.value && !isLowPowerDevice() ? drawnAsModels(load.value) : [],
 );
 
+const drawsModels = computed(() => modelledLoad.value.length > 0);
+
 const { lookOf, loading: looksLoading } = useCargoContainers(drawsModels);
+
+// A container's pictures and stock models only suit a box of its own shape.
+const looksContained = ({
+  size,
+  item,
+}: Pick<PlacedContainer, "size" | "item">) =>
+  !item ||
+  CONTAINER_DEFS.some(
+    (def) =>
+      def.size === size &&
+      def.x === item.cells.x &&
+      def.y === item.cells.y &&
+      def.z === item.cells.z,
+  );
+
+const lookFor = ({
+  key,
+  size,
+  commodity,
+  item,
+}: LoadedContainer): ContainerLook | undefined => {
+  const { id, modelUrl, frameUrl } = item ?? {};
+
+  if (id && modelUrl) {
+    return {
+      id,
+      url: () => Promise.resolve(modelUrl),
+      frameUrl,
+      keepsShape: true,
+    };
+  }
+
+  return looksContained({ size, item })
+    ? lookOf(size, key, commodity)
+    : undefined;
+};
 
 // Each container's look, by its key.
 const loadLooks = computed(() => {
   const looks = new Map<string, ContainerLook>();
   if (!drawsModels.value || looksLoading.value) return looks;
 
-  for (const { key, size, commodity } of load.value) {
-    const look = lookOf(size, key, commodity);
-    if (look) looks.set(key, look);
+  for (const container of modelledLoad.value) {
+    const look = lookFor(container);
+    if (look) looks.set(container.key, look);
   }
 
   return looks;
@@ -1284,7 +1327,7 @@ const onDragEnd = (_shipIndex: number) => {
             v-for="(container, cIdx) in previewContainers"
             :key="previewKey(container, cIdx)"
             :container-key="previewKey(container, cIdx)"
-            :size="container.size"
+            :size="looksContained(container) ? container.size : 0"
             :position="container.position"
             :dimensions="container.dimensions"
             :color="container.color"
@@ -1368,7 +1411,7 @@ const onDragEnd = (_shipIndex: number) => {
                       container,
                     )
                   "
-                  :size="container.size"
+                  :size="looksContained(container) ? container.size : 0"
                   :position="container.position"
                   :dimensions="container.dimensions"
                   :color="container.color"
@@ -1418,7 +1461,7 @@ const onDragEnd = (_shipIndex: number) => {
                 v-for="container in layout.containers"
                 :key="containerKey(0, ships[0]?.name, container)"
                 :container-key="containerKey(0, ships[0]?.name, container)"
-                :size="container.size"
+                :size="looksContained(container) ? container.size : 0"
                 :position="container.position"
                 :dimensions="container.dimensions"
                 :color="container.color"

@@ -3,6 +3,7 @@ import {
   encodeContainerCounts,
   parseContainerCounts,
   type ContainerRequest,
+  type GridItem,
 } from "@/frontend/components/CargoGridViewer/constants";
 
 export enum CargoSetModesEnum {
@@ -12,7 +13,22 @@ export enum CargoSetModesEnum {
   COUNT = "count",
 }
 
+export enum CargoItemKindsEnum {
+  COMPONENT = "component",
+  EQUIPMENT = "equipment",
+}
+
+// Something loaded as it is rather than in a container.
+export type CargoItem = {
+  kind: CargoItemKindsEnum;
+  slug: string;
+};
+
+export const cargoItemKey = ({ kind, slug }: CargoItem) => `${kind}/${slug}`;
+
 export type CargoSet = {
+  // Counted in pieces, whatever the mode and size.
+  item?: CargoItem;
   // The commodity's slug; any cargo at all without one.
   commodity?: string;
   mode: CargoSetModesEnum;
@@ -84,6 +100,19 @@ export const packSet = (
   };
 };
 
+export const packItems = (set: CargoSet, item?: GridItem): PackedSet => {
+  const quantity = item ? wholeQuantity(set.quantity) : 0;
+  const size = item ? item.cells.x * item.cells.y * item.cells.z : 0;
+
+  return {
+    size,
+    parts: quantity ? [{ size, quantity, item }] : [],
+    scu: size * quantity,
+    count: quantity,
+    leftOver: 0,
+  };
+};
+
 export const setsFromCounts = (counts: Record<number, number>): CargoSet[] =>
   CARGO_SIZES.filter((size) => counts[size] > 0).map((size) => ({
     mode: CargoSetModesEnum.COUNT,
@@ -92,9 +121,24 @@ export const setsFromCounts = (counts: Record<number, number>): CargoSet[] =>
   }));
 
 const AMOUNT_PATTERN = /^(?:([a-z0-9-]+):)?(\d+)@(\d+)$/;
+const ITEM_PATTERN = /^(component|equipment)\/([a-z0-9_-]+):(\d+)$/;
 const COUNT_PATTERN = /^(?:([a-z0-9-]+):)?(\d+)x(\d+)$/;
 
 const parseSet = (value: string): CargoSet | undefined => {
+  const item = ITEM_PATTERN.exec(value);
+  if (item) {
+    const pieces = wholeQuantity(item[3]);
+
+    return pieces
+      ? {
+          item: { kind: item[1] as CargoItemKindsEnum, slug: item[2] },
+          mode: CargoSetModesEnum.COUNT,
+          quantity: pieces,
+          size: 0,
+        }
+      : undefined;
+  }
+
   const amount = AMOUNT_PATTERN.exec(value);
   const count = COUNT_PATTERN.exec(value);
   const match = amount ?? count;
@@ -128,7 +172,9 @@ export const parseCargoSets = (query: {
   return setsFromCounts(parseContainerCounts(query.containers));
 };
 
-const encodeSet = ({ commodity, mode, quantity, size }: CargoSet) => {
+const encodeSet = ({ item, commodity, mode, quantity, size }: CargoSet) => {
+  if (item) return `${cargoItemKey(item)}:${quantity}`;
+
   const load =
     mode === CargoSetModesEnum.COUNT
       ? `${quantity}x${size}`
@@ -142,7 +188,8 @@ export const encodeCargoSets = (sets: CargoSet[]): Record<string, string> => {
 
   const sizes = new Set(sets.map(({ size }) => size));
   const plain = sets.every(
-    ({ commodity, mode }) => !commodity && mode === CargoSetModesEnum.COUNT,
+    ({ item, commodity, mode }) =>
+      !item && !commodity && mode === CargoSetModesEnum.COUNT,
   );
 
   if (plain && sizes.size === sets.length) {
