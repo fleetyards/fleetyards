@@ -9,9 +9,11 @@ import {
 export const SAVED_SORT_KEYS = ["s", "sorts"];
 
 // What a list's filter form takes: every key, and the ones it binds as a list.
+// A prefix stands for the keys that name a record, like a ship's modules.
 export interface ListFilterFields {
   keys: string[];
   listKeys: string[];
+  keyPrefixes?: string[];
 }
 
 export const serializeSavedQuery = (query: LocationQueryRaw) =>
@@ -34,7 +36,10 @@ export const sanitizeSavedQuery = (
   let dropped = 0;
 
   Object.entries(parsed).forEach(([key, value]) => {
-    if (!accepted.has(key)) {
+    if (
+      !accepted.has(key) &&
+      !fields.keyPrefixes?.some((prefix) => key.startsWith(prefix))
+    ) {
       dropped += 1;
 
       return;
@@ -56,6 +61,8 @@ export const sanitizeSavedQuery = (
 const comparable = (query: LocationQueryRaw) =>
   JSON.stringify(
     Object.keys(query)
+      // The router keeps a key that was cleared, as undefined.
+      .filter((key) => query[key] !== undefined)
       .sort()
       .map((key) => [key, [query[key]].flat().map(String).sort()]),
   );

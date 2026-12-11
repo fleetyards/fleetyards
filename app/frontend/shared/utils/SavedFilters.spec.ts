@@ -30,6 +30,19 @@ describe("sanitizeSavedQuery", () => {
     expect(dropped).toBe(2);
   });
 
+  it("keeps the keys that start with an accepted prefix", () => {
+    const { query, dropped } = sanitizeSavedQuery(
+      "ship=retaliator&modules.retaliator=cargo-front&gone=1",
+      { keys: ["ship"], listKeys: [], keyPrefixes: ["modules."] },
+    );
+
+    expect(query).toEqual({
+      ship: "retaliator",
+      "modules.retaliator": "cargo-front",
+    });
+    expect(dropped).toBe(1);
+  });
+
   it("hands a single list value back as a list", () => {
     const { query } = sanitizeSavedQuery("manufacturerIn=rsi", {
       keys: ["manufacturerIn"],
@@ -78,6 +91,15 @@ describe("serializeSavedQuery", () => {
 });
 
 describe("sameSavedQuery", () => {
+  it("takes a cleared key for no key at all", () => {
+    expect(
+      sameSavedQuery(
+        { system: "Pyro" },
+        { system: "Pyro", perPage: undefined },
+      ),
+    ).toBe(true);
+  });
+
   it("ignores key order, list order and a one-item list", () => {
     expect(
       sameSavedQuery(
