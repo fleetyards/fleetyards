@@ -225,9 +225,25 @@ const use = computed(() =>
     flex-wrap: wrap;
     gap: 0.25rem 1.5rem;
     margin: 0;
-    padding: 10px 0;
+    padding: 0;
     font-size: 0.85rem;
     list-style: none;
+
+    @media (max-width: $desktop-breakpoint) {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.3rem 1.25rem;
+
+      li {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+      }
+
+      strong {
+        margin-left: auto;
+      }
+    }
   }
 
   &__mark {

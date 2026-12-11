@@ -151,40 +151,86 @@
     z-index: 101;
     display: flex;
     flex-direction: column-reverse;
-    padding: 0.35rem 0.5rem;
-    background: rgb(0 0 0 / 75%);
+    overflow: hidden;
+    background: rgb(0 0 0 / 80%);
     border: 1px solid var(--border-color);
     border-radius: var(--border-radius);
     backdrop-filter: blur(6px);
+
+    // The site's border colour is lost against the panel's black.
+    --cargo-grid-viewer-divider: rgb(255 255 255 / 12%);
   }
 
   &--mobile &__sheet-body {
     max-height: 50dvh;
     overflow-y: auto;
     overscroll-behavior: contain;
+    border-bottom: 1px solid var(--cargo-grid-viewer-divider);
+
+    > * {
+      padding: 0.75rem;
+    }
+
+    > * + * {
+      border-top: 1px solid var(--cargo-grid-viewer-divider);
+    }
   }
 
   &--mobile &__multi-stats {
-    gap: 0.5rem;
-    padding: 0.25rem 0;
+    flex-direction: column;
+    gap: 0;
   }
 
   &--mobile &__ship-stats {
-    min-width: 100%;
-    padding: 0.5rem;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+
+    + .cargo-grid-viewer__ship-stats {
+      margin-top: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--cargo-grid-viewer-divider);
+    }
+  }
+
+  &--mobile &__ship-stats-header {
+    margin-bottom: 0.35rem;
+  }
+
+  &--mobile &__ship-stats-name {
+    font-size: 0.9rem;
+  }
+
+  // Two even columns, each name to the left of its figure.
+  &--mobile &__stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.3rem 1.25rem;
+    padding: 0;
+  }
+
+  &--mobile &__stats &__stat-value {
+    margin-left: auto;
+  }
+
+  &__details {
+    padding: 10px 0;
   }
 
   &__sheet-bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.35rem 0.75rem;
+    gap: 0.25rem 0.75rem;
+    min-height: 2.75rem;
+    padding: 0.25rem 0.25rem 0.25rem 0.75rem;
   }
 
   &__summary {
     display: flex;
     align-items: center;
-    gap: 0.35rem;
+    gap: 0.4rem;
     min-width: 0;
 
     &--overflow .cargo-grid-viewer__stat-value {

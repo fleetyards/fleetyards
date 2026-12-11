@@ -31,7 +31,10 @@ import {
 } from "three";
 import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import Btn from "@/shared/components/base/Btn/index.vue";
-import { BtnSizesEnum } from "@/shared/components/base/Btn/types";
+import {
+  BtnSizesEnum,
+  BtnVariantsEnum,
+} from "@/shared/components/base/Btn/types";
 
 import { useI18n } from "@/shared/composables/useI18n";
 import { useMobile } from "@/shared/composables/useMobile";
@@ -1594,6 +1597,9 @@ const onDragEnd = (_shipIndex: number) => {
           <span v-if="summary.name" class="cargo-grid-viewer__summary-name">
             {{ summary.name }}
           </span>
+          <span v-else class="cargo-grid-viewer__stat-label">
+            {{ t("labels.cargoGridViewer.packed") }}
+          </span>
           <span class="cargo-grid-viewer__stat-value">
             {{ summary.packed }} / {{ summary.capacity }} SCU
           </span>
@@ -1617,6 +1623,7 @@ const onDragEnd = (_shipIndex: number) => {
         <Btn
           class="cargo-grid-viewer__sheet-toggle"
           :size="BtnSizesEnum.SM"
+          :variant="BtnVariantsEnum.BARE"
           :aria-expanded="sheetOpen"
           :aria-label="t('labels.cargoGridViewer.details')"
           data-test="cargo-grid-viewer-sheet-toggle"
@@ -1664,7 +1671,7 @@ const onDragEnd = (_shipIndex: number) => {
             </div>
             <template v-else>
               <div
-                v-if="ships.length === 1"
+                v-if="ships.length === 1 && !mobile"
                 class="cargo-grid-viewer__ship-stats-header"
               >
                 <span
@@ -1781,7 +1788,10 @@ const onDragEnd = (_shipIndex: number) => {
               <span v-else class="cargo-grid-viewer__ship-stats-name">
                 {{ shipResult.name }}
               </span>
-              <Btn @click="emit('autoFill', shipResult.shipIndex)">
+              <Btn
+                v-if="!mobile"
+                @click="emit('autoFill', shipResult.shipIndex)"
+              >
                 {{ t("labels.cargoGridViewer.autoFillShip") }}
               </Btn>
             </div>
@@ -1858,7 +1868,9 @@ const onDragEnd = (_shipIndex: number) => {
             </div>
           </div>
         </div>
-        <slot name="details" />
+        <div v-if="$slots.details" class="cargo-grid-viewer__details">
+          <slot name="details" />
+        </div>
       </div>
     </div>
   </div>
