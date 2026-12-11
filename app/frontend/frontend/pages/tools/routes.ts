@@ -38,6 +38,7 @@ export const routes: RouteRecordRaw[] = [
     component: () => import("@/frontend/pages/tools/mining.vue"),
     meta: {
       title: "tools.miningReach",
+      keepsScroll: true,
       backgroundImage: "bg-7",
     },
   },
