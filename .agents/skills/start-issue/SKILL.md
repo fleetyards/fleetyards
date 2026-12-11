@@ -70,6 +70,17 @@ gh api graphql -f item="$ITEM" -f query='mutation($item:ID!){updateProjectV2Item
 
 If `ITEM` is empty the issue is not on the board — add it with `addProjectV2ItemById` first. If the call fails with a missing `project` scope, ask the user to run `gh auth refresh --hostname github.com --scopes project` in a real terminal, and continue without it.
 
+### 4c. Check the issue's epic
+
+If the issue has no parent, list the open epics and make it a sub-issue of the one it belongs to. A one-off may stay standalone:
+
+```bash
+gh issue list --repo fleetyards/fleetyards --search "type:Epic" --json number,title
+gh issue edit <number> --repo fleetyards/fleetyards --parent <epic>
+```
+
+If the epic is still in Backlog, ask the user before moving it to In Progress; at most five are active at once. If the issue itself is an Epic, don't branch from it: ask which sub-issue to start.
+
 ### 5. Create the branch
 
 Build the branch name:
