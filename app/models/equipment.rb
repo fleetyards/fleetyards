@@ -7,10 +7,6 @@ class Equipment < ApplicationRecord
   # gate is not tidiness: the UEX sync rewrites all 232 commodities and 1,526 of
   # 4,830 equipment rows a week, and versioning those unconditionally would bury
   # the handful of real edits the way Fleet's touch versions already do.
-  # The facts live on the builds now. The columns stay until the next release
-  # drops them, so the release still running during a deploy can read them.
-  self.ignored_columns += EquipmentBuild::FACTS.map(&:to_s)
-
   has_paper_trail on: %i[update],
     only: %i[sc_key sc_ref],
     if: ->(record) { record.author_id.present? },
@@ -31,6 +27,7 @@ class Equipment < ApplicationRecord
   include SoldAtShop
   include KeyedSlug
   include ScDataVersioned
+  include FactsOnBuilds
   include ItemViews
 
   paginates_per 48
@@ -128,6 +125,8 @@ class Equipment < ApplicationRecord
     -> { newest },
     class_name: "EquipmentBuild", inverse_of: :equipment
 
+  facts_on_builds EquipmentBuild
+
   # Not in the build we are on. Said out loud in the API, which until now offered
   # a record the export had dropped as though it were current.
   def retired?
@@ -141,71 +140,8 @@ class Equipment < ApplicationRecord
     !hidden
   end
 
-  # Only for an item no build of this environment has described -- one only
-  # the PTU has shipped, read on a live page through an inventory entry. Its
-  # name lives on that other environment's build now that the row has none.
-  has_one :newest_build_anywhere, -> { order(created_at: :desc, id: :desc) },
-    class_name: "EquipmentBuild", inverse_of: :equipment
-
-  # The build we are on, or the last one that described the item.
-  def facts
-    build || last_build || newest_build_anywhere
-  end
-
-  # An admin correction is a correction to the build we are on: the facts live
-  # there, and the rest of the attributes on the row.
-  #
-  # The next load overwrites it, and that is the point: the game files hold what
-  # is actually in the game, so a wrong value here is a parser bug, and the fix
-  # belongs in the parser. Nothing is curated on equipment the way Model splits
-  # its `rsi_*` columns from the ones a person maintains.
-  #
-  # A retired item has no build we are on, and the last one it had is rewritten
-  # by nothing, so a fact edit there is refused rather than landing nowhere.
-  # The edit form sends every fact with every save, so only a fact that would
-  # actually change counts: an image upload on a retired item still goes through.
-  def update_with_facts(attributes)
-    attributes = attributes.to_h.symbolize_keys
-    facts_attributes = attributes.slice(*EquipmentBuild::FACTS)
-
-    current = reload_build if facts_attributes.present?
-
-    if current.nil? && changes_facts?(facts_attributes)
-      errors.add(:base, :not_in_current_build)
-      return false
-    end
-
-    transaction do
-      current&.assign_attributes(facts_attributes)
-      assign_attributes(attributes.except(*EquipmentBuild::FACTS))
-
-      # The row is saved after the build has its new values, because its slug
-      # is made from the name the build now says.
-      unless current.nil? || current.valid?
-        current.errors.each { |error| errors.add(error.attribute, error.type, **error.options) }
-        return false
-      end
-
-      raise ActiveRecord::Rollback unless save
-
-      current&.save!
-
-      true
-    end || false
-  end
-
   def manufacturer
     facts&.manufacturer
-  end
-
-  private def changes_facts?(facts_attributes)
-    return false if facts_attributes.empty?
-
-    # Cast the way the build would store them, so "2" and 2 or "torso" and 3
-    # compare as the same value.
-    proposed = EquipmentBuild.new(facts_attributes)
-
-    facts_attributes.keys.any? { |fact| proposed.public_send(fact) != facts&.public_send(fact) }
   end
 
   # What a list needs preloaded to read every fact and the manufacturer without
@@ -215,10 +151,6 @@ class Equipment < ApplicationRecord
     builds = retired ? %i[build last_build] : %i[build]
 
     builds.index_with { :manufacturer }
-  end
-
-  EquipmentBuild::FACTS.each do |fact|
-    define_method(fact) { facts&.public_send(fact) }
   end
 
   def hidden?
