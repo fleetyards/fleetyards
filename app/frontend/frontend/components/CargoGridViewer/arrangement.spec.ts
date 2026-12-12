@@ -232,9 +232,49 @@ describe("landingSpot", () => {
     );
   });
 
-  it("does not fit half over a gap", () => {
+  it("moves off uneven ground to the nearest floor beside it", () => {
     const state = grid("a", 4, 2, 4);
     // One cell of the floor layer taken, under half the crate.
+    state.occupied[0] = 1;
+
+    expect(landingSpot({ x: 1, y: 1 }, { cx: 2, cy: 2, cz: 2 }, state)).toEqual(
+      {
+        spot: { x: 1, y: 0, z: 0, cx: 2, cy: 2, cz: 2 },
+        fits: true,
+      },
+    );
+  });
+
+  it("moves onto the stack it hangs half over", () => {
+    const state = grid("a", 4, 2, 4);
+    // A crate of one layer in the right half of the floor.
+    for (const cell of [2, 3, 6, 7]) state.occupied[cell] = 1;
+
+    expect(
+      landingSpot({ x: 2.4, y: 1 }, { cx: 2, cy: 2, cz: 1 }, state),
+    ).toEqual({
+      spot: { x: 2, y: 0, z: 1, cx: 2, cy: 2, cz: 1 },
+      fits: true,
+    });
+  });
+
+  it("skips spots the caller refuses", () => {
+    const state = grid("a", 4, 2, 4);
+    for (const cell of [0, 1, 4, 5]) state.occupied[cell] = 1;
+
+    expect(
+      landingSpot(
+        { x: 1, y: 1 },
+        { cx: 2, cy: 2, cz: 1 },
+        state,
+        ({ z }) => z === 0,
+      ),
+    ).toEqual({ spot: { x: 2, y: 0, z: 0, cx: 2, cy: 2, cz: 1 }, fits: true });
+  });
+
+  it("does not fit where nothing near holds it up", () => {
+    const state = grid("a", 2, 2, 2);
+    // One cell of the floor layer taken, under a quarter of the crate.
     state.occupied[0] = 1;
 
     expect(

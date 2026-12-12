@@ -1413,12 +1413,6 @@ const aim = () => {
     occupy(drag.container.spot, from.gridX, from.gridY, occupied, 0);
   }
 
-  const { spot, fits } = landingSpot(
-    drag.cell,
-    orientation(drag.def, drag.rotated),
-    { ...grid, occupied },
-  );
-
   const pinned = new Uint8Array(grid.occupied.length);
   const layout = layoutsOfHolds.value.find(
     ({ holdIndex }) => holdIndex === drag.cell!.holdIndex,
@@ -1434,13 +1428,17 @@ const aim = () => {
     occupy(container.spot, grid.gridX, grid.gridY, pinned);
   }
 
+  const { spot, fits } = landingSpot(
+    drag.cell,
+    orientation(drag.def, drag.rotated),
+    { ...grid, occupied },
+    (candidate) => restsOnPinned(candidate, grid, pinned),
+  );
+
   drag.target = {
     holdIndex: drag.cell.holdIndex,
     spot,
-    fits:
-      fits &&
-      drag.def.size <= grid.maxSize &&
-      restsOnPinned(spot, grid, pinned),
+    fits: fits && drag.def.size <= grid.maxSize,
   };
 };
 
