@@ -43,7 +43,10 @@ module V1
           inventory: ::V1::Schemas::InventoryRef,
           # Who carries the position, largest share first, the unassigned share
           # last. Fleet inventories only.
-          holders: {type: :array, items: ::V1::Schemas::Fleets::Logistics::FleetInventoryStockHolder}
+          holders: {type: :array, items: ::V1::Schemas::Fleets::Logistics::FleetInventoryStockHolder},
+          # Where the player stood its crates in the 3D view. List endpoints
+          # of one inventory only.
+          placements: {type: :array, items: ::V1::Schemas::InventoryStockPlacement}
         },
         additionalProperties: false,
         required: %w[id slug name category unit netQuantity entriesCount]

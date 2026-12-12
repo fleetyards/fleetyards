@@ -178,6 +178,7 @@ zh-CN:
       update: 无法更新库存记录。
       destroy: 无法删除库存记录。
       handover: "无法移交库存。"
+      layout: "无法保存布局。"
     feedbacks:
       create: "无法发送反馈"
       reply: "无法发送回复"
@@ -242,12 +243,14 @@ zh-CN:
       create: 无法创建库存记录。
       update: 无法更新库存记录。
       destroy: 无法删除库存记录。
+      layout: "无法保存布局。"
     vehicle_inventory:
       destroy: 无法删除库存。
     vehicle_inventory_items:
       create: 无法创建库存记录。
       update: 无法更新库存记录。
       destroy: 无法删除库存记录。
+      layout: "无法保存布局。"
     image:
       create: 无法创建图片
       update: 无法更新图片

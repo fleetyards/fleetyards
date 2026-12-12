@@ -40,6 +40,19 @@ module InventoryScoped
       inventory.destroy_stock_item(@stock_item)
     end
 
+    def layout
+      authorize_stock!(:update?)
+
+      layout = ::Inventories::Layout.new(inventory:, placements: layout_params[:placements])
+
+      unless layout.call
+        return render json: ValidationError.new("#{validation_error_scope}.layout", errors: layout.errors),
+          status: :bad_request
+      end
+
+      head :no_content
+    end
+
     private def stock_filters
       {}
     end
@@ -50,6 +63,10 @@ module InventoryScoped
 
     private def stock_item_params
       params.permit(:name, :category, :unit).to_h.symbolize_keys
+    end
+
+    private def layout_params
+      params.permit(placements: %i[position_id hold x y z rotated size])
     end
 
     private def set_stock_item

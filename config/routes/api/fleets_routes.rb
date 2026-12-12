@@ -150,6 +150,7 @@ resources :fleets, param: :slug, only: %i[show create update destroy] do
       post :import, on: :collection
     end
     get "stock", to: "fleet_inventory_stock#index"
+    put "stock-layout", to: "fleet_inventory_stock#layout"
     get "stock/:slug", to: "fleet_inventory_stock#show", as: "stock_item"
     patch "stock/:slug", to: "fleet_inventory_stock#update"
     delete "stock/:slug", to: "fleet_inventory_stock#destroy"

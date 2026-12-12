@@ -7237,6 +7237,67 @@ paths:
                 "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
+  "/fleets/{fleetSlug}/inventories/{fleetInventorySlug}/stock-layout":
+    parameters:
+    - name: fleetSlug
+      in: path
+      schema:
+        type: string
+      description: Fleet slug
+      required: true
+    - name: fleetInventorySlug
+      in: path
+      schema:
+        type: string
+      description: Inventory slug
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    put:
+      summary: Arrange Fleet Inventory Stock
+      tags:
+      - FleetInventoryStock
+      operationId: arrangeFleetInventoryStock
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - fleet
+        - fleet:write
+      - OpenId:
+        - fleet
+        - fleet:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/InventoryStockLayoutInput"
+      responses:
+        '204':
+          description: no content
+        '400':
+          description: bad request
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
   "/fleets/{fleetSlug}/inventories/{fleetInventorySlug}/stock/{slug}":
     parameters:
     - name: fleetSlug
@@ -16390,6 +16451,55 @@ paths:
                 "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
+  "/hangar/inventories/{hangarInventorySlug}/stock-layout":
+    parameters:
+    - name: hangarInventorySlug
+      in: path
+      schema:
+        type: string
+      description: Inventory slug
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    put:
+      summary: Arrange Hangar Inventory Stock
+      tags:
+      - HangarInventoryStock
+      operationId: arrangeHangarInventoryStock
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - hangar
+        - hangar:write
+      - OpenId:
+        - hangar
+        - hangar:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/InventoryStockLayoutInput"
+      responses:
+        '204':
+          description: no content
+        '400':
+          description: bad request
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
   "/hangar/inventories/{hangarInventorySlug}/stock/{slug}":
     parameters:
     - name: hangarInventorySlug
@@ -27904,6 +28014,55 @@ paths:
                 "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
+  "/vehicles/{vehicle_id}/inventory/stock-layout":
+    parameters:
+    - name: vehicle_id
+      in: path
+      description: Vehicle id or serial
+      schema:
+        type: string
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    put:
+      summary: Arrange Vehicle Inventory Stock
+      tags:
+      - VehicleInventoryStock
+      operationId: arrangeVehicleInventoryStock
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - hangar
+        - hangar:write
+      - OpenId:
+        - hangar
+        - hangar:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/InventoryStockLayoutInput"
+      responses:
+        '204':
+          description: no content
+        '400':
+          description: bad request
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
   "/vehicles/{vehicle_id}/inventory/stock/{slug}":
     parameters:
     - name: vehicle_id
@@ -48107,6 +48266,78 @@ components:
         listed:
           type: boolean
       title: InventoryStockItemRef
+    InventoryStockLayoutInput:
+      type: object
+      properties:
+        placements:
+          type: array
+          items:
+            "$ref": "#/components/schemas/InventoryStockPlacementInput"
+      additionalProperties: false
+      required:
+      - placements
+      title: InventoryStockLayoutInput
+    InventoryStockPlacement:
+      type: object
+      properties:
+        hold:
+          type: string
+        x:
+          type: integer
+          minimum: 0
+        "y":
+          type: integer
+          minimum: 0
+        z:
+          type: integer
+          minimum: 0
+        rotated:
+          type: boolean
+        size:
+          type: integer
+          minimum: 1
+      additionalProperties: false
+      required:
+      - hold
+      - x
+      - "y"
+      - z
+      - rotated
+      - size
+      title: InventoryStockPlacement
+    InventoryStockPlacementInput:
+      type: object
+      properties:
+        positionId:
+          type: string
+          format: uuid
+        hold:
+          type: string
+          maxLength: 100
+        x:
+          type: integer
+          minimum: 0
+        "y":
+          type: integer
+          minimum: 0
+        z:
+          type: integer
+          minimum: 0
+        rotated:
+          type: boolean
+        size:
+          type: integer
+          minimum: 1
+      additionalProperties: false
+      required:
+      - positionId
+      - hold
+      - x
+      - "y"
+      - z
+      - rotated
+      - size
+      title: InventoryStockPlacementInput
     InventoryStockPosition:
       type: object
       properties:
@@ -48172,6 +48403,10 @@ components:
           type: array
           items:
             "$ref": "#/components/schemas/FleetInventoryStockHolder"
+        placements:
+          type: array
+          items:
+            "$ref": "#/components/schemas/InventoryStockPlacement"
       additionalProperties: false
       required:
       - id

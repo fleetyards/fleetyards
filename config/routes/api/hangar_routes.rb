@@ -91,6 +91,7 @@ resource :hangar, only: %i[show destroy] do
       post "from-pledge-items", on: :collection, to: "hangar_inventory_items#add_pledge_items"
     end
     get "stock", to: "hangar_inventory_stock#index"
+    put "stock-layout", to: "hangar_inventory_stock#layout"
     get "stock/:slug", to: "hangar_inventory_stock#show", as: "stock_item"
     patch "stock/:slug", to: "hangar_inventory_stock#update"
     delete "stock/:slug", to: "hangar_inventory_stock#destroy"

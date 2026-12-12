@@ -13,6 +13,18 @@ else
 end
 json.net_quantity position.net_quantity.to_f
 
+# Where the player stood each crate of the position in the 3D view.
+if position.respond_to?(:has_attribute?) && position.has_attribute?(:placements)
+  json.placements position.placements do |placement|
+    json.hold placement["hold"]
+    json.x placement["x"]
+    json.y placement["y"]
+    json.z placement["z"]
+    json.rotated placement["rotated"]
+    json.size placement["size"]
+  end
+end
+
 # The catalogue record the position's entries point at, where they agree on
 # one. The name is left to the detail endpoint: the position carries its own,
 # and this is here so a caller can match a position to a record by id rather

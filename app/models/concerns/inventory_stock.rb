@@ -393,7 +393,8 @@ module InventoryStock
       "#{position_table}.name AS name",
       "#{position_table}.category AS category",
       "#{position_table}.unit AS unit",
-      "#{position_table}.slug AS slug"
+      "#{position_table}.slug AS slug",
+      "#{position_table}.placements AS placements"
     ].join(", ")
   end
 
