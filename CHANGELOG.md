@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.85.1](https://github.com/fleetyards/fleetyards/compare/v9.85.0...v9.85.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* **cargo-grids:** never stand a container or item partly over a gap ([#6739](https://github.com/fleetyards/fleetyards/issues/6739)) ([ac69f78](https://github.com/fleetyards/fleetyards/commit/ac69f783b4bb25214d97e2e508157cea2f52a520))
+
 ## [9.85.0](https://github.com/fleetyards/fleetyards/compare/v9.84.0...v9.85.0) (2026-12-12)
 
 
