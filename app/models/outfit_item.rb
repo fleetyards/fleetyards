@@ -48,7 +48,7 @@ class OutfitItem < ApplicationRecord
   belongs_to :outfit, inverse_of: :items
   belongs_to :equipment
 
-  enum :slot, Equipment.slots.slice(*ARMOR_SLOTS).merge(WEAPON_SLOTS, GEAR_SLOTS), validate: true
+  enum :slot, EquipmentBuild.slots.slice(*ARMOR_SLOTS).merge(WEAPON_SLOTS, GEAR_SLOTS), validate: true
 
   validate :equipment_fits_slot
 

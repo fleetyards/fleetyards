@@ -315,6 +315,7 @@ fr:
         markdown_image_limit_reached: "Vous avez téléversé %{count} images au cours des dernières 24 heures. Veuillez réessayer plus tard."
         announcement_limit_reached: "Ta flotte a déjà %{count} annonces en ligne. Supprime-en une avant d'en publier une autre."
         already_passed: "est déjà passée"
+        not_in_current_build: "Cet objet ne fait plus partie de la version du jeu servie, ses données de jeu ne peuvent donc pas être modifiées."
         blank: ne peut pas être vide
         record_invalid: Données incorrectes
         not_a_usdz: doit être un fichier USDZ

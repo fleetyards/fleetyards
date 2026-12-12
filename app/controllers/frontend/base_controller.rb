@@ -91,7 +91,7 @@ module Frontend
     # The rule the API's detail endpoint applies, so a hidden variant does not
     # get a card for a page that 404s.
     def equipment
-      @equipment = Equipment.visible(false).includes(:manufacturer).find_by(slug: params[:slug].to_s.downcase)
+      @equipment = Equipment.visible(false).includes(Equipment.facts_preload).find_by(slug: params[:slug].to_s.downcase)
 
       if @equipment.present?
         @title = [@equipment.name, @equipment.manufacturer&.name].compact.join(" - ")

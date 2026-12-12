@@ -8,7 +8,7 @@ module Api
       READ_ACTIONS = %i[index show].freeze
 
       EQUIPMENT_PRELOAD = [
-        :manufacturer, :build, ItemViews::DISPLAY_IMAGE_PRELOAD, {item_prices: ItemPrice::SHOP_LINK}
+        Equipment.facts_preload, ItemViews::DISPLAY_IMAGE_PRELOAD, {item_prices: ItemPrice::SHOP_LINK}
       ].freeze
 
       before_action :authenticate_user!, only: []

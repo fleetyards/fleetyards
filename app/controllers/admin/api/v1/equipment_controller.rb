@@ -19,7 +19,7 @@ module Admin
           # The fallback join, not the fast one: the admin list has to show a
           # retired record.
           @q = authorized_scope(Equipment.with_facts(false))
-            .includes(:manufacturer, :item_prices, :build, :last_build)
+            .includes(Equipment.facts_preload, :item_prices)
             .with_attached_store_image.with_attached_angled_view
             .ransack(equipment_query_params)
 

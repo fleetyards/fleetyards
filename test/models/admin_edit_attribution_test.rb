@@ -9,7 +9,7 @@ class AdminEditAttributionTest < ActiveSupport::TestCase
   # a value to change it to. A model added to the group without a line here is
   # untested, which the count assertion at the bottom catches.
   CASES = {
-    Equipment => {name: "Renamed by an admin"},
+    Equipment => {sc_ref: "corrected_by_an_admin"},
     Commodity => {name: "Renamed by an admin"},
     Manufacturer => {known_for: "Renamed by an admin"},
     ModelPaint => {production_note: "Noted by an admin"},
@@ -140,7 +140,7 @@ class AdminEditAttributionTest < ActiveSupport::TestCase
     equipment = create(:equipment)
 
     equipment.author_id = @admin.id
-    equipment.update!(name: "Renamed by an admin")
+    equipment.update!(sc_ref: "corrected_by_an_admin")
 
     assert_equal 1, PaperTrail::Version.where(item_type: "Equipment", item_id: equipment.id).count
 
@@ -160,7 +160,11 @@ class AdminEditAttributionTest < ActiveSupport::TestCase
       klass = item_type.constantize
       column = Admin::Api::V1::VersionsController::FEED_NAME_COLUMN.fetch(item_type, :name)
 
-      assert_includes klass.column_names, column.to_s, "#{item_type} has no #{column} to label it with"
+      # Equipment's name is a fact of its build, which the feed reads instead.
+      labelled = klass.column_names.include?(column.to_s) ||
+        (klass.ignored_columns.include?(column.to_s) && klass.respond_to?(:fact_sql))
+
+      assert labelled, "#{item_type} has no #{column} to label it with"
       assert ::VersionedItem::POLICIES.key?(item_type), "#{item_type} has no policy to authorise it"
     end
   end

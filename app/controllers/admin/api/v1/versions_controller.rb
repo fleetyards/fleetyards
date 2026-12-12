@@ -94,10 +94,17 @@ module Admin
           versions.group_by(&:item_type).each_with_object({}) do |(item_type, rows), names|
             next unless FEED_ACCESS_BY_ITEM_TYPE.key?(item_type)
 
-            item_type.constantize
-              .where(id: rows.map(&:item_id))
-              .pluck(:id, FEED_NAME_COLUMN.fetch(item_type, :name))
-              .each { |id, name| names[[item_type, id]] = name }
+            klass = item_type.constantize
+            scope = klass.where(id: rows.map(&:item_id))
+            name = FEED_NAME_COLUMN.fetch(item_type, :name)
+
+            # Equipment names live on its builds rather than on the row.
+            if klass.ignored_columns.include?(name.to_s)
+              scope = scope.with_facts(false)
+              name = klass.fact_sql(name)
+            end
+
+            scope.pluck(:id, name).each { |id, label| names[[item_type, id]] = label }
           end
         end
 

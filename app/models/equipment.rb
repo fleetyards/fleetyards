@@ -7,14 +7,12 @@ class Equipment < ApplicationRecord
   # gate is not tidiness: the UEX sync rewrites all 232 commodities and 1,526 of
   # 4,830 equipment rows a week, and versioning those unconditionally would bury
   # the handful of real edits the way Fleet's touch versions already do.
+  # The facts live on the builds now. The columns stay until the next release
+  # drops them, so the release still running during a deploy can read them.
+  self.ignored_columns += EquipmentBuild::FACTS.map(&:to_s)
+
   has_paper_trail on: %i[update],
-    only: %i[
-      name description equipment_type item_type sub_type weapon_class
-      slot size grade rate_of_fire range storage volume damage_reduction
-      temperature_rating radiation_protection radiation_scrub_rate
-      g_force_tolerance core_compatibility backpack_compatibility
-      manufacturer_id hidden sc_key sc_ref
-    ],
+    only: %i[sc_key sc_ref],
     if: ->(record) { record.author_id.present? },
     # `version` is a column here that nothing maintains -- the builds answer for
     # the version -- and paper_trail claims that name for its own accessor unless
@@ -38,10 +36,7 @@ class Equipment < ApplicationRecord
   paginates_per 48
   per_page_steps PageSizes.up_to(max_per_page)
 
-  belongs_to :manufacturer, optional: true
-
-  # What each build of the game says about this item. Written alongside the
-  # columns for now, so reads can move over a catalogue at a time.
+  # What each build of the game says about this item.
   has_many :builds, class_name: "EquipmentBuild", dependent: :destroy
   has_many :cart_items, as: :item, dependent: :delete_all
   has_many :outfit_items, dependent: :delete_all
@@ -101,7 +96,7 @@ class Equipment < ApplicationRecord
   # than into each condition -- the ransackers stay identical, and the cost lands
   # only on this path, which is `currentVersion=false` and the admin list.
   def self.all_facts_join(source)
-    facts = EquipmentBuild::FILTERABLE.map { |fact| "COALESCE(b.#{fact}, e.#{fact}) AS #{fact}" }.join(", ")
+    facts = (EquipmentBuild::FILTERABLE + [:manufacturer_id]).map { |fact| "b.#{fact}" }.join(", ")
 
     sanitize_sql_array([<<~SQL.squish, source.environment, source.version])
       LEFT JOIN (
@@ -141,8 +136,7 @@ class Equipment < ApplicationRecord
 
   # Whether the item has a public page. Hidden variants -- skins, NPC loadouts,
   # event copies -- stay out of the catalogue, so a reference to one says so
-  # rather than linking to a 404. The column rather than the build: the load
-  # writes both, and a list of references would otherwise load a build per row.
+  # rather than linking to a 404.
   def listed?
     !hidden
   end
@@ -152,37 +146,65 @@ class Equipment < ApplicationRecord
     build || last_build
   end
 
-  # An admin correction is a correction to the build we are on, so it has to
-  # reach the build as well as the row.
+  # An admin correction is a correction to the build we are on: the facts live
+  # there, and the rest of the attributes on the row.
   #
   # The next load overwrites it, and that is the point: the game files hold what
   # is actually in the game, so a wrong value here is a parser bug, and the fix
   # belongs in the parser. Nothing is curated on equipment the way Model splits
   # its `rsi_*` columns from the ones a person maintains.
+  #
+  # A retired item has no build we are on, and the last one it had is rewritten
+  # by nothing, so a fact edit there is refused rather than landing nowhere.
   def update_with_facts(attributes)
+    attributes = attributes.to_h.symbolize_keys
+    facts_attributes = attributes.slice(*EquipmentBuild::FACTS)
+
+    current = reload_build if facts_attributes.present?
+
+    if facts_attributes.present? && current.nil?
+      errors.add(:base, :not_in_current_build)
+      return false
+    end
+
     transaction do
-      return false unless update(attributes)
+      current&.assign_attributes(facts_attributes)
+      assign_attributes(attributes.except(*EquipmentBuild::FACTS))
 
-      facts_attributes = attributes.to_h.symbolize_keys.slice(*EquipmentBuild::FACTS)
+      # The row is saved after the build has its new values, because its slug
+      # is made from the name the build now says.
+      unless current.nil? || current.valid?
+        current.errors.each { |error| errors.add(error.attribute, error.type, **error.options) }
+        return false
+      end
 
-      # Reloaded rather than read off the association: validating the row above
-      # consults a fact reader, which caches whatever the build was at that
-      # moment -- a nil, for a row whose build is written afterwards.
-      reload_build&.update!(facts_attributes) if facts_attributes.present?
+      raise ActiveRecord::Rollback unless save
+
+      current&.save!
 
       true
-    end
+    end || false
   end
 
-  # Read through the build, falling back to the column. The column still answers
-  # for a record no retained build describes any more -- `prune_builds` takes the
-  # last one with it, and the row stays for the references that point at it.
-  EquipmentBuild::READ_THROUGH.each do |fact|
-    define_method(fact) do
-      value = facts&.public_send(fact)
+  def manufacturer
+    facts&.manufacturer
+  end
 
-      value.nil? ? super() : value
-    end
+  # What a list needs preloaded to read every fact and the manufacturer without
+  # a query per row. A row of the default list always has a build we are on, so
+  # `last_build` is only worth its query where retired rows are shown as well.
+  def self.facts_preload(retired: true)
+    builds = retired ? %i[build last_build] : %i[build]
+
+    builds.index_with { :manufacturer }
+  end
+
+  EquipmentBuild::FACTS.each do |fact|
+    define_method(fact) { facts&.public_send(fact) }
+  end
+
+  def hidden?
+    hidden.present?
   end
 
   %i[equipment_type item_type sub_type weapon_class].each do |fact|
@@ -208,7 +230,6 @@ class Equipment < ApplicationRecord
   has_one_attached :store_image
   ransack_attachment :store_image
 
-  validates :name, presence: true
   validates :sc_key, uniqueness: true, allow_nil: true
 
   before_save :update_slugs
@@ -245,12 +266,6 @@ class Equipment < ApplicationRecord
     "updatedAt asc", "updatedAt desc"
   ] + SORTABLE_METRICS.flat_map { |metric| ["#{metric} asc", "#{metric} desc"] }
 
-  enum :slot,
-    {
-      undersuit: 0, arms: 1, helmet: 2, torso: 3, legs: 4, footwear: 5, hat: 6, gloves: 7,
-      pants: 8, shirt: 9, jacket: 10, backpack: 11, eyewear: 12
-    },
-    suffix: true
   # Filtering and sorting read the build, through the same fallback as the
   # readers. Each of these shadows a real column of the same name -- a ransacker
   # wins over a column, so every query parameter keeps working untouched.
@@ -268,17 +283,20 @@ class Equipment < ApplicationRecord
 
   # Apart from the formatter, which turns the enum name a client sends into the
   # integer the column stores.
-  ransacker :slot, formatter: proc { |v| Equipment.slots[v] } do
+  ransacker :slot, formatter: proc { |v| EquipmentBuild.slots[v] } do
     Equipment.fact_sql(:slot)
   end
 
-  enum :core_compatibility,
-    {all: 0, medium_heavy: 1, heavy: 2},
-    suffix: true
+  ransacker(:manufacturer_id) { Equipment.fact_sql(:manufacturer_id) }
 
-  enum :backpack_compatibility,
-    {all: 0, light_medium: 1, light: 2},
-    suffix: true
+  # The manufacturer is a fact of the build too, so `manufacturerSlugIn` and
+  # the `manufacturerName` sort look it up from the joined build rather than
+  # through an association on the row.
+  %i[slug name].each do |field|
+    ransacker(:"manufacturer_#{field}") do
+      Arel.sql("(SELECT manufacturers.#{field} FROM manufacturers WHERE manufacturers.id = #{Equipment.fact_sql(:manufacturer_id)})")
+    end
+  end
 
   def self.ransackable_attributes(_auth_object = nil)
     # Most of these are ransackers rather than columns now, and a ransacker that
@@ -288,11 +306,12 @@ class Equipment < ApplicationRecord
       id name slug sc_key equipment_type item_type sub_type weapon_class size grade
       slot hidden manufacturer_id range rate_of_fire storage damage_reduction
       radiation_protection g_force_tolerance volume alpha_damage dps store_image created_at updated_at
+      manufacturer_slug manufacturer_name
     ] + ItemPriceConcern::RANSACKABLE_ATTRIBUTES
   end
 
   def self.ransackable_associations(_auth_object = nil)
-    ["manufacturer"]
+    []
   end
 
   def self.ransackable_scopes(_auth_object = nil)
@@ -382,7 +401,7 @@ class Equipment < ApplicationRecord
     values = if narrowing.compact_blank.present?
       build_facet(:slot) { |scope| narrowed(scope, narrowing) }
     else
-      slots.keys
+      EquipmentBuild.slots.keys
     end
 
     values.map do |item|
@@ -435,7 +454,7 @@ class Equipment < ApplicationRecord
     builds = narrowed(EquipmentBuild.current(served_source(::ScData::Source.current)).where(hidden: false), narrowing)
 
     Manufacturer.with_name
-      .where(id: where(id: builds.select(:equipment_id)).select(:manufacturer_id))
+      .where(id: builds.select(:manufacturer_id))
       .order(name: :asc)
       .map(&:to_filter)
   end

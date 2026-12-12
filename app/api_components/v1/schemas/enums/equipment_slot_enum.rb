@@ -6,7 +6,7 @@ module V1
       class EquipmentSlotEnum
         include OpenapiRuby::Components::Base
 
-        VALUES = ::Equipment.slots.keys.freeze
+        VALUES = ::EquipmentBuild.slots.keys.freeze
 
         schema({
           type: :string,

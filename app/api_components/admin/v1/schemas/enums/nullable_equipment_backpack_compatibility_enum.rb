@@ -10,12 +10,12 @@ module Admin
         class NullableEquipmentBackpackCompatibilityEnum
           include OpenapiRuby::Components::Base
 
-          VALUES = (::Equipment.backpack_compatibilities.keys + [nil]).freeze
+          VALUES = (::EquipmentBuild.backpack_compatibilities.keys + [nil]).freeze
 
           schema({
             type: [:string, :null],
             enum: VALUES,
-            "x-enumNames": ::Equipment.backpack_compatibilities.keys.map { |value| transform_enum_key(value) } + ["NULL"]
+            "x-enumNames": ::EquipmentBuild.backpack_compatibilities.keys.map { |value| transform_enum_key(value) } + ["NULL"]
           })
         end
       end

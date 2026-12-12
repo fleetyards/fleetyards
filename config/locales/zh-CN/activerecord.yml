@@ -315,6 +315,7 @@ zh-CN:
         markdown_image_limit_reached: "你在过去 24 小时内已上传 %{count} 张图片。请稍后再试。"
         announcement_limit_reached: "你的舰队已有 %{count} 条公告。请先删除一条再发布新的。"
         already_passed: "已经过去"
+        not_in_current_build: "此物品已不在当前提供的游戏版本中，因此无法编辑其游戏数据。"
         blank: 不能为空字符
         record_invalid: 错误的数据信息
         not_a_usdz: 必须是 USDZ 文件

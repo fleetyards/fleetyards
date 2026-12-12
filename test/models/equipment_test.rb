@@ -18,10 +18,10 @@ class EquipmentTest < ActiveSupport::TestCase
   end
 
   test "an incumbent keeps its slug when a duplicate name arrives later" do
-    incumbent = create(:equipment, :without_build, name: "Ambit Coverall", sc_key: "ambit_coverall_01")
-    create(:equipment, :without_build, name: "Ambit Coverall", sc_key: "ambit_coverall_02")
+    incumbent = create(:equipment, name: "Ambit Coverall", sc_key: "ambit_coverall_01")
+    create(:equipment, name: "Ambit Coverall", sc_key: "ambit_coverall_02")
 
-    incumbent.update!(description: "the next import saves it again")
+    incumbent.update!(sc_ref: "the next import saves it again")
 
     assert_equal "ambit-coverall", incumbent.reload.slug
   end
@@ -35,11 +35,11 @@ class EquipmentTest < ActiveSupport::TestCase
     end
   end
 
-  test "requires a name" do
-    equipment = build(:equipment, name: nil)
+  test "a build requires a name" do
+    build = build(:equipment_build, name: nil)
 
-    assert_not equipment.valid?
-    assert_includes equipment.errors.attribute_names, :name
+    assert_not build.valid?
+    assert_includes build.errors.attribute_names, :name
   end
 
   test "rejects a duplicate sc_key" do
@@ -110,14 +110,20 @@ class EquipmentTest < ActiveSupport::TestCase
     assert_equal 2, EquipmentBuild.newest.where(equipment_id: [equipment.id, other.id]).count
   end
 
-  # A record every retained build has dropped lost its last build to
-  # `prune_builds`, and still has to read.
-  test "a record with no build at all falls back to its own columns" do
-    equipment = create(:equipment, :without_build, name: "Hand Made", size: "2")
+  # The facts are not on the row any more; a record no build describes has none.
+  test "a record with no build at all has no facts" do
+    equipment = create(:equipment, :without_build)
 
-    assert_equal "Hand Made", equipment.reload.name
-    assert_equal "2", equipment.size
+    assert_nil equipment.reload.name
+    assert_nil equipment.manufacturer
     assert_predicate equipment, :retired?
+  end
+
+  test "the manufacturer is the build's" do
+    manufacturer = create(:manufacturer)
+    equipment = create(:equipment, manufacturer:)
+
+    assert_equal manufacturer, equipment.reload.manufacturer
   end
 
   # An enum-backed fact has to read as its name from the build too, not as the
@@ -139,17 +145,37 @@ class EquipmentTest < ActiveSupport::TestCase
     assert_equal "Corrected", equipment.build.name
   end
 
-  test "#update_with_facts leaves a retired record's build alone" do
-    equipment = create(:equipment, :without_build, name: "Typo")
+  # The build it would land on is the last one it had, which nothing serves or
+  # loads again, so the edit is refused rather than landing nowhere.
+  test "#update_with_facts refuses a fact edit on a retired record" do
+    equipment = create(:equipment, :without_build)
     old = create(:equipment_build, equipment:, version: "0.0.1-live.1", name: "Old Name")
     # As above: without a configured build to serve, the old one below is what
     # gets served and nothing is retired.
     create(:equipment_build, equipment: create(:equipment, :without_build),
       environment: ScData::Source.environment, version: ScData::Source.version)
 
-    assert equipment.update_with_facts({name: "Corrected"})
+    assert_not equipment.update_with_facts({name: "Corrected"})
 
+    assert_includes equipment.errors.details[:base], {error: :not_in_current_build}
     assert_equal "Old Name", old.reload.name
+  end
+
+  test "#update_with_facts renames the slug along with the build" do
+    equipment = create(:equipment, name: "Typo Rifle")
+
+    assert equipment.update_with_facts({name: "Corrected Rifle"})
+
+    assert_equal "corrected-rifle", equipment.reload.slug
+  end
+
+  test "#update_with_facts refuses a blank name" do
+    equipment = create(:equipment, name: "Kept")
+
+    assert_not equipment.update_with_facts({name: ""})
+
+    assert_includes equipment.errors.attribute_names, :name
+    assert_equal "Kept", equipment.reload.name
   end
 
   test ".current_version narrows to the patch the game ships, or opts out" do
@@ -250,12 +276,6 @@ class EquipmentTest < ActiveSupport::TestCase
   # The reader falls back to the column for a record no load ever described, so
   # the filter has to as well on the path that shows such a record -- or an admin
   # cannot find what they just created.
-  test "a filter falls back to the column when there is no build at all" do
-    equipment = create(:equipment, :without_build, item_type: "hand_made")
-
-    assert_equal [equipment.id], Equipment.with_facts(false).ransack(item_type_eq: "hand_made").result.pluck(:id)
-  end
-
   # And is left out of the catalogue, which is what makes the fallback droppable
   # on the fast path: nothing the current build does not describe is in it.
   test "the current catalogue leaves out a record with no build" do

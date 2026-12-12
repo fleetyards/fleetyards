@@ -1,6 +1,8 @@
 module ScData
   module Loader
     class EquipmentLoader < ::ScData::Loader::BaseLoader
+      IDENTITY = %i[sc_key sc_ref family_key].freeze
+
       def all
         items = load_items("equipment")
         loaded = tracked(items).filter_map { |equipment_data| one(equipment_data)&.id }
@@ -20,11 +22,14 @@ module ScData
 
         update_params = update_params(equipment_data)
 
-        apply(equipment, update_params)
+        # `sc_key`, `sc_ref` and `family_key` identify the item, so they are the
+        # row; everything else is what this build says about it.
+        apply(equipment, update_params.slice(*IDENTITY))
+        build = apply_build(equipment, update_params.except(*IDENTITY))
+        builds[equipment_data["key"]] = build
 
-        # `sc_key`, `sc_ref` and `family_key` identify the item rather than
-        # describing a build, so they stay on the row and are not repeated here.
-        builds[equipment_data["key"]] = apply_build(equipment, update_params.except(:sc_key, :sc_ref, :family_key))
+        # The slug is made from the name, which only the build has.
+        equipment.save! if build.saved_change_to_name?
 
         equipment
       end
