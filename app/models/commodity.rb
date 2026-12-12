@@ -8,9 +8,7 @@ class Commodity < ApplicationRecord
   # 4,830 equipment rows a week, and versioning those unconditionally would bury
   # the handful of real edits the way Fleet's touch versions already do.
   has_paper_trail on: %i[update],
-    only: %i[
-      name description commodity_type uex_id uex_code sc_key sc_ref
-    ],
+    only: %i[uex_id uex_code sc_key sc_ref],
     if: ->(record) { record.author_id.present? },
     # `version` is a column here that nothing maintains -- the builds answer for
     # the version -- and paper_trail claims that name for its own accessor unless
@@ -27,6 +25,7 @@ class Commodity < ApplicationRecord
   include AttachmentRansackers
   include ItemPriceConcern
   include ScDataVersioned
+  include FactsOnBuilds
 
   paginates_per 48
   per_page_steps PageSizes.up_to(max_per_page)
@@ -39,8 +38,7 @@ class Commodity < ApplicationRecord
   has_many :cargo_container_commodities, dependent: :delete_all
   has_many :cargo_containers, through: :cargo_container_commodities
 
-  # What each build of the game says about this commodity. Written alongside the
-  # columns, and read through in preference to them.
+  # What each build of the game says about this commodity.
   has_many :builds, class_name: "CommodityBuild", dependent: :destroy
   # The build we are being served from, which is the configured one unless its
   # load has not run yet. `current` on its own means *exactly* the configured
@@ -59,6 +57,8 @@ class Commodity < ApplicationRecord
   has_one :last_build,
     -> { newest },
     class_name: "CommodityBuild", inverse_of: :commodity
+
+  facts_on_builds CommodityBuild
 
   # Whether the build we are on describes this commodity, rather than whether the
   # version string on the row still matches it. An exists check rather than a
@@ -88,12 +88,10 @@ class Commodity < ApplicationRecord
     SQL
   end
 
-  # Everything: rows only an older build describes, and rows no load ever did.
-  # The fallback is unavoidable here, so it is folded into the subquery rather
-  # than into each condition -- the ransackers stay identical, and the cost lands
-  # only on this path, which is `currentVersion=false` and the admin list.
+  # Everything: rows only an older build describes, and rows no load ever did,
+  # which have no facts to filter on.
   def self.all_facts_join(source)
-    facts = CommodityBuild::FILTERABLE.map { |fact| "COALESCE(b.#{fact}, c.#{fact}) AS #{fact}" }.join(", ")
+    facts = CommodityBuild::FILTERABLE.map { |fact| "b.#{fact}" }.join(", ")
 
     sanitize_sql_array([<<~SQL.squish, source.environment, source.version])
       LEFT JOIN (
@@ -123,54 +121,13 @@ class Commodity < ApplicationRecord
     build.blank?
   end
 
-  # The build we are on, or the last one that described the commodity.
-  def facts
-    build || last_build
-  end
-
-  # An admin correction is a correction to the build we are on, so it has to
-  # reach the build as well as the row.
-  #
-  # The next load overwrites it, and that is the point: the game files hold what
-  # is actually in the game, so a wrong value here is a parser bug and the fix
-  # belongs in the parser.
-  def update_with_facts(attributes)
-    transaction do
-      return false unless update(attributes)
-
-      facts_attributes = attributes.to_h.symbolize_keys.slice(*CommodityBuild::FACTS)
-
-      # Reloaded rather than read off the association: validating the row above
-      # consults a fact reader, which caches whatever the build was at that
-      # moment -- a nil, for a row whose build is written afterwards.
-      reload_build&.update!(facts_attributes) if facts_attributes.present?
-
-      true
-    end
-  end
-
-  # Read through the build, falling back to the column. The column still answers
-  # for a commodity no retained build describes any more -- `prune_builds` takes
-  # the last one with it, and the row stays for the references that point at it.
-  CommodityBuild::READ_THROUGH.each do |fact|
-    define_method(fact) do
-      value = facts&.public_send(fact)
-
-      value.nil? ? super() : value
-    end
-  end
-
-  # The `?` spelling has to be redirected too. Rails defines these off the
-  # column, and the column is only the fallback -- left alone, the two spellings
-  # of the same question answer differently for every commodity whose build
-  # knows better than its row. The first booleans in any of the four catalogues,
-  # which is why none of the others needed this.
+  # Rails defines the `?` spelling off a column, and these are ignored ones.
   def counted?
-    counted
+    counted.present?
   end
 
   def consumable?
-    consumable
+    consumable.present?
   end
 
   # The refined good this one becomes, and the raw forms that become it. Three
@@ -189,7 +146,6 @@ class Commodity < ApplicationRecord
   before_save :update_slugs
 
   validates :sc_key, uniqueness: true, allow_nil: true
-  validates :name, presence: true
 
   # Mirrors the displayType keys the game files ship. Stored as a string rather
   # than an enum so a type added in a future build loads instead of raising.
@@ -218,11 +174,6 @@ class Commodity < ApplicationRecord
     "updatedAt asc", "updatedAt desc"
   ]
 
-  # `description` matches the column rather than the build: it is not in
-  # `CommodityBuild::FILTERABLE`, so no ransacker shadows it. The loader writes
-  # the row alongside the build, so the column is the current text either way,
-  # and a `_cont` over the joined build would cost a second scan for the same
-  # answer. Component does the same with its own description.
   def self.ransackable_attributes(_auth_object = nil)
     %w[id name slug commodity_type description sc_key uex_code store_image created_at updated_at] +
       ItemPriceConcern::RANSACKABLE_ATTRIBUTES

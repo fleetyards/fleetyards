@@ -2,8 +2,8 @@
 
 # What one build of the game says about a commodity.
 #
-# The columns here are exactly the ones `ScData::Loader::CommoditiesLoader`
-# writes. Everything that identifies the commodity, or that comes from another
+# The facts here are the only copy: Commodity reads every one of them off its
+# builds. Everything that identifies the commodity, or that comes from another
 # source, stays on Commodity -- `uex_code` and `uex_id` are the UEX importer's,
 # `slug` is generated, and `store_image` is curated.
 class CommodityBuild < ApplicationRecord
@@ -24,17 +24,11 @@ class CommodityBuild < ApplicationRecord
   # becomes.
   FACTS = %i[name commodity_type description counted piece_volume consumable container_sizes].freeze
 
-  # Every fact is read through the build. Nothing is held back here: equipment
-  # and components hold `manufacturer_id` and `hidden` back because an
-  # association and a visibility scope read the columns, and commodities have
-  # neither.
-  READ_THROUGH = FACTS
-
   # The facts Commodity filters and sorts by. The rest are left out -- no filter
-  # reaches them, and folding one into the fallback subquery would widen it for
-  # no gain.
-  FILTERABLE = %i[name commodity_type].freeze
+  # reaches them, and folding one into the subquery would widen it for no gain.
+  FILTERABLE = %i[name commodity_type description].freeze
 
+  validates :name, presence: true
   validates :environment, presence: true
   validates :version, presence: true
   validates :commodity_id, uniqueness: {scope: [:environment, :version]}

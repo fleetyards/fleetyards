@@ -10,7 +10,7 @@ class AdminEditAttributionTest < ActiveSupport::TestCase
   # untested, which the count assertion at the bottom catches.
   CASES = {
     Equipment => {sc_ref: "corrected_by_an_admin"},
-    Commodity => {name: "Renamed by an admin"},
+    Commodity => {sc_ref: "corrected_by_an_admin"},
     Manufacturer => {known_for: "Renamed by an admin"},
     ModelPaint => {production_note: "Noted by an admin"},
     User => {rsi_handle: "renamed_by_admin"},

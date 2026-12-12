@@ -415,7 +415,8 @@ class Blueprint < ApplicationRecord
           )
           .select(:commodity_id)
       )
-      .order(:name)
+      .preload(:build, :last_build)
+      .sort_by { |commodity| commodity.name.to_s }
       .map { |commodity| Filter.new(category: "material", label: commodity.name, value: commodity.slug) }
   end
 

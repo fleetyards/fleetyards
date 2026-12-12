@@ -49,6 +49,17 @@ class Admin::Api::V1::BlueprintMaterialsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "GET /blueprints/material_filters sorts by the name the build carries" do
+    slot = create(:blueprint_cost_slot, build: create(:blueprint).build)
+    %w[Zinc Aluminum].each_with_index { |name, position| create(:blueprint_cost_option, slot:, position:, commodity: create(:commodity, name:)) }
+
+    sign_in @user
+
+    assert_api_response :get, 200 do
+      assert_equal %w[Aluminum Zinc], parsed_body.map { |filter| filter["label"] }
+    end
+  end
+
   test "GET /blueprints/material_filters returns 401 when not signed in" do
     assert_api_response :get, 401
   end

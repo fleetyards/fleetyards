@@ -91,7 +91,9 @@ module Discord
 
       test "names a material the catalogue does not list without linking it" do
         blueprint = create(:blueprint, name: "Omnisky IX Cannon", craftable: create(:component, name: "Omnisky IX Cannon"))
-        commodity = create(:commodity, :without_build, name: "Retired Ore")
+        commodity = create(:commodity, name: "Retired Ore", version: "0.0.1-live.1")
+        # The configured build has to have loaded, or the old one is still served.
+        create(:commodity)
         create(:blueprint_cost_option, slot: create(:blueprint_cost_slot, build: blueprint.build), commodity:)
 
         description = call("blueprint:Omnisky IX Cannon")[:embeds].first[:description]

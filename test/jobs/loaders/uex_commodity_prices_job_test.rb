@@ -116,7 +116,7 @@ module Loaders
         "a volatile body would defeat GithubIssueCreator's digest and open an issue every day"
     end
 
-    private def mapping_result(unmapped: [Commodity.new(name: "Hadanite Shard", sc_key: "items_commodities_hadaniteshard")])
+    private def mapping_result(unmapped: [create(:commodity, name: "Hadanite Shard", sc_key: "items_commodities_hadaniteshard")])
       ::Uex::CommodityMapper::Result.new(mapped: 7, updated: 2, unmatched: [], unmapped:)
     end
 

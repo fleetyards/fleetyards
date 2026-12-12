@@ -39,9 +39,9 @@ module Uex
       Result.new(
         mapped:, updated:,
         unmatched: matcher.misses,
-        unmapped: Commodity.where(uex_id: nil).order(:name).reject { |commodity|
-          Uex::CommodityMatcher::UNTRACKED.include?(commodity.sc_key)
-        }
+        unmapped: Commodity.where(uex_id: nil).preload(:build, :last_build, :newest_build_anywhere)
+          .reject { |commodity| Uex::CommodityMatcher::UNTRACKED.include?(commodity.sc_key) }
+          .sort_by { |commodity| commodity.name.to_s }
       )
     end
 
