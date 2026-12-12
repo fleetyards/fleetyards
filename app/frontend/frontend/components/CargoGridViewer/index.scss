@@ -50,6 +50,14 @@
     border-radius: var(--border-radius);
   }
 
+  &__canvas--grab {
+    cursor: grab;
+  }
+
+  &__canvas--grabbing {
+    cursor: grabbing;
+  }
+
   &__reset {
     position: absolute;
     right: 10px;

@@ -163,25 +163,56 @@ export const liftable = (
 
 /**
  * Where a crate lands when let go with its footprint about a point on the
- * hold's floor, in cells: on the floor or on top of what is there. `fits`
- * says whether it may stand there.
+ * hold's floor, in cells: the lowest spot it may stand in at the nearest place
+ * to that point, on the floor or on top of what is there. Over uneven ground
+ * it shifts by up to its own length to where it is fully held up. `fits` says
+ * whether any such spot was found; `accepts` can refuse spots besides.
  */
 export const landingSpot = (
   centre: { x: number; y: number },
   { cx, cy, cz }: { cx: number; cy: number; cz: number },
   { gridX, gridY, gridZ, occupied }: Omit<HoldGridState, "key" | "maxSize">,
+  accepts: (spot: Spot) => boolean = () => true,
 ): { spot: Spot; fits: boolean } => {
   const clamp = (value: number, max: number) =>
     Math.max(0, Math.min(Math.max(0, max), value));
 
-  const x = clamp(Math.round(centre.x - cx / 2), gridX - cx);
-  const y = clamp(Math.round(centre.y - cy / 2), gridY - cy);
+  const originX = centre.x - cx / 2;
+  const originY = centre.y - cy / 2;
+  const x = clamp(Math.round(originX), gridX - cx);
+  const y = clamp(Math.round(originY), gridY - cy);
 
-  for (let z = 0; z + cz <= gridZ; z++) {
-    const spot = { x, y, z, cx, cy, cz };
-    if (spotFits(spot, gridX, gridY, gridZ, occupied))
-      return { spot, fits: true };
+  const lowestAt = (atX: number, atY: number) => {
+    for (let z = 0; z + cz <= gridZ; z++) {
+      const spot = { x: atX, y: atY, z, cx, cy, cz };
+      if (spotFits(spot, gridX, gridY, gridZ, occupied) && accepts(spot))
+        return spot;
+    }
+
+    return undefined;
+  };
+
+  const reach = Math.max(cx, cy);
+  let best: { spot: Spot; distance: number } | undefined;
+
+  for (let atY = y - reach; atY <= y + reach; atY++) {
+    for (let atX = x - reach; atX <= x + reach; atX++) {
+      if (atX < 0 || atY < 0 || atX + cx > gridX || atY + cy > gridY) continue;
+
+      const spot = lowestAt(atX, atY);
+      if (!spot) continue;
+
+      const distance = (atX - originX) ** 2 + (atY - originY) ** 2;
+      if (
+        !best ||
+        distance < best.distance ||
+        (distance === best.distance && spot.z < best.spot.z)
+      )
+        best = { spot, distance };
+    }
   }
+
+  if (best) return { spot: best.spot, fits: true };
 
   let top = 0;
   for (let z = 0; z < gridZ; z++) {

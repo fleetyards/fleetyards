@@ -5,7 +5,7 @@ export default {
 </script>
 
 <script lang="ts" setup>
-import { useTres } from "@tresjs/core";
+import { useLoop, useTres } from "@tresjs/core";
 import {
   Box3,
   Matrix4,
@@ -44,6 +44,7 @@ const emit = defineEmits<{
   pick: [holdIndex: number, containerIndex: number];
   move: [holdIndex: number, cell: { x: number; y: number }];
   drop: [];
+  hover: [target?: { holdIndex: number; containerIndex: number }];
 }>();
 
 const { camera, renderer } = useTres();
@@ -59,7 +60,7 @@ const canvasOf = (): HTMLCanvasElement | null => {
   return r?.value?.domElement || r?.domElement || null;
 };
 
-const rayAt = (event: PointerEvent) => {
+const rayAt = (event: { clientX: number; clientY: number }) => {
   const canvas = canvasOf();
   if (!canvas || !camera.value) return undefined;
 
@@ -83,12 +84,8 @@ const localRay = (ray: Ray, group: Object3D) => {
 const worldDistance = (ray: Ray, group: Object3D, local: Vector3) =>
   local.clone().applyMatrix4(group.matrixWorld).distanceTo(ray.origin);
 
-const onPointerDown = (event: PointerEvent) => {
-  if (!props.enabled || event.button > 0) return;
-
-  const ray = rayAt(event);
-  if (!ray) return;
-
+// The nearest crate under the pointer that can be picked up.
+const liftableAt = (ray: Ray) => {
   let nearest:
     | { holdIndex: number; containerIndex: number; distance: number }
     | undefined;
@@ -117,12 +114,40 @@ const onPointerDown = (event: PointerEvent) => {
     });
   }
 
+  return nearest;
+};
+
+let hovered: { holdIndex: number; containerIndex: number } | undefined;
+
+const setHovered = (next?: { holdIndex: number; containerIndex: number }) => {
+  if (
+    hovered?.holdIndex === next?.holdIndex &&
+    hovered?.containerIndex === next?.containerIndex
+  )
+    return;
+
+  hovered = next && {
+    holdIndex: next.holdIndex,
+    containerIndex: next.containerIndex,
+  };
+  emit("hover", hovered);
+};
+
+const onPointerDown = (event: PointerEvent) => {
+  if (!props.enabled || event.button > 0) return;
+
+  const ray = rayAt(event);
+  if (!ray) return;
+
+  const nearest = liftableAt(ray);
   if (!nearest) return;
 
   // Ahead of the orbit controls, which would turn the view instead.
   event.stopPropagation();
   event.preventDefault();
 
+  setHovered(undefined);
+  resting = undefined;
   dragging = true;
   lastHold = nearest.holdIndex;
   emit("pick", nearest.holdIndex, nearest.containerIndex);
@@ -189,8 +214,35 @@ const floorCell = (ray: Ray, hold: ArrangeHold, group: Object3D) => {
   };
 };
 
+// Where the pointer last rested over the canvas. The view and the crates can
+// move under a still pointer, so the crate below it is found again each frame.
+let resting: { clientX: number; clientY: number } | undefined;
+
+const hoverAgain = () => {
+  const ray = props.enabled && resting ? rayAt(resting) : undefined;
+  setHovered(ray && liftableAt(ray));
+};
+
+const onHover = (event: PointerEvent) => {
+  // Not while a button is held: that turns the view.
+  const over =
+    event.buttons === 0 && !!canvasOf()?.contains(event.target as Node);
+  resting = over
+    ? { clientX: event.clientX, clientY: event.clientY }
+    : undefined;
+  hoverAgain();
+};
+
+const { onBeforeRender } = useLoop();
+onBeforeRender(() => {
+  if (!dragging) hoverAgain();
+});
+
 const onPointerMove = (event: PointerEvent) => {
-  if (!dragging) return;
+  if (!dragging) {
+    onHover(event);
+    return;
+  }
 
   const ray = rayAt(event);
   if (!ray) return;
