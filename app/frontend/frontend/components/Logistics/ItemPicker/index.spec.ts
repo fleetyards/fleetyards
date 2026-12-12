@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { flushPromises, type VueWrapper } from "@vue/test-utils";
 import {
   commodities as fetchCommodities,
+  componentSubTypesFilters,
   components as fetchComponents,
   equipment as fetchEquipment,
   equipmentItemTypesFilters,
@@ -20,6 +21,7 @@ const page = (items: unknown[]) => ({
 vi.mock("@/services/fyApi", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/services/fyApi")>()),
   componentCategoriesFilters: vi.fn().mockResolvedValue([]),
+  componentSubTypesFilters: vi.fn().mockResolvedValue([]),
   commodityTypesFilters: vi.fn().mockResolvedValue([]),
   equipmentItemTypesFilters: vi.fn().mockResolvedValue([]),
   equipmentSlotsFilters: vi
@@ -75,6 +77,11 @@ const slotSelect = (subject: VueWrapper) =>
   subject
     .findAllComponents({ name: "BaseSelect" })
     .find((select) => select.props("name") === "item-picker-slot");
+
+const select = (subject: VueWrapper, name: string) =>
+  subject
+    .findAllComponents({ name: "BaseSelect" })
+    .find((candidate) => candidate.props("name") === name);
 
 const chooseCategory = async (subject: VueWrapper, category: string) => {
   categorySelect(subject).vm.$emit("update:modelValue", category);
@@ -151,6 +158,71 @@ describe("LogisticsItemPicker", () => {
         q: expect.objectContaining({
           equipmentTypeIn: ["armor", "undersuit"],
           slotIn: ["helmet"],
+        }),
+      }),
+    );
+  });
+
+  // Missiles and torpedoes are weapons like the guns beside them, so only the
+  // sub type lists them on their own.
+  it("narrows a component type by its sub type", async () => {
+    vi.mocked(componentSubTypesFilters).mockImplementation((async (params?: {
+      category?: string;
+    }) =>
+      params?.category === "weapons"
+        ? [
+            { category: "sub_type", label: "Gun", value: "Gun" },
+            { category: "sub_type", label: "Torpedo", value: "Torpedo" },
+          ]
+        : [
+            { category: "sub_type", label: "Missile Rack", value: "MissileRack" },
+          ]) as never);
+
+    const subject = await mount();
+
+    await chooseCategory(subject, "component");
+
+    expect(select(subject, "item-picker-sub-type")).toBeUndefined();
+
+    select(subject, "item-picker-type")!.vm.$emit(
+      "update:modelValue",
+      "weapons",
+    );
+    await flushPromises();
+
+    expect(componentSubTypesFilters).toHaveBeenCalledWith({
+      category: "weapons",
+    });
+
+    select(subject, "item-picker-sub-type")!.vm.$emit(
+      "update:modelValue",
+      "Torpedo",
+    );
+    await flushPromises();
+
+    expect(fetchComponents).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        q: expect.objectContaining({
+          categoryIn: ["weapons"],
+          componentSubTypeIn: ["Torpedo"],
+        }),
+      }),
+    );
+
+    // A single sub type would narrow nothing, so it is not offered, and the
+    // last type's pick does not carry over.
+    select(subject, "item-picker-type")!.vm.$emit(
+      "update:modelValue",
+      "missile_racks",
+    );
+    await flushPromises();
+
+    expect(select(subject, "item-picker-sub-type")).toBeUndefined();
+    expect(fetchComponents).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        q: expect.objectContaining({
+          categoryIn: ["missile_racks"],
+          componentSubTypeIn: undefined,
         }),
       }),
     );

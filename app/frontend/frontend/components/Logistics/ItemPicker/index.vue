@@ -32,6 +32,7 @@ import {
   commodities as fetchCommodities,
   commodityTypesFilters,
   componentCategoriesFilters,
+  componentSubTypesFilters,
   components as fetchComponents,
   equipment as fetchEquipment,
   equipmentItemTypesFilters,
@@ -77,6 +78,7 @@ const category = ref<string | undefined>(
 );
 const itemType = ref<string | undefined>(undefined);
 const slot = ref<string | undefined>(undefined);
+const subType = ref<string | undefined>(undefined);
 const search = ref("");
 const searchTerm = ref("");
 const page = ref(1);
@@ -144,6 +146,22 @@ const { data: typeOptions } = useQuery({
   refetchOnWindowFocus: false,
 });
 
+// A component type can be broad: weapons are guns, missiles, rockets,
+// torpedoes and bombs alike. Offered only where the type has more than one.
+const { data: subTypeOptions } = useQuery({
+  queryKey: computed(() => ["inventory-item-picker-sub-types", itemType.value]),
+  queryFn: () => componentSubTypesFilters({ category: itemType.value }),
+  enabled: computed(() => catalogue.value === "Component" && !!itemType.value),
+  refetchOnWindowFocus: false,
+});
+
+const hasSubTypes = computed(
+  () =>
+    catalogue.value === "Component" &&
+    !!itemType.value &&
+    (subTypeOptions.value?.length ?? 0) > 1,
+);
+
 type PickerPage = {
   entries: ItemPickerEntry[];
   currentPage: number;
@@ -183,6 +201,8 @@ const fetchPage = async (): Promise<PickerPage> => {
           currentVersion: true,
           hiddenEq: false,
           categoryIn: typeIn,
+          componentSubTypeIn:
+            hasSubTypes.value && subType.value ? [subType.value] : undefined,
           // Searches what players call a part too, so "mining bag" finds the
           // ore pods.
           searchNameCont: term,
@@ -225,6 +245,7 @@ const { data, isFetching, isPlaceholderData } = useQuery({
     category.value,
     itemType.value,
     slot.value,
+    subType.value,
     searchTerm.value,
     page.value,
   ]),
@@ -292,13 +313,18 @@ watch(search, (value) => {
 watch(category, () => {
   itemType.value = undefined;
   slot.value = undefined;
+  subType.value = undefined;
   records.value = [];
   totalCount.value = undefined;
   totalPages.value = 1;
   page.value = 1;
 });
 
-watch([itemType, slot], () => {
+watch(itemType, () => {
+  subType.value = undefined;
+});
+
+watch([itemType, slot, subType], () => {
   page.value = 1;
 });
 
@@ -408,6 +434,18 @@ const pickCustom = () => {
           :label="typeFilterLabel"
           :disabled="!catalogue"
           :searchable="true"
+          :nullable="true"
+        />
+
+        <BaseSelect
+          v-if="hasSubTypes"
+          :key="`sub-type-${itemType}`"
+          v-model="subType"
+          class="item-picker__filter"
+          name="item-picker-sub-type"
+          :options="subTypeOptions || []"
+          :label="t('labels.logistics.subType')"
+          :searchable="false"
           :nullable="true"
         />
 
