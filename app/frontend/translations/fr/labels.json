@@ -3569,6 +3569,13 @@
         "removeShip": "Remove",
         "fillHold": "Remplir la soute",
         "details": "Détails",
+        "arrange": {
+          "start": "Disposer",
+          "turn": "Tourner",
+          "reset": "Réinitialiser la disposition",
+          "done": "Terminé",
+          "hint": "Faites glisser une caisse sur le sol ou sur d'autres caisses. R ou Tourner la fait pivoter."
+        },
         "load": {
           "title": "Cargaison",
           "add": "Ajouter une cargaison",

@@ -186,6 +186,7 @@ de:
       update: Inventareintrag konnte nicht aktualisiert werden.
       destroy: Inventareintrag konnte nicht gelöscht werden.
       handover: "Der Bestand konnte nicht übergeben werden."
+      layout: "Die Anordnung konnte nicht gespeichert werden."
     feedbacks:
       create: "Das Feedback konnte nicht gesendet werden"
       reply: "Die Antwort konnte nicht gesendet werden"
@@ -250,12 +251,14 @@ de:
       create: Inventareintrag konnte nicht erstellt werden.
       update: Inventareintrag konnte nicht aktualisiert werden.
       destroy: Inventareintrag konnte nicht gelöscht werden.
+      layout: "Die Anordnung konnte nicht gespeichert werden."
     vehicle_inventory:
       destroy: Inventar konnte nicht gelöscht werden.
     vehicle_inventory_items:
       create: Inventareintrag konnte nicht erstellt werden.
       update: Inventareintrag konnte nicht aktualisiert werden.
       destroy: Inventareintrag konnte nicht gelöscht werden.
+      layout: "Die Anordnung konnte nicht gespeichert werden."
     image:
       create: Bild konnte nicht erstellt werden
       update: Bild konnte nicht aktualisiert werden

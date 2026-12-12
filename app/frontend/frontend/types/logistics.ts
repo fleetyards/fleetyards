@@ -1,6 +1,7 @@
 import type {
   FleetInventoryStockHolder,
   InventoryCraftedRef,
+  InventoryStockPlacement,
   MediaFile,
 } from "@/services/fyApi";
 export type InventoryReference = {
@@ -56,6 +57,8 @@ export type InventoryStockRecord = {
   // Who carries the row, on a fleet inventory: largest share first, the
   // unassigned share (a null holder) last.
   holders?: FleetInventoryStockHolder[];
+  // Where the player stood the position's crates in the 3D view.
+  placements?: InventoryStockPlacement[];
 };
 
 export type InventoryVehicleReference = {

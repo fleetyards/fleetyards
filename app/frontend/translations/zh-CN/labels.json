@@ -3566,6 +3566,13 @@
         "removeShip": "Remove",
         "fillHold": "装满货舱",
         "details": "详情",
+        "arrange": {
+          "start": "摆放",
+          "turn": "旋转",
+          "reset": "重置布局",
+          "done": "完成",
+          "hint": "将货箱拖到地面或其他货箱上。按 R 或“旋转”可旋转它。"
+        },
         "load": {
           "title": "货物",
           "add": "添加货物",

@@ -855,6 +855,9 @@
         }
       },
       "logistics": {
+        "arrange": {
+          "failure": "無法儲存貨箱的位置。"
+        },
         "request": {
           "create": {
             "success": "Logistics request created.",

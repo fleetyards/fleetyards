@@ -178,6 +178,7 @@ zh-TW:
       update: 無法更新庫存記錄。
       destroy: 無法刪除庫存記錄。
       handover: "無法移交庫存。"
+      layout: "無法儲存佈局。"
     feedbacks:
       create: "無法傳送意見回饋"
       reply: "無法傳送回覆"
@@ -242,12 +243,14 @@ zh-TW:
       create: 無法建立庫存記錄。
       update: 無法更新庫存記錄。
       destroy: 無法刪除庫存記錄。
+      layout: "無法儲存佈局。"
     vehicle_inventory:
       destroy: 無法刪除庫存。
     vehicle_inventory_items:
       create: 無法建立庫存記錄。
       update: 無法更新庫存記錄。
       destroy: 無法刪除庫存記錄。
+      layout: "無法儲存佈局。"
     image:
       create: 無法建立圖片
       update: 無法更新圖片

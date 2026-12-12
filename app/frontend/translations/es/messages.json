@@ -855,6 +855,9 @@
         }
       },
       "logistics": {
+        "arrange": {
+          "failure": "No se pudo guardar dónde están las cajas."
+        },
         "request": {
           "create": {
             "success": "Logistics request created.",

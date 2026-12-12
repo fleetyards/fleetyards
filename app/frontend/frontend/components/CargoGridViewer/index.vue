@@ -11,6 +11,9 @@ import { TresCanvas, useLoop, useTres } from "@tresjs/core";
 import { OrbitControls, Grid, Html } from "@tresjs/cientos";
 import type { Group } from "three";
 import CargoGridDragHandler from "./CargoGridDragHandler.vue";
+import CargoGridArrangeHandler, {
+  type ArrangeHold,
+} from "./CargoGridArrangeHandler.vue";
 import type { CargoHold } from "@/services/fyApi";
 import {
   type ContainerRequest,
@@ -22,10 +25,15 @@ import {
   containerColor,
   SHIP_COLORS,
 } from "./constants";
-import { placeInGrid } from "@/shared/utils/CargoContainers";
+import {
+  occupy,
+  placeInGrid,
+  type ContainerPlacement,
+} from "@/shared/utils/CargoContainers";
 import {
   BoxGeometry,
   EdgesGeometry,
+  MeshBasicMaterial,
   LineBasicMaterial,
   Color,
   Vector2,
@@ -44,6 +52,19 @@ import { useMobile } from "@/shared/composables/useMobile";
 import { type CargoHoldGroup, groupCargoHolds } from "./grouping";
 import { holdPlacement } from "./placement";
 import { stackContainers } from "./stacking";
+import {
+  holdKeys,
+  isRotated,
+  landingSpot,
+  liftable,
+  orientation,
+  pinPlacements,
+  restsOnPinned,
+  sameSpot,
+  type HoldGridState,
+  type PinnedPlacement,
+  type Spot,
+} from "./arrangement";
 import { isLowPowerDevice } from "@/shared/composables/useLowPowerDevice";
 import { buildHoldMarking, type HoldMarking } from "./holdMarking";
 import ModelLighting from "./ModelLighting/index.vue";
@@ -81,16 +102,22 @@ type Props = {
   ships?: ShipEntry[];
   containerRequests?: ContainerRequest[];
   compact?: boolean;
+  // Crates a player stood by hand, and whether they may move them.
+  placements?: PinnedPlacement[];
+  arrangeable?: boolean;
 };
 
 const props = withDefaults(defineProps<Props>(), {
   ships: () => [],
   containerRequests: () => [],
   compact: false,
+  placements: () => [],
+  arrangeable: false,
 });
 
 const emit = defineEmits<{
   fillHold: [shipIndex: number];
+  arrange: [placements: PinnedPlacement[]];
 }>();
 
 const isMultiShipMode = computed(() => props.ships.length > 1);
@@ -102,6 +129,9 @@ type PlacedContainer = {
   commodity?: string;
   // What stands there instead of a container.
   item?: GridItem;
+  // The stock position it holds, and its cells in its hold.
+  positionId?: string;
+  spot?: Spot;
   size: number;
   position: [number, number, number];
   dimensions: [number, number, number];
@@ -125,6 +155,7 @@ type HoldGroupLayout = {
 
 type PackResult = {
   groups: HoldGroupLayout[];
+  grids: (HoldGrid | null)[];
   placed: Record<number, number>;
   notPlaced: Record<number, number>;
 };
@@ -324,18 +355,22 @@ const previewCounts = computed(() => {
 // Every container asked for, largest first.
 const containersOf = (requests: ContainerRequest[]) =>
   requests
-    .flatMap(({ size, quantity, commodity, item }) =>
-      Array.from({ length: quantity }, () => ({ size, commodity, item })),
+    .flatMap(({ size, quantity, commodity, item, positionId }) =>
+      Array.from({ length: quantity }, () => ({
+        size,
+        commodity,
+        item,
+        positionId,
+      })),
     )
     .sort((a, b) => b.size - a.size);
 
 const packResult = computed<PackResult>(() => {
   if (!props.cargoHolds?.length) {
-    return { groups: [], placed: {}, notPlaced: {} };
+    return { groups: [], grids: [], placed: {}, notPlaced: {} };
   }
 
-  // Build a list of individual containers to place (largest first)
-  const containersToPlace = containersOf(props.containerRequests);
+  const keys = holdKeys(props.cargoHolds);
 
   const holdGroups = groupCargoHolds(props.cargoHolds);
 
@@ -393,11 +428,13 @@ const packResult = computed<PackResult>(() => {
       } = p;
 
       const hg: HoldGrid = {
+        key: keys[hi],
         hold: props.cargoHolds[hi],
         holdPosition: holdPos,
         gridX,
         gridY,
         gridZ,
+        maxSize: props.cargoHolds[hi].maxContainerSize?.size || 32,
         occupied: new Uint8Array(gridX * gridY * gridZ),
       };
       holdGridsByIndex[hi] = hg;
@@ -421,6 +458,28 @@ const packResult = computed<PackResult>(() => {
     });
   }
 
+  const { pinned, remaining } = pinPlacements(
+    props.placements,
+    props.containerRequests,
+    holdGridsByIndex,
+  );
+
+  for (const { holdIndex, spot, request } of pinned) {
+    const container = standAt(
+      { size: request.size, ...spot },
+      props.cargoHolds[holdIndex],
+      layoutsByIndex[holdIndex]!,
+    );
+    placed[request.size] = (placed[request.size] || 0) + 1;
+    container.nth = placed[request.size];
+    container.commodity = request.commodity;
+    container.item = request.item;
+    container.positionId = request.positionId;
+  }
+
+  // Build a list of individual containers to place (largest first)
+  const containersToPlace = containersOf(remaining);
+
   // Sort hold indices by volume (ascending) so containers go into smallest fitting hold first
   const holdIndicesByVolume = holdGridsByIndex
     .map((hg, hi) => ({ hi, volume: hg ? hg.hold.capacity : 0 }))
@@ -429,7 +488,12 @@ const packResult = computed<PackResult>(() => {
     .map((h) => h.hi);
 
   // Pack containers across all holds (largest container first, smallest hold first)
-  for (const { size: containerSize, commodity, item } of containersToPlace) {
+  for (const {
+    size: containerSize,
+    commodity,
+    item,
+    positionId,
+  } of containersToPlace) {
     const def = containerDef({ size: containerSize, item });
     if (!def) {
       notPlaced[containerSize] = (notPlaced[containerSize] || 0) + 1;
@@ -443,8 +507,7 @@ const packResult = computed<PackResult>(() => {
       const layout = layoutsByIndex[hi];
       if (!hg || !layout) continue;
 
-      const maxSize = hg.hold.maxContainerSize?.size || 32;
-      if (def.size > maxSize) continue;
+      if (def.size > hg.maxSize) continue;
 
       const result = tryPlaceOne(def, hg, layout);
       if (result) {
@@ -454,6 +517,7 @@ const packResult = computed<PackResult>(() => {
         container.nth = placed[containerSize];
         container.commodity = commodity;
         container.item = item;
+        container.positionId = positionId;
         break;
       }
     }
@@ -463,16 +527,12 @@ const packResult = computed<PackResult>(() => {
     }
   }
 
-  return { groups, placed, notPlaced };
+  return { groups, grids: holdGridsByIndex, placed, notPlaced };
 });
 
-type HoldGrid = {
+type HoldGrid = HoldGridState & {
   hold: CargoHold;
   holdPosition: [number, number, number];
-  gridX: number;
-  gridY: number;
-  gridZ: number;
-  occupied: Uint8Array;
 };
 
 function tryPlaceOne(
@@ -484,29 +544,46 @@ function tryPlaceOne(
   const spot = placeInGrid(def, gridX, gridY, gridZ, occupied);
   if (!spot) return false;
 
-  const { x: gx, y: gy, z: gz, cx, cy, cz } = spot;
-
-  // Container dims and centre in cargo space, relative to the hold's centre.
-  const dims: [number, number, number] = [
-    cx * SCU_UNIT,
-    cy * SCU_UNIT,
-    cz * SCU_UNIT,
-  ];
-  const centre: [number, number, number] = [
-    gx * SCU_UNIT + dims[0] / 2 - hold.dimensions.x / 2,
-    gy * SCU_UNIT + dims[1] / 2 - hold.dimensions.y / 2,
-    gz * SCU_UNIT + dims[2] / 2 - hold.dimensions.z / 2,
-  ];
-
-  // Cargo (x, y, z) is (x, z, y) in the scene.
-  layout.containers.push({
-    size: def.size,
-    position: [centre[0], centre[2], centre[1]],
-    dimensions: [dims[0], dims[2], dims[1]],
-    color: containerColor(def.size),
-  });
+  standAt(spot, hold, layout);
 
   return true;
+}
+
+// A spot's centre and size in the scene, about the hold's centre. Cargo
+// (x, y, z) is (x, z, y) in the scene.
+function spotInHold(spot: Spot, hold: CargoHold) {
+  const dims = [spot.cx, spot.cy, spot.cz].map((cells) => cells * SCU_UNIT);
+  const centre = [
+    spot.x * SCU_UNIT + dims[0] / 2 - hold.dimensions.x / 2,
+    spot.y * SCU_UNIT + dims[1] / 2 - hold.dimensions.y / 2,
+    spot.z * SCU_UNIT + dims[2] / 2 - hold.dimensions.z / 2,
+  ];
+
+  return {
+    position: [centre[0], centre[2], centre[1]] as [number, number, number],
+    dimensions: [dims[0], dims[2], dims[1]] as [number, number, number],
+  };
+}
+
+// Draws a container at its cells in a hold.
+function standAt(
+  spot: ContainerPlacement,
+  hold: CargoHold,
+  layout: HoldLayout,
+): PlacedContainer {
+  const { size, x: gx, y: gy, z: gz, cx, cy, cz } = spot;
+  const { position, dimensions } = spotInHold(spot, hold);
+
+  const container: PlacedContainer = {
+    size,
+    spot: { x: gx, y: gy, z: gz, cx, cy, cz },
+    position,
+    dimensions,
+    color: containerColor(size),
+  };
+  layout.containers.push(container);
+
+  return container;
 }
 
 const groupLayouts = computed(() => packResult.value.groups);
@@ -535,7 +612,7 @@ function packSingleShip(
   containerRequests: ContainerRequest[],
 ): PackResult {
   if (!cargoHolds.length) {
-    return { groups: [], placed: {}, notPlaced: {} };
+    return { groups: [], grids: [], placed: {}, notPlaced: {} };
   }
 
   const containersToPlace = containersOf(containerRequests);
@@ -587,11 +664,13 @@ function packSingleShip(
         gridZ,
       } = p;
       const hg: HoldGrid = {
+        key: String(hi),
         hold: cargoHolds[hi],
         holdPosition: holdPos,
         gridX,
         gridY,
         gridZ,
+        maxSize: cargoHolds[hi].maxContainerSize?.size || 32,
         occupied: new Uint8Array(gridX * gridY * gridZ),
       };
       holdGridsByIndex[hi] = hg;
@@ -654,7 +733,7 @@ function packSingleShip(
     }
   }
 
-  return { groups, placed, notPlaced };
+  return { groups, grids: holdGridsByIndex, placed, notPlaced };
 }
 
 // Per-ship drag offsets (user-dragged positions)
@@ -1264,6 +1343,269 @@ const onDragMove = (shipIndex: number, offset: [number, number, number]) => {
 const onDragEnd = (_shipIndex: number) => {
   isDragging.value = false;
 };
+
+const canArrange = computed(
+  () =>
+    props.arrangeable &&
+    !isMultiShipMode.value &&
+    !isPreviewMode.value &&
+    props.cargoHolds.length > 0,
+);
+
+const arranging = ref(false);
+
+watch(canArrange, (can) => {
+  if (!can) arranging.value = false;
+});
+
+// Not reactive: the template sets these on every render, and a drag only
+// needs them once it starts.
+const holdGroups = new Map<number, Group>();
+const setHoldRef = (el: unknown, holdIndex: number) => {
+  if (el) holdGroups.set(holdIndex, el as Group);
+  else holdGroups.delete(holdIndex);
+};
+
+const layoutsOfHolds = computed(() =>
+  groupLayouts.value.flatMap(({ holds }) => holds),
+);
+
+const arrangeHolds = computed<ArrangeHold[]>(() =>
+  layoutsOfHolds.value.flatMap((layout) => {
+    const grid = packResult.value.grids[layout.holdIndex];
+
+    return grid
+      ? [
+          {
+            holdIndex: layout.holdIndex,
+            group: () => holdGroups.get(layout.holdIndex) ?? null,
+            dimensions: grid.hold.dimensions,
+            grid,
+            containers: layout.containers,
+          },
+        ]
+      : [];
+  }),
+);
+
+type Lifted = {
+  holdIndex: number;
+  container: PlacedContainer;
+  def: { size: number; x: number; y: number; z: number };
+  rotated: boolean;
+  cell?: { holdIndex: number; x: number; y: number };
+  target?: { holdIndex: number; spot: Spot; fits: boolean };
+};
+
+const lifted = ref<Lifted>();
+
+const aim = () => {
+  const drag = lifted.value;
+  if (!drag?.cell) return;
+
+  const grid = packResult.value.grids[drag.cell.holdIndex];
+  if (!grid) return;
+
+  // Its own cells are free while it is in the air.
+  const occupied = grid.occupied.slice();
+  const from = packResult.value.grids[drag.holdIndex];
+  if (drag.cell.holdIndex === drag.holdIndex && from && drag.container.spot) {
+    occupy(drag.container.spot, from.gridX, from.gridY, occupied, 0);
+  }
+
+  const { spot, fits } = landingSpot(
+    drag.cell,
+    orientation(drag.def, drag.rotated),
+    { ...grid, occupied },
+  );
+
+  const pinned = new Uint8Array(grid.occupied.length);
+  const layout = layoutsOfHolds.value.find(
+    ({ holdIndex }) => holdIndex === drag.cell!.holdIndex,
+  );
+  for (const container of layout?.containers ?? []) {
+    if (!container.positionId || !container.spot) continue;
+    if (
+      layout!.holdIndex === drag.holdIndex &&
+      sameSpot(container.spot, drag.container.spot)
+    )
+      continue;
+
+    occupy(container.spot, grid.gridX, grid.gridY, pinned);
+  }
+
+  drag.target = {
+    holdIndex: drag.cell.holdIndex,
+    spot,
+    fits:
+      fits &&
+      drag.def.size <= grid.maxSize &&
+      restsOnPinned(spot, grid, pinned),
+  };
+};
+
+const onArrangePick = (holdIndex: number, containerIndex: number) => {
+  const layout = layoutsOfHolds.value.find(
+    (hold) => hold.holdIndex === holdIndex,
+  );
+  const container = layout?.containers[containerIndex];
+  const def = container && containerDef(container);
+  if (!container?.spot || !def) return;
+
+  isDragging.value = true;
+  lifted.value = {
+    holdIndex,
+    container,
+    def,
+    rotated: isRotated(def, container.spot),
+  };
+};
+
+const onArrangeMove = (holdIndex: number, cell: { x: number; y: number }) => {
+  if (!lifted.value) return;
+
+  lifted.value.cell = { holdIndex, ...cell };
+  aim();
+};
+
+// The crate let go last, to turn where it stands.
+const lastMoved = ref<{ holdIndex: number; spot: Spot }>();
+
+const turnLifted = () => {
+  if (lifted.value) {
+    lifted.value.rotated = !lifted.value.rotated;
+    aim();
+    return;
+  }
+
+  const last = lastMoved.value;
+  const layout = last
+    ? layoutsOfHolds.value.find(({ holdIndex }) => holdIndex === last.holdIndex)
+    : undefined;
+  const index =
+    layout?.containers.findIndex(({ spot }) => sameSpot(spot, last!.spot)) ??
+    -1;
+  const grid = layout && packResult.value.grids[layout.holdIndex];
+  if (!layout || !grid || index < 0) return;
+  // Not with another crate standing on it.
+  if (!liftable(layout.containers[index].spot!, grid)) return;
+
+  onArrangePick(layout.holdIndex, index);
+  const drag = lifted.value as Lifted | undefined;
+  const spot = layout.containers[index].spot!;
+  if (!drag) return;
+
+  drag.rotated = !drag.rotated;
+  drag.cell = {
+    holdIndex: layout.holdIndex,
+    x: spot.x + spot.cx / 2,
+    y: spot.y + spot.cy / 2,
+  };
+  aim();
+  onArrangeDrop();
+};
+
+// Every crate of a position where it stands now, the moved one where it was
+// let go: what the player sees is what is kept.
+const onArrangeDrop = () => {
+  const drag = lifted.value;
+  lifted.value = undefined;
+  isDragging.value = false;
+
+  if (!drag?.target?.fits) return;
+
+  // Found again by where it stood: the layout may have been packed anew while
+  // it was in the air.
+  const source = layoutsOfHolds.value.find(
+    ({ holdIndex }) => holdIndex === drag.holdIndex,
+  );
+  if (
+    !source?.containers.some(({ spot }) => sameSpot(spot, drag.container.spot))
+  )
+    return;
+
+  lastMoved.value = {
+    holdIndex: drag.target.holdIndex,
+    spot: drag.target.spot,
+  };
+
+  const names = holdKeys(props.cargoHolds);
+  const placements = layoutsOfHolds.value.flatMap((layout) =>
+    layout.containers.flatMap((container): PinnedPlacement[] => {
+      const def = containerDef(container);
+      if (!container.positionId || !container.spot || !def) return [];
+
+      const moved =
+        layout.holdIndex === drag.holdIndex &&
+        sameSpot(container.spot, drag.container.spot);
+      const holdIndex = moved ? drag.target!.holdIndex : layout.holdIndex;
+      const spot = moved ? drag.target!.spot : container.spot;
+
+      return [
+        {
+          positionId: container.positionId,
+          hold: names[holdIndex],
+          x: spot.x,
+          y: spot.y,
+          z: spot.z,
+          rotated: isRotated(def, spot),
+          size: container.size,
+        },
+      ];
+    }),
+  );
+
+  emit("arrange", placements);
+};
+
+const onArrangeKey = (event: KeyboardEvent) => {
+  if (lifted.value && event.key.toLowerCase() === "r") turnLifted();
+};
+
+onMounted(() => window.addEventListener("keydown", onArrangeKey));
+onBeforeUnmount(() => window.removeEventListener("keydown", onArrangeKey));
+
+const ghost = computed(() => {
+  const target = lifted.value?.target;
+  if (!target) return undefined;
+
+  return {
+    holdIndex: target.holdIndex,
+    fits: target.fits,
+    ...spotInHold(target.spot, props.cargoHolds[target.holdIndex]),
+  };
+});
+
+const ghostMaterials = {
+  fits: new MeshBasicMaterial({
+    color: "#4caf50",
+    transparent: true,
+    opacity: 0.45,
+    depthWrite: false,
+  }),
+  blocked: new MeshBasicMaterial({
+    color: "#f44336",
+    transparent: true,
+    opacity: 0.45,
+    depthWrite: false,
+  }),
+};
+
+const ghostGeometry = computed(() => {
+  const dims = ghost.value?.dimensions;
+
+  return dims ? new BoxGeometry(...dims) : undefined;
+});
+
+watch(ghostGeometry, (_, previous) => previous?.dispose());
+
+onBeforeUnmount(() => {
+  ghostGeometry.value?.dispose();
+  ghostMaterials.fits.dispose();
+  ghostMaterials.blocked.dispose();
+});
+
+const resetArrangement = () => emit("arrange", []);
 </script>
 
 <template>
@@ -1519,6 +1861,50 @@ const onDragEnd = (_shipIndex: number) => {
       >
         <i class="fa-light fa-crosshairs" />
       </Btn>
+      <div
+        v-if="webglSupported && canArrange"
+        class="cargo-grid-viewer__arrange"
+        data-test="cargo-grid-viewer-arrange"
+      >
+        <template v-if="arranging">
+          <Btn
+            :size="BtnSizesEnum.SM"
+            :disabled="!lifted && !lastMoved"
+            data-test="cargo-grid-viewer-arrange-turn"
+            @click="turnLifted"
+          >
+            <i class="fa-light fa-rotate-right" />
+            {{ t("labels.cargoGridViewer.arrange.turn") }}
+          </Btn>
+          <Btn
+            :size="BtnSizesEnum.SM"
+            :disabled="!placements.length"
+            data-test="cargo-grid-viewer-arrange-reset"
+            @click="resetArrangement"
+          >
+            {{ t("labels.cargoGridViewer.arrange.reset") }}
+          </Btn>
+          <Btn
+            :size="BtnSizesEnum.SM"
+            data-test="cargo-grid-viewer-arrange-done"
+            @click="arranging = false"
+          >
+            {{ t("labels.cargoGridViewer.arrange.done") }}
+          </Btn>
+          <p class="cargo-grid-viewer__arrange-hint">
+            {{ t("labels.cargoGridViewer.arrange.hint") }}
+          </p>
+        </template>
+        <Btn
+          v-else
+          :size="BtnSizesEnum.SM"
+          data-test="cargo-grid-viewer-arrange-start"
+          @click="arranging = true"
+        >
+          <i class="fa-light fa-hand" />
+          {{ t("labels.cargoGridViewer.arrange.start") }}
+        </Btn>
+      </div>
       <TresCanvas
         v-if="webglSupported"
         :key="canvasKey"
@@ -1602,6 +1988,15 @@ const onDragEnd = (_shipIndex: number) => {
             }}</span>
           </Html>
         </template>
+
+        <CargoGridArrangeHandler
+          v-if="canArrange && arranging"
+          :holds="arrangeHolds"
+          :enabled="arranging"
+          @pick="onArrangePick"
+          @move="onArrangeMove"
+          @drop="onArrangeDrop"
+        />
 
         <!-- Drag handler for multi-ship mode -->
         <CargoGridDragHandler
@@ -1710,9 +2105,20 @@ const onDragEnd = (_shipIndex: number) => {
             <TresGroup
               v-for="layout in group.holds"
               :key="`hold-${layout.holdIndex}`"
+              :ref="(el: unknown) => setHoldRef(el, layout.holdIndex)"
               :position="layout.position"
               :quaternion="layout.rotation"
             >
+              <TresMesh
+                v-if="ghost && ghost.holdIndex === layout.holdIndex"
+                :position="ghost.position"
+                :geometry="ghostGeometry"
+                :material="
+                  ghost.fits ? ghostMaterials.fits : ghostMaterials.blocked
+                "
+                :render-order="10"
+              />
+
               <!-- Hold wireframe outline -->
               <primitive
                 :object="

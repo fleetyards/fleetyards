@@ -3569,6 +3569,13 @@
         "removeShip": "Remove",
         "fillHold": "Riempi la stiva",
         "details": "Dettagli",
+        "arrange": {
+          "start": "Disponi",
+          "turn": "Ruota",
+          "reset": "Ripristina disposizione",
+          "done": "Fatto",
+          "hint": "Trascina una cassa sul pavimento o su altre casse. R o Ruota la gira."
+        },
         "load": {
           "title": "Carico",
           "add": "Aggiungi carico",

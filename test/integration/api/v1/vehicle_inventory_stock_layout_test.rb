@@ -1,0 +1,67 @@
+# frozen_string_literal: true
+
+require "openapi_helper"
+
+class Api::V1::VehicleInventoryStockLayoutTest < ActionDispatch::IntegrationTest
+  include OpenapiRuby::Adapters::Minitest::DSL
+
+  openapi_schema :"v1/schema"
+
+  api_path "/vehicles/{vehicle_id}/inventory/stock-layout" do
+    parameter name: "vehicle_id", in: :path, description: "Vehicle id or serial", schema: {type: :string}
+
+    put("Arrange Vehicle Inventory Stock") do
+      operationId "arrangeVehicleInventoryStock"
+      tags "VehicleInventoryStock"
+      consumes "application/json"
+      produces "application/json"
+
+      request_body required: true, schema: ::V1::Schemas::Inputs::InventoryStockLayoutInput
+
+      security [
+        {SessionCookie: []},
+        {Oauth2: ["hangar", "hangar:write"]},
+        {OpenId: ["hangar", "hangar:write"]}
+      ]
+
+      response(204, "no content")
+
+      response(400, "bad request") do
+        schema ::Shared::V1::Schemas::ValidationError
+      end
+
+      response(401, "unauthorized") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
+
+      response(404, "not found") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
+    end
+  end
+
+  setup do
+    @user = create(:user)
+    @vehicle = create(:vehicle, user: @user)
+    @inventory = create(:inventory, holder: @user, vehicle: @vehicle)
+
+    create(:inventory_item, inventory: @inventory, name: "Quantanium", quantity: 32, unit: :scu)
+
+    @position = @inventory.positions.find_by!(name: "Quantanium")
+    @body = {positionIds: [@position.id], placements: [{positionId: @position.id, hold: "0:10x4x4", x: 2, y: 0, z: 0, rotated: false, size: 32}]}
+  end
+
+  test "PUT stores the layout of the ship's hold" do
+    sign_in @user
+
+    assert_api_response :put, 204, path_params: {vehicle_id: @vehicle.id}, body: @body
+
+    assert_equal 2, @position.reload.placements.first["x"]
+  end
+
+  test "PUT returns 404 for another user's ship" do
+    sign_in create(:user)
+
+    assert_api_response :put, 404, path_params: {vehicle_id: @vehicle.id}, body: @body
+  end
+end

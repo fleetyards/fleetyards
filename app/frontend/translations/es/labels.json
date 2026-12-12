@@ -3569,6 +3569,13 @@
         "removeShip": "Remove",
         "fillHold": "Llenar bodega",
         "details": "Detalles",
+        "arrange": {
+          "start": "Organizar",
+          "turn": "Girar",
+          "reset": "Restablecer disposición",
+          "done": "Listo",
+          "hint": "Arrastra una caja al suelo o sobre otras cajas. R o Girar la gira."
+        },
         "load": {
           "title": "Carga",
           "add": "Añadir carga",

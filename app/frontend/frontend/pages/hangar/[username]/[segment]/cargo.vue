@@ -22,7 +22,9 @@ import {
   useVehicleInventoryItems,
   useVehicleInventoryStock,
   useDestroyVehicleInventory,
+  useArrangeVehicleInventoryStock,
   useDestroyVehicleInventoryItem,
+  type InventoryStockLayoutInput,
 } from "@/services/fyApi";
 import {
   containersForVolume,
@@ -212,6 +214,21 @@ const destroyEntry = (entry: InventoryItem) => {
 
 const clearCargoMutation = useDestroyVehicleInventory();
 
+const arrangeMutation = useArrangeVehicleInventoryStock();
+
+const arrange = async (layout: InventoryStockLayoutInput) => {
+  try {
+    await arrangeMutation.mutateAsync({
+      vehicleId: vehicleId.value,
+      data: layout,
+    });
+  } catch {
+    displayAlert({ text: t("messages.logistics.arrange.failure") });
+  }
+
+  await refetchStock();
+};
+
 const clearCargo = () => {
   displayConfirm({
     tone: AppConfirmTonesEnum.DANGER,
@@ -328,6 +345,7 @@ onMounted(() => {
           :loading="stockLoading"
           :ship-slug="vehicle.model?.slug"
           :module-ids="vehicle.modelModuleIds"
+          :save="readonly ? undefined : arrange"
         />
         <InventoryLedgerTables
           v-else

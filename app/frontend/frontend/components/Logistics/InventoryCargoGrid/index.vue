@@ -20,6 +20,8 @@ import {
   stockItems,
   stowedGoods,
 } from "./load";
+import type { PinnedPlacement } from "@/frontend/components/CargoGridViewer/arrangement";
+import type { InventoryStockLayoutInput } from "@/services/fyApi";
 
 const CargoGridViewer = defineAsyncComponent(
   () => import("@/frontend/components/CargoGridViewer/index.vue"),
@@ -36,6 +38,9 @@ type Props = {
   // in metres, which its goods are packed into like a hold.
   capacityScu?: number | null;
   dimensions?: { x: number; y: number; z: number } | null;
+  // Stores where the player stood the crates and resolves once the records
+  // show it; without it they cannot be moved by hand.
+  save?: (layout: InventoryStockLayoutInput) => Promise<unknown>;
 };
 
 const props = withDefaults(defineProps<Props>(), {
@@ -44,6 +49,7 @@ const props = withDefaults(defineProps<Props>(), {
   moduleIds: () => [],
   capacityScu: undefined,
   dimensions: undefined,
+  save: undefined,
 });
 
 const { t } = useI18n();
@@ -97,6 +103,44 @@ const load = computed(() =>
   drawable(inventoryLoad(stowed.value.goods, sizesOf, holds.value)),
 );
 
+// Every lot of a position carries the position's placements, so each is
+// read once.
+const stored = computed(() => {
+  const seen = new Set<string>();
+
+  return props.records.flatMap((record): PinnedPlacement[] => {
+    if (seen.has(record.id)) return [];
+    seen.add(record.id);
+
+    return (record.placements ?? []).map((placement) => ({
+      ...placement,
+      positionId: record.id,
+    }));
+  });
+});
+
+// What the player just did, shown until the save settles and the stock comes
+// back with it, or without it where the save failed.
+const pending = ref<PinnedPlacement[]>();
+
+const placements = computed(() => pending.value ?? stored.value);
+
+const arrange = async (next: PinnedPlacement[]) => {
+  if (!props.save) return;
+
+  pending.value = next;
+  try {
+    await props.save({
+      positionIds: [...new Set(props.records.map(({ id }) => id))],
+      placements: next,
+    });
+  } catch {
+    // The page tells the player why; the view goes back to what is stored.
+  } finally {
+    pending.value = undefined;
+  }
+};
+
 const use = computed(() =>
   !props.shipSlug && props.capacityScu
     ? capacityUse(stowed.value.goods, props.capacityScu)
@@ -134,6 +178,9 @@ const use = computed(() =>
         class="inventory-cargo-grid__viewer"
         :cargo-holds="holds"
         :container-requests="load.requests"
+        :placements="placements"
+        :arrangeable="!!save"
+        @arrange="arrange"
       >
         <template #details>
           <ul v-if="stowed.goods.length" class="inventory-cargo-grid__goods">

@@ -26,6 +26,8 @@ import {
   useFleetInventoryStock,
   useDestroyFleetInventory,
   useDestroyFleetInventoryItem,
+  useArrangeFleetInventoryStock,
+  type InventoryStockLayoutInput,
 } from "@/services/fyApi";
 import { useInventoryDestroy } from "@/frontend/composables/useInventoryDestroy";
 import { useAppNotifications } from "@/shared/composables/useAppNotifications";
@@ -151,6 +153,26 @@ const stockItemRoute = (slug?: string) => ({
 });
 
 const destroyMutation = useDestroyFleetInventoryItem();
+
+// A layout saved from part of the stock would drop every other crate's
+// place, so only the whole of it is arranged.
+const canArrange = computed(() => canManageInventory.value && !heldByMe.value);
+
+const arrangeMutation = useArrangeFleetInventoryStock();
+
+const arrange = async (layout: InventoryStockLayoutInput) => {
+  try {
+    await arrangeMutation.mutateAsync({
+      fleetSlug: fleetSlug.value,
+      fleetInventorySlug: inventorySlug.value,
+      data: layout,
+    });
+  } catch {
+    displayAlert({ text: t("messages.logistics.arrange.failure") });
+  }
+
+  await refetchStock();
+};
 
 const destroyEntry = (entry: FleetInventoryItem) => {
   displayConfirm({
@@ -433,6 +455,7 @@ const crumbs = computed<Crumb[]>(() => [
               :loading="stockLoading"
               :capacity-scu="inventory?.capacityScu"
               :dimensions="inventory?.dimensions"
+              :save="canArrange ? arrange : undefined"
             />
             <InventoryLedgerTables
               v-else

@@ -22,6 +22,8 @@ import {
   useHangarInventoryItems,
   useHangarInventoryStock,
   useDestroyHangarInventoryItem,
+  useArrangeHangarInventoryStock,
+  type InventoryStockLayoutInput,
 } from "@/services/fyApi";
 import { useAppNotifications } from "@/shared/composables/useAppNotifications";
 import InventoryItemFilterForm from "@/frontend/components/Logistics/InventoryItemFilterForm/index.vue";
@@ -118,6 +120,21 @@ const stockItemRoute = (slug?: string) => ({
 });
 
 const destroyMutation = useDestroyHangarInventoryItem();
+
+const arrangeMutation = useArrangeHangarInventoryStock();
+
+const arrange = async (layout: InventoryStockLayoutInput) => {
+  try {
+    await arrangeMutation.mutateAsync({
+      hangarInventorySlug: inventorySlug.value,
+      data: layout,
+    });
+  } catch {
+    displayAlert({ text: t("messages.logistics.arrange.failure") });
+  }
+
+  await refetchStock();
+};
 
 const destroyEntry = (entry: HangarInventoryItem) => {
   displayConfirm({
@@ -317,6 +334,7 @@ const crumbs = computed<Crumb[]>(() => [
               :loading="stockLoading"
               :capacity-scu="inventory?.capacityScu"
               :dimensions="inventory?.dimensions"
+              :save="arrange"
             />
             <InventoryLedgerTables
               v-else

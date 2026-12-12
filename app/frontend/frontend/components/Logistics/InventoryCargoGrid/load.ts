@@ -25,6 +25,9 @@ export type StowedGoods = {
   // What stands on the grid as itself, and how many of it.
   item?: GridItem;
   count?: number;
+  // The stock position the goods are, where they are one position only:
+  // only then can a crate of them be stood somewhere by hand.
+  positionId?: string;
 };
 
 type GridItemOf = (item: CargoItem) => GridItem | null | undefined;
@@ -52,7 +55,14 @@ export const stowedGoods = (
   gridItemOf: GridItemOf = () => undefined,
 ) => {
   const groups = new Map<string, StowedGoods>();
+  const positions = new Map<StowedGoods, Set<string>>();
   let unmeasured = 0;
+
+  const add = (group: StowedGoods, id: string) => {
+    const ids = positions.get(group) ?? new Set();
+    ids.add(id);
+    positions.set(group, ids);
+  };
 
   for (const record of records) {
     const { name, category, item, volumeScu, netQuantity } = record;
@@ -80,6 +90,7 @@ export const stowedGoods = (
       group.count = (group.count ?? 0) + count;
       group.scu += x * y * z * count;
       groups.set(key, group);
+      add(group, record.id);
       continue;
     }
 
@@ -95,14 +106,20 @@ export const stowedGoods = (
     };
     group.scu += volumeScu;
     groups.set(key, group);
+    if (bulk) add(group, record.id);
   }
 
   const goods = [...groups.values()]
     // Rounded first: three lots of 0.1 must not come to a hair over 0.3.
-    .map((group) => ({
-      ...group,
-      scu: Math.ceil(Number(group.scu.toFixed(4))),
-    }))
+    .map((group) => {
+      const ids = [...(positions.get(group) ?? [])];
+
+      return {
+        ...group,
+        scu: Math.ceil(Number(group.scu.toFixed(4))),
+        ...(ids.length === 1 ? { positionId: ids[0] } : {}),
+      };
+    })
     .filter(({ scu }) => scu > 0)
     .sort((a, b) => b.scu - a.scu);
 
@@ -122,7 +139,10 @@ export const containersFor = (
   largest: number,
 ): ContainerRequest[] =>
   goods.flatMap(
-    ({ commodity, scu, item, count }, index): ContainerRequest[] => {
+    (
+      { commodity, scu, item, count, positionId },
+      index,
+    ): ContainerRequest[] => {
       if (item) {
         const { x, y, z } = item.cells;
 
@@ -133,6 +153,7 @@ export const containersFor = (
                 quantity: count,
                 item,
                 label: stackLabel(index),
+                positionId,
               },
             ]
           : [];
@@ -147,7 +168,15 @@ export const containersFor = (
           remaining -= quantity * size;
 
           return quantity
-            ? [{ size, quantity, commodity, label: stackLabel(index) }]
+            ? [
+                {
+                  size,
+                  quantity,
+                  commodity,
+                  label: stackLabel(index),
+                  positionId,
+                },
+              ]
             : [];
         });
     },

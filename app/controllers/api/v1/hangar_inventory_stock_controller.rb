@@ -11,7 +11,7 @@ module Api
         only: %i[index show]
       before_action -> { doorkeeper_authorize! "hangar", "hangar:write" },
         unless: :user_signed_in?,
-        only: %i[update destroy]
+        only: %i[update destroy layout]
 
       before_action :set_stock_item, only: %i[show update destroy]
 
