@@ -128,19 +128,63 @@ const onPointerDown = (event: PointerEvent) => {
   onPointerMove(event);
 };
 
-// Where the pointer meets a hold's floor, in cells along its length and width.
+// How high the crates in a column of cells reach.
+const columnHeight = (
+  { gridX, gridY, gridZ, occupied }: HoldGridState,
+  x: number,
+  y: number,
+) => {
+  for (let z = gridZ - 1; z >= 0; z--) {
+    if (occupied[x + y * gridX + z * gridX * gridY]) return z + 1;
+  }
+
+  return 0;
+};
+
+/**
+ * Where the pointer meets the top of what stands in a hold, in cells along its
+ * length and width: from the highest layer down, the first one whose cell is
+ * exactly that high. Over a tall stack the floor below the pointer lies well
+ * behind what the player is looking at.
+ */
 const floorCell = (ray: Ray, hold: ArrangeHold) => {
   const local = localRay(ray, hold.group!);
-  const floor = new Plane(new Vector3(0, 1, 0), hold.dimensions.z / 2);
-  const hit = local.intersectPlane(floor, new Vector3());
-  if (!hit) return undefined;
+  const { gridX, gridY, gridZ } = hold.grid;
+  let floorHit: Vector3 | undefined;
+
+  for (let level = gridZ; level >= 0; level--) {
+    const plane = new Plane(
+      new Vector3(0, 1, 0),
+      hold.dimensions.z / 2 - level * SCU_UNIT,
+    );
+    const hit = local.intersectPlane(plane, new Vector3());
+    if (!hit) continue;
+
+    const x = (hit.x + hold.dimensions.x / 2) / SCU_UNIT;
+    const y = (hit.z + hold.dimensions.y / 2) / SCU_UNIT;
+    if (level === 0) floorHit = hit;
+
+    const inside = x >= 0 && y >= 0 && x < gridX && y < gridY;
+    if (
+      !inside ||
+      columnHeight(hold.grid, Math.floor(x), Math.floor(y)) !== level
+    )
+      continue;
+
+    return {
+      cell: { x, y },
+      distance: worldDistance(ray, hold.group!, hit),
+    };
+  }
+
+  if (!floorHit) return undefined;
 
   return {
     cell: {
-      x: (hit.x + hold.dimensions.x / 2) / SCU_UNIT,
-      y: (hit.z + hold.dimensions.y / 2) / SCU_UNIT,
+      x: (floorHit.x + hold.dimensions.x / 2) / SCU_UNIT,
+      y: (floorHit.z + hold.dimensions.y / 2) / SCU_UNIT,
     },
-    distance: worldDistance(ray, hold.group!, hit),
+    distance: worldDistance(ray, hold.group!, floorHit),
   };
 };
 
