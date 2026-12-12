@@ -1,9 +1,12 @@
 # frozen_string_literal: true
 
 # Each pose's export is kept whole, as the flight one is. The extended cargo
-# grids kept on their own until now move into it, so holds stay measured, and
-# the ships they came from are read again on the next sync, which fetches the
-# whole export: the import no longer knows the field the grids were stored as.
+# grids kept on their own until now move into it, so holds stay measured.
+#
+# Every ship with a hull export is read again on the next sync: one whose
+# listing has not changed is skipped, and its listing may already hold pose
+# exports the import used to pass over, or the extended one it kept only the
+# grids of.
 class AddPoseExportsToModelHardpointTransforms < ActiveRecord::Migration[8.1]
   def up
     add_column :model_hardpoint_transforms, :extended_data, :jsonb
@@ -20,7 +23,7 @@ class AddPoseExportsToModelHardpointTransforms < ActiveRecord::Migration[8.1]
     execute <<~SQL
       UPDATE models
       SET ship_views_digest = NULL, ship_view_md5s = ship_view_md5s - 'extended_cargo_grids'
-      WHERE id IN (SELECT model_id FROM model_hardpoint_transforms WHERE extended_cargo_grids IS NOT NULL)
+      WHERE id IN (SELECT model_id FROM model_hardpoint_transforms)
     SQL
 
     remove_column :model_hardpoint_transforms, :extended_cargo_grids
