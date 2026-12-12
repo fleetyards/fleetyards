@@ -73,8 +73,12 @@ export const stowedGoods = (
         count: 0,
         scu: 0,
       };
-      group.count = (group.count ?? 0) + Math.floor(netQuantity);
-      group.scu += volumeScu;
+      // By the cells it stands on, which is what it takes up in the picture
+      // and in a hold, whatever volume the game files under it.
+      const { x, y, z } = gridItem.cells;
+      const count = Math.floor(netQuantity);
+      group.count = (group.count ?? 0) + count;
+      group.scu += x * y * z * count;
       groups.set(key, group);
       continue;
     }

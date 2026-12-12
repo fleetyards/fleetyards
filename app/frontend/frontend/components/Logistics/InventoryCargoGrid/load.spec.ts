@@ -108,6 +108,16 @@ describe("stowedGoods", () => {
     ]);
   });
 
+  it("measures an item by the cells it stands on", () => {
+    const { goods } = stowedGoods(
+      [{ ...orePod, volumeScu: 2 }],
+      "Gear",
+      () => orePodModel,
+    );
+
+    expect(goods[0].scu).toBe(32);
+  });
+
   it("puts a component nothing has a model for with the gear", () => {
     const { goods } = stowedGoods([orePod], "Gear", () => null);
 
