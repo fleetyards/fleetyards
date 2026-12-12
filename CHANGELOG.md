@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.86.1](https://github.com/fleetyards/fleetyards/compare/v9.86.0...v9.86.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* **cargo-grids:** snap dragged crates to a supported spot and highlight the hovered one ([#6747](https://github.com/fleetyards/fleetyards/issues/6747)) ([f5f80cf](https://github.com/fleetyards/fleetyards/commit/f5f80cf6761b4cb3f927012568c9fc0ff896bf5b))
+
+
+### Refactorings
+
+* **commodities:** read every fact off the build ([#6745](https://github.com/fleetyards/fleetyards/issues/6745)) ([68fa5cc](https://github.com/fleetyards/fleetyards/commit/68fa5ccd5c808aac3c0c7952ff2f41e40c7c68b5))
+
 ## [9.86.0](https://github.com/fleetyards/fleetyards/compare/v9.85.1...v9.86.0) (2026-12-12)
 
 
