@@ -156,13 +156,15 @@ class Equipment < ApplicationRecord
   #
   # A retired item has no build we are on, and the last one it had is rewritten
   # by nothing, so a fact edit there is refused rather than landing nowhere.
+  # The edit form sends every fact with every save, so only a fact that would
+  # actually change counts: an image upload on a retired item still goes through.
   def update_with_facts(attributes)
     attributes = attributes.to_h.symbolize_keys
     facts_attributes = attributes.slice(*EquipmentBuild::FACTS)
 
     current = reload_build if facts_attributes.present?
 
-    if facts_attributes.present? && current.nil?
+    if current.nil? && changes_facts?(facts_attributes)
       errors.add(:base, :not_in_current_build)
       return false
     end
@@ -188,6 +190,16 @@ class Equipment < ApplicationRecord
 
   def manufacturer
     facts&.manufacturer
+  end
+
+  private def changes_facts?(facts_attributes)
+    return false if facts_attributes.empty?
+
+    # Cast the way the build would store them, so "2" and 2 or "torso" and 3
+    # compare as the same value.
+    proposed = EquipmentBuild.new(facts_attributes)
+
+    facts_attributes.keys.any? { |fact| proposed.public_send(fact) != facts&.public_send(fact) }
   end
 
   # What a list needs preloaded to read every fact and the manufacturer without

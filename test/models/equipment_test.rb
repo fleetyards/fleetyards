@@ -161,6 +161,19 @@ class EquipmentTest < ActiveSupport::TestCase
     assert_equal "Old Name", old.reload.name
   end
 
+  # The admin form sends every fact on every save, so a retired item has to
+  # accept the ones it already has.
+  test "#update_with_facts saves a retired record when its facts are unchanged" do
+    equipment = create(:equipment, :without_build)
+    create(:equipment_build, equipment:, version: "0.0.1-live.1", name: "Old Name", size: "2", slot: :torso)
+    create(:equipment_build, equipment: create(:equipment, :without_build),
+      environment: ScData::Source.environment, version: ScData::Source.version)
+
+    assert equipment.reload.update_with_facts({name: "Old Name", size: "2", slot: "torso", sc_ref: "fixed_ref"})
+
+    assert_equal "fixed_ref", equipment.reload.sc_ref
+  end
+
   test "#update_with_facts renames the slug along with the build" do
     equipment = create(:equipment, name: "Typo Rifle")
 
