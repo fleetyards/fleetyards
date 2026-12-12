@@ -20,7 +20,7 @@ class Ore < ApplicationRecord
     class_name: "OreBuild", inverse_of: :ore
 
   has_one :last_build,
-    -> { for_source.order(created_at: :desc) },
+    -> { newest },
     class_name: "OreBuild", inverse_of: :ore
 
   has_many :deposit_ores, dependent: :destroy

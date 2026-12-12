@@ -47,7 +47,7 @@ class Location < ApplicationRecord
     class_name: "LocationBuild", inverse_of: :location
 
   has_one :last_build,
-    -> { for_source.order(created_at: :desc) },
+    -> { newest },
     class_name: "LocationBuild", inverse_of: :location
 
   # Systems kept off the public pages for now, with everything in them. Ellis

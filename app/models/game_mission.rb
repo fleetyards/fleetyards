@@ -33,7 +33,7 @@ class GameMission < ApplicationRecord
   # The newest build of this environment that still describes the mission, which
   # is what one the export dropped falls back to.
   has_one :last_build,
-    -> { for_source.order(created_at: :desc) },
+    -> { newest },
     class_name: "GameMissionBuild", inverse_of: :game_mission
 
   # Whether the build we are on describes this mission, rather than whether the

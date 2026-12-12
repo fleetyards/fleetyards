@@ -75,7 +75,7 @@ class Component < ApplicationRecord
   # component would read as nameless, and a hardpoint or a paint pointing at one
   # has to resolve to something.
   has_one :last_build,
-    -> { for_source.order(created_at: :desc) },
+    -> { newest },
     class_name: "ComponentBuild", inverse_of: :component
 
   # Whether the build we are on describes this component, rather than whether the
