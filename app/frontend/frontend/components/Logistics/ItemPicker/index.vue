@@ -162,6 +162,10 @@ const hasSubTypes = computed(
     (subTypeOptions.value?.length ?? 0) > 1,
 );
 
+const appliedSubType = computed(() =>
+  hasSubTypes.value ? subType.value : undefined,
+);
+
 type PickerPage = {
   entries: ItemPickerEntry[];
   currentPage: number;
@@ -201,8 +205,9 @@ const fetchPage = async (): Promise<PickerPage> => {
           currentVersion: true,
           hiddenEq: false,
           categoryIn: typeIn,
-          componentSubTypeIn:
-            hasSubTypes.value && subType.value ? [subType.value] : undefined,
+          componentSubTypeIn: appliedSubType.value
+            ? [appliedSubType.value]
+            : undefined,
           // Searches what players call a part too, so "mining bag" finds the
           // ore pods.
           searchNameCont: term,
@@ -245,7 +250,7 @@ const { data, isFetching, isPlaceholderData } = useQuery({
     category.value,
     itemType.value,
     slot.value,
-    subType.value,
+    appliedSubType.value,
     searchTerm.value,
     page.value,
   ]),
@@ -320,9 +325,15 @@ watch(category, () => {
   page.value = 1;
 });
 
-watch(itemType, () => {
-  subType.value = undefined;
-});
+// Synchronous, so the list never asks for a new type with the old one's sub
+// type.
+watch(
+  itemType,
+  () => {
+    subType.value = undefined;
+  },
+  { flush: "sync" },
+);
 
 watch([itemType, slot, subType], () => {
   page.value = 1;
