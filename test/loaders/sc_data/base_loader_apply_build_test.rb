@@ -236,6 +236,21 @@ module ScData
       # three -- three facts, no enums, no serialized columns, no manufacturer --
       # so what this pins is that the loader writes only what a build says: the
       # identity keys and the UEX mapping stay on the row.
+      # Live is served, so neither `build` nor `last_build` sees a PTU build. The
+      # row's first save read its name before any build existed, and that nil
+      # must not answer the save that makes the slug.
+      test "#apply_build names a commodity only another environment's load has added" do
+        @loader.sc_environment = "ptu"
+        commodity = Commodity.new(sc_key: "items_commodities_preview")
+        @loader.apply(commodity, {sc_ref: "preview"})
+
+        @loader.apply_build(commodity, {name: "Preview Ore"})
+        commodity.save!
+
+        assert_equal "Preview Ore", commodity.name
+        assert_equal "preview-ore", commodity.reload.slug
+      end
+
       test "#apply_build works the same for a commodity" do
         commodity = create(:commodity, :without_build)
 

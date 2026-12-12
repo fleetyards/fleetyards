@@ -126,7 +126,7 @@ module ScData
         # that ran first, or anything that read the record earlier in the load.
         # Dropped rather than left to answer, so whatever reads the record next
         # -- its own save and broadcast included -- sees the build there now is.
-        %i[build last_build].each do |association|
+        %i[build last_build newest_build_anywhere].each do |association|
           record.association(association).reset if record.class.reflect_on_association(association)
         end
 
