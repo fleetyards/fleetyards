@@ -7,6 +7,7 @@ export default {
 <script lang="ts" setup>
 import Loader from "@/shared/components/Loader/index.vue";
 import { useCargoCommodities } from "@/frontend/composables/useCargoCommodities";
+import { useCargoItems } from "@/frontend/composables/useCargoItems";
 import { useCargoGridShip } from "@/frontend/composables/useCargoGridShip";
 import type { InventoryStockRecord } from "@/frontend/types/logistics";
 import { useI18n } from "@/shared/composables/useI18n";
@@ -16,6 +17,7 @@ import {
   inventoryLoad,
   roomHold,
   stackLabel,
+  stockItems,
   stowedGoods,
 } from "./load";
 
@@ -71,8 +73,12 @@ const holds = computed(() => {
   return room ? [room] : [];
 });
 
+const items = computed(() => stockItems(props.records));
+
+const { itemOf, waitingForItem } = useCargoItems(items);
+
 const stowed = computed(() =>
-  stowedGoods(props.records, t("labels.logistics.grid.gear")),
+  stowedGoods(props.records, t("labels.logistics.grid.gear"), itemOf),
 );
 
 const { sizesOf, waitingFor } = useCargoCommodities(() =>
@@ -83,6 +89,7 @@ const waiting = computed(
   () =>
     props.loading ||
     shipLoading.value ||
+    items.value.some(waitingForItem) ||
     stowed.value.goods.some(({ commodity }) => waitingFor(commodity)),
 );
 

@@ -42,6 +42,12 @@ class ComponentTest < ActiveSupport::TestCase
     assert_nil cells.call(1.0)
   end
 
+  test "#hold_volume falls back to the cells of its measured box" do
+    assert_in_delta 0.140625, create(:component, cargo_dimensions: {x: 1.0, y: 10.0, z: 0.5}, inventory_consumption: {"micro_scu" => 140_625.0}).hold_volume
+    assert_in_delta 8.0, create(:component, cargo_dimensions: {x: 2.5, y: 2.5, z: 2.5}, inventory_consumption: {"micro_scu" => 1.0}).hold_volume
+    assert_nil create(:component, inventory_consumption: {"micro_scu" => 1.0}).hold_volume
+  end
+
   test "rejects a second component with the same sc_key" do
     assert_raises(ActiveRecord::RecordNotUnique) do
       Component.create!(name: "Copy", sc_key: "fr66")

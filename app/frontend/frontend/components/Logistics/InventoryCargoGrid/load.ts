@@ -1,5 +1,14 @@
-import { CARGO_SIZES } from "@/frontend/components/CargoGrids/cargoSets";
-import type { ContainerRequest } from "@/frontend/components/CargoGridViewer/constants";
+import {
+  CARGO_SIZES,
+  cargoItemKey,
+  type CargoItem,
+} from "@/frontend/components/CargoGrids/cargoSets";
+import { stockItem } from "@/frontend/components/CargoGrids/stockSets";
+import {
+  containerDef,
+  type ContainerRequest,
+  type GridItem,
+} from "@/frontend/components/CargoGridViewer/constants";
 import type { InventoryStockRecord } from "@/frontend/types/logistics";
 import type { CargoHold } from "@/services/fyApi";
 import {
@@ -13,25 +22,64 @@ export type StowedGoods = {
   commodity?: string;
   // In whole SCU, as nothing smaller has a place on a grid.
   scu: number;
+  // What stands on the grid as itself, and how many of it.
+  item?: GridItem;
+  count?: number;
 };
+
+type GridItemOf = (item: CargoItem) => GridItem | null | undefined;
+
+// The catalogue things among the records that could stand on the grid as
+// themselves, to be looked up before the goods are stowed.
+export const stockItems = (records: InventoryStockRecord[]) =>
+  records.flatMap((record) => {
+    const item = stockItem(record);
+
+    return item ? [item] : [];
+  });
 
 // More than this is not worth a browser's while to draw.
 export const MAX_CONTAINERS = 1000;
 
 /**
  * What an inventory holds, by what it is hauled as: each commodity on its own,
- * all gear together. `unmeasured` counts the rows nothing knows the size of.
+ * a component or storage container the grid has a model for as itself, all
+ * other gear together. `unmeasured` counts the rows nothing knows the size of.
  */
 export const stowedGoods = (
   records: InventoryStockRecord[],
   gearLabel: string,
+  gridItemOf: GridItemOf = () => undefined,
 ) => {
   const groups = new Map<string, StowedGoods>();
   let unmeasured = 0;
 
-  for (const { name, category, item, volumeScu } of records) {
+  for (const record of records) {
+    const { name, category, item, volumeScu, netQuantity } = record;
+
     if (volumeScu == null) {
       unmeasured += 1;
+      continue;
+    }
+
+    const thing = stockItem(record);
+    const gridItem = thing && gridItemOf(thing);
+
+    if (thing && gridItem) {
+      const key = `item:${cargoItemKey(thing)}`;
+      const group = groups.get(key) ?? {
+        label: gridItem.name,
+        item: gridItem,
+        count: 0,
+        scu: 0,
+      };
+      // By the cells it stands on, which is what it takes up in the picture
+      // and in a hold, whatever volume the game files under it.
+      const { x, y, z } = gridItem.cells;
+      const count = Math.floor(netQuantity);
+      group.count = (group.count ?? 0) + count;
+      group.scu += x * y * z * count;
+      groups.set(key, group);
       continue;
     }
 
@@ -73,20 +121,37 @@ export const containersFor = (
   sizesOf: SizesOf,
   largest: number,
 ): ContainerRequest[] =>
-  goods.flatMap(({ commodity, scu }, index) => {
-    let remaining = scu;
+  goods.flatMap(
+    ({ commodity, scu, item, count }, index): ContainerRequest[] => {
+      if (item) {
+        const { x, y, z } = item.cells;
 
-    return [...sizesOf(commodity), ...CARGO_SIZES]
-      .filter((size) => size <= largest)
-      .flatMap((size) => {
-        const quantity = Math.floor(remaining / size);
-        remaining -= quantity * size;
-
-        return quantity
-          ? [{ size, quantity, commodity, label: stackLabel(index) }]
+        return count
+          ? [
+              {
+                size: x * y * z,
+                quantity: count,
+                item,
+                label: stackLabel(index),
+              },
+            ]
           : [];
-      });
-  });
+      }
+
+      let remaining = scu;
+
+      return [...sizesOf(commodity), ...CARGO_SIZES]
+        .filter((size) => size <= largest)
+        .flatMap((size) => {
+          const quantity = Math.floor(remaining / size);
+          remaining -= quantity * size;
+
+          return quantity
+            ? [{ size, quantity, commodity, label: stackLabel(index) }]
+            : [];
+        });
+    },
+  );
 
 const scuOf = (requests: ContainerRequest[]) =>
   requests.reduce((sum, { size, quantity }) => sum + size * quantity, 0);
@@ -107,12 +172,11 @@ const stowedScu = (requests: ContainerRequest[], holds: CargoHold[]) => {
 
   let stowed = 0;
 
-  for (const def of CONTAINER_DEFS) {
-    const quantity = requests
-      .filter(({ size }) => size === def.size)
-      .reduce((sum, request) => sum + request.quantity, 0);
+  for (const request of [...requests].sort((a, b) => b.size - a.size)) {
+    const def = containerDef(request);
+    if (!def) continue;
 
-    for (let nth = 0; nth < quantity; nth++) {
+    for (let nth = 0; nth < request.quantity; nth++) {
       const fits = grids.some(
         ({ hold, x, y, z, occupied }) =>
           def.size <= largestIn(hold) && placeInGrid(def, x, y, z, occupied),

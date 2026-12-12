@@ -24,6 +24,22 @@ const record = (
 
 const gold = { type: "Commodity", slug: "gold" };
 
+const orePod = record({
+  name: "Drake Ore Pod",
+  category: "component",
+  unit: "units",
+  netQuantity: 2,
+  volumeScu: 32,
+  item: { type: "Component", slug: "drake-ore-pod" },
+});
+
+const orePodModel = {
+  id: "component/drake-ore-pod",
+  name: "Drake Ore Pod",
+  cells: { x: 4, y: 2, z: 2 },
+  modelUrl: "ore-pod.glb",
+};
+
 // So many SCU cells long, wide and high.
 const hold = (x: number, y: number, z: number, size = 32): CargoHold => ({
   dimensions: { x: x * 1.25, y: y * 1.25, z: z * 1.25 },
@@ -79,6 +95,35 @@ describe("stowedGoods", () => {
     expect(goods[0].scu).toBe(6);
   });
 
+  it("keeps a component the grid has a model for as itself", () => {
+    const { goods } = stowedGoods(
+      [orePod, record({ name: "Rifle", category: "weapon", volumeScu: 1 })],
+      "Gear",
+      (item) => (item.slug === "drake-ore-pod" ? orePodModel : undefined),
+    );
+
+    expect(goods).toEqual([
+      { label: "Drake Ore Pod", item: orePodModel, count: 2, scu: 32 },
+      { label: "Gear", scu: 1 },
+    ]);
+  });
+
+  it("measures an item by the cells it stands on", () => {
+    const { goods } = stowedGoods(
+      [{ ...orePod, volumeScu: 2 }],
+      "Gear",
+      () => orePodModel,
+    );
+
+    expect(goods[0].scu).toBe(32);
+  });
+
+  it("puts a component nothing has a model for with the gear", () => {
+    const { goods } = stowedGoods([orePod], "Gear", () => null);
+
+    expect(goods).toEqual([{ label: "Gear", scu: 32 }]);
+  });
+
   it("counts what nothing has measured", () => {
     const { goods, unmeasured } = stowedGoods(
       [record({ volumeScu: null }), record({})],
@@ -121,6 +166,16 @@ describe("inventoryLoad", () => {
     expect(
       pieces(inventoryLoad(goods(48), anySize, [hold(6, 2, 2), hold(6, 2, 2)])),
     ).toEqual(["2x24"]);
+  });
+
+  it("stands an item on the grid as itself", () => {
+    const pods = [
+      { label: "Drake Ore Pod", item: orePodModel, count: 2, scu: 32 },
+    ];
+
+    expect(inventoryLoad(pods, anySize, [hold(8, 2, 2)])).toEqual([
+      { size: 16, quantity: 2, item: orePodModel, label: "1" },
+    ]);
   });
 
   it("leaves an overloaded ship its largest containers", () => {
