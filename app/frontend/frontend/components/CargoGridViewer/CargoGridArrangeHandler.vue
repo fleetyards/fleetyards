@@ -5,7 +5,7 @@ export default {
 </script>
 
 <script lang="ts" setup>
-import { useTres } from "@tresjs/core";
+import { useLoop, useTres } from "@tresjs/core";
 import {
   Box3,
   Matrix4,
@@ -60,7 +60,7 @@ const canvasOf = (): HTMLCanvasElement | null => {
   return r?.value?.domElement || r?.domElement || null;
 };
 
-const rayAt = (event: PointerEvent) => {
+const rayAt = (event: { clientX: number; clientY: number }) => {
   const canvas = canvasOf();
   if (!canvas || !camera.value) return undefined;
 
@@ -147,6 +147,7 @@ const onPointerDown = (event: PointerEvent) => {
   event.preventDefault();
 
   setHovered(undefined);
+  resting = undefined;
   dragging = true;
   lastHold = nearest.holdIndex;
   emit("pick", nearest.holdIndex, nearest.containerIndex);
@@ -213,17 +214,29 @@ const floorCell = (ray: Ray, hold: ArrangeHold, group: Object3D) => {
   };
 };
 
-const onHover = (event: PointerEvent) => {
-  // Not while a button is held: that turns the view.
-  if (!props.enabled || event.buttons > 0) {
-    setHovered(undefined);
-    return;
-  }
+// Where the pointer last rested over the canvas. The view and the crates can
+// move under a still pointer, so the crate below it is found again each frame.
+let resting: { clientX: number; clientY: number } | undefined;
 
-  const canvas = canvasOf();
-  const ray = canvas?.contains(event.target as Node) ? rayAt(event) : undefined;
+const hoverAgain = () => {
+  const ray = props.enabled && resting ? rayAt(resting) : undefined;
   setHovered(ray && liftableAt(ray));
 };
+
+const onHover = (event: PointerEvent) => {
+  // Not while a button is held: that turns the view.
+  const over =
+    event.buttons === 0 && !!canvasOf()?.contains(event.target as Node);
+  resting = over
+    ? { clientX: event.clientX, clientY: event.clientY }
+    : undefined;
+  hoverAgain();
+};
+
+const { onBeforeRender } = useLoop();
+onBeforeRender(() => {
+  if (!dragging) hoverAgain();
+});
 
 const onPointerMove = (event: PointerEvent) => {
   if (!dragging) {
