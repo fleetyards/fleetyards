@@ -859,6 +859,9 @@
         }
       },
       "logistics": {
+        "arrange": {
+          "failure": "Impossible d'enregistrer l'emplacement des caisses."
+        },
         "request": {
           "create": {
             "success": "Logistics request created.",

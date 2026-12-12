@@ -3569,6 +3569,13 @@
         "removeShip": "Entfernen",
         "fillHold": "Laderaum füllen",
         "details": "Details",
+        "arrange": {
+          "start": "Anordnen",
+          "turn": "Drehen",
+          "reset": "Anordnung zurücksetzen",
+          "done": "Fertig",
+          "hint": "Ziehe eine Kiste auf den Boden oder auf andere Kisten. R oder Drehen dreht sie."
+        },
         "load": {
           "title": "Fracht",
           "add": "Fracht hinzufügen",

@@ -861,6 +861,9 @@
         }
       },
       "logistics": {
+        "arrange": {
+          "failure": "Die Position der Kisten konnte nicht gespeichert werden."
+        },
         "request": {
           "create": {
             "success": "Logistics request created.",

@@ -20,6 +20,7 @@ import {
   stockItems,
   stowedGoods,
 } from "./load";
+import type { PinnedPlacement } from "@/frontend/components/CargoGridViewer/arrangement";
 
 const CargoGridViewer = defineAsyncComponent(
   () => import("@/frontend/components/CargoGridViewer/index.vue"),
@@ -36,6 +37,8 @@ type Props = {
   // in metres, which its goods are packed into like a hold.
   capacityScu?: number | null;
   dimensions?: { x: number; y: number; z: number } | null;
+  // Whether the viewer may stand the crates somewhere by hand.
+  arrangeable?: boolean;
 };
 
 const props = withDefaults(defineProps<Props>(), {
@@ -44,7 +47,12 @@ const props = withDefaults(defineProps<Props>(), {
   moduleIds: () => [],
   capacityScu: undefined,
   dimensions: undefined,
+  arrangeable: false,
 });
+
+const emit = defineEmits<{
+  arrange: [placements: PinnedPlacement[]];
+}>();
 
 const { t } = useI18n();
 
@@ -97,6 +105,39 @@ const load = computed(() =>
   drawable(inventoryLoad(stowed.value.goods, sizesOf, holds.value)),
 );
 
+// Every lot of a position carries the position's placements, so each is
+// read once.
+const stored = computed(() => {
+  const seen = new Set<string>();
+
+  return props.records.flatMap((record): PinnedPlacement[] => {
+    if (seen.has(record.id)) return [];
+    seen.add(record.id);
+
+    return (record.placements ?? []).map((placement) => ({
+      ...placement,
+      positionId: record.id,
+    }));
+  });
+});
+
+// What the player just did, shown until the stock comes back with it.
+const pending = ref<PinnedPlacement[]>();
+
+watch(
+  () => props.records,
+  () => {
+    pending.value = undefined;
+  },
+);
+
+const placements = computed(() => pending.value ?? stored.value);
+
+const arrange = (next: PinnedPlacement[]) => {
+  pending.value = next;
+  emit("arrange", next);
+};
+
 const use = computed(() =>
   !props.shipSlug && props.capacityScu
     ? capacityUse(stowed.value.goods, props.capacityScu)
@@ -134,6 +175,9 @@ const use = computed(() =>
         class="inventory-cargo-grid__viewer"
         :cargo-holds="holds"
         :container-requests="load.requests"
+        :placements="placements"
+        :arrangeable="arrangeable"
+        @arrange="arrange"
       >
         <template #details>
           <ul v-if="stowed.goods.length" class="inventory-cargo-grid__goods">

@@ -861,6 +861,9 @@
         }
       },
       "logistics": {
+        "arrange": {
+          "failure": "Impossibile salvare la posizione delle casse."
+        },
         "request": {
           "create": {
             "success": "Logistics request created.",

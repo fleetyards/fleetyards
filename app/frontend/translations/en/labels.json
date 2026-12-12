@@ -3569,6 +3569,13 @@
         "removeShip": "Remove",
         "fillHold": "Fill hold",
         "details": "Details",
+        "arrange": {
+          "start": "Arrange",
+          "turn": "Turn",
+          "reset": "Reset layout",
+          "done": "Done",
+          "hint": "Drag a crate onto the floor or onto other crates. R or Turn turns it."
+        },
         "load": {
           "title": "Cargo",
           "add": "Add cargo",

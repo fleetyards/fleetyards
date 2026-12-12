@@ -57,6 +57,25 @@
     z-index: 10;
   }
 
+  &__arrange {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: calc(100% - 70px);
+  }
+
+  &__arrange-hint {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--body-color-secondary);
+    font-size: 0.8rem;
+  }
+
   &--compact &__canvas {
     min-height: 250px;
   }

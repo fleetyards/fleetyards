@@ -30,7 +30,8 @@ vi.mock("@/frontend/components/CargoGridViewer/index.vue", () => ({
   __esModule: true,
   default: {
     name: "CargoGridViewer",
-    props: ["cargoHolds", "containerRequests"],
+    props: ["cargoHolds", "containerRequests", "placements", "arrangeable"],
+    emits: ["arrange"],
     template: "<div><slot name='details' /></div>",
   },
 }));
@@ -73,7 +74,13 @@ describe("InventoryCargoGrid", () => {
 
     expect(viewer.props("cargoHolds")).toEqual([]);
     expect(viewer.props("containerRequests")).toEqual([
-      { size: 32, quantity: 1, commodity: "gold", label: "1" },
+      {
+        size: 32,
+        quantity: 1,
+        commodity: "gold",
+        label: "1",
+        positionId: "gold",
+      },
     ]);
   });
 
@@ -98,6 +105,7 @@ describe("InventoryCargoGrid", () => {
         size: 16,
         quantity: 1,
         label: "1",
+        positionId: "pod",
         item: {
           id: "component/drake-ore-pod",
           name: "Drake Ore Pod",
@@ -201,5 +209,55 @@ describe("InventoryCargoGrid", () => {
     expect(
       wrapper.find("[data-test='inventory-cargo-grid-unmeasured']").exists(),
     ).toBe(true);
+  });
+
+  it("hands the viewer each position's placements once, whatever its lots", async () => {
+    const placement = {
+      hold: "||8x2x2|0",
+      x: 0,
+      y: 0,
+      z: 0,
+      rotated: false,
+      size: 32,
+    };
+    const wrapper = await mountWith({
+      records: [
+        { ...gold, quality: 400, placements: [placement] },
+        { ...gold, quality: 900, placements: [placement] },
+      ],
+      arrangeable: true,
+    });
+    const viewer = wrapper.findComponent({ name: "CargoGridViewer" });
+
+    expect(viewer.props("arrangeable")).toBe(true);
+    expect(viewer.props("placements")).toEqual([
+      { ...placement, positionId: "gold" },
+    ]);
+  });
+
+  it("shows a new arrangement at once and passes it on", async () => {
+    const wrapper = await mountWith({ records: [gold], arrangeable: true });
+    const viewer = wrapper.findComponent({ name: "CargoGridViewer" });
+    const moved = [
+      {
+        positionId: "gold",
+        hold: "||8x2x2|0",
+        x: 0,
+        y: 0,
+        z: 0,
+        rotated: false,
+        size: 32,
+      },
+    ];
+
+    viewer.vm.$emit("arrange", moved);
+    await flushPromises();
+
+    expect(wrapper.emitted("arrange")).toEqual([[moved]]);
+    expect(viewer.props("placements")).toEqual(moved);
+
+    await wrapper.setProps({ records: [{ ...gold }] });
+
+    expect(viewer.props("placements")).toEqual([]);
   });
 });

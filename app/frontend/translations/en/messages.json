@@ -865,6 +865,9 @@
         }
       },
       "logistics": {
+        "arrange": {
+          "failure": "Could not save where the crates stand."
+        },
         "request": {
           "create": {
             "success": "Logistics request created.",
