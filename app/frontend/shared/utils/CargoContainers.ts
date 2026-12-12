@@ -33,7 +33,9 @@ export type ContainerPlacement = {
 };
 
 // The first free spot for one container, lengthwise along the grid or across
-// it, marked as taken in `occupied`.
+// it, marked as taken in `occupied`. Lowest layer first, whichever way round,
+// and never with part of it over a gap: a box stands on the floor or wholly on
+// what is below it.
 export const placeInGrid = (
   def: (typeof CONTAINER_DEFS)[number],
   gridX: number,
@@ -47,23 +49,53 @@ export const placeInGrid = (
   const orientations = [
     { cx: def.x, cy: def.y, cz: def.z },
     { cx: def.y, cy: def.x, cz: def.z },
-  ];
+  ].filter(({ cx, cy, cz }) => cx <= gridX && cy <= gridY && cz <= gridZ);
 
-  for (const { cx, cy, cz } of orientations) {
-    if (cx > gridX || cy > gridY || cz > gridZ) continue;
+  const free = (
+    gx: number,
+    gy: number,
+    gz: number,
+    cx: number,
+    cy: number,
+    cz: number,
+  ) => {
+    for (let dz = 0; dz < cz; dz++) {
+      for (let dy = 0; dy < cy; dy++) {
+        for (let dx = 0; dx < cx; dx++) {
+          if (occupied[idx(gx + dx, gy + dy, gz + dz)]) return false;
+        }
+      }
+    }
 
-    for (let gz = 0; gz <= gridZ - cz; gz++) {
+    return true;
+  };
+
+  const supported = (
+    gx: number,
+    gy: number,
+    gz: number,
+    cx: number,
+    cy: number,
+  ) => {
+    if (gz === 0) return true;
+
+    for (let dy = 0; dy < cy; dy++) {
+      for (let dx = 0; dx < cx; dx++) {
+        if (!occupied[idx(gx + dx, gy + dy, gz - 1)]) return false;
+      }
+    }
+
+    return true;
+  };
+
+  for (let gz = 0; gz < gridZ; gz++) {
+    for (const { cx, cy, cz } of orientations) {
+      if (gz + cz > gridZ) continue;
+
       for (let gy = 0; gy <= gridY - cy; gy++) {
         for (let gx = 0; gx <= gridX - cx; gx++) {
-          let fits = true;
-          for (let dz = 0; dz < cz && fits; dz++) {
-            for (let dy = 0; dy < cy && fits; dy++) {
-              for (let dx = 0; dx < cx && fits; dx++) {
-                if (occupied[idx(gx + dx, gy + dy, gz + dz)]) fits = false;
-              }
-            }
-          }
-          if (!fits) continue;
+          if (!supported(gx, gy, gz, cx, cy)) continue;
+          if (!free(gx, gy, gz, cx, cy, cz)) continue;
 
           for (let dz = 0; dz < cz; dz++) {
             for (let dy = 0; dy < cy; dy++) {
