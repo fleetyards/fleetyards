@@ -119,6 +119,13 @@ class EquipmentTest < ActiveSupport::TestCase
     assert_predicate equipment, :retired?
   end
 
+  test "an item only another environment has shipped reads that environment's build" do
+    equipment = create(:equipment, :without_build)
+    create(:equipment_build, equipment:, environment: "elsewhere", name: "Preview Rifle")
+
+    assert_equal "Preview Rifle", equipment.reload.name
+  end
+
   test "the manufacturer is the build's" do
     manufacturer = create(:manufacturer)
     equipment = create(:equipment, manufacturer:)

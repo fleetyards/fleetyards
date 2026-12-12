@@ -141,9 +141,15 @@ class Equipment < ApplicationRecord
     !hidden
   end
 
+  # Only for an item no build of this environment has described -- one only
+  # the PTU has shipped, read on a live page through an inventory entry. Its
+  # name lives on that other environment's build now that the row has none.
+  has_one :newest_build_anywhere, -> { order(created_at: :desc, id: :desc) },
+    class_name: "EquipmentBuild", inverse_of: :equipment
+
   # The build we are on, or the last one that described the item.
   def facts
-    build || last_build
+    build || last_build || newest_build_anywhere
   end
 
   # An admin correction is a correction to the build we are on: the facts live
