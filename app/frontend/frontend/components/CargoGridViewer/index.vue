@@ -1358,6 +1358,13 @@ watch(canArrange, (can) => {
   if (!can) arranging.value = false;
 });
 
+// The crate under the pointer that a press would pick up.
+const hovered = ref<{ holdIndex: number; containerIndex: number }>();
+
+watch(arranging, (on) => {
+  if (!on) hovered.value = undefined;
+});
+
 // Not reactive: the template sets these on every render, and a drag only
 // needs them once it starts.
 const holdGroups = new Map<number, Group>();
@@ -1574,7 +1581,42 @@ const ghost = computed(() => {
   };
 });
 
+const hoverHighlight = computed(() => {
+  const target = hovered.value;
+  if (!target || lifted.value) return undefined;
+
+  const container = layoutsOfHolds.value.find(
+    ({ holdIndex }) => holdIndex === target.holdIndex,
+  )?.containers[target.containerIndex];
+  if (!container) return undefined;
+
+  return {
+    holdIndex: target.holdIndex,
+    position: container.position,
+    // A hair larger, so it shows over the crate's own faces.
+    dimensions: container.dimensions.map((side) => side + 0.04) as [
+      number,
+      number,
+      number,
+    ],
+  };
+});
+
+const hoverGeometry = computed(() => {
+  const dims = hoverHighlight.value?.dimensions;
+
+  return dims ? new BoxGeometry(...dims) : undefined;
+});
+
+watch(hoverGeometry, (_, previous) => previous?.dispose());
+
 const ghostMaterials = {
+  hover: new MeshBasicMaterial({
+    color: "#2196f3",
+    transparent: true,
+    opacity: 0.4,
+    depthWrite: false,
+  }),
   fits: new MeshBasicMaterial({
     color: "#4caf50",
     transparent: true,
@@ -1599,6 +1641,8 @@ watch(ghostGeometry, (_, previous) => previous?.dispose());
 
 onBeforeUnmount(() => {
   ghostGeometry.value?.dispose();
+  hoverGeometry.value?.dispose();
+  ghostMaterials.hover.dispose();
   ghostMaterials.fits.dispose();
   ghostMaterials.blocked.dispose();
 });
@@ -1851,7 +1895,14 @@ const resetArrangement = () => emit("arrange", []);
         <slot name="details" />
       </div>
     </DefineStats>
-    <div ref="canvasElement" class="cargo-grid-viewer__canvas">
+    <div
+      ref="canvasElement"
+      class="cargo-grid-viewer__canvas"
+      :class="{
+        'cargo-grid-viewer__canvas--grab': hoverHighlight,
+        'cargo-grid-viewer__canvas--grabbing': lifted,
+      }"
+    >
       <Btn
         v-if="webglSupported"
         class="cargo-grid-viewer__reset"
@@ -1994,6 +2045,7 @@ const resetArrangement = () => emit("arrange", []);
           @pick="onArrangePick"
           @move="onArrangeMove"
           @drop="onArrangeDrop"
+          @hover="hovered = $event"
         />
 
         <!-- Drag handler for multi-ship mode -->
@@ -2107,6 +2159,17 @@ const resetArrangement = () => emit("arrange", []);
               :position="layout.position"
               :quaternion="layout.rotation"
             >
+              <TresMesh
+                v-if="
+                  hoverHighlight &&
+                  hoverHighlight.holdIndex === layout.holdIndex
+                "
+                :position="hoverHighlight.position"
+                :geometry="hoverGeometry"
+                :material="ghostMaterials.hover"
+                :render-order="10"
+              />
+
               <TresMesh
                 v-if="ghost && ghost.holdIndex === layout.holdIndex"
                 :position="ghost.position"
