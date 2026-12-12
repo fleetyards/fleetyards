@@ -33,6 +33,8 @@ export type ContainerRequest = {
   // Without a hold to go into, what carries the same label is stacked together
   // under it.
   label?: string;
+  // The stock position the containers hold, where they hold one only.
+  positionId?: string;
 };
 
 export const containerDef = ({

@@ -58,12 +58,28 @@ describe("stowedGoods", () => {
     const { goods } = stowedGoods(
       [
         record({ item: gold, volumeScu: 10.4 }),
-        record({ item: gold, name: "My gold", volumeScu: 5.2 }),
+        record({ id: "mine", item: gold, name: "My gold", volumeScu: 5.2 }),
       ],
       "Gear",
     );
 
     expect(goods).toEqual([{ label: "Gold", commodity: "gold", scu: 16 }]);
+  });
+
+  it("names the one position goods are, so their crates can be stood by hand", () => {
+    const { goods } = stowedGoods(
+      [
+        record({ item: gold, volumeScu: 10, quality: 400 }),
+        record({ item: gold, volumeScu: 6, quality: 900 }),
+        record({ id: "gear", name: "Rifle", category: "weapon", volumeScu: 1 }),
+      ],
+      "Gear",
+    );
+
+    expect(goods).toEqual([
+      { label: "Gold", commodity: "gold", scu: 16, positionId: "position" },
+      { label: "Gear", scu: 1 },
+    ]);
   });
 
   it("puts gear together and keeps a commodity typed by hand apart", () => {
@@ -103,7 +119,13 @@ describe("stowedGoods", () => {
     );
 
     expect(goods).toEqual([
-      { label: "Drake Ore Pod", item: orePodModel, count: 2, scu: 32 },
+      {
+        label: "Drake Ore Pod",
+        item: orePodModel,
+        count: 2,
+        scu: 32,
+        positionId: "position",
+      },
       { label: "Gear", scu: 1 },
     ]);
   });
