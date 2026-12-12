@@ -43,7 +43,8 @@ module InventoryScoped
     def layout
       authorize_stock!(:update?)
 
-      layout = ::Inventories::Layout.new(inventory:, placements: layout_params[:placements])
+      layout = ::Inventories::Layout.new(inventory:, placements: layout_params[:placements],
+        position_ids: layout_params[:position_ids])
 
       unless layout.call
         return render json: ValidationError.new("#{validation_error_scope}.layout", errors: layout.errors),
@@ -66,7 +67,7 @@ module InventoryScoped
     end
 
     private def layout_params
-      params.permit(placements: %i[position_id hold x y z rotated size])
+      params.permit(position_ids: [], placements: %i[position_id hold x y z rotated size])
     end
 
     private def set_stock_item

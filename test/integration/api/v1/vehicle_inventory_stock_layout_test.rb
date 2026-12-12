@@ -48,7 +48,7 @@ class Api::V1::VehicleInventoryStockLayoutTest < ActionDispatch::IntegrationTest
     create(:inventory_item, inventory: @inventory, name: "Quantanium", quantity: 32, unit: :scu)
 
     @position = @inventory.positions.find_by!(name: "Quantanium")
-    @body = {placements: [{positionId: @position.id, hold: "0:10x4x4", x: 2, y: 0, z: 0, rotated: false, size: 32}]}
+    @body = {positionIds: [@position.id], placements: [{positionId: @position.id, hold: "0:10x4x4", x: 2, y: 0, z: 0, rotated: false, size: 32}]}
   end
 
   test "PUT stores the layout of the ship's hold" do

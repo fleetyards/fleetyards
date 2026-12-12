@@ -62,7 +62,7 @@ class Api::V1::HangarInventoryStockLayoutTest < ActionDispatch::IntegrationTest
 
     assert_api_response :put, 204,
       path_params: {hangarInventorySlug: @inventory.slug},
-      body: {placements: [placement(@quantanium), placement(@quantanium, y: 2, rotated: true)]}
+      body: {positionIds: [@quantanium.id], placements: [placement(@quantanium), placement(@quantanium, y: 2, rotated: true)]}
 
     assert_equal(
       [
@@ -73,15 +73,38 @@ class Api::V1::HangarInventoryStockLayoutTest < ActionDispatch::IntegrationTest
     )
   end
 
-  test "PUT clears the positions it leaves out" do
+  test "PUT clears a position it covers without placements" do
     @titanium.update!(placements: [{hold: "0:10x4x4", x: 8, y: 0, z: 0, rotated: false, size: 8}])
     sign_in @user
 
     assert_api_response :put, 204,
       path_params: {hangarInventorySlug: @inventory.slug},
-      body: {placements: [placement(@quantanium)]}
+      body: {positionIds: [@quantanium.id, @titanium.id], placements: [placement(@quantanium)]}
 
     assert_empty @titanium.reload.placements
+  end
+
+  # A player looking at older stock has not seen a position added since, nor
+  # where someone stood its crates.
+  test "PUT leaves a position it does not cover alone" do
+    @titanium.update!(placements: [{hold: "0:10x4x4", x: 8, y: 0, z: 0, rotated: false, size: 8}])
+    sign_in @user
+
+    assert_api_response :put, 204,
+      path_params: {hangarInventorySlug: @inventory.slug},
+      body: {positionIds: [@quantanium.id], placements: [placement(@quantanium)]}
+
+    assert_equal 1, @titanium.reload.placements.size
+  end
+
+  test "PUT refuses a placement for a position it does not cover" do
+    sign_in @user
+
+    assert_api_response :put, 400,
+      path_params: {hangarInventorySlug: @inventory.slug},
+      body: {positionIds: [@titanium.id], placements: [placement(@quantanium)]}
+
+    assert_empty @quantanium.reload.placements
   end
 
   test "the stock list says where each crate stands" do
@@ -103,7 +126,7 @@ class Api::V1::HangarInventoryStockLayoutTest < ActionDispatch::IntegrationTest
 
     assert_api_response :put, 400,
       path_params: {hangarInventorySlug: @inventory.slug},
-      body: {placements: [placement(other.positions.first)]}
+      body: {positionIds: [other.positions.first.id], placements: [placement(other.positions.first)]}
 
     assert_empty other.positions.first.reload.placements
   end
@@ -112,7 +135,7 @@ class Api::V1::HangarInventoryStockLayoutTest < ActionDispatch::IntegrationTest
     sign_in @user
 
     put "/api/v1/hangar/inventories/#{@inventory.slug}/stock-layout",
-      params: {placements: [placement(@quantanium, x: -1)]}, as: :json
+      params: {positionIds: [@quantanium.id], placements: [placement(@quantanium, x: -1)]}, as: :json
 
     assert_response :bad_request
     assert_empty @quantanium.reload.placements
@@ -123,12 +146,12 @@ class Api::V1::HangarInventoryStockLayoutTest < ActionDispatch::IntegrationTest
 
     assert_api_response :put, 404,
       path_params: {hangarInventorySlug: @inventory.slug},
-      body: {placements: []}
+      body: {positionIds: [], placements: []}
   end
 
   test "PUT returns 401 when not signed in" do
     assert_api_response :put, 401,
       path_params: {hangarInventorySlug: @inventory.slug},
-      body: {placements: []}
+      body: {positionIds: [], placements: []}
   end
 end

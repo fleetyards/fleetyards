@@ -48269,12 +48269,19 @@ components:
     InventoryStockLayoutInput:
       type: object
       properties:
+        positionIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 2000
         placements:
           type: array
           items:
             "$ref": "#/components/schemas/InventoryStockPlacementInput"
       additionalProperties: false
       required:
+      - positionIds
       - placements
       title: InventoryStockLayoutInput
     InventoryStockPlacement:

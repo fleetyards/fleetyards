@@ -1,8 +1,10 @@
 # frozen_string_literal: true
 
 module Inventories
-  # Where a player stood the crates of an inventory in its 3D view, replaced
-  # as a whole: a position left out of the list has none any more.
+  # Where a player stood the crates of an inventory in its 3D view, for the
+  # positions the player saw: each of them keeps only the placements sent for
+  # it. A position the player had not loaded yet keeps its own, so a member
+  # looking at older stock cannot wipe what someone else arranged since.
   #
   # Only the shape is checked here. Whether a spot is inside its hold, free and
   # supported depends on the holds the ship carries at the time it is drawn,
@@ -15,11 +17,12 @@ module Inventories
     MAX_CELL = 1000
     MAX_SIZE = 10_000
 
-    attr_reader :placements
+    attr_reader :placements, :position_ids
 
-    def initialize(inventory:, placements:)
+    def initialize(inventory:, placements:, position_ids:)
       @inventory = inventory
       @placements = Array(placements)
+      @position_ids = Array(position_ids).map(&:to_s).uniq
     end
 
     def call
@@ -27,19 +30,21 @@ module Inventories
 
       by_position = @placements.group_by { |placement| placement[:position_id] }
 
-      positions = @inventory.positions.where(id: by_position.keys).to_a
-      if positions.size != by_position.size
+      unless (by_position.keys - position_ids).empty?
         errors.add(:placements, :invalid)
         return false
       end
 
-      ::ActiveRecord::Base.transaction do
-        @inventory.positions.where.not(id: by_position.keys).where.not(placements: []).find_each do |position|
-          position.update!(placements: [])
-        end
+      positions = @inventory.positions.where(id: position_ids).to_a
+      if positions.size != position_ids.size
+        errors.add(:position_ids, :invalid)
+        return false
+      end
 
+      ::ActiveRecord::Base.transaction do
         positions.each do |position|
-          position.update!(placements: by_position[position.id].map { |placement| placement.except(:position_id) })
+          placements = by_position.fetch(position.id, []).map { |placement| placement.except(:position_id) }
+          position.update!(placements:) unless position.placements == placements.map(&:stringify_keys)
         end
       end
 
