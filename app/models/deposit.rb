@@ -11,7 +11,7 @@ class Deposit < ApplicationRecord
     class_name: "DepositBuild", inverse_of: :deposit
 
   has_one :last_build,
-    -> { for_source.order(created_at: :desc) },
+    -> { newest },
     class_name: "DepositBuild", inverse_of: :deposit
 
   scope :current_version, ->(flag = true, source = ::ScData::Source.current) {

@@ -2,6 +2,8 @@
 
 # What one build of the game says about a faction.
 class FactionBuild < ApplicationRecord
+  include NewestBuild
+
   belongs_to :faction
 
   has_many :ladders,
@@ -20,6 +22,8 @@ class FactionBuild < ApplicationRecord
   scope :for_source, ->(source = ::ScData::Source.current) {
     where(environment: source.environment)
   }
+
+  newest_build_of :faction
 
   scope :current, ->(source = ::ScData::Source.current) {
     where(environment: source.environment, version: source.version)

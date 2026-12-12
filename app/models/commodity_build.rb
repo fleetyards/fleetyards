@@ -7,6 +7,8 @@
 # source, stays on Commodity -- `uex_code` and `uex_id` are the UEX importer's,
 # `slug` is generated, and `store_image` is curated.
 class CommodityBuild < ApplicationRecord
+  include NewestBuild
+
   belongs_to :commodity
 
   # Everything a build says, as opposed to what identifies the commodity. Seven
@@ -42,20 +44,7 @@ class CommodityBuild < ApplicationRecord
     where(environment: source.environment)
   }
 
-  # Only the newest of those per record. A correlated subquery rather than an
-  # ORDER BY, so preloading it for a page of rows fetches one build each instead
-  # of every retained one.
-  scope :newest, ->(source = ::ScData::Source.current) {
-    for_source(source).where(<<~SQL.squish)
-      commodity_builds.id = (
-        SELECT newest.id FROM commodity_builds newest
-        WHERE newest.commodity_id = commodity_builds.commodity_id
-          AND newest.environment = commodity_builds.environment
-        ORDER BY newest.created_at DESC, newest.id DESC
-        LIMIT 1
-      )
-    SQL
-  }
+  newest_build_of :commodity
 
   # The one build the environment is on. `ScData::Source` names the version
   # exactly, so this needs no ordering or subselect.

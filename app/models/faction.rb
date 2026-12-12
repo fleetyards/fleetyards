@@ -14,7 +14,7 @@ class Faction < ApplicationRecord
     class_name: "FactionBuild", inverse_of: :faction
 
   has_one :last_build,
-    -> { for_source.order(created_at: :desc) },
+    -> { newest },
     class_name: "FactionBuild", inverse_of: :faction
 
   has_one_attached :logo

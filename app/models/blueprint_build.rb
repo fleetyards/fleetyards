@@ -7,6 +7,8 @@
 # build can point a recipe somewhere else, and one whose output the export drops
 # has to keep answering for the build that still named one.
 class BlueprintBuild < ApplicationRecord
+  include NewestBuild
+
   belongs_to :blueprint
   belongs_to :craftable, polymorphic: true, optional: true
 
@@ -42,6 +44,8 @@ class BlueprintBuild < ApplicationRecord
   scope :for_source, ->(source = ::ScData::Source.current) {
     where(environment: source.environment)
   }
+
+  newest_build_of :blueprint
 
   scope :current, ->(source = ::ScData::Source.current) {
     where(environment: source.environment, version: source.version)

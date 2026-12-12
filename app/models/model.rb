@@ -65,7 +65,7 @@ class Model < ApplicationRecord
   # what a model the export dropped falls back to. A hangar entry pointing at a
   # retired ship has to resolve to something.
   has_one :last_build,
-    -> { for_source.order(created_at: :desc) },
+    -> { newest },
     class_name: "ModelBuild", inverse_of: :model
 
   # A mechanics fact resolves the build first, then the column: the build we are

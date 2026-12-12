@@ -4,6 +4,8 @@
 # `blueprint_builds`, `commodity_builds`, `equipment_builds` and
 # `component_builds` established.
 class GameMissionBuild < ApplicationRecord
+  include NewestBuild
+
   belongs_to :game_mission
 
   # What this build says the mission pays. Destroyed with the build, which is
@@ -81,6 +83,8 @@ class GameMissionBuild < ApplicationRecord
   scope :for_source, ->(source = ::ScData::Source.current) {
     where(environment: source.environment)
   }
+
+  newest_build_of :game_mission
 
   scope :current, ->(source = ::ScData::Source.current) {
     where(environment: source.environment, version: source.version)

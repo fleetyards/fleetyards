@@ -7,6 +7,8 @@
 # Component -- so a load can rewrite a build without touching the row a hardpoint,
 # a model paint or an uploaded icon hangs off.
 class ComponentBuild < ApplicationRecord
+  include NewestBuild
+
   belongs_to :component
   belongs_to :manufacturer, optional: true
 
@@ -163,6 +165,8 @@ class ComponentBuild < ApplicationRecord
   scope :for_source, ->(source = ::ScData::Source.current) {
     where(environment: source.environment)
   }
+
+  newest_build_of :component
 
   # The one build the environment is on. `ScData::Source` names the version
   # exactly, so this needs no ordering or subselect.

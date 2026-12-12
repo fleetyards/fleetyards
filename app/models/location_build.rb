@@ -4,6 +4,8 @@
 # before live has them, which is what makes a place this side of the row
 # rather than a column on it.
 class LocationBuild < ApplicationRecord
+  include NewestBuild
+
   belongs_to :location
 
   FACTS = %i[
@@ -30,6 +32,8 @@ class LocationBuild < ApplicationRecord
   scope :for_source, ->(source = ::ScData::Source.current) {
     where(environment: source.environment)
   }
+
+  newest_build_of :location
 
   scope :current, ->(source = ::ScData::Source.current) {
     where(environment: source.environment, version: source.version)
