@@ -5,6 +5,7 @@ import {
   landingSpot,
   liftable,
   pinPlacements,
+  restsOnPinned,
   type HoldGridState,
 } from "./arrangement";
 
@@ -246,5 +247,17 @@ describe("landingSpot", () => {
       landingSpot({ x: 40, y: -3 }, { cx: 2, cy: 2, cz: 2 }, grid("a", 6, 4, 4))
         .spot,
     ).toMatchObject({ x: 4, y: 0 });
+  });
+});
+
+describe("restsOnPinned", () => {
+  it("refuses a crate on one the view packs by itself", () => {
+    const pinned = new Uint8Array(2 * 2 * 2);
+    const spot = { x: 0, y: 0, z: 1, cx: 2, cy: 2, cz: 1 };
+
+    expect(restsOnPinned(spot, { gridX: 2, gridY: 2 }, pinned)).toBe(false);
+
+    pinned.fill(1, 0, 4);
+    expect(restsOnPinned(spot, { gridX: 2, gridY: 2 }, pinned)).toBe(true);
   });
 });

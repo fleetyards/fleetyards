@@ -56,8 +56,11 @@ import {
   holdKeys,
   isRotated,
   landingSpot,
+  liftable,
   orientation,
   pinPlacements,
+  restsOnPinned,
+  sameSpot,
   type HoldGridState,
   type PinnedPlacement,
   type Spot,
@@ -1429,7 +1432,6 @@ const arrangeHolds = computed<ArrangeHold[]>(() =>
 
 type Lifted = {
   holdIndex: number;
-  containerIndex: number;
   container: PlacedContainer;
   def: { size: number; x: number; y: number; z: number };
   rotated: boolean;
@@ -1459,10 +1461,28 @@ const aim = () => {
     { ...grid, occupied },
   );
 
+  const pinned = new Uint8Array(grid.occupied.length);
+  const layout = layoutsOfHolds.value.find(
+    ({ holdIndex }) => holdIndex === drag.cell!.holdIndex,
+  );
+  for (const container of layout?.containers ?? []) {
+    if (!container.positionId || !container.spot) continue;
+    if (
+      layout!.holdIndex === drag.holdIndex &&
+      sameSpot(container.spot, drag.container.spot)
+    )
+      continue;
+
+    occupy(container.spot, grid.gridX, grid.gridY, pinned);
+  }
+
   drag.target = {
     holdIndex: drag.cell.holdIndex,
     spot,
-    fits: fits && drag.def.size <= grid.maxSize,
+    fits:
+      fits &&
+      drag.def.size <= grid.maxSize &&
+      restsOnPinned(spot, grid, pinned),
   };
 };
 
@@ -1477,7 +1497,6 @@ const onArrangePick = (holdIndex: number, containerIndex: number) => {
   isDragging.value = true;
   lifted.value = {
     holdIndex,
-    containerIndex,
     container,
     def,
     rotated: isRotated(def, container.spot),
@@ -1506,14 +1525,12 @@ const turnLifted = () => {
     ? layoutsOfHolds.value.find(({ holdIndex }) => holdIndex === last.holdIndex)
     : undefined;
   const index =
-    layout?.containers.findIndex(
-      ({ spot }) =>
-        spot &&
-        spot.x === last!.spot.x &&
-        spot.y === last!.spot.y &&
-        spot.z === last!.spot.z,
-    ) ?? -1;
-  if (!layout || index < 0) return;
+    layout?.containers.findIndex(({ spot }) => sameSpot(spot, last!.spot)) ??
+    -1;
+  const grid = layout && packResult.value.grids[layout.holdIndex];
+  if (!layout || !grid || index < 0) return;
+  // Not with another crate standing on it.
+  if (!liftable(layout.containers[index].spot!, grid)) return;
 
   onArrangePick(layout.holdIndex, index);
   const drag = lifted.value as Lifted | undefined;
@@ -1539,6 +1556,16 @@ const onArrangeDrop = () => {
 
   if (!drag?.target?.fits) return;
 
+  // Found again by where it stood: the layout may have been packed anew while
+  // it was in the air.
+  const source = layoutsOfHolds.value.find(
+    ({ holdIndex }) => holdIndex === drag.holdIndex,
+  );
+  if (
+    !source?.containers.some(({ spot }) => sameSpot(spot, drag.container.spot))
+  )
+    return;
+
   lastMoved.value = {
     holdIndex: drag.target.holdIndex,
     spot: drag.target.spot,
@@ -1546,12 +1573,13 @@ const onArrangeDrop = () => {
 
   const names = holdKeys(props.cargoHolds);
   const placements = layoutsOfHolds.value.flatMap((layout) =>
-    layout.containers.flatMap((container, index): PinnedPlacement[] => {
+    layout.containers.flatMap((container): PinnedPlacement[] => {
       const def = containerDef(container);
       if (!container.positionId || !container.spot || !def) return [];
 
       const moved =
-        layout.holdIndex === drag.holdIndex && index === drag.containerIndex;
+        layout.holdIndex === drag.holdIndex &&
+        sameSpot(container.spot, drag.container.spot);
       const holdIndex = moved ? drag.target!.holdIndex : layout.holdIndex;
       const spot = moved ? drag.target!.spot : container.spot;
 

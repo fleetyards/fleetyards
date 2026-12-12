@@ -196,3 +196,28 @@ export const landingSpot = (
 
   return { spot: { x, y, z: top, cx, cy, cz }, fits: false };
 };
+
+export const sameSpot = (a?: Spot, b?: Spot) =>
+  !!a && !!b && a.x === b.x && a.y === b.y && a.z === b.z && a.cx === b.cx;
+
+/**
+ * Whether a crate set down at a spot stands on the floor or wholly on crates
+ * that keep their place too. A crate the view packs by itself moves as the
+ * stock changes, and one stood on it would be left over a gap.
+ */
+export const restsOnPinned = (
+  { x, y, z, cx, cy }: Spot,
+  { gridX, gridY }: Pick<HoldGridState, "gridX" | "gridY">,
+  pinned: Uint8Array,
+) => {
+  if (z === 0) return true;
+
+  for (let dy = 0; dy < cy; dy++) {
+    for (let dx = 0; dx < cx; dx++) {
+      if (!pinned[x + dx + (y + dy) * gridX + (z - 1) * gridX * gridY])
+        return false;
+    }
+  }
+
+  return true;
+};
