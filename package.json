@@ -73,7 +73,7 @@
     "html2canvas": "1.4.1",
     "i18n-js": "^4.5.4",
     "leaflet": "^1.9.4",
-    "leaflet.markercluster": "^1.5.3",
+    "leaflet.markercluster": "^2.0.0",
     "lodash.debounce": "4.0.8",
     "lodash.merge": "^4.6.2",
     "nanoevents": "^10.0.0",
