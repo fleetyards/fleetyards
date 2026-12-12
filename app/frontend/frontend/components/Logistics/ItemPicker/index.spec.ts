@@ -175,7 +175,11 @@ describe("LogisticsItemPicker", () => {
             { category: "sub_type", label: "Torpedo", value: "Torpedo" },
           ]
         : [
-            { category: "sub_type", label: "Missile Rack", value: "MissileRack" },
+            {
+              category: "sub_type",
+              label: "Missile Rack",
+              value: "MissileRack",
+            },
           ]) as never);
 
     const subject = await mount();
