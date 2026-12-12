@@ -86,6 +86,26 @@ describe("stackContainers", () => {
     ).toHaveLength(6);
   });
 
+  it("stands an unlabelled load as one square stack, not a row", () => {
+    const { containers, stacks } = stackContainers([
+      { size: 8, quantity: 20 },
+      { size: 1, quantity: 10 },
+    ]);
+
+    const reach = (axis: 0 | 2) =>
+      Math.max(
+        ...containers.map((c) => c.position[axis] + c.dimensions[axis] / 2),
+      ) -
+      Math.min(
+        ...containers.map((c) => c.position[axis] - c.dimensions[axis] / 2),
+      );
+
+    expect(stacks).toEqual([]);
+    expect(containers).toHaveLength(30);
+    expect(reach(0) / reach(2)).toBeLessThanOrEqual(1.5);
+    expect(reach(2) / reach(0)).toBeLessThanOrEqual(1.5);
+  });
+
   it("has nothing to stack for an empty load", () => {
     expect(stackContainers([])).toEqual({ containers: [], stacks: [] });
   });
