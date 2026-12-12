@@ -8,6 +8,7 @@ export default {
 import {
   FeatureFlagName,
   type LoadoutSlot,
+  ModelLoadoutStateEnum,
   useModelLoadoutPreview,
   useModelLoadoutSlots,
 } from "@/services/fyApi";
@@ -37,11 +38,15 @@ type Props = {
   modelSlug: string;
   // A fitting to show; without one the ship's stock loadout is.
   slots?: LoadoutSlot[];
+  // The pose to show it in. One without a hull and ports of its own is shown
+  // flying.
+  state?: ModelLoadoutStateEnum;
   testId?: string;
 };
 
 const props = withDefaults(defineProps<Props>(), {
   slots: undefined,
+  state: ModelLoadoutStateEnum.FLIGHT,
   testId: "model-loadout-holo",
 });
 
@@ -61,7 +66,10 @@ const enableFullscreen = () => viewer.value?.enableFullscreen();
 
 defineExpose({ enableFullscreen });
 
-const { data: preview } = useModelLoadoutPreview(() => props.modelSlug);
+const { data: preview } = useModelLoadoutPreview(
+  () => props.modelSlug,
+  computed(() => ({ state: props.state })),
+);
 
 const { data: stockSlots } = useModelLoadoutSlots(() => props.modelSlug, {
   query: { enabled: () => !props.slots },

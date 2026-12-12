@@ -190,9 +190,9 @@ class DerivedCargoHoldsTest < ActiveSupport::TestCase
       hardpoint_transforms: {"ports" => [], "cargo_grids" => [
         {"name" => "hold_a", "position" => [0.0, 0.8, 0.0], "rotation" => [0.0, 0.0, 0.0, 1.0], "size" => [2.5, 2.5, 2.5]}
       ]},
-      extended_cargo_grids: [
+      extended_hardpoint_transforms: {"ports" => [], "cargo_grids" => [
         {"name" => "hold_a", "position" => [0.0, 14.5, 0.0], "rotation" => [0.0, 0.0, 0.0, 1.0], "size" => [2.5, 2.5, 2.5]}
-      ]
+      ]}
     )
 
     hold_a, = Model.find(@model.id).cargo_holds_with_placement
@@ -206,7 +206,7 @@ class DerivedCargoHoldsTest < ActiveSupport::TestCase
       hardpoint_transforms: {"ports" => [], "cargo_grids" => [
         {"name" => "hold_a", "position" => [0.0, 0.8, 0.0], "rotation" => [0.0, 0.0, 0.0, 1.0], "size" => [2.5, 2.5, 2.5]}
       ]},
-      extended_cargo_grids: []
+      extended_hardpoint_transforms: {"ports" => [], "cargo_grids" => []}
     )
 
     hold_a, = Model.find(@model.id).cargo_holds_with_placement

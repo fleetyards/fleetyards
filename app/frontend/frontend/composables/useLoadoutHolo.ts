@@ -1,4 +1,8 @@
-import { FeatureFlagName, useModelLoadoutPreview } from "@/services/fyApi";
+import {
+  FeatureFlagName,
+  ModelLoadoutStateEnum,
+  useModelLoadoutPreview,
+} from "@/services/fyApi";
 import { useFeatures } from "@/frontend/composables/useFeatures";
 import { useMobile } from "@/shared/composables/useMobile";
 import { useModelsStore } from "@/frontend/stores/models";
@@ -24,8 +28,10 @@ export const useLoadoutHolo = (
       (!mobile.value || isFeatureEnabled(FeatureFlagName.HOLO_PHONE)),
   );
 
+  // Asked as the flying holo asks, to share its answer.
   const { data: preview } = useModelLoadoutPreview(
     () => toValue(modelSlug) ?? "",
+    { state: ModelLoadoutStateEnum.FLIGHT },
     { query: { enabled } },
   );
 

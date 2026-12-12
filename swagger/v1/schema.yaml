@@ -21012,6 +21012,13 @@ paths:
       tags:
       - Models
       operationId: modelLoadoutPreview
+      parameters:
+      - name: state
+        in: query
+        schema:
+          "$ref": "#/components/schemas/ModelLoadoutStateEnum"
+        required: false
+        description: The pose to show the loadout in
       responses:
         '200':
           description: successful
@@ -51618,6 +51625,13 @@ components:
     ModelLoadoutPreview:
       type: object
       properties:
+        state:
+          "$ref": "#/components/schemas/ModelLoadoutStateEnum"
+        states:
+          type: array
+          items:
+            "$ref": "#/components/schemas/ModelLoadoutStateEnum"
+          description: The poses that have a hull and ports of their own
         holoHull:
           "$ref": "#/components/schemas/MediaFile"
         ports:
@@ -51649,6 +51663,8 @@ components:
             "$ref": "#/components/schemas/ModelLoadoutPreviewDoor"
       additionalProperties: false
       required:
+      - state
+      - states
       - ports
       - items
       - moduleHulls
@@ -52031,6 +52047,17 @@ components:
       - length
       - height
       title: ModelLoadoutPreviewServicingArea
+    ModelLoadoutStateEnum:
+      type: string
+      enum:
+      - flight
+      - extended
+      - landed
+      x-enumNames:
+      - FLIGHT
+      - EXTENDED
+      - LANDED
+      title: ModelLoadoutStateEnum
     ModelLoaner:
       type: object
       properties:

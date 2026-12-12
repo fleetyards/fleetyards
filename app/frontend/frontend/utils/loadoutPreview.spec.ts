@@ -5,6 +5,7 @@ import {
   type LoadoutSlot,
   type ModelLoadoutPreview,
   type ModelLoadoutPreviewPort,
+  ModelLoadoutStateEnum,
 } from "@/services/fyApi";
 import {
   builtInHighlights,
@@ -59,6 +60,8 @@ const holo = (scKey: string) => `https://example.com/${scKey}/holo.glb`;
 // gatling's holo, two racks that each name their missile ports alike, and a
 // relay that stays in the hull.
 const preview: ModelLoadoutPreview = {
+  state: ModelLoadoutStateEnum.FLIGHT,
+  states: [ModelLoadoutStateEnum.FLIGHT],
   ports: [
     port("hardpoint_gun_nose", {
       position: [0, -1.17, -10.59],
@@ -272,6 +275,8 @@ describe("loadoutMounts", () => {
 
   it("places a part the export never draws from its own holo", () => {
     const mounts = loadoutMounts({
+      state: ModelLoadoutStateEnum.FLIGHT,
+      states: [ModelLoadoutStateEnum.FLIGHT],
       ports: [
         port("hardpoint_shield_generator_left", {
           defaultItem: "shld_godi_s01_securehyde_scitem",
@@ -301,6 +306,8 @@ describe("loadoutMounts", () => {
 
   it("skips a port whose position is unknown", () => {
     const mounts = loadoutMounts({
+      state: ModelLoadoutStateEnum.FLIGHT,
+      states: [ModelLoadoutStateEnum.FLIGHT],
       ports: [
         port("hardpoint_radar", {
           helper: false,
@@ -620,6 +627,8 @@ describe("module hulls", () => {
   // The Galaxy: one module slot, a little above the ship's origin, and the
   // hulls of the base module it comes with and of the cargo module.
   const galaxy: ModelLoadoutPreview = {
+    state: ModelLoadoutStateEnum.FLIGHT,
+    states: [ModelLoadoutStateEnum.FLIGHT],
     ports: [
       port("hardpoint_module", {
         position: [0, 1, 0],

@@ -4,14 +4,18 @@ module V1
   module Schemas
     module Models
       module LoadoutPreview
-        # What a 3D loadout preview is put together from: the flight holo
-        # without its swappable components, and where each item port sits on it.
+        # What a 3D loadout preview is put together from: a pose's holo without
+        # its swappable components, and where each item port sits on it.
         class ModelLoadoutPreview
           include OpenapiRuby::Components::Base
 
           schema({
             type: :object,
             properties: {
+              # The pose served: the one asked for, or flight where that one has
+              # no hull and ports of its own.
+              state: ::V1::Schemas::Enums::ModelLoadoutStateEnum,
+              states: {type: :array, items: ::V1::Schemas::Enums::ModelLoadoutStateEnum, description: "The poses that have a hull and ports of their own"},
               holoHull: ::Shared::V1::Schemas::MediaFile,
               ports: {type: :array, items: ModelLoadoutPreviewPort},
               items: {type: :array, items: ModelLoadoutPreviewItem, description: "The holos of the parts the hull leaves out that its ports mount by default"},
@@ -21,7 +25,7 @@ module V1
               doors: {type: :array, items: ModelLoadoutPreviewDoor}
             },
             additionalProperties: false,
-            required: %w[ports items moduleHulls servicingAreas cargoGrids doors]
+            required: %w[state states ports items moduleHulls servicingAreas cargoGrids doors]
           })
         end
       end

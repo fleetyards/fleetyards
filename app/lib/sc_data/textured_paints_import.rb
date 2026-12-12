@@ -198,10 +198,15 @@ module ScData
       share_holos(model, variants, Model::LOADOUT_PREVIEW_ATTACHMENT_NAMES)
 
       variants.each do |variant|
-        variant.update!(hardpoint_transforms: model.hardpoint_transforms) if variant.hardpoint_transforms.nil? && model.hardpoint_transforms
-        # The doors are parts of the hull holo, so a variant shown with the base
-        # ship's hull opens the base ship's doors.
-        variant.update!(holo_doors: model.holo_doors) if variant.holo_doors.nil? && model.holo_doors
+        ["", *Model::HULL_POSES.map { |pose| "#{pose}_" }].each do |prefix|
+          transforms = :"#{prefix}hardpoint_transforms"
+          doors = :"#{prefix}holo_doors"
+
+          variant.update!(transforms => model.public_send(transforms)) if variant.public_send(transforms).nil? && model.public_send(transforms)
+          # The doors are parts of the hull holo, so a variant shown with the
+          # base ship's hull opens the base ship's doors.
+          variant.update!(doors => model.public_send(doors)) if variant.public_send(doors).nil? && model.public_send(doors)
+        end
       end
     end
 
