@@ -76,9 +76,16 @@ zh-CN:
       sub_type:
         items:
           bomb: 炸弹
+          bomb_rack: 炸弹架
           ground_vehicle_missile: 地面载具导弹
+          ground_vehicle_missile_rack: 地面载具导弹架
+          gun: 机炮
+          missile: 导弹
+          missile_rack: 导弹架
           pdc_turret: 近防炮塔
+          rocket: 火箭
           salvage_modifier_tractor_beam: 打捞牵引光束
+          torpedo: 鱼雷
       grade:
         label: "等级 %{value}"
       size:

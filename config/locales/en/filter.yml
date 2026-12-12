@@ -76,9 +76,16 @@ en:
       sub_type:
         items:
           bomb: Bomb
+          bomb_rack: Bomb Rack
           ground_vehicle_missile: Ground Vehicle Missile
+          ground_vehicle_missile_rack: Ground Vehicle Missile Rack
+          gun: Gun
+          missile: Missile
+          missile_rack: Missile Rack
           pdc_turret: PDC Turret
+          rocket: Rocket
           salvage_modifier_tractor_beam: Salvage Tractor Beam
+          torpedo: Torpedo
       grade:
         label: "Grade %{value}"
       size:

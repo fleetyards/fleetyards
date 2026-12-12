@@ -76,9 +76,16 @@ fr:
       sub_type:
         items:
           bomb: Bombe
+          bomb_rack: Râtelier à bombes
           ground_vehicle_missile: Missile de véhicule terrestre
+          ground_vehicle_missile_rack: Lance-missiles de véhicule terrestre
+          gun: Canon
+          missile: Missile
+          missile_rack: Lance-missiles
           pdc_turret: Tourelle PDC
+          rocket: Roquette
           salvage_modifier_tractor_beam: Rayon tracteur de récupération
+          torpedo: Torpille
       grade:
         label: "Grade %{value}"
       size:
