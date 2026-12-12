@@ -69,7 +69,7 @@ module KeyedSlug
   end
 
   private def slug_base_shared?
-    self.class.where(name:).where.not(id:).exists?
+    self.class.with_name_source.where(self.class.name_sql.eq(name)).where.not(id:).exists?
   end
 
   private def slug_taken?

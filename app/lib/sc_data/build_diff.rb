@@ -243,7 +243,8 @@ module ScData
     # know that. All of them are read once.
     private def craftable_name(row)
       @craftable_names ||= Hash.new do |names, type|
-        names[type] = type.constantize.pluck(:id, :name).to_h
+        klass = type.constantize
+        names[type] = klass.with_name_source.pluck(:id, klass.name_sql).to_h
       end
 
       @craftable_names[row.craftable_type][row.craftable_id]

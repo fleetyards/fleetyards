@@ -6,6 +6,21 @@ class ApplicationRecord < ActiveRecord::Base
   include SlugConcern
   extend PageSizes::Declarable
 
+  # Where a row's name is read from. A catalogue whose name has moved onto its
+  # builds reads it from the build `with_facts` joins; everything else from
+  # its own column.
+  def self.with_name_source
+    name_on_builds? ? with_facts(false) : all
+  end
+
+  def self.name_sql
+    name_on_builds? ? fact_sql(:name) : arel_table[:name]
+  end
+
+  def self.name_on_builds?
+    ignored_columns.include?("name")
+  end
+
   def self.human_enum_name(enum_name, enum_value)
     return if enum_value.blank?
 

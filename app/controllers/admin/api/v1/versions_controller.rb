@@ -97,12 +97,7 @@ module Admin
             klass = item_type.constantize
             scope = klass.where(id: rows.map(&:item_id))
             name = FEED_NAME_COLUMN.fetch(item_type, :name)
-
-            # Equipment names live on its builds rather than on the row.
-            if klass.ignored_columns.include?(name.to_s)
-              scope = scope.with_facts(false)
-              name = klass.fact_sql(name)
-            end
+            scope, name = [scope.with_name_source, klass.name_sql] if name == :name
 
             scope.pluck(:id, name).each { |id, label| names[[item_type, id]] = label }
           end

@@ -325,7 +325,7 @@ module Frontend
     end
 
     private def render_catalogue_compare(scope, kind:, title:, default:, vs:)
-      records = scope.order(name: :asc).limit(CompareImage::MAX_SHARE_MODELS).to_a
+      records = scope.with_name_source.order(scope.klass.name_sql.asc).limit(CompareImage::MAX_SHARE_MODELS).to_a
       @title = title
       @description = default
       @og_type = "article"
