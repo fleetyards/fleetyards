@@ -2,6 +2,30 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.84.0](https://github.com/fleetyards/fleetyards/compare/v9.83.0...v9.84.0) (2026-12-12)
+
+
+### Features
+
+* **cargo-grids:** load a ship's inventory as what it is ([#6708](https://github.com/fleetyards/fleetyards/issues/6708)) ([357b5ad](https://github.com/fleetyards/fleetyards/commit/357b5ad82f6bb6afb54056dbd234300afad4ba0e))
+* **holo:** prepare the loadout holo for the landed and extended poses ([#6731](https://github.com/fleetyards/fleetyards/issues/6731)) ([0618d1e](https://github.com/fleetyards/fleetyards/commit/0618d1e0dae0852210ac9fa32552cac2067c5299))
+* **logistics:** show an inventory's contents in a 3D view ([#6728](https://github.com/fleetyards/fleetyards/issues/6728)) ([cc61894](https://github.com/fleetyards/fleetyards/commit/cc61894a38d97445a80856c0d98d96b500a59d0c))
+* **raffles:** draw the winner on the raffle page ([#6711](https://github.com/fleetyards/fleetyards/issues/6711)) ([e939523](https://github.com/fleetyards/fleetyards/commit/e939523060922878d9fa6318fdea3dcad6427898))
+* **ship-detail:** open a ship's page out of its card ([#6709](https://github.com/fleetyards/fleetyards/issues/6709)) ([0e05b8d](https://github.com/fleetyards/fleetyards/commit/0e05b8ded3c0b90eb9c8e4464b69d69b0c742bd5))
+* **starmap:** fly the planned route on the map ([#6707](https://github.com/fleetyards/fleetyards/issues/6707)) ([7653983](https://github.com/fleetyards/fleetyards/commit/7653983e0f875196d887973a5fdf9ccdb8b58bec))
+* **tools:** remember filters and save them by name ([#6705](https://github.com/fleetyards/fleetyards/issues/6705)) ([3703fd1](https://github.com/fleetyards/fleetyards/commit/3703fd1671a52b98697d963a6b6cd0682dc028bb))
+
+
+### Bug Fixes
+
+* **holo:** stop the loadout holos drawing every frame ([#6730](https://github.com/fleetyards/fleetyards/issues/6730)) ([72b89af](https://github.com/fleetyards/fleetyards/commit/72b89afe8b552c93820c21e3b6011a1eaa3e4d78))
+* **transitions:** fade pages in and glide cards as lists change ([#6706](https://github.com/fleetyards/fleetyards/issues/6706)) ([00305bc](https://github.com/fleetyards/fleetyards/commit/00305bc316b21859a5ccf10fda8304b2cd2fe4dd))
+
+
+### Chores
+
+* **sidekiq:** check for sc_data builds in production only ([9d6e194](https://github.com/fleetyards/fleetyards/commit/9d6e1942b5a7d0bd16f72d6140e451ccc2fefae3))
+
 ## [9.83.0](https://github.com/fleetyards/fleetyards/compare/v9.82.0...v9.83.0) (2026-12-11)
 
 
