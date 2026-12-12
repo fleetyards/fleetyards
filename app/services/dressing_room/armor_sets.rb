@@ -156,8 +156,8 @@ module DressingRoom
 
       ::Equipment.visible
         .where(::Equipment.fact_sql(:equipment_type).eq("armor"))
-        .where(::Equipment.fact_sql(:slot).in(SLOT_WORDS.keys.map { |slot| ::Equipment.slots[slot] }))
-        .includes(:manufacturer, ::ItemViews::DISPLAY_IMAGE_PRELOAD)
+        .where(::Equipment.fact_sql(:slot).in(SLOT_WORDS.keys.map { |slot| ::EquipmentBuild.slots[slot] }))
+        .includes(::Equipment.facts_preload(retired: false), ::ItemViews::DISPLAY_IMAGE_PRELOAD)
         .select("equipment.*", "equipment_facts.name AS fact_name", "equipment_facts.slot AS fact_slot",
           "equipment_facts.item_type AS fact_item_type", "equipment.id IN (#{rigged.to_sql}) AS rigged")
         .filter_map { |record| piece(record) }
@@ -165,7 +165,7 @@ module DressingRoom
 
     private def piece(record)
       name = record.fact_name.to_s.gsub(/[[:space:]]+/, " ").strip
-      slot = ::Equipment.slots.key(record.fact_slot)
+      slot = ::EquipmentBuild.slots.key(record.fact_slot)
       set_name = name.gsub(SLOT_WORD, "").strip
 
       return if set_name == name || set_name.blank?

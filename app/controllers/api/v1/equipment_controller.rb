@@ -29,7 +29,7 @@ module Api
         # already leaves out what that build does not describe.
         current_only = current_version
         @q = Equipment.visible(current_only)
-          .includes(:manufacturer, *fact_builds(current_only), ItemViews::DISPLAY_IMAGE_PRELOAD, item_prices: ItemPrice::SHOP_LINK)
+          .includes(Equipment.facts_preload(retired: !current_only?(current_only)), ItemViews::DISPLAY_IMAGE_PRELOAD, item_prices: ItemPrice::SHOP_LINK)
           .ransack(equipment_query_params)
 
         @equipment = @q.result
@@ -44,7 +44,7 @@ module Api
       # entry.
       def show
         @equipment = Equipment.visible(false)
-          .includes(:manufacturer, item_prices: ItemPrice::SHOP_LINK)
+          .includes(Equipment.facts_preload, item_prices: ItemPrice::SHOP_LINK)
           .find_by!(slug: params[:slug].to_s.downcase)
       end
 
@@ -55,7 +55,7 @@ module Api
 
         @versions = if equipment.family_key.present?
           Equipment.visible.where(family_key: equipment.family_key).where.not(id: equipment.id)
-            .includes(:manufacturer, :build, item_prices: ItemPrice::SHOP_LINK)
+            .includes(Equipment.facts_preload(retired: false), item_prices: ItemPrice::SHOP_LINK)
             .order(Equipment.fact_sql(:name).asc)
         else
           Equipment.none
@@ -72,7 +72,7 @@ module Api
         # read against every build too rather than only the one we are on.
         listed = Equipment.visible(!equipment.retired?).select(:id)
         fits = build ? build.attachments.where(attachment_id: listed) : EquipmentAttachment.none
-        fits = fits.includes(attachment: [:manufacturer, :build, {item_prices: ItemPrice::SHOP_LINK}]).to_a
+        fits = fits.includes(attachment: [Equipment.facts_preload(retired: false), {item_prices: ItemPrice::SHOP_LINK}]).to_a
 
         # The name breaks ties: every port outside PORT_ORDER shares a position,
         # and neither the query nor `sort_by` keeps an order among them.
@@ -93,7 +93,7 @@ module Api
           .select(:equipment_id)
 
         weapons = Equipment.visible.where(id: weapon_ids)
-          .includes(:manufacturer, :build, item_prices: ItemPrice::SHOP_LINK)
+          .includes(Equipment.facts_preload(retired: false), item_prices: ItemPrice::SHOP_LINK)
           .order(Equipment.fact_sql(:name).asc)
 
         @weapons = weapons.group_by { |weapon| weapon.family_key || weapon.id }.map do |family_key, family|
@@ -118,10 +118,8 @@ module Api
         equipment_query_params.delete(:current_version) { true }
       end
 
-      # Every row the default list shows has a build we are on, so `facts` never
-      # reaches `last_build` there and preloading it would be a wasted query.
-      private def fact_builds(current_only)
-        ActiveModel::Type::Boolean.new.cast(current_only) ? [:build] : %i[build last_build]
+      private def current_only?(current_only)
+        ActiveModel::Type::Boolean.new.cast(current_only)
       end
 
       # `nameCont` matched the slug as well while `name` was aliased to

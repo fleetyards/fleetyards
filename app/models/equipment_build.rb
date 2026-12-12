@@ -28,16 +28,6 @@ class EquipmentBuild < ApplicationRecord
     backpack_compatibility volume volume_dimensions fit inventory stats alpha_damage dps
   ].freeze
 
-  # The facts Equipment reads through its build. `hidden` is held back from the
-  # readers because nothing reads it -- `visible` and the `hidden_eq` filter go
-  # through `Equipment.fact_sql`, which resolves it the same way.
-  #
-  # `manufacturer_id` is held back because `belongs_to :manufacturer` reads the
-  # column, and the public filter traverses that association. Splitting the two
-  # would let a filter and a displayed manufacturer disagree, so they move
-  # together, later.
-  READ_THROUGH = (FACTS - %i[manufacturer_id hidden]).freeze
-
   # The facts Equipment filters and sorts by. One list, so a ransacker and the
   # fallback join's column list cannot drift apart. The free-text and jsonb facts
   # are left out: nothing filters on them, and each one widens the fallback
@@ -49,9 +39,7 @@ class EquipmentBuild < ApplicationRecord
     g_force_tolerance volume alpha_damage dps
   ].freeze
 
-  # The same enums Equipment declares, because a build row holding `0` has to
-  # read as `undersuit` here too. Without them, moving the readers over turns
-  # every enum-backed fact back into a raw integer.
+  # The integers the slot and compatibility columns store, by name.
   enum :slot,
     {
       undersuit: 0, arms: 1, helmet: 2, torso: 3, legs: 4, footwear: 5, hat: 6, gloves: 7,
@@ -63,6 +51,7 @@ class EquipmentBuild < ApplicationRecord
 
   enum :backpack_compatibility, {all: 0, light_medium: 1, light: 2}, suffix: true
 
+  validates :name, presence: true
   validates :environment, presence: true
   validates :version, presence: true
   validates :equipment_id, uniqueness: {scope: [:environment, :version]}

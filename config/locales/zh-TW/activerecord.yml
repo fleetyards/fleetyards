@@ -315,6 +315,7 @@ zh-TW:
         markdown_image_limit_reached: "你在過去 24 小時內已上傳 %{count} 張圖片。請稍後再試。"
         announcement_limit_reached: "你的艦隊已有 %{count} 則公告。請先刪除一則再發布新的。"
         already_passed: "已經過去"
+        not_in_current_build: "此物品已不在目前提供的遊戲版本中，因此無法編輯其遊戲資料。"
         blank: 不能為空
         record_invalid: 無效資料
         not_a_usdz: 必須是 USDZ 檔案

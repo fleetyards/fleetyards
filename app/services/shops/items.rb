@@ -69,8 +69,16 @@ module Shops
 
     # For the page being shown, not every match.
     def self.preload_manufacturers(rows)
-      rows.map(&:item).select { |item| item.class.reflect_on_association(:manufacturer) }.group_by(&:class).each_value do |items|
-        ActiveRecord::Associations::Preloader.new(records: items, associations: :manufacturer).call
+      rows.map(&:item).group_by(&:class).each do |klass, items|
+        # Equipment reads its manufacturer off its build.
+        associations = if klass.respond_to?(:facts_preload)
+          klass.facts_preload
+        elsif klass.reflect_on_association(:manufacturer)
+          :manufacturer
+        end
+        next if associations.nil?
+
+        ActiveRecord::Associations::Preloader.new(records: items, associations:).call
       end
     end
 

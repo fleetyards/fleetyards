@@ -164,6 +164,10 @@ module ScData
       # after a load rather than during it, so a build being written is never a
       # candidate for pruning.
       #
+      # A record's newest build is never pruned, however old: once the export
+      # drops an item, that build is all that still names it for the
+      # references that outlive it.
+      #
       # Deleted rather than destroyed: these rows describe a build, nothing hangs
       # off them, and a load writes thousands at a time.
       def prune_builds(build_class)
@@ -173,7 +177,10 @@ module ScData
         # has nothing loaded either, and must not have its history swept.
         return 0 if retained.blank?
 
-        build_class.where(environment: sc_environment).where.not(version: retained).delete_all
+        build_class.where(environment: sc_environment)
+          .where.not(version: retained)
+          .where.not(id: build_class.newest(source).select(:id))
+          .delete_all
       end
 
       # Validations and callbacks are skipped on purpose where this is used: it

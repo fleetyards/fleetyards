@@ -9,7 +9,7 @@ class OutfitStoredItem < ApplicationRecord
   belongs_to :outfit, inverse_of: :stored_items
   belongs_to :equipment
 
-  enum :holder, Equipment.slots.slice(*HOLDER_SLOTS), validate: true
+  enum :holder, EquipmentBuild.slots.slice(*HOLDER_SLOTS), validate: true
 
   validates :quantity, numericality: {only_integer: true, greater_than: 0, less_than_or_equal_to: MAX_QUANTITY}
 end

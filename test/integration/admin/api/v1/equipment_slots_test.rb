@@ -37,7 +37,7 @@ class Admin::Api::V1::EquipmentSlotsTest < ActionDispatch::IntegrationTest
     assert_api_response :get, 200 do
       values = parsed_body.map { |filter| filter["value"] }
 
-      assert_equal Equipment.slots.keys, values
+      assert_equal EquipmentBuild.slots.keys, values
       assert(parsed_body.all? { |filter| filter["label"].present? })
       assert(parsed_body.all? { |filter| filter["category"] == "slot" })
     end
@@ -49,7 +49,7 @@ class Admin::Api::V1::EquipmentSlotsTest < ActionDispatch::IntegrationTest
     sign_in @user
 
     assert_api_response :get, 200 do
-      assert_equal Equipment.slots.count, parsed_body.count
+      assert_equal EquipmentBuild.slots.count, parsed_body.count
     end
   end
 

@@ -10,6 +10,10 @@ module ScData
 
       setup do
         Equipment.delete_all
+
+        # The facts are read off the build of the environment being served, and
+        # the fixture tree loads into an environment of its own.
+        ScData::Current.source = fixture_source
       end
 
       # The parsed files are the parser's output and the loader's input, so the
@@ -163,7 +167,7 @@ module ScData
         assert_equal "Behring", Equipment.find_by(sc_key: "behr_rifle_ballistic_01").manufacturer&.name
       end
 
-      test "#all writes a gun's stats and its best alpha and DPS to the row and the build" do
+      test "#all writes a gun's stats and its best alpha and DPS to the build" do
         curated.all
 
         rifle = Equipment.find_by(sc_key: "behr_rifle_ballistic_01")
@@ -268,17 +272,17 @@ module ScData
 
       # That the export measures its gear is asserted above, on the real tree.
       # What is left for a load is carrying both halves of the measurement onto
-      # the row.
-      test "#all persists the volume onto the record" do
+      # the build.
+      test "#all persists the volume onto the build" do
         curated.all
 
-        measured = Equipment.current_version(true, fixture_source).where.not(volume: nil)
+        measured = Equipment.with_facts(true, fixture_source).where(Equipment.fact_sql(:volume).not_eq(nil))
 
         # Every record but the unmeasured placeholder, which has to reach the row
         # as unknown rather than as the almost-nothing the export states.
         assert_equal Equipment.count - 1, measured.count
         assert_equal measured.count,
-          Equipment.current_version(true, fixture_source).where.not(volume_dimensions: nil).count
+          EquipmentBuild.current(fixture_source).where.not(volume_dimensions: nil).count
 
         assert_nil Equipment.find_by(sc_key: "behr_ltp_kinetic_01").volume
 

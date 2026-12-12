@@ -20,7 +20,8 @@ class NewestBuildTest < ActiveSupport::TestCase
 
   # What a build cannot be saved without, beyond its environment and version.
   BUILD_ATTRIBUTES = {
-    Deposit => {category: "ship", setting: "surface"}
+    Deposit => {category: "ship", setting: "surface"},
+    Equipment => {name: "Rifle"}
   }.freeze
 
   CATALOGUES.each do |catalogue, make|

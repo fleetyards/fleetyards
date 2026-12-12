@@ -76,7 +76,8 @@ module HangarPledgeItems
       end
 
       def initialize
-        entries = Equipment.where.not(name: nil).order(:name, :id).pluck(:name, :id).uniq(&:first)
+        name = Equipment.fact_sql(:name)
+        entries = Equipment.with_facts(false).where(name.not_eq(nil)).order(name, :id).pluck(name, :id).uniq(&:first)
         @ids = entries.map(&:last)
         @names = entries.map { |name, _id| self.class.words(name) }
         @by_word = Hash.new { |hash, word| hash[word] = [] }

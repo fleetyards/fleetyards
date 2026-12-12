@@ -1,36 +1,46 @@
 # frozen_string_literal: true
 
+DEFAULT_EQUIPMENT_FACTS = {
+  equipment_type: "weapon",
+  item_type: "assault_rifle",
+  weapon_class: "ballistic",
+  sub_type: "Medium",
+  size: "2",
+  hidden: false
+}.freeze
+
 FactoryBot.define do
   factory :equipment do
-    sequence(:name) { |n| "#{Faker::Company.name} Rifle #{n}" }
     sequence(:sc_key) { |n| "test_rifle_ballistic_#{n}" }
-    equipment_type { "weapon" }
-    item_type { "assault_rifle" }
-    weapon_class { "ballistic" }
-    sub_type { "Medium" }
-    size { "2" }
-    hidden { false }
     version { ScData::Source.version }
 
-    transient { with_build { true } }
+    # The facts live on the build, so they are handed to the build below rather
+    # than set on the row.
+    transient do
+      with_build { true }
 
-    # A build describing the item, mirroring what the backfill did for the rows
-    # already in the table. Keyed on the row's own version, so
-    # `create(:equipment, version: <older>)` is retired here too.
+      EquipmentBuild::FACTS.excluding(:name, *DEFAULT_EQUIPMENT_FACTS.keys).each { |fact| add_attribute(fact) { nil } }
+      DEFAULT_EQUIPMENT_FACTS.each { |fact, value| add_attribute(fact) { value } }
+      sequence(:name) { |n| "#{Faker::Company.name} Rifle #{n}" }
+      manufacturer { nil }
+    end
+
+    # A build describing the item, mirroring what a load leaves behind. Keyed on
+    # the row's own version, so `create(:equipment, version: <older>)` is retired
+    # here too.
     after(:create) do |equipment, evaluator|
       next unless evaluator.with_build
       next if equipment.version.blank?
 
-      equipment.builds.create!(
-        environment: ScData::Source.environment,
-        version: equipment.version,
-        **equipment.attributes.symbolize_keys.slice(*EquipmentBuild::FACTS)
-      )
+      facts = EquipmentBuild::FACTS.index_with { |fact| evaluator.public_send(fact) }
+      facts[:manufacturer_id] = evaluator.manufacturer.id if evaluator.manufacturer
 
-      # Validating the row consulted a fact reader, which cached the build as it
-      # was then -- absent. Dropped so the record behaves like a freshly loaded one.
+      equipment.builds.create!(environment: ScData::Source.environment, version: equipment.version, **facts)
+
+      # Saved again for the slug, which is made from the name the build now has.
       equipment.association(:build).reset
       equipment.association(:last_build).reset
+      equipment.save!
     end
 
     # For tests that manage builds themselves and would otherwise collide with

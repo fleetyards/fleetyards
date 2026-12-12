@@ -36,7 +36,7 @@ class Manufacturer < ApplicationRecord
     dependent: :nullify
   has_many :components,
     dependent: :nullify
-  has_many :equipment,
+  has_many :equipment_builds,
     dependent: :nullify
   has_many :model_modules,
     dependent: :nullify

@@ -49,20 +49,20 @@ class BlueprintStatBasesTest < ActiveSupport::TestCase
   end
 
   test "reads a column off equipment" do
-    equipment = build(:equipment, damage_reduction: 30)
+    equipment = create(:equipment, damage_reduction: 30)
 
     assert_in_delta 30.0, BlueprintStatBases.new(equipment).for("gpp_armor_damagemitigation")
   end
 
   # Armour states its band as one rendered string rather than as two columns.
   test "reads a weapon's best shot for a damage modifier" do
-    equipment = build(:equipment, alpha_damage: 12)
+    equipment = create(:equipment, alpha_damage: 12)
 
     assert_in_delta 12.0, BlueprintStatBases.new(equipment).for("gpp_weapon_damage")
   end
 
   test "splits armour's temperature band into its two ends" do
-    equipment = build(:equipment, temperature_rating: "-56 / 86 °C")
+    equipment = create(:equipment, temperature_rating: "-56 / 86 °C")
     bases = BlueprintStatBases.new(equipment)
 
     assert_in_delta(-56.0, bases.for("gpp_armor_temperaturemin"))
@@ -71,13 +71,13 @@ class BlueprintStatBasesTest < ActiveSupport::TestCase
 
   # 15 of the 850 bands in the build omit the degree sign.
   test "splits a temperature band written without a degree sign" do
-    equipment = build(:equipment, temperature_rating: "-61 / 91 C")
+    equipment = create(:equipment, temperature_rating: "-61 / 91 C")
 
     assert_in_delta 91.0, BlueprintStatBases.new(equipment).for("gpp_armor_temperaturemax")
   end
 
   test "says nothing for a band it cannot read" do
-    equipment = build(:equipment, temperature_rating: "chilly")
+    equipment = create(:equipment, temperature_rating: "chilly")
 
     assert_nil BlueprintStatBases.new(equipment).for("gpp_armor_temperaturemin")
   end

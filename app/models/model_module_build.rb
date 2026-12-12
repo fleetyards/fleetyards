@@ -10,6 +10,8 @@
 # offered under live as well, with an empty loadout, because its slots carry
 # `HardpointBuild` rows for ptu and not for live.
 class ModelModuleBuild < ApplicationRecord
+  include NewestBuild
+
   belongs_to :model_module
 
   # Everything a build says, as opposed to what identifies or curates the
@@ -57,6 +59,8 @@ class ModelModuleBuild < ApplicationRecord
   scope :for_source, ->(source = ::ScData::Source.current) {
     where(environment: source.environment)
   }
+
+  newest_build_of :model_module
 
   # The one build the environment is on.
   scope :current, ->(source = ::ScData::Source.current) {

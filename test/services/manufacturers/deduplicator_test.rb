@@ -470,8 +470,10 @@ module Manufacturers
         Manufacturer.connection.columns(table).any? { |column| column.name == "manufacturer_id" }
       end
 
+      deduplicator = ::Manufacturers::Deduplicator
+
       assert_equal referencing.sort,
-        ::Manufacturers::Deduplicator::ASSOCIATED_MODELS.map(&:table_name).sort
+        (deduplicator::ASSOCIATED_MODELS + deduplicator::RETIRED_COLUMN_MODELS).map(&:table_name).sort
     end
 
     # Nothing here is undoable once committed, and the phases feed each other, so

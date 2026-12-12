@@ -123,7 +123,7 @@ module Overlay
 
     private def equipment
       Equipment.visible(true, source)
-        .includes(:manufacturer, ItemViews::DISPLAY_IMAGE_PRELOAD)
+        .includes(Equipment.facts_preload(retired: false), ItemViews::DISPLAY_IMAGE_PRELOAD)
         .find_each.map do |equipment|
           payload = render("api/v1/equipment/equipment", equipment:, extended: true)
 

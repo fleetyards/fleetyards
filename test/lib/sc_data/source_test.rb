@@ -84,7 +84,7 @@ class ScData::SourceTest < ActiveSupport::TestCase
 
     assert_empty ScData::Source.available
 
-    create(:equipment, :without_build).builds.create!(environment: "ptu", version: "1.1.0")
+    create(:equipment, :without_build).builds.create!(environment: "ptu", version: "1.1.0", name: "Rifle")
 
     assert_equal ["ptu"], ScData::Source.available.map(&:environment)
   end

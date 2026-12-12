@@ -88,10 +88,10 @@ class Admin::Api::V1::VersionsRecentTest < ActionDispatch::IntegrationTest
   # edit was recorded nowhere at all.
   test "GET /versions/recent lists an equipment edit under its own name" do
     admin = create(:admin_user, super_admin: true)
-    equipment = create(:equipment, name: "Before")
+    equipment = create(:equipment, name: "Rifle", sc_ref: "before")
 
     equipment.author_id = admin.id
-    equipment.update!(name: "After")
+    equipment.update!(sc_ref: "after")
 
     sign_in admin
 
@@ -100,7 +100,7 @@ class Admin::Api::V1::VersionsRecentTest < ActionDispatch::IntegrationTest
     item = response.parsed_body["items"].first
 
     assert_equal "Equipment", item["itemType"]
-    assert_equal "After", item["itemName"]
+    assert_equal "Rifle", item["itemName"]
     assert_equal admin.username, item["author"]["username"]
   end
 

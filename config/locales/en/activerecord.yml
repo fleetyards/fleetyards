@@ -319,6 +319,7 @@ en:
         markdown_image_limit_reached: "You have uploaded %{count} images in the last 24 hours. Please try again later."
         announcement_limit_reached: "Your fleet already has %{count} announcements up. Remove one before posting another."
         already_passed: "has already passed"
+        not_in_current_build: "This item is no longer in the game build being served, so its game facts cannot be edited."
       models:
         admin_api_token:
           attributes:
