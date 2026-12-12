@@ -133,7 +133,7 @@ module InventoryLedgerEntry
   def self.volume_of(item)
     case item
     when ::Equipment then item.volume&.to_f
-    when ::Component then item.cargo_volume
+    when ::Component then item.hold_volume
     when ::Commodity then item.piece_volume&.to_f
     end&.then { |volume| volume if volume.positive? }
   end

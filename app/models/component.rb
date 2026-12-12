@@ -298,6 +298,14 @@ class Component < ApplicationRecord
     size ? CONTAINER_CELLS[size] : [(volume / 4).ceil, 2, 2]
   end
 
+  # What it takes up in a hold, in SCU: the volume the game gives it, or else
+  # the cells its measured box stands on. Most parts carry no volume at all,
+  # and an inventory left them out of its 3D view as though nothing knew their
+  # size.
+  def hold_volume
+    cargo_volume || measured_cells&.reduce(:*)&.to_f
+  end
+
   # In SCU. One microSCU is what the game leaves on an item nobody measured.
   def cargo_volume
     micro_scu = inventory_consumption.try(:[], "micro_scu").to_f
