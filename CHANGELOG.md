@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.86.0](https://github.com/fleetyards/fleetyards/compare/v9.85.1...v9.86.0) (2026-12-12)
+
+
+### Features
+
+* **inventories:** place crates by hand in an inventory's 3D view ([#6742](https://github.com/fleetyards/fleetyards/issues/6742)) ([6c29e4e](https://github.com/fleetyards/fleetyards/commit/6c29e4e789c2a34e3f3ac3fd47c10f7f727b7cd9))
+
+
+### Bug Fixes
+
+* **cargo-grids:** stand containers without a hold in one square stack, not a row ([#6743](https://github.com/fleetyards/fleetyards/issues/6743)) ([49364ae](https://github.com/fleetyards/fleetyards/commit/49364aeb82776e3727ecc94b7407404fc52c0fb1))
+
+
+### Refactorings
+
+* **equipment:** read every fact and the manufacturer off the build ([#6741](https://github.com/fleetyards/fleetyards/issues/6741)) ([1b7084d](https://github.com/fleetyards/fleetyards/commit/1b7084d97bd89059da7de0be7883f0d152af0455))
+
 ## [9.85.1](https://github.com/fleetyards/fleetyards/compare/v9.85.0...v9.85.1) (2026-12-12)
 
 
