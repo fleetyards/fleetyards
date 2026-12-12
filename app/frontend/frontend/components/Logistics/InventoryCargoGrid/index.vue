@@ -38,8 +38,8 @@ type Props = {
   // in metres, which its goods are packed into like a hold.
   capacityScu?: number | null;
   dimensions?: { x: number; y: number; z: number } | null;
-  // Stores where the player stood the crates; without it they cannot be
-  // moved by hand.
+  // Stores where the player stood the crates and resolves once the records
+  // show it; without it they cannot be moved by hand.
   save?: (layout: InventoryStockLayoutInput) => Promise<unknown>;
 };
 
