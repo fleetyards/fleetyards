@@ -15,7 +15,7 @@ module Admin
           # The fallback join, not the current one: an admin list has to show a
           # commodity the export dropped.
           @q = authorized_scope(Commodity.with_facts(false))
-            .includes(:item_prices, :refines_into, :build, :last_build)
+            .includes(:item_prices, {refines_into: :build}, :build, :last_build)
             .ransack(commodity_query_params)
 
           @commodities = @q.result
