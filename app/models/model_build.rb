@@ -7,6 +7,8 @@
 # curated, everything the RSI ship matrix supplies, and everything that
 # identifies the model stays on Model.
 class ModelBuild < ApplicationRecord
+  include NewestBuild
+
   belongs_to :model
 
   # Everything a build says about a model's mechanics.
@@ -91,6 +93,8 @@ class ModelBuild < ApplicationRecord
   scope :for_source, ->(source = ::ScData::Source.current) {
     where(environment: source.environment)
   }
+
+  newest_build_of :model
 
   # The one build the environment is on. `ScData::Source` names the version
   # exactly, so this needs no ordering or subselect.

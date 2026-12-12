@@ -2,6 +2,8 @@
 
 # What one build of the game says about an ore.
 class OreBuild < ApplicationRecord
+  include NewestBuild
+
   belongs_to :ore
 
   FACTS = %i[
@@ -16,6 +18,8 @@ class OreBuild < ApplicationRecord
   scope :for_source, ->(source = ::ScData::Source.current) {
     where(environment: source.environment)
   }
+
+  newest_build_of :ore
 
   scope :current, ->(source = ::ScData::Source.current) {
     where(environment: source.environment, version: source.version)

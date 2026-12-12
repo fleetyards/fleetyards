@@ -3,6 +3,8 @@
 # What one build of the game says about a kind of rock: the ores it holds and
 # where it spawns.
 class DepositBuild < ApplicationRecord
+  include NewestBuild
+
   belongs_to :deposit
 
   has_many :deposit_ores,
@@ -30,6 +32,8 @@ class DepositBuild < ApplicationRecord
   scope :for_source, ->(source = ::ScData::Source.current) {
     where(environment: source.environment)
   }
+
+  newest_build_of :deposit
 
   scope :current, ->(source = ::ScData::Source.current) {
     where(environment: source.environment, version: source.version)
