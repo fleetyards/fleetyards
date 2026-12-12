@@ -2,6 +2,8 @@ import {
   CARGO_SIZES,
   CargoItemKindsEnum,
   CargoSetModesEnum,
+  cargoItemKey,
+  type CargoItem,
   type CargoSet,
 } from "./cargoSets";
 
@@ -14,7 +16,12 @@ export type CargoStock = {
   item?: { type?: string; slug?: string | null } | null;
 };
 
-const itemKind = ({ category, netQuantity, volumeScu, item }: CargoStock) => {
+const itemKind = ({
+  category,
+  netQuantity,
+  volumeScu,
+  item,
+}: CargoStock): CargoItemKindsEnum | undefined => {
   if (!item?.slug || !volumeScu || netQuantity < 1) return undefined;
   if (item.type === "Component") return CargoItemKindsEnum.COMPONENT;
 
@@ -27,6 +34,14 @@ const itemKind = ({ category, netQuantity, volumeScu, item }: CargoStock) => {
   }
 
   return undefined;
+};
+
+// The row as a thing that stands on the grid as itself, where it is one.
+export const stockItem = (row: CargoStock): CargoItem | undefined => {
+  const kind = itemKind(row);
+  const slug = row.item?.slug;
+
+  return kind && slug ? { kind, slug } : undefined;
 };
 
 // What a ship carries as a load: components and storage containers as
@@ -44,13 +59,13 @@ export const setsFromStock = (
 
   for (const row of stock) {
     const slug = row.item?.slug;
-    const kind = itemKind(row);
+    const item = stockItem(row);
 
-    if (kind && slug) {
-      const key = `${kind}/${slug}`;
+    if (item) {
+      const key = cargoItemKey(item);
       const quantity = Math.floor(row.netQuantity);
       things.set(key, {
-        item: { kind, slug },
+        item,
         mode: CargoSetModesEnum.COUNT,
         quantity: (things.get(key)?.quantity ?? 0) + quantity,
         size: 0,
