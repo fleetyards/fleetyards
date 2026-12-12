@@ -22,6 +22,7 @@ import {
   containerColor,
   SHIP_COLORS,
 } from "./constants";
+import { placeInGrid } from "@/shared/utils/CargoContainers";
 import {
   BoxGeometry,
   EdgesGeometry,
@@ -522,89 +523,32 @@ function tryPlaceOne(
   layout: HoldLayout,
 ): boolean {
   const { gridX, gridY, gridZ, occupied, hold } = hg;
+  const spot = placeInGrid(def, gridX, gridY, gridZ, occupied);
+  if (!spot) return false;
 
-  const idx = (x: number, y: number, z: number) =>
-    x + y * gridX + z * gridX * gridY;
+  const { x: gx, y: gy, z: gz, cx, cy, cz } = spot;
 
-  // Only rotate horizontally (swap x and y), z (height) stays fixed
-  const orientations = [
-    { cx: def.x, cy: def.y, cz: def.z },
-    { cx: def.y, cy: def.x, cz: def.z },
+  // Container dims and centre in cargo space, relative to the hold's centre.
+  const dims: [number, number, number] = [
+    cx * SCU_UNIT,
+    cy * SCU_UNIT,
+    cz * SCU_UNIT,
+  ];
+  const centre: [number, number, number] = [
+    gx * SCU_UNIT + dims[0] / 2 - hold.dimensions.x / 2,
+    gy * SCU_UNIT + dims[1] / 2 - hold.dimensions.y / 2,
+    gz * SCU_UNIT + dims[2] / 2 - hold.dimensions.z / 2,
   ];
 
-  for (const orient of orientations) {
-    if (orient.cx > gridX || orient.cy > gridY || orient.cz > gridZ) continue;
+  // Cargo (x, y, z) is (x, z, y) in the scene.
+  layout.containers.push({
+    size: def.size,
+    position: [centre[0], centre[2], centre[1]],
+    dimensions: [dims[0], dims[2], dims[1]],
+    color: containerColor(def.size),
+  });
 
-    for (let gz = 0; gz <= gridZ - orient.cz; gz++) {
-      for (let gy = 0; gy <= gridY - orient.cy; gy++) {
-        for (let gx = 0; gx <= gridX - orient.cx; gx++) {
-          let fits = true;
-          for (let dz = 0; dz < orient.cz && fits; dz++) {
-            for (let dy = 0; dy < orient.cy && fits; dy++) {
-              for (let dx = 0; dx < orient.cx && fits; dx++) {
-                if (occupied[idx(gx + dx, gy + dy, gz + dz)]) {
-                  fits = false;
-                }
-              }
-            }
-          }
-
-          if (!fits) continue;
-
-          // Mark occupied
-          for (let dz = 0; dz < orient.cz; dz++) {
-            for (let dy = 0; dy < orient.cy; dy++) {
-              for (let dx = 0; dx < orient.cx; dx++) {
-                occupied[idx(gx + dx, gy + dy, gz + dz)] = 1;
-              }
-            }
-          }
-
-          const cargoX = hold.dimensions.x;
-          const cargoY = hold.dimensions.y;
-          const cargoZ = hold.dimensions.z;
-
-          // Container dims in cargo space
-          const cDimsC: [number, number, number] = [
-            orient.cx * SCU_UNIT,
-            orient.cy * SCU_UNIT,
-            orient.cz * SCU_UNIT,
-          ];
-
-          // Container center in cargo space (relative to hold origin)
-          const cPosC: [number, number, number] = [
-            gx * SCU_UNIT + cDimsC[0] / 2 - cargoX / 2,
-            gy * SCU_UNIT + cDimsC[1] / 2 - cargoY / 2,
-            gz * SCU_UNIT + cDimsC[2] / 2 - cargoZ / 2,
-          ];
-
-          // Convert cargo(x,y,z) -> 3D(x, z, y), relative to hold center
-          const containerPos: [number, number, number] = [
-            cPosC[0],
-            cPosC[2],
-            cPosC[1],
-          ];
-
-          const containerDims: [number, number, number] = [
-            cDimsC[0],
-            cDimsC[2],
-            cDimsC[1],
-          ];
-
-          layout.containers.push({
-            size: def.size,
-            position: containerPos,
-            dimensions: containerDims,
-            color: containerColor(def.size),
-          });
-
-          return true;
-        }
-      }
-    }
-  }
-
-  return false;
+  return true;
 }
 
 const groupLayouts = computed(() => packResult.value.groups);
