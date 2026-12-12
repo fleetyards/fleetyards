@@ -32,10 +32,77 @@ export type ContainerPlacement = {
   cz: number;
 };
 
+type Spot = Omit<ContainerPlacement, "size">;
+
+const cellIndex =
+  (gridX: number, gridY: number) => (x: number, y: number, z: number) =>
+    x + y * gridX + z * gridX * gridY;
+
+// Whether a container may stand at a spot: inside the grid, on nothing else,
+// and on the floor or wholly on what is below it, never with part of it over
+// a gap.
+export const spotFits = (
+  { x, y, z, cx, cy, cz }: Spot,
+  gridX: number,
+  gridY: number,
+  gridZ: number,
+  occupied: Uint8Array,
+) => {
+  if (x < 0 || y < 0 || z < 0) return false;
+  if (x + cx > gridX || y + cy > gridY || z + cz > gridZ) return false;
+
+  const idx = cellIndex(gridX, gridY);
+
+  for (let dz = 0; dz < cz; dz++) {
+    for (let dy = 0; dy < cy; dy++) {
+      for (let dx = 0; dx < cx; dx++) {
+        if (occupied[idx(x + dx, y + dy, z + dz)]) return false;
+      }
+    }
+  }
+
+  if (z === 0) return true;
+
+  for (let dy = 0; dy < cy; dy++) {
+    for (let dx = 0; dx < cx; dx++) {
+      if (!occupied[idx(x + dx, y + dy, z - 1)]) return false;
+    }
+  }
+
+  return true;
+};
+
+// Marks the cells a container takes up, or frees them again.
+export const occupy = (
+  { x, y, z, cx, cy, cz }: Spot,
+  gridX: number,
+  gridY: number,
+  occupied: Uint8Array,
+  value: 0 | 1 = 1,
+) => {
+  const idx = cellIndex(gridX, gridY);
+
+  for (let dz = 0; dz < cz; dz++) {
+    for (let dy = 0; dy < cy; dy++) {
+      for (let dx = 0; dx < cx; dx++) {
+        occupied[idx(x + dx, y + dy, z + dz)] = value;
+      }
+    }
+  }
+};
+
+// The ways a container stands on the floor: lengthwise along the grid, then
+// across it. A square one only has the one.
+export const orientationsOf = (def: (typeof CONTAINER_DEFS)[number]) =>
+  def.x === def.y
+    ? [{ cx: def.x, cy: def.y, cz: def.z }]
+    : [
+        { cx: def.x, cy: def.y, cz: def.z },
+        { cx: def.y, cy: def.x, cz: def.z },
+      ];
+
 // The first free spot for one container, lengthwise along the grid or across
-// it, marked as taken in `occupied`. Lowest layer first, whichever way round,
-// and never with part of it over a gap: a box stands on the floor or wholly on
-// what is below it.
+// it, marked as taken in `occupied`. Lowest layer first, whichever way round.
 export const placeInGrid = (
   def: (typeof CONTAINER_DEFS)[number],
   gridX: number,
@@ -43,69 +110,22 @@ export const placeInGrid = (
   gridZ: number,
   occupied: Uint8Array,
 ): ContainerPlacement | undefined => {
-  const idx = (x: number, y: number, z: number) =>
-    x + y * gridX + z * gridX * gridY;
+  const orientations = orientationsOf(def).filter(
+    ({ cx, cy, cz }) => cx <= gridX && cy <= gridY && cz <= gridZ,
+  );
 
-  const orientations = [
-    { cx: def.x, cy: def.y, cz: def.z },
-    { cx: def.y, cy: def.x, cz: def.z },
-  ].filter(({ cx, cy, cz }) => cx <= gridX && cy <= gridY && cz <= gridZ);
-
-  const free = (
-    gx: number,
-    gy: number,
-    gz: number,
-    cx: number,
-    cy: number,
-    cz: number,
-  ) => {
-    for (let dz = 0; dz < cz; dz++) {
-      for (let dy = 0; dy < cy; dy++) {
-        for (let dx = 0; dx < cx; dx++) {
-          if (occupied[idx(gx + dx, gy + dy, gz + dz)]) return false;
-        }
-      }
-    }
-
-    return true;
-  };
-
-  const supported = (
-    gx: number,
-    gy: number,
-    gz: number,
-    cx: number,
-    cy: number,
-  ) => {
-    if (gz === 0) return true;
-
-    for (let dy = 0; dy < cy; dy++) {
-      for (let dx = 0; dx < cx; dx++) {
-        if (!occupied[idx(gx + dx, gy + dy, gz - 1)]) return false;
-      }
-    }
-
-    return true;
-  };
-
-  for (let gz = 0; gz < gridZ; gz++) {
+  for (let z = 0; z < gridZ; z++) {
     for (const { cx, cy, cz } of orientations) {
-      if (gz + cz > gridZ) continue;
+      if (z + cz > gridZ) continue;
 
-      for (let gy = 0; gy <= gridY - cy; gy++) {
-        for (let gx = 0; gx <= gridX - cx; gx++) {
-          if (!supported(gx, gy, gz, cx, cy)) continue;
-          if (!free(gx, gy, gz, cx, cy, cz)) continue;
+      for (let y = 0; y <= gridY - cy; y++) {
+        for (let x = 0; x <= gridX - cx; x++) {
+          const spot = { x, y, z, cx, cy, cz };
+          if (!spotFits(spot, gridX, gridY, gridZ, occupied)) continue;
 
-          for (let dz = 0; dz < cz; dz++) {
-            for (let dy = 0; dy < cy; dy++) {
-              for (let dx = 0; dx < cx; dx++) {
-                occupied[idx(gx + dx, gy + dy, gz + dz)] = 1;
-              }
-            }
-          }
+          occupy(spot, gridX, gridY, occupied);
 
-          return { size: def.size, x: gx, y: gy, z: gz, cx, cy, cz };
+          return { size: def.size, ...spot };
         }
       }
     }
