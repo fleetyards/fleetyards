@@ -10,6 +10,10 @@ module ScData
 
       setup do
         Commodity.delete_all
+
+        # The facts live on the builds, and the fixture tree is a different
+        # build from the one the test environment is configured for.
+        ScData::Current.source = fixture_source
       end
 
       def loader
@@ -41,8 +45,8 @@ module ScData
       test "#all assigns a type to every commodity" do
         loader.all
 
-        assert_empty Commodity.where(commodity_type: nil).pluck(:name)
-        assert_empty Commodity.where.not(commodity_type: Commodity::TYPES).pluck(:commodity_type)
+        assert_empty CommodityBuild.where(commodity_type: nil).pluck(:name)
+        assert_empty CommodityBuild.where.not(commodity_type: Commodity::TYPES).pluck(:commodity_type)
       end
 
       test "#all resolves refined metals, ores and harvestables" do
@@ -206,17 +210,6 @@ module ScData
         refined = Commodity.find_by(sc_key: "items_commodities_constructionmaterials")
 
         assert_equal 3, refined.refined_from.count
-      end
-
-      test "#all keeps a commodity that already exists without an sc_key" do
-        existing = create(:commodity, name: "Gold", sc_key: nil, commodity_type: nil)
-
-        loader.all
-
-        existing.reload
-
-        assert_equal "items_commodities_gold", existing.sc_key
-        assert_equal "metal", existing.commodity_type
       end
 
       # What a build whose files failed to sync looks like from the loader's

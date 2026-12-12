@@ -32,8 +32,8 @@ module ScData
 
         assert_operator Commodity.current_version.count, :>=, 160
 
-        assert_empty Commodity.where(commodity_type: nil).pluck(:name)
-        assert_empty Commodity.where.not(commodity_type: Commodity::TYPES).pluck(:commodity_type)
+        assert_empty CommodityBuild.where(commodity_type: nil).pluck(:name)
+        assert_empty CommodityBuild.where.not(commodity_type: Commodity::TYPES).pluck(:commodity_type)
       end
 
       # The gems, the drugs, the horns and the eggs: everything the game hands a
@@ -51,10 +51,10 @@ module ScData
           items_commodities_yormandi_eye
         ]
 
-        assert_equal crafting.sort, Commodity.where(sc_key: crafting, counted: true).pluck(:sc_key).sort
+        assert_equal crafting.sort, Commodity.where(sc_key: crafting, id: CommodityBuild.where(counted: true).select(:commodity_id)).pluck(:sc_key).sort
 
-        assert_empty Commodity.where(counted: true, piece_volume: nil).pluck(:name)
-        assert_empty Commodity.where(counted: false).where.not(piece_volume: nil).pluck(:name)
+        assert_empty CommodityBuild.where(counted: true, piece_volume: nil).pluck(:name)
+        assert_empty CommodityBuild.where(counted: false).where.not(piece_volume: nil).pluck(:name)
       end
 
       # Nine harvestables you pick and eat, the vent slug, and SLAM. Named rather
@@ -66,7 +66,7 @@ module ScData
           ["Blue Bilva", "Golden Medmon", "Heart of the Woods", "Jumping Limes",
             "Lunes (Spiral Fruit)", "Oza", "Pitambu", "SLAM", "Sunset Berries",
             "Vent Slug"],
-          Commodity.where(consumable: true).order(:name).pluck(:name)
+          CommodityBuild.where(consumable: true).order(:name).pluck(:name)
         )
       end
 

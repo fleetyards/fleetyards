@@ -29,7 +29,7 @@ module Api
         def commodities
           routed = TradeRoute.between_available_terminals.select(:commodity_id)
 
-          @filters = Commodity.where(id: routed).includes(:build).sort_by(&:name).map do |commodity|
+          @filters = Commodity.where(id: routed).preload(:build, :last_build).sort_by { |commodity| commodity.name.to_s }.map do |commodity|
             Filter.new(category: "commodity", label: commodity.name, value: commodity.slug)
           end
 

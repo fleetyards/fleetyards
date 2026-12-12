@@ -1,6 +1,8 @@
 module ScData
   module Loader
     class CommoditiesLoader < ::ScData::Loader::BaseLoader
+      IDENTITY = %i[sc_key sc_ref].freeze
+
       def all
         parsed = load_items("commodities")
         loaded = tracked(parsed).filter_map { |commodity_data| one(commodity_data)&.id }
@@ -15,12 +17,16 @@ module ScData
       def one(commodity_data)
         return if commodity_data["name"].blank?
 
-        commodity = Commodity.find_by(sc_key: commodity_data["sc_key"])
-        commodity ||= Commodity.find_by(name: commodity_data["name"], sc_key: nil)
-        commodity ||= Commodity.new(sc_key: commodity_data["sc_key"])
+        commodity = Commodity.find_or_initialize_by(sc_key: commodity_data["sc_key"])
+        update_params = update_params(commodity_data)
 
-        apply(commodity, update_params(commodity_data))
-        apply_build(commodity, update_params(commodity_data).except(:sc_key, :sc_ref))
+        # `sc_key` and `sc_ref` identify the commodity, so they are the row;
+        # everything else is what this build says about it.
+        apply(commodity, update_params.slice(*IDENTITY))
+        build = apply_build(commodity, update_params.except(*IDENTITY))
+
+        # The slug is made from the name, which only the build has.
+        commodity.save! if build.saved_change_to_name?
 
         # Filled in only while empty, the same way the manufacturer logo is:
         # `store_image` is curated -- an admin uploads it -- so following the

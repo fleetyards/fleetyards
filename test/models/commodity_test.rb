@@ -9,11 +9,11 @@ class CommodityTest < ActiveSupport::TestCase
     assert_equal "agricium-ore", commodity.slug
   end
 
-  test "requires a name" do
-    commodity = build(:commodity, name: nil)
+  test "a build requires a name" do
+    build = build(:commodity_build, name: nil)
 
-    assert_not commodity.valid?
-    assert_includes commodity.errors.attribute_names, :name
+    assert_not build.valid?
+    assert_includes build.errors.attribute_names, :name
   end
 
   test "rejects a duplicate sc_key" do
@@ -175,12 +175,19 @@ class CommodityTest < ActiveSupport::TestCase
 
   # A commodity every retained build has dropped lost its last build to
   # `prune_builds`, and still has to read.
-  test "a commodity with no build at all falls back to its own columns" do
-    commodity = create(:commodity, :without_build, name: "Column Name", commodity_type: "metal", version: nil)
+  test "a commodity with no build at all has no facts" do
+    commodity = create(:commodity, :without_build)
 
-    assert_nil commodity.build
-    assert_equal "Column Name", commodity.name
-    assert_equal "metal", commodity.commodity_type
+    assert_nil commodity.reload.name
+    assert_nil commodity.commodity_type
+    assert_predicate commodity, :retired?
+  end
+
+  test "a commodity only another environment has shipped reads that environment's build" do
+    commodity = create(:commodity, :without_build)
+    create(:commodity_build, commodity:, environment: "elsewhere", name: "Preview Ore")
+
+    assert_equal "Preview Ore", commodity.reload.name
   end
 
   # Preloaded for a whole page of rows, so it has to come back as one build per
@@ -208,17 +215,48 @@ class CommodityTest < ActiveSupport::TestCase
     assert_equal "Corrected Name", commodity.reload.name
   end
 
-  test "#update_with_facts leaves a retired commodity's build alone" do
-    commodity = create(:commodity, :without_build, name: "Wrong Name")
+  test "#update_with_facts refuses a fact edit on a retired commodity" do
+    commodity = create(:commodity, :without_build)
     old = create(:commodity_build, commodity:, version: "0.0.1-live.1", name: "Old Build Name")
     # As above: without a configured build to serve, the old one below is what
     # gets served and nothing is retired.
     create(:commodity_build, commodity: create(:commodity, :without_build),
       environment: ScData::Source.environment, version: ScData::Source.version)
 
-    assert commodity.update_with_facts(name: "Corrected Name")
+    assert_not commodity.update_with_facts(name: "Corrected Name")
 
+    assert_includes commodity.errors.details[:base], {error: :not_in_current_build}
     assert_equal "Old Build Name", old.reload.name
+  end
+
+  # The admin form sends every fact on every save, so a retired commodity has to
+  # accept the ones it already has.
+  test "#update_with_facts saves a retired commodity when its facts are unchanged" do
+    commodity = create(:commodity, :without_build)
+    create(:commodity_build, commodity:, version: "0.0.1-live.1", name: "Old Build Name", commodity_type: "metal")
+    create(:commodity_build, commodity: create(:commodity, :without_build),
+      environment: ScData::Source.environment, version: ScData::Source.version)
+
+    assert commodity.reload.update_with_facts(name: "Old Build Name", commodity_type: "metal", uex_code: "FIXED")
+
+    assert_equal "FIXED", commodity.reload.uex_code
+  end
+
+  test "#update_with_facts renames the slug along with the build" do
+    commodity = create(:commodity, name: "Typo Ore")
+
+    assert commodity.update_with_facts(name: "Corrected Ore")
+
+    assert_equal "corrected-ore", commodity.reload.slug
+  end
+
+  test "#update_with_facts refuses a blank name" do
+    commodity = create(:commodity, name: "Kept")
+
+    assert_not commodity.update_with_facts(name: "")
+
+    assert_includes commodity.errors.attribute_names, :name
+    assert_equal "Kept", commodity.reload.name
   end
 
   test "filters on the name the build carries, not the column" do
@@ -250,10 +288,19 @@ class CommodityTest < ActiveSupport::TestCase
 
   # The fallback path, which is `currentVersion=false` and the admin list: a
   # commodity no build describes has to be findable by what its column says.
-  test "the fallback join finds a commodity by its column when no build describes it" do
-    commodity = create(:commodity, :without_build, name: "Column Only", version: nil)
+  # An older build's values answer for a retired commodity, the same order
+  # `#facts` picks, so the two cannot disagree.
+  test "the fallback join resolves a retired commodity to its last build" do
+    commodity = create(:commodity, :without_build)
+    create(:commodity_build, commodity:, version: "0.0.1-live.1", name: "Old Ore")
 
-    assert_includes Commodity.with_facts(false).ransack(name_cont: "Column Only").result, commodity
+    assert_includes Commodity.with_facts(false).ransack(name_cont: "Old Ore").result, commodity
+  end
+
+  test "a description filter matches the text the build carries" do
+    commodity = create(:commodity, description: "Mined in the belt")
+
+    assert_includes Commodity.with_facts.ransack(description_cont: "belt").result, commodity
   end
 
   test "the facet lists the type the build carries, not the column" do

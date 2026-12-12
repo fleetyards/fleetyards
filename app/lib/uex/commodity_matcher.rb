@@ -90,7 +90,7 @@ module Uex
     attr_reader :misses
 
     def initialize
-      commodities = Commodity.select(:id, :name, :sc_key).to_a
+      commodities = Commodity.select(:id, :sc_key).preload(:build, :last_build, :newest_build_anywhere).to_a
 
       @by_sc_key = commodities.index_by(&:sc_key)
       @by_name = commodities.index_by { |commodity| normalize(commodity.name) }

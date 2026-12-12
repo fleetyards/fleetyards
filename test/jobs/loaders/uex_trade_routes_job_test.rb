@@ -26,7 +26,7 @@ module Loaders
     end
 
     test "#perform reports the commodities it could not fetch, without an issue" do
-      gold = build(:commodity, name: "Gold", uex_id: 33)
+      gold = create(:commodity, name: "Gold", uex_id: 33)
       stub_syncer(::Uex::TerminalSyncer, terminal_result)
       stub_syncer(::Uex::TradeRouteSyncer, route_result(failed: [gold]))
       GithubIssueCreator.expects(:new).never
