@@ -61,6 +61,15 @@ export const routes: RouteRecordRaw[] = [
     },
   },
   {
+    path: "salvage/",
+    name: "salvage",
+    component: () => import("@/frontend/pages/tools/salvage.vue"),
+    meta: {
+      title: "tools.salvage",
+      backgroundImage: "bg-7",
+    },
+  },
+  {
     path: "dressing-room/",
     name: "dressing-room",
     component: () => import("@/frontend/pages/tools/dressing-room.vue"),

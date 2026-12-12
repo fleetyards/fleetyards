@@ -1818,6 +1818,16 @@
         "perPod": "per pod"
       },
       "salvageMetrics": {
+        "tileUpTo": "up to %{radius} radius",
+        "tileFractureInside": "field is %{radius}, inside its disintegration reach",
+        "tileLargerThan": "larger than %{radius}",
+        "tilePassRange": "shortest to longest hull",
+        "hullsUnit": {
+          "one": "hull",
+          "other": "hulls"
+        },
+        "shipPage": "Ship page",
+        "hullsFor": "Hulls the %{name} can work",
         "heads": "Salvage Heads",
         "largestCrate": "Largest Crate",
         "fillTime": "%{time} s per SCU to fill",
@@ -1829,7 +1839,51 @@
         "yield": "Yield",
         "yieldValue": "%{amount} SCU/m³ %{resource}",
         "alignment": "Alignment Bonus",
-        "alignmentValue": "up to %{speed}× speed · %{yield}× yield"
+        "alignmentValue": "up to %{speed}× speed · %{yield}× yield",
+        "salvagedBy": "Salvaged by",
+        "salvagedByHint": "Hull radius %{radius}. Times are one pass at the base rate, before the field is aligned.",
+        "salvagedByDisintegrate": {
+          "one": "Disintegrated whole by %{count} salvager.",
+          "other": "Disintegrated whole by %{count} salvagers."
+        },
+        "salvagedByFracture": {
+          "one": "Fractured first by %{count} salvager.",
+          "other": "Fractured first by %{count} salvagers."
+        },
+        "reachTitle": "Salvage Reach",
+        "reachSummary": "Disintegrates %{disintegrate} of %{total} hulls whole and fractures %{fracture} more.",
+        "reachSummaryWhole": "Disintegrates %{disintegrate} of %{total} hulls whole.",
+        "overviewIntro": "Pick a salvager to see every hull it can work, how long one pass takes and what it brings home is worth.",
+        "overviewHint": "A hull's radius is half its bounding-box diagonal. Times are one pass at the base rate, before the field is aligned.",
+        "openOverview": "Open in the salvage tool",
+        "search": "Find a ship",
+        "disintegrationLimit": "Disintegrate ≤ %{radius}",
+        "fractureLimit": "Fracture ≤ %{radius}",
+        "materialsTitle": "Materials",
+        "materialsHint": "Best offer per SCU at any terminal. Yields per hull follow once hull volumes are in.",
+        "materialSources": {
+          "disintegration": "Disintegration",
+          "scraping": "Hull scraping"
+        },
+        "pricePerScu": "%{price} aUEC / SCU",
+        "noBuyer": "No terminal buys it",
+        "soldAs": "Sold as %{name} after refining",
+        "whereToSell": "Where to sell",
+        "tradeRoutes": "Trade routes",
+        "hullsTitle": "Hulls",
+        "noSalvagers": "No salvage ships are listed yet.",
+        "unknownSalvager": "That ship is not one of the salvagers listed here. Pick one below.",
+        "reachLimits": "Disintegration up to %{disintegration} radius, fracture up to %{fracture}.",
+        "ship": "Ship",
+        "hullRadius": "Hull Radius",
+        "passTime": "One Pass",
+        "seconds": "%{seconds} s",
+        "minutes": "%{minutes}:%{seconds} min",
+        "actions": {
+          "disintegrate": "Disintegrate",
+          "fracture": "Fracture first",
+          "outOfReach": "Out of reach"
+        }
       },
       "refuelBoom": {
         "fuelFlowSub": "hydrogen transfer",

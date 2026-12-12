@@ -1818,6 +1818,16 @@
         "perPod": "par nacelle"
       },
       "salvageMetrics": {
+        "tileUpTo": "jusqu'à %{radius} de rayon",
+        "tileFractureInside": "champ de %{radius}, dans sa portée de désintégration",
+        "tileLargerThan": "plus de %{radius}",
+        "tilePassRange": "de la plus petite à la plus grande coque",
+        "hullsUnit": {
+          "one": "coque",
+          "other": "coques"
+        },
+        "shipPage": "Page du vaisseau",
+        "hullsFor": "Coques que le %{name} peut traiter",
         "heads": "Têtes de récupération",
         "largestCrate": "Plus grande caisse",
         "fillTime": "%{time} s par SCU pour remplir",
@@ -1829,7 +1839,51 @@
         "yield": "Rendement",
         "yieldValue": "%{amount} SCU/m³ %{resource}",
         "alignment": "Bonus d'alignement",
-        "alignmentValue": "jusqu'à %{speed}× vitesse · %{yield}× rendement"
+        "alignmentValue": "jusqu'à %{speed}× vitesse · %{yield}× rendement",
+        "salvagedBy": "Récupéré par",
+        "salvagedByHint": "Rayon de coque %{radius}. Les durées valent pour un passage au rythme de base, sans alignement du champ.",
+        "salvagedByDisintegrate": {
+          "one": "Désintégrée d'un seul tenant par %{count} vaisseau de récupération.",
+          "other": "Désintégrée d'un seul tenant par %{count} vaisseaux de récupération."
+        },
+        "salvagedByFracture": {
+          "one": "Fracturée d'abord par %{count} vaisseau de récupération.",
+          "other": "Fracturée d'abord par %{count} vaisseaux de récupération."
+        },
+        "reachTitle": "Portée de récupération",
+        "reachSummary": "Désintègre %{disintegrate} coques sur %{total} d'un seul tenant et en fracture %{fracture} de plus.",
+        "reachSummaryWhole": "Désintègre %{disintegrate} coques sur %{total} d'un seul tenant.",
+        "overviewIntro": "Choisissez un vaisseau de récupération pour voir chaque coque qu'il peut traiter, la durée d'un passage et la valeur de ce qu'il rapporte.",
+        "overviewHint": "Le rayon d'une coque est la moitié de la diagonale de sa boîte englobante. Les durées valent pour un passage au rythme de base, sans alignement du champ.",
+        "openOverview": "Ouvrir dans l'outil de récupération",
+        "search": "Trouver un vaisseau",
+        "disintegrationLimit": "Désintégration ≤ %{radius}",
+        "fractureLimit": "Fracture ≤ %{radius}",
+        "materialsTitle": "Matériaux",
+        "materialsHint": "Meilleure offre par SCU, tous terminaux confondus. Les rendements par coque suivront dès que les volumes des coques seront disponibles.",
+        "materialSources": {
+          "disintegration": "Désintégration",
+          "scraping": "Raclage de coque"
+        },
+        "pricePerScu": "%{price} aUEC / SCU",
+        "noBuyer": "Aucun terminal ne l'achète",
+        "soldAs": "Vendu sous forme de %{name} après raffinage",
+        "whereToSell": "Où vendre",
+        "tradeRoutes": "Routes commerciales",
+        "hullsTitle": "Coques",
+        "noSalvagers": "Aucun vaisseau de récupération n'est encore répertorié.",
+        "unknownSalvager": "Ce vaisseau ne fait pas partie des vaisseaux de récupération listés ici. Choisissez-en un ci-dessous.",
+        "reachLimits": "Désintégration jusqu'à %{disintegration} de rayon, fracture jusqu'à %{fracture}.",
+        "ship": "Vaisseau",
+        "hullRadius": "Rayon de coque",
+        "passTime": "Un passage",
+        "seconds": "%{seconds} s",
+        "minutes": "%{minutes}:%{seconds} min",
+        "actions": {
+          "disintegrate": "Désintégrer",
+          "fracture": "Fracturer d'abord",
+          "outOfReach": "Hors de portée"
+        }
       },
       "refuelBoom": {
         "fuelFlowSub": "transfert d'hydrogène",

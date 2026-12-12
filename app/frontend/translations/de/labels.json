@@ -1818,6 +1818,16 @@
         "perPod": "pro Pod"
       },
       "salvageMetrics": {
+        "tileUpTo": "bis %{radius} Radius",
+        "tileFractureInside": "Feld %{radius}, innerhalb der Zersetzungsreichweite",
+        "tileLargerThan": "größer als %{radius}",
+        "tilePassRange": "kürzester bis längster Rumpf",
+        "hullsUnit": {
+          "one": "Rumpf",
+          "other": "Rümpfe"
+        },
+        "shipPage": "Schiffsseite",
+        "hullsFor": "Rümpfe für die %{name}",
         "heads": "Bergungsköpfe",
         "largestCrate": "Größte Kiste",
         "fillTime": "%{time} s pro SCU zum Befüllen",
@@ -1829,7 +1839,51 @@
         "yield": "Ertrag",
         "yieldValue": "%{amount} SCU/m³ %{resource}",
         "alignment": "Ausrichtungsbonus",
-        "alignmentValue": "bis %{speed}× Tempo · %{yield}× Ertrag"
+        "alignmentValue": "bis %{speed}× Tempo · %{yield}× Ertrag",
+        "salvagedBy": "Geborgen von",
+        "salvagedByHint": "Rumpfradius %{radius}. Zeiten gelten für einen Durchgang mit Grundtempo, ohne ausgerichtetes Feld.",
+        "salvagedByDisintegrate": {
+          "one": "Am Stück zersetzt von %{count} Bergungsschiff.",
+          "other": "Am Stück zersetzt von %{count} Bergungsschiffen."
+        },
+        "salvagedByFracture": {
+          "one": "Zuerst zerbrochen von %{count} Bergungsschiff.",
+          "other": "Zuerst zerbrochen von %{count} Bergungsschiffen."
+        },
+        "reachTitle": "Bergungsreichweite",
+        "reachSummary": "Zersetzt %{disintegrate} von %{total} Rümpfen am Stück und zerbricht %{fracture} weitere.",
+        "reachSummaryWhole": "Zersetzt %{disintegrate} von %{total} Rümpfen am Stück.",
+        "overviewIntro": "Wähle ein Bergungsschiff, um jeden Rumpf zu sehen, den es bearbeiten kann, wie lange ein Durchgang dauert und was die Ausbeute wert ist.",
+        "overviewHint": "Der Rumpfradius ist die halbe Diagonale des umschließenden Quaders. Zeiten gelten für einen Durchgang mit Grundtempo, ohne ausgerichtetes Feld.",
+        "openOverview": "Im Bergungs-Tool öffnen",
+        "search": "Schiff suchen",
+        "disintegrationLimit": "Zersetzen ≤ %{radius}",
+        "fractureLimit": "Zerbrechen ≤ %{radius}",
+        "materialsTitle": "Materialien",
+        "materialsHint": "Bestes Angebot pro SCU an einem Terminal. Erträge pro Rumpf folgen, sobald die Rumpfvolumen vorliegen.",
+        "materialSources": {
+          "disintegration": "Zersetzung",
+          "scraping": "Rumpf abschaben"
+        },
+        "pricePerScu": "%{price} aUEC / SCU",
+        "noBuyer": "Kein Terminal kauft es an",
+        "soldAs": "Wird nach dem Raffinieren als %{name} verkauft",
+        "whereToSell": "Wo verkaufen",
+        "tradeRoutes": "Handelsrouten",
+        "hullsTitle": "Rümpfe",
+        "noSalvagers": "Noch sind keine Bergungsschiffe gelistet.",
+        "unknownSalvager": "Dieses Schiff ist keines der hier gelisteten Bergungsschiffe. Wähle unten eines aus.",
+        "reachLimits": "Zersetzung bis %{disintegration} Radius, Zerbrechen bis %{fracture}.",
+        "ship": "Schiff",
+        "hullRadius": "Rumpfradius",
+        "passTime": "Ein Durchgang",
+        "seconds": "%{seconds} s",
+        "minutes": "%{minutes}:%{seconds} min",
+        "actions": {
+          "disintegrate": "Zersetzen",
+          "fracture": "Erst zerbrechen",
+          "outOfReach": "Außer Reichweite"
+        }
       },
       "refuelBoom": {
         "fuelFlowSub": "Hydrogen-Transfer",

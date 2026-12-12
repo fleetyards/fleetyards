@@ -1818,6 +1818,16 @@
         "perPod": "每个挂舱"
       },
       "salvageMetrics": {
+        "tileUpTo": "半径最大 %{radius}",
+        "tileFractureInside": "场半径 %{radius}，在其分解范围之内",
+        "tileLargerThan": "大于 %{radius}",
+        "tilePassRange": "从最短到最长的船体",
+        "hullsUnit": {
+          "one": "个船体",
+          "other": "个船体"
+        },
+        "shipPage": "舰船页面",
+        "hullsFor": "%{name} 可处理的船体",
         "heads": "回收头",
         "largestCrate": "最大货箱",
         "fillTime": "每 SCU 装填 %{time} 秒",
@@ -1829,7 +1839,51 @@
         "yield": "产量",
         "yieldValue": "%{amount} SCU/立方米 %{resource}",
         "alignment": "对准加成",
-        "alignmentValue": "最高 %{speed}× 速度 · %{yield}× 产量"
+        "alignmentValue": "最高 %{speed}× 速度 · %{yield}× 产量",
+        "salvagedBy": "可打捞此船的舰船",
+        "salvagedByHint": "船体半径 %{radius}。时间为基础速率下的一次处理，未对齐力场。",
+        "salvagedByDisintegrate": {
+          "one": "%{count} 艘打捞船可将其整体分解。",
+          "other": "%{count} 艘打捞船可将其整体分解。"
+        },
+        "salvagedByFracture": {
+          "one": "%{count} 艘打捞船需先将其破碎。",
+          "other": "%{count} 艘打捞船需先将其破碎。"
+        },
+        "reachTitle": "打捞范围",
+        "reachSummary": "可整体分解 %{total} 艘船体中的 %{disintegrate} 艘，另可破碎 %{fracture} 艘。",
+        "reachSummaryWhole": "可整体分解 %{total} 艘船体中的 %{disintegrate} 艘。",
+        "overviewIntro": "选择一艘打捞船，查看它能处理的每个船体、单次处理所需时间以及收获的价值。",
+        "overviewHint": "船体半径为其包围盒对角线的一半。时间为基础速率下的一次处理，未对齐力场。",
+        "openOverview": "在打捞工具中打开",
+        "search": "查找舰船",
+        "disintegrationLimit": "分解 ≤ %{radius}",
+        "fractureLimit": "破碎 ≤ %{radius}",
+        "materialsTitle": "材料",
+        "materialsHint": "各终端每 SCU 的最高报价。每个船体的产量将在船体体积数据就绪后提供。",
+        "materialSources": {
+          "disintegration": "分解",
+          "scraping": "船体刮削"
+        },
+        "pricePerScu": "%{price} aUEC / SCU",
+        "noBuyer": "没有终端收购",
+        "soldAs": "精炼后作为%{name}出售",
+        "whereToSell": "出售地点",
+        "tradeRoutes": "贸易路线",
+        "hullsTitle": "船体",
+        "noSalvagers": "目前还没有列出打捞船。",
+        "unknownSalvager": "该舰船不在此处列出的打捞船中。请在下方选择一艘。",
+        "reachLimits": "分解半径最高 %{disintegration}，破碎最高 %{fracture}。",
+        "ship": "舰船",
+        "hullRadius": "船体半径",
+        "passTime": "单次处理",
+        "seconds": "%{seconds} 秒",
+        "minutes": "%{minutes}:%{seconds} 分钟",
+        "actions": {
+          "disintegrate": "分解",
+          "fracture": "先破碎",
+          "outOfReach": "超出范围"
+        }
       },
       "refuelBoom": {
         "fuelFlowSub": "氢燃料传输",

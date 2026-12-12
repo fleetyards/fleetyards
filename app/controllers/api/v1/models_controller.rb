@@ -433,6 +433,38 @@ module Api
           .order(name: :asc)
       end
 
+      # Every ship with a structural salvage arm, with the limits of its
+      # strongest one.
+      def salvage_ships
+        @salvagers = SalvageReach.salvagers
+        @materials = SalvageReach.materials(@salvagers)
+      end
+
+      def salvagers
+        @model = find_model_by_slug!
+        return if performed?
+
+        @hull_radius = SalvageReach.hull_radius(@model)
+        @salvagers = @hull_radius ? SalvageReach.salvagers.reject { |salvager| salvager.model.id == @model.id } : []
+      end
+
+      # Every measured hull, smallest first, against this ship's salvage arm.
+      # Empty, with no figures, for a ship that has none.
+      def salvage_targets
+        model = find_model_by_slug!
+        return if performed?
+
+        @salvager = SalvageReach.salvager_for(model)
+        @targets = if @salvager
+          Model.visible.active.where.not(id: model.id).select(:id, :slug, :name, *SalvageReach::DIMENSIONS).filter_map do |target|
+            radius = SalvageReach.hull_radius(target)
+            [target, radius] if radius
+          end.sort_by { |target, radius| [radius, target.name] }
+        else
+          []
+        end
+      end
+
       # The hulls of the modules a slot of the ship takes: the one it comes
       # with, as the stock part of a stripped port, and the ones it is sold.
       private def module_hulls(model, ports)

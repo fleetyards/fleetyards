@@ -1818,6 +1818,16 @@
         "perPod": "per pod"
       },
       "salvageMetrics": {
+        "tileUpTo": "fino a %{radius} di raggio",
+        "tileFractureInside": "campo di %{radius}, entro la portata di disintegrazione",
+        "tileLargerThan": "oltre %{radius}",
+        "tilePassRange": "dallo scafo più breve al più lungo",
+        "hullsUnit": {
+          "one": "scafo",
+          "other": "scafi"
+        },
+        "shipPage": "Pagina della nave",
+        "hullsFor": "Scafi che la %{name} può lavorare",
         "heads": "Testine di recupero",
         "largestCrate": "Cassa più grande",
         "fillTime": "%{time} s per SCU per riempire",
@@ -1829,7 +1839,51 @@
         "yield": "Resa",
         "yieldValue": "%{amount} SCU/m³ %{resource}",
         "alignment": "Bonus di allineamento",
-        "alignmentValue": "fino a %{speed}× velocità · %{yield}× resa"
+        "alignmentValue": "fino a %{speed}× velocità · %{yield}× resa",
+        "salvagedBy": "Recuperato da",
+        "salvagedByHint": "Raggio dello scafo %{radius}. I tempi sono un passaggio a ritmo base, senza allineare il campo.",
+        "salvagedByDisintegrate": {
+          "one": "Disintegrato intero da %{count} nave da recupero.",
+          "other": "Disintegrato intero da %{count} navi da recupero."
+        },
+        "salvagedByFracture": {
+          "one": "Fratturato prima da %{count} nave da recupero.",
+          "other": "Fratturato prima da %{count} navi da recupero."
+        },
+        "reachTitle": "Portata di recupero",
+        "reachSummary": "Disintegra %{disintegrate} scafi su %{total} interi e ne frattura altri %{fracture}.",
+        "reachSummaryWhole": "Disintegra %{disintegrate} scafi su %{total} interi.",
+        "overviewIntro": "Scegli una nave da recupero per vedere ogni scafo che può lavorare, quanto dura un passaggio e quanto vale ciò che raccoglie.",
+        "overviewHint": "Il raggio di uno scafo è metà della diagonale del suo riquadro di delimitazione. I tempi sono un passaggio a ritmo base, senza allineare il campo.",
+        "openOverview": "Apri nello strumento di recupero",
+        "search": "Cerca una nave",
+        "disintegrationLimit": "Disintegra ≤ %{radius}",
+        "fractureLimit": "Frattura ≤ %{radius}",
+        "materialsTitle": "Materiali",
+        "materialsHint": "Migliore offerta per SCU in qualsiasi terminale. Le rese per scafo arriveranno quando saranno disponibili i volumi degli scafi.",
+        "materialSources": {
+          "disintegration": "Disintegrazione",
+          "scraping": "Raschiatura dello scafo"
+        },
+        "pricePerScu": "%{price} aUEC / SCU",
+        "noBuyer": "Nessun terminale lo acquista",
+        "soldAs": "Venduto come %{name} dopo la raffinazione",
+        "whereToSell": "Dove vendere",
+        "tradeRoutes": "Rotte commerciali",
+        "hullsTitle": "Scafi",
+        "noSalvagers": "Non ci sono ancora navi da recupero in elenco.",
+        "unknownSalvager": "Quella nave non è tra le navi da recupero elencate qui. Scegline una qui sotto.",
+        "reachLimits": "Disintegrazione fino a %{disintegration} di raggio, frattura fino a %{fracture}.",
+        "ship": "Nave",
+        "hullRadius": "Raggio dello scafo",
+        "passTime": "Un passaggio",
+        "seconds": "%{seconds} s",
+        "minutes": "%{minutes}:%{seconds} min",
+        "actions": {
+          "disintegrate": "Disintegra",
+          "fracture": "Prima frattura",
+          "outOfReach": "Fuori portata"
+        }
       },
       "refuelBoom": {
         "fuelFlowSub": "trasferimento idrogeno",

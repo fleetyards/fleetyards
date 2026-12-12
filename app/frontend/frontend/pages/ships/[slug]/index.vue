@@ -38,6 +38,8 @@ import { useHangarItems } from "@/frontend/composables/useHangarItems";
 import { useWishlistItems } from "@/frontend/composables/useWishlistItems";
 import { useMetaInfo } from "@/shared/composables/useMetaInfo";
 import CarriedByList from "@/frontend/components/Models/CarriedByList/index.vue";
+import SalvagersList from "@/frontend/components/Models/SalvagersList/index.vue";
+import SalvageTargetsList from "@/frontend/components/Models/SalvageTargetsList/index.vue";
 import LazyImage from "@/shared/components/LazyImage/index.vue";
 import { useScrollToHash } from "@/shared/composables/useScrollToHash";
 import { useMobile } from "@/shared/composables/useMobile";
@@ -808,6 +810,8 @@ const adiMap = computed(() => {
   <BodykitsList :model-slug="model.slug" />
   <UpgradesList :model-slug="model.slug" />
   <CarriedByList :carried-by="model.carriedBy" />
+  <SalvageTargetsList :model-slug="model.slug" />
+  <SalvagersList :model-slug="model.slug" />
   <LoanersList :model-slug="model.slug" />
   <VariantsList :model-slug="model.slug" />
 </template>

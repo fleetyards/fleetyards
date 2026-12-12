@@ -1818,6 +1818,16 @@
         "perPod": "por pod"
       },
       "salvageMetrics": {
+        "tileUpTo": "hasta %{radius} de radio",
+        "tileFractureInside": "campo de %{radius}, dentro de su alcance de desintegración",
+        "tileLargerThan": "más de %{radius}",
+        "tilePassRange": "del casco más corto al más largo",
+        "hullsUnit": {
+          "one": "casco",
+          "other": "cascos"
+        },
+        "shipPage": "Página de la nave",
+        "hullsFor": "Cascos que la %{name} puede trabajar",
         "heads": "Cabezales de salvamento",
         "largestCrate": "Caja más grande",
         "fillTime": "%{time} s por SCU para llenar",
@@ -1829,7 +1839,51 @@
         "yield": "Rendimiento",
         "yieldValue": "%{amount} SCU/m³ %{resource}",
         "alignment": "Bonificación de alineación",
-        "alignmentValue": "hasta %{speed}× velocidad · %{yield}× rendimiento"
+        "alignmentValue": "hasta %{speed}× velocidad · %{yield}× rendimiento",
+        "salvagedBy": "Recuperado por",
+        "salvagedByHint": "Radio del casco %{radius}. Los tiempos son una pasada a ritmo base, sin alinear el campo.",
+        "salvagedByDisintegrate": {
+          "one": "Desintegrado entero por %{count} nave de salvamento.",
+          "other": "Desintegrado entero por %{count} naves de salvamento."
+        },
+        "salvagedByFracture": {
+          "one": "Fracturado primero por %{count} nave de salvamento.",
+          "other": "Fracturado primero por %{count} naves de salvamento."
+        },
+        "reachTitle": "Alcance de recuperación",
+        "reachSummary": "Desintegra %{disintegrate} de %{total} cascos enteros y fractura %{fracture} más.",
+        "reachSummaryWhole": "Desintegra %{disintegrate} de %{total} cascos enteros.",
+        "overviewIntro": "Elige una nave de salvamento para ver cada casco que puede trabajar, cuánto dura una pasada y cuánto vale lo que obtiene.",
+        "overviewHint": "El radio de un casco es la mitad de la diagonal de su caja envolvente. Los tiempos son una pasada a ritmo base, sin alinear el campo.",
+        "openOverview": "Abrir en la herramienta de recuperación",
+        "search": "Buscar una nave",
+        "disintegrationLimit": "Desintegrar ≤ %{radius}",
+        "fractureLimit": "Fracturar ≤ %{radius}",
+        "materialsTitle": "Materiales",
+        "materialsHint": "Mejor oferta por SCU en cualquier terminal. El rendimiento por casco llegará cuando estén los volúmenes de los cascos.",
+        "materialSources": {
+          "disintegration": "Desintegración",
+          "scraping": "Raspado de casco"
+        },
+        "pricePerScu": "%{price} aUEC / SCU",
+        "noBuyer": "Ninguna terminal lo compra",
+        "soldAs": "Se vende como %{name} tras refinarlo",
+        "whereToSell": "Dónde vender",
+        "tradeRoutes": "Rutas comerciales",
+        "hullsTitle": "Cascos",
+        "noSalvagers": "Todavía no hay naves de salvamento en la lista.",
+        "unknownSalvager": "Esa nave no es una de las naves de salvamento de esta lista. Elige una abajo.",
+        "reachLimits": "Desintegración hasta %{disintegration} de radio, fractura hasta %{fracture}.",
+        "ship": "Nave",
+        "hullRadius": "Radio del casco",
+        "passTime": "Una pasada",
+        "seconds": "%{seconds} s",
+        "minutes": "%{minutes}:%{seconds} min",
+        "actions": {
+          "disintegrate": "Desintegrar",
+          "fracture": "Fracturar antes",
+          "outOfReach": "Fuera de alcance"
+        }
       },
       "refuelBoom": {
         "fuelFlowSub": "transferencia de hidrógeno",
