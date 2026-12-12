@@ -1,14 +1,18 @@
 import {
-  CONTAINER_DEFS,
   SCU_UNIT,
   placeInGrid,
   type ContainerPlacement,
 } from "@/shared/utils/CargoContainers";
-import type { ContainerRequest } from "./constants";
+import {
+  containerDef,
+  type ContainerRequest,
+  type GridItem,
+} from "./constants";
 
 export type StackedContainer = {
   size: number;
   commodity?: string;
+  item?: GridItem;
   position: [number, number, number];
   dimensions: [number, number, number];
 };
@@ -28,27 +32,27 @@ type Packed = {
   width: number;
   depth: number;
   height: number;
-  boxes: (ContainerPlacement & { commodity?: string })[];
+  boxes: (ContainerPlacement & { commodity?: string; item?: GridItem })[];
 };
-
-const defOf = (size: number) => CONTAINER_DEFS.find((def) => def.size === size);
 
 // As square on the floor as its longest container allows, grown until
 // everything fits under the maximum height.
 const packStack = (label: string, requests: ContainerRequest[]): Packed => {
   const boxes = requests
-    .flatMap(({ size, quantity, commodity }) => {
-      const def = defOf(size);
+    .flatMap(({ size, quantity, commodity, item }) => {
+      const def = containerDef({ size, item });
 
       return def
-        ? Array.from({ length: quantity }, () => ({ def, commodity }))
+        ? Array.from({ length: quantity }, () => ({ def, commodity, item }))
         : [];
     })
     .sort((a, b) => b.def.size - a.def.size);
 
+  // An item can stand taller than a stack of containers is let grow.
+  const maxHeight = Math.max(MAX_HEIGHT, ...boxes.map(({ def }) => def.z));
   const scu = boxes.reduce((sum, { def }) => sum + def.size, 0);
   const longest = Math.max(1, ...boxes.map(({ def }) => def.x));
-  const floor = Math.ceil(scu / MAX_HEIGHT);
+  const floor = Math.ceil(scu / maxHeight);
 
   let width = longest;
   while (width * width < floor) width += longest;
@@ -57,14 +61,14 @@ const packStack = (label: string, requests: ContainerRequest[]): Packed => {
   while (width * depth < floor) depth += 1;
 
   for (;;) {
-    const occupied = new Uint8Array(width * depth * MAX_HEIGHT);
+    const occupied = new Uint8Array(width * depth * maxHeight);
     const placed: Packed["boxes"] = [];
 
-    for (const { def, commodity } of boxes) {
-      const spot = placeInGrid(def, width, depth, MAX_HEIGHT, occupied);
+    for (const { def, commodity, item } of boxes) {
+      const spot = placeInGrid(def, width, depth, maxHeight, occupied);
       if (!spot) break;
 
-      placed.push({ ...spot, commodity });
+      placed.push({ ...spot, commodity, item });
     }
 
     if (placed.length === boxes.length) {
@@ -139,6 +143,7 @@ export const stackContainers = (requests: ContainerRequest[]) => {
       containers.push({
         size: box.size,
         commodity: box.commodity,
+        item: box.item,
         position: [
           (left + box.x + box.cx / 2) * SCU_UNIT,
           (box.z + box.cz / 2) * SCU_UNIT,

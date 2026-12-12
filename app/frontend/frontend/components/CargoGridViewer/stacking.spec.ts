@@ -21,7 +21,37 @@ const load = [
   { size: 4, quantity: 7, commodity: "ore", label: "Ore" },
 ];
 
+const item = (x: number, y: number, z: number) => ({
+  id: "component/pod",
+  name: "Pod",
+  cells: { x, y, z },
+  modelUrl: "pod.glb",
+});
+
 describe("stackContainers", () => {
+  it("stands an item as itself, in its own shape", () => {
+    const pod = item(3, 2, 2);
+    const { containers } = stackContainers([
+      { size: 12, quantity: 1, item: pod, label: "1" },
+    ]);
+
+    expect(containers).toHaveLength(1);
+    expect(containers[0].item).toBe(pod);
+    expect(containers[0].dimensions).toEqual([
+      3 * SCU_UNIT,
+      2 * SCU_UNIT,
+      2 * SCU_UNIT,
+    ]);
+  });
+
+  it("stacks an item taller than a stack may grow", () => {
+    const { containers } = stackContainers([
+      { size: 6, quantity: 1, item: item(1, 1, 6), label: "1" },
+    ]);
+
+    expect(containers).toHaveLength(1);
+  });
+
   it("draws every container, none inside another", () => {
     const { containers } = stackContainers(load);
 
