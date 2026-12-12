@@ -91,11 +91,12 @@ module ScData
       # ever shipped.
       test "#prune_builds keeps the retained builds and drops the rest" do
         keep = ::ScData::Source.builds_retained(::ScData::Source.environment)
+        equipment = create(:equipment, :without_build)
 
         (keep + 2).times do |index|
           create(
             :equipment_build,
-            equipment: create(:equipment, :without_build),
+            equipment:,
             environment: ::ScData::Source.environment,
             version: "4.#{index}.0-live.#{index}",
             created_at: index.days.from_now
@@ -107,16 +108,37 @@ module ScData
         assert_equal keep, EquipmentBuild.distinct.count(:version)
       end
 
+      # An item the export dropped gets no newer build, so its newest one is all
+      # that still names it for the inventory entries and contracts pointing at it.
+      test "#prune_builds keeps the newest build of a record the export dropped" do
+        keep = ::ScData::Source.builds_retained(::ScData::Source.environment)
+        current = create(:equipment, :without_build)
+        dropped = create(:equipment, :without_build)
+
+        create(:equipment_build, equipment: dropped, version: "4.0.0-live.0", created_at: 1.day.from_now)
+        last_seen = create(:equipment_build, equipment: dropped, version: "4.1.0-live.1", created_at: 2.days.from_now)
+        (keep + 2).times do |index|
+          create(:equipment_build, equipment: current, version: "4.#{index}.0-live.#{index}", created_at: index.days.from_now)
+        end
+
+        @loader.prune_builds(EquipmentBuild)
+
+        assert_equal [last_seen.id], dropped.builds.pluck(:id)
+        assert_equal last_seen, dropped.reload.last_build
+      end
+
       # The number is the environment's, not the catalogue's: a ptu build is a
       # preview and keeps one fewer than live. Pruning is per environment, so a
       # week of ptu builds can never displace a live one either.
       test "#prune_builds keeps ptu to its own smaller number" do
         @loader.sc_environment = "ptu"
 
+        ptu_item = create(:equipment, :without_build)
+
         4.times do |index|
           create(
             :equipment_build,
-            equipment: create(:equipment, :without_build),
+            equipment: ptu_item,
             environment: "ptu",
             version: "4.#{index}.0-ptu.#{index}",
             created_at: index.days.from_now

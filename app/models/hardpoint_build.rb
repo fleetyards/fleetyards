@@ -13,6 +13,8 @@
 # every matrix hardpoint would read as retired from every build -- the same
 # conflation `in_game` was rejected for on the model catalogue.
 class HardpointBuild < ApplicationRecord
+  include NewestBuild
+
   belongs_to :hardpoint
   belongs_to :component, optional: true
 
@@ -64,6 +66,8 @@ class HardpointBuild < ApplicationRecord
   scope :for_source, ->(source = ::ScData::Source.current) {
     where(environment: source.environment)
   }
+
+  newest_build_of :hardpoint
 
   # The one build the environment is on. `ScData::Source` names the version
   # exactly, so this needs no ordering or subselect.
