@@ -1400,12 +1400,12 @@ watch(canArrange, (can) => {
   if (!can) arranging.value = false;
 });
 
-const holdRefs = shallowRef<Map<number, Group>>(new Map());
+// Not reactive: the template sets these on every render, and a drag only
+// needs them once it starts.
+const holdGroups = new Map<number, Group>();
 const setHoldRef = (el: unknown, holdIndex: number) => {
-  const refs = new Map(holdRefs.value);
-  if (el) refs.set(holdIndex, el as Group);
-  else refs.delete(holdIndex);
-  holdRefs.value = refs;
+  if (el) holdGroups.set(holdIndex, el as Group);
+  else holdGroups.delete(holdIndex);
 };
 
 const layoutsOfHolds = computed(() =>
@@ -1420,7 +1420,7 @@ const arrangeHolds = computed<ArrangeHold[]>(() =>
       ? [
           {
             holdIndex: layout.holdIndex,
-            group: holdRefs.value.get(layout.holdIndex) ?? null,
+            group: () => holdGroups.get(layout.holdIndex) ?? null,
             dimensions: grid.hold.dimensions,
             grid,
             containers: layout.containers,

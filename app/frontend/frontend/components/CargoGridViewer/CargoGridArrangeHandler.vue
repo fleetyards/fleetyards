@@ -21,7 +21,7 @@ import { liftable, type HoldGridState, type Spot } from "./arrangement";
 
 export type ArrangeHold = {
   holdIndex: number;
-  group: Object3D | null;
+  group: () => Object3D | null;
   // In metres along the hold's length, width and height.
   dimensions: { x: number; y: number; z: number };
   grid: HoldGridState;
@@ -94,9 +94,10 @@ const onPointerDown = (event: PointerEvent) => {
     | undefined;
 
   for (const hold of props.holds) {
-    if (!hold.group) continue;
+    const group = hold.group();
+    if (!group) continue;
 
-    const local = localRay(ray, hold.group);
+    const local = localRay(ray, group);
 
     hold.containers.forEach((container, containerIndex) => {
       if (!container.positionId || !container.spot) return;
@@ -109,7 +110,7 @@ const onPointerDown = (event: PointerEvent) => {
       const hit = local.intersectBox(box, new Vector3());
       if (!hit) return;
 
-      const distance = worldDistance(ray, hold.group!, hit);
+      const distance = worldDistance(ray, group, hit);
       if (!nearest || distance < nearest.distance) {
         nearest = { holdIndex: hold.holdIndex, containerIndex, distance };
       }
@@ -147,8 +148,8 @@ const columnHeight = (
  * exactly that high. Over a tall stack the floor below the pointer lies well
  * behind what the player is looking at.
  */
-const floorCell = (ray: Ray, hold: ArrangeHold) => {
-  const local = localRay(ray, hold.group!);
+const floorCell = (ray: Ray, hold: ArrangeHold, group: Object3D) => {
+  const local = localRay(ray, group);
   const { gridX, gridY, gridZ } = hold.grid;
   let floorHit: Vector3 | undefined;
 
@@ -173,7 +174,7 @@ const floorCell = (ray: Ray, hold: ArrangeHold) => {
 
     return {
       cell: { x, y },
-      distance: worldDistance(ray, hold.group!, hit),
+      distance: worldDistance(ray, group, hit),
     };
   }
 
@@ -184,7 +185,7 @@ const floorCell = (ray: Ray, hold: ArrangeHold) => {
       x: (floorHit.x + hold.dimensions.x / 2) / SCU_UNIT,
       y: (floorHit.z + hold.dimensions.y / 2) / SCU_UNIT,
     },
-    distance: worldDistance(ray, hold.group!, floorHit),
+    distance: worldDistance(ray, group, floorHit),
   };
 };
 
@@ -199,9 +200,10 @@ const onPointerMove = (event: PointerEvent) => {
     | undefined;
 
   for (const hold of props.holds) {
-    if (!hold.group) continue;
+    const group = hold.group();
+    if (!group) continue;
 
-    const found = floorCell(ray, hold);
+    const found = floorCell(ray, hold, group);
     if (!found) continue;
 
     const { cell, distance } = found;
@@ -218,7 +220,8 @@ const onPointerMove = (event: PointerEvent) => {
 
   if (!best && lastHold !== undefined) {
     const hold = props.holds.find(({ holdIndex }) => holdIndex === lastHold);
-    const found = hold?.group && floorCell(ray, hold);
+    const group = hold?.group();
+    const found = hold && group && floorCell(ray, hold, group);
     if (found) best = { holdIndex: lastHold, ...found };
   }
 
