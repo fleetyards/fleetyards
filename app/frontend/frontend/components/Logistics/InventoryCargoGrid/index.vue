@@ -21,6 +21,7 @@ import {
   stowedGoods,
 } from "./load";
 import type { PinnedPlacement } from "@/frontend/components/CargoGridViewer/arrangement";
+import type { InventoryStockLayoutInput } from "@/services/fyApi";
 
 const CargoGridViewer = defineAsyncComponent(
   () => import("@/frontend/components/CargoGridViewer/index.vue"),
@@ -37,8 +38,9 @@ type Props = {
   // in metres, which its goods are packed into like a hold.
   capacityScu?: number | null;
   dimensions?: { x: number; y: number; z: number } | null;
-  // Whether the viewer may stand the crates somewhere by hand.
-  arrangeable?: boolean;
+  // Stores where the player stood the crates; without it they cannot be
+  // moved by hand.
+  save?: (layout: InventoryStockLayoutInput) => Promise<unknown>;
 };
 
 const props = withDefaults(defineProps<Props>(), {
@@ -47,12 +49,8 @@ const props = withDefaults(defineProps<Props>(), {
   moduleIds: () => [],
   capacityScu: undefined,
   dimensions: undefined,
-  arrangeable: false,
+  save: undefined,
 });
-
-const emit = defineEmits<{
-  arrange: [placements: PinnedPlacement[]];
-}>();
 
 const { t } = useI18n();
 
@@ -121,21 +119,26 @@ const stored = computed(() => {
   });
 });
 
-// What the player just did, shown until the stock comes back with it.
+// What the player just did, shown until the save settles and the stock comes
+// back with it, or without it where the save failed.
 const pending = ref<PinnedPlacement[]>();
-
-watch(
-  () => props.records,
-  () => {
-    pending.value = undefined;
-  },
-);
 
 const placements = computed(() => pending.value ?? stored.value);
 
-const arrange = (next: PinnedPlacement[]) => {
+const arrange = async (next: PinnedPlacement[]) => {
+  if (!props.save) return;
+
   pending.value = next;
-  emit("arrange", next);
+  try {
+    await props.save({
+      positionIds: [...new Set(props.records.map(({ id }) => id))],
+      placements: next,
+    });
+  } catch {
+    // The page tells the player why; the view goes back to what is stored.
+  } finally {
+    pending.value = undefined;
+  }
 };
 
 const use = computed(() =>
@@ -176,7 +179,7 @@ const use = computed(() =>
         :cargo-holds="holds"
         :container-requests="load.requests"
         :placements="placements"
-        :arrangeable="arrangeable"
+        :arrangeable="!!save"
         @arrange="arrange"
       >
         <template #details>

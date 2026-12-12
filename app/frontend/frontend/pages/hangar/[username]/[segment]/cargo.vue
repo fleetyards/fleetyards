@@ -14,7 +14,6 @@ import FilteredList from "@/shared/components/FilteredList/index.vue";
 import { BtnSizesEnum, BtnTonesEnum } from "@/shared/components/base/Btn/types";
 import InventoryItemFilterForm from "@/frontend/components/Logistics/InventoryItemFilterForm/index.vue";
 import InventoryCargoGrid from "@/frontend/components/Logistics/InventoryCargoGrid/index.vue";
-import type { PinnedPlacement } from "@/frontend/components/CargoGridViewer/arrangement";
 import InventoryLedgerTables from "@/frontend/components/Logistics/InventoryLedgerTables/index.vue";
 import {
   type InventoryItem,
@@ -25,6 +24,7 @@ import {
   useDestroyVehicleInventory,
   useArrangeVehicleInventoryStock,
   useDestroyVehicleInventoryItem,
+  type InventoryStockLayoutInput,
 } from "@/services/fyApi";
 import {
   containersForVolume,
@@ -216,11 +216,11 @@ const clearCargoMutation = useDestroyVehicleInventory();
 
 const arrangeMutation = useArrangeVehicleInventoryStock();
 
-const arrange = async (placements: PinnedPlacement[]) => {
+const arrange = async (layout: InventoryStockLayoutInput) => {
   try {
     await arrangeMutation.mutateAsync({
       vehicleId: vehicleId.value,
-      data: { placements },
+      data: layout,
     });
   } catch {
     displayAlert({ text: t("messages.logistics.arrange.failure") });
@@ -345,8 +345,7 @@ onMounted(() => {
           :loading="stockLoading"
           :ship-slug="vehicle.model?.slug"
           :module-ids="vehicle.modelModuleIds"
-          :arrangeable="!readonly"
-          @arrange="arrange"
+          :save="readonly ? undefined : arrange"
         />
         <InventoryLedgerTables
           v-else

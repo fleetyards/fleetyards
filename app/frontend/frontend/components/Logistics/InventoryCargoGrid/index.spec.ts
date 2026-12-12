@@ -225,7 +225,7 @@ describe("InventoryCargoGrid", () => {
         { ...gold, quality: 400, placements: [placement] },
         { ...gold, quality: 900, placements: [placement] },
       ],
-      arrangeable: true,
+      save: vi.fn(),
     });
     const viewer = wrapper.findComponent({ name: "CargoGridViewer" });
 
@@ -235,28 +235,59 @@ describe("InventoryCargoGrid", () => {
     ]);
   });
 
-  it("shows a new arrangement at once and passes it on", async () => {
-    const wrapper = await mountWith({ records: [gold], arrangeable: true });
+  it("lets nothing be moved without a way to save it", async () => {
+    const wrapper = await mountWith({ records: [gold] });
+
+    expect(
+      wrapper.findComponent({ name: "CargoGridViewer" }).props("arrangeable"),
+    ).toBe(false);
+  });
+
+  const moved = [
+    {
+      positionId: "gold",
+      hold: "||8x2x2|0",
+      x: 0,
+      y: 0,
+      z: 0,
+      rotated: false,
+      size: 32,
+    },
+  ];
+
+  it("shows a new arrangement while it is saved, for the positions shown", async () => {
+    let settle = () => {};
+    const save = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          settle = resolve;
+        }),
+    );
+    const wrapper = await mountWith({ records: [gold], save });
     const viewer = wrapper.findComponent({ name: "CargoGridViewer" });
-    const moved = [
-      {
-        positionId: "gold",
-        hold: "||8x2x2|0",
-        x: 0,
-        y: 0,
-        z: 0,
-        rotated: false,
-        size: 32,
-      },
-    ];
 
     viewer.vm.$emit("arrange", moved);
     await flushPromises();
 
-    expect(wrapper.emitted("arrange")).toEqual([[moved]]);
+    expect(save).toHaveBeenCalledWith({
+      positionIds: ["gold"],
+      placements: moved,
+    });
     expect(viewer.props("placements")).toEqual(moved);
 
-    await wrapper.setProps({ records: [{ ...gold }] });
+    settle();
+    await flushPromises();
+
+    expect(viewer.props("placements")).toEqual([]);
+  });
+
+  it("goes back to what is stored where the save fails", async () => {
+    const save = vi.fn().mockRejectedValue(new Error("refused"));
+    const wrapper = await mountWith({ records: [gold], save });
+    const viewer = wrapper.findComponent({ name: "CargoGridViewer" });
+
+    viewer.vm.$emit("arrange", moved);
+    await flushPromises();
 
     expect(viewer.props("placements")).toEqual([]);
   });

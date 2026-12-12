@@ -27,13 +27,13 @@ import {
   useDestroyFleetInventory,
   useDestroyFleetInventoryItem,
   useArrangeFleetInventoryStock,
+  type InventoryStockLayoutInput,
 } from "@/services/fyApi";
 import { useInventoryDestroy } from "@/frontend/composables/useInventoryDestroy";
 import { useAppNotifications } from "@/shared/composables/useAppNotifications";
 import MemberName from "@/frontend/components/Fleets/MemberName/index.vue";
 import InventoryItemFilterForm from "@/frontend/components/Logistics/InventoryItemFilterForm/index.vue";
 import InventoryCargoGrid from "@/frontend/components/Logistics/InventoryCargoGrid/index.vue";
-import type { PinnedPlacement } from "@/frontend/components/CargoGridViewer/arrangement";
 import InventoryLedgerTables from "@/frontend/components/Logistics/InventoryLedgerTables/index.vue";
 import { useInventoryItemFilters } from "@/frontend/composables/useInventoryItemFilters";
 import { useInventoryStockList } from "@/frontend/composables/useInventoryStockList";
@@ -160,12 +160,12 @@ const canArrange = computed(() => canManageInventory.value && !heldByMe.value);
 
 const arrangeMutation = useArrangeFleetInventoryStock();
 
-const arrange = async (placements: PinnedPlacement[]) => {
+const arrange = async (layout: InventoryStockLayoutInput) => {
   try {
     await arrangeMutation.mutateAsync({
       fleetSlug: fleetSlug.value,
       fleetInventorySlug: inventorySlug.value,
-      data: { placements },
+      data: layout,
     });
   } catch {
     displayAlert({ text: t("messages.logistics.arrange.failure") });
@@ -455,8 +455,7 @@ const crumbs = computed<Crumb[]>(() => [
               :loading="stockLoading"
               :capacity-scu="inventory?.capacityScu"
               :dimensions="inventory?.dimensions"
-              :arrangeable="canArrange"
-              @arrange="arrange"
+              :save="canArrange ? arrange : undefined"
             />
             <InventoryLedgerTables
               v-else

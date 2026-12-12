@@ -23,11 +23,11 @@ import {
   useHangarInventoryStock,
   useDestroyHangarInventoryItem,
   useArrangeHangarInventoryStock,
+  type InventoryStockLayoutInput,
 } from "@/services/fyApi";
 import { useAppNotifications } from "@/shared/composables/useAppNotifications";
 import InventoryItemFilterForm from "@/frontend/components/Logistics/InventoryItemFilterForm/index.vue";
 import InventoryCargoGrid from "@/frontend/components/Logistics/InventoryCargoGrid/index.vue";
-import type { PinnedPlacement } from "@/frontend/components/CargoGridViewer/arrangement";
 import InventoryLedgerTables from "@/frontend/components/Logistics/InventoryLedgerTables/index.vue";
 import { useInventoryItemFilters } from "@/frontend/composables/useInventoryItemFilters";
 import { useInventoryStockList } from "@/frontend/composables/useInventoryStockList";
@@ -123,11 +123,11 @@ const destroyMutation = useDestroyHangarInventoryItem();
 
 const arrangeMutation = useArrangeHangarInventoryStock();
 
-const arrange = async (placements: PinnedPlacement[]) => {
+const arrange = async (layout: InventoryStockLayoutInput) => {
   try {
     await arrangeMutation.mutateAsync({
       hangarInventorySlug: inventorySlug.value,
-      data: { placements },
+      data: layout,
     });
   } catch {
     displayAlert({ text: t("messages.logistics.arrange.failure") });
@@ -334,8 +334,7 @@ const crumbs = computed<Crumb[]>(() => [
               :loading="stockLoading"
               :capacity-scu="inventory?.capacityScu"
               :dimensions="inventory?.dimensions"
-              arrangeable
-              @arrange="arrange"
+              :save="arrange"
             />
             <InventoryLedgerTables
               v-else
