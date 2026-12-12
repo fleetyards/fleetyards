@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.85.0](https://github.com/fleetyards/fleetyards/compare/v9.84.0...v9.85.0) (2026-12-12)
+
+
+### Features
+
+* **inventories:** filter the item picker by component sub type ([#6734](https://github.com/fleetyards/fleetyards/issues/6734)) ([bc8518f](https://github.com/fleetyards/fleetyards/commit/bc8518f74594b38e076ef7d4e72f2788f8807916))
+
+
+### Bug Fixes
+
+* **logistics:** draw ore pods in an inventory's 3D view as themselves ([#6735](https://github.com/fleetyards/fleetyards/issues/6735)) ([d4519ba](https://github.com/fleetyards/fleetyards/commit/d4519baa42b1c898be4711c0bfd3a74d36ad5064))
+
 ## [9.84.0](https://github.com/fleetyards/fleetyards/compare/v9.83.0...v9.84.0) (2026-12-12)
 
 
