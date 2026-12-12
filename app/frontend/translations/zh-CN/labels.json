@@ -3994,6 +3994,7 @@
         "itemName": "Name",
         "category": "Category",
         "componentCategory": "组件类型",
+        "subType": "子类型",
         "commodityType": "商品类型",
         "crafted": {
           "request": "要求制作的部件",

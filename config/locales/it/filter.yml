@@ -76,9 +76,16 @@ it:
       sub_type:
         items:
           bomb: Bomba
+          bomb_rack: Rastrelliera bombe
           ground_vehicle_missile: Missile per veicolo terrestre
+          ground_vehicle_missile_rack: Rastrelliera missili per veicoli terrestri
+          gun: Cannone
+          missile: Missile
+          missile_rack: Rastrelliera missili
           pdc_turret: Torretta PDC
+          rocket: Razzo
           salvage_modifier_tractor_beam: Raggio traente da recupero
+          torpedo: Siluro
       grade:
         label: "Grado %{value}"
       size:

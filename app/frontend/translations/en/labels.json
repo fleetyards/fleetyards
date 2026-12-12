@@ -4011,6 +4011,7 @@
         "itemName": "Name",
         "category": "Category",
         "componentCategory": "Component Type",
+        "subType": "Sub Type",
         "commodityType": "Commodity Type",
         "crafted": {
           "request": "Ask for a crafted part",

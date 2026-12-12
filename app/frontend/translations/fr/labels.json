@@ -3997,6 +3997,7 @@
         "itemName": "Name",
         "category": "Category",
         "componentCategory": "Type de composant",
+        "subType": "Sous-type",
         "commodityType": "Type de marchandise",
         "crafted": {
           "request": "Demander une pièce fabriquée",

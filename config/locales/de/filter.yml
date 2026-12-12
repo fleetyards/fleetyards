@@ -76,9 +76,16 @@ de:
       sub_type:
         items:
           bomb: Bombe
+          bomb_rack: Bombenschacht
           ground_vehicle_missile: Bodenfahrzeug-Rakete
+          ground_vehicle_missile_rack: Bodenfahrzeug-Raketenwerfer
+          gun: Geschütz
+          missile: Rakete
+          missile_rack: Raketenwerfer
           pdc_turret: PDC-Geschützturm
+          rocket: Ungelenkte Rakete
           salvage_modifier_tractor_beam: Bergungs-Traktorstrahl
+          torpedo: Torpedo
       grade:
         label: "Stufe %{value}"
       size:

@@ -76,9 +76,16 @@ es:
       sub_type:
         items:
           bomb: Bomba
+          bomb_rack: Soporte de bombas
           ground_vehicle_missile: Misil de vehículo terrestre
+          ground_vehicle_missile_rack: Lanzamisiles de vehículo terrestre
+          gun: Cañón
+          missile: Misil
+          missile_rack: Lanzamisiles
           pdc_turret: Torreta PDC
+          rocket: Cohete
           salvage_modifier_tractor_beam: Rayo tractor de salvamento
+          torpedo: Torpedo
       grade:
         label: "Grado %{value}"
       size:
