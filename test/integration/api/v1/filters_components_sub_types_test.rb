@@ -48,6 +48,14 @@ class Api::V1::FiltersComponentsSubTypesTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "GET /filters/components/sub-types leaves out what only hidden components carry" do
+    create(:component, :hidden, category: "weapons", component_sub_type: "Bomb", version: @version)
+
+    assert_api_response :get, 200, params: {category: "weapons"} do
+      assert_equal %w[Gun Missile], parsed_body.map { |filter| filter["value"] }
+    end
+  end
+
   test "GET /filters/components/sub-types excludes older game versions" do
     create(:component, category: "weapons", component_sub_type: "Torpedo", version: "0.0.1-live.1")
 

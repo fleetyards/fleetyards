@@ -578,8 +578,11 @@ class Component < ApplicationRecord
     catalogue_facet(:category, source)
   end
 
+  # Hidden components are left out: a sub type only they carry would be offered
+  # and list nothing, since every caller asks for the visible ones.
   def self.sub_types(category: nil, source: ::ScData::Source.current)
     catalogue_facet(:component_sub_type, source) do |scope|
+      scope = scope.where(fact_sql(:hidden).eq(false).or(fact_sql(:hidden).eq(nil)))
       category.present? ? scope.where(fact_sql(:category).eq(category)) : scope
     end
   end
