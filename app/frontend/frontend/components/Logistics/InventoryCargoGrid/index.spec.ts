@@ -19,6 +19,11 @@ vi.mock("@/services/fyApi", async (importOriginal) => ({
   }),
   useModelModules: () => ({ data: ref(modules.value) }),
   useCommodities: () => ({ data: ref(), isLoading: ref(false) }),
+  component: vi.fn().mockResolvedValue({
+    name: "Drake Ore Pod",
+    gridCells: { x: 4, y: 2, z: 2 },
+    media: { holoTextured: { url: "ore-pod.glb" } },
+  }),
 }));
 
 vi.mock("@/frontend/components/CargoGridViewer/index.vue", () => ({
@@ -69,6 +74,38 @@ describe("InventoryCargoGrid", () => {
     expect(viewer.props("cargoHolds")).toEqual([]);
     expect(viewer.props("containerRequests")).toEqual([
       { size: 32, quantity: 1, commodity: "gold", label: "1" },
+    ]);
+  });
+
+  it("draws an ore pod in store as the pod itself", async () => {
+    const wrapper = await mountWith({
+      records: [
+        {
+          id: "pod",
+          name: "Drake Ore Pod",
+          category: "component",
+          unit: "units",
+          netQuantity: 1,
+          volumeScu: 16,
+          item: { type: "Component", slug: "drake-ore-pod" },
+        },
+      ],
+    });
+    const viewer = wrapper.findComponent({ name: "CargoGridViewer" });
+
+    expect(viewer.props("containerRequests")).toEqual([
+      {
+        size: 16,
+        quantity: 1,
+        label: "1",
+        item: {
+          id: "component/drake-ore-pod",
+          name: "Drake Ore Pod",
+          cells: { x: 4, y: 2, z: 2 },
+          modelUrl: "ore-pod.glb",
+          frameUrl: undefined,
+        },
+      },
     ]);
   });
 
