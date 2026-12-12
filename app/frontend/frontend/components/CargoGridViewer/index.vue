@@ -270,61 +270,19 @@ const isPreviewMode = computed(
     props.containerRequests.length > 0,
 );
 
-// Containers that say what they are stand in stacks rather than in a row.
+// Containers that say what they are stand in stacks of their own; the rest
+// stand together in one, as square on the floor as it gets.
 const stacked = computed(() =>
-  isPreviewMode.value && props.containerRequests.some(({ label }) => label)
-    ? stackContainers(props.containerRequests)
-    : undefined,
+  isPreviewMode.value ? stackContainers(props.containerRequests) : undefined,
 );
 
 // Preview layout: render containers without cargo holds
-const previewContainers = computed<PlacedContainer[]>(() => {
-  if (!isPreviewMode.value) return [];
-
-  if (stacked.value) {
-    return stacked.value.containers.map((container) => ({
-      ...container,
-      color: containerColor(container.size),
-    }));
-  }
-
-  const containers: PlacedContainer[] = [];
-  let offsetX = 0;
-
-  for (const req of props.containerRequests) {
-    const def = containerDef(req);
-    if (!def) continue;
-
-    for (let i = 0; i < req.quantity; i++) {
-      const dims: [number, number, number] = [
-        def.x * SCU_UNIT,
-        def.z * SCU_UNIT,
-        def.y * SCU_UNIT,
-      ];
-
-      containers.push({
-        size: def.size,
-        commodity: req.commodity,
-        item: req.item,
-        position: [offsetX + dims[0] / 2, dims[1] / 2, 0],
-        dimensions: dims,
-        color: containerColor(def.size),
-      });
-
-      offsetX += dims[0] + 0.15;
-    }
-  }
-
-  // Center all containers
-  if (containers.length > 0) {
-    const totalWidth = offsetX - 0.15;
-    for (const c of containers) {
-      c.position[0] -= totalWidth / 2;
-    }
-  }
-
-  return containers;
-});
+const previewContainers = computed<PlacedContainer[]>(() =>
+  (stacked.value?.containers ?? []).map((container) => ({
+    ...container,
+    color: containerColor(container.size),
+  })),
+);
 
 const previewGeometry = computed(() => {
   if (!isPreviewMode.value || previewContainers.value.length === 0) return null;
