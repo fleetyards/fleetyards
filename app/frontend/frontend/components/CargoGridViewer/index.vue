@@ -311,7 +311,7 @@ const stacked = computed(() =>
 const previewContainers = computed<PlacedContainer[]>(() =>
   (stacked.value?.containers ?? []).map((container) => ({
     ...container,
-    color: containerColor(container.size),
+    color: container.color ?? containerColor(container.size),
   })),
 );
 
@@ -343,6 +343,11 @@ const previewTotalSCU = computed(() => {
   return total;
 });
 
+// A size's colour means nothing where the goods bring their own.
+const coloredBySize = computed(
+  () => !props.containerRequests.some(({ color }) => color),
+);
+
 // Several commodities may travel in containers of one size.
 const previewCounts = computed(() => {
   const counts = new Map<number, number>();
@@ -355,11 +360,12 @@ const previewCounts = computed(() => {
 // Every container asked for, largest first.
 const containersOf = (requests: ContainerRequest[]) =>
   requests
-    .flatMap(({ size, quantity, commodity, item, positionId }) =>
+    .flatMap(({ size, quantity, commodity, item, color, positionId }) =>
       Array.from({ length: quantity }, () => ({
         size,
         commodity,
         item,
+        color,
         positionId,
       })),
     )
@@ -474,6 +480,7 @@ const packResult = computed<PackResult>(() => {
     container.nth = placed[request.size];
     container.commodity = request.commodity;
     container.item = request.item;
+    container.color = request.color ?? container.color;
     container.positionId = request.positionId;
   }
 
@@ -492,6 +499,7 @@ const packResult = computed<PackResult>(() => {
     size: containerSize,
     commodity,
     item,
+    color,
     positionId,
   } of containersToPlace) {
     const def = containerDef({ size: containerSize, item });
@@ -517,6 +525,7 @@ const packResult = computed<PackResult>(() => {
         container.nth = placed[containerSize];
         container.commodity = commodity;
         container.item = item;
+        container.color = color ?? container.color;
         container.positionId = positionId;
         break;
       }
@@ -700,7 +709,12 @@ function packSingleShip(
     .sort((a, b) => a.volume - b.volume)
     .map((h) => h.hi);
 
-  for (const { size: containerSize, commodity, item } of containersToPlace) {
+  for (const {
+    size: containerSize,
+    commodity,
+    item,
+    color,
+  } of containersToPlace) {
     const def = containerDef({ size: containerSize, item });
     if (!def) {
       notPlaced[containerSize] = (notPlaced[containerSize] || 0) + 1;
@@ -724,6 +738,7 @@ function packSingleShip(
         container.nth = placed[containerSize];
         container.commodity = commodity;
         container.item = item;
+        container.color = color ?? container.color;
         break;
       }
     }
@@ -1644,6 +1659,7 @@ const resetArrangement = () => emit("arrange", []);
               class="cargo-grid-viewer__stat"
             >
               <span
+                v-if="coloredBySize"
                 class="cargo-grid-viewer__stat-color"
                 :style="{ backgroundColor: containerColor(Number(size)) }"
               />
@@ -1710,6 +1726,7 @@ const resetArrangement = () => emit("arrange", []);
                 class="cargo-grid-viewer__stat"
               >
                 <span
+                  v-if="coloredBySize"
                   class="cargo-grid-viewer__stat-color"
                   :style="{ backgroundColor: containerColor(Number(size)) }"
                 />
@@ -1814,6 +1831,7 @@ const resetArrangement = () => emit("arrange", []);
               class="cargo-grid-viewer__stat"
             >
               <span
+                v-if="coloredBySize"
                 class="cargo-grid-viewer__stat-color"
                 :style="{ backgroundColor: containerColor(Number(size)) }"
               />
