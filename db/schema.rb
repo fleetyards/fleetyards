@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "hstore"
   enable_extension "pg_catalog.plpgsql"
@@ -472,21 +472,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_200000) do
   create_table "commodities", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "sc_key"
     t.string "sc_ref"
-    t.string "name"
     t.string "slug"
-    t.string "commodity_type"
-    t.text "description"
     t.string "version"
     t.integer "uex_id"
     t.string "uex_code"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.boolean "counted", default: false, null: false
-    t.decimal "piece_volume", precision: 16, scale: 8
-    t.boolean "consumable", default: false, null: false
-    t.decimal "container_sizes", precision: 16, scale: 8, default: [], null: false, array: true
     t.uuid "refines_into_id"
-    t.index ["commodity_type"], name: "index_commodities_on_commodity_type"
     t.index ["refines_into_id"], name: "index_commodities_on_refines_into_id"
     t.index ["sc_key"], name: "index_commodities_on_sc_key", unique: true
     t.index ["slug"], name: "index_commodities_on_slug", unique: true
@@ -740,51 +732,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_200000) do
   end
 
   create_table "equipment", id: :uuid, default: -> { "public.gen_random_uuid()" }, force: :cascade do |t|
-    t.string "name"
     t.string "slug"
-    t.boolean "hidden", default: false
-    t.text "description"
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
-    t.uuid "manufacturer_id"
-    t.string "size"
-    t.string "grade"
-    t.decimal "damage_reduction", precision: 15, scale: 2
-    t.decimal "rate_of_fire", precision: 15, scale: 2
-    t.decimal "range", precision: 15, scale: 2
-    t.integer "slot"
-    t.decimal "storage", precision: 15, scale: 2
-    t.decimal "volume", precision: 15, scale: 6
-    t.string "temperature_rating"
-    t.integer "backpack_compatibility"
-    t.integer "core_compatibility"
     t.string "sc_key"
     t.string "sc_ref"
     t.string "version"
-    t.string "sub_type"
-    t.string "equipment_type"
-    t.string "item_type"
-    t.string "weapon_class"
-    t.decimal "radiation_protection", precision: 15, scale: 2
-    t.decimal "radiation_scrub_rate", precision: 15, scale: 2
-    t.decimal "g_force_tolerance", precision: 15, scale: 2
-    t.jsonb "volume_dimensions"
     t.string "item_views_digest"
     t.jsonb "item_view_md5s", default: {}, null: false
     t.string "family_key"
     t.jsonb "attach_points"
-    t.jsonb "fit"
-    t.jsonb "stats"
-    t.decimal "alpha_damage", precision: 15, scale: 2
-    t.decimal "dps", precision: 15, scale: 2
-    t.jsonb "inventory"
     t.jsonb "head_wear"
-    t.index ["equipment_type"], name: "index_equipment_on_equipment_type"
     t.index ["family_key"], name: "index_equipment_on_family_key"
-    t.index ["item_type"], name: "index_equipment_on_item_type"
-    t.index ["manufacturer_id"], name: "index_equipment_on_manufacturer_id"
     t.index ["sc_key"], name: "index_equipment_on_sc_key", unique: true
-    t.index ["slot"], name: "index_equipment_on_slot"
     t.index ["slug"], name: "index_equipment_on_slug", unique: true
   end
 
