@@ -158,8 +158,8 @@ module ScData
         assert_in_delta 0.001, Commodity.find_by(sc_key: "items_commodities_hadanite").piece_volume, 0.0000001
         assert_nil Commodity.find_by(sc_key: "items_commodities_iron").piece_volume
 
-        assert_empty Commodity.where(counted: true, piece_volume: nil).pluck(:name)
-        assert_empty Commodity.where(counted: false).where.not(piece_volume: nil).pluck(:name)
+        assert_empty CommodityBuild.where(counted: true, piece_volume: nil).pluck(:name)
+        assert_empty CommodityBuild.where(counted: false).where.not(piece_volume: nil).pluck(:name)
       end
 
       test "#all marks a commodity a player can eat or drink" do
