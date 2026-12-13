@@ -80,17 +80,29 @@ describe("InventoryCargoGrid", () => {
     const wrapper = await mountWith({ records: [gold] });
     const viewer = wrapper.findComponent({ name: "CargoGridViewer" });
 
+    expect(viewer.props("containerRequests")[0].color).toBeUndefined();
     expect(viewer.props("cargoHolds")).toEqual([]);
     expect(viewer.props("containerRequests")).toEqual([
       {
         size: 32,
         quantity: 1,
         commodity: "gold",
-        color: goodsColor(0),
         label: "1",
         positionId: "gold",
       },
     ]);
+  });
+
+  it("has a weak device draw each of the goods in its colour", async () => {
+    lowPower.value = true;
+    const wrapper = await mountWith({ records: [gold] });
+
+    expect(
+      wrapper
+        .findComponent({ name: "CargoGridViewer" })
+        .props("containerRequests")
+        .map(({ color }: { color?: string }) => color),
+    ).toEqual([goodsColor(0)]);
   });
 
   it("draws an ore pod in store as the pod itself", async () => {
@@ -113,7 +125,6 @@ describe("InventoryCargoGrid", () => {
       {
         size: 16,
         quantity: 1,
-        color: goodsColor(0),
         label: "1",
         positionId: "pod",
         item: {

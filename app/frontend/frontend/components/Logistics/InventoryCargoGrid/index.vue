@@ -108,6 +108,14 @@ const load = computed(() =>
   drawable(inventoryLoad(stowed.value.goods, sizesOf, holds.value)),
 );
 
+// Where the containers are drawn as themselves, a colour would mark a plain
+// box no legend explains.
+const requests = computed(() =>
+  lowPower.value
+    ? load.value.requests
+    : load.value.requests.map((request) => ({ ...request, color: undefined })),
+);
+
 // Every lot of a position carries the position's placements, so each is
 // read once.
 const stored = computed(() => {
@@ -179,10 +187,10 @@ const use = computed(() =>
         </strong>
       </div>
       <CargoGridViewer
-        v-if="load.requests.length"
+        v-if="requests.length"
         class="inventory-cargo-grid__viewer"
         :cargo-holds="holds"
-        :container-requests="load.requests"
+        :container-requests="requests"
         :placements="placements"
         :arrangeable="!!save"
         @arrange="arrange"
