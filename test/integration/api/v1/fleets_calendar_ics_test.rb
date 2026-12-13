@@ -21,6 +21,20 @@ class Api::V1::FleetsCalendarIcsTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "END:VCALENDAR"
   end
 
+  test "GET /fleets/:slug/events.ics serves the live fleet when a deleted fleet had the same slug" do
+    deleted = create(:fleet, fid: "RECLAIMED", admins: [create(:user)], calendar_feed_token: SecureRandom.hex(16))
+    deleted.update_columns(discarded_at: 1.month.ago)
+    fleet = create(:fleet, fid: "RECLAIMED", admins: [@admin], calendar_feed_token: SecureRandom.hex(16))
+    create(:fleet_event, :open, fleet:, created_by: @admin, title: "Live Op", starts_at: 2.days.from_now)
+    # Rewritten last, the live row sits behind the deleted one, as it does on live.
+    fleet.touch
+
+    get "/api/v1/fleets/#{fleet.slug}/events.ics", params: {token: fleet.calendar_feed_token}
+
+    assert_response :ok
+    assert_includes response.body, "SUMMARY:Live Op"
+  end
+
   test "GET /fleets/:slug/events.ics leaves out events held to squadrons" do
     squadron = create(:fleet_squadron, fleet: @fleet)
     create(:fleet_event, :open, fleet: @fleet, created_by: @admin, title: "Open", starts_at: 2.days.from_now)

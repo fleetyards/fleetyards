@@ -319,7 +319,7 @@ module Api
       end
 
       private def set_event_for_event_signup
-        @fleet = Fleet.find_by!(slug: params[:fleet_slug])
+        @fleet = Fleet.kept.find_by!(slug: params[:fleet_slug])
         @event = @fleet.fleet_events.find_by!(slug: params[:slug])
       end
 

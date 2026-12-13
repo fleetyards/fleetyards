@@ -45,7 +45,7 @@ module Api
 
       def ics
         token = params[:token].presence || params[:t].presence
-        @fleet = Fleet.find_by!(slug: params[:fleet_slug])
+        @fleet = Fleet.kept.find_by!(slug: params[:fleet_slug])
 
         if @fleet.calendar_feed_token.blank? || token != @fleet.calendar_feed_token
           render plain: "Forbidden", status: :forbidden
