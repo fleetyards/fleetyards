@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.87.0](https://github.com/fleetyards/fleetyards/compare/v9.86.1...v9.87.0) (2026-12-13)
+
+
+### Features
+
+* **inventories:** tell an inventory's goods apart by colour on a phone ([#6751](https://github.com/fleetyards/fleetyards/issues/6751)) ([a5dcd8e](https://github.com/fleetyards/fleetyards/commit/a5dcd8ec8c9687a1427046fac7ff0811dde7fe63))
+
+
+### Bug Fixes
+
+* **fleet-events:** find the live fleet when a deleted one shared its slug ([#6753](https://github.com/fleetyards/fleetyards/issues/6753)) ([b2a828c](https://github.com/fleetyards/fleetyards/commit/b2a828c1012f4b7d8c456eec4dbd455cd962f4ed))
+
+
+### Refactorings
+
+* **components:** delete the build-less components and the hardpoints they own ([#6748](https://github.com/fleetyards/fleetyards/issues/6748)) ([c91d055](https://github.com/fleetyards/fleetyards/commit/c91d0552330dbe7fefbe3edfd3ef5c6aaf4a2464))
+
 ## [9.86.1](https://github.com/fleetyards/fleetyards/compare/v9.86.0...v9.86.1) (2026-12-12)
 
 
