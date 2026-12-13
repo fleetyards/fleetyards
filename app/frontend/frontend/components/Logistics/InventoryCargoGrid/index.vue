@@ -11,6 +11,8 @@ import { useCargoItems } from "@/frontend/composables/useCargoItems";
 import { useCargoGridShip } from "@/frontend/composables/useCargoGridShip";
 import type { InventoryStockRecord } from "@/frontend/types/logistics";
 import { useI18n } from "@/shared/composables/useI18n";
+import { useLowPowerDevice } from "@/shared/composables/useLowPowerDevice";
+import { goodsColor } from "@/frontend/components/CargoGridViewer/constants";
 import {
   capacityUse,
   drawable,
@@ -53,6 +55,9 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const { t } = useI18n();
+
+// Only a weak device draws the goods as plain boxes in their colours.
+const lowPower = useLowPowerDevice();
 
 const {
   loading: shipLoading,
@@ -101,6 +106,14 @@ const waiting = computed(
 
 const load = computed(() =>
   drawable(inventoryLoad(stowed.value.goods, sizesOf, holds.value)),
+);
+
+// Where the containers are drawn as themselves, a colour would mark a plain
+// box no legend explains.
+const requests = computed(() =>
+  lowPower.value
+    ? load.value.requests
+    : load.value.requests.map((request) => ({ ...request, color: undefined })),
 );
 
 // Every lot of a position carries the position's placements, so each is
@@ -174,10 +187,10 @@ const use = computed(() =>
         </strong>
       </div>
       <CargoGridViewer
-        v-if="load.requests.length"
+        v-if="requests.length"
         class="inventory-cargo-grid__viewer"
         :cargo-holds="holds"
-        :container-requests="load.requests"
+        :container-requests="requests"
         :placements="placements"
         :arrangeable="!!save"
         @arrange="arrange"
@@ -189,10 +202,19 @@ const use = computed(() =>
               :key="index"
               data-test="inventory-cargo-grid-goods"
             >
-              <span v-if="!holds.length" class="inventory-cargo-grid__mark">{{
-                stackLabel(index)
-              }}</span>
-              {{ label }}
+              <span
+                v-if="!holds.length"
+                class="inventory-cargo-grid__mark"
+                :class="{ 'inventory-cargo-grid__mark--colored': lowPower }"
+                :style="lowPower ? { backgroundColor: goodsColor(index) } : {}"
+                >{{ stackLabel(index) }}</span
+              >
+              <span
+                v-else-if="lowPower"
+                class="inventory-cargo-grid__swatch"
+                :style="{ backgroundColor: goodsColor(index) }"
+              />
+              <span class="inventory-cargo-grid__label">{{ label }}</span>
               <strong>{{
                 t("labels.cargoGridViewer.load.total", { scu })
               }}</strong>
@@ -296,7 +318,32 @@ const use = computed(() =>
 
       strong {
         margin-left: auto;
+        white-space: nowrap;
       }
+    }
+  }
+
+  &__label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+
+    @media (width > $desktop-breakpoint) {
+      margin-right: 0.3em;
+    }
+  }
+
+  &__swatch {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin-right: 0.35rem;
+    border-radius: 2px;
+    vertical-align: middle;
+
+    @media (max-width: $desktop-breakpoint) {
+      margin-right: 0;
     }
   }
 
@@ -310,6 +357,11 @@ const use = computed(() =>
     font-size: 0.75rem;
     font-weight: 600;
     text-align: center;
+
+    &--colored {
+      border-color: transparent;
+      color: var(--color-gray-black);
+    }
   }
 
   &__hint {

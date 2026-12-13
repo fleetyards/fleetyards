@@ -3,11 +3,18 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
 import type { InventoryStockRecord } from "@/frontend/types/logistics";
 import { mountWithDefaults } from "@/shared/utils/TestUtils";
+import { goodsColor } from "@/frontend/components/CargoGridViewer/constants";
 import Component from "./index.vue";
 
 const { model, modules } = vi.hoisted(() => ({
   model: { value: undefined as unknown },
   modules: { value: undefined as unknown },
+}));
+
+const lowPower = ref(false);
+
+vi.mock("@/shared/composables/useLowPowerDevice", () => ({
+  useLowPowerDevice: () => lowPower,
 }));
 
 vi.mock("@/services/fyApi", async (importOriginal) => ({
@@ -66,12 +73,14 @@ describe("InventoryCargoGrid", () => {
   beforeEach(() => {
     model.value = undefined;
     modules.value = undefined;
+    lowPower.value = false;
   });
 
   it("hands what is in store to the viewer without a hold", async () => {
     const wrapper = await mountWith({ records: [gold] });
     const viewer = wrapper.findComponent({ name: "CargoGridViewer" });
 
+    expect(viewer.props("containerRequests")[0].color).toBeUndefined();
     expect(viewer.props("cargoHolds")).toEqual([]);
     expect(viewer.props("containerRequests")).toEqual([
       {
@@ -82,6 +91,18 @@ describe("InventoryCargoGrid", () => {
         positionId: "gold",
       },
     ]);
+  });
+
+  it("has a weak device draw each of the goods in its colour", async () => {
+    lowPower.value = true;
+    const wrapper = await mountWith({ records: [gold] });
+
+    expect(
+      wrapper
+        .findComponent({ name: "CargoGridViewer" })
+        .props("containerRequests")
+        .map(({ color }: { color?: string }) => color),
+    ).toEqual([goodsColor(0)]);
   });
 
   it("draws an ore pod in store as the pod itself", async () => {
@@ -152,8 +173,48 @@ describe("InventoryCargoGrid", () => {
     expect(room.dimensions).toEqual({ x: 10, y: 5, z: 2.5 });
     expect(room.capacity).toBe(64);
     expect(
-      wrapper.find("[data-test='inventory-cargo-grid-goods'] span").exists(),
+      wrapper
+        .find(
+          "[data-test='inventory-cargo-grid-goods'] .inventory-cargo-grid__mark",
+        )
+        .exists(),
     ).toBe(false);
+  });
+
+  it("colours each of the goods' mark as a weak device draws it", async () => {
+    lowPower.value = true;
+    const wrapper = await mountWith({ records: [gold] });
+    const mark = wrapper.find(
+      "[data-test='inventory-cargo-grid-goods'] .inventory-cargo-grid__mark",
+    );
+
+    expect(mark.attributes("style")).toContain("background-color");
+    expect(wrapper.find(".inventory-cargo-grid__swatch").exists()).toBe(false);
+  });
+
+  it("marks the goods packed into a hold with a swatch on a weak device", async () => {
+    lowPower.value = true;
+    const wrapper = await mountWith({
+      records: [gold],
+      dimensions: { x: 10, y: 5, z: 2.5 },
+    });
+
+    expect(
+      wrapper
+        .find(
+          "[data-test='inventory-cargo-grid-goods'] .inventory-cargo-grid__swatch",
+        )
+        .attributes("style"),
+    ).toContain("background-color");
+  });
+
+  it("colours nothing where the goods are drawn as models", async () => {
+    const wrapper = await mountWith({ records: [gold] });
+
+    expect(wrapper.find(".inventory-cargo-grid__swatch").exists()).toBe(false);
+    expect(
+      wrapper.find(".inventory-cargo-grid__mark").attributes("style"),
+    ).toBeUndefined();
   });
 
   it("shows how much of what it holds is used", async () => {

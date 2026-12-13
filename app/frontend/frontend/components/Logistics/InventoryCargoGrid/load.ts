@@ -6,6 +6,7 @@ import {
 import { stockItem } from "@/frontend/components/CargoGrids/stockSets";
 import {
   containerDef,
+  goodsColor,
   type ContainerRequest,
   type GridItem,
 } from "@/frontend/components/CargoGridViewer/constants";
@@ -152,6 +153,7 @@ export const containersFor = (
                 size: x * y * z,
                 quantity: count,
                 item,
+                color: goodsColor(index),
                 label: stackLabel(index),
                 positionId,
               },
@@ -173,6 +175,7 @@ export const containersFor = (
                   size,
                   quantity,
                   commodity,
+                  color: goodsColor(index),
                   label: stackLabel(index),
                   positionId,
                 },

@@ -86,6 +86,19 @@ describe("stackContainers", () => {
     ).toHaveLength(6);
   });
 
+  it("keeps the colour a container is asked for", () => {
+    const { containers } = stackContainers([
+      { size: 8, quantity: 2, commodity: "gold", color: "#ffb74d", label: "1" },
+      { size: 4, quantity: 1, label: "2" },
+    ]);
+
+    expect(containers.map(({ size, color }) => [size, color])).toEqual([
+      [8, "#ffb74d"],
+      [8, "#ffb74d"],
+      [4, undefined],
+    ]);
+  });
+
   it("stands an unlabelled load as one square stack, not a row", () => {
     const { containers, stacks } = stackContainers([
       { size: 8, quantity: 20 },
