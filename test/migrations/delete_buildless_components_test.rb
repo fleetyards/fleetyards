@@ -104,6 +104,29 @@ class DeleteBuildlessComponentsTest < ActiveSupport::TestCase
     assert_equal 2, Component.where(id: [parent.id, loaded.id]).count
   end
 
+  test "a nested hardpoint goes with the tree it hangs in" do
+    parent = buildless
+    child = child_of(parent)
+    grandchild = child_of(child)
+
+    run_migration
+
+    assert_not Component.exists?(parent.id)
+    assert_empty Hardpoint.where(id: [child.id, grandchild.id])
+  end
+
+  test "a nested hardpoint a build describes keeps the tree above it" do
+    parent = buildless
+    child = child_of(parent)
+    grandchild = child_of(child)
+    create(:hardpoint_build, hardpoint: grandchild)
+
+    run_migration
+
+    assert Component.exists?(parent.id)
+    assert_equal 2, Hardpoint.where(id: [child.id, grandchild.id]).count
+  end
+
   test "a component something prices is kept" do
     priced = buildless
     create(:item_price, item: priced)

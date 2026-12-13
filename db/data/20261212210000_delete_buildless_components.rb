@@ -25,10 +25,10 @@ class DeleteBuildlessComponents < ActiveRecord::Migration[8.1]
     components = Component.where.not(id: ComponentBuild.select(:component_id)).pluck(:id).to_set
     hardpoints = Set.new
 
-    # A kept hardpoint keeps the component that owns it, which can free fewer
-    # hardpoints in turn, so this narrows until nothing moves.
+    # A kept hardpoint keeps the one or the component that owns it, which can
+    # free fewer hardpoints in turn, so this narrows until nothing moves.
     loop do
-      hardpoints = owned_hardpoints(components) - referenced("Hardpoint", "hardpoint_id", owned_hardpoints(components))
+      hardpoints = deletable_hardpoints(components)
       kept = referenced("Component", "component_id", components, except: hardpoints)
 
       break if kept.empty?
@@ -44,10 +44,34 @@ class DeleteBuildlessComponents < ActiveRecord::Migration[8.1]
     raise ActiveRecord::IrreversibleMigration
   end
 
-  private def owned_hardpoints(components)
-    return Set.new if components.empty?
+  # Every hardpoint under these components, nested ones included, less those
+  # something outside that tree points at -- and, through them, their parents.
+  private def deletable_hardpoints(components)
+    owned = owned_hardpoints(components)
 
-    Hardpoint.where(parent_type: "Component", parent_id: components.to_a).pluck(:id).to_set
+    loop do
+      kept = referenced("Hardpoint", "hardpoint_id", owned, except: owned)
+      return owned if kept.empty?
+
+      owned -= kept
+      owned -= owned_hardpoints(Set.new, under: kept)
+    end
+  end
+
+  private def owned_hardpoints(components, under: Set.new)
+    found = Set.new
+    parents = [["Component", components], ["Hardpoint", under]]
+
+    until parents.all? { |_, ids| ids.empty? }
+      children = parents.flat_map do |type, ids|
+        ids.empty? ? [] : Hardpoint.where(parent_type: type, parent_id: ids.to_a).pluck(:id)
+      end.to_set - found
+
+      found.merge(children)
+      parents = [["Hardpoint", children]]
+    end
+
+    found
   end
 
   # The ids among `ids` that something references. With `except`, a reference
