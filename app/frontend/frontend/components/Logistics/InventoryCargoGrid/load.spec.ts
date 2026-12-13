@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CARGO_SIZES } from "@/frontend/components/CargoGrids/cargoSets";
 import type { InventoryStockRecord } from "@/frontend/types/logistics";
 import type { CargoHold } from "@/services/fyApi";
+import { goodsColor } from "@/frontend/components/CargoGridViewer/constants";
 import {
   MAX_CONTAINERS,
   capacityUse,
@@ -196,8 +197,30 @@ describe("inventoryLoad", () => {
     ];
 
     expect(inventoryLoad(pods, anySize, [hold(8, 2, 2)])).toEqual([
-      { size: 16, quantity: 2, item: orePodModel, label: "1" },
+      {
+        size: 16,
+        quantity: 2,
+        item: orePodModel,
+        color: goodsColor(0),
+        label: "1",
+      },
     ]);
+  });
+
+  it("draws each of the goods in a colour of its own", () => {
+    const load = inventoryLoad(
+      [
+        { label: "Gold", commodity: "gold", scu: 40 },
+        { label: "Drake Ore Pod", item: orePodModel, count: 1, scu: 16 },
+      ],
+      anySize,
+      [],
+    );
+
+    expect([
+      ...new Set(load.map(({ label, color }) => `${label}:${color}`)),
+    ]).toEqual([`1:${goodsColor(0)}`, `2:${goodsColor(1)}`]);
+    expect(goodsColor(0)).not.toBe(goodsColor(1));
   });
 
   it("leaves an overloaded ship its largest containers", () => {
