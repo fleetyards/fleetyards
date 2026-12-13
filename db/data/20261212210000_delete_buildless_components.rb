@@ -13,7 +13,7 @@
 # and the notifications about it describe the row rather than use it, so they
 # do not keep it.
 class DeleteBuildlessComponents < ActiveRecord::Migration[8.1]
-  DERIVED_TABLES = %w[component_builds component_build_changes].freeze
+  DERIVED_TABLES = %w[component_builds component_build_changes component_hardpoint_transforms].freeze
 
   DESCRIBING_PAIRS = [
     %w[versions item_type],

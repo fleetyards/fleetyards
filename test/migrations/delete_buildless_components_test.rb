@@ -127,6 +127,16 @@ class DeleteBuildlessComponentsTest < ActiveSupport::TestCase
     assert_equal 2, Hardpoint.where(id: [child.id, grandchild.id]).count
   end
 
+  # Derived from the export like the builds, and deleted with the component.
+  test "a hardpoint transform does not keep a component" do
+    parent = buildless
+    ComponentHardpointTransforms.create!(component: parent, data: {})
+
+    run_migration
+
+    assert_not Component.exists?(parent.id)
+  end
+
   test "a component something prices is kept" do
     priced = buildless
     create(:item_price, item: priced)
