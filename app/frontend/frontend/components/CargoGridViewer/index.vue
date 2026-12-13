@@ -931,6 +931,10 @@ const lookFor = ({
     : undefined;
 };
 
+// A weak device draws every container as a plain box in its colour.
+const skinSize = (container: Pick<PlacedContainer, "size" | "item">) =>
+  !isLowPowerDevice() && looksContained(container) ? container.size : 0;
+
 // Each container's look, by its key.
 const loadLooks = computed(() => {
   const looks = new Map<string, ContainerLook>();
@@ -1968,7 +1972,7 @@ const resetArrangement = () => emit("arrange", []);
             v-for="(container, cIdx) in previewContainers"
             :key="previewKey(container, cIdx)"
             :container-key="previewKey(container, cIdx)"
-            :size="looksContained(container) ? container.size : 0"
+            :size="skinSize(container)"
             :position="container.position"
             :dimensions="container.dimensions"
             :color="container.color"
@@ -2073,7 +2077,7 @@ const resetArrangement = () => emit("arrange", []);
                       container,
                     )
                   "
-                  :size="looksContained(container) ? container.size : 0"
+                  :size="skinSize(container)"
                   :position="container.position"
                   :dimensions="container.dimensions"
                   :color="container.color"
@@ -2135,7 +2139,7 @@ const resetArrangement = () => emit("arrange", []);
                 v-for="container in layout.containers"
                 :key="containerKey(0, ships[0]?.name, container)"
                 :container-key="containerKey(0, ships[0]?.name, container)"
-                :size="looksContained(container) ? container.size : 0"
+                :size="skinSize(container)"
                 :position="container.position"
                 :dimensions="container.dimensions"
                 :color="container.color"
