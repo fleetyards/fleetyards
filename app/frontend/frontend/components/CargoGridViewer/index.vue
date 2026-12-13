@@ -65,7 +65,7 @@ import {
   type PinnedPlacement,
   type Spot,
 } from "./arrangement";
-import { isLowPowerDevice } from "@/shared/composables/useLowPowerDevice";
+import { useLowPowerDevice } from "@/shared/composables/useLowPowerDevice";
 import { buildHoldMarking, type HoldMarking } from "./holdMarking";
 import ModelLighting from "./ModelLighting/index.vue";
 import CargoGridViewerContainer from "./Container/index.vue";
@@ -84,6 +84,8 @@ import {
 const { t } = useI18n();
 
 const mobile = useMobile();
+
+const lowPower = useLowPowerDevice();
 
 const dpr = computed(() =>
   mobile.value
@@ -903,7 +905,7 @@ const load = computed<LoadedContainer[]>(() => {
 });
 
 const modelledLoad = computed(() =>
-  webglSupported.value && !isLowPowerDevice() ? drawnAsModels(load.value) : [],
+  webglSupported.value && !lowPower.value ? drawnAsModels(load.value) : [],
 );
 
 const drawsModels = computed(() => modelledLoad.value.length > 0);
@@ -948,7 +950,7 @@ const lookFor = ({
 
 // A weak device draws every container as a plain box in its colour.
 const skinSize = (container: Pick<PlacedContainer, "size" | "item">) =>
-  !isLowPowerDevice() && looksContained(container) ? container.size : 0;
+  !lowPower.value && looksContained(container) ? container.size : 0;
 
 // Each container's look, by its key.
 const loadLooks = computed(() => {
