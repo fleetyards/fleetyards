@@ -109,7 +109,7 @@
     "@types/rails__activestorage": "^8.0.2",
     "@types/sortablejs": "^1.15.9",
     "@types/three": "^0.186.0",
-    "@typescript-eslint/eslint-plugin": "8.74.0",
+    "@typescript-eslint/eslint-plugin": "8.75.0",
     "@typescript-eslint/parser": "8.75.0",
     "@vitejs/plugin-vue": "^6.1.1",
     "@vue/compiler-sfc": "^3.5.47",
