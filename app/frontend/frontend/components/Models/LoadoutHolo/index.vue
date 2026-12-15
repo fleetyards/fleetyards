@@ -23,6 +23,7 @@ import {
   type PreviewSlot,
 } from "@/frontend/utils/loadoutPreview";
 import { useHoloDoors } from "@/frontend/composables/useHoloDoors";
+import { usePartPorts } from "@/frontend/composables/usePartPorts";
 import { useFeatures } from "@/frontend/composables/useFeatures";
 import {
   LOADOUT_HOLO_LAYERS,
@@ -123,6 +124,8 @@ const previewSlots = (slots: LoadoutSlot[], prefix = ""): PreviewSlot[] =>
     };
   });
 
+const partPorts = usePartPorts(() => previewSlots(loadoutSlots.value));
+
 // The hull as fitted: the ship's own ports, grids and doors, and those of the
 // modules in its slots.
 const fittedHull = computed(() =>
@@ -151,7 +154,7 @@ const holoModel = computed(() => {
   return {
     path: hull.url,
     size: hull.size ?? undefined,
-    mounts: loadoutMounts(preview.value, slots),
+    mounts: loadoutMounts(preview.value, slots, partPorts.value),
     cargoGrids: loadoutCargoGrids(preview.value, slots),
     doors: doors.value,
     openDoors: doorAnimationEnabled.value ? openDoors.value : [],

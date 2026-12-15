@@ -16,6 +16,7 @@ import {
   loadoutMounts,
   portTree,
   previewSlotsFromLoadout,
+  refittedPartKeys,
   TAB_COLORS,
 } from "./loadoutPreview";
 
@@ -134,6 +135,34 @@ describe("portTree", () => {
   });
 });
 
+describe("refittedPartKeys", () => {
+  it("names a swapped-in part and every part below it, lowercased", () => {
+    const keys = refittedPartKeys(
+      previewSlotsFromLoadout([
+        slot("hardpoint_gun_nose", {
+          stock: { id: "gimbal", name: "Gimbal", scKey: "mount_gimbal_s3" },
+          slots: [
+            slot("hardpoint_class_2", {
+              stock: { id: "gatling", name: "Gatling", scKey: "gats_s3" },
+            }),
+          ],
+        }),
+        slot("hardpoint_turret", {
+          stock: { id: "turret", name: "Turret", scKey: "turret_stock" },
+          fitted: { id: "other", name: "Other", scKey: "Turret_Other" },
+          slots: [
+            slot("turret_gun", {
+              stock: { id: "gun", name: "Gun", scKey: "gun_s4" },
+            }),
+          ],
+        }),
+      ]),
+    );
+
+    expect(keys).toEqual(["gun_s4", "turret_other"]);
+  });
+});
+
 describe("loadoutMounts", () => {
   it("draws the stock ship's stripped parts from their default holos", () => {
     const [nose, left, right] = loadoutMounts(preview);
@@ -190,6 +219,92 @@ describe("loadoutMounts", () => {
 
     expect(nose.path).toBe(holo("turret"));
     expect(nose.mounts).toEqual([]);
+  });
+
+  it("places what sits on a refitted part on the part's own ports", () => {
+    const partPorts = new Map([
+      [
+        "mount_turret_s4",
+        [
+          port("turret_gun", { position: [0, 0.3, 0.5] }),
+          port("turret_gimbal_port", {
+            parent: "turret_gun",
+            position: [0, 0, 0.2],
+          }),
+        ],
+      ],
+      ["mount_gimbal_s3_alt", [port("gimbal_gun", { position: [0, 0, 0.1] })]],
+    ]);
+
+    const [nose] = loadoutMounts(
+      preview,
+      previewSlotsFromLoadout([
+        slot("hardpoint_gun_nose", {
+          stock: { id: "gimbal", name: "Gimbal", holoUrl: holo("gimbal") },
+          fitted: {
+            id: "turret",
+            name: "Turret",
+            scKey: "MOUNT_Turret_S4",
+            holoUrl: holo("turret"),
+          },
+          slots: [
+            slot("turret_gun", {
+              fitted: {
+                id: "gimbal-alt",
+                name: "Gimbal",
+                scKey: "mount_gimbal_s3_alt",
+                holoUrl: holo("gimbal_alt"),
+              },
+              slots: [
+                slot("gimbal_gun", {
+                  fitted: {
+                    id: "repeater",
+                    name: "Repeater",
+                    holoUrl: holo("klwe_laserrepeater_s3"),
+                  },
+                }),
+              ],
+            }),
+          ],
+        }),
+      ]),
+      partPorts,
+    );
+
+    expect(nose.path).toBe(holo("turret"));
+    expect(nose.mounts).toHaveLength(1);
+
+    const [gimbal] = nose.mounts;
+
+    expect(gimbal.position).toEqual([0, 0.3, 0.5]);
+    expect(gimbal.path).toBe(holo("gimbal_alt"));
+    // Below a swapped part each part's own file names its ports.
+    expect(gimbal.mounts.map((mount) => mount.position)).toEqual([[0, 0, 0.1]]);
+    expect(gimbal.mounts[0].path).toBe(holo("klwe_laserrepeater_s3"));
+  });
+
+  it("keeps the ship's ports for the stock part, own ports or not", () => {
+    const partPorts = new Map([
+      ["mount_gimbal_s3", [port("other_port", { position: [9, 9, 9] })]],
+    ]);
+
+    const [nose] = loadoutMounts(
+      preview,
+      previewSlotsFromLoadout([
+        slot("hardpoint_gun_nose", {
+          stock: {
+            id: "gimbal",
+            name: "Gimbal",
+            scKey: "mount_gimbal_s3",
+            holoUrl: holo("mount_gimbal_s3"),
+          },
+        }),
+      ]),
+      partPorts,
+    );
+
+    expect(nose.mounts[0].position).toEqual([0, -0.14, 0]);
+    expect(nose.mounts[0].path).toBe(holo("gats_ballisticgatling_s3"));
   });
 
   it("matches slots to ports whatever their case", () => {
