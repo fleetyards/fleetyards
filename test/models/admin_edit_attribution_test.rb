@@ -160,9 +160,8 @@ class AdminEditAttributionTest < ActiveSupport::TestCase
       klass = item_type.constantize
       column = Admin::Api::V1::VersionsController::FEED_NAME_COLUMN.fetch(item_type, :name)
 
-      # Equipment's name is a fact of its build, which the feed reads instead.
-      labelled = klass.column_names.include?(column.to_s) ||
-        (klass.ignored_columns.include?(column.to_s) && klass.respond_to?(:fact_sql))
+      # Equipment and commodities name their builds, which the feed reads instead.
+      labelled = klass.column_names.include?(column.to_s) || (column == :name && klass.name_on_builds?)
 
       assert labelled, "#{item_type} has no #{column} to label it with"
       assert ::VersionedItem::POLICIES.key?(item_type), "#{item_type} has no policy to authorise it"

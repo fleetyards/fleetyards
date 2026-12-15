@@ -12,10 +12,6 @@ module FactsOnBuilds
     def facts_on_builds(build_class)
       @facts_build_class = build_class
 
-      # The columns stay until the next release drops them, so the release still
-      # running during a deploy can read them.
-      self.ignored_columns += build_class::FACTS.map(&:to_s)
-
       # Only for a record no build of this environment has described -- one only
       # the PTU has shipped, read on a live page through an inventory entry.
       has_one :newest_build_anywhere, -> { order(created_at: :desc, id: :desc) },

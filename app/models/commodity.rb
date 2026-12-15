@@ -121,7 +121,7 @@ class Commodity < ApplicationRecord
     build.blank?
   end
 
-  # Rails defines the `?` spelling off a column, and these are ignored ones.
+  # Rails defines the `?` spelling off a column, and these facts have none.
   def counted?
     counted.present?
   end
