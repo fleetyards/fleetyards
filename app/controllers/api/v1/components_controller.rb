@@ -48,6 +48,7 @@ module Api
         @components = Component
           .where("LOWER(sc_key) IN (?)", keys)
           .joins(:hardpoint_transforms_record)
+          .where("jsonb_array_length(COALESCE(component_hardpoint_transforms.data->'ports', '[]'::jsonb)) > 0")
           .includes(:hardpoint_transforms_record)
       end
 

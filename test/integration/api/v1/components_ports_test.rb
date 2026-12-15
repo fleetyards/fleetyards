@@ -48,8 +48,9 @@ class Api::V1::ComponentsPortsTest < ActionDispatch::IntegrationTest
 
   test "GET /components/ports leaves out parts without ports of their own" do
     create(:component, sc_key: "mrck_s04_misc_starlancer")
+    create(:component, sc_key: "cargo_module_only_grids", hardpoint_transforms: {"ports" => [], "cargo_grids" => []})
 
-    assert_api_response :get, 200, params: {scKeys: ["mrck_s04_misc_starlancer", "no_such_part"]} do
+    assert_api_response :get, 200, params: {scKeys: ["mrck_s04_misc_starlancer", "cargo_module_only_grids", "no_such_part"]} do
       assert_empty parsed_body
     end
   end
