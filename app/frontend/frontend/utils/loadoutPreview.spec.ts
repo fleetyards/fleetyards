@@ -283,6 +283,35 @@ describe("loadoutMounts", () => {
     expect(gimbal.mounts[0].path).toBe(holo("klwe_laserrepeater_s3"));
   });
 
+  it("falls back to the loadout's slots on a refitted part listing no ports", () => {
+    const [nose] = loadoutMounts(
+      preview,
+      previewSlotsFromLoadout([
+        slot("hardpoint_gun_nose", {
+          stock: { id: "gimbal", name: "Gimbal", holoUrl: holo("gimbal") },
+          fitted: {
+            id: "gimbal-alt",
+            name: "Gimbal",
+            scKey: "mount_gimbal_s3_alt",
+            holoUrl: holo("gimbal_alt"),
+          },
+          slots: [
+            slot("hardpoint_class_2", {
+              fitted: {
+                id: "repeater",
+                name: "Repeater",
+                holoUrl: holo("klwe_laserrepeater_s3"),
+              },
+            }),
+          ],
+        }),
+      ]),
+      new Map([["mount_gimbal_s3_alt", []]]),
+    );
+
+    expect(nose.mounts[0].path).toBe(holo("klwe_laserrepeater_s3"));
+  });
+
   it("keeps the ship's ports for the stock part, own ports or not", () => {
     const partPorts = new Map([
       ["mount_gimbal_s3", [port("other_port", { position: [9, 9, 9] })]],

@@ -405,7 +405,7 @@ export const loadoutMounts = (
         mounts = build(portTree(hull.ports), slot?.slots, false);
       } else if (vehicle) {
         mounts = build(node.children, levelSlots, parentRefitted, color);
-      } else if (ownPorts) {
+      } else if (ownPorts?.length) {
         mounts = build(portTree(ownPorts), slot?.slots, true, color);
       } else {
         mounts = build(node.children, slot?.slots, !!slot?.refitted, color);
