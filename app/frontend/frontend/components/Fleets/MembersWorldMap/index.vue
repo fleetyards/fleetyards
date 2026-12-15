@@ -7,9 +7,13 @@ export default {
 <script lang="ts" setup>
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import "leaflet.markercluster";
-import "leaflet.markercluster/dist/MarkerCluster.css";
+import { MarkerClusterGroup as EsmMarkerClusterGroup } from "leaflet.markercluster";
 import type { FleetMember } from "@/services/fyApi";
+
+// The package's bundled types target Leaflet 2; on Leaflet 1.9 the
+// @types/leaflet.markercluster declarations describe the same class.
+const MarkerClusterGroup =
+  EsmMarkerClusterGroup as unknown as typeof L.MarkerClusterGroup;
 
 type Props = {
   members: FleetMember[];
@@ -52,7 +56,7 @@ onMounted(() => {
   }).addTo(map);
 
   // Cluster group with custom styling
-  const clusters = L.markerClusterGroup({
+  const clusters = new MarkerClusterGroup({
     maxClusterRadius: 40,
     spiderfyOnMaxZoom: true,
     showCoverageOnHover: false,
