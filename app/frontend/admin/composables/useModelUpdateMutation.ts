@@ -1,12 +1,10 @@
 import {
   useUpdateModel as useUpdateModelMutation,
   getModelsQueryKey,
-  type Models,
-  type Model,
 } from "@/services/fyAdminApi";
 import { useQueryClient } from "@tanstack/vue-query";
 
-export const useModelUpdateMutation = (model: Model) => {
+export const useModelUpdateMutation = () => {
   const queryClient = useQueryClient();
 
   const modelsQueryKey = computed(() => {
@@ -15,43 +13,19 @@ export const useModelUpdateMutation = (model: Model) => {
 
   const updateMutation = useUpdateModelMutation({
     mutation: {
-      onMutate: async ({ data }) => {
-        const updatedModel = {
-          ...model,
-          ...data,
-        };
-        await queryClient.cancelQueries({
-          queryKey: modelsQueryKey.value,
+      onSuccess: (updatedModel) => {
+        queryClient.setQueryData(modelsQueryKey.value, (previousModels) => {
+          if (!previousModels) {
+            return previousModels;
+          }
+
+          return {
+            ...previousModels,
+            items: previousModels.items.map((model) =>
+              model.id === updatedModel.id ? updatedModel : model,
+            ),
+          };
         });
-
-        const previousModels = queryClient.getQueryData(
-          modelsQueryKey.value,
-        ) as Models;
-
-        if (!previousModels) {
-          return;
-        }
-
-        queryClient.setQueryData(modelsQueryKey.value, {
-          ...previousModels,
-          items: previousModels.items.map((model) => {
-            if (model.id === updatedModel.id) {
-              return updatedModel;
-            }
-
-            return model;
-          }),
-        });
-
-        return { previousModels };
-      },
-      onError: (_error, _updatedModel, context) => {
-        if (context?.previousModels) {
-          queryClient.setQueryData(
-            modelsQueryKey.value,
-            context?.previousModels,
-          );
-        }
       },
       onSettled: () => {
         void queryClient.invalidateQueries({
