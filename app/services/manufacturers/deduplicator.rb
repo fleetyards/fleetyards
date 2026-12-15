@@ -24,11 +24,6 @@ module Manufacturers
       Model, Component, ComponentBuild, EquipmentBuild, ModelModule
     ].freeze
 
-    # Models that still have the column but no longer read it. Their rows take
-    # the manufacturer from a table above, so repointing them would only touch
-    # a value nothing serves.
-    RETIRED_COLUMN_MODELS = [Equipment].freeze
-
     Result = Struct.new(:renamed, :dropped, :aliased, :merged, :released, :abandoned, :icons_cleared)
 
     def initialize(
@@ -386,7 +381,7 @@ module Manufacturers
     # `dependent: :nullify` on an association nobody declared does nothing, so a
     # table missing from ASSOCIATED_MODELS would lose its manufacturer silently.
     private def assert_every_association_covered!
-      covered = (ASSOCIATED_MODELS + RETIRED_COLUMN_MODELS).map(&:table_name).to_set
+      covered = ASSOCIATED_MODELS.map(&:table_name).to_set
       actual = Manufacturer.connection.tables.select do |table|
         Manufacturer.connection.columns(table).any? { |column| column.name == "manufacturer_id" }
       end.to_set

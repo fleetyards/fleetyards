@@ -18,7 +18,7 @@ class ApplicationRecord < ActiveRecord::Base
   end
 
   def self.name_on_builds?
-    ignored_columns.include?("name")
+    respond_to?(:facts_build_class) && facts_build_class.present?
   end
 
   def self.human_enum_name(enum_name, enum_value)
