@@ -386,9 +386,10 @@ class Component < ApplicationRecord
   has_one_attached :store_image
   ransack_attachment :store_image
 
-  # A module's hull: its holo with the parts on its own ports left out, and
-  # where those ports and its cargo grids and doors are, as for a ship.
+  # A module's hull: its holo with the parts on its own ports left out.
   has_one_attached :holo_hull
+  # Where a part's own ports are -- a module's, a turret's, a gimbal's, a
+  # rack's -- and a module's cargo grids and doors, in the part's frame.
   has_one :hardpoint_transforms_record, class_name: "ComponentHardpointTransforms", dependent: :delete, autosave: true
 
   def hardpoint_transforms
