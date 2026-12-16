@@ -51,13 +51,15 @@ A loadout is owned by a user and a model; a vehicle points at the loadout it fli
 | `app/controllers/api/v1/public/vehicle_loadouts_controller.rb` | Public loadout page |
 
 ## Not in scope (deferred)
-- **Drop `vehicle_loadouts.vehicle_id` and `active`** — needs a release that ignores them first.
+- **Drop `vehicle_loadouts.vehicle_id` and `active`** — needs a release that ignores them first. Filed as #6785.
 
 ## Discovery Log
 - **2026-12-16** Initial research and plan creation
+- **2026-12-16** Migration checked on a scratch database: clashing names renamed oldest-first, active pointers kept, ownerless loadouts dropped
+- **2026-12-16** Switching the flown loadout is versioned on the vehicle (`active_loadout_id` in its paper_trail list) rather than on the loadouts
 
 ## Progress
-- [ ] Phase 1
-- [ ] Phase 2
-- [ ] Phase 3
-- [ ] Phase 4
+- [x] Phase 1
+- [x] Phase 2
+- [x] Phase 3
+- [x] Phase 4
