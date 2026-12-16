@@ -72,6 +72,16 @@ class Api::V1::LoadoutsCreateTest < ActionDispatch::IntegrationTest
     assert_api_response :post, 400, body: {modelId: SecureRandom.uuid, kind: "fleetyards"}
   end
 
+  test "POST /loadouts refuses a fitting for a model that does not exist" do
+    sign_in @user
+
+    assert_api_response :post, 400, body: {
+      modelId: SecureRandom.uuid,
+      kind: "fleetyards",
+      items: [{slotPath: "hardpoint_module", itemType: "ModelModule", itemId: SecureRandom.uuid}]
+    }
+  end
+
   test "POST /loadouts returns 401 when not signed in" do
     assert_api_response :post, 401, body: {modelId: @model.id, kind: "fleetyards"}
   end

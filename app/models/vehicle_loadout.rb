@@ -155,7 +155,8 @@ class VehicleLoadout < ApplicationRecord
   end
 
   private def item_list_fits
-    return if item_list.empty?
+    # Without a model there are no slots to fit, and `belongs_to` says so.
+    return if item_list.empty? || model.nil?
     return errors.add(:items, :not_fleetyards) unless kind_fleetyards?
 
     paths = item_list.pluck(:slot_path)
