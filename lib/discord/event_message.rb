@@ -18,7 +18,10 @@ module Discord
     end
 
     def run
-      EventAnnouncement.new(event).deliver(content, image_url: image_url)
+      EventAnnouncement.new(event).deliver(content, image_url: image_url, ping_role_id: ping_role_id)
+    end
+
+    def ping_role_id
     end
 
     # With an image attached the link is wrapped so Discord does not unfurl it

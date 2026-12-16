@@ -10,6 +10,10 @@ module Discord
   # Fleetyards knows the slots, so "starts in 25 minutes · 6 of 14 slots open"
   # carries information the platform has no access to.
   class EventReminder < EventMessage
+    def ping_role_id
+      event.discord_ping_role_id(:reminder)
+    end
+
     private def get_title
       I18n.t("discord.event_reminder.title", title: event_title)
     end

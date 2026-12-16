@@ -25,11 +25,15 @@ module Discord
     end
 
     # The message Discord created, or false when the post was dropped.
-    def deliver(content, components: nil, image_url: nil)
+    def deliver(content, components: nil, image_url: nil, ping_role_id: nil)
       return skip("no guild bound") if @guild_id.blank?
       return skip("channel belongs to another guild") unless api.get_channel(@channel_id)&.dig("guild_id") == @guild_id
 
+      pinged = ping_role_id.present? && role_exists?(ping_role_id)
+      content = "<@&#{ping_role_id}> #{content}" if pinged
+
       payload = {content: MessageLength.truncate(content), allowed_mentions: {parse: []}}
+      payload[:allowed_mentions][:roles] = [ping_role_id] if pinged
       payload[:components] = components if components.present?
       payload[:embeds] = [{image: {url: image_url}}] if image_url.present?
 
@@ -38,6 +42,17 @@ module Discord
       raise unless UNDELIVERABLE_STATUSES.include?(e.status)
 
       skip(e.status)
+    end
+
+    # Only the pinged role may notify anybody, whatever else the text happens
+    # to contain. A role deleted since it was picked would show as
+    # "@deleted-role", so the message goes out without it instead.
+    private def role_exists?(role_id)
+      Array(api.get_guild_roles(@guild_id)).any? { |role| role["id"] == role_id }
+    rescue ApiClient::Error => e
+      raise unless UNDELIVERABLE_STATUSES.include?(e.status)
+
+      false
     end
 
     private def skip(reason)
