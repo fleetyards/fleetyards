@@ -99,6 +99,25 @@ en:
       model:
         title: Model
     model:
+      classification:
+        items:
+          combat: "Combat"
+          competition: "Competition"
+          exploration: "Exploration"
+          ground: "Ground"
+          industrial: "Industrial"
+          multi: "Multi"
+          support: "Support"
+          transport: "Transport"
+      size:
+        items:
+          vehicle: "Vehicle"
+          snub: "Snub"
+          small: "Small"
+          medium: "Medium"
+          large: "Large"
+          extra_large: "Extra large"
+          capital: "Capital"
       focus:
         items:
           light_fighter: "Light Fighter"

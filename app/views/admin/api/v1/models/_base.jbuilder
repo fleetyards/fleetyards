@@ -26,7 +26,7 @@ json.availability do
 end
 
 json.classification model.classification
-json.classification_label model.classification&.humanize
+json.classification_label Model.classification_label(model.classification)
 
 json.adi_map model.adi_map
 
@@ -224,7 +224,7 @@ json.metrics do
   json.mass_label model.mass.to_f.to_s
   json.quantum_fuel_tank_size model.quantum_fuel_tank_size&.to_f
   json.size model.size
-  json.size_label model.size&.humanize
+  json.size_label Model.size_label(model.size)
   json.dock_size model.dock_size
   json.vehicle_size model.vehicle_size
 end

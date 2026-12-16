@@ -99,6 +99,25 @@ fr:
       model:
         title: Modèle
     model:
+      classification:
+        items:
+          combat: "Combat"
+          competition: "Compétition"
+          exploration: "Exploration"
+          ground: "Terrestre"
+          industrial: "Industriel"
+          multi: "Polyvalent"
+          support: "Soutien"
+          transport: "Transport"
+      size:
+        items:
+          vehicle: "Véhicule"
+          snub: "Snub"
+          small: "Petit"
+          medium: "Moyen"
+          large: "Grand"
+          extra_large: "Très grand"
+          capital: "Capital"
       focus:
         items:
           light_fighter: "Chasseur léger"

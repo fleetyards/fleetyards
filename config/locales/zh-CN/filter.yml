@@ -99,6 +99,25 @@ zh-CN:
       model:
         title: 型号
     model:
+      classification:
+        items:
+          combat: "战斗"
+          competition: "竞速"
+          exploration: "探索"
+          ground: "地面"
+          industrial: "工业"
+          multi: "多用途"
+          support: "支援"
+          transport: "运输"
+      size:
+        items:
+          vehicle: "载具"
+          snub: "子艇"
+          small: "小型"
+          medium: "中型"
+          large: "大型"
+          extra_large: "超大型"
+          capital: "主力舰"
       focus:
         items:
           light_fighter: "轻型战斗机"
