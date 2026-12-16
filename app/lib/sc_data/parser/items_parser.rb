@@ -213,6 +213,10 @@ module ScData
         # Only AttachDef Type == "Module" entries are user-swappable; drop the
         # rest down to :unknown so they don't surface as module slots.
         category = "unknown" if category == "module" && type != "Module"
+        # The PELICAN's cargo bed and the RAPTOR's rubbish pod are swappable
+        # modules CIG keeps under cargogrid/; filed by folder, their slot was
+        # a cargo grid and nothing could be fitted or shown in it.
+        category = "module" if category == "cargogrid" && type == "Module"
         category = "bodykit" if category == "module" && bodykit?(values)
 
         # Split here for the two readers below that want the list; the stored
