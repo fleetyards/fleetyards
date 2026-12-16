@@ -342,6 +342,8 @@ class Hardpoint < ApplicationRecord
       :missile_racks
     elsif taken.intersect?(%w[Turret TurretBase])
       :turret
+    elsif taken.include?("Module")
+      :module
     end
   end
 

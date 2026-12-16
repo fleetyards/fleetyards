@@ -129,4 +129,27 @@ class HardpointCategoryTest < ActiveSupport::TestCase
 
     assert_equal "unknown", spare.category
   end
+
+  # A modular hull its build ships bare, as the MPUV Tractor: the module a
+  # loadout fits has a slot to sit in.
+  test "files an empty editable module port as a module slot" do
+    bay = Hardpoint.create!(parent: create(:model), sc_name: "hardpoint_module", source: :game_files,
+      types: %w[Module], flags: ["editable"], min_size: 3, max_size: 3)
+
+    assert_equal "module", bay.category
+  end
+
+  test "files an empty port that takes a turret or a module as a turret" do
+    center = Hardpoint.create!(parent: create(:model), sc_name: "hardpoint_class_4_center", source: :game_files,
+      types: %w[Turret Module], flags: ["editable"], min_size: 4, max_size: 4)
+
+    assert_equal "turret", center.category
+  end
+
+  test "leaves an empty module port the game locks unknown" do
+    bay = Hardpoint.create!(parent: create(:model), sc_name: "hardpoint_module", source: :game_files,
+      types: %w[Module], flags: ["uneditable"], min_size: 1, max_size: 1)
+
+    assert_equal "unknown", bay.category
+  end
 end
