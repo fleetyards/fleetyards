@@ -113,9 +113,7 @@ vi.mock("@/frontend/stores/session", async (importOriginal) => {
     useSessionStore: () =>
       new Proxy(actual.useSessionStore(), {
         get: (store, key) =>
-          key === "isAuthenticated"
-            ? signedIn.value
-            : Reflect.get(store, key),
+          key === "isAuthenticated" ? signedIn.value : Reflect.get(store, key),
       }),
   };
 });
@@ -2775,9 +2773,9 @@ describe("VehicleLoadoutModal component tabs", () => {
       await openPicker(wrapper);
       await flushPromises();
 
-      expect(
-        wrapper.find("[data-test='toggle-loadoutActive']").exists(),
-      ).toBe(false);
+      expect(wrapper.find("[data-test='toggle-loadoutActive']").exists()).toBe(
+        false,
+      );
 
       await pick(wrapper, 0);
       await save(wrapper);
@@ -2810,15 +2808,15 @@ describe("VehicleLoadoutModal component tabs", () => {
         wrapper.find("[data-test='vehicle-loadout-identity']").exists(),
       ).toBe(false);
 
+      const { useLoadoutDraftStore } =
+        await import("@/frontend/stores/loadoutDraft");
+      const keep = vi.spyOn(useLoadoutDraftStore(), "keep");
+
       await wrapper
         .get("[data-test='vehicle-loadout-sign-in']")
         .trigger("click");
 
-      const { useLoadoutDraftStore } = await import(
-        "@/frontend/stores/loadoutDraft"
-      );
-      const [slug, draft] = vi.mocked(useLoadoutDraftStore().keep).mock
-        .calls[0];
+      const [slug, draft] = keep.mock.calls[0];
       expect(slug).toBe("retaliator");
       expect(Object.values(draft.fittedModules)).toContain("m1");
       expect(routerPush).toHaveBeenCalledWith({ name: "login" });
