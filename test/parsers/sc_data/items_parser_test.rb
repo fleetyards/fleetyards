@@ -108,6 +108,18 @@ module ScData
         assert_equal "module", parsed_item("rsi_aurora_mk2_module_cargo")["category"]
       end
 
+      test "files a module kept with the cargo grids as a module" do
+        write_item("misc_raptor_cargo_module", name: "@item_NameMISC_Raptor_Cargo_Module", category: "cargogrid", type: "Module")
+
+        assert_equal "module", parsed_item("misc_raptor_cargo_module")["category"]
+      end
+
+      test "keeps a cargo grid a cargo grid" do
+        write_item("misc_raptor_cargo_grid_main", name: "@item_NameCargoGrid", category: "cargogrid", type: "CargoGrid")
+
+        assert_equal "cargogrid", parsed_item("misc_raptor_cargo_grid_main")["category"]
+      end
+
       test "reads the box an item is held in on a cargo grid" do
         write_item("misl_s10", name: "@item_NameMissile", attach_extra: <<~XML)
           <inventoryOccupancyLocalBoundsMin x="-0.5" y="-5" z="-0.25" />
