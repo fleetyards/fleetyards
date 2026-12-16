@@ -6026,8 +6026,12 @@ components:
           format: uuid
         name:
           type: string
+        modelId:
+          type: string
+          format: uuid
         active:
           type: boolean
+          description: Whether the ship it was read through flies it
         public:
           type: boolean
         kind:
@@ -6054,7 +6058,7 @@ components:
       required:
       - id
       - name
-      - active
+      - modelId
       - public
       - kind
       - items
