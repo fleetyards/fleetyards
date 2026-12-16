@@ -72,6 +72,20 @@ class Api::V1::ModelsLoadoutSlotsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  # A modular hull its build ships bare: the slot is still there for the module
+  # a loadout fits, and the holo draws that module in it.
+  test "GET /models/:slug/loadout-slots returns an empty module slot" do
+    create(:hardpoint, parent: @model, sc_name: "hardpoint_module", source: :game_files,
+      types: ["Module"], min_size: 3, max_size: 3, flags: ["editable"])
+
+    assert_api_response :get, 200, path_params: {slug: @model.slug} do
+      bay = parsed_body.find { |slot| slot["name"] == "hardpoint_module" }
+
+      assert_equal "module", bay&.dig("category")
+      assert_nil bay["stock"]
+    end
+  end
+
   test "GET /models/:slug/loadout-slots names the vehicle docked at a port, with its slots below" do
     bridge = create(:model, name: "Command Module", hidden: true)
     plant = create(:component, name: "Bridge Plant", component_type: "PowerPlant", category: "powerplant", size: "1")
