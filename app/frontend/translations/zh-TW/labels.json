@@ -923,6 +923,16 @@
           "roleMappingHint": "Fleetyards 會在伺服器中給成員這些身分組，並在成員變更軍階或離開艦隊時收回。它只會新增或移除這裡選擇的身分組。",
           "memberRole": "成員身分組",
           "memberRoleHint": "艦隊的每位成員都會獲得此身分組，與軍階無關。",
+          "pings": "提及通知",
+          "pingsHint": "機器人會在公告中提及這些身分組，讓其成員收到通知。每個活動都可以選擇其他身分組，或不提及任何人。提及只會出現在機器人自己發布的訊息中，絕不會透過 Webhook 傳送。",
+          "publishPingRole": "新活動身分組",
+          "publishPingRoleHint": "活動發布時提及。",
+          "reminderPingRole": "活動開始身分組",
+          "reminderPingRoleHint": "在活動即將開始的提醒中提及。",
+          "pingCodes": {
+            "unknown_role": "選擇用於提及的身分組在 Discord 上已不存在：%{names}。",
+            "not_mentionable": "提及 %{names} 不會通知任何人：該身分組無法被提及，且機器人無權提及所有身分組。請允許任何人提及該身分組，或為機器人的身分組授予「提及 @everyone、@here 和所有身分組」權限。"
+          },
           "rolesCodes": {
             "missing_manage_roles": "機器人無權在此伺服器中管理身分組。請使用安裝連結重新授權。",
             "unknown_role": "這裡選擇的身分組在 Discord 上已不存在：%{names}。",

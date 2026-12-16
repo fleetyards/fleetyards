@@ -923,6 +923,16 @@
           "roleMappingHint": "Fleetyards gives members these roles in the server and takes them away when they change rank or leave the fleet. It only ever adds or removes the roles picked here.",
           "memberRole": "Member Role",
           "memberRoleHint": "Every member of the fleet gets this role, whatever their rank.",
+          "pings": "Pings",
+          "pingsHint": "The bot mentions these roles in its announcements, so their members are notified. Each event can pick another role or ping nobody. Pings only go out where the bot posts itself, never through the webhook.",
+          "publishPingRole": "New Event Role",
+          "publishPingRoleHint": "Pinged when an event is published.",
+          "reminderPingRole": "Event Start Role",
+          "reminderPingRoleHint": "Pinged with the reminder shortly before an event starts.",
+          "pingCodes": {
+            "unknown_role": "A role picked to ping no longer exists on Discord: %{names}.",
+            "not_mentionable": "Mentioning %{names} notifies nobody: the role is not mentionable and the bot may not mention every role. Allow anyone to mention the role, or give the bot's role Mention @everyone, @here, and All Roles."
+          },
           "rolesCodes": {
             "missing_manage_roles": "The bot may not manage roles in this server. Use the install link to re-authorise it.",
             "unknown_role": "A role picked here no longer exists on Discord: %{names}.",

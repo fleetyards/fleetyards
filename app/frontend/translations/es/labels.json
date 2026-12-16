@@ -923,6 +923,16 @@
           "roleMappingHint": "Fleetyards da estos roles a los miembros en el servidor y se los quita cuando cambian de rango o dejan la flota. Solo añade o quita los roles elegidos aquí.",
           "memberRole": "Rol de miembro",
           "memberRoleHint": "Todos los miembros de la flota reciben este rol, sea cual sea su rango.",
+          "pings": "Pings",
+          "pingsHint": "El bot menciona estos roles en sus anuncios para que sus miembros reciban una notificación. Cada evento puede elegir otro rol o no hacer ping a nadie. Los pings solo se envían donde publica el propio bot, nunca a través del webhook.",
+          "publishPingRole": "Rol para eventos nuevos",
+          "publishPingRoleHint": "Recibe un ping cuando se publica un evento.",
+          "reminderPingRole": "Rol para el inicio",
+          "reminderPingRoleHint": "Recibe un ping con el recordatorio poco antes de que empiece un evento.",
+          "pingCodes": {
+            "unknown_role": "Un rol elegido para recibir pings ya no existe en Discord: %{names}.",
+            "not_mentionable": "Mencionar %{names} no notifica a nadie: el rol no es mencionable y el bot no puede mencionar todos los roles. Permite que cualquiera mencione el rol o da al rol del bot «Mencionar @everyone, @here y todos los roles»."
+          },
           "rolesCodes": {
             "missing_manage_roles": "El bot no puede gestionar roles en este servidor. Usa el enlace de instalación para volver a autorizarlo.",
             "unknown_role": "Un rol elegido aquí ya no existe en Discord: %{names}.",
