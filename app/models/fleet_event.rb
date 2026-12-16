@@ -52,6 +52,7 @@ class FleetEvent < ApplicationRecord
   }
 
   include SquadronRestrictable
+  include DiscordPingable
 
   # "squadron" narrows it to the squadrons named in `fleet_squadrons`; see
   # SquadronRestrictable.

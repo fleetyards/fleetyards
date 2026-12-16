@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_210000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "hstore"
   enable_extension "pg_catalog.plpgsql"
@@ -1266,6 +1266,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_200000) do
     t.uuid "location_id"
     t.uuid "meetup_location_id"
     t.boolean "task_force_owners_attend", default: true, null: false
+    t.string "discord_publish_ping", default: "fleet", null: false
+    t.string "discord_publish_ping_role_id"
+    t.string "discord_reminder_ping", default: "fleet", null: false
+    t.string "discord_reminder_ping_role_id"
     t.index ["external_uid"], name: "index_fleet_events_on_external_uid", unique: true
     t.index ["fleet_id", "recurring"], name: "index_fleet_events_on_fleet_id_and_recurring"
     t.index ["fleet_id", "slug"], name: "index_fleet_events_on_fleet_id_and_slug", unique: true
@@ -1456,6 +1460,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_200000) do
     t.string "discord_digest_timezone"
     t.string "discord_join_role_id"
     t.datetime "discord_join_role_swept_at"
+    t.string "discord_publish_ping_role_id"
+    t.string "discord_reminder_ping_role_id"
     t.index ["discord_digest_weekday"], name: "index_fleet_notification_settings_on_discord_digest_weekday", where: "(discord_digest_weekday IS NOT NULL)"
     t.index ["discord_guild_id"], name: "index_fleet_notification_settings_on_discord_guild_id"
     t.index ["fleet_id"], name: "index_fleet_notification_settings_on_fleet_id", unique: true

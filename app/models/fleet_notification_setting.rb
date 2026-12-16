@@ -14,6 +14,8 @@ class FleetNotificationSetting < ApplicationRecord
     discord_join_role_id
     discord_announcement_channel_id
     discord_officers_channel_id
+    discord_publish_ping_role_id
+    discord_reminder_ping_role_id
   ].freeze
 
   # Each one is interpolated into a Discord API path, so a server's name typed
@@ -24,9 +26,11 @@ class FleetNotificationSetting < ApplicationRecord
 
   # @everyone has the guild's own id and every member holds it, so as the join
   # role it would let the whole server in without a request. Discord refuses
-  # to add or remove it, so as the member role every sync would fail.
+  # to add or remove it, so as the member role every sync would fail. As a
+  # ping it would notify the whole server, which a fleet's announcements are
+  # never meant to do.
   validate do
-    %i[discord_join_role_id discord_member_role_id].each do |attribute|
+    %i[discord_join_role_id discord_member_role_id discord_publish_ping_role_id discord_reminder_ping_role_id].each do |attribute|
       errors.add(attribute, :everyone_role) if self[attribute].present? && self[attribute] == discord_guild_id
     end
   end
@@ -162,6 +166,10 @@ class FleetNotificationSetting < ApplicationRecord
   private def clear_guild_scoped_records
     FleetRole.where(fleet_id:).where.not(discord_role_id: nil).update_all(discord_role_id: nil, updated_at: Time.current)
     FleetSquadron.where(fleet_id:).where.not(discord_channel_id: nil).update_all(discord_channel_id: nil, updated_at: Time.current)
+    FleetEvent.where(fleet_id:, discord_publish_ping: "role")
+      .update_all(discord_publish_ping: "fleet", discord_publish_ping_role_id: nil, updated_at: Time.current)
+    FleetEvent.where(fleet_id:, discord_reminder_ping: "role")
+      .update_all(discord_reminder_ping: "fleet", discord_reminder_ping_role_id: nil, updated_at: Time.current)
   end
 
   private def sync_discord_join_role
