@@ -19382,6 +19382,293 @@ paths:
                 "$ref": "#/components/schemas/LandingServicesList"
     parameters:
     - "$ref": "#/components/parameters/ScDataSourceParameter"
+  "/loadouts":
+    post:
+      summary: Create Loadout
+      tags:
+      - Loadouts
+      operationId: createLoadout
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - hangar
+        - hangar:write
+      - OpenId:
+        - hangar
+        - hangar:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/LoadoutCreateInput"
+      responses:
+        '201':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/VehicleLoadout"
+        '400':
+          description: validation error
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+    get:
+      summary: List Loadouts
+      tags:
+      - Loadouts
+      operationId: loadouts
+      parameters:
+      - name: modelId
+        in: query
+        required: false
+        description: Only the loadouts for this model
+        schema:
+          type: string
+          format: uuid
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - hangar
+        - hangar:read
+      - OpenId:
+        - hangar
+        - hangar:read
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/VehicleLoadoutsList"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+    parameters:
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+  "/loadouts/{id}":
+    parameters:
+    - name: id
+      in: path
+      description: Loadout id
+      schema:
+        type: string
+        format: uuid
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    delete:
+      summary: Destroy Loadout
+      tags:
+      - Loadouts
+      operationId: destroyLoadout
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - hangar
+        - hangar:write
+      - OpenId:
+        - hangar
+        - hangar:write
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/VehicleLoadout"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+    get:
+      summary: Loadout
+      tags:
+      - Loadouts
+      operationId: loadout
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - hangar
+        - hangar:read
+      - OpenId:
+        - hangar
+        - hangar:read
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/VehicleLoadout"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+    put:
+      summary: Update Loadout
+      tags:
+      - Loadouts
+      operationId: updateLoadout
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - hangar
+        - hangar:write
+      - OpenId:
+        - hangar
+        - hangar:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/VehicleLoadoutInput"
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/VehicleLoadout"
+        '400':
+          description: validation error
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+  "/loadouts/{id}/problems":
+    parameters:
+    - name: id
+      in: path
+      description: Loadout id
+      schema:
+        type: string
+        format: uuid
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    get:
+      summary: Loadout Problems
+      tags:
+      - Loadouts
+      operationId: loadoutProblems
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - hangar
+        - hangar:read
+      - OpenId:
+        - hangar
+        - hangar:read
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/LoadoutItemProblemList"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+  "/loadouts/{id}/slots":
+    parameters:
+    - name: id
+      in: path
+      description: Loadout id
+      schema:
+        type: string
+        format: uuid
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    get:
+      summary: Loadout Slots
+      tags:
+      - Loadouts
+      operationId: loadoutSlots
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - hangar
+        - hangar:read
+      - OpenId:
+        - hangar
+        - hangar:read
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/LoadoutSlotList"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
   "/locations":
     get:
       summary: Locations list
@@ -49123,6 +49410,39 @@ components:
       - id
       - name
       title: LoadoutComponentRef
+    LoadoutCreateInput:
+      type: object
+      properties:
+        modelId:
+          type: string
+          format: uuid
+          description: The ship model the loadout is for
+        name:
+          type:
+          - string
+          - 'null'
+        kind:
+          "$ref": "#/components/schemas/VehicleLoadoutKindEnum"
+        url:
+          type:
+          - string
+          - 'null'
+        public:
+          type: boolean
+        items:
+          type: array
+          items:
+            "$ref": "#/components/schemas/VehicleLoadoutItemInput"
+        powerPresets:
+          type: array
+          items:
+            "$ref": "#/components/schemas/PowerPreset"
+          maxItems: 5
+          description: Replaces every saved preset
+      required:
+      - modelId
+      additionalProperties: false
+      title: LoadoutCreateInput
     LoadoutDockedVehicle:
       type: object
       properties:
@@ -60515,8 +60835,13 @@ components:
           format: uuid
         name:
           type: string
+        modelId:
+          type: string
+          format: uuid
         active:
           type: boolean
+          description: Whether the ship it was read through flies it; read on its
+            own, whether any of the owner's ships does
         public:
           type: boolean
         kind:
@@ -60542,6 +60867,7 @@ components:
       additionalProperties: false
       required:
       - id
+      - modelId
       - active
       - public
       - kind
@@ -60696,8 +61022,13 @@ components:
           format: uuid
         name:
           type: string
+        modelId:
+          type: string
+          format: uuid
         active:
           type: boolean
+          description: Whether the ship it was read through flies it; read on its
+            own, whether any of the owner's ships does
         public:
           type: boolean
         kind:
@@ -60724,6 +61055,7 @@ components:
       required:
       - id
       - name
+      - modelId
       - active
       - public
       - kind

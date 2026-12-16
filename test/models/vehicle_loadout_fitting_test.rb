@@ -23,7 +23,7 @@ class VehicleLoadoutFittingTest < ActiveSupport::TestCase
   end
 
   def fleetyards_loadout(items)
-    VehicleLoadout.new(vehicle: @vehicle, kind: "fleetyards", item_list: items)
+    VehicleLoadout.new(user: @vehicle.user, model: @vehicle.model, kind: "fleetyards", item_list: items)
   end
 
   test "fits one module into each slot" do
@@ -87,9 +87,9 @@ class VehicleLoadoutFittingTest < ActiveSupport::TestCase
   end
 
   test "a link carries no items and a fleetyards loadout no url" do
-    link = @vehicle.vehicle_loadouts.new(url: "https://erkul.games/loadout/x",
+    link = @vehicle.loadouts.new(url: "https://erkul.games/loadout/x",
       item_list: fit(["hardpoint_rear_module", @rear_cargo]))
-    with_url = @vehicle.vehicle_loadouts.new(kind: "fleetyards", url: "https://erkul.games/loadout/x")
+    with_url = @vehicle.loadouts.new(kind: "fleetyards", url: "https://erkul.games/loadout/x")
 
     assert_not link.save
     assert link.errors.of_kind?(:items, :not_fleetyards)
@@ -100,8 +100,8 @@ class VehicleLoadoutFittingTest < ActiveSupport::TestCase
   test "a ship that is not flight-ready cannot get a loadout of either kind" do
     @model.update!(production_status: "in-concept")
 
-    assert_not @vehicle.vehicle_loadouts.new(kind: "fleetyards").save
-    assert_not @vehicle.vehicle_loadouts.new(url: "https://erkul.games/loadout/x").save
+    assert_not @vehicle.loadouts.new(kind: "fleetyards").save
+    assert_not @vehicle.loadouts.new(url: "https://erkul.games/loadout/x").save
   end
 
   test "saving a new fitting replaces the old one" do
@@ -113,9 +113,10 @@ class VehicleLoadoutFittingTest < ActiveSupport::TestCase
     assert_equal [@front_torpedo.id], loadout.reload.items.pluck(:item_id)
   end
 
-  test "emptying the fitting touches the loadout and the vehicle" do
+  test "emptying the fitting touches the loadout and the vehicle flying it" do
     loadout = fleetyards_loadout(fit(["hardpoint_front_module", @front_cargo]))
     loadout.save!
+    @vehicle.update!(active_loadout: loadout)
 
     travel 1.minute do
       loadout.update!(item_list: [])
@@ -126,14 +127,15 @@ class VehicleLoadoutFittingTest < ActiveSupport::TestCase
     end
   end
 
-  test "activating a fleetyards loadout switches off an active link" do
-    link = @vehicle.vehicle_loadouts.create!(url: "https://erkul.games/loadout/x", active: true)
+  test "a ship flies one loadout at a time" do
+    link = @vehicle.loadouts.create!(url: "https://erkul.games/loadout/x")
+    @vehicle.update!(active_loadout: link)
     loadout = fleetyards_loadout([])
     loadout.save!
 
-    loadout.activate!
+    @vehicle.update!(active_loadout: loadout)
 
-    assert_not link.reload.active
-    assert loadout.reload.active
+    assert_equal loadout, @vehicle.reload.active_loadout
+    assert_empty link.reload.flying_vehicles
   end
 end

@@ -53,35 +53,27 @@ class Api::V1::VehicleLoadoutsCreateTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "POST /vehicles/:vehicle_id/loadouts makes the first loadout of a public ship public" do
+  test "POST /vehicles/:vehicle_id/loadouts keeps a new loadout private, even on a public ship" do
     @vehicle.update!(public: true)
     sign_in @user
 
     assert_api_response :post, 201,
       path_params: {vehicle_id: @vehicle.id},
       body: {url: "https://erkul.games/loadout/first"} do
-      assert parsed_body["public"]
+      refute parsed_body["public"]
+      assert_equal @vehicle.model_id, parsed_body["modelId"]
     end
   end
 
-  test "POST /vehicles/:vehicle_id/loadouts keeps a loadout private beside an active one, or on a hidden ship" do
-    @vehicle.update!(public: true)
-    create(:vehicle_loadout, vehicle: @vehicle, active: true)
+  test "POST /vehicles/:vehicle_id/loadouts saves the loadout for every ship of the model" do
+    sibling = create(:vehicle, user: @user, model: @vehicle.model)
     sign_in @user
 
     assert_api_response :post, 201,
       path_params: {vehicle_id: @vehicle.id},
-      body: {url: "https://erkul.games/loadout/second"} do
-      refute parsed_body["public"]
-    end
+      body: {url: "https://erkul.games/loadout/shared"}
 
-    other = create(:vehicle, user: @user, public: false, model: create(:model, production_status: "flight-ready"))
-
-    assert_api_response :post, 201,
-      path_params: {vehicle_id: other.id},
-      body: {url: "https://erkul.games/loadout/hidden"} do
-      refute parsed_body["public"]
-    end
+    assert_equal [parsed_body["id"]], sibling.loadouts.pluck(:id)
   end
 
   test "POST /vehicles/:vehicle_id/loadouts takes the visibility it is given" do
@@ -159,7 +151,7 @@ class Api::V1::VehicleLoadoutsCreateTest < ActionDispatch::IntegrationTest
     assert_response :bad_request
     assert_equal "validation_error.vehicle_loadout.create", response.parsed_body["code"]
     assert_equal ["slot_taken"], response.parsed_body["errors"].first["messages"].pluck("code")
-    assert_empty @vehicle.vehicle_loadouts
+    assert_empty @vehicle.loadouts
   end
 
   test "POST /vehicles/:vehicle_id/loadouts refuses a ship that is not flight-ready" do

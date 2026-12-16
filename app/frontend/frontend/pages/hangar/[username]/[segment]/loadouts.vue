@@ -424,6 +424,17 @@ const onToggleVisibility = async (record: VehicleLoadout) => {
           {{ t("actions.vehicleLoadout.newLoadout") }}
         </Btn>
       </span>
+      <p
+        v-if="vehicle.model"
+        class="loadouts-page__shared-hint"
+        data-test="loadouts-shared-hint"
+      >
+        {{
+          t("labels.vehicleLoadout.sharedByModel", {
+            model: vehicle.model.name,
+          })
+        }}
+      </p>
     </template>
   </VehicleTabLayout>
 </template>
@@ -441,6 +452,12 @@ const onToggleVisibility = async (record: VehicleLoadout) => {
   // Holds the tooltip a disabled button cannot, and the button's full width.
   &__add-wrapper {
     display: block;
+  }
+
+  &__shared-hint {
+    margin: 12px 0 0;
+    color: var(--color-text-dim);
+    font-size: 0.85rem;
   }
 
   &__item-display {

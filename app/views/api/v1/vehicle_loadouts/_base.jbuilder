@@ -2,7 +2,8 @@
 
 json.id vehicle_loadout.id
 json.name vehicle_loadout.name
-json.active vehicle_loadout.active
+json.model_id vehicle_loadout.model_id
+json.active local_assigns[:vehicle] ? vehicle.active_loadout_id == vehicle_loadout.id : vehicle_loadout.flying_vehicles.any?
 json.public vehicle_loadout.public
 json.kind vehicle_loadout.kind
 # Left out rather than null on a fleetyards loadout, which links nowhere.

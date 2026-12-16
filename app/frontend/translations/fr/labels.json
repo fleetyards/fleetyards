@@ -5467,6 +5467,7 @@
         "linkBuild": "Lien vers un build planifié ailleurs",
         "stock": "D'origine",
         "notFlightReady": "Les configurations ne sont disponibles que pour les vaisseaux prêts à voler",
+        "sharedByModel": "Conservée pour chaque %{model} de votre hangar : chacun choisit la configuration qu'il utilise.",
         "slots": {
           "default": "Emplacement de module",
           "front": "Emplacement de module avant",

@@ -34,7 +34,7 @@ class Vehicle < ApplicationRecord
   has_paper_trail on: %i[create update],
     only: %i[
       name serial wanted flagship public name_visible sale_notify hidden hidden_by_user
-      loaner bought_via model_id picture_type picture_id alternative_names
+      loaner bought_via model_id picture_type picture_id alternative_names active_loadout_id
     ],
     if: ->(record) { !record.loaner? && !record.bundled? },
     meta: {
@@ -81,7 +81,10 @@ class Vehicle < ApplicationRecord
   # Removed by the foreign key's cascade, which also covers the bulk delete.
   has_many :fleet_task_force_vehicles, dependent: nil
 
-  has_many :vehicle_loadouts, dependent: :destroy
+  # The owner's loadout for this model the ship flies. Loadouts belong to the
+  # owner and the model, so the ship going leaves them in place.
+  belongs_to :active_loadout, class_name: "VehicleLoadout", optional: true, inverse_of: :flying_vehicles
+  validate :active_loadout_fits
 
   # Removed by the foreign key's cascade, which also covers the bulk delete.
   has_many :log_entries, class_name: "VehicleLogEntry", dependent: nil
@@ -172,10 +175,9 @@ class Vehicle < ApplicationRecord
   has_many :model_paints, through: :vehicle_paints
   # A paint of the old model is not a paint this ship can own.
   after_save :drop_paints_of_another_model, if: :saved_change_to_model_id?
-  # A loadout's guns are read off the ship it fits. Noted on the update itself:
-  # a touch from a loadout commits too, and still reports the create's changes.
-  after_update -> { @model_changed = true }, if: :saved_change_to_model_id?
-  after_commit :refresh_loadout_stats, on: :update, if: -> { @model_changed }
+  # A loadout is its owner's plan for one model, so a ship changing model or
+  # owner stops flying it.
+  before_validation :ground_foreign_loadout, if: -> { model_id_changed? || user_id_changed? }
 
   # Everything `api/v1/vehicles/_base.jbuilder` reaches for. It renders the whole
   # model partial per vehicle, so `Model.rendered_associations` comes along
@@ -189,9 +191,9 @@ class Vehicle < ApplicationRecord
   # condition on an `includes` scope turns it into a join.
   PICTURE_PRELOADS = {picture: [{file_attachment: :blob}, {store_image_attachment: :blob}]}.freeze
 
-  # What `#fitted_cargo` and `#fitted_loadout_stat` read: the loadouts with what they
-  # fit and carry, and what the ship carries as it comes.
-  LOADOUT_PRELOADS = [{vehicle_loadouts: [{items: :blueprint}, :loadout_stats]}, {model: :loadout_stats}].freeze
+  # What `#fitted_cargo` and `#fitted_loadout_stat` read: the loadout flown with
+  # what it fits and carries, and what the ship carries as it comes.
+  LOADOUT_PRELOADS = [{active_loadout: [{items: :blueprint}, :loadout_stats]}, {model: :loadout_stats}].freeze
 
   def self.rendered_associations
     [
@@ -349,8 +351,7 @@ class Vehicle < ApplicationRecord
   # Mirrors `#fitted_cargo`.
   def self.fitted_cargo_sql(public_only: false)
     loadout = <<~SQL.squish
-      fitted_loadouts.vehicle_id = vehicles.id
-        AND fitted_loadouts.active = TRUE
+      fitted_loadouts.id = vehicles.active_loadout_id
         AND fitted_loadouts.kind = 'fleetyards'
         #{"AND fitted_loadouts.public = TRUE" if public_only}
     SQL
@@ -399,7 +400,7 @@ class Vehicle < ApplicationRecord
   # What a vehicle carries as fitted, as `loadout_stats` records it.
   FITTED_STATS = LoadoutStat::LIST_FIGURES
 
-  # What a vehicle carries as fitted, which reads its loadouts.
+  # What a vehicle carries as fitted, which reads the loadout it flies.
   FITTED_COLUMNS = ["cargo", *FITTED_STATS.keys].freeze
 
   # The fitted filters and sorts as the reader may see them: their own hangar
@@ -461,8 +462,7 @@ class Vehicle < ApplicationRecord
       JOIN vehicle_loadouts fitted_loadouts
         ON fitted_stats.fitting_type = 'VehicleLoadout'
        AND fitted_stats.fitting_id = fitted_loadouts.id
-      WHERE fitted_loadouts.vehicle_id = vehicles.id
-        AND fitted_loadouts.active = TRUE
+      WHERE fitted_loadouts.id = vehicles.active_loadout_id
         AND fitted_loadouts.kind = 'fleetyards'
         #{"AND fitted_loadouts.public = TRUE" if public_only}
         AND fitted_stats.environment = ?
@@ -573,9 +573,9 @@ class Vehicle < ApplicationRecord
   # thousand rows and every callback on the way out queries, broadcasts and
   # queues a job per vehicle. What `destroy` would have taken with it has to be
   # cleared here instead, and the list is hand-maintained -- a table added since
-  # the last edit is one nobody cleans up. Missing one used to mean an orphaned
-  # row nobody noticed; `vehicle_loadouts` has a foreign key, so missing that one
-  # raises `ActiveRecord::InvalidForeignKey` and the whole delete rolls back.
+  # the last edit is one nobody cleans up, and a table with a foreign key to
+  # `vehicles` raises `ActiveRecord::InvalidForeignKey` and rolls the whole
+  # delete back.
   # Wraps itself rather than leaving it to the caller: it is a dozen statements
   # that only make sense together, and a caller already inside a transaction
   # joins this one rather than opening a second.
@@ -630,10 +630,6 @@ class Vehicle < ApplicationRecord
       loaner_groups = where(id: vehicle_ids, loaner: true).distinct.pluck(:user_id, :model_id)
 
       detach_inventories(vehicle_ids)
-
-      loadout_ids = VehicleLoadout.where(vehicle_id: vehicle_ids).pluck(:id)
-      erase_versions("VehicleLoadout", loadout_ids)
-      VehicleLoadout.where(id: loadout_ids).delete_all
 
       delete_images(vehicle_ids)
 
@@ -1047,9 +1043,13 @@ class Vehicle < ApplicationRecord
   # file to show. Without either the ship shows its stock render, which is the
   # client's to pick.
   def fitted_loadout(public_only: false)
-    vehicle_loadouts.find do |loadout|
-      loadout.active? && loadout.kind_fleetyards? && (!public_only || loadout.public?)
-    end
+    loadout = active_loadout
+    loadout if loadout&.kind_fleetyards? && (!public_only || loadout.public?)
+  end
+
+  # The loadouts this ship can fly: its owner's, for its model.
+  def loadouts
+    VehicleLoadout.where(user_id:, model_id:)
   end
 
   # The figures as `fitted_stat_sql` reads them, from the preloaded
@@ -1060,11 +1060,18 @@ class Vehicle < ApplicationRecord
     stat || model.stock_loadout_stat
   end
 
-  private def refresh_loadout_stats
-    @model_changed = false
-    vehicle_loadouts.kind_fleetyards.pluck(:id).each do |id|
-      LoadoutStatsJob.perform_async("vehicle_loadout_id" => id)
-    end
+  private def ground_foreign_loadout
+    self.active_loadout = nil unless active_loadout_matches?
+  end
+
+  private def active_loadout_matches?
+    active_loadout.nil? || (active_loadout.user_id == user_id && active_loadout.model_id == model_id)
+  end
+
+  private def active_loadout_fits
+    return if active_loadout_matches?
+
+    errors.add(:active_loadout, :not_this_ship)
   end
 
   def fitted_cargo(public_only: false)

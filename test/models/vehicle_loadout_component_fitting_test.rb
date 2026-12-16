@@ -41,7 +41,7 @@ class VehicleLoadoutComponentFittingTest < ActiveSupport::TestCase
   end
 
   def fleetyards_loadout(items)
-    VehicleLoadout.new(vehicle: @vehicle, kind: "fleetyards", item_list: items)
+    VehicleLoadout.new(user: @vehicle.user, model: @vehicle.model, kind: "fleetyards", item_list: items)
   end
 
   def assert_refused(loadout, kind)

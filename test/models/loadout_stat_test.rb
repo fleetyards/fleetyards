@@ -93,7 +93,7 @@ class LoadoutStatTest < ActiveSupport::TestCase
     other = fit(["hardpoint_gun_right/hardpoint_class_2", @small_gun])
 
     assert_no_difference -> { LoadoutStatsJob.jobs.size } do
-      loadout.activate!
+      @vehicle.update!(active_loadout: loadout)
       loadout.update!(name: "Renamed", public: true)
     end
 
@@ -102,13 +102,15 @@ class LoadoutStatTest < ActiveSupport::TestCase
     end
   end
 
-  test "a vehicle moved to another ship queues its loadouts' refresh" do
+  test "a vehicle moved to another ship stops flying its loadout, which keeps its stats" do
     loadout = fit(["hardpoint_gun_left/hardpoint_class_2", @small_gun])
     LoadoutStatsJob.jobs.clear
 
     @vehicle.update!(model: create(:model, production_status: "flight-ready"))
 
-    assert_equal [{"vehicle_loadout_id" => loadout.id}], LoadoutStatsJob.jobs.map { |job| job["args"].first }
+    assert_nil @vehicle.reload.active_loadout
+    assert VehicleLoadout.exists?(loadout.id)
+    assert_empty LoadoutStatsJob.jobs
   end
 
   test "a reloaded ship refreshes its stock guns and its loadouts" do
@@ -205,15 +207,6 @@ class LoadoutStatTest < ActiveSupport::TestCase
 
     assert_nothing_raised { LoadoutStat.refresh_loadout(loadout) }
     assert_empty LoadoutStat.where(fitting_type: "VehicleLoadout", fitting_id: loadout.id)
-  end
-
-  test "a vehicle left with two active loadouts still reads its guns" do
-    first = fit(["hardpoint_gun_left/hardpoint_class_2", nil], ["hardpoint_gun_right/hardpoint_class_2", nil])
-    fit(["hardpoint_gun_left/hardpoint_class_2", @small_gun])
-    VehicleLoadout.where(id: first.id).update_all(active: true)
-    LoadoutStat.refresh(@source)
-
-    assert_equal 3, Vehicle.where(id: @vehicle.id).pick(Arel.sql(Vehicle.fitted_stat_sql("max_weapon_size")))
   end
 
   test "the queued refresh writes the loadout's stats" do

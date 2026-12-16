@@ -5467,6 +5467,7 @@
         "linkBuild": "Link zu einem anderswo geplanten Build",
         "stock": "Serienmäßig",
         "notFlightReady": "Loadouts gibt es nur für flugbereite Schiffe",
+        "sharedByModel": "Gilt für jedes Schiff vom Typ %{model} in deinem Hangar: jedes wählt das Loadout, das es fliegt.",
         "slots": {
           "default": "Modul-Slot",
           "front": "Vorderer Modul-Slot",

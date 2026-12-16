@@ -777,6 +777,8 @@ en:
         vehicle:
           serial_format: "must look like the registration the game shows, such as L8-4261-HA"
           attributes:
+            active_loadout:
+              not_this_ship: "must be your loadout for this ship's model"
             model:
               not_player_ownable: cannot be added to a hangar (not player ownable)
         user:

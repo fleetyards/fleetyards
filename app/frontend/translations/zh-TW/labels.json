@@ -5464,6 +5464,7 @@
         "linkBuild": "連結到在其他網站規劃的配置",
         "stock": "原廠",
         "notFlightReady": "只有可飛行的艦船才能使用配裝",
+        "sharedByModel": "適用於你機庫中的每一艘 %{model}：每艘艦船各自選擇要使用的配裝。",
         "slots": {
           "default": "模組槽位",
           "front": "前方模組槽位",

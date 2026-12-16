@@ -379,6 +379,9 @@ class Model < ApplicationRecord
   has_many :components, through: :hardpoints
 
   has_many :vehicles, dependent: :destroy
+  # Kept per player and model rather than per ship, so the ships going does not
+  # take them.
+  has_many :vehicle_loadouts, dependent: :destroy
 
   has_many :module_hardpoints, dependent: :destroy
   has_many :modules,

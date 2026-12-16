@@ -37,6 +37,7 @@ vi.mock("@/frontend/composables/useVehicleRoute", () => ({
 const loadout = (overrides: Partial<VehicleLoadout> = {}): VehicleLoadout => ({
   id: "cargo",
   name: "Cargo",
+  modelId: "model-1",
   active: false,
   public: false,
   kind: VehicleLoadoutKindEnum.FLEETYARDS,
