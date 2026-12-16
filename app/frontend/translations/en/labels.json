@@ -5481,6 +5481,7 @@
         "linkBuild": "Link to a build planned elsewhere",
         "stock": "Stock",
         "notFlightReady": "Loadouts are only available for flight-ready ships",
+        "sharedByModel": "Kept for every %{model} in your hangar: each one picks the loadout it flies.",
         "slots": {
           "default": "Module slot",
           "front": "Front module slot",

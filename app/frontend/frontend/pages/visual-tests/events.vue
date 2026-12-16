@@ -297,6 +297,7 @@ const broughtShip = computed<FleetEventShip>(() =>
               activeLoadout: {
                 id: "loadout-1",
                 name: "Bounty run",
+                modelId: "model-1",
                 active: true,
                 public: true,
                 kind: VehicleLoadoutKindEnum.FLEETYARDS,

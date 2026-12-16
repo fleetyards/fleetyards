@@ -81,6 +81,7 @@ vi.mock("@/frontend/composables/useVehicleMutations", () => ({
 const vehicle = {
   id: "v1",
   model: {
+    name: "Scorpius",
     slug: "scorpius",
     productionStatus: ModelProductionStatusEnum.FLIGHT_READY,
   },
@@ -111,6 +112,16 @@ describe("HangarVehicleLoadoutsPage", () => {
       "Fleetyards",
     );
     expect(wrapper.get("[data-test='loadout-kind-l3']").text()).toBe("Erkul");
+  });
+
+  it("says the loadouts are shared by every ship of the model", async () => {
+    const wrapper = await mountWithDefaults(Component, {
+      props: { vehicle },
+    });
+
+    expect(wrapper.get("[data-test='loadouts-shared-hint']").text()).toContain(
+      "Scorpius",
+    );
   });
 
   it("starts a new loadout on a ship without modules, which still has parts to fit", async () => {

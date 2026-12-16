@@ -386,6 +386,7 @@ describe("loadout marker", () => {
   const fitted = {
     id: "l1",
     name: "Hauler",
+    modelId: "model-1",
     active: true,
     public: false,
     kind: VehicleLoadoutKindEnum.FLEETYARDS,

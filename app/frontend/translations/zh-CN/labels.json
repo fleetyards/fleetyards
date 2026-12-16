@@ -5464,6 +5464,7 @@
         "linkBuild": "链接到在其他网站规划的配置",
         "stock": "原厂",
         "notFlightReady": "只有可飞行的舰船才能使用配装",
+        "sharedByModel": "适用于你机库中的每一艘 %{model}：每艘舰船各自选择要使用的配装。",
         "slots": {
           "default": "模块槽位",
           "front": "前部模块槽位",

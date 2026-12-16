@@ -5467,6 +5467,7 @@
         "linkBuild": "Enlace a una configuración planificada en otro sitio",
         "stock": "De serie",
         "notFlightReady": "Las configuraciones solo están disponibles para naves listas para volar",
+        "sharedByModel": "Se guarda para cada %{model} de tu hangar: cada una elige la configuración con la que vuela.",
         "slots": {
           "default": "Ranura de módulo",
           "front": "Ranura de módulo delantera",

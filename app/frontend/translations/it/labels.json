@@ -5467,6 +5467,7 @@
         "linkBuild": "Link a una build pianificata altrove",
         "stock": "Di serie",
         "notFlightReady": "Le configurazioni sono disponibili solo per le navi pronte al volo",
+        "sharedByModel": "Valida per ogni %{model} nel tuo hangar: ognuna sceglie la configurazione con cui vola.",
         "slots": {
           "default": "Slot modulo",
           "front": "Slot modulo anteriore",
