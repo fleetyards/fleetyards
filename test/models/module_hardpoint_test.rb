@@ -36,4 +36,39 @@ class ModuleHardpointTest < ActiveSupport::TestCase
 
     assert_nil unplaced.reload.slot
   end
+
+  # A port live leaves empty that the next patch turns into a module slot: the
+  # slot's own row still holds live's answer.
+  test "stock_modules reads the slot and its stock module from the build shown" do
+    Rails.configuration.stubs(:sc_data).returns({sources: {live: "1.0.0", ptu: "1.1.0"}, default: "live"})
+    model = create(:model)
+    stock = create(:component, sc_key: "ARGO_MPUV_Module_1T_CargoGrid", category: "module", component_type: "Module")
+    fitted = create(:module_hardpoint, model:, slot: "hardpoint_module",
+      model_module: create(:model_module, sc_key: "ARGO_MPUV_Module_1T_CargoGrid"))
+    port = create(:hardpoint, :without_build, parent: model, source: :game_files, sc_name: "hardpoint_module", category: :unknown)
+    port.builds.create!(environment: "live", version: "1.0.0", **HardpointBuild.facts_from(port))
+    port.builds.create!(environment: "ptu", version: "1.1.0", **HardpointBuild.facts_from(port), category: :module, component: stock)
+
+    ScData::Source.with(ScData::Source.find("live")) do
+      assert_empty ModuleHardpoint.stock_modules(model)
+    end
+    ScData::Source.with(ScData::Source.find("ptu")) do
+      assert_equal({"hardpoint_module" => fitted.model_module_id}, ModuleHardpoint.stock_modules(model))
+    end
+  end
+
+  test "stock_modules leaves a slot empty where the build fits nothing" do
+    Rails.configuration.stubs(:sc_data).returns({sources: {live: "1.0.0", ptu: "1.1.0"}, default: "live"})
+    model = create(:model)
+    stock = create(:component, sc_key: "ARGO_MPUV_Module_1T_CargoGrid", category: "module", component_type: "Module")
+    create(:module_hardpoint, model:, slot: "hardpoint_module",
+      model_module: create(:model_module, sc_key: "ARGO_MPUV_Module_1T_CargoGrid"))
+    port = create(:hardpoint, :without_build, parent: model, source: :game_files, sc_name: "hardpoint_module", category: :module, component: stock)
+    port.builds.create!(environment: "live", version: "1.0.0", **HardpointBuild.facts_from(port))
+    port.builds.create!(environment: "ptu", version: "1.1.0", **HardpointBuild.facts_from(port), component: nil)
+
+    ScData::Source.with(ScData::Source.find("ptu")) do
+      assert_empty ModuleHardpoint.stock_modules(model)
+    end
+  end
 end

@@ -12,11 +12,11 @@ class ModuleHardpoint < ApplicationRecord
     ["model_id", "model_module_id", "slot", "created_at", "updated_at"]
   end
 
-  # The module each slot comes with from the factory, by slot: the game files
-  # name it as the slot's stock component. Every vehicle of the model can fit
-  # these without owning them.
+  # The module each slot comes with from the factory, by slot: the build's game
+  # files name it as the slot's stock component. Every vehicle of the model can
+  # fit these without owning them.
   def self.stock_modules(model)
-    stock_keys = game_file_slots(model).includes(:component)
+    stock_keys = game_file_slots(model)
       .each_with_object({}) do |hp, keys|
         key = stock_key(hp)
         keys[hp.sc_name] = key if key.present?
@@ -31,14 +31,18 @@ class ModuleHardpoint < ApplicationRecord
       end
   end
 
-  # The module slots the game files give a hull, and the module each comes
-  # with, which `stock_modules` and `derive_slot` both read.
+  # The module slots the build's game files give a hull, and the module each
+  # comes with, which `stock_modules` and `derive_slot` both read. A slot only
+  # one build makes a module slot -- a port live leaves empty -- reads as that
+  # build has it.
   def self.game_file_slots(model)
-    model.hardpoints.where(category: :module, source: :game_files)
+    model.hardpoints.game_files.in_build
+      .includes(:component, build: :component)
+      .select { |hp| hp.facts.category == "module" }
   end
 
   def self.stock_key(hardpoint)
-    hardpoint.component&.sc_key&.downcase
+    hardpoint.facts.component&.sc_key&.downcase
   end
 
   # A module imported before the game files gave its hull a module slot was
