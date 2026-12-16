@@ -52,6 +52,14 @@ class VehicleLoadoutVersioningTest < ActiveSupport::TestCase
       "a build the owner named would outlive the account it belonged to"
   end
 
+  test "a model deleted takes the loadouts kept for it" do
+    loadout = @vehicle.loadouts.create!(url: "https://www.erkul.games/loadout/abc")
+
+    @vehicle.model.destroy!
+
+    assert_not VehicleLoadout.exists?(loadout.id)
+  end
+
   test "switching the loadout a ship flies is recorded on the ship" do
     first = @vehicle.loadouts.create!(url: "https://www.erkul.games/loadout/one")
     @vehicle.update!(active_loadout: first)
