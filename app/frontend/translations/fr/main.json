@@ -5,6 +5,7 @@
     },
     "model": {
       "focus": "Domaine",
+      "manufacturerPrefix": "par",
       "landingServices": "Services d'atterrissage",
       "servicingArea": "Zone de service %{index}",
       "landingService": {
