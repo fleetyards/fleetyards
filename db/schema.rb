@@ -4160,7 +4160,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_120000) do
   add_foreign_key "vehicle_loadout_items", "vehicle_loadouts", on_delete: :cascade
   add_foreign_key "vehicle_loadouts", "models"
   add_foreign_key "vehicle_loadouts", "users"
-  add_foreign_key "vehicle_loadouts", "vehicles"
   add_foreign_key "vehicle_log_entries", "vehicles", on_delete: :cascade
   add_foreign_key "vehicle_paints", "model_paints", on_delete: :cascade
   add_foreign_key "vehicle_paints", "vehicles", on_delete: :cascade
