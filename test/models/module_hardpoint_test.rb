@@ -122,4 +122,36 @@ class ModuleHardpointTest < ActiveSupport::TestCase
 
     assert_equal "hardpoint_module", ModuleHardpoint.derive_slot(model, model_module)
   end
+
+  test "derive_slot prefers the build being loaded over another environment's" do
+    Rails.configuration.stubs(:sc_data).returns({sources: {live: "1.0.0", ptu: "1.1.0"}, default: "live"})
+    model = create(:model)
+    model_module = create(:model_module, name: "Front Cargo", sc_key: "RETA_Cargo_Front")
+    base = create(:component, sc_key: "RETA_Base", category: "module", component_type: "Module")
+    front = create(:hardpoint, :without_build, parent: model, source: :game_files, sc_name: "hardpoint_module_front", component: base)
+    front.builds.create!(environment: "live", version: "1.0.0", **HardpointBuild.facts_from(front))
+    renamed = create(:hardpoint, :without_build, parent: model, source: :game_files, sc_name: "hardpoint_module_bow", component: base)
+    renamed.builds.create!(environment: "ptu", version: "1.1.0", **HardpointBuild.facts_from(renamed),
+      component: create(:component, sc_key: "RETA_Cargo_Front", category: "module", component_type: "Module"))
+    loading = ScData::Source.find("ptu")
+
+    assert_equal "hardpoint_module_front", ModuleHardpoint.derive_slot(model, model_module, sources: [ScData::Source.find("live")])
+    assert_equal "hardpoint_module_bow", ModuleHardpoint.derive_slot(model, model_module, sources: [loading, ScData::Source.find("live")])
+  end
+
+  test "game_file_slots loads only the ports a build or the row calls a module slot" do
+    model = create(:model)
+    create_list(:hardpoint, 3, parent: model, source: :game_files, component: create(:component, category: "weapons"))
+    create(:hardpoint, parent: model, source: :game_files, sc_name: "hardpoint_module",
+      component: create(:component, category: "module", component_type: "Module"))
+    loaded = 0
+    counter = ->(*, payload) { loaded += payload[:record_count] if payload[:class_name] == "Hardpoint" }
+
+    slots = ActiveSupport::Notifications.subscribed(counter, "instantiation.active_record") do
+      ModuleHardpoint.game_file_slots(model)
+    end
+
+    assert_equal ["hardpoint_module"], slots.map(&:sc_name)
+    assert_equal 1, loaded
+  end
 end

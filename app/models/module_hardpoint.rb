@@ -41,7 +41,12 @@ class ModuleHardpoint < ApplicationRecord
   # while a newer one is still loading is not the configured one
   # `Hardpoint#facts` reads.
   def self.game_file_slots(model, source = ::ScData::Source.current.served_for(::HardpointBuild))
-    model.hardpoints.game_files.in_build(source)
+    ports = model.hardpoints.game_files.in_build(source)
+    module_in_build = ::HardpointBuild.where(environment: source.environment, version: source.version, category: :module)
+
+    # Narrowed in SQL to what either the build or the row calls a module slot;
+    # which of the two answers is picked below.
+    ports.where(category: :module).or(ports.where(id: module_in_build.select(:hardpoint_id)))
       .includes(:component, builds: :component)
       .filter_map do |hp|
         facts = hp.builds.find { |build| build.environment == source.environment && build.version == source.version } || hp
@@ -72,24 +77,28 @@ class ModuleHardpoint < ApplicationRecord
     end
   end
 
+  # The build being loaded comes first: a slot an older build of another
+  # environment still has may be one this build renamed. A slot found by its
+  # stock module or position in any build wins over a hull's only slot.
   def self.derive_slot(model, model_module, sources: placing_sources)
-    module_slots = sources.flat_map { |source| game_file_slots(model, source) }
-    return nil if module_slots.empty?
+    slots_by_source = sources.map { |source| game_file_slots(model, source) }.reject(&:empty?)
+    return nil if slots_by_source.empty?
 
     mod_key = (model_module.sc_key || "").downcase
     mod_name = (model_module.name || "").downcase
 
-    slot = module_slots.find do |hp|
-      hp_name = hp.sc_name || ""
+    matched = slots_by_source.lazy.filter_map do |module_slots|
+      module_slots.find do |slot|
+        name = slot.sc_name || ""
 
-      stock_key(hp) == mod_key ||
-        POSITION_KEYWORDS.any? do |kw|
-          hp_name.include?(kw) && (mod_key.include?(kw) || mod_name.include?(kw))
-        end
-    end
+        stock_key(slot) == mod_key ||
+          POSITION_KEYWORDS.any? do |kw|
+            name.include?(kw) && (mod_key.include?(kw) || mod_name.include?(kw))
+          end
+      end
+    end.first
+    return matched.sc_name if matched
 
-    names = module_slots.map(&:sc_name).uniq
-
-    slot&.sc_name || (names.first if names.one?)
+    slots_by_source.find(&:one?)&.first&.sc_name
   end
 end
