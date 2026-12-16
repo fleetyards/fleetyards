@@ -123,15 +123,21 @@ export const useLoadoutTarget = (
       list?.map(change),
     );
 
+  // A loadout is the player's for the model, whichever page saved it: the
+  // ship page lists it, and any of their ships of that model may fly it.
   const invalidate = async ({ hangar = false } = {}) => {
     await Promise.all([
-      ...(ship.value
-        ? [
-            ...(hangar ? [invalidateHangarQueries()] : []),
-            invalidateVehiclePage(ship.value),
-          ]
-        : []),
-      queryClient.invalidateQueries({ queryKey: listQueryKey() }),
+      ...(ship.value ? [invalidateVehiclePage(ship.value)] : []),
+      ...(hangar || !ship.value ? [invalidateHangarQueries()] : []),
+      queryClient.invalidateQueries({ queryKey: getLoadoutsQueryKey() }),
+      // Every ship's loadout list, and from the ship page every ship's page:
+      // none of them says which loadout it flies until it is fetched again.
+      queryClient.invalidateQueries({
+        predicate: ({ queryKey }) =>
+          queryKey[0] === "vehicles" &&
+          (queryKey[2] === "loadouts" ||
+            (!ship.value && queryKey.length === 2)),
+      }),
     ]);
   };
 
