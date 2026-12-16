@@ -101,7 +101,7 @@ module Api
 
         @q = Model.visible
           .active
-          .where("cargo > 0")
+          .where("#{Model.hull_cargo_sql} > 0")
           .ransack(model_query_params)
 
         @models = @q.result
