@@ -178,11 +178,9 @@ const savedValues = (): LoadoutValues => {
 
   return {
     loadoutName: editedLoadout.value?.name ?? "",
-    // A new loadout starts as the server would make it: the ship's default
-    // when it has none yet, and then public on a public ship.
-    loadoutPublic:
-      editedLoadout.value?.public ??
-      (!!props.vehicle.public && !props.vehicle.activeLoadout),
+    // A new loadout starts private, as the server makes it, and the ship's
+    // default when it has none yet.
+    loadoutPublic: editedLoadout.value?.public ?? false,
     loadoutActive: editedLoadout.value?.active ?? !props.vehicle.activeLoadout,
     linkUrl: editedLoadout.value?.url ?? "",
     fittedModules: { ...stockModuleSlots.value, ...modules },
@@ -1240,20 +1238,10 @@ const savingPublic = ref(false);
 
 const publicSaved = ref<InstanceType<typeof SavedIndicator>>();
 
-// On a new loadout Public follows Active, as the server's default does --
-// public when it becomes a public ship's default -- until it is picked.
-const publicPicked = ref(false);
-
-watch(loadoutActive, (active) => {
-  if (editedLoadout.value || publicPicked.value) return;
-
-  setFieldValue("loadoutPublic", !!props.vehicle.public && !!active);
-});
-
 const onTogglePublic = async (value: boolean) => {
   const loadout = editedLoadout.value;
   if (!loadout) {
-    publicPicked.value = true;
+    setFieldValue("loadoutPublic", value);
     return;
   }
   if (savingPublic.value) return;

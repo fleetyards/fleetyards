@@ -823,7 +823,7 @@ describe("VehicleLoadoutModal", () => {
     expect(createVehicleLoadout).not.toHaveBeenCalled();
   });
 
-  it("keeps a new loadout's switches through a refresh, and Public following Active until picked", async () => {
+  it("keeps a new loadout's switches through a refresh, private until picked even on a public ship", async () => {
     const ship = {
       ...vehicle(["m1"], { activeLoadout: { id: "l1", kind: "fleetyards" } }),
       public: true,
@@ -840,7 +840,11 @@ describe("VehicleLoadoutModal", () => {
     (isActive.element as HTMLInputElement).checked = true;
     await isActive.trigger("change");
     await flushPromises();
-    expect(isPublic().checked).toBe(true);
+    expect(isPublic().checked).toBe(false);
+
+    isPublic().checked = true;
+    await wrapper.get("[data-test='toggle-loadoutPublic']").trigger("change");
+    await flushPromises();
 
     await wrapper.setProps({ vehicle: { ...ship } });
     await flushPromises();
