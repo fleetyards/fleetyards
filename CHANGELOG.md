@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.87.2](https://github.com/fleetyards/fleetyards/compare/v9.87.1...v9.87.2) (2026-12-16)
+
+
+### Bug Fixes
+
+* **api:** restore request locale negotiation ([e528ef3](https://github.com/fleetyards/fleetyards/commit/e528ef3925e246e937b4e20e94d37a4248d37dbd))
+
 ## [9.87.1](https://github.com/fleetyards/fleetyards/compare/v9.87.0...v9.87.1) (2026-12-16)
 
 
