@@ -208,7 +208,10 @@ module ScData
         # is an `attr_accessor` on Model for paper_trail's meta, not a column,
         # so it has nowhere to land on the build.
         build = ::Model.transaction do
-          apply_build(model, update_params.slice(*ModelBuild::FACTS)).tap do
+          build_params = update_params.slice(*ModelBuild::FACTS)
+            .merge(cargo: model.cargo_holds_capacity(update_params[:cargo_holds]))
+
+          apply_build(model, build_params).tap do
             apply(model, update_params.merge(update_reason: :sc_data_loader))
           end
         end

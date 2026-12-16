@@ -297,7 +297,7 @@ class Model < ApplicationRecord
   # to share one. Mirrors `#max_cargo`.
   def self.max_cargo_sql
     <<~SQL.squish
-      COALESCE(models.cargo, 0) + COALESCE((
+      COALESCE(#{hull_cargo_sql}, 0) + COALESCE((
         SELECT SUM(slot_cargo) FROM (
           SELECT MAX(model_modules.cargo) AS slot_cargo
             FROM module_hardpoints
@@ -361,6 +361,48 @@ class Model < ApplicationRecord
   # live build without services must not show the ones a PTU load wrote there.
   def landing_services
     facts ? facts.landing_services : super
+  end
+
+  # Final the same way: a build without holds must not show another
+  # environment's grids through.
+  def cargo_holds
+    facts ? facts.cargo_holds : super
+  end
+
+  # The column is the default environment's figure, curated or derived from its
+  # holds. Another environment reads its own build's hull, under the same
+  # conditions the column follows the holds, since a patch can move a ship's
+  # grid off the hull and into a module.
+  def cargo
+    hull = hull_cargo_from_build
+
+    hull.nil? ? super : hull
+  end
+
+  def self.default_environment?
+    ::ScData::Source.current.environment == ::ScData::Source.default.environment
+  end
+
+  private def hull_cargo_from_build
+    return if keep_cargo || production_status != "flight-ready" || Model.default_environment?
+
+    build&.cargo
+  end
+
+  # `#cargo`, for a query.
+  def self.hull_cargo_sql
+    return "models.cargo" if default_environment?
+
+    source = ::ScData::Source.current.served_for(ModelBuild)
+
+    sanitize_sql_array([<<~SQL.squish, source.environment, source.version])
+      CASE WHEN models.keep_cargo OR models.production_status IS DISTINCT FROM 'flight-ready' THEN models.cargo
+      ELSE COALESCE(
+        (SELECT hull.cargo FROM model_builds hull
+          WHERE hull.model_id = models.id AND hull.environment = ? AND hull.version = ?),
+        models.cargo
+      ) END
+    SQL
   end
 
   # An admin's name for an area a blank field leaves out, so the page falls

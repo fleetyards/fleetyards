@@ -267,6 +267,16 @@ module ScData
         )
       end
 
+      test "#load_model records no hull cargo for a ship without holds" do
+        loader = ::ScData::Loader::ModelsLoader.new
+        model = create(:model, name: "Empty Hull Test")
+
+        loader.stubs(:update_loadout)
+        loader.stubs(:load_model_data).returns({"mass" => 1000.0, "loadout" => []})
+
+        assert_in_delta 0.0, loader.load_model(model).cargo
+      end
+
       test "#load_model holds a filler station's grid to the crates the station packs" do
         loader = ::ScData::Loader::ModelsLoader.new
         model = create(:model, name: "Crate Test")
