@@ -18,6 +18,23 @@ class BackfillModelBuildCargoTest < ActiveSupport::TestCase
     assert_in_delta 0.0, empty.reload.cargo
   end
 
+  test "a grid a fitted module carried is left to the module" do
+    build = create(:model_build, cargo_holds: [
+      {"name" => "hardpoint_cargogrid", "capacity" => 2},
+      {"name" => "hardpoint_module-hardpoint_cargogrid", "capacity" => 16},
+      {"name" => "hardpoint_door_rear-hardpoint_cargo_grid_lift", "capacity" => 4}
+    ])
+    slot = create(:hardpoint, parent: build.model, source: :game_files, sc_name: "hardpoint_module",
+      component: create(:component, component_type: "Module", category: "module"))
+    HardpointBuild.where(hardpoint: slot).update_all(environment: build.environment, version: build.version)
+    create(:hardpoint, parent: build.model, source: :game_files, sc_name: "hardpoint_door_rear",
+      component: create(:component, component_type: "Door"))
+
+    run_migration
+
+    assert_in_delta 6.0, build.reload.cargo
+  end
+
   test "a build with a hull figure keeps it" do
     build = create(:model_build, cargo: 4.0, cargo_holds: [{"capacity" => 16}])
 
