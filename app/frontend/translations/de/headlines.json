@@ -268,6 +268,7 @@
       "syncCcus": "CCUs synchronisieren",
       "editMyVehicle": "Edit my %{vehicle}",
       "vehicleLoadout": "Loadout für %{vehicle}",
+      "modelLoadout": "Loadout für %{model}",
       "nameMyVehicle": "Name my %{vehicle}",
       "editGroups": "Edit Groups",
       "newVehicles": "Add Ships",

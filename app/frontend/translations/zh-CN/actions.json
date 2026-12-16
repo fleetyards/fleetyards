@@ -687,6 +687,8 @@
         "removeModule": "移除模块",
         "editLoadout": "编辑配置",
         "newLoadout": "新建配置",
+        "tryLoadout": "试用配装",
+        "signInToSave": "登录后保存",
         "saveLoadout": "保存配置",
         "saveAsNewLoadout": "另存为新配置",
         "openLoadoutPage": "打开配置页面",

@@ -1409,6 +1409,7 @@
         }
       },
       "vehicleLoadout": {
+        "savedForModel": "Guardada en tus configuraciones para %{model}.",
         "failure": "No se pudo guardar la configuración."
       },
       "hangarPledgeItems": {

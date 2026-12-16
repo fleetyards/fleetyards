@@ -7,6 +7,7 @@
         "blueprint": "Progetto",
         "scale": "%{distance} · tutte le viste in scala",
         "buyFor": "Acquista per: %{price}",
+        "loadouts": "Configurazioni",
         "figures": "Dati principali",
         "views": {
           "top": "Dall'alto",

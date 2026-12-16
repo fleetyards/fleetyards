@@ -687,6 +687,8 @@
         "removeModule": "Remove module",
         "editLoadout": "Edit loadout",
         "newLoadout": "New loadout",
+        "tryLoadout": "Try a loadout",
+        "signInToSave": "Sign in to save",
         "saveLoadout": "Save loadout",
         "saveAsNewLoadout": "Save as new loadout",
         "openLoadoutPage": "Open loadout page",

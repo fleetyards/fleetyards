@@ -687,6 +687,8 @@
         "removeModule": "Quitar módulo",
         "editLoadout": "Editar equipamiento",
         "newLoadout": "Nuevo equipamiento",
+        "tryLoadout": "Probar una configuración",
+        "signInToSave": "Inicia sesión para guardar",
         "saveLoadout": "Guardar equipamiento",
         "saveAsNewLoadout": "Guardar como nuevo equipamiento",
         "openLoadoutPage": "Abrir la página del loadout",
