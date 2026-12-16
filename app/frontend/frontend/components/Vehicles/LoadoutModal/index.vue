@@ -87,7 +87,6 @@ import {
   useLoadoutTarget,
 } from "@/frontend/composables/useLoadoutTarget";
 import {
-  LOADOUT_DRAFT_QUERY,
   type LoadoutDraft,
   useLoadoutDraftStore,
 } from "@/frontend/stores/loadoutDraft";
@@ -1566,8 +1565,8 @@ const route = useRoute();
 const loadoutDraftStore = useLoadoutDraftStore();
 const redirectBackStore = useRedirectBackStore();
 
-// Signing in leaves the page, so the fitting waits in the session and the
-// ship's page opens it again on the way back, ready to save.
+// Signing in leaves the page, so the fitting is kept and the ship's page opens
+// it again once the reader is back and signed in, ready to save.
 const signInToSave = () => {
   if (!model.value) return;
 
@@ -1582,7 +1581,7 @@ const signInToSave = () => {
   });
   redirectBackStore.setBackRoute({
     path: route.path,
-    query: { ...route.query, loadout: LOADOUT_DRAFT_QUERY },
+    query: route.query,
   });
   comlink.emit("close-modal");
   void router.push({ name: "login" });

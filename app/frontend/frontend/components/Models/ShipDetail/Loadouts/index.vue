@@ -18,7 +18,6 @@ import { useI18n } from "@/shared/composables/useI18n";
 import { useComlink } from "@/shared/composables/useComlink";
 import { useSessionStore } from "@/frontend/stores/session";
 import {
-  LOADOUT_DRAFT_QUERY,
   type LoadoutDraft,
   useLoadoutDraftStore,
 } from "@/frontend/stores/loadoutDraft";
@@ -34,10 +33,6 @@ const { t } = useI18n();
 const comlink = useComlink();
 
 const sessionStore = useSessionStore();
-
-const route = useRoute();
-
-const router = useRouter();
 
 const loadoutDraftStore = useLoadoutDraftStore();
 
@@ -84,22 +79,19 @@ const openEditor = (
   });
 };
 
-// Back from signing in with a fitting kept for this ship: it opens again,
-// ready to save, and the address stops asking for it.
-const resumeDraft = () => {
-  if (route.query.loadout !== LOADOUT_DRAFT_QUERY) return;
+// Back and signed in with a fitting kept for this ship: it opens again, ready
+// to save. Watched rather than read on mount, as a session restored after an
+// OAuth redirect signs in only after the page is up.
+watch(
+  () => sessionStore.isAuthenticated,
+  (signedIn) => {
+    if (!signedIn) return;
 
-  const query = { ...route.query };
-  delete query.loadout;
-  void router.replace({ query });
-
-  if (!sessionStore.isAuthenticated) return;
-
-  const draft = loadoutDraftStore.take(props.model.slug);
-  if (draft) openEditor({ draft });
-};
-
-onMounted(resumeDraft);
+    const draft = loadoutDraftStore.take(props.model.slug);
+    if (draft) openEditor({ draft });
+  },
+  { immediate: true },
+);
 </script>
 
 <template>

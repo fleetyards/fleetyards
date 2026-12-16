@@ -1,28 +1,33 @@
 import { flushPromises } from "@vue/test-utils";
 import { mountWithDefaults } from "@/shared/utils/TestUtils";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { ref } from "vue";
 import type { ModelExtended } from "@/services/fyApi";
 import Component from "./index.vue";
 
-const { comlinkEmit, routerReplace, signedIn, query, loadouts, takeDraft } =
-  vi.hoisted(() => ({
-    takeDraft: vi.fn(),
-    comlinkEmit: vi.fn(),
-    routerReplace: vi.fn(),
-    signedIn: { value: true },
-    query: { value: {} as Record<string, string> },
-    loadouts: {
-      value: [
-        { id: "l1", name: "Hauler", kind: "fleetyards" },
-        {
-          id: "l2",
-          name: "Planned elsewhere",
-          kind: "link",
-          url: "https://example.test/build",
-        },
-      ] as unknown[],
-    },
-  }));
+// Reactive, so the page sees a session that signs in after it mounted.
+const { comlinkEmit, signedIn, loadouts, takeDraft } = await vi.hoisted(
+  async () => {
+    const { ref } = await import("vue");
+
+    return {
+      takeDraft: vi.fn(),
+      comlinkEmit: vi.fn(),
+      signedIn: ref(true),
+      loadouts: {
+        value: [
+          { id: "l1", name: "Hauler", kind: "fleetyards" },
+          {
+            id: "l2",
+            name: "Planned elsewhere",
+            kind: "link",
+            url: "https://example.test/build",
+          },
+        ] as unknown[],
+      },
+    };
+  },
+);
 
 vi.mock("@/frontend/stores/loadoutDraft", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
@@ -52,12 +57,6 @@ vi.mock("@/frontend/stores/session", async (importOriginal) => {
   };
 });
 
-vi.mock("vue-router", async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
-  useRoute: () => ({ path: "/ships/retaliator/", query: query.value }),
-  useRouter: () => ({ replace: routerReplace }),
-}));
-
 const model = (productionStatus = "flight-ready") =>
   ({
     id: "model-1",
@@ -66,8 +65,9 @@ const model = (productionStatus = "flight-ready") =>
     productionStatus,
   }) as unknown as ModelExtended;
 
-const openMenu = async (wrapper: Awaited<ReturnType<typeof mountWithDefaults>>) =>
-  wrapper.get("[data-test='ship-detail-loadouts'] button").trigger("click");
+const openMenu = async (
+  wrapper: Awaited<ReturnType<typeof mountWithDefaults>>,
+) => wrapper.get("[data-test='ship-detail-loadouts'] button").trigger("click");
 
 // The menu is teleported to the body.
 const menuItem = (testId: string) =>
@@ -84,9 +84,8 @@ const openedProps = () =>
 
 afterEach(() => {
   signedIn.value = true;
-  query.value = {};
   comlinkEmit.mockClear();
-  routerReplace.mockClear();
+  takeDraft.mockReset();
 });
 
 describe("ShipDetailLoadouts", () => {
@@ -137,22 +136,26 @@ describe("ShipDetailLoadouts", () => {
     );
   });
 
-  it("opens the fitting kept before signing in, and stops asking for it", async () => {
-    query.value = { loadout: "draft" };
+  it("opens the fitting kept for this ship once the reader is signed in", async () => {
+    signedIn.value = false;
     const draft = {
       fittedModules: { hardpoint_module: "m1" },
       fittedComponents: {},
       craftedComponents: {},
     };
-    takeDraft.mockReturnValueOnce(draft);
+    takeDraft.mockReturnValue(draft);
     const wrapper = await mountWithDefaults(Component, {
       props: { model: model() },
     });
     await flushPromises();
 
+    expect(takeDraft).not.toHaveBeenCalled();
+
+    signedIn.value = true;
+    await flushPromises();
+
     expect(takeDraft).toHaveBeenCalledWith("retaliator");
     expect(openedProps()).toMatchObject({ draft, newLoadout: true });
-    expect(routerReplace).toHaveBeenCalledWith({ query: {} });
     wrapper.unmount();
   });
 });
