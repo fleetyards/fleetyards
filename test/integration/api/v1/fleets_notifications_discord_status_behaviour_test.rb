@@ -183,6 +183,49 @@ class Api::V1::FleetsNotificationsDiscordStatusBehaviourTest < ActionDispatch::I
       assert_includes body["installUrl"], "permissions=#{Discord::ApiClient::INSTALL_PERMISSIONS}"
     end
   end
+
+  class PingCapabilityTest < Api::V1::FleetsNotificationsDiscordStatusBehaviourTest
+    setup do
+      @api = mock("Discord::ApiClient")
+      @api.stubs(:get_guild).returns({"id" => "100000000000000001", "name" => "Test Server"})
+      Discord::ApiClient.stubs(:configured?).returns(true)
+      Discord::ApiClient.stubs(:new).returns(@api)
+    end
+
+    def body
+      get @url, as: :json
+      JSON.parse(response.body)
+    end
+
+    test "says nothing about pings when no role is pinged" do
+      @fleet.create_fleet_notification_setting!(discord_guild_id: "100000000000000001")
+      Discord::PingCapability.expects(:new).never
+
+      assert_nil body["pingOk"]
+    end
+
+    test "checks the fleet's defaults and its upcoming events' own roles" do
+      @fleet.create_fleet_notification_setting!(
+        discord_guild_id: "100000000000000001",
+        discord_publish_ping_role_id: "200000000000000001"
+      )
+      create(:fleet_event, fleet: @fleet, starts_at: 2.days.from_now,
+        discord_reminder_ping: "role", discord_reminder_ping_role_id: "200000000000000002")
+      create(:fleet_event, fleet: @fleet, starts_at: 2.days.ago,
+        discord_reminder_ping: "role", discord_reminder_ping_role_id: "200000000000000003")
+      capability = mock("Discord::PingCapability")
+      capability.expects(:check).with(%w[200000000000000001 200000000000000002])
+        .returns(Discord::PingCapability::Result.new(:not_mentionable, "Pilots"))
+      Discord::PingCapability.expects(:new).with("100000000000000001").returns(capability)
+
+      payload = body
+
+      assert_equal false, payload["pingOk"]
+      assert_equal "not_mentionable", payload["pingCode"]
+      assert_equal "Pilots", payload["pingDetail"]
+    end
+  end
+
   test "reports the squadrons whose channel the bot cannot post in" do
     setting = @fleet.create_fleet_notification_setting!(discord_guild_id: "100000000000000001")
     create(:fleet_squadron, fleet: @fleet, name: "Alpha", discord_channel_id: "111111111111111111")
