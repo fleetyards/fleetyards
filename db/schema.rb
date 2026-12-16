@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "hstore"
   enable_extension "pg_catalog.plpgsql"
@@ -3692,7 +3692,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_120000) do
   end
 
   create_table "vehicle_loadouts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.uuid "vehicle_id", null: false
+    t.uuid "vehicle_id"
     t.string "name", null: false
     t.boolean "active", default: false, null: false
     t.datetime "created_at", null: false
@@ -3701,7 +3701,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_120000) do
     t.string "kind", default: "link", null: false
     t.boolean "public", default: false, null: false
     t.jsonb "power_presets", default: [], null: false
-    t.index ["vehicle_id", "name"], name: "index_vehicle_loadouts_on_vehicle_id_and_name", unique: true
+    t.uuid "user_id", null: false
+    t.uuid "model_id", null: false
+    t.index ["model_id"], name: "index_vehicle_loadouts_on_model_id"
+    t.index ["user_id", "model_id", "name"], name: "index_vehicle_loadouts_on_user_id_and_model_id_and_name", unique: true
   end
 
   create_table "vehicle_log_entries", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -3804,6 +3807,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_120000) do
     t.integer "rsi_pledge_insurance_months"
     t.jsonb "snub_craft_swaps"
     t.datetime "location_synced_at"
+    t.uuid "active_loadout_id"
+    t.index ["active_loadout_id"], name: "index_vehicles_on_active_loadout_id"
     t.index ["hidden", "loaner", "wanted"], name: "index_vehicles_on_hidden_and_loaner_and_wanted"
     t.index ["launch_port_location_id"], name: "index_vehicles_on_launch_port_location_id"
     t.index ["location_id"], name: "index_vehicles_on_location_id"
@@ -4153,10 +4158,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_120000) do
   add_foreign_key "users", "outfits", column: "default_outfit_id", on_delete: :nullify
   add_foreign_key "vehicle_loadout_items", "blueprints", on_delete: :nullify
   add_foreign_key "vehicle_loadout_items", "vehicle_loadouts", on_delete: :cascade
+  add_foreign_key "vehicle_loadouts", "models"
+  add_foreign_key "vehicle_loadouts", "users"
   add_foreign_key "vehicle_loadouts", "vehicles"
   add_foreign_key "vehicle_log_entries", "vehicles", on_delete: :cascade
   add_foreign_key "vehicle_paints", "model_paints", on_delete: :cascade
   add_foreign_key "vehicle_paints", "vehicles", on_delete: :cascade
   add_foreign_key "vehicles", "locations", column: "launch_port_location_id", on_delete: :nullify
   add_foreign_key "vehicles", "locations", on_delete: :nullify
+  add_foreign_key "vehicles", "vehicle_loadouts", column: "active_loadout_id", on_delete: :nullify
 end

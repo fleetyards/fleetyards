@@ -50,14 +50,33 @@ class Api::V1::VehicleLoadoutsActivateTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "PUT /vehicles/:vehicle_id/loadouts/:id/activate deactivates other loadouts" do
+  test "PUT /vehicles/:vehicle_id/loadouts/:id/activate replaces the loadout the ship flew" do
     loadout = create(:vehicle_loadout, vehicle: @vehicle)
     other = create(:vehicle_loadout, :active, vehicle: @vehicle, name: "Other")
     sign_in @user
 
-    assert_api_response :put, 200, path_params: {vehicle_id: @vehicle.id, id: loadout.id}, body: {} do
-      assert_equal false, other.reload.active
-    end
+    assert_api_response :put, 200, path_params: {vehicle_id: @vehicle.id, id: loadout.id}, body: {}
+
+    assert_equal loadout, @vehicle.reload.active_loadout
+    assert_empty other.reload.flying_vehicles
+  end
+
+  test "PUT /vehicles/:vehicle_id/loadouts/:id/activate leaves another ship of the model flying its own" do
+    loadout = create(:vehicle_loadout, vehicle: @vehicle)
+    sibling = create(:vehicle, user: @user, model: @vehicle.model)
+    other = create(:vehicle_loadout, :active, vehicle: sibling, name: "Other")
+    sign_in @user
+
+    assert_api_response :put, 200, path_params: {vehicle_id: @vehicle.id, id: loadout.id}, body: {}
+
+    assert_equal other, sibling.reload.active_loadout
+  end
+
+  test "PUT /vehicles/:vehicle_id/loadouts/:id/activate returns 404 for a loadout of another model" do
+    loadout = create(:vehicle_loadout, user: @user)
+    sign_in @user
+
+    assert_api_response :put, 404, path_params: {vehicle_id: @vehicle.id, id: loadout.id}, body: {}
   end
 
   test "PUT /vehicles/:vehicle_id/loadouts/:id/activate returns 404 for missing loadout" do

@@ -748,6 +748,9 @@ de:
               taken: bereits vorhanden oder hat eine ausstehende Einladung
         vehicle:
           serial_format: "muss wie die Registrierung im Spiel aussehen, etwa L8-4261-HA"
+          attributes:
+            active_loadout:
+              not_this_ship: "muss dein Loadout für das Modell dieses Schiffs sein"
         user:
           route_name: "ist der Name einer Seite auf Fleetyards und kann kein Benutzername sein"
           attributes:

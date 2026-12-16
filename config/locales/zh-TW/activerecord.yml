@@ -747,6 +747,9 @@ zh-TW:
               taken: 已存在或有待處理的邀請
         vehicle:
           serial_format: "必須符合遊戲中顯示的註冊編號格式，例如 L8-4261-HA"
+          attributes:
+            active_loadout:
+              not_this_ship: "必須是你為此艦船型號保存的配裝"
         user:
           route_name: "是 Fleetyards 上某個頁面的名稱，不能用作使用者名稱"
           attributes:

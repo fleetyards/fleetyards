@@ -51,6 +51,7 @@ zh-CN:
       move_all_ingame_to_wish_list: 无法将游戏内舰船移至愿望清单。
       sync: 无法同步机库。
     vehicle_loadout:
+      activate: "无法启用配装。"
       create: Loadout could not be created.
       destroy: Loadout could not be removed.
       update: Loadout could not be updated.

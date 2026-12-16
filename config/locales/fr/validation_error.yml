@@ -51,6 +51,7 @@ fr:
       move_all_ingame_to_wish_list: Impossible de déplacer les vaisseaux in-game vers la liste de souhaits.
       sync: Impossible de synchroniser le hangar.
     vehicle_loadout:
+      activate: "La configuration n'a pas pu être activée."
       create: Loadout could not be created.
       destroy: Loadout could not be removed.
       update: Loadout could not be updated.

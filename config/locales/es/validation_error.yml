@@ -54,6 +54,7 @@ es:
       move_all_ingame_to_wish_list: No se pudieron mover las naves del juego a la lista de deseos.
       sync: No se pudo sincronizar el hangar.
     vehicle_loadout:
+      activate: "No se pudo activar la configuración."
       create: Loadout could not be created.
       destroy: Loadout could not be removed.
       update: Loadout could not be updated.

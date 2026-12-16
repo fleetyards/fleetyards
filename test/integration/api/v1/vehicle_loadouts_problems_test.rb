@@ -50,7 +50,7 @@ class Api::V1::VehicleLoadoutsProblemsTest < ActionDispatch::IntegrationTest
       types: ["Cooler"], min_size: 1, max_size: 1, component: create(:component, component_type: "Cooler",
         category: "cooler", size: "1"))
 
-    @loadout = @vehicle.vehicle_loadouts.create!(kind: "fleetyards", item_list: [
+    @loadout = @vehicle.loadouts.create!(kind: "fleetyards", item_list: [
       {slot_path: "hardpoint_power_plant", item_type: "Component", item_id: @upgrade.id},
       {slot_path: "hardpoint_cooler", item_type: "Component", item_id: @cooler.id}
     ])

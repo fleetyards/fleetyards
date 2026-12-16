@@ -11,7 +11,8 @@ module V1
           properties: {
             id: {type: :string, format: :uuid},
             name: {type: :string},
-            active: {type: :boolean},
+            modelId: {type: :string, format: :uuid},
+            active: {type: :boolean, description: "Whether the ship it was read through flies it"},
             public: {type: :boolean},
             kind: ::V1::Schemas::Enums::VehicleLoadoutKindEnum,
             url: {type: :string},
@@ -22,7 +23,7 @@ module V1
             updatedAt: {type: :string, format: "date-time"}
           },
           additionalProperties: false,
-          required: %w[id active public kind items powerPresets createdAt updatedAt]
+          required: %w[id modelId public kind items powerPresets createdAt updatedAt]
         })
       end
     end

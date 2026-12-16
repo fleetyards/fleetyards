@@ -15,7 +15,7 @@ class VehicleLoadoutVersioningTest < ActiveSupport::TestCase
   end
 
   test "creating and renaming a loadout each record a version" do
-    loadout = @vehicle.vehicle_loadouts.create!(url: "https://www.erkul.games/loadout/abc")
+    loadout = @vehicle.loadouts.create!(url: "https://www.erkul.games/loadout/abc")
 
     assert_equal ["create"], versions_for(loadout).pluck(:event)
 
@@ -28,7 +28,7 @@ class VehicleLoadoutVersioningTest < ActiveSupport::TestCase
   end
 
   test "a deleted loadout keeps no versions" do
-    loadout = @vehicle.vehicle_loadouts.create!(url: "https://www.erkul.games/loadout/abc")
+    loadout = @vehicle.loadouts.create!(url: "https://www.erkul.games/loadout/abc")
     loadout.update!(name: "Bounty fit")
 
     loadout.destroy!
@@ -36,44 +36,40 @@ class VehicleLoadoutVersioningTest < ActiveSupport::TestCase
     assert_empty versions_for(loadout)
   end
 
-  test "destroying the ship takes its loadout versions with it" do
-    loadout = @vehicle.vehicle_loadouts.create!(url: "https://www.erkul.games/loadout/abc")
+  test "destroying the ship keeps the loadout, and the account takes it with its versions" do
+    loadout = @vehicle.loadouts.create!(url: "https://www.erkul.games/loadout/abc")
+    @vehicle.update!(active_loadout: loadout)
     loadout.update!(name: "Bounty fit")
 
     @vehicle.destroy!
 
+    assert VehicleLoadout.exists?(loadout.id)
+
+    @vehicle.user.destroy!
+
+    assert_not VehicleLoadout.exists?(loadout.id)
     assert_empty versions_for(loadout),
       "a build the owner named would outlive the account it belonged to"
   end
 
-  test "activating a loadout records the one it replaced too" do
-    first = @vehicle.vehicle_loadouts.create!(url: "https://www.erkul.games/loadout/one")
-    first.activate!
-    second = @vehicle.vehicle_loadouts.create!(url: "https://www.erkul.games/loadout/two")
+  test "switching the loadout a ship flies is recorded on the ship" do
+    first = @vehicle.loadouts.create!(url: "https://www.erkul.games/loadout/one")
+    @vehicle.update!(active_loadout: first)
+    second = @vehicle.loadouts.create!(url: "https://www.erkul.games/loadout/two")
 
-    second.activate!
+    @vehicle.update!(active_loadout: second)
 
-    assert_equal [false, true], versions_for(second).order(created_at: :desc).first.changeset["active"]
-    assert_equal [true, false], versions_for(first).order(created_at: :desc).first.changeset["active"],
-      "a history saying only what was switched on would not say what it replaced"
-
-    assert_predicate second.reload, :active?
-    refute_predicate first.reload, :active?
-  end
-
-  test "activating a loadout leaves the already-inactive siblings alone" do
-    @vehicle.vehicle_loadouts.create!(url: "https://www.erkul.games/loadout/one")
-    idle = @vehicle.vehicle_loadouts.create!(url: "https://www.erkul.games/loadout/two")
-    target = @vehicle.vehicle_loadouts.create!(url: "https://www.erkul.games/loadout/three")
-
-    assert_no_difference -> { versions_for(idle).count } do
-      target.activate!
-    end
+    changeset = PaperTrail::Version.where(item_type: "Vehicle", item_id: @vehicle.id).order(:created_at).last.changeset
+    assert_equal [first.id, second.id], changeset["active_loadout_id"]
+    assert_empty versions_for(first).where(event: "update")
   end
 
   test "the vehicle touch it causes records no vehicle version" do
+    loadout = @vehicle.loadouts.create!(url: "https://www.erkul.games/loadout/def")
+    @vehicle.update!(active_loadout: loadout)
+
     assert_no_difference -> { PaperTrail::Version.where(item_type: "Vehicle", item_id: @vehicle.id).count } do
-      @vehicle.vehicle_loadouts.create!(url: "https://www.erkul.games/loadout/def")
+      loadout.update!(name: "Renamed")
     end
   end
 end

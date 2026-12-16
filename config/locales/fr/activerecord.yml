@@ -748,6 +748,9 @@ fr:
               taken: déjà présent ou a une invitation en attente
         vehicle:
           serial_format: "doit avoir le format de l’immatriculation affichée dans le jeu, par exemple L8-4261-HA"
+          attributes:
+            active_loadout:
+              not_this_ship: "doit être votre configuration pour le modèle de ce vaisseau"
         user:
           route_name: "est le nom d’une page de Fleetyards et ne peut pas être un nom d’utilisateur"
           attributes:

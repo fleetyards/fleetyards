@@ -58,6 +58,7 @@ de:
       move_all_ingame_to_wish_list: Ingame-Schiffe konnten nicht auf die Wunschliste verschoben werden.
       sync: Hangar konnte nicht synchronisiert werden.
     vehicle_loadout:
+      activate: "Loadout konnte nicht aktiviert werden."
       create: Loadout konnte nicht erstellt werden.
       destroy: Loadout konnte nicht entfernt werden.
       update: Loadout konnte nicht aktualisiert werden.

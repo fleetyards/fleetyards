@@ -475,8 +475,8 @@ class HangarSync < HangarImporter
   # both say what a run did in ships rather than in uuids.
   #
   # `delete_with_dependents` rather than `destroy_all`: it takes the loaners and
-  # bundled snub crafts hanging off each row with it, and `vehicle_loadouts`
-  # carries a foreign key that a plain delete would raise on.
+  # bundled snub crafts hanging off each row with it, and the child rows a plain
+  # delete would strand.
   private def delete_unmatched(scope)
     vehicles = scope.includes(:model).to_a
     return [] if vehicles.empty?

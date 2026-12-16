@@ -10,7 +10,7 @@
 # Seven have no admin page and no policy of their own. They are authorised
 # through the record that does: a fleet's roles, memberships and inventories
 # through the fleet, an inventory through whoever holds it, a loadout through
-# the ship it belongs to. That holder is polymorphic, which is why the policy is
+# its owner. That holder is polymorphic, which is why the policy is
 # looked up from the record the walk lands on rather than from the item type it
 # started at.
 class VersionedItem
@@ -45,7 +45,7 @@ class VersionedItem
     "Commodity" => [],
     "Manufacturer" => [],
     "Vehicle" => [],
-    "VehicleLoadout" => [:vehicle],
+    "VehicleLoadout" => [:user],
     "User" => [],
     "FundingGoal" => [],
     "SupporterContribution" => []
