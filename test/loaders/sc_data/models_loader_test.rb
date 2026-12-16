@@ -267,6 +267,26 @@ module ScData
         )
       end
 
+      test "#load_model leaves a fitted module's grid to the module, and records the hull's cargo" do
+        loader = ::ScData::Loader::ModelsLoader.new
+        model = create(:model, name: "Module Test")
+        hull = create(:component, component_type: "CargoGrid", type_data: {"capacity" => 2})
+        module_grid = create(:component, component_type: "CargoGrid", type_data: {"capacity" => 16})
+        cargo_module = create(:component, component_type: "Module", category: "module")
+        create(:hardpoint, parent: cargo_module, source: :game_files, sc_name: "hardpoint_cargogrid", component: module_grid)
+        {"hardpoint_cargogrid" => hull, "hardpoint_module" => cargo_module}.each do |sc_name, component|
+          create(:hardpoint, parent: model, source: :game_files, sc_name:, component:)
+        end
+
+        loader.stubs(:update_loadout)
+        loader.stubs(:load_model_data).returns({"mass" => 1000.0, "loadout" => []})
+
+        build = loader.load_model(model)
+
+        assert_equal [["hardpoint_cargogrid", 2]], build.cargo_holds.map { |hold| hold.values_at("name", "capacity") }
+        assert_in_delta 2.0, build.cargo
+      end
+
       test "#load_model records no hull cargo for a ship without holds" do
         loader = ::ScData::Loader::ModelsLoader.new
         model = create(:model, name: "Empty Hull Test")

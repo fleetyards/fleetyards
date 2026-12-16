@@ -371,8 +371,13 @@ module ScData
       # Grids a fitted part carries on its own ports, which the ship's loadout
       # never names: a salvage filler station's crate grid. A hidden part is
       # skipped, its grids are already promoted onto the ship.
+      #
+      # A fitted module is the exception: its grids are the module's cargo, which
+      # a ship's figures add per slot, so the hull counting them too would count
+      # them twice.
       private def part_cargo_holds(hardpoint)
         return [] if hardpoint.component.hidden?
+        return [] if hardpoint.component.component_type == "Module"
 
         crate_size = hardpoint.component.type_data&.dig("salvage", "crates", "max_size")
 
