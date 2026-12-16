@@ -355,6 +355,9 @@ class Vehicle < ApplicationRecord
         AND fitted_loadouts.kind = 'fleetyards'
         #{"AND fitted_loadouts.public = TRUE" if public_only}
     SQL
+    # The stock modules as the build shown has its slots, as
+    # `ModuleHardpoint.stock_modules` reads them.
+    slot_source = ::ScData::Source.current.served_for(::HardpointBuild)
 
     <<~SQL.squish
       CASE WHEN EXISTS (
@@ -380,13 +383,20 @@ class Vehicle < ApplicationRecord
             JOIN hardpoints slot_hardpoints
               ON slot_hardpoints.parent_type = 'Model'
              AND slot_hardpoints.parent_id = stock_slots.model_id
-             AND slot_hardpoints.category = #{Hardpoint.categories[:module]}
              AND slot_hardpoints.source = #{Hardpoint.sources[:game_files]}
              AND slot_hardpoints.sc_name = stock_slots.slot
+            LEFT JOIN hardpoint_builds slot_builds
+              ON slot_builds.hardpoint_id = slot_hardpoints.id
+             AND slot_builds.environment = #{connection.quote(slot_source.environment)}
+             AND slot_builds.version = #{connection.quote(slot_source.version)}
             JOIN components stock_components
-              ON stock_components.id = slot_hardpoints.component_id
+              ON stock_components.id = CASE WHEN slot_builds.id IS NULL THEN slot_hardpoints.component_id ELSE slot_builds.component_id END
              AND LOWER(stock_components.sc_key) = LOWER(model_modules.sc_key)
            WHERE stock_slots.model_id = vehicles.model_id
+             AND CASE WHEN slot_builds.id IS NULL THEN slot_hardpoints.category ELSE slot_builds.category END = #{Hardpoint.categories[:module]}
+             AND (slot_builds.id IS NOT NULL OR NOT EXISTS (
+               SELECT 1 FROM hardpoint_builds any_builds WHERE any_builds.environment = #{connection.quote(slot_source.environment)}
+             ))
              AND #{ModelModule.carrying_cargo_sql}
         ), 0)
       END

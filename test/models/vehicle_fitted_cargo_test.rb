@@ -50,6 +50,19 @@ class VehicleFittedCargoTest < ActiveSupport::TestCase
     assert_fitted_cargo 2
   end
 
+  # A port live leaves empty that the next patch fits with a cargo module: the
+  # slot's own row still holds live's answer.
+  test "another source carries the stock modules its own build fits" do
+    Rails.configuration.stubs(:sc_data).returns({sources: {live: "1.0.0", ptu: "1.1.0"}, default: "live"})
+    port = create(:hardpoint, :without_build, parent: @model, source: :game_files, sc_name: "hardpoint_front_module", category: :unknown)
+    port.builds.create!(environment: "live", version: "1.0.0", **HardpointBuild.facts_from(port))
+    port.builds.create!(environment: "ptu", version: "1.1.0", **HardpointBuild.facts_from(port), category: :module,
+      component: create(:component, category: :module, component_type: "Module", sc_key: @front_cargo.sc_key.downcase))
+
+    ScData::Source.with(ScData::Source.find("ptu")) { assert_fitted_cargo 40 }
+    assert_fitted_cargo 2
+  end
+
   test "a vehicle without a loadout carries the cargo modules it comes with" do
     comes_with("hardpoint_front_module", @front_cargo)
 
