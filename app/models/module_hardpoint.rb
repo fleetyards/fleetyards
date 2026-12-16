@@ -31,18 +31,28 @@ class ModuleHardpoint < ApplicationRecord
       end
   end
 
+  # A module slot as the build shown has it: its port's name, and the part it
+  # comes with.
+  Slot = Data.define(:sc_name, :component)
+
   # The module slots the build's game files give a hull, and the module each
   # comes with, which `stock_modules` and `derive_slot` both read. A slot only
   # one build makes a module slot -- a port live leaves empty -- reads as that
-  # build has it.
+  # build has it. The build is the one served, which while a newer one is still
+  # loading is not the configured one `Hardpoint#facts` reads.
   def self.game_file_slots(model)
-    model.hardpoints.game_files.in_build
-      .includes(:component, build: :component)
-      .select { |hp| hp.facts.category == "module" }
+    source = ::ScData::Source.current.served_for(::HardpointBuild)
+
+    model.hardpoints.game_files.in_build(source)
+      .includes(:component, builds: :component)
+      .filter_map do |hp|
+        facts = hp.builds.find { |build| build.environment == source.environment && build.version == source.version } || hp
+        Slot.new(sc_name: hp.sc_name, component: facts.component) if facts.category == "module"
+      end
   end
 
-  def self.stock_key(hardpoint)
-    hardpoint.facts.component&.sc_key&.downcase
+  def self.stock_key(slot)
+    slot.component&.sc_key&.downcase
   end
 
   # A module imported before the game files gave its hull a module slot was

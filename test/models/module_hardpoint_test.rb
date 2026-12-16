@@ -71,4 +71,21 @@ class ModuleHardpointTest < ActiveSupport::TestCase
       assert_empty ModuleHardpoint.stock_modules(model)
     end
   end
+
+  # The config names a build as soon as it is pushed; until its load has run the
+  # rows are the previous build's, and that is the one shown.
+  test "stock_modules reads the build served while the configured one is not loaded" do
+    Rails.configuration.stubs(:sc_data).returns({sources: {live: "1.0.0", ptu: "1.2.0"}, default: "live"})
+    model = create(:model)
+    stock = create(:component, sc_key: "ARGO_MPUV_Module_1T_CargoGrid", category: "module", component_type: "Module")
+    fitted = create(:module_hardpoint, model:, slot: "hardpoint_module",
+      model_module: create(:model_module, sc_key: "ARGO_MPUV_Module_1T_CargoGrid"))
+    port = create(:hardpoint, :without_build, parent: model, source: :game_files, sc_name: "hardpoint_module", category: :unknown)
+    port.builds.create!(environment: "live", version: "1.0.0", **HardpointBuild.facts_from(port))
+    port.builds.create!(environment: "ptu", version: "1.1.0", **HardpointBuild.facts_from(port), category: :module, component: stock)
+
+    ScData::Source.with(ScData::Source.find("ptu")) do
+      assert_equal({"hardpoint_module" => fitted.model_module_id}, ModuleHardpoint.stock_modules(model))
+    end
+  end
 end
