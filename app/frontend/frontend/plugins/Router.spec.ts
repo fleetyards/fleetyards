@@ -10,6 +10,7 @@ import { useNotificationsStore } from "@/shared/stores/notifications";
 import { MessageTypesEnum } from "@/shared/components/AppNotifications/types";
 import { queryClient } from "@/frontend/plugins/QueryClient";
 import {
+  type Fleet,
   FeatureFlagName,
   getFeaturesQueryKey,
   getFleetQueryKey,
@@ -69,7 +70,7 @@ describe("frontend router feature guard", () => {
     queryClient.setQueryData(getFeaturesQueryKey(), []);
     queryClient.setQueryData(getFleetQueryKey("the-fleet"), {
       features: [FeatureFlagName.FLEET_LOGISTICS],
-    });
+    } as Fleet);
 
     const redirect = await beforeResolve(
       fleetRoute(FeatureFlagName.FLEET_LOGISTICS),
@@ -80,7 +81,9 @@ describe("frontend router feature guard", () => {
 
   it("sends a fleet route to the 404 when the flag is off for that fleet", async () => {
     queryClient.setQueryData(getFeaturesQueryKey(), []);
-    queryClient.setQueryData(getFleetQueryKey("the-fleet"), { features: [] });
+    queryClient.setQueryData(getFleetQueryKey("the-fleet"), {
+      features: [],
+    } as unknown as Fleet);
 
     const redirect = await beforeResolve(
       fleetRoute(FeatureFlagName.FLEET_LOGISTICS),
@@ -93,7 +96,7 @@ describe("frontend router feature guard", () => {
     queryClient.setQueryData(getFeaturesQueryKey(), []);
     queryClient.setQueryData(getFleetQueryKey("the-fleet"), {
       squadronsEnabled: false,
-    });
+    } as Fleet);
 
     const redirect = await beforeResolve(
       route({ fleetSetting: "squadronsEnabled" }, { slug: "the-fleet" }),
@@ -106,7 +109,7 @@ describe("frontend router feature guard", () => {
     queryClient.setQueryData(getFeaturesQueryKey(), []);
     queryClient.setQueryData(getFleetQueryKey("the-fleet"), {
       squadronsEnabled: true,
-    });
+    } as Fleet);
 
     const redirect = await beforeResolve(
       route({ fleetSetting: "squadronsEnabled" }, { slug: "the-fleet" }),
@@ -119,7 +122,9 @@ describe("frontend router feature guard", () => {
     queryClient.setQueryData(getFeaturesQueryKey(), [
       FeatureFlagName.FLEET_LOGISTICS,
     ]);
-    queryClient.setQueryData(getFleetQueryKey("the-fleet"), { features: [] });
+    queryClient.setQueryData(getFleetQueryKey("the-fleet"), {
+      features: [],
+    } as unknown as Fleet);
 
     const redirect = await beforeResolve(
       fleetRoute(FeatureFlagName.FLEET_LOGISTICS),

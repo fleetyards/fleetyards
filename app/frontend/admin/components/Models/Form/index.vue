@@ -39,7 +39,7 @@ const { updated, failed } = useFormFeedback();
 
 const submitting = ref(false);
 
-const { updateMutation: mutation } = useModelUpdateMutation(props.model);
+const { updateMutation: mutation } = useModelUpdateMutation();
 
 const onSubmit = props.handleSubmit(async (values) => {
   submitting.value = true;

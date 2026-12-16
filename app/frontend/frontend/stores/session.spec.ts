@@ -4,6 +4,8 @@ import { setActivePinia, createPinia } from "pinia";
 import piniaPluginPersistedstate from "pinia-plugin-persistedstate";
 import { queryClient } from "@/frontend/plugins/QueryClient";
 import {
+  type FleetRsiVerification,
+  type UserRsiVerification,
   getFleetRsiVerificationQueryKey,
   getHangarStarmapQueryKey,
   getLocationPeopleQueryKey,
@@ -126,7 +128,7 @@ describe("session store", () => {
   it("drops the reader's cached verification token on logout", async () => {
     queryClient.setQueryData(getMyRsiVerificationQueryKey(), {
       token: "FLEETYARDS-ABCDEFGHIJ",
-    });
+    } as UserRsiVerification);
 
     await useSessionStore().logout();
 
@@ -138,7 +140,7 @@ describe("session store", () => {
   it("drops a fleet's cached verification token on logout", async () => {
     queryClient.setQueryData(getFleetRsiVerificationQueryKey("maru"), {
       token: "FLEETYARDS-ABCDEFGHIJ",
-    });
+    } as FleetRsiVerification);
 
     await useSessionStore().logout();
 
@@ -150,6 +152,7 @@ describe("session store", () => {
   it("drops who of the reader's friends is at a place on logout", async () => {
     queryClient.setQueryData(getLocationPeopleQueryKey("lorville"), {
       people: [],
+      totalCount: 0,
     });
 
     await useSessionStore().logout();

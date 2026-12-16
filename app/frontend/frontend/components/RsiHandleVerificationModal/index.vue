@@ -136,7 +136,7 @@ const close = () => {
   comlink.emit("close-modal");
 };
 
-const refresh = (data: unknown) => {
+const refresh = (data: UserRsiVerification) => {
   queryClient.setQueryData(getMyRsiVerificationQueryKey(), data);
 };
 

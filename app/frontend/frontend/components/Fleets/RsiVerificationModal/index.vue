@@ -125,7 +125,7 @@ const close = () => {
   comlink.emit("close-modal");
 };
 
-const refresh = (data: unknown) => {
+const refresh = (data: FleetRsiVerification) => {
   queryClient.setQueryData(
     getFleetRsiVerificationQueryKey(props.fleet.slug),
     data,
