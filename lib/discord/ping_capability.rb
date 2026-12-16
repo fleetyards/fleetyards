@@ -49,7 +49,7 @@ module Discord
     # included.
     private def mention_everyone?(roles)
       own = Array(api.get_guild_member(@guild_id, ApiClient.application_id)&.dig("roles")) + [@guild_id]
-      permissions = roles.select { |role| own.include?(role["id"]) }.sum { |role| role["permissions"].to_i }
+      permissions = roles.select { |role| own.include?(role["id"]) }.map { |role| role["permissions"].to_i }.reduce(0, :|)
 
       permissions.anybits?(ADMINISTRATOR | MENTION_EVERYONE)
     end

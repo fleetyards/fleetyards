@@ -43,6 +43,15 @@ module Discord
       assert check("pilots").ok?
     end
 
+    # Two roles sharing a bit must not carry into the next one: twice Connect
+    # (1 << 16) added up is Mention @everyone.
+    test "combines the bot's roles bit by bit" do
+      roles(role(id: "pilots"), role(id: "a", permissions: 1 << 16), role(id: "b", permissions: 1 << 16))
+      bot_in("a", "b")
+
+      assert_equal :not_mentionable, check("pilots").code
+    end
+
     test "names the roles that would show but notify nobody" do
       roles(role(id: "pilots", name: "Pilots"), role(id: "crew", name: "Crew", mentionable: true), role(id: "bot"))
       bot_in("bot")
