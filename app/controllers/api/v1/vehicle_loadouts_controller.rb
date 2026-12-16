@@ -22,8 +22,9 @@ module Api
       def index
         authorize! with: VehicleLoadoutPolicy
 
-        @vehicle_loadouts = @vehicle.loadouts.includes(items: :blueprint).order(name: :asc)
-          .sort_by { |loadout| (loadout.id == @vehicle.active_loadout_id) ? 0 : 1 }
+        flown, others = @vehicle.loadouts.includes(items: :blueprint).order(name: :asc)
+          .partition { |loadout| loadout.id == @vehicle.active_loadout_id }
+        @vehicle_loadouts = flown + others
       end
 
       def create

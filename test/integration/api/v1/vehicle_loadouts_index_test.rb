@@ -49,6 +49,17 @@ class Api::V1::VehicleLoadoutsIndexTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "GET /vehicles/:vehicle_id/loadouts leads with the one the ship flies, the rest by name" do
+    %w[Delta Alpha Charlie Bravo].each { |name| create(:vehicle_loadout, vehicle: @vehicle, name:) }
+    @vehicle.update!(active_loadout: @vehicle.loadouts.find_by!(name: "Charlie"))
+    sign_in @user
+
+    assert_api_response :get, 200, path_params: {vehicle_id: @vehicle.id} do
+      assert_equal %w[Charlie Alpha Bravo Delta], parsed_body.pluck("name")
+      assert_equal [true, false, false, false], parsed_body.pluck("active")
+    end
+  end
+
   test "GET /vehicles/:vehicle_id/loadouts returns 404 for missing vehicle" do
     sign_in @user
 
