@@ -99,6 +99,25 @@ it:
       model:
         title: Modello
     model:
+      classification:
+        items:
+          combat: "Combattimento"
+          competition: "Competizione"
+          exploration: "Esplorazione"
+          ground: "Terrestre"
+          industrial: "Industriale"
+          multi: "Multiruolo"
+          support: "Supporto"
+          transport: "Trasporto"
+      size:
+        items:
+          vehicle: "Veicolo"
+          snub: "Snub"
+          small: "Piccolo"
+          medium: "Medio"
+          large: "Grande"
+          extra_large: "Extra grande"
+          capital: "Capitale"
       focus:
         items:
           light_fighter: "Caccia leggero"

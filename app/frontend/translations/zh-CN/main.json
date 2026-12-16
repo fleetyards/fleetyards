@@ -5,6 +5,7 @@
     },
     "model": {
       "focus": "定位",
+      "manufacturerPrefix": "制造商",
       "landingServices": "着陆服务",
       "servicingArea": "服务区域 %{index}",
       "landingService": {

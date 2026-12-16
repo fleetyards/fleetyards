@@ -78,7 +78,7 @@ module Api
                 classification_count: models.count { |model| model.classification == classification },
 
                 name: classification,
-                label: classification.humanize
+                label: Model.classification_label(classification)
               )
             end,
             metrics: fleet_metrics(models, non_loaner_models, pledge_store_models, ingame_models, modules, upgrades, total_cargo: Vehicle.fitted_cargo_total(vehicles, public_only: true))

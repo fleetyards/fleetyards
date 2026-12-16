@@ -1031,6 +1031,28 @@ class ModelSizeTest < ActiveSupport::TestCase
     assert_equal Model::SIZES, Model.size_filters.map(&:value)
   end
 
+  test "every classification and size has a label in every locale" do
+    I18n.available_locales.each do |locale|
+      Model::CLASSIFICATIONS.each do |key|
+        assert I18n.exists?("filter.model.classification.items.#{key}", locale), "#{locale}: classification #{key}"
+      end
+      Model::SIZES.each do |key|
+        assert I18n.exists?("filter.model.size.items.#{key}", locale), "#{locale}: size #{key}"
+      end
+    end
+  end
+
+  test "classification and size labels follow the request's locale" do
+    I18n.with_locale(:fr) do
+      assert_equal "Terrestre", Model.classification_label("ground")
+      assert_equal "Véhicule", Model.size_label("vehicle")
+      assert_equal "Terrestre", Model.classification_filters.find { |filter| filter.value == "ground" }.label
+    end
+
+    assert_equal "Ground", Model.classification_label("ground")
+    assert_nil Model.size_label(nil)
+  end
+
   test "a list preloads no detail-only attachment" do
     preloaded = Model.list_attachment_preloads.map { |preload| preload.keys.first }
 

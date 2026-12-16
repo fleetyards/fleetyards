@@ -12,7 +12,7 @@ json.cache! ["v4/filters/models/option", model] do
   end
 
   json.classification model.classification
-  json.classification_label model.classification&.humanize
+  json.classification_label Model.classification_label(model.classification)
 
   json.media do
     json.store_image do

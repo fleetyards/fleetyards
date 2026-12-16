@@ -997,7 +997,7 @@ class Model < ApplicationRecord
     CLASSIFICATIONS.map do |item|
       Filter.new(
         category: "classification",
-        label: item.humanize,
+        label: classification_label(item),
         value: item
       )
     end
@@ -1044,6 +1044,18 @@ class Model < ApplicationRecord
     I18n.t("filter.model.focus.items.#{key}")
   end
 
+  def self.classification_label(key)
+    return if key.blank?
+
+    I18n.t("filter.model.classification.items.#{key}", default: key.humanize)
+  end
+
+  def self.size_label(key)
+    return if key.blank?
+
+    I18n.t("filter.model.size.items.#{key}", default: key.humanize)
+  end
+
   # For reading rather than filtering: "Medium Fighter" says what "Medium
   # Fighter, Fighter" does, so an umbrella is left out where one of its own keys
   # is there.
@@ -1076,7 +1088,7 @@ class Model < ApplicationRecord
     SIZES.map do |item|
       Filter.new(
         category: "size",
-        label: item.humanize,
+        label: size_label(item),
         value: item
       )
     end
