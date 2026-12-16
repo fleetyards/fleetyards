@@ -178,7 +178,9 @@ module ScData
         # environment by setting `sc_environment`, without `ScData::Source.with`
         # around it.
         hardpoints = model.hardpoints.in_build(source)
-        update_params = update_cargo_holds(hardpoints, update_params)
+        # Written even when empty, so a reload of the same build drops the holds
+        # an earlier load of it recorded.
+        update_params[:cargo_holds] = extract_cargo_holds(hardpoints).presence
         update_params = update_quantum_fuel_tanks(hardpoints, update_params)
         update_params = update_hydrogen_fuel_tanks(hardpoints, update_params)
         update_params = update_external_fuel_tanks(hardpoints, update_params)

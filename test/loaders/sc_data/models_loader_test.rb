@@ -287,6 +287,51 @@ module ScData
         assert_in_delta 2.0, build.cargo
       end
 
+      test "#load_model leaves a module's grid to the module when the loadout names its port" do
+        loader = ::ScData::Loader::ModelsLoader.new
+        model = create(:model, name: "Named Module Test")
+        module_grid = create(:component, component_type: "CargoGrid", type_data: {"capacity" => 16})
+        slot = create(:hardpoint, parent: model, source: :game_files, sc_name: "hardpoint_module",
+          component: create(:component, component_type: "Module", category: "module"))
+        create(:hardpoint, parent: slot, source: :game_files, sc_name: "hardpoint_cargogrid", component: module_grid)
+
+        loader.stubs(:update_loadout)
+        loader.stubs(:load_model_data).returns({"mass" => 1000.0, "loadout" => []})
+
+        build = loader.load_model(model)
+
+        assert_nil build.cargo_holds
+        assert_in_delta 0.0, build.cargo
+      end
+
+      test "#load_model drops the holds an earlier load of the same build recorded, and their rows" do
+        loader = ::ScData::Loader::ModelsLoader.new
+        model = create(:model, name: "Reloaded Test", production_status: "flight-ready")
+        grid = create(:component, component_type: "CargoGrid",
+          type_data: {
+            "capacity" => 16, "dimensions" => {"x" => 2.5, "y" => 5.0, "z" => 2.5},
+            "limits" => {
+              "min" => {"capacity" => 16, "dimensions" => {"x" => 2.5, "y" => 5.0, "z" => 2.5}},
+              "max" => {"capacity" => 16, "dimensions" => {"x" => 2.5, "y" => 5.0, "z" => 2.5}}
+            },
+            "max_container_size" => {"size" => 16, "dimensions" => {"x" => 5.0, "y" => 2.5, "z" => 2.5}}
+          })
+        port = create(:hardpoint, parent: model, source: :game_files, sc_name: "hardpoint_cargogrid", component: grid)
+
+        loader.stubs(:update_loadout)
+        loader.stubs(:load_model_data).returns({"mass" => 1000.0, "loadout" => []})
+
+        loader.load_model(model)
+        assert_predicate model.reload.cargo_holds_db, :exists?
+
+        port.destroy!
+        build = loader.load_model(model.reload)
+
+        assert_nil build.cargo_holds
+        assert_in_delta 0.0, build.cargo
+        assert_not_predicate model.reload.cargo_holds_db, :exists?
+      end
+
       test "#load_model records no hull cargo for a ship without holds" do
         loader = ::ScData::Loader::ModelsLoader.new
         model = create(:model, name: "Empty Hull Test")

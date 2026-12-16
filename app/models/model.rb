@@ -1272,7 +1272,9 @@ class Model < ApplicationRecord
 
     self.cargo = cargo_holds_capacity(holds_for_cargo)
 
-    update_cargo_holds_db if holds_for_cargo.present? && (fills_gap || cargo_holds_change_to_be_saved || missing_cargo_hold_rows?)
+    # Holds that went away take their rows with them, or the cargo grid tool and
+    # the cargo finder keep placing containers in them.
+    update_cargo_holds_db if cargo_holds_change_to_be_saved || (holds_for_cargo.present? && (fills_gap || missing_cargo_hold_rows?))
   end
 
   # Holds in the column with no rows to show them: the cargo grid tool lists a
