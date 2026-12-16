@@ -117,7 +117,7 @@ module Admin
       private def extract_locale
         parsed_locale = params[:locale] || request.env["HTTP_ACCEPT_LANGUAGE"] || ""
 
-        AcceptLanguage.negotiate(parsed_locale, I18n.available_locales)
+        AcceptLanguage.parse(parsed_locale).match(*I18n.available_locales)
       end
 
       private def current_user
