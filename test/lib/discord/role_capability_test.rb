@@ -28,6 +28,14 @@ module Discord
       ::Discord::RoleCapability.new("100000000000000001", api: @api).check(wanted)
     end
 
+    # Twice bit 27 added up is Manage Roles; or-ed, it is not.
+    test "combines the bot's roles bit by bit" do
+      roles(role(id: "a", position: 10, permissions: 1 << 27), role(id: "b", position: 9, permissions: 1 << 27), role(id: "member", position: 5))
+      bot_in("a", "b")
+
+      assert_equal :missing_manage_roles, check("member").code
+    end
+
     test "ok when the bot has Manage Roles and outranks the target" do
       roles(role(id: "bot", position: 10, permissions: MANAGE_ROLES), role(id: "member", position: 5))
       bot_in("bot")
