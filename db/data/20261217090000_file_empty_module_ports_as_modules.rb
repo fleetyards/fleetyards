@@ -21,15 +21,29 @@ class FileEmptyModulePortsAsModules < ActiveRecord::Migration[8.1]
       SQL
     end
 
-    # The loadout endpoints cache on the ship.
+    # The loadout endpoints cache on the ship. A port can change only in one
+    # build's row -- the Tractor's is empty on PTU alone -- so the ships are
+    # found through either table.
     execute <<~SQL.squish
       UPDATE models SET updated_at = NOW()
        WHERE id IN (
-         SELECT parent_id FROM hardpoints
-          WHERE parent_type = 'Model' AND category = #{MODULE} AND component_id IS NULL
-            AND types LIKE '%"Module"%' AND flags LIKE '%"editable"%'
+         SELECT hardpoints.parent_id FROM hardpoints
+          WHERE hardpoints.parent_type = 'Model'
+            AND (
+              (#{refiled("hardpoints")})
+              OR EXISTS (
+                SELECT 1 FROM hardpoint_builds
+                 WHERE hardpoint_builds.hardpoint_id = hardpoints.id
+                   AND #{refiled("hardpoint_builds")}
+              )
+            )
        )
     SQL
+  end
+
+  private def refiled(table)
+    "#{table}.category = #{MODULE} AND #{table}.component_id IS NULL " \
+      "AND #{table}.types LIKE '%\"Module\"%' AND #{table}.flags LIKE '%\"editable\"%'"
   end
 
   def down

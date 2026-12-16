@@ -37,4 +37,20 @@ class FileEmptyModulePortsAsModulesTest < ActiveSupport::TestCase
     assert_equal "unknown", locked.reload.category
     assert_equal "unknown", misc.reload.category
   end
+
+  # Live's row holds a locked port; only the PTU build ships it empty.
+  test "a ship whose port is a module slot in one build alone is refreshed" do
+    model = create(:model)
+    bay = create(:hardpoint, :without_build, parent: model, source: :game_files, sc_name: "hardpoint_module",
+      types: %w[Misc], flags: %w[uneditable])
+    bay.builds.create!(environment: "ptu", version: "1.1.0", **HardpointBuild.facts_from(bay),
+      types: %w[Module], flags: %w[editable], category: :unknown)
+    model.update_columns(updated_at: 1.day.ago)
+
+    run_migration
+
+    assert_equal ["module"], bay.builds.pluck(:category)
+    assert_equal "unknown", bay.reload.category
+    assert_operator model.reload.updated_at, :>, 1.minute.ago
+  end
 end
