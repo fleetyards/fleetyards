@@ -49,8 +49,11 @@ The bot's published announcement and starting-soon reminder each ping a role: a 
 ## Discovery Log
 
 - **2026-12-16** Initial research and plan creation
+- **2026-12-16** The event params filter ran without a fleet, so `accepted_fleet_membership` was nil and every ping param was dropped; the controller now passes `context: {fleet: @fleet}`.
+- **2026-12-16** Ping fields follow a new `set_event_discord_pings` capability; `FleetDiscordRolePolicy#index?` takes the same list so whoever may aim a ping can load the roles.
 
 ## Progress
-- [ ] Phase 1
-- [ ] Phase 2
-- [ ] Phase 3
+- [x] Phase 1
+- [x] Phase 2
+- [x] Phase 3
+- [ ] Review
