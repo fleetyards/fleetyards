@@ -23,7 +23,8 @@
     "types": [
       "node",
       "vitest/globals",
-      "vite/client"
+      "vite/client",
+      "leaflet.markercluster"
     ]
   },
   "include": [
