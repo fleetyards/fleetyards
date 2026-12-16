@@ -3701,8 +3701,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_120000) do
     t.string "kind", default: "link", null: false
     t.boolean "public", default: false, null: false
     t.jsonb "power_presets", default: [], null: false
-    t.uuid "user_id", null: false
-    t.uuid "model_id", null: false
+    t.uuid "user_id"
+    t.uuid "model_id"
     t.index ["model_id"], name: "index_vehicle_loadouts_on_model_id"
     t.index ["user_id", "model_id", "name"], name: "index_vehicle_loadouts_on_user_id_and_model_id_and_name", unique: true
   end

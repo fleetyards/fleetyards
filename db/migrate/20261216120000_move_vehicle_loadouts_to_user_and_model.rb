@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
 # A loadout belongs to its owner and a ship model, and a vehicle points at the
-# one it flies. `vehicle_id` and `active` stay a release longer, ignored, so the
-# code still running while this migrates keeps working.
+# one it flies. `vehicle_id` and `active` stay a release longer, ignored, and
+# `user_id` and `model_id` stay nullable until then: the release still running
+# while this deploys creates loadouts through a vehicle alone.
 class MoveVehicleLoadoutsToUserAndModel < ActiveRecord::Migration[8.1]
   def up
     add_reference :vehicle_loadouts, :user, type: :uuid, foreign_key: true, index: false
@@ -30,8 +31,6 @@ class MoveVehicleLoadoutsToUserAndModel < ActiveRecord::Migration[8.1]
 
     rename_clashing_names
 
-    change_column_null :vehicle_loadouts, :user_id, false
-    change_column_null :vehicle_loadouts, :model_id, false
     change_column_null :vehicle_loadouts, :vehicle_id, true
     remove_foreign_key :vehicle_loadouts, :vehicles
 
