@@ -60840,7 +60840,8 @@ components:
           format: uuid
         active:
           type: boolean
-          description: Whether the ship it was read through flies it
+          description: Whether the ship it was read through flies it; read on its
+            own, whether any of the owner's ships does
         public:
           type: boolean
         kind:
@@ -60867,6 +60868,7 @@ components:
       required:
       - id
       - modelId
+      - active
       - public
       - kind
       - items
@@ -61025,7 +61027,8 @@ components:
           format: uuid
         active:
           type: boolean
-          description: Whether the ship it was read through flies it
+          description: Whether the ship it was read through flies it; read on its
+            own, whether any of the owner's ships does
         public:
           type: boolean
         kind:
@@ -61053,6 +61056,7 @@ components:
       - id
       - name
       - modelId
+      - active
       - public
       - kind
       - items

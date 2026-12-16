@@ -44,7 +44,18 @@ class Api::V1::LoadoutsIndexTest < ActionDispatch::IntegrationTest
 
     assert_api_response :get, 200 do
       assert_equal [mine.id], parsed_body.pluck("id")
-      assert_not parsed_body.first.key?("active")
+      assert_equal false, parsed_body.first["active"]
+    end
+  end
+
+  test "GET /loadouts says which loadouts one of the player's ships flies" do
+    flown = create(:vehicle_loadout, user: @user, model: @model, name: "Flown")
+    create(:vehicle_loadout, user: @user, model: @model, name: "Idle")
+    create(:vehicle, user: @user, model: @model).update!(active_loadout: flown)
+    sign_in @user
+
+    assert_api_response :get, 200 do
+      assert_equal({"Flown" => true, "Idle" => false}, parsed_body.to_h { |loadout| [loadout["name"], loadout["active"]] })
     end
   end
 

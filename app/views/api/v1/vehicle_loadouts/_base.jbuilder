@@ -3,8 +3,7 @@
 json.id vehicle_loadout.id
 json.name vehicle_loadout.name
 json.model_id vehicle_loadout.model_id
-# Whether the ship it is read through flies it; a loadout alone is no ship's.
-json.active vehicle.active_loadout_id == vehicle_loadout.id if local_assigns[:vehicle]
+json.active local_assigns[:vehicle] ? vehicle.active_loadout_id == vehicle_loadout.id : vehicle_loadout.flying_vehicles.any?
 json.public vehicle_loadout.public
 json.kind vehicle_loadout.kind
 # Left out rather than null on a fleetyards loadout, which links nowhere.

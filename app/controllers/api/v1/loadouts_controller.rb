@@ -22,7 +22,7 @@ module Api
         authorize! with: VehicleLoadoutPolicy
 
         @vehicle_loadouts = authorized_scope(VehicleLoadout.all, with: VehicleLoadoutPolicy)
-          .includes(items: :blueprint).order(:name)
+          .includes(:flying_vehicles, items: :blueprint).order(:name)
         @vehicle_loadouts = @vehicle_loadouts.where(model_id: params[:model_id]) if params[:model_id].present?
       end
 
