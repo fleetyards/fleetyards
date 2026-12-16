@@ -57,6 +57,10 @@ module V1
               discordEventId: {type: :string},
               discordSyncedAt: {type: :string, format: "date-time"},
               discordConfigured: {type: :boolean},
+              discordPublishPing: ::V1::Schemas::Enums::FleetEventDiscordPingEnum,
+              discordPublishPingRoleId: {type: [:string, :null]},
+              discordReminderPing: ::V1::Schemas::Enums::FleetEventDiscordPingEnum,
+              discordReminderPingRoleId: {type: [:string, :null]},
               recurring: {type: :boolean},
               recurrenceInterval: ::V1::Schemas::Enums::FleetEventRecurrenceIntervalEnum,
               recurrenceUntil: {type: :string, format: :date},
@@ -74,7 +78,7 @@ module V1
             },
             required: %w[
               id fleetId title slug status startsAt timezone visibility category
-              autoLockEnabled taskForceOwnersAttend archived externalUid signupApproval signupsCount teamCount past signupsOpen discordConfigured createdAt updatedAt
+              autoLockEnabled taskForceOwnersAttend archived externalUid signupApproval signupsCount teamCount past signupsOpen discordConfigured discordPublishPing discordReminderPing createdAt updatedAt
             ]
           })
         end

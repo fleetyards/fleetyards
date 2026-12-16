@@ -52,6 +52,32 @@ class Api::V1::FleetsEventsUpdateTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "PUT /fleets/:slug/events/:slug aims the event's pings" do
+    sign_in @admin
+
+    assert_api_response :put, 200,
+      path_params: {fleetSlug: @fleet.slug, slug: @fleet_event.slug},
+      body: {discordPublishPing: "role", discordPublishPingRoleId: "345678901234567890", discordReminderPing: "off"} do
+      assert_equal "role", parsed_body["discordPublishPing"]
+      assert_equal "345678901234567890", parsed_body["discordPublishPingRoleId"]
+      assert_equal "off", parsed_body["discordReminderPing"]
+    end
+  end
+
+  test "PUT /fleets/:slug/events/:slug leaves the pings to whoever runs the fleet's events" do
+    editor = create(:user)
+    role = create(:fleet_role, fleet: @fleet, name: "Planner", resource_access: ["fleet:events:read", "fleet:events:update"])
+    create(:fleet_membership, :accepted, fleet: @fleet, user: editor, fleet_role: role)
+    sign_in editor
+
+    assert_api_response :put, 200,
+      path_params: {fleetSlug: @fleet.slug, slug: @fleet_event.slug},
+      body: {title: "Renamed", discordPublishPing: "role", discordPublishPingRoleId: "345678901234567890"} do
+      assert_equal "Renamed", parsed_body["title"]
+      assert_equal "fleet", parsed_body["discordPublishPing"]
+    end
+  end
+
   test "PUT /fleets/:slug/events/:slug keeps the lock window when the lock is turned off without one" do
     @fleet_event.update!(auto_lock_minutes_before: 30)
     sign_in @admin

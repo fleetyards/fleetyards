@@ -33,6 +33,16 @@ class Api::V1::FleetsNotificationsUpdateBehaviourTest < ActionDispatch::Integrat
     assert_nil @fleet.reload.fleet_notification_setting.discord_join_role_id
   end
 
+  test "sets the roles announcements ping" do
+    patch "/api/v1/fleets/#{@fleet.slug}/notifications",
+      params: {discordPublishPingRoleId: "345678901234567890", discordReminderPingRoleId: "456789012345678901"}, as: :json
+
+    assert_response :ok
+    body = JSON.parse(response.body)
+    assert_equal "345678901234567890", body["discordPublishPingRoleId"]
+    assert_equal "456789012345678901", body["discordReminderPingRoleId"]
+  end
+
   test "leaves the join role to members who may hand out invites" do
     @fleet.create_fleet_notification_setting!(discord_join_role_id: "345678901234567890")
     notifier = create(:user)

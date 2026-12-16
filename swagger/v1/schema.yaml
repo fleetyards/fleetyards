@@ -37185,6 +37185,18 @@ components:
           format: date-time
         discordConfigured:
           type: boolean
+        discordPublishPing:
+          "$ref": "#/components/schemas/FleetEventDiscordPingEnum"
+        discordPublishPingRoleId:
+          type:
+          - string
+          - 'null'
+        discordReminderPing:
+          "$ref": "#/components/schemas/FleetEventDiscordPingEnum"
+        discordReminderPingRoleId:
+          type:
+          - string
+          - 'null'
         recurring:
           type: boolean
         recurrenceInterval:
@@ -37238,6 +37250,8 @@ components:
       - past
       - signupsOpen
       - discordConfigured
+      - discordPublishPing
+      - discordReminderPing
       - createdAt
       - updatedAt
       title: FleetEvent
@@ -37373,6 +37387,18 @@ components:
           - 'null'
         signupApproval:
           "$ref": "#/components/schemas/FleetEventSignupApprovalEnum"
+        discordPublishPing:
+          "$ref": "#/components/schemas/FleetEventDiscordPingEnum"
+        discordPublishPingRoleId:
+          type:
+          - string
+          - 'null'
+        discordReminderPing:
+          "$ref": "#/components/schemas/FleetEventDiscordPingEnum"
+        discordReminderPingRoleId:
+          type:
+          - string
+          - 'null'
         recurring:
           type: boolean
         recurrenceInterval:
@@ -37402,6 +37428,17 @@ components:
       - visibility
       additionalProperties: false
       title: FleetEventCreateInput
+    FleetEventDiscordPingEnum:
+      type: string
+      enum:
+      - fleet
+      - role
+      - 'off'
+      x-enumNames:
+      - FLEET
+      - ROLE
+      - 'OFF'
+      title: FleetEventDiscordPingEnum
     FleetEventExtended:
       allOf:
       - "$ref": "#/components/schemas/FleetEvent"
@@ -38222,6 +38259,18 @@ components:
           - 'null'
         signupApproval:
           "$ref": "#/components/schemas/FleetEventSignupApprovalEnum"
+        discordPublishPing:
+          "$ref": "#/components/schemas/FleetEventDiscordPingEnum"
+        discordPublishPingRoleId:
+          type:
+          - string
+          - 'null'
+        discordReminderPing:
+          "$ref": "#/components/schemas/FleetEventDiscordPingEnum"
+        discordReminderPingRoleId:
+          type:
+          - string
+          - 'null'
         recurring:
           type: boolean
         recurrenceInterval:
@@ -40321,6 +40370,8 @@ components:
           type: boolean
         updateEvents:
           type: boolean
+        setEventDiscordPings:
+          type: boolean
         readMissions:
           type: boolean
         readContracts:
@@ -40378,6 +40429,7 @@ components:
       - readEvents
       - createEvents
       - updateEvents
+      - setEventDiscordPings
       - readMissions
       - readContracts
       - createContracts
@@ -40512,6 +40564,12 @@ components:
           type: boolean
         joinRoleCode:
           type: string
+        pingOk:
+          type: boolean
+        pingCode:
+          type: string
+        pingDetail:
+          type: string
       title: FleetNotificationDiscordStatus
     FleetNotificationInAppEventEnum:
       type: string
@@ -40576,6 +40634,14 @@ components:
           type:
           - string
           - 'null'
+        discordPublishPingRoleId:
+          type:
+          - string
+          - 'null'
+        discordReminderPingRoleId:
+          type:
+          - string
+          - 'null'
         discordWebhookConfigured:
           type: boolean
       required:
@@ -40622,6 +40688,14 @@ components:
           - string
           - 'null'
         discordJoinRoleId:
+          type:
+          - string
+          - 'null'
+        discordPublishPingRoleId:
+          type:
+          - string
+          - 'null'
+        discordReminderPingRoleId:
           type:
           - string
           - 'null'

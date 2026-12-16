@@ -225,6 +225,8 @@ module Api
         permitted = params.permit(
           :discord_member_role_id,
           :discord_join_role_id,
+          :discord_publish_ping_role_id,
+          :discord_reminder_ping_role_id,
           :discord_guild_id,
           :discord_channel_id,
           :discord_announcement_channel_id,
