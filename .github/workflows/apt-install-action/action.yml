@@ -36,13 +36,20 @@ runs:
         CACHE_HIT: ${{ steps.restore.outputs.cache-hit }}
       run: |
         SUDO=$(command -v sudo || true)
+        # apt rather than `dpkg -i`, which unpacks in name order: python3-minimal
+        # comes before the python3.12-minimal it pre-depends on and is refused.
         if [ "$CACHE_HIT" = "true" ]; then
-          if $SUDO dpkg -i /tmp/apt-debs/*.deb; then
+          if $SUDO apt-get install -y --no-install-recommends /tmp/apt-debs/*.deb; then
             exit 0
           fi
           echo "::warning::Could not install the cached .deb files, downloading from the mirror instead"
         fi
         $SUDO apt-get update
+        # A failed cached install leaves packages half-configured, and apt refuses
+        # any named install until they are repaired.
+        if [ "$CACHE_HIT" = "true" ]; then
+          $SUDO apt-get install -y -f --no-install-recommends
+        fi
         for attempt in 1 2 3; do
           timeout 300 $SUDO apt-get install -y -f --no-install-recommends --download-only $PACKAGES && break
           echo "::warning::Download attempt $attempt did not finish within 5 minutes"
