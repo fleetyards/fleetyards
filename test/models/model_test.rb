@@ -344,6 +344,60 @@ class ModelTest < ActiveSupport::TestCase
     assert_equal 40.0, model.reload.cargo
   end
 
+  # A patch that moves a ship's grid off the hull and into a module: the column
+  # still holds the default environment's hull, and adding the module to it
+  # counts the grid twice.
+  test "another source reads its own build's hull cargo" do
+    Rails.configuration.stubs(:sc_data).returns({sources: {live: "1.0.0", ptu: "1.1.0"}, default: "live"})
+    model = create(:model, production_status: "flight-ready", cargo: 16.0)
+    create(:model_build, model:, environment: "live", version: "1.0.0", cargo: 16.0, cargo_holds: [{"capacity" => 16}])
+    create(:model_build, model:, environment: "ptu", version: "1.1.0", cargo: 0.0)
+    create(:module_hardpoint, model:, slot: "hardpoint_module", model_module: create(:model_module, cargo: 16.0))
+
+    ScData::Source.with(ScData::Source.find("ptu")) do
+      model = Model.find(model.id)
+
+      assert_equal 0.0, model.cargo
+      assert_nil model.cargo_holds
+      assert_equal 16.0, model.max_cargo
+      assert_equal 16.0, Model.where(id: model.id).pick(Arel.sql(Model.max_cargo_sql)).to_f
+    end
+
+    model = Model.find(model.id)
+
+    assert_equal 16.0, model.cargo
+    assert_equal 32.0, model.max_cargo
+  end
+
+  test "another source keeps the figure of a ship flagged to keep its cargo" do
+    Rails.configuration.stubs(:sc_data).returns({sources: {live: "1.0.0", ptu: "1.1.0"}, default: "live"})
+    model = create(:model, production_status: "flight-ready", cargo: 5400.0, keep_cargo: true)
+    create(:model_build, model:, environment: "ptu", version: "1.1.0", cargo: 0.0)
+
+    ScData::Source.with(ScData::Source.find("ptu")) do
+      assert_equal 5400.0, Model.find(model.id).cargo
+      assert_equal 5400.0, Model.where(id: model.id).pick(Arel.sql(Model.max_cargo_sql)).to_f
+    end
+  end
+
+  test "another source keeps the column for a build that records no hull figure" do
+    Rails.configuration.stubs(:sc_data).returns({sources: {live: "1.0.0", ptu: "1.1.0"}, default: "live"})
+    model = create(:model, production_status: "flight-ready", cargo: 40.0)
+    create(:model_build, model:, environment: "ptu", version: "1.1.0")
+
+    ScData::Source.with(ScData::Source.find("ptu")) do
+      assert_equal 40.0, Model.find(model.id).cargo
+      assert_equal 40.0, Model.where(id: model.id).pick(Arel.sql(Model.max_cargo_sql)).to_f
+    end
+  end
+
+  test "a model whose build has no cargo holds shows none from the column" do
+    model = create(:model, cargo_holds: [{"capacity" => 16}])
+    create(:model_build, model:)
+
+    assert_nil model.reload.cargo_holds
+  end
+
   test "the ship matrix does not override the column when there is no build" do
     model = create(:model, mass: 100.0, rsi_mass: 555.0)
 
@@ -380,6 +434,15 @@ class ModelTest < ActiveSupport::TestCase
 
     assert_equal 250.0, model.build.reload.mass
     assert_equal 250.0, model.reload.mass
+  end
+
+  test "#update_with_facts gives the build the cargo its corrected holds take" do
+    model = create(:model)
+    create(:model_build, model:, cargo: 16.0, cargo_holds: [{"capacity" => 16}])
+
+    assert model.reload.update_with_facts(cargo_holds: [{"capacity" => 16}, {"capacity" => 16}])
+
+    assert_in_delta 32.0, model.build.reload.cargo
   end
 
   # `author_id` and `update_reason` are `attr_accessor`s for paper_trail's meta,

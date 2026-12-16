@@ -240,6 +240,9 @@ class Model < ApplicationRecord
       # paper_trail's meta rather than columns, and the admin controller merges
       # them into the same hash.
       facts_attributes = attributes.to_h.symbolize_keys.slice(*ModelBuild::FACTS)
+      if facts_attributes.key?(:cargo_holds)
+        facts_attributes[:cargo] = cargo_holds_capacity(facts_attributes[:cargo_holds])
+      end
 
       # Reloaded rather than read off the association: validating the row above
       # consults a fact reader, which caches whatever the build was at that
@@ -297,7 +300,7 @@ class Model < ApplicationRecord
   # to share one. Mirrors `#max_cargo`.
   def self.max_cargo_sql
     <<~SQL.squish
-      COALESCE(models.cargo, 0) + COALESCE((
+      COALESCE(#{hull_cargo_sql}, 0) + COALESCE((
         SELECT SUM(slot_cargo) FROM (
           SELECT MAX(model_modules.cargo) AS slot_cargo
             FROM module_hardpoints
@@ -361,6 +364,48 @@ class Model < ApplicationRecord
   # live build without services must not show the ones a PTU load wrote there.
   def landing_services
     facts ? facts.landing_services : super
+  end
+
+  # Final the same way: a build without holds must not show another
+  # environment's grids through.
+  def cargo_holds
+    facts ? facts.cargo_holds : super
+  end
+
+  # The column is the default environment's figure, curated or derived from its
+  # holds. Another environment reads its own build's hull, under the same
+  # conditions the column follows the holds, since a patch can move a ship's
+  # grid off the hull and into a module.
+  def cargo
+    hull = hull_cargo_from_build
+
+    hull.nil? ? super : hull
+  end
+
+  def self.default_environment?
+    ::ScData::Source.current.environment == ::ScData::Source.default.environment
+  end
+
+  private def hull_cargo_from_build
+    return if keep_cargo || production_status != "flight-ready" || Model.default_environment?
+
+    build&.cargo
+  end
+
+  # `#cargo`, for a query.
+  def self.hull_cargo_sql
+    return "models.cargo" if default_environment?
+
+    source = ::ScData::Source.current.served_for(ModelBuild)
+
+    sanitize_sql_array([<<~SQL.squish, source.environment, source.version])
+      CASE WHEN models.keep_cargo OR models.production_status IS DISTINCT FROM 'flight-ready' THEN models.cargo
+      ELSE COALESCE(
+        (SELECT hull.cargo FROM model_builds hull
+          WHERE hull.model_id = models.id AND hull.environment = ? AND hull.version = ?),
+        models.cargo
+      ) END
+    SQL
   end
 
   # An admin's name for an area a blank field leaves out, so the page falls
@@ -1227,7 +1272,9 @@ class Model < ApplicationRecord
 
     self.cargo = cargo_holds_capacity(holds_for_cargo)
 
-    update_cargo_holds_db if holds_for_cargo.present? && (fills_gap || cargo_holds_change_to_be_saved || missing_cargo_hold_rows?)
+    # Holds that went away take their rows with them, or the cargo grid tool and
+    # the cargo finder keep placing containers in them.
+    update_cargo_holds_db if cargo_holds_change_to_be_saved || (holds_for_cargo.present? && (fills_gap || missing_cargo_hold_rows?))
   end
 
   # Holds in the column with no rows to show them: the cargo grid tool lists a

@@ -361,7 +361,7 @@ class Vehicle < ApplicationRecord
         SELECT 1 FROM models concepts WHERE concepts.id = vehicles.model_id AND concepts.production_status = 'in-concept'
       )
       THEN (SELECT #{Model.max_cargo_sql} FROM models WHERE models.id = vehicles.model_id)
-      ELSE COALESCE((SELECT hulls.cargo FROM models hulls WHERE hulls.id = vehicles.model_id), 0)
+      ELSE COALESCE((SELECT #{Model.hull_cargo_sql} FROM models WHERE models.id = vehicles.model_id), 0)
       + CASE WHEN EXISTS (SELECT 1 FROM vehicle_loadouts fitted_loadouts WHERE #{loadout})
         THEN COALESCE((
           SELECT SUM(model_modules.cargo)

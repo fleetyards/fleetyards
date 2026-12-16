@@ -355,9 +355,13 @@ module ScData
         end.flatten
       end
 
+      # A fitted module's grids are the module's cargo, which a ship's figures
+      # add per slot, so the hull counting them too would count them twice.
       def extract_cargo_holds(hardpoints)
         hardpoints.sort_by { |h| h.sc_name.to_s }.filter_map do |hardpoint|
-          if hardpoint.hardpoints.present?
+          if hardpoint.component&.component_type == "Module"
+            next []
+          elsif hardpoint.hardpoints.present?
             extract_cargo_holds(hardpoint.hardpoints)
           else
             next if hardpoint.component.blank?
@@ -371,6 +375,7 @@ module ScData
       # Grids a fitted part carries on its own ports, which the ship's loadout
       # never names: a salvage filler station's crate grid. A hidden part is
       # skipped, its grids are already promoted onto the ship.
+      #
       private def part_cargo_holds(hardpoint)
         return [] if hardpoint.component.hidden?
 

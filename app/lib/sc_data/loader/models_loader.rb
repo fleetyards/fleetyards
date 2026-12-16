@@ -178,7 +178,9 @@ module ScData
         # environment by setting `sc_environment`, without `ScData::Source.with`
         # around it.
         hardpoints = model.hardpoints.in_build(source)
-        update_params = update_cargo_holds(hardpoints, update_params)
+        # Written even when empty, so a reload of the same build drops the holds
+        # an earlier load of it recorded.
+        update_params[:cargo_holds] = extract_cargo_holds(hardpoints).presence
         update_params = update_quantum_fuel_tanks(hardpoints, update_params)
         update_params = update_hydrogen_fuel_tanks(hardpoints, update_params)
         update_params = update_external_fuel_tanks(hardpoints, update_params)
@@ -208,7 +210,10 @@ module ScData
         # is an `attr_accessor` on Model for paper_trail's meta, not a column,
         # so it has nowhere to land on the build.
         build = ::Model.transaction do
-          apply_build(model, update_params.slice(*ModelBuild::FACTS)).tap do
+          build_params = update_params.slice(*ModelBuild::FACTS)
+            .merge(cargo: model.cargo_holds_capacity(update_params[:cargo_holds]))
+
+          apply_build(model, build_params).tap do
             apply(model, update_params.merge(update_reason: :sc_data_loader))
           end
         end

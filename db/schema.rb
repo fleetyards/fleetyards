@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "hstore"
   enable_extension "pg_catalog.plpgsql"
@@ -2735,6 +2735,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_120000) do
     t.jsonb "weapon_regen_modifier"
     t.jsonb "landing_services"
     t.jsonb "servicing_areas"
+    t.decimal "cargo", precision: 15, scale: 2
     t.index ["environment", "version"], name: "index_model_builds_on_environment_and_version"
     t.index ["model_id", "environment", "version"], name: "index_model_builds_on_model_and_build", unique: true
   end

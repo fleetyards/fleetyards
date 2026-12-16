@@ -41,6 +41,15 @@ class VehicleFittedCargoTest < ActiveSupport::TestCase
     assert_in_delta 76, @vehicle.reload.cargo_with_modules
   end
 
+  test "another source carries the hull its own build records" do
+    Rails.configuration.stubs(:sc_data).returns({sources: {live: "1.0.0", ptu: "1.1.0"}, default: "live"})
+    @model.update!(keep_cargo: false)
+    create(:model_build, model: @model, environment: "ptu", version: "1.1.0", cargo: 0.0)
+
+    ScData::Source.with(ScData::Source.find("ptu")) { assert_fitted_cargo 0 }
+    assert_fitted_cargo 2
+  end
+
   test "a vehicle without a loadout carries the cargo modules it comes with" do
     comes_with("hardpoint_front_module", @front_cargo)
 
