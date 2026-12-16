@@ -1419,6 +1419,7 @@
         }
       },
       "vehicleLoadout": {
+        "savedForModel": "Saved to your loadouts for the %{model}.",
         "failure": "The loadout could not be saved."
       },
       "hangarPledgeItems": {

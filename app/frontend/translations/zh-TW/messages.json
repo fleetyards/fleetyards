@@ -1409,6 +1409,7 @@
         }
       },
       "vehicleLoadout": {
+        "savedForModel": "已儲存到你的 %{model} 裝配。",
         "failure": "無法儲存裝配。"
       },
       "hangarPledgeItems": {

@@ -711,3 +711,35 @@ describe("docked vehicles", () => {
     expect(labels[0]).not.toContain("Command Module");
   });
 });
+
+describe("knowledge", () => {
+  const radarPort = {
+    name: "hardpoint_radar",
+    hardpointId: "port-radar",
+    category: "radar",
+    types: ["Radar"],
+    editable: true,
+    stock: { id: "stock-radar", name: "Stock Radar" },
+    slots: [],
+  } as unknown as LoadoutSlot;
+
+  it("carries a picked part to a fitting that never saw the picker", () => {
+    const picked = useComponentFitting();
+    picked.learn([radarPort]);
+    picked.learnOption("hardpoint_radar", {
+      component: { id: "mauler", name: "Mauler Radar" },
+      slots: [],
+    } as never);
+    const fitted = { hardpoint_radar: "mauler" };
+
+    const reopened = useComponentFitting();
+    reopened.learn([radarPort]);
+    reopened.restore(picked.knowledge(fitted));
+
+    const [slot] = reopened.resolve([radarPort], fitted);
+    expect(slot.content?.name).toBe("Mauler Radar");
+    expect(Object.keys(picked.knowledge(fitted).components)).toEqual([
+      "mauler",
+    ]);
+  });
+});

@@ -270,6 +270,7 @@
       "syncCcus": "Sync CCUs",
       "editMyVehicle": "Edit my %{vehicle}",
       "vehicleLoadout": "Loadout for %{vehicle}",
+      "modelLoadout": "Loadout for the %{model}",
       "nameMyVehicle": "Name my %{vehicle}",
       "editGroups": "Edit Groups",
       "newVehicles": "Add Ships",

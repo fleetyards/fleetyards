@@ -7,6 +7,7 @@
         "blueprint": "藍圖",
         "scale": "%{distance} · 所有視圖按比例",
         "buyFor": "購買價：%{price}",
+        "loadouts": "裝配",
         "figures": "關鍵數據",
         "views": {
           "top": "俯視",

@@ -395,6 +395,11 @@ const sizeLabel = (slot: LoadoutSlot) => {
  *
  * A slot nothing is fitted to keeps its stock part, as the server reads it.
  */
+export type FittingKnowledge = {
+  components: Record<string, LoadoutComponentRef>;
+  below: Record<string, Record<string, LoadoutSlot[]>>;
+};
+
 export const useComponentFitting = () => {
   const { t, toNumber } = useI18n();
 
@@ -605,6 +610,35 @@ export const useComponentFitting = () => {
     if (below.value[path]?.[option.component.id]) return;
 
     learnBelow(path, option.component.id, option.slots);
+  };
+
+  // What the editor knows of the fitted parts, to carry a fitting off the page
+  // and back: picks are learned from the picker's options, which the editor
+  // does not fetch again for a fitting it is handed.
+  const knowledge = (fitted: Record<string, string>): FittingKnowledge => {
+    const ids = new Set(Object.values(fitted));
+
+    return {
+      components: Object.fromEntries(
+        Object.entries(components.value).filter(([id]) => ids.has(id)),
+      ),
+      below: Object.fromEntries(
+        Object.entries(fitted)
+          .filter(([path, id]) => below.value[path]?.[id])
+          .map(([path, id]) => [path, { [id]: below.value[path][id] }]),
+      ),
+    };
+  };
+
+  const restore = (known?: FittingKnowledge) => {
+    if (!known) return;
+
+    Object.values(known.components).forEach(remember);
+    Object.entries(known.below).forEach(([path, parts]) =>
+      Object.entries(parts).forEach(([id, slots]) =>
+        learnBelow(path, id, slots),
+      ),
+    );
   };
 
   const resolve = (
@@ -1175,6 +1209,8 @@ export const useComponentFitting = () => {
   return {
     learn,
     learnModules,
+    knowledge,
+    restore,
     moduleContents,
     learnOption,
     learnRecipe,

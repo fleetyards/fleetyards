@@ -7,6 +7,7 @@
         "blueprint": "Bauplan",
         "scale": "%{distance} · alle Ansichten maßstabsgetreu",
         "buyFor": "Kaufen für: %{price}",
+        "loadouts": "Loadouts",
         "figures": "Eckdaten",
         "views": {
           "top": "Oben",

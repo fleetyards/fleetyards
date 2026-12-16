@@ -687,6 +687,8 @@
         "removeModule": "Modul entfernen",
         "editLoadout": "Loadout bearbeiten",
         "newLoadout": "Neues Loadout",
+        "tryLoadout": "Loadout ausprobieren",
+        "signInToSave": "Zum Speichern anmelden",
         "saveLoadout": "Loadout speichern",
         "saveAsNewLoadout": "Als neues Loadout speichern",
         "openLoadoutPage": "Loadout-Seite öffnen",

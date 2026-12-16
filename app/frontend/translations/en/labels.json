@@ -7,6 +7,7 @@
         "blueprint": "Blueprint",
         "scale": "%{distance} · all views to scale",
         "buyFor": "Buy for: %{price}",
+        "loadouts": "Loadouts",
         "figures": "Key figures",
         "views": {
           "top": "Top",

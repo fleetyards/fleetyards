@@ -7,6 +7,7 @@
         "blueprint": "Plano",
         "scale": "%{distance} · todas las vistas a escala",
         "buyFor": "Comprar por: %{price}",
+        "loadouts": "Configuraciones",
         "figures": "Datos clave",
         "views": {
           "top": "Superior",

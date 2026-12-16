@@ -95,12 +95,47 @@ const updateVehicleLoadout = vi.fn((..._args: unknown[]) =>
 const activateVehicleLoadout = vi.fn((..._args: unknown[]) =>
   Promise.resolve({}),
 );
+const createLoadout = vi.fn((..._args: unknown[]) =>
+  Promise.resolve({ id: "new" }),
+);
+const updateLoadout = vi.fn((..._args: unknown[]) => Promise.resolve({}));
+const loadoutsParams = vi.fn();
+
+const signedIn = ref(true);
+const routerPush = vi.fn();
+
+vi.mock("@/frontend/stores/session", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("@/frontend/stores/session")>();
+
+  return {
+    ...actual,
+    useSessionStore: () =>
+      new Proxy(actual.useSessionStore(), {
+        get: (store, key) =>
+          key === "isAuthenticated" ? signedIn.value : Reflect.get(store, key),
+      }),
+  };
+});
+
+vi.mock("vue-router", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useRouter: () => ({ push: routerPush }),
+  useRoute: () => ({ path: "/ships/retaliator/", query: {} }),
+}));
 
 // Partial: the row and the contents summary reach for real enums from here.
 vi.mock("@/services/fyApi", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   useModelModules: () => ({ data: modules, ...resolved() }),
   useVehicleLoadouts: () => ({ data: loadouts, ...resolved() }),
+  useLoadouts: (params: unknown) => {
+    loadoutsParams(params);
+
+    return { data: loadouts, ...resolved() };
+  },
+  useLoadoutSlots: () => ({ data: savedSlots, ...resolved() }),
+  useLoadoutProblems: () => ({ data: loadoutProblems, ...resolved() }),
   useModelLoadoutSlots: () => ({ data: hullSlots, ...resolved() }),
   useVehicleLoadoutSlots: () => ({ data: savedSlots, ...resolved() }),
   useVehicleLoadoutProblems: () => ({ data: loadoutProblems, ...resolved() }),
@@ -131,6 +166,8 @@ vi.mock("@/services/fyApi", async (importOriginal) => ({
   updateVehicleLoadout: (...args: unknown[]) => updateVehicleLoadout(...args),
   activateVehicleLoadout: (...args: unknown[]) =>
     activateVehicleLoadout(...args),
+  createLoadout: (...args: unknown[]) => createLoadout(...args),
+  updateLoadout: (...args: unknown[]) => updateLoadout(...args),
 }));
 
 // The real preview draws nothing without a hull to load, and with it the
@@ -2721,5 +2758,97 @@ describe("VehicleLoadoutModal component tabs", () => {
     await wrapper.get(doors).trigger("click");
 
     expect(preview.props("doorsOpen")).toBe(true);
+  });
+  describe("on a ship model, with no ship in the hangar", () => {
+    const shipModel = () => ({ ...vehicle().model, id: "model-1" });
+
+    afterEach(() => {
+      signedIn.value = true;
+    });
+
+    it("saves the fitting as the reader's loadout for the model", async () => {
+      const wrapper = await mountWithDefaults(Component, {
+        props: { model: shipModel(), editable: true, newLoadout: true },
+      });
+      await openPicker(wrapper);
+      await flushPromises();
+
+      expect(wrapper.find("[data-test='toggle-loadoutActive']").exists()).toBe(
+        false,
+      );
+
+      await pick(wrapper, 0);
+      await save(wrapper);
+
+      expect(createLoadout).toHaveBeenCalledWith(
+        expect.objectContaining({
+          modelId: "model-1",
+          kind: "fleetyards",
+          public: false,
+        }),
+      );
+      expect(createVehicleLoadout).not.toHaveBeenCalled();
+      expect(activateVehicleLoadout).not.toHaveBeenCalled();
+      expect(comlinkEmit).toHaveBeenCalledWith("close-modal", true);
+    });
+
+    it("lets a visitor fit the ship and keeps the fitting for after signing in", async () => {
+      signedIn.value = false;
+      const wrapper = await mountWithDefaults(Component, {
+        props: { model: shipModel(), editable: true, newLoadout: true },
+      });
+      await openPicker(wrapper);
+      await flushPromises();
+      await pick(wrapper, 0);
+
+      expect(wrapper.find("[data-test='vehicle-loadout-save']").exists()).toBe(
+        false,
+      );
+      expect(
+        wrapper.find("[data-test='vehicle-loadout-identity']").exists(),
+      ).toBe(false);
+
+      const { useLoadoutDraftStore } =
+        await import("@/frontend/stores/loadoutDraft");
+      const keep = vi.spyOn(useLoadoutDraftStore(), "keep");
+
+      await wrapper
+        .get("[data-test='vehicle-loadout-sign-in']")
+        .trigger("click");
+
+      const [slug, draft] = keep.mock.calls[0];
+      expect(slug).toBe("retaliator");
+      expect(Object.values(draft.fittedModules)).toContain("m1");
+      expect(routerPush).toHaveBeenCalledWith({ name: "login" });
+      expect(createLoadout).not.toHaveBeenCalled();
+    });
+
+    it("opens a kept fitting ready to save", async () => {
+      const wrapper = await mountWithDefaults(Component, {
+        props: {
+          model: shipModel(),
+          editable: true,
+          newLoadout: true,
+          draft: {
+            fittedModules: { hardpoint_module: "m2" },
+            fittedComponents: {},
+            craftedComponents: {},
+          },
+        },
+      });
+      await flushPromises();
+      await save(wrapper);
+
+      expect(createLoadout).toHaveBeenCalledWith(
+        expect.objectContaining({
+          items: expect.arrayContaining([
+            expect.objectContaining({
+              slotPath: "hardpoint_module",
+              itemId: "m2",
+            }),
+          ]),
+        }),
+      );
+    });
   });
 });

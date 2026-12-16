@@ -7,6 +7,7 @@
         "blueprint": "蓝图",
         "scale": "%{distance} · 所有视图按比例",
         "buyFor": "购买价：%{price}",
+        "loadouts": "配装",
         "figures": "关键数据",
         "views": {
           "top": "俯视",
