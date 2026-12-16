@@ -240,6 +240,9 @@ class Model < ApplicationRecord
       # paper_trail's meta rather than columns, and the admin controller merges
       # them into the same hash.
       facts_attributes = attributes.to_h.symbolize_keys.slice(*ModelBuild::FACTS)
+      if facts_attributes.key?(:cargo_holds)
+        facts_attributes[:cargo] = cargo_holds_capacity(facts_attributes[:cargo_holds])
+      end
 
       # Reloaded rather than read off the association: validating the row above
       # consults a fact reader, which caches whatever the build was at that

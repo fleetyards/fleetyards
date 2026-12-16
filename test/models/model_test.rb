@@ -436,6 +436,15 @@ class ModelTest < ActiveSupport::TestCase
     assert_equal 250.0, model.reload.mass
   end
 
+  test "#update_with_facts gives the build the cargo its corrected holds take" do
+    model = create(:model)
+    create(:model_build, model:, cargo: 16.0, cargo_holds: [{"capacity" => 16}])
+
+    assert model.reload.update_with_facts(cargo_holds: [{"capacity" => 16}, {"capacity" => 16}])
+
+    assert_in_delta 32.0, model.build.reload.cargo
+  end
+
   # `author_id` and `update_reason` are `attr_accessor`s for paper_trail's meta,
   # and the admin controller merges them into the same hash the build is sliced
   # from.
