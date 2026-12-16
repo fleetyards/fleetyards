@@ -56,4 +56,4 @@ The bot's published announcement and starting-soon reminder each ping a role: a 
 - [x] Phase 1
 - [x] Phase 2
 - [x] Phase 3
-- [ ] Review
+- [x] Review
