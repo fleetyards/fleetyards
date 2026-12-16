@@ -31,18 +31,16 @@ class ModuleHardpoint < ApplicationRecord
       end
   end
 
-  # A module slot as the build shown has it: its port's name, and the part it
-  # comes with.
+  # A module slot as a build has it: its port's name, and the part it comes
+  # with.
   Slot = Data.define(:sc_name, :component)
 
-  # The module slots the build's game files give a hull, and the module each
-  # comes with, which `stock_modules` and `derive_slot` both read. A slot only
-  # one build makes a module slot -- a port live leaves empty -- reads as that
-  # build has it. The build is the one served, which while a newer one is still
-  # loading is not the configured one `Hardpoint#facts` reads.
-  def self.game_file_slots(model)
-    source = ::ScData::Source.current.served_for(::HardpointBuild)
-
+  # The module slots a build's game files give a hull, and the module each
+  # comes with. A slot only one build makes a module slot -- a port live leaves
+  # empty -- reads as that build has it. By default the build served, which
+  # while a newer one is still loading is not the configured one
+  # `Hardpoint#facts` reads.
+  def self.game_file_slots(model, source = ::ScData::Source.current.served_for(::HardpointBuild))
     model.hardpoints.game_files.in_build(source)
       .includes(:component, builds: :component)
       .filter_map do |hp|
@@ -55,17 +53,27 @@ class ModuleHardpoint < ApplicationRecord
     slot.component&.sc_key&.downcase
   end
 
+  # A module's slot is shared by every source, so any build that has the slot
+  # places it: the one being loaded, and each environment's served build.
+  def self.placing_sources(source = nil)
+    served = ::ScData::Source.configured.map { |configured| configured.served_for(::HardpointBuild) }
+
+    [source, *served].compact.uniq { |candidate| [candidate.environment, candidate.version] }
+  end
+
   # A module imported before the game files gave its hull a module slot was
   # linked to none, and nothing else ever places it.
-  def self.fill_missing_slots(model)
+  def self.fill_missing_slots(model, source: nil)
+    sources = placing_sources(source)
+
     where(model:, slot: nil).includes(:model_module).find_each do |module_hardpoint|
-      slot = derive_slot(model, module_hardpoint.model_module)
+      slot = derive_slot(model, module_hardpoint.model_module, sources:)
       module_hardpoint.update!(slot:) if slot
     end
   end
 
-  def self.derive_slot(model, model_module)
-    module_slots = game_file_slots(model)
+  def self.derive_slot(model, model_module, sources: placing_sources)
+    module_slots = sources.flat_map { |source| game_file_slots(model, source) }
     return nil if module_slots.empty?
 
     mod_key = (model_module.sc_key || "").downcase
@@ -80,8 +88,8 @@ class ModuleHardpoint < ApplicationRecord
         end
     end
 
-    slot ||= module_slots.first if module_slots.count == 1
+    names = module_slots.map(&:sc_name).uniq
 
-    slot&.sc_name
+    slot&.sc_name || (names.first if names.one?)
   end
 end

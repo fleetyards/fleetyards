@@ -88,4 +88,38 @@ class ModuleHardpointTest < ActiveSupport::TestCase
       assert_equal({"hardpoint_module" => fitted.model_module_id}, ModuleHardpoint.stock_modules(model))
     end
   end
+
+  # A load runs before its build is served: the slots it places a module in are
+  # the ones it has just written.
+  test "fill_missing_slots places a module in a slot only the build being loaded has" do
+    Rails.configuration.stubs(:sc_data).returns({sources: {live: "1.0.0", ptu: "1.1.0"}, default: "live"})
+    model = create(:model)
+    unplaced = create(:module_hardpoint, model:, slot: nil,
+      model_module: create(:model_module, sc_key: "ARGO_MPUV_Module_1T_CargoGrid"))
+    stock = create(:component, sc_key: "ARGO_MPUV_Module_1T_CargoGrid", category: "module", component_type: "Module")
+    port = create(:hardpoint, :without_build, parent: model, source: :game_files, sc_name: "hardpoint_module", category: :unknown)
+    port.builds.create!(environment: "live", version: "1.0.0", **HardpointBuild.facts_from(port))
+    port.builds.create!(environment: "ptu", version: "1.0.0", **HardpointBuild.facts_from(port))
+    port.builds.create!(environment: "ptu", version: "1.1.0", **HardpointBuild.facts_from(port), category: :module, component: stock)
+    Imports::ScData::AllImport.create!(version: "1.0.0", aasm_state: "finished")
+    loading = ScData::Source.find("ptu")
+
+    ScData::Source.with(loading) { ModuleHardpoint.fill_missing_slots(model, source: loading) }
+
+    assert_equal "hardpoint_module", unplaced.reload.slot
+  end
+
+  # The RSI import runs under the default source, but a module's slot is shared
+  # by every source.
+  test "derive_slot finds a slot only another environment's build has" do
+    Rails.configuration.stubs(:sc_data).returns({sources: {live: "1.0.0", ptu: "1.1.0"}, default: "live"})
+    model = create(:model)
+    model_module = create(:model_module, sc_key: "ARGO_MPUV_Module_1T_CargoGrid")
+    stock = create(:component, sc_key: "ARGO_MPUV_Module_1T_CargoGrid", category: "module", component_type: "Module")
+    port = create(:hardpoint, :without_build, parent: model, source: :game_files, sc_name: "hardpoint_module", category: :unknown)
+    port.builds.create!(environment: "live", version: "1.0.0", **HardpointBuild.facts_from(port))
+    port.builds.create!(environment: "ptu", version: "1.1.0", **HardpointBuild.facts_from(port), category: :module, component: stock)
+
+    assert_equal "hardpoint_module", ModuleHardpoint.derive_slot(model, model_module)
+  end
 end
