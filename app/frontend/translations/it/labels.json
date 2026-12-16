@@ -4568,6 +4568,18 @@
             "missing": "non ancora iscritto"
           },
           "taskForceOwnersAttend": "I proprietari delle navi delle Task Force devono partecipare",
+          "discordPingsHeading": "Ping di Discord",
+          "discordPingsHint": "Quale ruolo pinga il bot quando annuncia questo evento e quando sta per iniziare.",
+          "discordPublishPing": "Alla pubblicazione",
+          "discordPublishPingHint": "Un evento ricorrente viene annunciato una sola volta, per tutta la serie.",
+          "discordReminderPing": "All’inizio",
+          "discordReminderPingHint": "Inviato con il promemoria poco prima di ogni occorrenza.",
+          "discordPingRole": "Ruolo",
+          "discordPings": {
+            "fleet": "Predefinito della flotta",
+            "role": "Un altro ruolo",
+            "off": "Nessun ping"
+          },
           "taskForceOwnersAttendHint": "Una nave ha bisogno del proprietario online nel gioco per volare. Disattivalo quando i membri dell'org potranno pilotare le navi degli altri."
         },
         "contracts": {

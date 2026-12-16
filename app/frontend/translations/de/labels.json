@@ -4568,6 +4568,18 @@
             "missing": "noch nicht angemeldet"
           },
           "taskForceOwnersAttend": "Besitzer von Task-Force-Schiffen müssen teilnehmen",
+          "discordPingsHeading": "Discord-Pings",
+          "discordPingsHint": "Welche Rolle der Bot pingt, wenn er dieses Event ankündigt und wenn es gleich beginnt.",
+          "discordPublishPing": "Bei Veröffentlichung",
+          "discordPublishPingHint": "Ein wiederkehrendes Event wird einmal für die ganze Serie angekündigt.",
+          "discordReminderPing": "Beim Start",
+          "discordReminderPingHint": "Kommt mit der Erinnerung kurz vor jedem Termin.",
+          "discordPingRole": "Rolle",
+          "discordPings": {
+            "fleet": "Flottenstandard",
+            "role": "Andere Rolle",
+            "off": "Kein Ping"
+          },
           "taskForceOwnersAttendHint": "Ein Schiff braucht seinen Besitzer online im Spiel, um zu fliegen. Schalte das ab, sobald Org-Mitglieder die Schiffe der anderen fliegen können."
         },
         "contracts": {

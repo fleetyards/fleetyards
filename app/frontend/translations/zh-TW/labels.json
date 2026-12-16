@@ -4565,6 +4565,18 @@
             "missing": "尚未報名"
           },
           "taskForceOwnersAttend": "特遣隊艦船的擁有者必須參加",
+          "discordPingsHeading": "Discord 提及",
+          "discordPingsHint": "機器人在公告此活動以及活動即將開始時提及哪個身分組。",
+          "discordPublishPing": "發布時",
+          "discordPublishPingHint": "週期性活動只公告一次，涵蓋整個系列。",
+          "discordReminderPing": "開始時",
+          "discordReminderPingHint": "隨每一場活動開始前的提醒一起傳送。",
+          "discordPingRole": "身分組",
+          "discordPings": {
+            "fleet": "艦隊預設",
+            "role": "其他身分組",
+            "off": "不提及"
+          },
           "taskForceOwnersAttendHint": "艦船需要擁有者在遊戲中在線才能飛行。等組織成員可以駕駛彼此的艦船後再關閉此項。"
         },
         "contracts": {
