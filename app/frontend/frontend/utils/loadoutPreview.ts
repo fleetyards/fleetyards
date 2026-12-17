@@ -54,10 +54,10 @@ export type PreviewSlot = {
 export const TAB_COLORS: Record<string, string> = {
   weapons: "#c25450",
   missiles: "#c9783f",
-  shields: "#4f7fc4",
+  shields: "#9a86f0",
   powerPlants: "#c9a83a",
   coolers: "#46a9b8",
-  quantumDrives: "#8a62c0",
+  quantumDrives: "#c25ec4",
   radar: "#4f9e66",
   lifeSupport: "#c06a96",
   flightBlades: "#a8b3c2",

@@ -9,7 +9,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { extrasLoadingManager, prepareGltfLoader } from "./gltfLoader";
 
 // What a module's hull is drawn in, apart from the ship's own colour.
-export const MODULE_COLOR = "#a8c8ec";
+export const MODULE_COLOR = "#7fb8a8";
 
 // A part drawn on a port of the holo below it: the port's place in its parent's
 // frame, the part's own holo, and whatever sits on the part's ports in turn.
