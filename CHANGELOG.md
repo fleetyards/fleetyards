@@ -2,6 +2,35 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.88.0](https://github.com/fleetyards/fleetyards/compare/v9.87.2...v9.88.0) (2026-12-17)
+
+
+### Features
+
+* **fleet-events:** ping a discord role when an event is published and when it starts ([#6795](https://github.com/fleetyards/fleetyards/issues/6795)) ([4205d2a](https://github.com/fleetyards/fleetyards/commit/4205d2a3ba1e360717fb21a4b6cb584d943a4e2c))
+* **paints:** import each paint's rendered views from the ship export ([#6802](https://github.com/fleetyards/fleetyards/issues/6802)) ([570e0b8](https://github.com/fleetyards/fleetyards/commit/570e0b80b997cce79aabc73d95f787326841b696))
+* **ships:** try and save loadouts from the ship page ([#6788](https://github.com/fleetyards/fleetyards/issues/6788)) ([2f019fc](https://github.com/fleetyards/fleetyards/commit/2f019fc46fd34f7885d5c3f60a12fa6943f1afac))
+
+
+### Bug Fixes
+
+* **hardpoints:** file an empty port that takes only a module as a module slot ([#6796](https://github.com/fleetyards/fleetyards/issues/6796)) ([2924036](https://github.com/fleetyards/fleetyards/commit/2924036861f19c4f571e4565aef90f4f30bb9359))
+* **i18n:** translate the ship page's classification, size and manufacturer labels ([#6794](https://github.com/fleetyards/fleetyards/issues/6794)) ([948eac9](https://github.com/fleetyards/fleetyards/commit/948eac9e58816531b454d0f6719a4604b2e359c7))
+* **models:** count the MPUV Tractor's PTU cargo once ([#6791](https://github.com/fleetyards/fleetyards/issues/6791)) ([a3838b3](https://github.com/fleetyards/fleetyards/commit/a3838b3418ee7bf4797c294c95359a3745fed22f))
+* **models:** read a ship's stock modules from the build shown ([#6792](https://github.com/fleetyards/fleetyards/issues/6792)) ([24e7c2e](https://github.com/fleetyards/fleetyards/commit/24e7c2ea732312b7076cfe2a59992fb4608f36c2))
+
+
+### Refactorings
+
+* **loadouts:** keep loadouts per player and model, flown by a ship ([#6786](https://github.com/fleetyards/fleetyards/issues/6786)) ([5b5ca3e](https://github.com/fleetyards/fleetyards/commit/5b5ca3e25d16fd83842b3a118e645e7d3123543d))
+
+
+### Chores
+
+* **deps-dev:** bump jsdom from 31.2.0 to 31.3.0 ([#6797](https://github.com/fleetyards/fleetyards/issues/6797)) ([70c903f](https://github.com/fleetyards/fleetyards/commit/70c903f97dfd2ee4d4b863dc6e39a6bd0e53758d))
+* **deps-dev:** bump knip from 6.55.0 to 6.56.0 ([#6798](https://github.com/fleetyards/fleetyards/issues/6798)) ([835422f](https://github.com/fleetyards/fleetyards/commit/835422f63b0baf872ed89431c5e2f1451bce1ef6))
+* **deps:** bump reline from 0.7.0 to 0.8.0 ([#6799](https://github.com/fleetyards/fleetyards/issues/6799)) ([d3408f7](https://github.com/fleetyards/fleetyards/commit/d3408f7d98000c12465ac6590700ce8f128d654d))
+
 ## [9.87.2](https://github.com/fleetyards/fleetyards/compare/v9.87.1...v9.87.2) (2026-12-16)
 
 
