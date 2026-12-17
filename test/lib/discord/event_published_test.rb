@@ -102,6 +102,17 @@ module Discord
       EventPublished.new(event: @event).run
     end
 
+    test "queues the fleet's new-event role with the message" do
+      @fleet.create_fleet_notification_setting!(
+        discord_webhook_url: "https://discord.com/api/webhooks/1/token",
+        discord_publish_ping_role_id: "222222222222222222"
+      )
+      ActionController::Base.helpers.stubs(:vite_asset_url).returns("https://cdn.example/images/missions/other.jpg")
+      DeliverAnnouncementJob.expects(:perform_async).with(@fleet.id, "fleet", nil, anything, @event.id, false, anything, "222222222222222222")
+
+      EventPublished.new(event: @event).run
+    end
+
     test "a single event says nothing about repeating" do
       assert_not_includes content, I18n.t("discord.event_published.recurrence.weekly")
     end

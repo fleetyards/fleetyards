@@ -923,6 +923,16 @@
           "roleMappingHint": "Fleetyards 会在服务器中给成员分配这些身份组，并在成员变更军衔或离开舰队时收回。它只会添加或移除这里选择的身份组。",
           "memberRole": "成员身份组",
           "memberRoleHint": "舰队的每位成员都会获得此身份组，与军衔无关。",
+          "pings": "提及通知",
+          "pingsHint": "机器人会在公告中提及这些身份组，让其成员收到通知。每个活动都可以选择其他身份组，或不提及任何人。提及只会出现在机器人自己发布的消息中，绝不会通过 Webhook 发送。",
+          "publishPingRole": "新活动身份组",
+          "publishPingRoleHint": "活动发布时提及。",
+          "reminderPingRole": "活动开始身份组",
+          "reminderPingRoleHint": "在活动即将开始的提醒中提及。",
+          "pingCodes": {
+            "unknown_role": "选择用于提及的身份组在 Discord 上已不存在：%{names}。",
+            "not_mentionable": "提及 %{names} 不会通知任何人：该身份组不可被提及，且机器人无权提及所有身份组。请允许任何人提及该身份组，或为机器人的身份组授予“提及 @everyone、@here 和所有身份组”权限。"
+          },
           "rolesCodes": {
             "missing_manage_roles": "机器人无权在此服务器中管理身份组。请使用安装链接重新授权。",
             "unknown_role": "这里选择的身份组在 Discord 上已不存在：%{names}。",
@@ -4555,6 +4565,18 @@
             "missing": "尚未报名"
           },
           "taskForceOwnersAttend": "特遣队舰船的所有者必须参加",
+          "discordPingsHeading": "Discord 提及",
+          "discordPingsHint": "机器人在公告此活动以及活动即将开始时提及哪个身份组。",
+          "discordPublishPing": "发布时",
+          "discordPublishPingHint": "周期性活动只公告一次，涵盖整个系列。",
+          "discordReminderPing": "开始时",
+          "discordReminderPingHint": "随每一场活动开始前的提醒一起发送。",
+          "discordPingRole": "身份组",
+          "discordPings": {
+            "fleet": "舰队默认",
+            "role": "其他身份组",
+            "off": "不提及"
+          },
           "taskForceOwnersAttendHint": "舰船需要所有者在游戏中在线才能飞行。等组织成员可以驾驶彼此的舰船后再关闭此项。"
         },
         "contracts": {

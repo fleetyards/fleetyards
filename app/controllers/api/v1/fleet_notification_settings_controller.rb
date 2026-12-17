@@ -38,7 +38,7 @@ module Api
 
         begin
           guild = ::Discord::ApiClient.new.get_guild(@setting.discord_guild_id)
-          {ok: true, guildId: guild["id"], guildName: guild["name"]}.merge(events_payload, roles_payload, posting_payload, join_role_payload)
+          {ok: true, guildId: guild["id"], guildName: guild["name"]}.merge(events_payload, roles_payload, posting_payload, join_role_payload, ping_payload)
         rescue ::Discord::ApiClient::Error => e
           code = case e.status
           when 401 then "invalid_token"
@@ -79,6 +79,30 @@ module Api
         {rolesOk: result.ok?, rolesCode: result.code.to_s}.tap do |payload|
           payload[:rolesDetail] = result.detail if result.detail.present?
         end
+      end
+
+      # Only reported once a role is set to be pinged: the fleet's defaults and
+      # the ones its upcoming events picked for themselves.
+      private def ping_payload
+        wanted = ping_role_ids
+        return {} if wanted.empty?
+
+        result = ::Discord::PingCapability.new(@setting.discord_guild_id).check(wanted)
+
+        {pingOk: result.ok?, pingCode: result.code.to_s}.tap do |payload|
+          payload[:pingDetail] = result.detail if result.detail.present?
+        end
+      end
+
+      private def ping_role_ids
+        events = @fleet.fleet_events.active_status.starting_after(Time.current)
+
+        [
+          @setting.discord_publish_ping_role_id,
+          @setting.discord_reminder_ping_role_id,
+          *events.where(discord_publish_ping: "role").pluck(:discord_publish_ping_role_id),
+          *events.where(discord_reminder_ping: "role").pluck(:discord_reminder_ping_role_id)
+        ].compact_blank.uniq
       end
 
       # Only reported once a join role is picked. Listing a guild's members
@@ -201,6 +225,8 @@ module Api
         permitted = params.permit(
           :discord_member_role_id,
           :discord_join_role_id,
+          :discord_publish_ping_role_id,
+          :discord_reminder_ping_role_id,
           :discord_guild_id,
           :discord_channel_id,
           :discord_announcement_channel_id,

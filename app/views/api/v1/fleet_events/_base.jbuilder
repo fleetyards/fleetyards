@@ -59,6 +59,10 @@ json.discord_configured(
   ::Discord::ApiClient.configured? &&
     fleet_event.fleet&.fleet_notification_setting&.discord_guild_id.present?
 )
+json.discord_publish_ping fleet_event.discord_publish_ping
+json.discord_publish_ping_role_id fleet_event.discord_publish_ping_role_id
+json.discord_reminder_ping fleet_event.discord_reminder_ping
+json.discord_reminder_ping_role_id fleet_event.discord_reminder_ping_role_id
 
 json.recurring fleet_event.recurring?
 json.recurrence_interval fleet_event.recurrence_frequency

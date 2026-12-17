@@ -2648,6 +2648,8 @@ components:
           type: boolean
         updateEvents:
           type: boolean
+        setEventDiscordPings:
+          type: boolean
         readMissions:
           type: boolean
         readContracts:
@@ -2705,6 +2707,7 @@ components:
       - readEvents
       - createEvents
       - updateEvents
+      - setEventDiscordPings
       - readMissions
       - readContracts
       - createContracts

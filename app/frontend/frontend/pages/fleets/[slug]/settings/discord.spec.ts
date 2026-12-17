@@ -482,6 +482,70 @@ describe("FleetDiscordSettingsPage role mapping", () => {
   });
 });
 
+describe("FleetDiscordSettingsPage pings", () => {
+  const picker = (subject: VueWrapper, name: string) =>
+    subject
+      .findAllComponents(BaseSelect)
+      .find((select) => selectProps(select).name === name)!;
+
+  const pick = async (subject: VueWrapper, name: string, value: unknown) => {
+    picker(subject, name).vm.$emit("update:modelValue", value);
+    await flushPromises();
+  };
+
+  it("shows the saved roles", async () => {
+    setting.discordPublishPingRoleId = "300000000000000001";
+    const subject = await mount();
+
+    expect(
+      selectProps(picker(subject, "discordPublishPingRoleId")).modelValue,
+    ).toBe("300000000000000001");
+    expect(
+      selectProps(picker(subject, "discordReminderPingRoleId")).modelValue,
+    ).toBeNull();
+  });
+
+  it("saves a role for new events and one for the start, clearing with null", async () => {
+    setting.discordReminderPingRoleId = "300000000000000001";
+    const subject = await mount();
+
+    await pick(subject, "discordPublishPingRoleId", "300000000000000002");
+    await pick(subject, "discordReminderPingRoleId", null);
+
+    expect(await save(subject)).toMatchObject({
+      discordPublishPingRoleId: "300000000000000002",
+      discordReminderPingRoleId: null,
+    });
+  });
+
+  it("holds back the roles until a new server is saved", async () => {
+    setting.discordGuildId = "100000000000000001";
+    const subject = await mount();
+
+    await pick(subject, "discordPublishPingRoleId", "300000000000000002");
+    await subject
+      .find('input[name="discordGuildId"]')
+      .setValue("100000000000000002");
+    await flushPromises();
+
+    expect(await save(subject)).not.toHaveProperty("discordPublishPingRoleId");
+  });
+
+  it("names a role that would notify nobody", async () => {
+    discordStatus.mockResolvedValue({
+      ok: true,
+      pingOk: false,
+      pingCode: "not_mentionable",
+      pingDetail: "Pilots",
+    });
+    const subject = await mount();
+
+    expect(subject.find('[data-test="ping-problem"]').text()).toContain(
+      "@Pilots",
+    );
+  });
+});
+
 describe("FleetDiscordSettingsPage scheduled events", () => {
   it("tells a server whose bot may not create events how to fix it", async () => {
     discordStatus.mockResolvedValue({

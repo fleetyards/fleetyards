@@ -25,7 +25,10 @@ module V1
             postingCode: {type: :string},
             postingDetail: {type: :string},
             joinRoleOk: {type: :boolean},
-            joinRoleCode: {type: :string}
+            joinRoleCode: {type: :string},
+            pingOk: {type: :boolean},
+            pingCode: {type: :string},
+            pingDetail: {type: :string}
           }
         })
       end

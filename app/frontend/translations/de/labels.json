@@ -923,6 +923,16 @@
           "roleMappingHint": "Fleetyards vergibt diese Rollen im Server und nimmt sie wieder weg, wenn Mitglieder ihren Rang wechseln oder die Flotte verlassen. Es fügt nur die hier gewählten Rollen hinzu oder entfernt sie.",
           "memberRole": "Mitgliedsrolle",
           "memberRoleHint": "Jedes Mitglied der Flotte bekommt diese Rolle, unabhängig vom Rang.",
+          "pings": "Pings",
+          "pingsHint": "Der Bot erwähnt diese Rollen in seinen Ankündigungen, damit ihre Mitglieder benachrichtigt werden. Jedes Event kann eine andere Rolle wählen oder niemanden pingen. Pings gehen nur dort raus, wo der Bot selbst postet, nie über den Webhook.",
+          "publishPingRole": "Rolle für neue Events",
+          "publishPingRoleHint": "Wird gepingt, wenn ein Event veröffentlicht wird.",
+          "reminderPingRole": "Rolle für Eventstart",
+          "reminderPingRoleHint": "Wird mit der Erinnerung kurz vor Beginn eines Events gepingt.",
+          "pingCodes": {
+            "unknown_role": "Eine Rolle, die gepingt werden soll, existiert auf Discord nicht mehr: %{names}.",
+            "not_mentionable": "Eine Erwähnung von %{names} benachrichtigt niemanden: Die Rolle ist nicht erwähnbar und der Bot darf nicht jede Rolle erwähnen. Erlaube allen, die Rolle zu erwähnen, oder gib der Rolle des Bots „@everyone, @here und alle Rollen erwähnen“."
+          },
           "rolesCodes": {
             "missing_manage_roles": "Der Bot darf in diesem Server keine Rollen verwalten. Autorisiere ihn über den Installationslink neu.",
             "unknown_role": "Eine hier gewählte Rolle gibt es auf Discord nicht mehr: %{names}.",
@@ -4558,6 +4568,18 @@
             "missing": "noch nicht angemeldet"
           },
           "taskForceOwnersAttend": "Besitzer von Task-Force-Schiffen müssen teilnehmen",
+          "discordPingsHeading": "Discord-Pings",
+          "discordPingsHint": "Welche Rolle der Bot pingt, wenn er dieses Event ankündigt und wenn es gleich beginnt.",
+          "discordPublishPing": "Bei Veröffentlichung",
+          "discordPublishPingHint": "Ein wiederkehrendes Event wird einmal für die ganze Serie angekündigt.",
+          "discordReminderPing": "Beim Start",
+          "discordReminderPingHint": "Kommt mit der Erinnerung kurz vor jedem Termin.",
+          "discordPingRole": "Rolle",
+          "discordPings": {
+            "fleet": "Flottenstandard",
+            "role": "Andere Rolle",
+            "off": "Kein Ping"
+          },
           "taskForceOwnersAttendHint": "Ein Schiff braucht seinen Besitzer online im Spiel, um zu fliegen. Schalte das ab, sobald Org-Mitglieder die Schiffe der anderen fliegen können."
         },
         "contracts": {

@@ -595,6 +595,9 @@ de:
               not_its_destination: "liefert nicht in dieses Inventar"
             holder_id:
               not_a_member: muss ein bestätigtes Mitglied dieser Flotte sein
+        fleet_event:
+          not_a_discord_id: "muss die numerische ID sein, die Discord mit „ID kopieren“ kopiert, kein Name"
+          everyone_role: "ist @everyone, das jedes Mitglied des Servers hat"
         fleet_notification_setting:
           not_a_discord_id: "muss die numerische ID sein, die Discord mit „ID kopieren“ kopiert, kein Name"
           everyone_role: "ist @everyone, das jedes Mitglied des Servers hat"

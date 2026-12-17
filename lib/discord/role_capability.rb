@@ -62,10 +62,11 @@ module Discord
     end
 
     # Permissions are a decimal string bitfield per role, and a member's
-    # effective permissions are the union of their roles'. Administrator implies
-    # everything, including this.
+    # effective permissions are the union of their roles' -- a bitwise or, since
+    # two roles sharing a bit would carry into the next one when added.
+    # Administrator implies everything, including this.
     private def manage_roles?(bot_roles)
-      permissions = bot_roles.sum { |role| role["permissions"].to_i }
+      permissions = bot_roles.map { |role| role["permissions"].to_i }.reduce(0, :|)
 
       permissions.anybits?(ADMINISTRATOR) || permissions.anybits?(MANAGE_ROLES)
     end

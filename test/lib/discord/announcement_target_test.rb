@@ -136,6 +136,43 @@ module Discord
       assert AnnouncementTarget.squadron(CHANNEL).deliver(@fleet, "hello")
     end
 
+    ROLE = "222222222222222222"
+
+    test "pings the role it is given, and only that role" do
+      channel_in(GUILD)
+      @api.stubs(:get_guild_roles).with(GUILD).returns([{"id" => ROLE, "name" => "Pilots"}])
+      @api.expects(:create_message).with(CHANNEL, {
+        content: "<@&#{ROLE}> hello",
+        allowed_mentions: {parse: [], roles: [ROLE]}
+      }).returns({"id" => "1"})
+
+      assert AnnouncementTarget.squadron(CHANNEL).deliver(@fleet, "hello", ping_role_id: ROLE)
+    end
+
+    test "leaves out a role the guild no longer has" do
+      channel_in(GUILD)
+      @api.stubs(:get_guild_roles).with(GUILD).returns([{"id" => "333333333333333333", "name" => "Other"}])
+      @api.expects(:create_message).with(CHANNEL, {content: "hello", allowed_mentions: {parse: []}}).returns({"id" => "1"})
+
+      assert AnnouncementTarget.squadron(CHANNEL).deliver(@fleet, "hello", ping_role_id: ROLE)
+    end
+
+    test "still posts when the roles cannot be read" do
+      channel_in(GUILD)
+      @api.stubs(:get_guild_roles).raises(ApiClient::Error.new(403, '{"code": 50013}'))
+      @api.expects(:create_message).with(CHANNEL, {content: "hello", allowed_mentions: {parse: []}}).returns({"id" => "1"})
+
+      assert AnnouncementTarget.squadron(CHANNEL).deliver(@fleet, "hello", ping_role_id: ROLE)
+    end
+
+    test "the webhook never pings" do
+      ApiClient.stubs(:configured?).returns(false)
+      @setting.update!(discord_webhook_url: "https://discord.com/api/webhooks/1/token")
+      WebhookPost.any_instance.expects(:deliver).with("hello", image_url: nil).returns(true)
+
+      assert AnnouncementTarget.fleet.deliver(@fleet, "hello", ping_role_id: ROLE)
+    end
+
     test "the job's arguments rebuild the same target" do
       target = AnnouncementTarget.squadron(CHANNEL)
 

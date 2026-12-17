@@ -64,6 +64,16 @@ class Api::V1::FleetsDiscordRolesIndexTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "GET /fleets/:slug/discord-roles is open to whoever runs the fleet's events" do
+    planner = create(:user)
+    role = create(:fleet_role, fleet: @fleet, name: "Planner", resource_access: ["fleet:events:manage"])
+    create(:fleet_membership, :accepted, fleet: @fleet, user: planner, fleet_role: role)
+    Discord::ApiClient.stubs(:configured?).returns(true)
+    sign_in planner
+
+    assert_api_response :get, 200, path_params: {fleetSlug: @fleet.slug}
+  end
+
   test "GET /fleets/:slug/discord-roles says when no guild is bound" do
     Discord::ApiClient.stubs(:configured?).returns(true)
     sign_in @admin

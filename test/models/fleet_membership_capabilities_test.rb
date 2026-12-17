@@ -149,4 +149,10 @@ class FleetMembershipCapabilitiesTest < ActiveSupport::TestCase
     assert_equal FleetMembership::CAPABILITY_PRIVILEGES.keys.sort,
       membership_with([]).capabilities.keys.sort
   end
+
+  test "aiming an event's ping needs the events or the notifications manage privilege" do
+    assert membership_with(["fleet:events:manage"]).capabilities[:set_event_discord_pings]
+    assert membership_with(["fleet:notifications:manage"]).capabilities[:set_event_discord_pings]
+    refute membership_with(["fleet:events:update"]).capabilities[:set_event_discord_pings]
+  end
 end
