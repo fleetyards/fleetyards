@@ -11,16 +11,10 @@ module ScData
   # maps of its own. Either set paints its variant's extended and landed holos
   # too: every pose shares the one atlas.
   #
-  # A palette names no paint of ours. It reaches one through the game's paint
-  # item -- listed with the palette, or else carrying the palette's name -- and
-  # the paint that item is linked to. That link is made once per paint name, on
-  # the base ship, so the variants' paints are found by the same name.
-  #
-  # A palette no paint stands for may be a variant's own colours: the Gladius
-  # Valiant is the Gladius in `paint_gladius_valiant`, the item in its paint
-  # slot. That variant takes the base ship's textured holos and hull, and the
-  # maps as its own -- and its paints are repainted from the base ship's
-  # listing too, since its holos are the base ship's.
+  # Which paints a palette stands for is PalettePaints'. A palette that is a
+  # variant's own colours -- the Gladius Valiant is the Gladius in
+  # `paint_gladius_valiant` -- gives that variant the base ship's textured holos
+  # and hull, and the maps as its own.
   class TexturedPaintsImport
     # Listing => {attachment => the manifest key naming its file}. Only the base
     # colour, listed first, is required: without it a paint has nothing to show.
@@ -57,10 +51,7 @@ module ScData
 
       complete = true
       palettes = listing.fetch("paints", {})
-      own = palettes.transform_values { |entry| paints_for(model, entry) }
-      dresses = !wears_livery?(model)
-      unmatched = palettes.filter_map { |slug, entry| entry if own[slug].empty? }
-      liveried = dresses ? liveried_variants(model, unmatched) : []
+      paints = PalettePaints.new(model, palettes)
 
       palettes.each do |slug, entry|
         maps = maps_for(entry, files, fields)
@@ -70,10 +61,10 @@ module ScData
           next
         end
 
-        records = own[slug] + liveried.flat_map { |variant| paints_for(variant, entry) }
+        records = paints.paints(slug)
 
         if records.empty?
-          records = dresses ? liveried_variants(model, [entry]) : []
+          records = paints.liveries(slug)
 
           if records.empty?
             @logger.call(:info, "#{path}/#{name}: paint #{slug} matches no paint of #{model.slug}")
@@ -147,38 +138,6 @@ module ScData
       file&.close!
     end
 
-    private def paints_for(model, entry)
-      components = paint_components(entry)
-      return [] if components.empty?
-
-      linked = ModelPaint.where(component_id: components.map(&:id))
-      names = linked.pluck(:name).map { |paint_name| PaintComponentMatcher.normalize(paint_name) }
-
-      model.paints.to_a.select do |paint|
-        components.any? { |component| component.id == paint.component_id } ||
-          names.include?(PaintComponentMatcher.normalize(paint.name))
-      end
-    end
-
-    # A ship whose own paint slot holds an item is itself a variant in a
-    # livery, and its `variants` are its siblings: it dresses none of them.
-    private def wears_livery?(model)
-      Hardpoint.paints_category.where(parent: model).where.not(component_id: nil).exists?
-    end
-
-    private def liveried_variants(model, entries)
-      items = entries.flat_map { |entry| Array(entry["items"]) }.select(&:present?)
-      return [] if items.empty?
-
-      liveried = Hardpoint.paints_category
-        .where(parent_type: "Model")
-        .joins(:component)
-        .where(components: {sc_key: items})
-        .select(:parent_id)
-
-      model.variants.where(id: liveried).to_a
-    end
-
     # The base ship's blobs, shared rather than copied.
     private def share_holos(model, variants, fields)
       fields.each do |field|
@@ -207,19 +166,6 @@ module ScData
           # base ship's hull opens the base ship's doors.
           variant.update!(doors => model.public_send(doors)) if variant.public_send(doors).nil? && model.public_send(doors)
         end
-      end
-    end
-
-    private def paint_components(entry)
-      scope = Component.where(category: "paints")
-      items = Array(entry["items"]).select(&:present?)
-
-      if items.any?
-        scope.where(sc_key: items).to_a
-      elsif entry["name"].present?
-        scope.where(name: entry["name"]).to_a
-      else
-        []
       end
     end
 
