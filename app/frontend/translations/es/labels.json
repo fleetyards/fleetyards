@@ -2256,7 +2256,8 @@
         "productionNote": "Nota de producción",
         "copyHint": "Selecciona la nave de destino a la que copiar esta pintura. Los datos de la pintura no se modifican durante la copia.",
         "bulkCopyHint": "Selecciona la nave de destino a la que copiar estas %{count} pinturas. Los datos de las pinturas no se modifican durante la copia.",
-        "copySameModel": "La nave de destino debe ser distinta de la nave de origen."
+        "copySameModel": "La nave de destino debe ser distinta de la nave de origen.",
+        "views": "Vistas"
       },
       "component": {
         "temperature": {

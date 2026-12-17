@@ -92,7 +92,8 @@
           "new": "Nueva pintura",
           "edit": "Editar pintura",
           "copy": "Copiar pintura a la nave",
-          "bulkCopy": "Copiar %{count} pinturas a la nave"
+          "bulkCopy": "Copiar %{count} pinturas a la nave",
+          "views": "Vistas de la pintura"
         },
         "modelModules": {
           "index": "Módulos",

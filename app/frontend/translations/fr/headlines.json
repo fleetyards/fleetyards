@@ -92,7 +92,8 @@
           "new": "Nouvelle peinture",
           "edit": "Modifier la peinture",
           "copy": "Copier la peinture vers un vaisseau",
-          "bulkCopy": "Copier %{count} peintures vers un vaisseau"
+          "bulkCopy": "Copier %{count} peintures vers un vaisseau",
+          "views": "Vues de la peinture"
         },
         "modelModules": {
           "index": "Modules",

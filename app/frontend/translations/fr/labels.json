@@ -2256,7 +2256,8 @@
         "productionNote": "Note de production",
         "copyHint": "Sélectionnez le vaisseau cible vers lequel copier cette peinture. Les données de la peinture ne sont pas modifiées lors de la copie.",
         "bulkCopyHint": "Sélectionnez le vaisseau cible vers lequel copier ces %{count} peintures. Les données des peintures ne sont pas modifiées lors de la copie.",
-        "copySameModel": "Le vaisseau cible doit être différent du vaisseau source."
+        "copySameModel": "Le vaisseau cible doit être différent du vaisseau source.",
+        "views": "Vues"
       },
       "component": {
         "temperature": {

@@ -92,7 +92,8 @@
           "new": "Neue Lackierung",
           "edit": "Lackierung bearbeiten",
           "copy": "Lackierung auf Schiff kopieren",
-          "bulkCopy": "%{count} Lackierungen auf Schiff kopieren"
+          "bulkCopy": "%{count} Lackierungen auf Schiff kopieren",
+          "views": "Lackierungsansichten"
         },
         "modelModules": {
           "index": "Module",

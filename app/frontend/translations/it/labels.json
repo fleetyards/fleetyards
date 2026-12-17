@@ -2256,7 +2256,8 @@
         "productionNote": "Nota di produzione",
         "copyHint": "Seleziona la nave di destinazione su cui copiare questa verniciatura. I dati della verniciatura non vengono modificati durante la copia.",
         "bulkCopyHint": "Seleziona la nave di destinazione su cui copiare queste %{count} verniciature. I dati delle verniciature non vengono modificati durante la copia.",
-        "copySameModel": "La nave di destinazione deve essere diversa da quella di origine."
+        "copySameModel": "La nave di destinazione deve essere diversa da quella di origine.",
+        "views": "Viste"
       },
       "component": {
         "temperature": {
