@@ -84,6 +84,17 @@ module ScData
       assert_equal Digest::MD5.hexdigest(PNG), @model.ship_view_md5s["top_view"]
     end
 
+    test "leaves a paint's renders off the ship" do
+      publish({"flight_top.png" => PNG, "paints/m60-black-gold-gold/flight_angled_colored.png" => PNG})
+
+      perform
+
+      assert @model.top_view.attached?
+      assert_not @model.angled_view_colored.attached?
+      assert_not_includes @model.ship_view_md5s.keys, "angled_view_colored"
+      assert_not_includes fetched, "paints/m60-black-gold-gold/flight_angled_colored.png"
+    end
+
     test "measures the holos and builds the views' representations without cropping them" do
       publish({"flight_top.png" => PNG, "flight_front.png" => PNG, "flight_holo.gltf" => HOLO})
 

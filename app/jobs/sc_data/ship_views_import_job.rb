@@ -28,6 +28,9 @@ module ScData
 
     sidekiq_options queue: "loaders"
 
+    # Each paint's renders, in a folder per palette.
+    PAINT_RENDERS = "paints/"
+
     # One ship, or the paints alone, is not a run of its own worth a record.
     def perform(model_id = nil, paints_only = false, force = false, admin_user_id = nil)
       return unless ::ScData::ShipViewsStore.configured?
@@ -73,7 +76,7 @@ module ScData
 
         listing = store.listing(path)
         @liveried = Model::LIVERY_MAP_ATTACHMENT_NAMES.any? { |name| model.public_send(name).attached? }
-        fields = paints_only ? [] : import(store, model, path, entry["files"], listing:)
+        fields = paints_only ? [] : import(store, model, path, entry["files"], listing: own_renders(listing))
         attached[model.slug] = fields if fields.any?
 
         # A paint map that did not come down is fetched again next run. A
@@ -124,6 +127,12 @@ module ScData
     end
 
     private def restore_detached? = @restore_detached
+
+    # A paint's renders are named like the ship's own, so read by their file
+    # name alone they would land on the ship.
+    private def own_renders(listing)
+      listing.merge("files" => listing.fetch("files", {}).reject { |name, _| name.start_with?(PAINT_RENDERS) })
+    end
 
     private def textured_paints(store)
       @textured_paints ||= TexturedPaintsImport.new(store, logger: method(:log))
