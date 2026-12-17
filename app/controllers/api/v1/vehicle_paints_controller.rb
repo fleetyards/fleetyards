@@ -21,7 +21,7 @@ module Api
         paints = @vehicle.model.paints
           .visible.active
           .or(@vehicle.model.paints.where(id: kept_ids))
-          .includes(:item_prices, *ModelPaint.attachment_preloads)
+          .includes(:item_prices, *ModelPaint.list_attachment_preloads)
           .order(name: :asc)
           .to_a
         @owned_ids = owned_ids.to_set

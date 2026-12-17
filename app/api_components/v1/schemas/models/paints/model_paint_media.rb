@@ -10,9 +10,7 @@ module V1
           schema({
             type: :object,
             properties: {
-              angledView: ::Shared::V1::Schemas::MediaFile,
               fleetchartImage: {type: :string},
-              # frontView: ::Shared::V1::Schemas::MediaFile,
               # Repaints the model's textured holo: its body's base-colour map,
               # its occlusion/roughness/metallic map, and the stencil sheet of a
               # paint with artwork of its own. The lite maps fit the lite holo.
@@ -22,9 +20,12 @@ module V1
               holoTextureLite: {type: [:string, :null]},
               holoTextureOrmLite: {type: [:string, :null]},
               holoTextureStencilLite: {type: [:string, :null]},
-              portView: ::Shared::V1::Schemas::MediaFile,
               storeImage: ::Shared::V1::Schemas::MediaFile,
-              topView: ::Shared::V1::Schemas::MediaFile
+              # The ship's renders in this paint. A list carries the flight
+              # pose's four; one ship's paints carry every view and pose.
+              **::ModelPaint::VIEW_ATTACHMENT_NAMES.to_h { |name|
+                [name.to_s.camelize(:lower).to_sym, ::Shared::V1::Schemas::MediaFile]
+              }
             },
             additionalProperties: false
           })

@@ -48,6 +48,20 @@ class ModelPaint < ApplicationRecord
 
   VIEW_ATTACHMENT_NAMES.each { |name| has_one_attached name }
 
+  # What a list of paints carries; one ship's paints carry every view.
+  LIST_VIEW_ATTACHMENT_NAMES = %i[
+    top_view port_view front_view angled_view
+    top_view_colored port_view_colored front_view_colored angled_view_colored
+  ].freeze
+
+  DETAIL_VIEW_ATTACHMENT_NAMES = (VIEW_ATTACHMENT_NAMES - LIST_VIEW_ATTACHMENT_NAMES).freeze
+
+  def self.list_attachment_preloads
+    detail_only = DETAIL_VIEW_ATTACHMENT_NAMES.map { |name| :"#{name}_attachment" }
+
+    attachment_preloads.reject { |preload| detail_only.include?(preload.keys.first) }
+  end
+
   # The maps that repaint the model's textured holo: base colour, the
   # occlusion/roughness/metallic map that makes a metal paint a metal, and the
   # stencil sheet carrying a paint's own artwork. The lite holo has a smaller
