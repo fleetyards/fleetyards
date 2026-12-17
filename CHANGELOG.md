@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.89.0](https://github.com/fleetyards/fleetyards/compare/v9.88.0...v9.89.0) (2026-12-17)
+
+
+### Features
+
+* **ship-detail:** move the loadouts button into the hardpoints toolbar ([2c03651](https://github.com/fleetyards/fleetyards/commit/2c03651b2eec3d05808f62f134c1df5e2896b4ab))
+
+
+### Bug Fixes
+
+* **loadout-editor:** set shields and module hulls apart from the holo's blue hull ([#6803](https://github.com/fleetyards/fleetyards/issues/6803)) ([465393a](https://github.com/fleetyards/fleetyards/commit/465393a622b1385b9ac8ad945a5c8cdc2f0a918f))
+
 ## [9.88.0](https://github.com/fleetyards/fleetyards/compare/v9.87.2...v9.88.0) (2026-12-17)
 
 
