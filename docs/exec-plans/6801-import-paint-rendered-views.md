@@ -66,11 +66,14 @@ A paint carries the same rendered views as its ship, imported from `ship-views/<
 
 ## Discovery Log
 
+- **2026-12-17** Each paint the palette stands for gets its own upload of a render: `RenderImport` works per record, and keeps per-record hand uploads and detached renders. Palettes standing for several paints are rare (liveried variants), so sharing one blob was not worth a second attach path.
+- **2026-12-17** ActiveStorage turns the `/` of `paints/<slug>/flight_top.webp` into `-` in the blob's file name.
+- **2026-12-17** Existing hand-uploaded paint top views get their `angled_extent` from a data migration, as the ship and package ones did.
 - **2026-12-17** Initial research. Paint renders are not uploaded yet; layout from the export: `ship-views/<ship>/paints/<palette-slug>/<pose>_<view>[_colored].webp`, listed in the ship's `files.json`. Today such a file would be mapped to the ship's own field by basename.
 
 ## Progress
-- [ ] Phase 1 — Keep paint renders off the ship
-- [ ] Phase 2 — Paint attachments
-- [ ] Phase 3 — Import
-- [ ] Phase 4 — API
-- [ ] Phase 5 — Admin
+- [x] Phase 1 — Keep paint renders off the ship
+- [x] Phase 2 — Paint attachments
+- [x] Phase 3 — Import
+- [x] Phase 4 — API
+- [x] Phase 5 — Admin
