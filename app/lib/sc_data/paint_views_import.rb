@@ -29,6 +29,7 @@ module ScData
       return false if palettes.nil?
 
       paints = PalettePaints.new(model, palettes)
+      claimed = Set.new
       complete = true
 
       folders.each do |slug, renders|
@@ -47,6 +48,13 @@ module ScData
         digest = Digest::MD5.hexdigest(renders.sort.to_json)
 
         records.each do |paint|
+          # Two folders taking turns on one paint would replace its renders on
+          # every run.
+          unless claimed.add?(paint.id)
+            log(:warn, "#{path}/#{FOLDER}#{slug}: #{paint.slug} is taken by another palette, skipped")
+            next
+          end
+
           next if !@compare_all && paint.views_digest == digest
 
           fields = import(@store, paint, path, digest, listing: {"files" => renders.reject { |name, _| by_hand?(paint, name) }})

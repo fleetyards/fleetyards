@@ -1061,6 +1061,24 @@ module ScData
       assert_equal "paints-gladiuspirate-flight_top.webp", paint.reload.top_view.filename.to_s
     end
 
+    test "takes a paint two palettes stand for from the first one only" do
+      paint = pirate_paint
+      publish(
+        {
+          "flight_textured.json" => {paints: {"gladiuspirate" => PIRATE, "gladiuspirate-alt" => PIRATE}}.to_json,
+          "paints/gladiuspirate/flight_top.webp" => PNG,
+          "paints/gladiuspirate-alt/flight_top.webp" => "alt"
+        }
+      )
+      Rails.logger.expects(:warn).with("[sc_data] ShipViewsImportJob #{PATH}/paints/gladiuspirate-alt: #{paint.slug} is taken by another palette, skipped")
+      Rails.logger.stubs(:warn).with { |message| !message.to_s.include?("taken by another palette") }
+
+      perform
+
+      assert_equal "paints-gladiuspirate-flight_top.webp", paint.reload.top_view.filename.to_s
+      assert_not_includes fetched, "paints/gladiuspirate-alt/flight_top.webp"
+    end
+
     test "brings a paint's detached render back when the ship is synced" do
       paint = pirate_paint
       publish_paint_views("gladiuspirate", PIRATE, {"flight_top.webp" => PNG})
