@@ -7,7 +7,6 @@ export default {
 <script lang="ts" setup>
 import type { ModelExtended } from "@/services/fyApi";
 import AddToHangar from "@/frontend/components/Models/AddToHangar/index.vue";
-import ShipDetailLoadouts from "@/frontend/components/Models/ShipDetail/Loadouts/index.vue";
 import ShareBtn from "@/frontend/components/ShareBtn/index.vue";
 import Btn from "@/shared/components/base/Btn/index.vue";
 import BtnDropdown from "@/shared/components/base/BtnDropdown/index.vue";
@@ -105,8 +104,6 @@ const openAvailability = () => {
     </Btn>
 
     <AddToHangar :model="model" :size="BtnSizesEnum.SM" />
-
-    <ShipDetailLoadouts :model="model" />
 
     <BtnDropdown expand-left data-test="model-dropdown">
       <ShareBtn

@@ -636,28 +636,31 @@ useMetricsMasonry(metricsGrid);
                 }}
               </Btn>
             </BtnGroup>
-            <Btn
-              v-if="
-                shownGroups.length && source === HardpointSourceEnum.GAME_FILES
-              "
-              class="hardpoints__fold-all"
-              :variant="BtnVariantsEnum.BARE"
-              data-test="hardpoints-fold-all"
-              @click="toggleAllGroups"
-            >
-              {{
-                t(
-                  allCollapsed
-                    ? "labels.hardpoints.expandAll"
-                    : "labels.hardpoints.collapseAll",
-                )
-              }}
-              <i
-                class="fa-solid"
-                :class="allCollapsed ? 'fa-chevron-down' : 'fa-chevron-up'"
-                aria-hidden="true"
-              />
-            </Btn>
+            <div class="hardpoints__toolbar-end">
+              <Btn
+                v-if="
+                  shownGroups.length &&
+                  source === HardpointSourceEnum.GAME_FILES
+                "
+                :variant="BtnVariantsEnum.BARE"
+                data-test="hardpoints-fold-all"
+                @click="toggleAllGroups"
+              >
+                {{
+                  t(
+                    allCollapsed
+                      ? "labels.hardpoints.expandAll"
+                      : "labels.hardpoints.collapseAll",
+                  )
+                }}
+                <i
+                  class="fa-solid"
+                  :class="allCollapsed ? 'fa-chevron-down' : 'fa-chevron-up'"
+                  aria-hidden="true"
+                />
+              </Btn>
+              <slot name="toolbar" />
+            </div>
           </div>
           <div
             class="hardpoints__list"

@@ -29,7 +29,10 @@
     margin-bottom: 20px;
   }
 
-  &__fold-all {
+  &__toolbar-end {
+    display: flex;
+    align-items: center;
+    gap: 12px;
     margin-inline-start: auto;
   }
 
