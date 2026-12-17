@@ -92,7 +92,8 @@
           "new": "Nuova verniciatura",
           "edit": "Modifica verniciatura",
           "copy": "Copia verniciatura su nave",
-          "bulkCopy": "Copia %{count} verniciature su nave"
+          "bulkCopy": "Copia %{count} verniciature su nave",
+          "views": "Viste della verniciatura"
         },
         "modelModules": {
           "index": "Moduli",

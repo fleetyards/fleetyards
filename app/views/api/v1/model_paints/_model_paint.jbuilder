@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
-json.cache! ["v6", model_paint] do
-  json.partial!("api/v1/model_paints/base", model_paint:)
+extended = local_assigns.fetch(:extended, false)
+
+json.cache! ["v7", model_paint, extended] do
+  json.partial!("api/v1/model_paints/base", model_paint:, extended:)
 end

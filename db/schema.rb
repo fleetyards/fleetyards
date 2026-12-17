@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_210000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "hstore"
   enable_extension "pg_catalog.plpgsql"
@@ -2839,6 +2839,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_210000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.uuid "component_id"
+    t.string "views_digest"
+    t.jsonb "view_md5s", default: {}, null: false
     t.index ["component_id"], name: "index_model_paints_on_component_id"
   end
 

@@ -2256,7 +2256,8 @@
         "productionNote": "生产备注",
         "copyHint": "选择要将此涂装复制到的目标飞船。复制过程中不会修改涂装数据。",
         "bulkCopyHint": "选择要将这 %{count} 个涂装复制到的目标飞船。复制过程中不会修改涂装数据。",
-        "copySameModel": "目标飞船必须与源飞船不同。"
+        "copySameModel": "目标飞船必须与源飞船不同。",
+        "views": "视图"
       },
       "component": {
         "temperature": {

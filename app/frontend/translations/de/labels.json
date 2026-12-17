@@ -2256,7 +2256,8 @@
         "productionNote": "Produktionshinweis",
         "copyHint": "Wähle das Zielschiff, auf das diese Lackierung kopiert werden soll. Die Lackierungsdaten werden beim Kopieren nicht verändert.",
         "bulkCopyHint": "Wähle das Zielschiff, auf das diese %{count} Lackierungen kopiert werden sollen. Die Lackierungsdaten werden beim Kopieren nicht verändert.",
-        "copySameModel": "Das Zielschiff muss sich vom Ausgangsschiff unterscheiden."
+        "copySameModel": "Das Zielschiff muss sich vom Ausgangsschiff unterscheiden.",
+        "views": "Ansichten"
       },
       "component": {
         "temperature": {

@@ -94,7 +94,8 @@
           "new": "New Paint",
           "edit": "Edit Paint",
           "copy": "Copy Paint to Ship",
-          "bulkCopy": "Copy %{count} Paints to Ship"
+          "bulkCopy": "Copy %{count} Paints to Ship",
+          "views": "Paint Views"
         },
         "modelModules": {
           "index": "Modules",

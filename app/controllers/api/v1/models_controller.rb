@@ -339,12 +339,7 @@ module Api
         @paints = model.paints
           .visible
           .active
-          .with_attached_holo_texture
-          .with_attached_holo_texture_orm
-          .with_attached_holo_texture_stencil
-          .with_attached_holo_texture_lite
-          .with_attached_holo_texture_orm_lite
-          .with_attached_holo_texture_stencil_lite
+          .includes(*ModelPaint.attachment_preloads)
           .order(name: :asc)
       end
 

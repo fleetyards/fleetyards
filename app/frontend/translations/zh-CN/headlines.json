@@ -92,7 +92,8 @@
           "new": "新涂装",
           "edit": "编辑涂装",
           "copy": "复制涂装到飞船",
-          "bulkCopy": "复制 %{count} 个涂装到飞船"
+          "bulkCopy": "复制 %{count} 个涂装到飞船",
+          "views": "涂装视图"
         },
         "modelModules": {
           "index": "模块",

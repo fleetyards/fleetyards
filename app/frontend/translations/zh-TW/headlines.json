@@ -92,7 +92,8 @@
           "new": "新塗裝",
           "edit": "編輯塗裝",
           "copy": "複製塗裝至飛船",
-          "bulkCopy": "複製 %{count} 個塗裝至飛船"
+          "bulkCopy": "複製 %{count} 個塗裝至飛船",
+          "views": "塗裝視圖"
         },
         "modelModules": {
           "index": "模組",
