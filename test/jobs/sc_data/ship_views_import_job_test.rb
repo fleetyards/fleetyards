@@ -1056,7 +1056,7 @@ module ScData
       perform
       paint.reload.top_view.purge
 
-      perform(@model.id)
+      perform(nil, true)
 
       assert_equal "paints-gladiuspirate-flight_top.webp", paint.reload.top_view.filename.to_s
     end

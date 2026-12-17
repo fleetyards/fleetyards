@@ -45,8 +45,6 @@ module ScData
           next
         end
 
-        digest = Digest::MD5.hexdigest(renders.sort.to_json)
-
         records.each do |paint|
           # Two folders taking turns on one paint would replace its renders on
           # every run.
@@ -55,9 +53,13 @@ module ScData
             next
           end
 
+          # Without the views kept as uploaded by hand, so detaching one changes
+          # the digest and the next run fills it.
+          own = renders.reject { |name, _| by_hand?(paint, name) }
+          digest = Digest::MD5.hexdigest(own.sort.to_json)
           next if !@compare_all && paint.views_digest == digest
 
-          fields = import(@store, paint, path, digest, listing: {"files" => renders.reject { |name, _| by_hand?(paint, name) }})
+          fields = import(@store, paint, path, digest, listing: {"files" => own})
           complete &&= paint.views_digest == digest
           log(:info, "attached #{model.slug} paint #{paint.slug}: #{fields.join(", ")}") if fields.any?
         end
