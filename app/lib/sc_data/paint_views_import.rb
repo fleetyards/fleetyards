@@ -49,13 +49,22 @@ module ScData
         records.each do |paint|
           next if !@compare_all && paint.views_digest == digest
 
-          fields = import(@store, paint, path, digest, listing: {"files" => renders})
+          fields = import(@store, paint, path, digest, listing: {"files" => renders.reject { |name, _| by_hand?(paint, name) }})
           complete &&= paint.views_digest == digest
           log(:info, "attached #{model.slug} paint #{paint.slug}: #{fields.join(", ")}") if fields.any?
         end
       end
 
       complete
+    end
+
+    # Until the export rendered paints, their views were only ever uploaded by
+    # hand. One the import has never recorded is such an upload, and stays
+    # until it is detached.
+    private def by_hand?(paint, name)
+      field = field_for(name)
+
+      field.present? && paint.public_send(field).attached? && !paint.view_md5s.key?(field)
     end
 
     # Palette slug => {file name => listing entry}, for the files in its folder.

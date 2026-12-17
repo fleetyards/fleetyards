@@ -1035,6 +1035,32 @@ module ScData
       assert_equal "by-hand.png", paint.reload.top_view.filename.to_s
     end
 
+    test "keeps a view uploaded by hand before the paint's first import" do
+      paint = pirate_paint
+      paint.top_view.attach(io: StringIO.new("by hand"), filename: "by-hand.png", content_type: "image/png")
+      publish_paint_views("gladiuspirate", PIRATE, {"flight_top.webp" => PNG, "flight_port.webp" => PNG})
+
+      perform
+
+      paint.reload
+      assert_equal "by-hand.png", paint.top_view.filename.to_s
+      assert paint.port_view.attached?
+      assert_not_includes fetched, "paints/gladiuspirate/flight_top.webp"
+      assert_not_includes paint.view_md5s.keys, "top_view"
+    end
+
+    test "fills a hand-uploaded view once it is detached" do
+      paint = pirate_paint
+      paint.top_view.attach(io: StringIO.new("by hand"), filename: "by-hand.png", content_type: "image/png")
+      publish_paint_views("gladiuspirate", PIRATE, {"flight_top.webp" => PNG})
+      perform
+      paint.reload.top_view.purge
+
+      perform(@model.id)
+
+      assert_equal "paints-gladiuspirate-flight_top.webp", paint.reload.top_view.filename.to_s
+    end
+
     test "brings a paint's detached render back when the ship is synced" do
       paint = pirate_paint
       publish_paint_views("gladiuspirate", PIRATE, {"flight_top.webp" => PNG})
