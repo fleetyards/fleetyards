@@ -56,6 +56,13 @@ class FleetchartTopViewAnalyzerTest < ActiveSupport::TestCase
     assert_in_delta 1.414, metadata[:angled_extent], 0.01
   end
 
+  test "measures a paint's top views like its ship's" do
+    paint = create(:model_paint)
+
+    assert_in_delta 1.414, attach(paint, :top_view, picture(400, 400, 0, 0, 400, 400))[:angled_extent], 0.01
+    assert_in_delta 1.414, attach(paint, :landed_top_view_colored, picture(400, 400, 0, 0, 400, 400))[:angled_extent], 0.01
+  end
+
   test "leaves a module package's other pictures alone" do
     metadata = attach(create(:model_module_package), :angled_view, picture(100, 100, 0, 0, 100, 100))
 
@@ -80,6 +87,26 @@ class FleetchartTopViewAnalyzerTest < ActiveSupport::TestCase
     job.define_singleton_method(:perform_later, original)
 
     assert_equal [package.top_view.blob], analyzed
+  end
+
+  test "the paint backfill measures the paint top views already there, and only those" do
+    require Rails.root.join("db/data/20261217100100_measure_paint_top_views").to_s
+
+    paint = create(:model_paint)
+
+    paint.top_view.attach(io: picture(100, 100, 0, 0, 100, 100), filename: "top.png", content_type: "image/png")
+    paint.port_view.attach(io: picture(100, 100, 0, 0, 100, 100), filename: "port.png", content_type: "image/png")
+    paint.model.top_view.attach(io: picture(100, 100, 0, 0, 100, 100), filename: "model-top.png", content_type: "image/png")
+
+    analyzed = []
+    job = ActiveStorage::AnalyzeJob
+    original = job.method(:perform_later)
+
+    job.define_singleton_method(:perform_later) { |blob| analyzed << blob }
+    MeasurePaintTopViews.new.up
+    job.define_singleton_method(:perform_later, original)
+
+    assert_equal [paint.top_view.blob], analyzed
   end
 
   test "leaves other pictures alone" do
