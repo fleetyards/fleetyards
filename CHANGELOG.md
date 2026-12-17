@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.89.1](https://github.com/fleetyards/fleetyards/compare/v9.89.0...v9.89.1) (2026-12-17)
+
+
+### Chores
+
+* **sc_data:** bump ptu to 5.0.0-ptu.13459838 ([#6805](https://github.com/fleetyards/fleetyards/issues/6805)) ([1372ccb](https://github.com/fleetyards/fleetyards/commit/1372ccb3b30b27a4ea136d68be737faef4203e7d))
+
 ## [9.89.0](https://github.com/fleetyards/fleetyards/compare/v9.88.0...v9.89.0) (2026-12-17)
 
 
