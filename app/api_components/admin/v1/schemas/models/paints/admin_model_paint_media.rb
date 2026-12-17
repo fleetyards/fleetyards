@@ -11,17 +11,12 @@ module Admin
             schema({
               type: :object,
               properties: {
-                angledView: ::Shared::V1::Schemas::MediaFile,
-                angledViewColored: ::Shared::V1::Schemas::MediaFile,
                 fleetchartImage: {type: :string},
-                frontView: ::Shared::V1::Schemas::MediaFile,
-                frontViewColored: ::Shared::V1::Schemas::MediaFile,
-                portView: ::Shared::V1::Schemas::MediaFile,
-                portViewColored: ::Shared::V1::Schemas::MediaFile,
                 rsiStoreImage: ::Shared::V1::Schemas::MediaFile,
                 storeImage: ::Shared::V1::Schemas::MediaFile,
-                topView: ::Shared::V1::Schemas::MediaFile,
-                topViewColored: ::Shared::V1::Schemas::MediaFile
+                **::ModelPaint::VIEW_ATTACHMENT_NAMES.to_h { |name|
+                  [name.to_s.camelize(:lower).to_sym, ::Shared::V1::Schemas::MediaFile]
+                }
               },
               additionalProperties: false
             })

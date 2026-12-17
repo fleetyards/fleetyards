@@ -25,21 +25,15 @@ json.last_updated_at_label((I18n.l(model_paint.last_updated_at.utc, format: :lab
 
 json.media({})
 json.media do
-  json.angled_view do
-    json.partial! "api/v1/shared/file", record: model_paint, attr: :angled_view
-  end
   json.fleetchart_image(model_paint.fleetchart_image.attached? ? rails_blob_url(model_paint.fleetchart_image) : nil)
-  json.front_view do
-    json.partial! "api/v1/shared/file", record: model_paint, attr: :front_view
-  end
-  json.port_view do
-    json.partial! "api/v1/shared/file", record: model_paint, attr: :port_view
-  end
   json.store_image do
     json.partial! "api/v1/shared/file", record: model_paint, attr: :store_image
   end
-  json.top_view do
-    json.partial! "api/v1/shared/file", record: model_paint, attr: :top_view
+
+  ModelPaint::VIEW_ATTACHMENT_NAMES.each do |name|
+    json.set! name do
+      json.partial! "api/v1/shared/file", record: model_paint, attr: name
+    end
   end
 end
 

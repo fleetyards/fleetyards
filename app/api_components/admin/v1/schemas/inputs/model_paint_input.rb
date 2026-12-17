@@ -23,9 +23,9 @@ module Admin
               storeImage: {type: [:string, :null]},
               rsiStoreImage: {type: [:string, :null]},
               fleetchartImage: {type: [:string, :null]},
-              topView: {type: [:string, :null]},
-              portView: {type: [:string, :null]},
-              angledView: {type: [:string, :null]}
+              **::ModelPaint::VIEW_ATTACHMENT_NAMES.to_h { |name|
+                [name.to_s.camelize(:lower).to_sym, {type: [:string, :null]}]
+              }
             },
             additionalProperties: false
           })

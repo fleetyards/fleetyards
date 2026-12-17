@@ -19,6 +19,7 @@ module Admin
           @q = authorized_scope(ModelPaint.all).ransack(model_paint_query_params)
 
           @model_paints = @q.result
+            .includes(*ModelPaint.attachment_preloads)
             .page(page_params)
             .per(per_page(ModelPaint))
         end
@@ -59,7 +60,7 @@ module Admin
             :name, :description, :model_id, :active, :hidden, :on_sale,
             :pledge_price, :production_status, :production_note, :store_url,
             :store_image, :rsi_store_image, :fleetchart_image,
-            :top_view, :port_view, :angled_view
+            *ModelPaint::VIEW_ATTACHMENT_NAMES
           )
         end
 
