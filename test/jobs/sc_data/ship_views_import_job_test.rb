@@ -950,6 +950,146 @@ module ScData
       assert_nil @model.ship_views_digest
     end
 
+    private def publish_paint_views(slug, entry, renders, **)
+      publish({"flight_textured.json" => {paints: {slug => entry}}.to_json, **renders.transform_keys { |name| "paints/#{slug}/#{name}" }}, **)
+    end
+
+    private def pirate_paint(model = @model)
+      component = Component.find_by(sc_key: "paint_gladius_pirate") || create(:component, category: "paints", sc_key: "paint_gladius_pirate")
+      create(:model_paint, model:, name: "Nightbreak", component:)
+    end
+
+    PIRATE = {items: ["paint_gladius_pirate"], base: "flight_textured_gladiuspirate.webp"}.freeze
+
+    test "puts each render in a palette's folder on the paint it stands for" do
+      paint = pirate_paint
+      publish_paint_views("gladiuspirate", PIRATE, {
+        "flight_angled_colored.webp" => PNG, "landed_top.webp" => PNG, "extended_side_colored.png" => PNG
+      })
+
+      perform
+
+      paint.reload
+      assert_equal "paints-gladiuspirate-flight_angled_colored.webp", paint.angled_view_colored.filename.to_s
+      assert paint.landed_top_view.attached?
+      assert paint.extended_port_view_colored.attached?
+      assert_equal Digest::MD5.hexdigest(PNG), paint.view_md5s["angled_view_colored"]
+      assert paint.views_digest.present?
+      assert paint.angled_view_colored.blob.metadata[:trimmed]
+      assert_not @model.angled_view_colored.attached?
+      assert_equal "listing-1", @model.ship_views_digest
+    end
+
+    test "takes no holo from a paint's folder" do
+      paint = pirate_paint
+      publish_paint_views("gladiuspirate", PIRATE, {"flight_holo.glb" => GLB, "flight_top.webp" => PNG})
+
+      perform
+
+      assert paint.reload.top_view.attached?
+      assert_not_includes fetched, "paints/gladiuspirate/flight_holo.glb"
+      assert_not @model.holo.attached?
+    end
+
+    test "puts a palette's renders on the liveried variant's paint of the same name" do
+      @model.update_columns(rsi_chassis_id: 4242)
+      variant = create(:model, rsi_chassis_id: 4242)
+      create(:hardpoint, parent: variant, component: create(:component, category: "paints", sc_key: "paint_gladius_valiant"))
+      own = pirate_paint
+      variant_paint = create(:model_paint, model: variant, name: "Nightbreak")
+      publish(
+        {
+          "flight_textured.json" => {paints: {
+            "gladiusvaliant" => {items: ["paint_gladius_valiant"], base: "flight_textured_gladiusvaliant.webp"},
+            "gladiuspirate" => PIRATE
+          }}.to_json,
+          "paints/gladiuspirate/flight_angled_colored.webp" => PNG
+        }
+      )
+
+      perform
+
+      assert own.reload.angled_view_colored.attached?
+      assert variant_paint.reload.angled_view_colored.attached?
+    end
+
+    test "does not fetch a paint's unchanged renders again" do
+      pirate_paint
+      publish_paint_views("gladiuspirate", PIRATE, {"flight_top.webp" => PNG})
+      perform
+      @client.api_requests.clear
+
+      perform(nil, true)
+
+      assert_not_includes fetched, "paints/gladiuspirate/flight_top.webp"
+    end
+
+    test "keeps a view uploaded by hand over a paint's unchanged render" do
+      paint = pirate_paint
+      publish_paint_views("gladiuspirate", PIRATE, {"flight_top.webp" => PNG})
+      perform
+      paint.reload.top_view.attach(io: StringIO.new("by hand"), filename: "by-hand.png", content_type: "image/png")
+
+      perform(@model.id)
+
+      assert_equal "by-hand.png", paint.reload.top_view.filename.to_s
+    end
+
+    test "brings a paint's detached render back when the ship is synced" do
+      paint = pirate_paint
+      publish_paint_views("gladiuspirate", PIRATE, {"flight_top.webp" => PNG})
+      perform
+      paint.reload.top_view.purge
+
+      perform(nil, true)
+      assert_not paint.reload.top_view.attached?
+
+      perform(@model.id)
+
+      assert paint.reload.top_view.attached?
+    end
+
+    test "logs a paint folder that matches no palette or no paint, and attaches nothing" do
+      publish(
+        {
+          "flight_textured.json" => {paints: {"gladiuspirate" => PIRATE}}.to_json,
+          "paints/gladiuspirate/flight_top.webp" => PNG,
+          "paints/unlisted/flight_top.webp" => PNG
+        }
+      )
+      Rails.logger.expects(:warn).with("[sc_data] ShipViewsImportJob #{PATH}/paints/unlisted: no palette unlisted in flight_textured.json")
+      Rails.logger.expects(:info).with("[sc_data] ShipViewsImportJob #{PATH}/paints/gladiuspirate: matches no paint of #{@model.slug}")
+      Rails.logger.stubs(:info).with { |message| !message.to_s.include?("paints/") }
+      Rails.logger.stubs(:warn).with { |message| !message.to_s.include?("paints/") }
+
+      perform
+
+      assert_empty fetched.grep(%r{\Apaints/})
+      assert_equal "listing-1", @model.ship_views_digest
+    end
+
+    test "tries the ship again when a paint's render does not match its md5" do
+      paint = pirate_paint
+      publish_paint_views("gladiuspirate", PIRATE, {"flight_top.webp" => PNG})
+      @objects["#{PATH}/paints/gladiuspirate/flight_top.webp"] = "truncated"
+
+      perform
+
+      assert_not paint.reload.top_view.attached?
+      assert_nil paint.views_digest
+      assert_nil @model.ship_views_digest
+    end
+
+    test "paints only takes an unchanged ship's paint renders in" do
+      paint = pirate_paint
+      publish_paint_views("gladiuspirate", PIRATE, {"flight_top.webp" => PNG}, digest: "listing-1")
+      @model.update_columns(ship_views_digest: "listing-1")
+
+      perform(nil, true)
+
+      assert paint.reload.top_view.attached?
+    end
+
     test "does nothing without a bucket" do
       ::ScData::ShipViewsStore.stubs(:configured?).returns(false)
       ::ScData::ShipViewsStore.expects(:new).never

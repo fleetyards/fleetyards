@@ -16,8 +16,10 @@ module ScData
   # the admin comes back. A view uploaded by hand over an imported render is
   # kept: the stored md5s still name the render it replaced.
   #
-  # Paints only, every ship's paint maps are read again whatever its digest says,
-  # and its renders are left as they are.
+  # Each paint's renders land on the paint, not the ship; see PaintViewsImport.
+  #
+  # Paints only, every ship's paint maps and paint renders are read again
+  # whatever its digest says, and its own renders are left as they are.
   #
   # Forced, every ship's listing is compared render by render, so a render
   # missing from a model whose digest is current comes down again. One
@@ -27,9 +29,6 @@ module ScData
     include TracksRun
 
     sidekiq_options queue: "loaders"
-
-    # Each paint's renders, in a folder per palette.
-    PAINT_RENDERS = "paints/"
 
     # One ship, or the paints alone, is not a run of its own worth a record.
     def perform(model_id = nil, paints_only = false, force = false, admin_user_id = nil)
@@ -79,10 +78,14 @@ module ScData
         fields = paints_only ? [] : import(store, model, path, entry["files"], listing: own_renders(listing))
         attached[model.slug] = fields if fields.any?
 
-        # A paint map that did not come down is fetched again next run. A
-        # liveried variant's paints come from its base ship's listing.
-        if !@liveried && !textured_paints(store).call(model, path, listing.fetch("files", {}))
-          model.update_columns(ship_views_digest: nil)
+        # A paint map or render that did not come down is fetched again next
+        # run. A liveried variant's paints come from its base ship's listing.
+        unless @liveried
+          files = listing.fetch("files", {})
+          maps = textured_paints(store).call(model, path, files)
+          views = paint_views(store, compare_all: model_id.present? || force).call(model, path, files)
+
+          model.update_columns(ship_views_digest: nil) unless maps && views
         end
       rescue => e
         # The renders may already have stored the new digest, so it is cleared
@@ -131,11 +134,15 @@ module ScData
     # A paint's renders are named like the ship's own, so read by their file
     # name alone they would land on the ship.
     private def own_renders(listing)
-      listing.merge("files" => listing.fetch("files", {}).reject { |name, _| name.start_with?(PAINT_RENDERS) })
+      listing.merge("files" => listing.fetch("files", {}).reject { |name, _| name.start_with?(PaintViewsImport::FOLDER) })
     end
 
     private def textured_paints(store)
       @textured_paints ||= TexturedPaintsImport.new(store, logger: method(:log))
+    end
+
+    private def paint_views(store, compare_all:)
+      @paint_views ||= PaintViewsImport.new(store, logger: method(:log), restore_detached: restore_detached?, compare_all:)
     end
 
     private def field_for(name)
