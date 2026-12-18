@@ -13323,6 +13323,7 @@ components:
       - NotificationsChannel
       - PayoutLedgerChannel
       - RafflesChannel
+      - SquadStatusChannel
       - UserNotificationsChannel
       - UserPresenceChannel
       - WishlistChannel
@@ -13349,6 +13350,7 @@ components:
       - NOTIFICATIONS_CHANNEL
       - PAYOUT_LEDGER_CHANNEL
       - RAFFLES_CHANNEL
+      - SQUAD_STATUS_CHANNEL
       - USER_NOTIFICATIONS_CHANNEL
       - USER_PRESENCE_CHANNEL
       - WISHLIST_CHANNEL
@@ -26408,6 +26410,7 @@ components:
             game:write: Write game sessions and ship locations
             game:wallet: Read aUEC balance from the game
             game:contract: Read tracked contract from the game
+            game:live: Share your live in-game status with squads you join
             openid: Authenticate your account
     OpenId:
       type: openIdConnect
