@@ -59,8 +59,8 @@ const { data, isLoading, refetch } = useCurrentSquad();
 // A 204 arrives as an empty body.
 const squad = computed<Squad | null>(() => data.value || null);
 
-const setSquad = (value: Squad | null) => {
-  queryClient.setQueryData(getCurrentSquadQueryKey(), value ?? undefined);
+const setSquad = (value: Squad) => {
+  queryClient.setQueryData(getCurrentSquadQueryKey(), value);
 };
 
 const { members, events, now, receive } = useSquadLive(squad, {
@@ -120,7 +120,9 @@ const leave = async () => {
 
   try {
     await leaveMutation.mutateAsync({ code: squad.value.code });
-    setSquad(null);
+    // Asked again rather than cleared in the cache: the query client ignores
+    // an undefined value, and the server's 204 is what "no squad" looks like.
+    await refetch();
   } catch {
     displayAlert({ text: t("squad.messages.leaveFailed") });
   }

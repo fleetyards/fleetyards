@@ -4,13 +4,22 @@ import { flushPromises } from "@vue/test-utils";
 import { mountWithDefaults } from "@/shared/utils/TestUtils";
 import type { Squad } from "@/services/fyApi";
 
-const { current, joinMutate, subscription, displayAlert } = vi.hoisted(() => {
+const {
+  current,
+  joinMutate,
+  leaveMutate,
+  refetch,
+  subscription,
+  displayAlert,
+} = vi.hoisted(() => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const vue = require("vue");
 
   return {
     current: vue.ref(undefined),
     joinMutate: vi.fn(),
+    leaveMutate: vi.fn(),
+    refetch: vi.fn(),
     subscription: {
       options: undefined as
         | undefined
@@ -34,11 +43,11 @@ vi.mock("@/services/fyApi", async (importOriginal) => ({
   useCurrentSquad: () => ({
     data: current,
     isLoading: computed(() => false),
-    refetch: vi.fn(),
+    refetch,
   }),
   useCreateSquad: () => mutation(),
   useJoinSquad: () => mutation(joinMutate),
-  useLeaveSquad: () => mutation(),
+  useLeaveSquad: () => mutation(leaveMutate),
 }));
 
 vi.mock("@/shared/composables/useSubscription", () => ({
@@ -73,6 +82,8 @@ afterEach(() => {
   current.value = undefined;
   subscription.options = undefined;
   joinMutate.mockReset();
+  leaveMutate.mockReset();
+  refetch.mockReset();
   displayAlert.mockReset();
 });
 
@@ -114,6 +125,18 @@ describe("squad page", () => {
       wrapper.find('[data-test="squad-activity-downed"]').text(),
     ).toContain("Kaori_Vance went down at Nyx I");
     expect(wrapper.find('[data-test="squad-need-help"]').text()).toBe("1");
+  });
+
+  it("asks for the current squad again after leaving", async () => {
+    current.value = squad;
+    leaveMutate.mockResolvedValue(undefined);
+    wrapper = await mountWithDefaults(SquadPage);
+
+    await wrapper.find('[data-test="squad-leave"]').trigger("click");
+    await flushPromises();
+
+    expect(leaveMutate).toHaveBeenCalledWith({ code: "K7QX2M" });
+    expect(refetch).toHaveBeenCalled();
   });
 
   it("says an unknown code names no squad", async () => {
