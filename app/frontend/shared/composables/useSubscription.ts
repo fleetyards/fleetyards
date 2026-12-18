@@ -6,22 +6,38 @@ import type { Channel, ChannelEvents, Message } from "@anycable/core";
 // picked up where it left off.
 export type ConnectEvent = Parameters<ChannelEvents<Message>["connect"]>[0];
 
-// A generated channel class. None of them takes client-supplied params -- every
-// channel streams for the connection's own user -- so the app subscribes by
-// handing over the class and the payload type follows from the contract.
-type SubscribableChannel<T extends Message> = {
-  new (): Channel<Record<string, never>, T>;
+type ChannelParams = Record<string, string | number | boolean>;
+
+// A generated channel class. The app subscribes by handing over the class, and
+// the payload type follows from the contract. Most channels stream for the
+// connection's own user and take no params.
+//
+// anycable types a channel without params as `new (params?: undefined)` and one
+// with params as `new (params: P)`, which no single signature accepts both of.
+type SubscribableChannel<P extends ChannelParams, T extends Message> = {
+  new (...args: never[]): Channel<P, T>;
   readonly identifier: string;
 };
 
-export const useSubscription = <T extends Message>({
+type ChannelConstructor<P extends ChannelParams, T extends Message> = new (
+  params?: P,
+) => Channel<P, T>;
+
+export const useSubscription = <
+  T extends Message,
+  P extends ChannelParams = Record<string, never>,
+>({
   channel,
+  params,
   received,
   connected,
   disconnected,
   enabled,
 }: {
-  channel: SubscribableChannel<T>;
+  channel: SubscribableChannel<P, T>;
+  // Read on every subscribe, so a change of params resubscribes through
+  // `enabled` or a `subscribe()` of the caller's own.
+  params?: () => P;
   received?: (data: T) => void;
   connected?: (event: ConnectEvent) => void;
   disconnected?: () => void;
@@ -31,7 +47,7 @@ export const useSubscription = <T extends Message>({
 
   // Shallow: anycable looks its channels up by identity, so a reactive proxy
   // around one would never match the instance the cable holds.
-  const subscription = shallowRef<Channel<Record<string, never>, T>>();
+  const subscription = shallowRef<Channel<P, T>>();
 
   const unsubscribe = () => {
     if (!subscription.value) {
@@ -54,7 +70,9 @@ export const useSubscription = <T extends Message>({
     // A fresh instance per subscribe: a channel that has been disconnected
     // clears its receiver asynchronously, and one that is still attached is
     // returned unchanged by `subscribe`.
-    const instance = new channel();
+    const instance = new (channel as unknown as ChannelConstructor<P, T>)(
+      params?.(),
+    );
 
     instance.on("message", (data) => received?.(data));
 
