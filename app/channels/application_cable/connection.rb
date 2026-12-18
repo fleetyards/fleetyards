@@ -2,7 +2,7 @@
 
 module ApplicationCable
   class Connection < ActionCable::Connection::Base
-    identified_by :current_user, :current_admin_user
+    identified_by :current_user, :current_admin_user, :oauth_token
 
     # This connection's own handle in the presence set. Presence is per
     # connection rather than per user, and the handle is minted here rather
@@ -11,8 +11,13 @@ module ApplicationCable
     attr_reader :presence_token
 
     def connect
-      self.current_user = find_verified_user
-      self.current_admin_user = find_verified_admin_user
+      if bearer_token?
+        self.oauth_token = find_verified_token
+        self.current_user = User.find_by(id: oauth_token.resource_owner_id) || reject_unauthorized_connection
+      else
+        self.current_user = find_verified_user
+        self.current_admin_user = find_verified_admin_user
+      end
 
       @presence_token = SecureRandom.uuid
 
@@ -24,6 +29,22 @@ module ApplicationCable
     # expires on its own rather than waiting to be removed.
     def disconnect
       stop_presence
+    end
+
+    # Native clients such as the overlay have no session, only an access
+    # token. It is read from the handshake header alone: a query parameter
+    # would put the token in every access log. A bearer header makes the whole
+    # connection a token connection, even beside a session cookie, so it gets
+    # only what the token's scopes allow.
+    private def bearer_token?
+      request.authorization.to_s.match?(/\ABearer /i)
+    end
+
+    private def find_verified_token
+      token = Doorkeeper::OAuth::Token.authenticate(request, :from_bearer_authorization)
+      reject_unauthorized_connection unless token&.accessible?
+
+      token
     end
 
     protected def find_verified_user
