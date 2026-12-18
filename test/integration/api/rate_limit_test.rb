@@ -162,5 +162,6 @@ class Api::RateLimitTest < ActionDispatch::IntegrationTest
 
     post "/api/v1/hangar/game-sync", params: {channel: "live", sessions: []}, headers:, as: :json
     assert_response :too_many_requests
+    assert_includes 1..1.hour.to_i, Integer(response.headers["Retry-After"])
   end
 end
