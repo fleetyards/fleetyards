@@ -105,7 +105,14 @@ class ApplicationCable::ConnectionTest < ActionCable::Connection::TestCase
     assert_equal token, connection.oauth_token
   end
 
-  test "a token connection counts as present" do
+  test "a token without game:live does not count as present" do
+    connect headers: bearer(token_for(@user, scopes: "public profile:read"))
+
+    assert_not UserPresence.online?(@user.id)
+    assert_equal 0, Presence::BroadcastTransitionJob.jobs.size
+  end
+
+  test "a game:live token connection counts as present" do
     connect headers: bearer(token_for(@user))
 
     assert UserPresence.online?(@user.id)

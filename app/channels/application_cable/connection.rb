@@ -59,8 +59,11 @@ module ApplicationCable
     # to arrive within seconds of the app opening. The fan-out itself goes to
     # Sidekiq: it reads every fleet and friendship the user holds, and the cable
     # thread is the wrong place for that.
+    # A token counts only when its user agreed to share being in game; any
+    # other app holding a token must not mark them online.
     private def start_presence
       return if current_user.blank?
+      return if oauth_token && !oauth_token.includes_scope?("game:live")
       return unless UserPresence.connect(current_user.id, presence_token)
 
       begin
@@ -80,6 +83,7 @@ module ApplicationCable
     # a gap for anybody to see. The check runs once that tail has run out.
     private def stop_presence
       return if current_user.blank?
+      return if oauth_token && !oauth_token.includes_scope?("game:live")
 
       UserPresence.disconnect(current_user.id, presence_token)
 
