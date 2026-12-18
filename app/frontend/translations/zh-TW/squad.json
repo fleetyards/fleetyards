@@ -1,0 +1,105 @@
+{
+  "zh-TW": {
+    "squad": {
+      "title": "小隊",
+      "joinCode": "加入碼",
+      "memberCount": {
+        "one": "%{count} 名成員",
+        "other": "%{count} 名成員"
+      },
+      "live": "來自疊加層的即時資料",
+      "copyCode": "複製加入碼",
+      "leave": "離開小隊",
+      "start": {
+        "intro": "遊戲時與隊友分享生命值、氧氣、艦船和位置。Fleetyards 疊加層傳送你的狀態，此頁面顯示所有人的狀態。",
+        "createTitle": "新增小隊",
+        "createHint": "你會得到一個加入碼，交給其他人即可。",
+        "create": "建立小隊"
+      },
+      "join": {
+        "title": "加入小隊",
+        "another": "加入其他小隊",
+        "hint": "輸入小隊成員給你的加入碼。",
+        "label": "加入碼",
+        "placeholder": "加入碼",
+        "submit": "加入"
+      },
+      "sharing": {
+        "title": "你的分享",
+        "hint": "你在遊戲中時，Fleetyards 疊加層大約每秒傳送一次你的狀態，並決定分享哪些內容。關閉遊戲或離開小隊後分享即停止。不會儲存任何資料。"
+      },
+      "summary": {
+        "title": "小隊狀態",
+        "needHelp": "需要幫助",
+        "needHelpSub": "%{downed} 人倒地，%{dead} 人死亡",
+        "allUp": "所有人都安好",
+        "lowestHealth": "最低生命值",
+        "inShips": "在艦船中",
+        "sharing": "正在分享",
+        "of": "/ %{count}",
+        "withoutSignal": {
+          "one": "%{count} 人無訊號",
+          "other": "%{count} 人無訊號"
+        }
+      },
+      "incident": {
+        "downedAt": "%{username} 在 %{location} 倒地 · %{since}。",
+        "downed": "%{username} 倒地 · %{since}。",
+        "dead": "%{username} 已死亡 %{since}，尚未重生。"
+      },
+      "activity": {
+        "title": "動態",
+        "empty": "自你開啟此頁面以來沒有發生任何事。",
+        "created": "%{username} 建立了小隊",
+        "joined": "%{username} 加入了",
+        "left": "%{username} 離開了",
+        "downed": "%{username} 倒地了",
+        "downedAt": "%{username} 在 %{location} 倒地了",
+        "died": "%{username} 死亡了",
+        "revived": "%{username} 被救起",
+        "respawned": "%{username} 已重生",
+        "stopped": "%{username} 停止傳送"
+      },
+      "member": {
+        "lastKnown": "最後已知",
+        "downFor": "倒地 %{since}",
+        "deadFor": "死亡 %{since}",
+        "eva": "艙外",
+        "neverSeen": "尚無狀態",
+        "seenNow": "剛剛",
+        "seenSeconds": {
+          "one": "%{count} 秒前",
+          "other": "%{count} 秒前"
+        },
+        "seenMinutes": {
+          "one": "%{count} 分鐘前",
+          "other": "%{count} 分鐘前"
+        },
+        "states": {
+          "ok": "正常",
+          "downed": "倒地",
+          "dead": "死亡",
+          "unknown": "未知",
+          "noSignal": "無訊號"
+        },
+        "health": "生命值 %{value}",
+        "healthUnknown": "生命值 –",
+        "oxygen": "O₂：",
+        "pulse": "心率：",
+        "hull": "船體：",
+        "shields": "護盾：",
+        "ship": "艦船",
+        "onFoot": "步行",
+        "location": "位置"
+      },
+      "messages": {
+        "createFailed": "無法建立小隊。",
+        "unknownCode": "沒有小隊使用此代碼，可能已過期。",
+        "joinFailed": "加入小隊失敗。",
+        "leaveFailed": "離開小隊失敗。",
+        "copied": "已複製加入碼",
+        "copyFailed": "無法複製加入碼。"
+      }
+    }
+  }
+}

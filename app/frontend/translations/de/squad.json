@@ -1,0 +1,105 @@
+{
+  "de": {
+    "squad": {
+      "title": "Squad",
+      "joinCode": "Beitrittscode",
+      "memberCount": {
+        "one": "%{count} Mitglied",
+        "other": "%{count} Mitglieder"
+      },
+      "live": "Live aus dem Overlay",
+      "copyCode": "Beitrittscode kopieren",
+      "leave": "Squad verlassen",
+      "start": {
+        "intro": "Teile Gesundheit, Sauerstoff, Schiff und Standort mit deiner Gruppe, während du spielst. Das Fleetyards Overlay sendet deinen Status, diese Seite zeigt den aller anderen.",
+        "createTitle": "Neuer Squad",
+        "createHint": "Du bekommst einen Beitrittscode, den du den anderen gibst.",
+        "create": "Squad erstellen"
+      },
+      "join": {
+        "title": "Squad beitreten",
+        "another": "Anderem Squad beitreten",
+        "hint": "Gib den Code ein, den du von jemandem im Squad bekommen hast.",
+        "label": "Beitrittscode",
+        "placeholder": "Beitrittscode",
+        "submit": "Beitreten"
+      },
+      "sharing": {
+        "title": "Was du teilst",
+        "hint": "Das Fleetyards Overlay sendet deinen Status etwa einmal pro Sekunde, solange du im Spiel bist, und entscheidet, was es teilt. Das Teilen endet, wenn du das Spiel schließt oder den Squad verlässt. Nichts wird gespeichert."
+      },
+      "summary": {
+        "title": "Squad-Status",
+        "needHelp": "Brauchen Hilfe",
+        "needHelpSub": "%{downed} kampfunfähig, %{dead} tot",
+        "allUp": "Alle sind auf den Beinen",
+        "lowestHealth": "Niedrigste Gesundheit",
+        "inShips": "In Schiffen",
+        "sharing": "Teilen",
+        "of": "von %{count}",
+        "withoutSignal": {
+          "one": "%{count} ohne Signal",
+          "other": "%{count} ohne Signal"
+        }
+      },
+      "incident": {
+        "downedAt": "%{username} ist kampfunfähig bei %{location} · %{since}.",
+        "downed": "%{username} ist kampfunfähig · %{since}.",
+        "dead": "%{username} ist vor %{since} gestorben und noch nicht wieder erschienen."
+      },
+      "activity": {
+        "title": "Aktivität",
+        "empty": "Seit du diese Seite geöffnet hast, ist nichts passiert.",
+        "created": "%{username} hat den Squad erstellt",
+        "joined": "%{username} ist beigetreten",
+        "left": "%{username} hat den Squad verlassen",
+        "downed": "%{username} ist kampfunfähig",
+        "downedAt": "%{username} ist kampfunfähig bei %{location}",
+        "died": "%{username} ist gestorben",
+        "revived": "%{username} wurde wiederbelebt",
+        "respawned": "%{username} ist wieder erschienen",
+        "stopped": "%{username} sendet nicht mehr"
+      },
+      "member": {
+        "lastKnown": "zuletzt bekannt",
+        "downFor": "kampfunfähig %{since}",
+        "deadFor": "tot %{since}",
+        "eva": "EVA",
+        "neverSeen": "noch kein Status",
+        "seenNow": "jetzt",
+        "seenSeconds": {
+          "one": "vor %{count} s",
+          "other": "vor %{count} s"
+        },
+        "seenMinutes": {
+          "one": "vor %{count} min",
+          "other": "vor %{count} min"
+        },
+        "states": {
+          "ok": "OK",
+          "downed": "Kampfunfähig",
+          "dead": "Tot",
+          "unknown": "Unbekannt",
+          "noSignal": "Kein Signal"
+        },
+        "health": "Gesundheit %{value}",
+        "healthUnknown": "Gesundheit –",
+        "oxygen": "O₂:",
+        "pulse": "Puls:",
+        "hull": "Hülle:",
+        "shields": "Schilde:",
+        "ship": "Schiff",
+        "onFoot": "Zu Fuß",
+        "location": "Standort"
+      },
+      "messages": {
+        "createFailed": "Der Squad konnte nicht erstellt werden.",
+        "unknownCode": "Kein Squad hat diesen Code. Vielleicht ist er abgelaufen.",
+        "joinFailed": "Der Beitritt zum Squad ist fehlgeschlagen.",
+        "leaveFailed": "Das Verlassen des Squads ist fehlgeschlagen.",
+        "copied": "Beitrittscode kopiert",
+        "copyFailed": "Der Beitrittscode konnte nicht kopiert werden."
+      }
+    }
+  }
+}
