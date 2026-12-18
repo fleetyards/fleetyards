@@ -4,7 +4,7 @@ module Api
   module V1
     class SquadMembersController < ::Api::BaseController
       before_action :authenticate_user!, only: []
-      before_action -> { doorkeeper_authorize! "game:live" }, unless: :user_signed_in?
+      before_action -> { doorkeeper_authorize! "game:live" }, if: -> { doorkeeper_token.present? || !user_signed_in? }
 
       # A wrong code and an expired one get the same 404, so the answer says
       # nothing about which codes were ever handed out.

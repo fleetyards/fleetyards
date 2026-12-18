@@ -7,7 +7,7 @@ module Api
     # needs nothing new.
     class SquadsController < ::Api::BaseController
       before_action :authenticate_user!, only: []
-      before_action -> { doorkeeper_authorize! "game:live" }, unless: :user_signed_in?
+      before_action -> { doorkeeper_authorize! "game:live" }, if: -> { doorkeeper_token.present? || !user_signed_in? }
 
       def create
         authorize! to: :create?, with: ::SquadPolicy

@@ -217,4 +217,10 @@ class Api::V1::SquadsTest < ActionDispatch::IntegrationTest
 
     assert_nil Squad.find(squad.code)
   end
+
+  test "a session does not stand in for a bearer token's missing scope" do
+    sign_in @user
+
+    assert_api_response :post, 403, headers: headers(scopes: "public")
+  end
 end
