@@ -73,7 +73,8 @@ export const OAUTH_SCOPES: OauthScope[] = [
   {
     name: "game:live",
     label: "Share your live in-game status with squads you join",
-    description: "Join squads and send live vitals over the SquadStatusChannel.",
+    description:
+      "Join squads and send live vitals over the SquadStatusChannel.",
   },
   {
     name: "openid",
