@@ -71,6 +71,11 @@ export const OAUTH_SCOPES: OauthScope[] = [
     description: "Store and read back the contract the player tracks.",
   },
   {
+    name: "game:live",
+    label: "Share your live in-game status with squads you join",
+    description: "Join squads and send live vitals over the SquadStatusChannel.",
+  },
+  {
     name: "openid",
     label: "Authenticate your account",
     description: "Sign in with FleetYards.net: an ID token and /userinfo.",

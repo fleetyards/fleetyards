@@ -14,3 +14,4 @@ es:
       game:write: Escribir sesiones de juego y ubicaciones de naves
       game:wallet: Leer el saldo de aUEC del juego
       game:contract: Leer el contrato seguido del juego
+      game:live: Compartir tu estado en vivo del juego con los escuadrones a los que te unes

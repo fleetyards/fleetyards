@@ -14,3 +14,4 @@ zh-CN:
       game:write: 写入游戏会话和舰船位置
       game:wallet: 从游戏读取 aUEC 余额
       game:contract: 从游戏读取已追踪的合同
+      game:live: 与你加入的小队实时共享你的游戏内状态

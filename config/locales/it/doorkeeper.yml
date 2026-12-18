@@ -14,3 +14,4 @@ it:
       game:write: Scrivere sessioni di gioco e posizioni delle navi
       game:wallet: Leggere il saldo aUEC dal gioco
       game:contract: Leggere il contratto seguito dal gioco
+      game:live: Condividere il tuo stato di gioco in tempo reale con le squadre a cui ti unisci
