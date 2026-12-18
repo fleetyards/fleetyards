@@ -27,7 +27,7 @@ class Oauth::UserinfoTest < ActionDispatch::IntegrationTest
   test "GET /oauth/userinfo rejects a token without the openid scope" do
     get "/oauth/userinfo", headers: oauth_headers_for(create(:user), scopes: ["hangar"])
 
-    assert_response :unauthorized
+    assert_response :forbidden
   end
 
   # The base controller swap reaches every Doorkeeper metal endpoint, so the

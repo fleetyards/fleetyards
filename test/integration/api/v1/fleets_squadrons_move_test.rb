@@ -135,8 +135,8 @@ class Api::V1::FleetsSquadronsMoveTest < ActionDispatch::IntegrationTest
       body: {position: 0}
   end
 
-  test "PUT /fleets/:slug/squadrons/:slug/move returns 401 for a token with the wrong scope" do
-    assert_api_response :put, 401,
+  test "PUT /fleets/:slug/squadrons/:slug/move returns 403 for a token with the wrong scope" do
+    assert_api_response :put, 403,
       headers: oauth_headers_for(@admin, scopes: ["public"]),
       path_params: {fleetSlug: @fleet.slug, slug: @third.slug},
       body: {position: 0}

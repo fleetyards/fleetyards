@@ -34,6 +34,10 @@ class Api::V1::FleetsEventsTeamsShipsUpdateTest < ActionDispatch::IntegrationTes
       response(401, "unauthorized") do
         schema ::Shared::V1::Schemas::StandardError
       end
+
+      response(403, "forbidden") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
     end
 
     delete("Destroy event ship") do
@@ -51,6 +55,10 @@ class Api::V1::FleetsEventsTeamsShipsUpdateTest < ActionDispatch::IntegrationTes
       end
 
       response(401, "unauthorized") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
+
+      response(403, "forbidden") do
         schema ::Shared::V1::Schemas::StandardError
       end
     end
@@ -80,8 +88,8 @@ class Api::V1::FleetsEventsTeamsShipsUpdateTest < ActionDispatch::IntegrationTes
       body: {classification: "Industrial", description: "Hauling"}
   end
 
-  test "PUT /fleets/:slug/events/:slug/teams/:id/ships/:id returns 401 for OAuth token with wrong scope" do
-    assert_api_response :put, 401,
+  test "PUT /fleets/:slug/events/:slug/teams/:id/ships/:id returns 403 for OAuth token with wrong scope" do
+    assert_api_response :put, 403,
       path_params: {fleetSlug: @fleet.slug, fleetEventSlug: @fleet_event.slug, fleetEventTeamId: @team.id, id: @ship.id},
       headers: oauth_headers_for(@admin, scopes: ["public"]),
       body: {classification: "Industrial", description: "Hauling"}
@@ -108,8 +116,8 @@ class Api::V1::FleetsEventsTeamsShipsUpdateTest < ActionDispatch::IntegrationTes
       headers: oauth_headers_for(@admin, scopes: ["fleet", "fleet:write"])
   end
 
-  test "DELETE /fleets/:slug/events/:slug/teams/:id/ships/:id returns 401 for OAuth token with wrong scope" do
-    assert_api_response :delete, 401,
+  test "DELETE /fleets/:slug/events/:slug/teams/:id/ships/:id returns 403 for OAuth token with wrong scope" do
+    assert_api_response :delete, 403,
       path_params: {fleetSlug: @fleet.slug, fleetEventSlug: @fleet_event.slug, fleetEventTeamId: @team.id, id: @ship.id},
       headers: oauth_headers_for(@admin, scopes: ["public"])
   end

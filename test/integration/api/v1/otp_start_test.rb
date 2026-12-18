@@ -79,6 +79,6 @@ class Api::V1::OtpStartTest < ActionDispatch::IntegrationTest
 
     get "/api/v1/otp/qrcode", headers: oauth_headers_for(user, scopes: %w[public profile:read])
 
-    assert_response :unauthorized
+    assert_response :forbidden
   end
 end

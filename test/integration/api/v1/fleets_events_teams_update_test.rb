@@ -33,6 +33,10 @@ class Api::V1::FleetsEventsTeamsUpdateTest < ActionDispatch::IntegrationTest
       response(401, "unauthorized") do
         schema ::Shared::V1::Schemas::StandardError
       end
+
+      response(403, "forbidden") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
     end
 
     delete("Destroy event team") do
@@ -50,6 +54,10 @@ class Api::V1::FleetsEventsTeamsUpdateTest < ActionDispatch::IntegrationTest
       end
 
       response(401, "unauthorized") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
+
+      response(403, "forbidden") do
         schema ::Shared::V1::Schemas::StandardError
       end
     end
@@ -78,8 +86,8 @@ class Api::V1::FleetsEventsTeamsUpdateTest < ActionDispatch::IntegrationTest
       body: {title: "Renamed", description: "Updated"}
   end
 
-  test "PUT /fleets/:slug/events/:slug/teams/:id returns 401 for OAuth token with wrong scope" do
-    assert_api_response :put, 401,
+  test "PUT /fleets/:slug/events/:slug/teams/:id returns 403 for OAuth token with wrong scope" do
+    assert_api_response :put, 403,
       path_params: {fleetSlug: @fleet.slug, fleetEventSlug: @fleet_event.slug, id: @team.id},
       headers: oauth_headers_for(@admin, scopes: ["public"]),
       body: {title: "Renamed", description: "Updated"}
@@ -106,8 +114,8 @@ class Api::V1::FleetsEventsTeamsUpdateTest < ActionDispatch::IntegrationTest
       headers: oauth_headers_for(@admin, scopes: ["fleet", "fleet:write"])
   end
 
-  test "DELETE /fleets/:slug/events/:slug/teams/:id returns 401 for OAuth token with wrong scope" do
-    assert_api_response :delete, 401,
+  test "DELETE /fleets/:slug/events/:slug/teams/:id returns 403 for OAuth token with wrong scope" do
+    assert_api_response :delete, 403,
       path_params: {fleetSlug: @fleet.slug, fleetEventSlug: @fleet_event.slug, id: @team.id},
       headers: oauth_headers_for(@admin, scopes: ["public"])
   end

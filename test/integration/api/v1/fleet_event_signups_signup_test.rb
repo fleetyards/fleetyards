@@ -31,6 +31,10 @@ class Api::V1::FleetEventSignupsSignupTest < ActionDispatch::IntegrationTest
       response(401, "unauthorized") do
         schema ::Shared::V1::Schemas::StandardError
       end
+
+      response(403, "forbidden") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
     end
 
     patch("Update own signup") do
@@ -54,6 +58,10 @@ class Api::V1::FleetEventSignupsSignupTest < ActionDispatch::IntegrationTest
       response(401, "unauthorized") do
         schema ::Shared::V1::Schemas::StandardError
       end
+
+      response(403, "forbidden") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
     end
 
     delete("Withdraw own signup") do
@@ -71,6 +79,10 @@ class Api::V1::FleetEventSignupsSignupTest < ActionDispatch::IntegrationTest
       end
 
       response(401, "unauthorized") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
+
+      response(403, "forbidden") do
         schema ::Shared::V1::Schemas::StandardError
       end
     end
@@ -104,8 +116,8 @@ class Api::V1::FleetEventSignupsSignupTest < ActionDispatch::IntegrationTest
       body: {status: "confirmed", notes: "Ready"}
   end
 
-  test "POST /fleet-event-slots/:id/signup returns 401 for OAuth token with wrong scope" do
-    assert_api_response :post, 401,
+  test "POST /fleet-event-slots/:id/signup returns 403 for OAuth token with wrong scope" do
+    assert_api_response :post, 403,
       path_params: {id: @fleet_event_slot.id},
       headers: oauth_headers_for(@member, scopes: ["public"]),
       body: {status: "confirmed", notes: "Ready"}
@@ -171,11 +183,11 @@ class Api::V1::FleetEventSignupsSignupTest < ActionDispatch::IntegrationTest
       body: {status: "confirmed"}
   end
 
-  test "PATCH /fleet-event-slots/:id/signup returns 401 for OAuth token with wrong scope" do
+  test "PATCH /fleet-event-slots/:id/signup returns 403 for OAuth token with wrong scope" do
     membership = @fleet.fleet_memberships.find_by(user: @member)
     create(:fleet_event_signup, fleet_event_slot: @fleet_event_slot, fleet_membership: membership, status: "pending")
 
-    assert_api_response :patch, 401,
+    assert_api_response :patch, 403,
       path_params: {id: @fleet_event_slot.id},
       headers: oauth_headers_for(@member, scopes: ["public"]),
       body: {status: "confirmed"}
@@ -207,11 +219,11 @@ class Api::V1::FleetEventSignupsSignupTest < ActionDispatch::IntegrationTest
       headers: oauth_headers_for(@member, scopes: ["fleet", "fleet:write"])
   end
 
-  test "DELETE /fleet-event-slots/:id/signup returns 401 for OAuth token with wrong scope" do
+  test "DELETE /fleet-event-slots/:id/signup returns 403 for OAuth token with wrong scope" do
     membership = @fleet.fleet_memberships.find_by(user: @member)
     create(:fleet_event_signup, fleet_event_slot: @fleet_event_slot, fleet_membership: membership, status: "confirmed")
 
-    assert_api_response :delete, 401,
+    assert_api_response :delete, 403,
       path_params: {id: @fleet_event_slot.id},
       headers: oauth_headers_for(@member, scopes: ["public"])
   end

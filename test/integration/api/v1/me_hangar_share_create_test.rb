@@ -26,6 +26,10 @@ class Api::V1::MeHangarShareCreateTest < ActionDispatch::IntegrationTest
       response(401, "unauthorized") do
         schema ::Shared::V1::Schemas::StandardError
       end
+
+      response(403, "forbidden") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
     end
 
     delete("Delete hangar share link") do
@@ -43,6 +47,10 @@ class Api::V1::MeHangarShareCreateTest < ActionDispatch::IntegrationTest
       end
 
       response(401, "unauthorized") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
+
+      response(403, "forbidden") do
         schema ::Shared::V1::Schemas::StandardError
       end
     end
@@ -76,8 +84,8 @@ class Api::V1::MeHangarShareCreateTest < ActionDispatch::IntegrationTest
       headers: oauth_headers_for(@account, scopes: ["user", "user:write"])
   end
 
-  test "POST /me/hangar/share returns 401 for OAuth token with wrong scope" do
-    assert_api_response :post, 401,
+  test "POST /me/hangar/share returns 403 for OAuth token with wrong scope" do
+    assert_api_response :post, 403,
       headers: oauth_headers_for(@account, scopes: ["public"])
   end
 
@@ -101,10 +109,10 @@ class Api::V1::MeHangarShareCreateTest < ActionDispatch::IntegrationTest
       headers: oauth_headers_for(@account, scopes: ["user", "user:write"])
   end
 
-  test "DELETE /me/hangar/share returns 401 for OAuth token with wrong scope" do
+  test "DELETE /me/hangar/share returns 403 for OAuth token with wrong scope" do
     @account.ensure_hangar_share_token!
 
-    assert_api_response :delete, 401,
+    assert_api_response :delete, 403,
       headers: oauth_headers_for(@account, scopes: ["public"])
 
     assert @account.reload.hangar_share_token.present?

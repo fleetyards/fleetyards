@@ -342,7 +342,7 @@ class Api::V1::FleetchartLayoutsTest < ActionDispatch::IntegrationTest
   test "a token without the hangar scope is refused" do
     get "/api/v1/hangar/fleetchart-layouts", headers: oauth_headers_for(@user, scopes: "fleet")
 
-    assert_response :unauthorized
+    assert_response :forbidden
   end
 
   test "signed out gets a 401" do

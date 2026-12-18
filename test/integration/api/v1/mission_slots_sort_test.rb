@@ -29,6 +29,10 @@ class Api::V1::MissionSlotsSortTest < ActionDispatch::IntegrationTest
       response(401, "unauthorized") do
         schema ::Shared::V1::Schemas::StandardError
       end
+
+      response(403, "forbidden") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
     end
   end
 
@@ -58,8 +62,8 @@ class Api::V1::MissionSlotsSortTest < ActionDispatch::IntegrationTest
       body: {slottableType: "MissionTeam", slottableId: @team.id, sorting: @slots.reverse.map(&:id)}
   end
 
-  test "PUT /mission-slots/sort returns 401 for OAuth token with wrong scope" do
-    assert_api_response :put, 401,
+  test "PUT /mission-slots/sort returns 403 for OAuth token with wrong scope" do
+    assert_api_response :put, 403,
       headers: oauth_headers_for(@admin, scopes: ["public"]),
       body: {slottableType: "MissionTeam", slottableId: @team.id, sorting: @slots.reverse.map(&:id)}
   end

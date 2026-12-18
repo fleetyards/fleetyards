@@ -33,6 +33,10 @@ class Api::V1::FleetsEventsTeamsShipsCreateTest < ActionDispatch::IntegrationTes
       response(401, "unauthorized") do
         schema ::Shared::V1::Schemas::StandardError
       end
+
+      response(403, "forbidden") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
     end
   end
 
@@ -59,8 +63,8 @@ class Api::V1::FleetsEventsTeamsShipsCreateTest < ActionDispatch::IntegrationTes
       body: {classification: "Combat", minSize: "small"}
   end
 
-  test "POST /fleets/:slug/events/:slug/teams/:id/ships returns 401 for OAuth token with wrong scope" do
-    assert_api_response :post, 401,
+  test "POST /fleets/:slug/events/:slug/teams/:id/ships returns 403 for OAuth token with wrong scope" do
+    assert_api_response :post, 403,
       path_params: {fleetSlug: @fleet.slug, fleetEventSlug: @fleet_event.slug, fleetEventTeamId: @team.id},
       headers: oauth_headers_for(@admin, scopes: ["public"]),
       body: {classification: "Combat", minSize: "small"}

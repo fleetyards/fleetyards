@@ -117,6 +117,6 @@ class Api::V1::FleetsInviteUrlsUseTest < ActionDispatch::IntegrationTest
   test "POST /fleets/use-invite refuses a token without fleet:write" do
     post "/api/v1/fleets/use-invite", params: {token: @invite_url.token}, headers: oauth_headers_for(@author, scopes: %w[public profile:read]), as: :json
 
-    assert_response :unauthorized
+    assert_response :forbidden
   end
 end

@@ -28,6 +28,10 @@ class Api::V1::HangarGameSyncTest < ActionDispatch::IntegrationTest
       response(401, "unauthorized") do
         schema ::Shared::V1::Schemas::StandardError
       end
+
+      response(403, "insufficient scope") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
     end
 
     delete("Remove everything synced from the game") do
@@ -42,6 +46,10 @@ class Api::V1::HangarGameSyncTest < ActionDispatch::IntegrationTest
       response(204, "successful")
 
       response(401, "unauthorized") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
+
+      response(403, "insufficient scope") do
         schema ::Shared::V1::Schemas::StandardError
       end
     end
@@ -131,10 +139,18 @@ class Api::V1::HangarGameSyncTest < ActionDispatch::IntegrationTest
     assert_nil @user.reload.game_state.contract
   end
 
-  test "POST is refused without the game:write scope" do
-    assert_api_response :post, 401, body: {channel: "live"}, headers: headers("hangar hangar:write") do
+  test "POST without the game:write scope is forbidden, not unauthorized" do
+    assert_api_response :post, 403, body: {channel: "live"}, headers: headers("hangar hangar:write") do
+      assert_equal "insufficient_scope", parsed_body["code"]
       assert_includes parsed_body["message"], "game:write"
+      assert_includes response.headers["WWW-Authenticate"], %(error="insufficient_scope")
     end
+  end
+
+  test "POST with a revoked token is unauthorized" do
+    token = create(:oauth_access_token, resource_owner_id: @user.id, scopes: "game:write", revoked_at: 1.minute.ago)
+
+    assert_api_response :post, 401, body: {channel: "live"}, headers: {"Authorization" => "Bearer #{token.token}"}
   end
 
   test "POST is refused for a browser session" do

@@ -26,6 +26,10 @@ class Api::V1::MeCalendarSubscriptionCreateTest < ActionDispatch::IntegrationTes
       response(401, "unauthorized") do
         schema ::Shared::V1::Schemas::StandardError
       end
+
+      response(403, "forbidden") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
     end
 
     delete("Disable personal calendar subscription") do
@@ -43,6 +47,10 @@ class Api::V1::MeCalendarSubscriptionCreateTest < ActionDispatch::IntegrationTes
       end
 
       response(401, "unauthorized") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
+
+      response(403, "forbidden") do
         schema ::Shared::V1::Schemas::StandardError
       end
     end
@@ -68,8 +76,8 @@ class Api::V1::MeCalendarSubscriptionCreateTest < ActionDispatch::IntegrationTes
       headers: oauth_headers_for(@account, scopes: ["user", "user:write"])
   end
 
-  test "POST /me/calendar/subscription returns 401 for OAuth token with wrong scope" do
-    assert_api_response :post, 401,
+  test "POST /me/calendar/subscription returns 403 for OAuth token with wrong scope" do
+    assert_api_response :post, 403,
       headers: oauth_headers_for(@account, scopes: ["public"])
   end
 
@@ -93,10 +101,10 @@ class Api::V1::MeCalendarSubscriptionCreateTest < ActionDispatch::IntegrationTes
       headers: oauth_headers_for(@account, scopes: ["user", "user:write"])
   end
 
-  test "DELETE /me/calendar/subscription returns 401 for OAuth token with wrong scope" do
+  test "DELETE /me/calendar/subscription returns 403 for OAuth token with wrong scope" do
     @account.ensure_calendar_feed_token!
 
-    assert_api_response :delete, 401,
+    assert_api_response :delete, 403,
       headers: oauth_headers_for(@account, scopes: ["public"])
   end
 

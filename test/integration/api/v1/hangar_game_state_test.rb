@@ -26,6 +26,10 @@ class Api::V1::HangarGameStateTest < ActionDispatch::IntegrationTest
       response(401, "unauthorized") do
         schema ::Shared::V1::Schemas::StandardError
       end
+
+      response(403, "forbidden") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
     end
   end
 
@@ -61,7 +65,7 @@ class Api::V1::HangarGameStateTest < ActionDispatch::IntegrationTest
   end
 
   test "GET is refused to a client with hangar access alone" do
-    assert_api_response :get, 401, headers: oauth_headers_for(@user, scopes: "hangar hangar:read")
+    assert_api_response :get, 403, headers: oauth_headers_for(@user, scopes: "hangar hangar:read")
   end
 
   test "GET needs a user" do
