@@ -49,6 +49,7 @@ const mountMenu = async (props: Record<string, unknown> = {}) => {
       "home",
       "notifications",
       "friends",
+      "squad",
       "cart",
       "settings",
       "login",
@@ -141,6 +142,7 @@ describe("AccountMenu", () => {
     for (const id of [
       "nav-notifications",
       "nav-friends",
+      "nav-squad",
       "cart-nav",
       "nav-settings",
       "nav-logout",

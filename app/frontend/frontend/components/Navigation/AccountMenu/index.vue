@@ -153,6 +153,13 @@ const logout = () => {
       data-test="nav-friends"
     />
     <NavMenuItem
+      :to="{ name: 'squad' }"
+      :label="t('nav.squad')"
+      icon="fa-light fa-heart-pulse"
+      :active="route.name === 'squad'"
+      data-test="nav-squad"
+    />
+    <NavMenuItem
       :to="{ name: 'cart' }"
       :label="t('nav.cart')"
       icon="fa-light fa-cart-shopping"
