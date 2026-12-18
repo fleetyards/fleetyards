@@ -164,4 +164,18 @@ class Api::RateLimitTest < ActionDispatch::IntegrationTest
     assert_response :too_many_requests
     assert_includes 1..1.hour.to_i, Integer(response.headers["Retry-After"])
   end
+
+  test "joining squads is throttled per user, not per OAuth client" do
+    Rack::Attack.throttles["squad-join"].stubs(:limit).returns(1)
+    Rack::Attack.throttles["api"].stubs(:limit).returns(100)
+    user = create(:user)
+    first_client = oauth_headers_for(user, scopes: "game:live")
+    second_client = {"Authorization" => "Bearer #{create(:oauth_access_token, resource_owner_id: user.id, scopes: "game:live").token}"}
+
+    post "/api/v1/squads/ZZZZZZ/members", headers: first_client, as: :json
+    assert_response :not_found
+
+    post "/api/v1/squads/ZZZZZZ/members", headers: second_client, as: :json
+    assert_response :too_many_requests
+  end
 end
