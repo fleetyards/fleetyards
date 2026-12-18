@@ -13,7 +13,7 @@ module Cable
           type: :object,
           properties: {
             action: {type: :string, enum: %w[publish]},
-            status: ::V1::Schemas::Squads::SquadStatus
+            status: ::V1::Schemas::Squads::SquadMemberStatus
           },
           additionalProperties: false,
           required: %w[action status]

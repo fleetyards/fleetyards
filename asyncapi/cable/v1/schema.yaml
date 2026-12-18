@@ -5684,21 +5684,7 @@ components:
       - name
       - slug
       - location
-    SquadMembershipMessage:
-      type: object
-      properties:
-        type:
-          type: string
-          enum:
-          - joined
-          - left
-        user:
-          "$ref": "#/components/schemas/UserRefWithAvatar"
-      additionalProperties: false
-      required:
-      - type
-      - user
-    SquadStatus:
+    SquadMemberStatus:
       type: object
       properties:
         condition:
@@ -5796,6 +5782,20 @@ components:
       additionalProperties: false
       required:
       - condition
+    SquadMembershipMessage:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+          - joined
+          - left
+        user:
+          "$ref": "#/components/schemas/UserRefWithAvatar"
+      additionalProperties: false
+      required:
+      - type
+      - user
     SquadStatusMessage:
       type: object
       properties:
@@ -5806,7 +5806,7 @@ components:
         user:
           "$ref": "#/components/schemas/UserRefWithAvatar"
         status:
-          "$ref": "#/components/schemas/SquadStatus"
+          "$ref": "#/components/schemas/SquadMemberStatus"
         at:
           type: string
           format: date-time
@@ -5824,7 +5824,7 @@ components:
           enum:
           - publish
         status:
-          "$ref": "#/components/schemas/SquadStatus"
+          "$ref": "#/components/schemas/SquadMemberStatus"
       additionalProperties: false
       required:
       - action

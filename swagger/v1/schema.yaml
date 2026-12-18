@@ -59861,7 +59861,7 @@ components:
           "$ref": "#/components/schemas/UserRefWithAvatar"
         status:
           anyOf:
-          - "$ref": "#/components/schemas/SquadStatus"
+          - "$ref": "#/components/schemas/SquadMemberStatus"
           - type: 'null'
           description: Null once the member has sent nothing for a while
         at:
@@ -59875,7 +59875,7 @@ components:
       - status
       - at
       title: SquadMember
-    SquadStatus:
+    SquadMemberStatus:
       type: object
       properties:
         condition:
@@ -59973,7 +59973,7 @@ components:
       additionalProperties: false
       required:
       - condition
-      title: SquadStatus
+      title: SquadMemberStatus
     StandardError:
       type: object
       properties:

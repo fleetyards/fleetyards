@@ -11,7 +11,7 @@ module V1
           properties: {
             user: ::V1::Schemas::UserRefWithAvatar,
             status: {
-              anyOf: [::V1::Schemas::Squads::SquadStatus, {type: :null}],
+              anyOf: [::V1::Schemas::Squads::SquadMemberStatus, {type: :null}],
               description: "Null once the member has sent nothing for a while"
             },
             at: {type: [:string, :null], format: "date-time"}

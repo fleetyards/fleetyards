@@ -13,7 +13,7 @@ module Cable
           properties: {
             type: {type: :string, enum: %w[status]},
             user: ::V1::Schemas::UserRefWithAvatar,
-            status: ::V1::Schemas::Squads::SquadStatus,
+            status: ::V1::Schemas::Squads::SquadMemberStatus,
             at: {type: :string, format: "date-time"}
           },
           additionalProperties: false,

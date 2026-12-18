@@ -5,7 +5,7 @@ module V1
     module Squads
       # One member's vitals as the overlay reads them from the game. Every
       # field is rebuilt and clamped by the server before it is shared.
-      class SquadStatus
+      class SquadMemberStatus
         include OpenapiRuby::Components::Base
 
         GAUGE = {
