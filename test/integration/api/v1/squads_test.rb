@@ -35,6 +35,25 @@ class Api::V1::SquadsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  api_path "/squads/current" do
+    get("The squad the user is in") do
+      operationId "currentSquad"
+      tags "Squads"
+      produces "application/json"
+      security SECURITY
+
+      response(200, "successful") do
+        schema ::V1::Schemas::Squads::Squad
+      end
+
+      response(204, "not in a squad")
+
+      response(401, "unauthorized") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
+    end
+  end
+
   api_path "/squads/{code}" do
     get("A squad the user is in, with every member's latest status") do
       operationId "squad"
@@ -188,6 +207,37 @@ class Api::V1::SquadsTest < ActionDispatch::IntegrationTest
       assert_equal 8, member["status"]["health"]["current"]
       assert_predicate member["at"], :present?
     end
+  end
+
+  test "GET current finds the squad the user is in" do
+    squad = Squad.create!(@other)
+    Squad.join(squad.code, @user)
+
+    assert_api_response :get, 200, headers: headers do
+      assert_equal squad.code, parsed_body["code"]
+    end
+  end
+
+  test "GET current answers 204 outside any squad" do
+    assert_api_response :get, 204, headers: headers
+  end
+
+  test "GET current answers 204 once the squad has gone" do
+    squad = Squad.create!(@user)
+    Squad.redis.del(squad.squad_key)
+
+    assert_api_response :get, 204, headers: headers
+  end
+
+  test "GET current works from a browser session" do
+    sign_in @user
+    Squad.create!(@user)
+
+    assert_api_response :get, 200
+  end
+
+  test "GET current needs a user" do
+    assert_api_response :get, 401
   end
 
   test "GET is refused to someone outside the squad as if it did not exist" do
