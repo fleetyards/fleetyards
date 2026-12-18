@@ -223,4 +223,13 @@ class Api::V1::SquadsTest < ActionDispatch::IntegrationTest
 
     assert_api_response :post, 403, headers: headers(scopes: "public")
   end
+
+  test "joining a squad that vanished after the lookup adds nobody" do
+    squad = Squad.create!(@other)
+    Squad.leave(@other)
+
+    assert_not squad.add(@user)
+    assert_empty squad.member_ids
+    assert_nil Squad.current_code(@user.id)
+  end
 end

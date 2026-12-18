@@ -43,9 +43,10 @@ class Squad
       squad = find(code)
       return if squad.nil?
 
-      current = current_code(user.id)
-      leave(user) if current.present? && current != squad.code
-      squad.add(user)
+      previous = current_code(user.id)
+      return unless squad.add(user)
+
+      new(previous).remove(user) if previous.present? && previous != squad.code
       squad
     end
 
@@ -159,19 +160,37 @@ class Squad
     "squad:#{code}"
   end
 
+  # Checked and added in one step, so a join racing the last member's leave
+  # cannot recreate the member set of a squad that is already gone. False when
+  # the squad no longer exists.
+  ADD_SCRIPT = <<~LUA
+    if redis.call("EXISTS", KEYS[1]) == 0 then return -1 end
+    local added = redis.call("SADD", KEYS[2], ARGV[1])
+    redis.call("EXPIRE", KEYS[1], ARGV[2])
+    redis.call("EXPIRE", KEYS[2], ARGV[2])
+    return added
+  LUA
+
+  REMOVE_SCRIPT = <<~LUA
+    local removed = redis.call("SREM", KEYS[2], ARGV[1])
+    if redis.call("SCARD", KEYS[2]) == 0 then redis.call("DEL", KEYS[1], KEYS[2]) end
+    return removed
+  LUA
+
   def add(user)
-    added = redis.sadd?(members_key, user.id)
+    added = redis.eval(ADD_SCRIPT, keys: [squad_key, members_key], argv: [user.id, TTL])
+    return false if added == -1
+
     touch(user.id)
-    broadcast(type: "joined", user: self.class.user_payload(user)) if added
+    broadcast(type: "joined", user: self.class.user_payload(user)) if added == 1
+    true
   end
 
   def remove(user)
-    removed = redis.srem?(members_key, user.id)
+    removed = redis.eval(REMOVE_SCRIPT, keys: [squad_key, members_key], argv: [user.id])
     redis.del(status_key(user.id))
     redis.del(self.class.user_key(user.id)) if self.class.current_code(user.id) == code
-    broadcast(type: "left", user: self.class.user_payload(user)) if removed
-
-    redis.del(squad_key, members_key) if redis.scard(members_key).zero?
+    broadcast(type: "left", user: self.class.user_payload(user)) if removed == 1
   end
 
   def publish_status(user_id, user_payload, status)
