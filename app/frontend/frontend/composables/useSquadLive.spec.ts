@@ -122,6 +122,16 @@ describe("useSquadLive", () => {
     );
   });
 
+  it("measures staleness by when a status arrived, not the server's clock", () => {
+    const { receive, tick, events, members } = setup();
+
+    receive({ ...statusMessage("ok"), at: "2026-12-18T21:37:30Z" });
+    tick();
+
+    expect(members.value[1].at?.toISOString()).toBe("2026-12-18T21:38:00.000Z");
+    expect(events.value.some(({ kind }) => kind === "stopped")).toBe(false);
+  });
+
   it("keeps a quiet member's last status across a refetch of the same squad", async () => {
     const { receive, source, members } = setup();
 

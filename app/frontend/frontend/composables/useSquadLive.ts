@@ -165,11 +165,9 @@ export const useSquadLive = (
 
       stale.delete(user.id);
 
-      const updated = {
-        user,
-        status: message.status,
-        at: new Date(message.at),
-      };
+      // Received rather than sent time: staleness is measured against this
+      // browser's clock, which need not agree with the server's.
+      const updated = { user, status: message.status, at };
 
       members.value = known
         ? members.value.map((member) =>
