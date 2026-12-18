@@ -26,6 +26,10 @@ class Api::V1::MeHangarShareShowTest < ActionDispatch::IntegrationTest
       response(401, "unauthorized") do
         schema ::Shared::V1::Schemas::StandardError
       end
+
+      response(403, "forbidden") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
     end
   end
 
@@ -58,8 +62,8 @@ class Api::V1::MeHangarShareShowTest < ActionDispatch::IntegrationTest
       headers: oauth_headers_for(@account, scopes: ["user", "user:read"])
   end
 
-  test "GET /me/hangar/share returns 401 for OAuth token with wrong scope" do
-    assert_api_response :get, 401,
+  test "GET /me/hangar/share returns 403 for OAuth token with wrong scope" do
+    assert_api_response :get, 403,
       headers: oauth_headers_for(@account, scopes: ["public"])
   end
 

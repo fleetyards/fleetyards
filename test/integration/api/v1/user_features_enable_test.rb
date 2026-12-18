@@ -55,10 +55,10 @@ class Api::V1::UserFeaturesEnableTest < ActionDispatch::IntegrationTest
       headers: {"Authorization" => "Bearer #{token.token}"}
   end
 
-  test "PUT /user-features/:id/enable returns 401 with wrong-scope OAuth token" do
+  test "PUT /user-features/:id/enable returns 403 with wrong-scope OAuth token" do
     token = create(:oauth_access_token, resource_owner_id: @user.id, scopes: ["public"])
 
-    assert_api_response :put, 401,
+    assert_api_response :put, 403,
       path_params: {id: "TestFeature"},
       headers: {"Authorization" => "Bearer #{token.token}"}
   end

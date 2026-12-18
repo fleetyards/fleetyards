@@ -37,6 +37,10 @@ class Api::V1::FleetsEventsSyncToDiscordTest < ActionDispatch::IntegrationTest
       response(401, "unauthorized") do
         schema ::Shared::V1::Schemas::StandardError
       end
+
+      response(403, "forbidden") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
     end
   end
 
@@ -125,10 +129,10 @@ class Api::V1::FleetsEventsSyncToDiscordTest < ActionDispatch::IntegrationTest
       headers: oauth_headers_for(@admin, scopes: ["fleet", "fleet:write"])
   end
 
-  test "POST /fleets/:slug/events/:slug/sync-to-discord returns 401 for OAuth token with wrong scope" do
+  test "POST /fleets/:slug/events/:slug/sync-to-discord returns 403 for OAuth token with wrong scope" do
     fleet_event = create(:fleet_event, :open, fleet: @fleet, created_by: @admin)
 
-    assert_api_response :post, 401,
+    assert_api_response :post, 403,
       path_params: {fleetSlug: @fleet.slug, slug: fleet_event.slug},
       headers: oauth_headers_for(@admin, scopes: ["public"])
   end

@@ -75,6 +75,6 @@ class Api::V1::FleetsCreateTest < ActionDispatch::IntegrationTest
   test "POST /fleets refuses a token without fleet:write" do
     post "/api/v1/fleets", params: {fid: "STARFLEET", name: "Starfleet"}, headers: oauth_headers_for(@user, scopes: %w[public profile:read]), as: :json
 
-    assert_response :unauthorized
+    assert_response :forbidden
   end
 end

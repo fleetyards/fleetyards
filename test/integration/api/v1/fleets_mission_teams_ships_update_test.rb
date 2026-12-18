@@ -34,6 +34,10 @@ class Api::V1::FleetsMissionTeamsShipsUpdateTest < ActionDispatch::IntegrationTe
       response(401, "unauthorized") do
         schema ::Shared::V1::Schemas::StandardError
       end
+
+      response(403, "forbidden") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
     end
   end
 
@@ -63,8 +67,8 @@ class Api::V1::FleetsMissionTeamsShipsUpdateTest < ActionDispatch::IntegrationTe
       body: {description: "Updated description"}
   end
 
-  test "PUT /fleets/:slug/missions/:slug/teams/:id/ships/:id returns 401 for OAuth token with wrong scope" do
-    assert_api_response :put, 401,
+  test "PUT /fleets/:slug/missions/:slug/teams/:id/ships/:id returns 403 for OAuth token with wrong scope" do
+    assert_api_response :put, 403,
       path_params: {fleetSlug: @fleet.slug, missionSlug: @mission.slug, missionTeamId: @team.id, id: @ship.id},
       headers: oauth_headers_for(@admin, scopes: ["public"]),
       body: {description: "Updated description"}

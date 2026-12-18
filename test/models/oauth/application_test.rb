@@ -216,12 +216,35 @@ module Oauth
       assert_equal Oauth::Application::OVERLAY_UID, application.uid
     end
 
-    test "ensure_overlay! leaves an existing overlay application alone" do
+    test "ensure_overlay! reuses an existing overlay application" do
       first = Oauth::Application.ensure_overlay!
 
       assert_no_difference -> { Oauth::Application.count } do
         assert_equal first, Oauth::Application.ensure_overlay!
       end
+    end
+
+    test "ensure_overlay! moves an approved overlay to the current scopes and keeps it approved" do
+      application = Oauth::Application.ensure_overlay!
+      application.update_columns(scopes: "public game:write", redirect_uri: "http://127.0.0.1/old")
+      approved_at = application.reload.approved_at
+
+      Oauth::Application.ensure_overlay!
+
+      application.reload
+      assert_equal Oauth::Application::OVERLAY_SCOPES, application.scopes.to_s
+      assert_equal Oauth::Application::OVERLAY_REDIRECT_URI, application.redirect_uri
+      assert_predicate application, :approved?
+      assert_equal approved_at, application.approved_at
+      assert_predicate application, :usable_as_client?
+    end
+
+    test "editing the overlay outside ensure_overlay! still returns it to review" do
+      application = Oauth::Application.ensure_overlay!
+
+      application.update!(redirect_uri: "https://somewhere-else.example.com/callback")
+
+      assert_predicate application.reload, :pending?
     end
 
     test "an application somebody registers still needs an owner" do

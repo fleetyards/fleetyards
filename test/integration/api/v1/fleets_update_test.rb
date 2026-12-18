@@ -134,8 +134,8 @@ class Api::V1::FleetsUpdateTest < ActionDispatch::IntegrationTest
       body: {discord: "https://discord.gg/1234567890"}
   end
 
-  test "PUT /fleets/:slug returns 401 for OAuth token with wrong scope" do
-    assert_api_response :put, 401,
+  test "PUT /fleets/:slug returns 403 for OAuth token with wrong scope" do
+    assert_api_response :put, 403,
       path_params: {slug: @fleet.slug},
       headers: oauth_headers_for(@admin, scopes: ["public"]),
       body: {discord: "x"}

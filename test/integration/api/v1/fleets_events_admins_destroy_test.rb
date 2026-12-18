@@ -29,6 +29,10 @@ class Api::V1::FleetsEventsAdminsDestroyTest < ActionDispatch::IntegrationTest
       response(401, "unauthorized") do
         schema ::Shared::V1::Schemas::StandardError
       end
+
+      response(403, "forbidden") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
     end
   end
 
@@ -56,8 +60,8 @@ class Api::V1::FleetsEventsAdminsDestroyTest < ActionDispatch::IntegrationTest
       headers: oauth_headers_for(@admin, scopes: ["fleet", "fleet:write"])
   end
 
-  test "DELETE /fleets/:slug/events/:slug/admins/:id returns 401 for OAuth token with wrong scope" do
-    assert_api_response :delete, 401,
+  test "DELETE /fleets/:slug/events/:slug/admins/:id returns 403 for OAuth token with wrong scope" do
+    assert_api_response :delete, 403,
       path_params: {fleetSlug: @fleet.slug, slug: @fleet_event.slug, id: @granted.id},
       headers: oauth_headers_for(@admin, scopes: ["public"])
   end

@@ -26,12 +26,12 @@ const statuses: StatusRow[] = [
   {
     status: "401",
     meaning: "Unauthorized",
-    what: "No token, one that is unknown, expired or revoked, or one without a scope the endpoint accepts. Refresh the token, or ask the user to authorize again with the scopes named in the message.",
+    what: "No token, or one that is unknown, expired or revoked. Refresh the token, or ask the user to authorize again.",
   },
   {
     status: "403",
     meaning: "Forbidden",
-    what: "The caller is known, but the user has no right to this record or action.",
+    what: "The token lacks a scope the endpoint accepts (code insufficient_scope, with a WWW-Authenticate header naming the error), or the user has no right to this record or action. A refresh does not add a scope: ask the user to authorize again with the scopes named in the message.",
   },
   {
     status: "404",

@@ -26,6 +26,10 @@ class Api::V1::NotificationPreferencesTest < ActionDispatch::IntegrationTest
       response(401, "unauthorized") do
         schema ::Shared::V1::Schemas::StandardError
       end
+
+      response(403, "forbidden") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
     end
   end
 
@@ -53,6 +57,10 @@ class Api::V1::NotificationPreferencesTest < ActionDispatch::IntegrationTest
       response(404, "not found for invalid type")
 
       response(401, "unauthorized with wrong scope token") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
+
+      response(403, "forbidden") do
         schema ::Shared::V1::Schemas::StandardError
       end
     end
@@ -83,10 +91,10 @@ class Api::V1::NotificationPreferencesTest < ActionDispatch::IntegrationTest
     assert_api_response :get, 200, headers: {"Authorization" => "Bearer #{token.token}"}
   end
 
-  test "GET /notification-preferences returns 401 with wrong-scope OAuth token" do
+  test "GET /notification-preferences returns 403 with wrong-scope OAuth token" do
     token = create(:oauth_access_token, resource_owner_id: @user.id, scopes: ["public"])
 
-    assert_api_response :get, 401, headers: {"Authorization" => "Bearer #{token.token}"}
+    assert_api_response :get, 403, headers: {"Authorization" => "Bearer #{token.token}"}
   end
 
   test "GET /notification-preferences returns 401 when not signed in" do
@@ -118,10 +126,10 @@ class Api::V1::NotificationPreferencesTest < ActionDispatch::IntegrationTest
     assert_api_response :put, 404, path_params: {id: "invalid_type"}, body: {app: false}
   end
 
-  test "PUT /notification-preferences/:id returns 401 with wrong-scope OAuth token" do
+  test "PUT /notification-preferences/:id returns 403 with wrong-scope OAuth token" do
     token = create(:oauth_access_token, resource_owner_id: @user.id, scopes: ["public"])
 
-    assert_api_response :put, 401,
+    assert_api_response :put, 403,
       path_params: {id: "hangar_sync_finished"},
       body: {app: false},
       headers: {"Authorization" => "Bearer #{token.token}"}

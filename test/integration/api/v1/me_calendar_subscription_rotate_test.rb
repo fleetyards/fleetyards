@@ -26,6 +26,10 @@ class Api::V1::MeCalendarSubscriptionRotateTest < ActionDispatch::IntegrationTes
       response(401, "unauthorized") do
         schema ::Shared::V1::Schemas::StandardError
       end
+
+      response(403, "forbidden") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
     end
   end
 
@@ -53,8 +57,8 @@ class Api::V1::MeCalendarSubscriptionRotateTest < ActionDispatch::IntegrationTes
       headers: oauth_headers_for(@account, scopes: ["user", "user:write"])
   end
 
-  test "POST /me/calendar/subscription/rotate returns 401 for OAuth token with wrong scope" do
-    assert_api_response :post, 401,
+  test "POST /me/calendar/subscription/rotate returns 403 for OAuth token with wrong scope" do
+    assert_api_response :post, 403,
       headers: oauth_headers_for(@account, scopes: ["public"])
   end
 

@@ -28,6 +28,10 @@ class Api::V1::FleetsCalendarSubscriptionCreateTest < ActionDispatch::Integratio
       response(401, "unauthorized") do
         schema ::Shared::V1::Schemas::StandardError
       end
+
+      response(403, "forbidden") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
     end
 
     delete("Disable calendar subscription") do
@@ -45,6 +49,10 @@ class Api::V1::FleetsCalendarSubscriptionCreateTest < ActionDispatch::Integratio
       end
 
       response(401, "unauthorized") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
+
+      response(403, "forbidden") do
         schema ::Shared::V1::Schemas::StandardError
       end
     end
@@ -83,8 +91,8 @@ class Api::V1::FleetsCalendarSubscriptionCreateTest < ActionDispatch::Integratio
       headers: oauth_headers_for(@admin, scopes: ["fleet", "fleet:write"])
   end
 
-  test "POST /fleets/:slug/calendar/subscription returns 401 for OAuth token with wrong scope" do
-    assert_api_response :post, 401,
+  test "POST /fleets/:slug/calendar/subscription returns 403 for OAuth token with wrong scope" do
+    assert_api_response :post, 403,
       path_params: {fleetSlug: @fleet.slug},
       headers: oauth_headers_for(@admin, scopes: ["public"])
   end
@@ -110,10 +118,10 @@ class Api::V1::FleetsCalendarSubscriptionCreateTest < ActionDispatch::Integratio
       headers: oauth_headers_for(@admin, scopes: ["fleet", "fleet:write"])
   end
 
-  test "DELETE /fleets/:slug/calendar/subscription returns 401 for OAuth token with wrong scope" do
+  test "DELETE /fleets/:slug/calendar/subscription returns 403 for OAuth token with wrong scope" do
     @fleet.ensure_calendar_feed_token!
 
-    assert_api_response :delete, 401,
+    assert_api_response :delete, 403,
       path_params: {fleetSlug: @fleet.slug},
       headers: oauth_headers_for(@admin, scopes: ["public"])
   end

@@ -30,6 +30,10 @@ class Api::V1::FleetsMissionsShowTest < ActionDispatch::IntegrationTest
         schema ::Shared::V1::Schemas::StandardError
       end
 
+      response(403, "forbidden") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
+
       response(404, "not found") do
         schema ::Shared::V1::Schemas::StandardError
       end
@@ -67,8 +71,8 @@ class Api::V1::FleetsMissionsShowTest < ActionDispatch::IntegrationTest
       headers: oauth_headers_for(@admin, scopes: ["fleet", "fleet:read"])
   end
 
-  test "GET /fleets/:slug/missions/:slug returns 401 for OAuth token with wrong scope" do
-    assert_api_response :get, 401,
+  test "GET /fleets/:slug/missions/:slug returns 403 for OAuth token with wrong scope" do
+    assert_api_response :get, 403,
       path_params: {fleetSlug: @fleet.slug, slug: @mission.slug},
       headers: oauth_headers_for(@admin, scopes: ["public"])
   end

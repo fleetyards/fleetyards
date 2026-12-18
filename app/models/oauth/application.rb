@@ -25,17 +25,27 @@ module Oauth
     # The overlay ships this client ID, so it is fixed rather than generated.
     OVERLAY_UID = "M1uN7pWvW7FYuJ8itlU5scf7vX28nPbY8EDfIyJGC7g"
     OVERLAY_REDIRECT_URI = "http://127.0.0.1/callback"
-    OVERLAY_SCOPES = "public profile:read hangar:read game:write game:wallet game:contract"
+    OVERLAY_SCOPES = "public profile:read hangar:read hangar:write game:write game:wallet game:contract"
 
+    # Run from a data migration whenever the constants above change, so the
+    # existing row follows the code.
     def self.ensure_overlay!
-      find_or_create_by!(uid: OVERLAY_UID) do |application|
-        application.name = "Fleetyards Overlay"
-        application.confidential = false
-        application.redirect_uri = OVERLAY_REDIRECT_URI
-        application.scopes = OVERLAY_SCOPES
+      application = find_or_initialize_by(uid: OVERLAY_UID)
+      application.assign_attributes(
+        name: "Fleetyards Overlay",
+        confidential: false,
+        redirect_uri: OVERLAY_REDIRECT_URI,
+        scopes: OVERLAY_SCOPES
+      )
+      if application.new_record?
         application.aasm_state = "approved"
         application.approved_at = Time.current
       end
+      application.syncing_first_party = true
+      application.save!
+      application
+    ensure
+      application&.syncing_first_party = false
     end
 
     DEFAULT_SORTING_PARAMS = "created_at desc"
@@ -67,9 +77,13 @@ module Oauth
     # Approval is granted for one redirect target and one set of scopes. Without
     # this, an application could be approved while harmless and then be pointed
     # somewhere else, carrying a review nobody performed. Model-level rather than
-    # in the controller so no future write path can skip it.
+    # in the controller so no future write path can skip it. `ensure_overlay!`
+    # alone is exempt: it writes constants reviewed in code, and sending the
+    # overlay back to review would lock every user of it out.
+    attr_accessor :syncing_first_party
+
     before_update :return_to_review,
-      if: -> { approved? && (redirect_uri_changed? || scopes_changed?) }
+      if: -> { approved? && !syncing_first_party && (redirect_uri_changed? || scopes_changed?) }
 
     after_create_commit :report_for_review, if: :pending?
     after_commit :sync_review_report, on: %i[update destroy],

@@ -124,8 +124,8 @@ class Api::V1::FleetsMissionsCreateTest < ActionDispatch::IntegrationTest
       body: {title: "Operation Bluebird", description: "Cargo run"}
   end
 
-  test "POST /fleets/:slug/missions returns 401 for OAuth token with wrong scope" do
-    assert_api_response :post, 401,
+  test "POST /fleets/:slug/missions returns 403 for OAuth token with wrong scope" do
+    assert_api_response :post, 403,
       path_params: {fleetSlug: @fleet.slug},
       headers: oauth_headers_for(@admin, scopes: ["public"]),
       body: {title: "Operation Bluebird", description: "Cargo run"}

@@ -277,7 +277,7 @@ class Api::V1::UsersMeTest < ActionDispatch::IntegrationTest
 
     delete "/api/v1/users/me", headers: oauth_headers_for(user, scopes: %w[public profile:read])
 
-    assert_response :unauthorized
+    assert_response :forbidden
     assert User.exists?(user.id)
   end
 
@@ -286,7 +286,7 @@ class Api::V1::UsersMeTest < ActionDispatch::IntegrationTest
 
     put "/api/v1/users/me", params: {publicHangar: false}, headers: oauth_headers_for(user, scopes: %w[public profile:read]), as: :json
 
-    assert_response :unauthorized
+    assert_response :forbidden
     assert user.reload.public_hangar
   end
 
