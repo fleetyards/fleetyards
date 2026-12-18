@@ -198,4 +198,30 @@ class SquadStatusChannelBehaviourTest < ActionCable::Channel::TestCase
 
     assert UserPresence.online?(@user.id)
   end
+
+  test "a deleted token closes the connection on the next check" do
+    oauth_token = token
+    connect_with(oauth_token:)
+    subscribe code: @squad.code
+    closed = []
+    connection.define_singleton_method(:close) { |**options| closed << options }
+
+    Oauth::AccessToken.where(id: oauth_token.id).delete_all
+    subscription.send(:check_access)
+
+    assert_equal 1, closed.size
+  end
+
+  test "rejoining the same squad starts the stream again" do
+    connect_with
+    subscribe code: @squad.code
+    Squad.join(@squad.code, create(:user))
+    subscription.send(:relay, {"type" => "left", "user" => {"id" => @user.id}})
+    assert_no_streams
+
+    Squad.join(@squad.code, @user)
+    subscription.send(:check_access)
+
+    assert_has_stream @squad.stream
+  end
 end

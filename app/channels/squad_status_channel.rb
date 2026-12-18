@@ -18,9 +18,7 @@ class SquadStatusChannel < ApplicationCable::Channel
     @squad = Squad.find(params[:code])
     return reject if current_user.blank? || @squad.nil? || !@squad.member?(current_user.id)
 
-    stream_from @squad.stream, coder: ActiveSupport::JSON do |message|
-      relay(message)
-    end
+    start_squad_stream
   end
 
   def unsubscribed
@@ -34,26 +32,47 @@ class SquadStatusChannel < ApplicationCable::Channel
     return unless @squad.member?(current_user.id)
     return unless Squad.publish_allowed?(current_user.id)
 
+    start_squad_stream unless @streaming
+
     status = SquadStatus.sanitize(data["status"])
     return if status.nil?
 
     @squad.publish_status(current_user.id, user_payload, status)
   end
 
+  private def start_squad_stream
+    @streaming = true
+    stream_from @squad.stream, coder: ActiveSupport::JSON do |message|
+      relay(message)
+    end
+  end
+
+  private def stop_squad_stream
+    @streaming = false
+    stop_stream_from(@squad.stream)
+  end
+
   # Leaving goes through the REST API, so the subscription that is still open
-  # stops itself when it relays its own user's `left`.
+  # stops itself when it relays its own user's `left`. Rejoining the same
+  # squad starts it again on the next publish or check.
   private def relay(message)
     transmit(message)
 
-    stop_stream_from(@squad.stream) if message["type"] == "left" && message.dig("user", "id") == current_user.id
+    stop_squad_stream if message["type"] == "left" && message.dig("user", "id") == current_user.id
   end
 
+  # A token deleted outright, by account removal or token cleanup, ends the
+  # connection the same as a revoked one.
   private def check_access
     token = oauth_token
-    if token && !token.reload.accessible?
+    if token && !Oauth::AccessToken.find_by(id: token.id)&.accessible?
       connection.close(reason: ActionCable::INTERNAL[:disconnect_reasons][:unauthorized], reconnect: true)
-    elsif @squad && !@squad.member?(current_user.id)
-      stop_all_streams
+    elsif @squad.nil?
+      nil
+    elsif !@squad.member?(current_user.id)
+      stop_squad_stream if @streaming
+    elsif !@streaming
+      start_squad_stream
     end
   end
 
