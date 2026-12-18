@@ -41,8 +41,11 @@ module Oauth
         application.aasm_state = "approved"
         application.approved_at = Time.current
       end
+      application.syncing_first_party = true
       application.save!
       application
+    ensure
+      application&.syncing_first_party = false
     end
 
     DEFAULT_SORTING_PARAMS = "created_at desc"
@@ -74,11 +77,13 @@ module Oauth
     # Approval is granted for one redirect target and one set of scopes. Without
     # this, an application could be approved while harmless and then be pointed
     # somewhere else, carrying a review nobody performed. Model-level rather than
-    # in the controller so no future write path can skip it. First-party apps
-    # are exempt: their redirect and scopes are constants reviewed in code, and
-    # sending one back to review would lock every user of it out.
+    # in the controller so no future write path can skip it. `ensure_overlay!`
+    # alone is exempt: it writes constants reviewed in code, and sending the
+    # overlay back to review would lock every user of it out.
+    attr_accessor :syncing_first_party
+
     before_update :return_to_review,
-      if: -> { approved? && !first_party? && (redirect_uri_changed? || scopes_changed?) }
+      if: -> { approved? && !syncing_first_party && (redirect_uri_changed? || scopes_changed?) }
 
     after_create_commit :report_for_review, if: :pending?
     after_commit :sync_review_report, on: %i[update destroy],

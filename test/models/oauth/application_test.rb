@@ -239,6 +239,14 @@ module Oauth
       assert_predicate application, :usable_as_client?
     end
 
+    test "editing the overlay outside ensure_overlay! still returns it to review" do
+      application = Oauth::Application.ensure_overlay!
+
+      application.update!(redirect_uri: "https://somewhere-else.example.com/callback")
+
+      assert_predicate application.reload, :pending?
+    end
+
     test "an application somebody registers still needs an owner" do
       application = build(:oauth_application, owner: nil)
 
