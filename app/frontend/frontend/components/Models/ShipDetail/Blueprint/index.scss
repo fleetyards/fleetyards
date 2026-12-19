@@ -119,25 +119,28 @@
   grid-area: states;
   justify-self: start;
   display: inline-flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  max-width: 100%;
   border: 1px solid rgba(150, 190, 230, 0.45);
   border-radius: 6px;
   overflow: hidden;
 }
 
+// The dividers are shadows in the gap, so they also run between wrapped rows;
+// the switch clips those on its own edge.
 .blueprint__state {
+  flex: 1 0 auto;
   padding: 6px 12px;
   border: 0;
   background: transparent;
+  box-shadow: 1px 1px 0 rgba(150, 190, 230, 0.45);
   color: rgba(150, 190, 230, 0.8);
   font-family: "Orbitron", tahoma, sans-serif;
   font-size: 0.625rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   cursor: pointer;
-
-  & + & {
-    border-left: 1px solid rgba(150, 190, 230, 0.45);
-  }
 
   &:hover {
     color: #d6e6f5;
