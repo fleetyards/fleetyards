@@ -31,10 +31,13 @@ module Rsi
           loaners.each do |loaner|
             loaner_name = loaner.squish
             loaner_model = Model.where(name: model_mapping(loaner_name)).first
-            loaner_model = ModularHull.successor(loaner_model) || loaner_model
+            hull = ModularHull.retired[loaner_model] if loaner_model&.hidden?
+            loaner_module = hull&.legacy_module(loaner_model)
+            loaner_model = hull.model if hull
 
             if loaner_model.present?
               model_loaner = ModelLoaner.find_or_create_by(model_id: model.id, loaner_model_id: loaner_model.id)
+              model_loaner.update!(model_module: loaner_module) if loaner_module
               model_loaners << model_loaner.id
             else
               missing_loaners << {

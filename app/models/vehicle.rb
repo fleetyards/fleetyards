@@ -907,7 +907,7 @@ class Vehicle < ApplicationRecord
       return
     end
 
-    Vehicle.create(
+    loaner = Vehicle.create(
       loaner: true,
       model_id: model_loaner.id,
       user_id:,
@@ -917,6 +917,11 @@ class Vehicle < ApplicationRecord
       hidden_by_user:,
       hidden: Vehicle.exists?(loaner: true, model_id: model_loaner.id, wanted:, hidden_by_user:, user_id:)
     )
+    fit_module(loaner, model.model_loaners.find_by(loaner_model_id: model_loaner.id)&.model_module)
+  end
+
+  private def fit_module(vehicle, model_module)
+    vehicle.vehicle_modules.create!(model_module:) if model_module && vehicle.persisted?
   end
 
   # One loaner of a model stays visible per wanted and hidden_by_user state.
@@ -1010,7 +1015,7 @@ class Vehicle < ApplicationRecord
 
     return if self.class.skip_bundled_snub_crafts
 
-    Vehicle.create(
+    bundled = Vehicle.create(
       bundled: true,
       model_id: snub_craft_model.id,
       user_id:,
@@ -1020,6 +1025,7 @@ class Vehicle < ApplicationRecord
       hidden_by_user:,
       bought_via:
     )
+    fit_module(bundled, model.model_snub_crafts.find_by(snub_craft_id: snub_craft_model.id)&.model_module)
   end
 
   def broadcast_update

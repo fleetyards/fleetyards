@@ -9,7 +9,7 @@ module Admin
         def index
           authorize! with: ::Admin::ModelSnubCraftPolicy
 
-          @q = authorized_scope(ModelSnubCraft.includes(:model, :snub_craft)).ransack(snub_craft_query_params)
+          @q = authorized_scope(ModelSnubCraft.includes(:model, :snub_craft, :model_module)).ransack(snub_craft_query_params)
 
           @model_snub_crafts = @q.result
             .page(page_params)
@@ -53,7 +53,7 @@ module Admin
 
         private def snub_craft_params
           @snub_craft_params ||= params.permit(
-            :model_id, :snub_craft_id
+            :model_id, :snub_craft_id, :model_module_id
           )
         end
 

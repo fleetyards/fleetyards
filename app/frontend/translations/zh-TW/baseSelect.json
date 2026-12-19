@@ -34,6 +34,10 @@
         "snubCraft": {
           "label": "Snub Craft",
           "prompt": "選擇 Snub Craft"
+        },
+        "modelModule": {
+          "label": "模組",
+          "prompt": "選擇模組"
         }
       },
       "modelPosition": {

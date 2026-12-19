@@ -11,7 +11,8 @@ module Admin
             type: :object,
             properties: {
               modelId: {type: :string, format: :uuid},
-              snubCraftId: {type: :string, format: :uuid}
+              snubCraftId: {type: :string, format: :uuid},
+              modelModuleId: {type: [:string, :null], format: :uuid}
             },
             additionalProperties: false
           })
