@@ -129,6 +129,43 @@ module GameSync
       assert_equal Time.zone.parse("2026-12-04T19:38:00Z"), @vehicle.location_synced_at
     end
 
+    test "a ship whose place is not given was left where the flight ended" do
+      import([session(end_location: {id: "x", display_name: "Lorville"})])
+
+      assert_equal @lorville.id, @vehicle.reload.location_id
+    end
+
+    test "a session goes by its own channel and game version before the batch's" do
+      ptu, live = import([
+        session(channel: "ptu", game_version: "5.0.205", end_location: {id: "x", display_name: "Lorville"}),
+        session
+      ]).sessions.map { |result| VehicleLogEntry.find(result.log_entry_id) }
+
+      assert_predicate ptu, :channel_ptu?
+      assert_equal "5.0.205", ptu.data["game_version"]
+      assert_not ptu.data.key?("channel")
+      assert_predicate live, :channel_live?
+      assert_equal "5.0.203", live.data["game_version"]
+      assert_nil @vehicle.reload.location_id
+    end
+
+    test "a channel nobody knows here is a test build and moves nothing" do
+      ["tech-preview", ""].each do |channel|
+        result = import([session(channel:, end_location: {id: "x", display_name: "Lorville"})]).sessions.first
+
+        assert_predicate VehicleLogEntry.find(result.log_entry_id), :channel_ptu?
+      end
+
+      assert_nil @vehicle.reload.location_id
+      assert_nil @user.reload.game_state
+    end
+
+    test "a session without any channel is invalid rather than taken for live" do
+      assert_no_difference -> { VehicleLogEntry.count } do
+        assert_equal "invalid", import([session], channel: nil).sessions.first.outcome
+      end
+    end
+
     test "a test build session leaves the live ship's location alone but is logged" do
       result = import([session(left_at: {id: "x", display_name: "Lorville"})], channel: "ptu").sessions.first
 

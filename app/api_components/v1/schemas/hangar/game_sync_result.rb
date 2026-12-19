@@ -10,12 +10,16 @@ module V1
           type: :object,
           properties: {
             sessions: {type: :array, items: GameSyncSessionResult},
+            results: {
+              type: :array, items: GameSyncNamedResult,
+              description: "The same answers as `sessions`, with the names to show the player"
+            },
             unmatchedLocations: {type: :array, items: GameLocationNode},
             walletStored: {type: :boolean},
             contractStored: {type: :boolean}
           },
           additionalProperties: false,
-          required: %w[sessions unmatchedLocations walletStored contractStored]
+          required: %w[sessions results unmatchedLocations walletStored contractStored]
         })
       end
     end

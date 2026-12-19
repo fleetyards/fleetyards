@@ -44675,9 +44675,63 @@ components:
         contract:
           "$ref": "#/components/schemas/GameSyncContractInput"
       additionalProperties: false
-      required:
-      - channel
       title: GameSyncInput
+    GameSyncNamedResult:
+      type: object
+      properties:
+        sessionId:
+          type: string
+          description: The session id the client sent
+        status:
+          "$ref": "#/components/schemas/GameSyncSessionStatusEnum"
+        vehicleId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: Where it was logged
+        logEntryId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        candidates:
+          type: array
+          description: The hangar ships to pick from, on an ambiguous result
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              name:
+                type: string
+            additionalProperties: false
+            required:
+            - id
+            - name
+        model:
+          type: object
+          description: The matched model; left out when logged or unmatched
+          properties:
+            id:
+              type: string
+              format: uuid
+            name:
+              type: string
+            slug:
+              type: string
+          additionalProperties: false
+          required:
+          - id
+          - name
+          - slug
+      additionalProperties: false
+      required:
+      - sessionId
+      - status
+      - candidates
+      title: GameSyncNamedResult
     GameSyncQuantumJumpInput:
       type: object
       properties:
@@ -44695,6 +44749,12 @@ components:
           type: array
           items:
             "$ref": "#/components/schemas/GameSyncSessionResult"
+        results:
+          type: array
+          items:
+            "$ref": "#/components/schemas/GameSyncNamedResult"
+          description: The same answers as `sessions`, with the names to show the
+            player
         unmatchedLocations:
           type: array
           items:
@@ -44706,6 +44766,7 @@ components:
       additionalProperties: false
       required:
       - sessions
+      - results
       - unmatchedLocations
       - walletStored
       - contractStored
@@ -44730,6 +44791,12 @@ components:
           - string
           - 'null'
           maxLength: 255
+        vehicleType:
+          type:
+          - string
+          - 'null'
+          maxLength: 50
+          description: Such as spaceship, ground or gravlev
         vehicleId:
           type:
           - string
@@ -44741,6 +44808,19 @@ components:
           - string
           - 'null'
           maxLength: 100
+        gameVersion:
+          type:
+          - string
+          - 'null'
+          maxLength: 50
+          description: Overrides the batch's
+        channel:
+          type:
+          - string
+          - 'null'
+          maxLength: 50
+          description: Overrides the batch's. A folder name other than live, ptu or
+            eptu counts as a test build
         startedAt:
           type: string
           format: date-time
@@ -44825,6 +44905,21 @@ components:
       - id
       - outcome
       title: GameSyncSessionResult
+    GameSyncSessionStatusEnum:
+      type: string
+      enum:
+      - logged
+      - ambiguous
+      - notInHangar
+      - unmatched
+      - invalid
+      x-enumNames:
+      - LOGGED
+      - AMBIGUOUS
+      - NOT_IN_HANGAR
+      - UNMATCHED
+      - INVALID
+      title: GameSyncSessionStatusEnum
     GameSyncWalletInput:
       type: object
       properties:

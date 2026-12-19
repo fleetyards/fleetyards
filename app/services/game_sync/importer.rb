@@ -12,17 +12,24 @@ module GameSync
     OUTCOMES = %w[logged ambiguous not_in_hangar unmatched invalid].freeze
     UUID_FORMAT = /\A\h{8}-\h{4}-\h{4}-\h{4}-\h{12}\z/
 
-    SessionResult = Data.define(:id, :outcome, :vehicle_id, :log_entry_id, :vehicle_ids, :model_id, :held_as_loaner) do
-      def initialize(id:, outcome:, vehicle_id: nil, log_entry_id: nil, vehicle_ids: nil, model_id: nil, held_as_loaner: nil)
+    # `vehicles` are the ships to pick from, on an ambiguous result.
+    SessionResult = Data.define(:id, :outcome, :vehicle_id, :log_entry_id, :vehicles, :model, :held_as_loaner) do
+      def initialize(id:, outcome:, vehicle_id: nil, log_entry_id: nil, vehicles: nil, model: nil, held_as_loaner: nil)
         super
       end
+
+      def vehicle_ids = vehicles&.map(&:id)
+
+      def model_id = model&.id
     end
 
     Result = Data.define(:sessions, :unmatched_locations, :wallet_stored, :contract_stored)
 
-    def initialize(user:, channel:, game_version: nil, client: nil, wallet_allowed: false, contract_allowed: false)
+    # `channel` and `game_version` are the batch's; a session that names its own
+    # goes by that, since an offline queue can hold flights of several builds.
+    def initialize(user:, channel: nil, game_version: nil, client: nil, wallet_allowed: false, contract_allowed: false)
       @user = user
-      @channel = VehicleLogEntry::CHANNELS.include?(channel.to_s) ? channel.to_s : "live"
+      @channel = channel
       @game_version = game_version
       @client = client
       @wallet_allowed = wallet_allowed
@@ -47,6 +54,7 @@ module GameSync
     # already logged session would then find the owner's own entries.
     private def import_session(session)
       return SessionResult.new(id: session[:id], outcome: "invalid") unless UUID_FORMAT.match?(session[:id].to_s)
+      return SessionResult.new(id: session[:id], outcome: "invalid") if channel_of(session).nil?
 
       # Whatever ship it was flown in: a rental or a crewmate's ship still says
       # where the player got out.
@@ -65,14 +73,23 @@ module GameSync
         log(session, vehicle)
       elsif candidates.empty?
         SessionResult.new(
-          id: session[:id], outcome: "not_in_hangar", model_id: model.id,
+          id: session[:id], outcome: "not_in_hangar", model:,
           held_as_loaner: @user.vehicles.purchased.exists?(model:, loaner: true)
         )
       else
-        SessionResult.new(id: session[:id], outcome: "ambiguous", model_id: model.id, vehicle_ids: candidates.map(&:id))
+        SessionResult.new(id: session[:id], outcome: "ambiguous", model:, vehicles: candidates)
       end
     rescue ActiveRecord::RecordInvalid, ArgumentError
       SessionResult.new(id: session[:id], outcome: "invalid")
+    end
+
+    # The client names the folder the game runs from. One that is not known here
+    # is a test build: guessing live would move the player's ships.
+    private def channel_of(session)
+      channel = session[:channel].nil? ? @channel : session[:channel]
+      return if channel.nil?
+
+      VehicleLogEntry::CHANNELS.include?(channel.to_s) ? channel.to_s : "ptu"
     end
 
     # A pick that no longer names a candidate -- the ship was removed since --
@@ -87,7 +104,7 @@ module GameSync
       entry = vehicle.log_entries.create!(
         source: "game_sync",
         external_id: session[:id],
-        channel: @channel,
+        channel: channel_of(session),
         public: false,
         logged_at: time(session[:ended_at]) || time(session[:started_at]) || Time.current,
         title: I18n.with_locale(:en) { SessionTitle.new(session).to_s }.truncate(255),
@@ -113,10 +130,12 @@ module GameSync
     # A session older than the location already there does not move it back:
     # older than the last synced one, or older than the owner's last edit of a
     # location they typed. A session without an end has no time to compare.
+    # Without a place of its own the ship was left where the flight ended.
     private def update_location(vehicle, session)
-      return if @channel != "live" || session[:left_at].blank?
+      place = session[:left_at].presence || session[:end_location].presence
+      return if channel_of(session) != "live" || place.nil?
 
-      result = resolver.resolve(session[:left_at])
+      result = resolver.resolve(place)
       @unmatched_locations.concat(result.unmatched.map { |node| node.slice(:id, :display_name) })
       return if result.location.nil?
 
@@ -132,7 +151,7 @@ module GameSync
     private def update_last_location(session)
       node = session[:end_location].presence || session[:left_at].presence
       ended_at = time(session[:ended_at])
-      return if @channel != "live" || node.blank? || ended_at.nil?
+      return if channel_of(session) != "live" || node.blank? || ended_at.nil?
 
       result = resolver.resolve(node)
       @unmatched_locations.concat(result.unmatched.map { |unmatched| unmatched.slice(:id, :display_name) })
@@ -178,7 +197,9 @@ module GameSync
     end
 
     private def session_data(session)
-      session.except(:id, :vehicle_id).merge(game_version: @game_version, client: @client).compact
+      session.except(:id, :vehicle_id, :channel)
+        .merge(game_version: session[:game_version].presence || @game_version, client: @client)
+        .compact
     end
 
     private def time(value)
