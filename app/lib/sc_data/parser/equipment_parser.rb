@@ -200,6 +200,10 @@ module ScData
       # the keycard filter so a player looking for one does not read past them.
       DATA_DRIVE_KEY = /_harddrive_/
 
+      # The cryptokeys CIG recalled are typed as harvestables, so only the key
+      # still says what they are.
+      CRYPTOKEY_KEY = /_consumable_cryptokey_/
+
       CONSUMABLE_ATTACH_TYPES = %w[FPS_Consumable RemovableChip].freeze
 
       COMMODITY_NAME_PREFIX = ScData::Parser::CommoditiesParser::NAME_PREFIX
@@ -704,6 +708,7 @@ module ScData
       end
 
       private def consumable_types(attach_def, key)
+        return ["hacking_tool", "cryptokey"] if CRYPTOKEY_KEY.match?(key)
         return unless CONSUMABLE_ATTACH_TYPES.include?(attach_def["Type"])
 
         carried_type, carried_item_type = CONSUMABLE_TYPES[attach_def["SubType"]]

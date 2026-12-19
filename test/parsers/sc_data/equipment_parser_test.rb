@@ -467,6 +467,14 @@ module ScData
         assert_equal ["flair", nil], parsed.fetch("flair_model_freelancer").values_at("equipment_type", "item_type")
       end
 
+      test "files a recalled cryptokey with the cryptokeys" do
+        write_equipment("fps_consumable_cryptokey_01", name: "icePick Cryptokey (Recalled)",
+          path: "entities/scitem/consumables", type: "Misc", sub_type: "Harvestable")
+
+        assert_equal %w[hacking_tool cryptokey],
+          parsed.fetch("fps_consumable_cryptokey_01").values_at("equipment_type", "item_type")
+      end
+
       test "types each carryable by what it is" do
         write_carryable("food_burger_wham_01_a", "Whamburger", type: "Food", sub_type: "Junk")
         write_carryable("carryable_tbo_inventorycontainer_8scu", "Stor*All 8 SCU Self-Storage Container",
