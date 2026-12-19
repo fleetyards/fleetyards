@@ -8,10 +8,7 @@ export default {
 import Panel from "@/shared/components/base/Panel/index.vue";
 import PanelBody from "@/shared/components/base/Panel/Body/index.vue";
 import Pill from "@/shared/components/base/Pill/index.vue";
-import {
-  PanelTonesEnum,
-  PanelVariantsEnum,
-} from "@/shared/components/base/Panel/types";
+import { PanelTonesEnum } from "@/shared/components/base/Panel/types";
 import { PillVariantsEnum } from "@/shared/components/base/Pill/types";
 import { useI18n } from "@/shared/composables/useI18n";
 import type { SquadMemberLive } from "@/frontend/composables/useSquadLive";
@@ -115,7 +112,6 @@ const seen = computed(() => {
   <Panel
     class="squad-member"
     :class="{ 'squad-member--quiet': state === 'noSignal' }"
-    :variant="PanelVariantsEnum.SLIM"
     :tone="
       state === 'downed' || state === 'dead'
         ? PanelTonesEnum.ERROR
