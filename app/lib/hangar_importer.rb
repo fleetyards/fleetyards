@@ -93,6 +93,13 @@ class HangarImporter
         }
 
         model, model_paint = find_model_or_paint(names, slug)
+        retired_model = model || model_paint&.model
+
+        if (hull = retired_hulls[retired_model])
+          model = hull.model
+          params[:model_module_ids] |= [hull.legacy_module(retired_model).id]
+        end
+
         matched_model_id = model&.id || model_paint&.model_id
 
         if item[:included_with].present? && derived_craft.dig(item[:included_with], matched_model_id).to_i.positive?
@@ -203,6 +210,10 @@ class HangarImporter
     [HANGAR_XPLOR_SHIP_NAMES[item[:ship_code]], item[:name], model.name, model.rsi_name]
       .compact_blank
       .any? { |standard_name| standard_name.to_s.squish.casecmp?(name.to_s.squish) }
+  end
+
+  private def retired_hulls
+    @retired_hulls ||= ModularHull.retired
   end
 
   # Every name against the models before any against the paints, so a paint
