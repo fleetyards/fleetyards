@@ -526,7 +526,9 @@ module Api
           .where(slug:)
           .or(Model.where(rsi_slug: slug))
           .or(Model.where(legacy_slug: slug))
-          .first!
+          .first
+        model = retired_model_successor(slug) || model if model.nil? || model.hidden?
+        raise ActiveRecord::RecordNotFound if model.nil?
 
         if model.slug != slug
           redirect_to url_for(slug: model.slug), status: :moved_permanently
@@ -544,6 +546,7 @@ module Api
           .or(Model.where(rsi_slug: slug))
           .or(Model.where(legacy_slug: slug))
           .first
+        model = retired_model_successor(slug) || model if model.nil? || model.hidden?
 
         if model.present? && model.slug != slug
           redirect_to url_for(slug: model.slug), status: :moved_permanently
@@ -551,6 +554,10 @@ module Api
         end
 
         model
+      end
+
+      private def retired_model_successor(slug)
+        ModularHull.successor(Model.where(hidden: true).where("slug = :slug OR rsi_slug = :slug OR legacy_slug = :slug", slug:).first)
       end
 
       private def will_it_fit?(scope)

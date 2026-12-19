@@ -349,6 +349,8 @@ module Frontend
 
     private def redirect_to_canonical_slug(model)
       return false if model.blank?
+
+      model = ModularHull.successor(model) || model
       return false if model.slug == params[:slug]&.downcase
 
       redirect_to url_for(slug: model.slug), status: :moved_permanently

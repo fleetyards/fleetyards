@@ -53,7 +53,8 @@ class HangarPledgeItem < ApplicationRecord
     model = Model.find_by(slug:)
     return none unless model
 
-    names = [model.name, model.rsi_name].filter_map { |name| name.presence&.strip&.downcase }.uniq
+    names = [model, *ModularHull.predecessors(model)].flat_map { |ship| [ship.name, ship.rsi_name] }
+      .filter_map { |name| name.presence&.strip&.downcase }.uniq
     ship = <<~SQL.squish
       (regexp_match(hangar_pledge_items.name,
         '(?i)^(?:Upgrade[[:space:]]*-[[:space:]]*)?(.+?)[[:space:]]+to[[:space:]]+(.+)$'))[#{position}]
