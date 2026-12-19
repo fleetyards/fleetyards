@@ -40,15 +40,19 @@ module HangarModuleMapping
     "retaliator personnel module - stern" => {model_names: ["Retaliator"], module_name: "Rear Living Module", sc_key: "AEGS_Retaliator_Module_Rear_Base"}
   }.freeze
 
-  # Hulls RSI sells as one ship with a module while the live game still has a
-  # ship per module: the pledge's module says which of those ships it is. Kept
-  # out of COMPONENT_MAPPING, which would have the modules importer create them
-  # on a hull that has no module slot yet.
+  # Hulls that were a ship per module before they became one ship that takes
+  # modules. `ModularHull` reads this: which hull it is now, and per module RSI
+  # lists, the ship it used to be and the module the game files have. Kept out of
+  # COMPONENT_MAPPING, which would have the modules importer create them on a
+  # hull that has no module slot yet.
   HULL_VARIANTS = {
-    "mpuv" => {
-      "mpuv-1c module" => "MPUV Cargo",
-      "mpuv-1p module" => "MPUV Personnel",
-      "mpuv-1t module" => "MPUV"
+    "MPUV" => {
+      sc_key: "argo_mpuv_1t",
+      variants: {
+        "mpuv-1c module" => {model_name: "MPUV Cargo", sc_key: "ARGO_MPUV_Module_1C_CargoPod"},
+        "mpuv-1p module" => {model_name: "MPUV Personnel", sc_key: "ARGO_MPUV_Module_1P_PassengerPod"},
+        "mpuv-1t module" => {model_name: "MPUV", sc_key: "ARGO_MPUV_Module_1T_CargoGrid"}
+      }
     }
   }.freeze
 

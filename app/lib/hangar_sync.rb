@@ -66,7 +66,7 @@ class HangarSync < HangarImporter
     # the modules are fitted to a ship here.
     @components = @data.select { |item| item[:type] == "component" && ::HangarModuleMapping.module?(item[:name]) }
     @upgrades = @data.select { |item| item[:type] == "upgrade" }
-    resolve_hull_variants
+    @hull_modules = {imported: [], found: []}
   end
 
   def run(user_id)
@@ -145,32 +145,40 @@ class HangarSync < HangarImporter
     raise e
   end
 
-  # Names each hull sold with a module after the ship that module makes it, and
-  # takes the module off the list of those to fit: the ship already stands for
-  # it. Modules left over once every hull of the pledge has one go last, so a
-  # pledge that lists its own hull is matched first.
+  # Ties each hull sold with a module to it: as the module the hull comes with
+  # where the live game has the modular hull, else as the ship that module used
+  # to be. Either way the module leaves the list of those to fit. Modules left
+  # over once every hull of the pledge has one go last, so a pledge that lists
+  # its own hull is matched first.
   private def resolve_hull_variants
     spare = []
 
-    ::HangarModuleMapping::HULL_VARIANTS.each do |hull, variants|
-      modules = @components.select { |item| variants.key?(::HangarModuleMapping.normalize(item[:name])) }.group_by { |item| item[:id] }
-      pledges = @ships.select { |item| normalize(item[:name]) == hull }.map { |item| item[:id] }.uniq
+    ::ModularHull.all.each do |hull|
+      listed = ->(item) { normalize(item[:name]) == hull.name.downcase }
+      modules = @components.select { |item| hull.variant?(item[:name]) }.group_by { |item| item[:id] }
+      pledges = @ships.select(&listed).map { |item| item[:id] }.uniq
 
       @ships = @ships.map do |item|
-        ship_module = modules[item[:id]]&.shift if normalize(item[:name]) == hull
+        ship_module = modules[item[:id]]&.shift if listed.call(item)
         next item if ship_module.nil?
 
         drop_component(ship_module)
-        item.merge(name: variants.fetch(::HangarModuleMapping.normalize(ship_module[:name])))
+        item.merge(hull_variant(hull, ship_module))
       end
 
       modules.values_at(*pledges).compact.flatten.each do |ship_module|
-        name = variants.fetch(::HangarModuleMapping.normalize(ship_module[:name]))
-        spare << ship_module.merge(name:, spare_module: ship_module)
+        drop_component(ship_module) if hull.live?
+        spare << ship_module.merge(hull_variant(hull, ship_module), spare_module: ship_module)
       end
     end
 
     @ships += spare
+  end
+
+  private def hull_variant(hull, ship_module)
+    return {name: hull.variant_model_name(ship_module[:name])} unless hull.live?
+
+    {name: hull.name, hull:, model_module: hull.module_for(ship_module[:name])}
   end
 
   private def drop_component(component)
@@ -206,6 +214,8 @@ class HangarSync < HangarImporter
       @components = []
       @upgrades = []
     end
+
+    resolve_hull_variants
 
     vehicles, components, upgrades = PaperTrail.request(enabled: false) do
       Vehicle.with_bundled_snub_crafts(import.add_bundled_vehicles?) do
@@ -291,6 +301,12 @@ class HangarSync < HangarImporter
 
     new_vehicles_public = User.where(id: user_id).pick(:new_vehicles_public)
 
+    # Still one of the old ships, it would read as gone beside the hull its
+    # pledge lists.
+    ::ModularHull.live.each do |hull|
+      vehicle_scope.purchased.where(model_id: hull.legacy_model_ids).to_a.each { |vehicle| hull.convert(vehicle) }
+    end
+
     @ships.each_with_index do |item, index|
       break if stop_requested?(index)
 
@@ -300,7 +316,17 @@ class HangarSync < HangarImporter
 
       model = Model.where(model_query).first
       if model.present?
-        vehicle_with_ref = vehicle_scope.where.not(id: vehicle_ids).find_by(
+        if item[:model_module] && item[:spare_module]
+          kept = sync_spare_module(vehicle_scope.where(model_id: model.id, rsi_pledge_id: item[:id]), item, vehicle_ids)
+          if kept
+            vehicle_ids << kept.id
+            found_vehicles << kept.id
+          end
+
+          next
+        end
+
+        vehicle_with_ref = owning_module_first(vehicle_scope, item).where.not(id: vehicle_ids).find_by(
           model_id: model.id,
           rsi_pledge_id: item[:id]
         )
@@ -316,15 +342,16 @@ class HangarSync < HangarImporter
           vehicle_ids << vehicle_with_ref.id
           found_vehicles << vehicle_with_ref.id
           drop_component(item[:spare_module])
+          record_hull_module(vehicle_with_ref, item)
 
           next
         end
 
         # A plain pledge goes to a hull no painted pledge has claimed, where
         # there is one, so the painted pledges still find theirs.
-        vehicle = vehicle_scope.where.not(id: vehicle_ids).where(model_id: model.id)
+        unpainted_first = vehicle_scope.where.not(id: vehicle_ids).where(model_id: model.id)
           .reorder(Arel.sql("EXISTS (SELECT 1 FROM vehicle_paints WHERE vehicle_paints.vehicle_id = vehicles.id) ASC"), created_at: :asc)
-          .first
+        vehicle = owning_module_first(without_another_module(unpainted_first, item), item).first
 
         if vehicle.present?
           vehicle.update!(
@@ -338,6 +365,7 @@ class HangarSync < HangarImporter
           vehicle_ids << vehicle.id
           found_vehicles << vehicle.id
           drop_component(item[:spare_module])
+          record_hull_module(vehicle, item)
 
           next
         end
@@ -347,6 +375,7 @@ class HangarSync < HangarImporter
         next if item[:spare_module]
 
         vehicle = vehicle_scope.create!(params.merge(model_id: model.id))
+        record_hull_module(vehicle, item)
         vehicle_ids << vehicle.id
         imported_vehicles << vehicle.id
         next
@@ -395,7 +424,11 @@ class HangarSync < HangarImporter
 
     # An imported ship takes over an unmatched one of the same model that owns
     # every paint it came in.
+    hulls_with_module = VehicleModule.where(id: @hull_modules.values.flatten).pluck(:vehicle_id)
     imported_vehicle_records.each do |imported_id, imported_model_id, imported_paint_ids|
+      # Its module already ruled the unmatched hulls out.
+      next if hulls_with_module.include?(imported_id)
+
       match = unmatched_vehicle_ids.find do |_, model_id, paint_ids|
         model_id == imported_model_id && (imported_paint_ids - paint_ids).empty?
       end
@@ -550,9 +583,9 @@ class HangarSync < HangarImporter
   end
 
   private def sync_components(user_id)
-    vehicle_module_ids = []
-    imported_components = []
-    found_components = []
+    imported_components = @hull_modules[:imported].dup
+    found_components = @hull_modules[:found].dup
+    vehicle_module_ids = imported_components + found_components
     missing_components = []
     missing_component_vehicles = []
 
@@ -563,15 +596,7 @@ class HangarSync < HangarImporter
 
       # A module the mapping does not know, or whose ship is not in the
       # catalogue, could not be matched: said so rather than dropped.
-      mapped = component_mapping(item[:name])
-      model = Model.where(name: mapped[:model_names]).first if mapped.present?
-      if model.blank?
-        missing_components << item[:name]
-        next
-      end
-
-      component_query = generate_module_query(mapped[:module_name])
-      component = model.modules.where(component_query).first
+      component = find_module(item[:name])
       if component.blank?
         missing_components << item[:name]
         next
@@ -620,6 +645,54 @@ class HangarSync < HangarImporter
     end
 
     [imported_components, found_components, missing_components, missing_component_vehicles]
+  end
+
+  private def find_module(name)
+    hull = ::ModularHull.live.find { |modular| modular.variant?(name) }
+    return hull.module_for(name) if hull
+
+    mapped = component_mapping(name)
+    model = Model.where(name: mapped[:model_names]).first if mapped.present?
+    model&.modules&.where(generate_module_query(mapped[:module_name]))&.first
+  end
+
+  # A module its pledge lists no hull of its own for. A ship the user already
+  # has for it stays; otherwise it belongs to the pledge's hull.
+  private def sync_spare_module(pledged, item, claimed_ids)
+    owning = pledged.where(id: VehicleModule.where(model_module: item[:model_module]).select(:vehicle_id))
+    kept = owning.where.not(id: claimed_ids).first
+    kept&.update!(rsi_pledge_synced_at: Time.current)
+
+    vehicle = kept || pledged.where(id: claimed_ids).first
+    record_hull_module(vehicle, item) if vehicle
+
+    kept
+  end
+
+  private def record_hull_module(vehicle, item)
+    return if item[:model_module].nil?
+
+    vehicle_module = vehicle.vehicle_modules.find_or_initialize_by(model_module: item[:model_module])
+    outcome = vehicle_module.new_record? ? :imported : :found
+    vehicle_module.update!(rsi_pledge_id: item[:id], rsi_pledge_synced_at: Time.current)
+    @hull_modules[outcome] |= [vehicle_module.id]
+  end
+
+  private def owning_module_first(scope, item)
+    return scope if item[:model_module].nil?
+
+    owning = VehicleModule.where(model_module: item[:model_module]).where("vehicle_modules.vehicle_id = vehicles.id")
+    ordered = scope.order_values
+    scope.reorder(Arel.sql("EXISTS (#{owning.to_sql}) DESC"), *ordered)
+  end
+
+  # A hull that has one of the other modules is another pledge's.
+  private def without_another_module(scope, item)
+    return scope if item[:model_module].nil?
+
+    owning = VehicleModule.where.not(vehicle_id: nil)
+    scope.where(id: owning.where(model_module: item[:model_module]).select(:vehicle_id))
+      .or(scope.where.not(id: owning.where(model_module_id: item[:hull].module_ids).select(:vehicle_id)))
   end
 
   private def sync_upgrades(user_id)
