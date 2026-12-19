@@ -58,6 +58,7 @@
         "died": "%{username} 死亡了",
         "revived": "%{username} 被救起",
         "respawned": "%{username} 已重生",
+        "underFire": "%{username} 的 %{ship} 正遭受攻击",
         "stopped": "%{username} 停止发送"
       },
       "member": {
@@ -90,6 +91,7 @@
         "shields": "护盾：",
         "ship": "舰船",
         "onFoot": "步行",
+        "underFire": "遭受攻击",
         "location": "位置"
       },
       "messages": {

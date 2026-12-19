@@ -58,6 +58,7 @@
         "died": "%{username} died",
         "revived": "%{username} was revived",
         "respawned": "%{username} respawned",
+        "underFire": "%{username} is under fire in the %{ship}",
         "stopped": "%{username} stopped sending"
       },
       "member": {
@@ -90,6 +91,7 @@
         "shields": "Shields:",
         "ship": "Ship",
         "onFoot": "On foot",
+        "underFire": "Under fire",
         "location": "Location"
       },
       "messages": {

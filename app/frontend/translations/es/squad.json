@@ -58,6 +58,7 @@
         "died": "%{username} murió",
         "revived": "%{username} fue reanimado",
         "respawned": "%{username} reapareció",
+        "underFire": "%{username} está bajo fuego (%{ship})",
         "stopped": "%{username} dejó de enviar"
       },
       "member": {
@@ -90,6 +91,7 @@
         "shields": "Escudos:",
         "ship": "Nave",
         "onFoot": "A pie",
+        "underFire": "Bajo fuego",
         "location": "Ubicación"
       },
       "messages": {
