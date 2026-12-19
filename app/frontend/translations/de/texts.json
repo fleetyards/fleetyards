@@ -20,7 +20,7 @@
         "notes": {
           "window": "Starte Star Citizen im randlosen Fenstermodus, damit das Overlay darüber erscheinen kann.",
           "telemetry": "Vitalwerte-HUD, Hangar-Sync und das Teilen im Squad nutzen den Telemetriedienst, der ab Version 5.0 in Star Citizen eingebaut ist. Schalte ihn in der Konsole des Spiels ein:",
-          "privacy": "Über dein Spiel wird nichts an FleetYards gesendet, bis du dein Konto verbindest. Dein aUEC-Guthaben und dein verfolgter Auftrag bleiben außen vor, solange du sie nicht einschaltest. Dein Live-Status geht nur an deinen Squad, solange du ihn teilst, und dein Standort hat einen eigenen Schalter.",
+          "privacy": "Über dein Spiel wird nichts an FleetYards gesendet, bis du dein Konto verbindest. Dein aUEC-Guthaben und dein verfolgter Auftrag bleiben außen vor, solange du sie nicht einschaltest. Während du in einem Squad spielst, sehen dessen Mitglieder deinen Live-Status, solange du das nicht ausschaltest. Dein Standort ist nur dabei, wenn du ihn einschaltest.",
           "unsigned": "Der Installer ist noch nicht signiert, daher warnt Windows eventuell vor einem unbekannten Herausgeber.",
           "updates": "Das Overlay hält sich selbst aktuell. Neue Versionen werden installiert, sobald Star Citizen beendet ist."
         },
