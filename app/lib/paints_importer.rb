@@ -488,7 +488,7 @@ class PaintsImporter
     x1 = ["X1", "X1 Velocity", "X1 Force"]
     ironclad = ["Ironclad", "Ironclad Assault"]
     ursa = ["Ursa", "Ursa Medivac", "Ursa Fortuna", "Lynx"]
-    mpuv = ["MPUV Cargo", "MPUV Personnel", "MPUV Tractor"]
+    mpuv = ["MPUV Cargo", "MPUV Personnel", "MPUV"]
     sabre_raven = ["Sabre Raven", "Sabre Raven EX"]
     sabre = ["Sabre", "Sabre Comet", *sabre_raven, "Sabre Firebird", "Sabre Peregrine"]
     zeus = ["Zeus Mk II MR", "Zeus Mk II CL", "Zeus Mk II ES"]

@@ -30,6 +30,15 @@ class PaintsImporterTest < ActiveSupport::TestCase
     assert_equal ["Dread Pirate"], aurora_es.paints.pluck(:name)
   end
 
+  test "#run imports an MPUV paint for the renamed Tractor too" do
+    ships = ["MPUV", "MPUV Cargo", "MPUV Personnel"].map { |name| create(:model, name:) }
+    hangar_sync("MPUV - Firebrand Paint")
+
+    PaintsImporter.new.run
+
+    ships.each { |ship| assert_equal ["Firebrand"], ship.paints.pluck(:name) }
+  end
+
   test "#run links a pledge synced before its paint was in the catalogue" do
     nomad = create(:model, name: "Nomad")
     item = create(:hangar_pledge_item, name: "Nomad IceBreak Livery")

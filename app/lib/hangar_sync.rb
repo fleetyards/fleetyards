@@ -66,6 +66,7 @@ class HangarSync < HangarImporter
     # the modules are fitted to a ship here.
     @components = @data.select { |item| item[:type] == "component" && ::HangarModuleMapping.module?(item[:name]) }
     @upgrades = @data.select { |item| item[:type] == "upgrade" }
+    resolve_hull_variants
   end
 
   def run(user_id)
@@ -142,6 +143,38 @@ class HangarSync < HangarImporter
     end
 
     raise e
+  end
+
+  # Names each hull sold with a module after the ship that module makes it, and
+  # takes the module off the list of those to fit: the ship already stands for
+  # it. Modules left over once every hull of the pledge has one go last, so a
+  # pledge that lists its own hull is matched first.
+  private def resolve_hull_variants
+    spare = []
+
+    ::HangarModuleMapping::HULL_VARIANTS.each do |hull, variants|
+      modules = @components.select { |item| variants.key?(::HangarModuleMapping.normalize(item[:name])) }.group_by { |item| item[:id] }
+      pledges = @ships.select { |item| normalize(item[:name]) == hull }.map { |item| item[:id] }.uniq
+
+      @ships = @ships.map do |item|
+        ship_module = modules[item[:id]]&.shift if normalize(item[:name]) == hull
+        next item if ship_module.nil?
+
+        drop_component(ship_module)
+        item.merge(name: variants.fetch(::HangarModuleMapping.normalize(ship_module[:name])))
+      end
+
+      modules.values_at(*pledges).compact.flatten.each do |ship_module|
+        name = variants.fetch(::HangarModuleMapping.normalize(ship_module[:name]))
+        spare << ship_module.merge(name:, spare_module: ship_module)
+      end
+    end
+
+    @ships += spare
+  end
+
+  private def drop_component(component)
+    @components = @components.reject { |item| item.equal?(component) } if component
   end
 
   # Decided before anything is touched: an empty paint or flair list would
@@ -282,6 +315,7 @@ class HangarSync < HangarImporter
 
           vehicle_ids << vehicle_with_ref.id
           found_vehicles << vehicle_with_ref.id
+          drop_component(item[:spare_module])
 
           next
         end
@@ -303,9 +337,14 @@ class HangarSync < HangarImporter
 
           vehicle_ids << vehicle.id
           found_vehicles << vehicle.id
+          drop_component(item[:spare_module])
 
           next
         end
+
+        # Whether a module beyond the pledge's hulls is a ship of its own is not
+        # known, so it keeps one the user has but adds none.
+        next if item[:spare_module]
 
         vehicle = vehicle_scope.create!(params.merge(model_id: model.id))
         vehicle_ids << vehicle.id
@@ -346,7 +385,7 @@ class HangarSync < HangarImporter
         next
       end
 
-      missing_models << item[:name]
+      missing_models << item[:name] unless item[:spare_module]
     end
 
     # Reconcile: match newly imported vehicles against unmatched existing vehicles

@@ -55,6 +55,21 @@ describe("extractBuybackDetail", () => {
     ).toMatchObject({ shipNames: ["Pulse", "Freelancer"] });
   });
 
+  it("names an MPUV after the module its pledge holds", () => {
+    const mpuv = "ship: MPUV Manufacturer: Argo Astronautics Focus: Transport";
+    const modules = ["MPUV-1C Module", "MPUV-1P Module", "Lifetime Insurance"];
+    const shipNames = (items: string[], ships: string[]) =>
+      extractBuybackDetail(detailPage(items, "15708", "EUR", ships))?.shipNames;
+
+    expect(shipNames(modules, [mpuv, shivListing, mpuv])).toEqual([
+      "MPUV Cargo",
+      "Shiv",
+      "MPUV Personnel",
+    ]);
+    expect(shipNames(["MPUV-1T Module"], [mpuv])).toEqual(["MPUV"]);
+    expect(shipNames([], [mpuv])).toEqual(["MPUV"]);
+  });
+
   it("names no ship for a pledge without one", () => {
     expect(
       extractBuybackDetail(
