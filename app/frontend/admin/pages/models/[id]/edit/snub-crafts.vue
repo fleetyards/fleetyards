@@ -23,6 +23,7 @@ import { useQueryClient } from "@tanstack/vue-query";
 import { usePagination } from "@/shared/composables/usePagination";
 import Paginator from "@/shared/components/Paginator/index.vue";
 import ModelSelect from "@/admin/components/base/ModelSelect/index.vue";
+import ModelModuleSelect from "@/admin/components/base/ModelModuleSelect/index.vue";
 
 type Props = {
   model: ModelExtended;
@@ -58,12 +59,26 @@ const invalidateSnubCrafts = () =>
     queryKey: getListModelSnubCraftsQueryKey(),
   });
 
+// A module belongs to the craft it was picked for.
+const pickSnubCraft = (form: ModelSnubCraftInput, snubCraftId?: string) => {
+  if (form.snubCraftId === snubCraftId) return;
+
+  form.snubCraftId = snubCraftId;
+  form.modelModuleId = null;
+};
+
+const withModule = (form: ModelSnubCraftInput) => ({
+  ...form,
+  modelModuleId: form.modelModuleId ?? null,
+});
+
 // Edit
 const editForm = ref<ModelSnubCraftInput>({});
 
 const onStartEdit = (record: ModelSnubCraft) => {
   editForm.value = {
     snubCraftId: record.snubCraftId,
+    modelModuleId: record.modelModuleId,
   };
 };
 
@@ -79,7 +94,7 @@ const onSaveEdit = async () => {
 
   await updateMutation.mutateAsync({
     id,
-    data: editForm.value,
+    data: withModule(editForm.value),
   });
 
   editableList.value?.finishEdit();
@@ -115,7 +130,7 @@ const createMutation = useCreateModelSnubCraftMutation({
 
 const onSaveCreate = async () => {
   await createMutation.mutateAsync({
-    data: createForm.value,
+    data: withModule(createForm.value),
   });
 
   editableList.value?.finishCreate();
@@ -148,6 +163,9 @@ const onSaveCreate = async () => {
   >
     <template #display="{ item }">
       <span v-if="item.snubCraft">{{ item.snubCraft.name }}</span>
+      <span v-if="item.modelModule" class="text-muted">
+        {{ item.modelModule.name }}
+      </span>
     </template>
 
     <template #headline="{ item }">
@@ -156,25 +174,39 @@ const onSaveCreate = async () => {
 
     <template #edit>
       <ModelSelect
-        v-model="editForm.snubCraftId"
+        :model-value="editForm.snubCraftId"
         value-attr="id"
         no-label
         inline
         translation-key="modelSnubCraft.snubCraft"
         :multiple="false"
         name="edit-snub-craft-model"
+        @update:model-value="pickSnubCraft(editForm, $event)"
+      />
+      <ModelModuleSelect
+        v-model="editForm.modelModuleId"
+        :model-id="editForm.snubCraftId"
+        translation-key="modelSnubCraft.modelModule"
+        name="edit-snub-craft-module"
       />
     </template>
 
     <template #create>
       <ModelSelect
-        v-model="createForm.snubCraftId"
+        :model-value="createForm.snubCraftId"
         value-attr="id"
         no-label
         inline
         translation-key="modelSnubCraft.snubCraft"
         :multiple="false"
         name="create-snub-craft-model"
+        @update:model-value="pickSnubCraft(createForm, $event)"
+      />
+      <ModelModuleSelect
+        v-model="createForm.modelModuleId"
+        :model-id="createForm.snubCraftId"
+        translation-key="modelSnubCraft.modelModule"
+        name="create-snub-craft-module"
       />
     </template>
   </InlineEditableList>

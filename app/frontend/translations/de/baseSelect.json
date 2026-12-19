@@ -34,6 +34,10 @@
         "snubCraft": {
           "label": "Snub Craft",
           "prompt": "Snub Craft auswählen"
+        },
+        "modelModule": {
+          "label": "Modul",
+          "prompt": "Modul auswählen"
         }
       },
       "modelPosition": {

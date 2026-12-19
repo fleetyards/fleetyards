@@ -23063,9 +23063,16 @@ components:
         snubCraftId:
           type: string
           format: uuid
+        modelModuleId:
+          type:
+          - string
+          - 'null'
+          format: uuid
         model:
           "$ref": "#/components/schemas/ModelRef"
         snubCraft:
+          "$ref": "#/components/schemas/ModelRef"
+        modelModule:
           "$ref": "#/components/schemas/ModelRef"
         createdAt:
           type: string
@@ -23089,6 +23096,11 @@ components:
           format: uuid
         snubCraftId:
           type: string
+          format: uuid
+        modelModuleId:
+          type:
+          - string
+          - 'null'
           format: uuid
       additionalProperties: false
       title: ModelSnubCraftInput
