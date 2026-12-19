@@ -2554,7 +2554,10 @@
           "deflectPhysical": "Phys. Abl.",
           "deflectEnergy": "Energie-Abl.",
           "selfPhysical": "Eigen-Res. Phys.",
-          "selfEnergy": "Eigen-Res. Energie"
+          "selfEnergy": "Eigen-Res. Energie",
+          "signatureEm": "EM-Signatur",
+          "signatureIr": "IR-Signatur",
+          "signatureCs": "Querschnitt"
         },
         "fuelIntakes": {
           "pushRate": "Förderrate",

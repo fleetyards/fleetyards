@@ -2029,8 +2029,11 @@ const hardpointStatsBuilder = (count?: MaybeRefOrGetter<number>) => {
       ];
       for (const [key, labelKey] of reductionTypes) {
         const mult = armor[key];
-        if (typeof mult === "number" && mult < 1) {
-          result.push(resistanceStat(labelKey, 1 - mult));
+        if (typeof mult === "number" && mult !== 1) {
+          result.push({
+            ...resistanceStat(labelKey, 1 - mult),
+            raw: 1 - mult,
+          });
         }
       }
       const deflectTypes: [keyof ComponentArmor, string][] = [
@@ -2053,6 +2056,25 @@ const hardpointStatsBuilder = (count?: MaybeRefOrGetter<number>) => {
         const mult = armor[key];
         if (typeof mult === "number" && mult !== 1) {
           result.push(resistanceStat(labelKey, 1 - mult));
+        }
+      }
+      const signatureTypes: [keyof ComponentArmor, string][] = [
+        ["signalElectromagnetic", "armor.signatureEm"],
+        ["signalInfrared", "armor.signatureIr"],
+        ["signalCrossSection", "armor.signatureCs"],
+      ];
+      for (const [key, labelKey] of signatureTypes) {
+        const mult = armor[key];
+        if (typeof mult !== "number") continue;
+
+        const percent = Math.round((mult - 1) * 100);
+        if (percent !== 0) {
+          result.push({
+            key: labelKey,
+            label: t(`labels.hardpoint.${labelKey}`),
+            value: signedPercent(percent),
+            raw: mult - 1,
+          });
         }
       }
     } else if (category === HardpointCategoryEnum.FUEL_INTAKES) {

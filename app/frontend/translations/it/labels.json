@@ -2554,7 +2554,10 @@
           "deflectPhysical": "Defl. fisico",
           "deflectEnergy": "Defl. energia",
           "selfPhysical": "Autores. fis.",
-          "selfEnergy": "Autores. energia"
+          "selfEnergy": "Autores. energia",
+          "signatureEm": "Firma EM",
+          "signatureIr": "Firma IR",
+          "signatureCs": "Sezione trasversale"
         },
         "fuelIntakes": {
           "pushRate": "Portata di spinta",

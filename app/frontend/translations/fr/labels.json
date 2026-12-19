@@ -2554,7 +2554,10 @@
           "deflectPhysical": "Défl. phys.",
           "deflectEnergy": "Défl. énergie",
           "selfPhysical": "Rés. propre phys.",
-          "selfEnergy": "Rés. propre énergie"
+          "selfEnergy": "Rés. propre énergie",
+          "signatureEm": "Signature EM",
+          "signatureIr": "Signature IR",
+          "signatureCs": "Section efficace"
         },
         "fuelIntakes": {
           "pushRate": "Débit d'admission",
