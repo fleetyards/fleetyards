@@ -14,7 +14,7 @@
         "features": {
           "sync": "Conecta tu cuenta de FleetYards una sola vez. A partir de ahí, los vuelos con las naves de tu hangar se registran solos: cuándo, de dónde a dónde y dónde está ahora cada nave. Para ello, tu perfil de FleetYards debe incluir tu handle de RSI.",
           "squads": "Crea una escuadra, comparte el código y a volar. Ves la salud, la nave, el casco y los escudos de todos, quién ha caído y quién está bajo fuego, en el juego y en FleetYards. Tú decides si se incluye tu ubicación.",
-          "vitals": "Tu escuadra y tu propia salud, oxígeno, casco y escudos sobre el juego. Blanco mientras todo va bien; ámbar o rojo cuando algo falla.",
+          "vitals": "Tu escuadra y tu propia salud, oxígeno, casco y escudos sobre el juego. Barras azules mientras todo va bien; naranjas o rojas cuando algo falla.",
           "search": "Pulsa una tecla en el juego y consulta cualquier nave u objeto de LIVE y PTU, o compara dos. También funciona sin conexión."
         },
         "notes": {
@@ -27,7 +27,7 @@
         "images": {
           "sync": "La página de sincronización del overlay con la cuenta conectada y lo que se sincroniza",
           "squad": "La página de escuadra del overlay con la salud, las naves, el casco y los escudos de los miembros",
-          "vitals": "El HUD con tres miembros de la escuadra y la nave y la salud del jugador",
+          "vitals": "El HUD con cuatro miembros de la escuadra y la nave y la salud del jugador",
           "compare": "El overlay comparando dos armas de nave"
         }
       },

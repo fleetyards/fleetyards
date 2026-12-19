@@ -14,7 +14,7 @@
         "features": {
           "sync": "Verbinde einmal dein FleetYards-Konto. Danach werden Flüge mit den Schiffen aus deinem Hangar von selbst erfasst: wann, von wo nach wo und wo jedes Schiff jetzt steht. Dafür muss dein RSI-Handle in deinem FleetYards-Profil stehen.",
           "squads": "Erstelle einen Squad, gib den Code weiter und flieg los. Du siehst von allen Gesundheit, Schiff, Hülle und Schilde, wer am Boden liegt und wer beschossen wird, im Spiel und auf FleetYards. Ob dein Standort dabei ist, entscheidest du.",
-          "vitals": "Dein Squad und deine eigene Gesundheit, Sauerstoff, Hülle und Schilde direkt über dem Spiel. Schlicht weiß, solange alles gut ist, gelb oder rot, wenn etwas nicht stimmt.",
+          "vitals": "Dein Squad und deine eigene Gesundheit, Sauerstoff, Hülle und Schilde direkt über dem Spiel. Blaue Balken, solange alles gut ist, orange oder rot, wenn etwas nicht stimmt.",
           "search": "Drücke im Spiel eine Taste und schlage jedes Schiff und Item für LIVE und PTU nach oder vergleiche zwei direkt miteinander. Geht auch offline."
         },
         "notes": {
@@ -27,7 +27,7 @@
         "images": {
           "sync": "Die Sync-Seite des Overlays mit dem verbundenen Konto und dem, was synchronisiert wird",
           "squad": "Die Squad-Seite des Overlays mit Gesundheit, Schiffen, Hülle und Schilden der Mitglieder",
-          "vitals": "Das Vitalwerte-HUD mit drei Squad-Mitgliedern sowie Schiff und Gesundheit des Spielers",
+          "vitals": "Das Vitalwerte-HUD mit vier Squad-Mitgliedern sowie Schiff und Gesundheit des Spielers",
           "compare": "Das Overlay vergleicht zwei Schiffswaffen"
         }
       },

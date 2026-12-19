@@ -14,7 +14,7 @@
         "features": {
           "sync": "Connecte ton compte FleetYards une seule fois. Ensuite, les vols avec les vaisseaux de ton hangar sont enregistrés automatiquement : quand, d'où à où, et où se trouve maintenant chaque vaisseau. Ton handle RSI doit pour cela figurer dans ton profil FleetYards.",
           "squads": "Crée une escouade, transmets son code et décolle. Tu vois la santé, le vaisseau, la coque et les boucliers de chacun, qui est à terre et qui se fait tirer dessus, en jeu et sur FleetYards. C'est toi qui décides si ta position est incluse.",
-          "vitals": "Ton escouade et ta propre santé, ton oxygène, ta coque et tes boucliers par-dessus le jeu. Blanc tant que tout va bien, orange ou rouge quand quelque chose ne va pas.",
+          "vitals": "Ton escouade et ta propre santé, ton oxygène, ta coque et tes boucliers par-dessus le jeu. Barres bleues tant que tout va bien, orange ou rouges quand quelque chose ne va pas.",
           "search": "Appuie sur une touche en jeu et consulte n'importe quel vaisseau ou objet de LIVE et PTU, ou compares-en deux. Fonctionne aussi hors ligne."
         },
         "notes": {
@@ -27,7 +27,7 @@
         "images": {
           "sync": "La page de synchronisation de l'overlay avec le compte connecté et ce qui est synchronisé",
           "squad": "La page escouade de l'overlay avec la santé, les vaisseaux, la coque et les boucliers des membres",
-          "vitals": "Le HUD avec trois membres de l'escouade ainsi que le vaisseau et la santé du joueur",
+          "vitals": "Le HUD avec quatre membres de l'escouade ainsi que le vaisseau et la santé du joueur",
           "compare": "L'overlay comparant deux armes de vaisseau"
         }
       },
