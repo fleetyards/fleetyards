@@ -2,6 +2,34 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.90.0](https://github.com/fleetyards/fleetyards/compare/v9.89.1...v9.90.0) (2026-12-19)
+
+
+### Features
+
+* **hangar:** move MPUVs onto the modular hull ([#6823](https://github.com/fleetyards/fleetyards/issues/6823)) ([eda5098](https://github.com/fleetyards/fleetyards/commit/eda50989275831bb3f099811296d0c2eb70d1630))
+* **models:** add a cleaning focus ([#6824](https://github.com/fleetyards/fleetyards/issues/6824)) ([3b64f98](https://github.com/fleetyards/fleetyards/commit/3b64f98a69e3dced3bf4b527f9260dbfd69c188d))
+* **oauth:** overlay login fixes: hangar:write, approved scope sync, 403 for missing scopes ([#6815](https://github.com/fleetyards/fleetyards/issues/6815)) ([636f9c6](https://github.com/fleetyards/fleetyards/commit/636f9c65721e6917bd0942df8ef6f1913f3d149f))
+* **squads:** live squad page ([#6819](https://github.com/fleetyards/fleetyards/issues/6819)) ([9433122](https://github.com/fleetyards/fleetyards/commit/9433122cb203b6e1e2109636778d09525302d7c7))
+* **squads:** live squad status for the overlay over ActionCable ([#6816](https://github.com/fleetyards/fleetyards/issues/6816)) ([f9e69e8](https://github.com/fleetyards/fleetyards/commit/f9e69e839d4f9dd4d8aa93b3b58516404ba01c22))
+
+
+### Bug Fixes
+
+* **components:** show amplified damage types and signatures on armor ([#6829](https://github.com/fleetyards/fleetyards/issues/6829)) ([2abe688](https://github.com/fleetyards/fleetyards/commit/2abe688030d26fc29deac03fa6db16174e4daceb))
+* **game-sync:** take the overlay's batches and answer with names ([#6827](https://github.com/fleetyards/fleetyards/issues/6827)) ([6c413cb](https://github.com/fleetyards/fleetyards/commit/6c413cb99a3bb4fef42d296891bffa32fb3555d5))
+* **hangar-sync:** tell RSI's single MPUV apart by its module ([#6822](https://github.com/fleetyards/fleetyards/issues/6822)) ([d74365d](https://github.com/fleetyards/fleetyards/commit/d74365d8e8b2ad43cee9b0144e8da353f63ddac1))
+* **ship-detail:** keep the blueprint legend inside the panel on mobile ([#6830](https://github.com/fleetyards/fleetyards/issues/6830)) ([d13fa01](https://github.com/fleetyards/fleetyards/commit/d13fa016ddc667de084bc780c21a8a766b9ce4bb))
+
+
+### Chores
+
+* **deps-dev:** bump @typescript-eslint/parser from 8.75.0 to 8.76.0 ([#6810](https://github.com/fleetyards/fleetyards/issues/6810)) ([2267f66](https://github.com/fleetyards/fleetyards/commit/2267f666bcace81e873c0f19cf9dd89de49bee18))
+* **deps-dev:** bump oxlint from 1.97.0 to 1.98.0 ([#6812](https://github.com/fleetyards/fleetyards/issues/6812)) ([b2cbfc7](https://github.com/fleetyards/fleetyards/commit/b2cbfc75ef626585b03174db3d7d94e6c6afad18))
+* **deps-dev:** bump vite from 8.4.2 to 8.4.3 ([#6808](https://github.com/fleetyards/fleetyards/issues/6808)) ([42ad686](https://github.com/fleetyards/fleetyards/commit/42ad68698db14e860c64f4b33ad4203da9a23804))
+* **deps:** bump aws-sdk-s3 from 1.247.0 to 1.248.0 ([#6809](https://github.com/fleetyards/fleetyards/issues/6809)) ([340c9a3](https://github.com/fleetyards/fleetyards/commit/340c9a3e33fafd3a6ffe2657eeddb12fb3ac23b5))
+* **sc_data:** bump live to 5.0.0-live.13468618 ([#6828](https://github.com/fleetyards/fleetyards/issues/6828)) ([6b713f9](https://github.com/fleetyards/fleetyards/commit/6b713f931b5cbe06313237281cc7d90b3e0ed02b))
+
 ## [9.89.1](https://github.com/fleetyards/fleetyards/compare/v9.89.0...v9.89.1) (2026-12-17)
 
 
