@@ -249,6 +249,12 @@ export const TOOLS_ITEMS: NavEntry[] = [
     icon: "fa-duotone fa-route",
   },
   {
+    key: "salvage",
+    route: "salvage",
+    labelKey: "nav.tools.salvage",
+    icon: "fa-duotone fa-recycle",
+  },
+  {
     key: "dressing-room",
     route: "dressing-room",
     labelKey: "nav.tools.dressingRoom",
