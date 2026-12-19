@@ -20,7 +20,7 @@
         "notes": {
           "window": "Run Star Citizen in borderless windowed mode, so the overlay can appear on top.",
           "telemetry": "The vitals HUD, the hangar sync and squad sharing use the telemetry service built into Star Citizen 5.0 and later. Turn it on in the game's console:",
-          "privacy": "Nothing is sent to FleetYards about your game until you connect your account. Your aUEC balance and your tracked contract stay out of it unless you switch them on. Your live status only goes to your squad while you share it, and your location has its own switch.",
+          "privacy": "Nothing is sent to FleetYards about your game until you connect your account. Your aUEC balance and your tracked contract stay out of it unless you switch them on. While you play in a squad, its members see your live status unless you switch that off. Your location is only included if you switch it on.",
           "unsigned": "The installer isn't signed yet, so Windows may warn about an unknown publisher.",
           "updates": "The overlay keeps itself up to date. New versions install once Star Citizen is closed."
         },

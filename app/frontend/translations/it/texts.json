@@ -20,7 +20,7 @@
         "notes": {
           "window": "Avvia Star Citizen in finestra senza bordi, così l'overlay può comparire sopra il gioco.",
           "telemetry": "L'HUD, la sincronizzazione dell'hangar e la condivisione con la squadra usano il servizio di telemetria integrato in Star Citizen 5.0 e versioni successive. Attivalo nella console del gioco:",
-          "privacy": "Nulla sulla tua partita viene inviato a FleetYards finché non colleghi il tuo account. Il saldo aUEC e il contratto seguito restano esclusi, a meno che tu non li attivi. Il tuo stato in diretta arriva alla tua squadra solo mentre lo condividi, e la posizione ha un interruttore a parte.",
+          "privacy": "Nulla sulla tua partita viene inviato a FleetYards finché non colleghi il tuo account. Il saldo aUEC e il contratto seguito restano esclusi, a meno che tu non li attivi. Mentre giochi in una squadra, i suoi membri vedono il tuo stato in diretta, a meno che tu non lo disattivi. La posizione è inclusa solo se la attivi.",
           "unsigned": "Il programma di installazione non è ancora firmato, quindi Windows può segnalare un autore sconosciuto.",
           "updates": "L'overlay si aggiorna da solo. Le nuove versioni vengono installate quando Star Citizen è chiuso."
         },
