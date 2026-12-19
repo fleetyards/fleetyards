@@ -22,7 +22,7 @@
           "telemetry": "El HUD, la sincronización del hangar y el estado compartido con la escuadra usan el servicio de telemetría integrado en Star Citizen 5.0 y posteriores. Actívalo en la consola del juego:",
           "privacy": "No se envía nada sobre tu partida a FleetYards hasta que conectes tu cuenta. Tu saldo de aUEC y tu contrato en seguimiento quedan fuera salvo que los actives. Tu estado en directo solo llega a tu escuadra mientras lo compartes, y tu ubicación tiene su propio interruptor.",
           "unsigned": "El instalador aún no está firmado, así que Windows puede avisar de un editor desconocido.",
-          "updates": "El overlay todavía no se actualiza solo. Vuelve aquí para ver si hay nuevas versiones."
+          "updates": "El overlay se mantiene actualizado solo. Las nuevas versiones se instalan cuando Star Citizen está cerrado."
         },
         "images": {
           "compare": "El overlay comparando dos armas de nave",

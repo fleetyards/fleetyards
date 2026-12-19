@@ -22,7 +22,7 @@
           "telemetry": "The vitals HUD, the hangar sync and squad sharing use the telemetry service built into Star Citizen 5.0 and later. Turn it on in the game's console:",
           "privacy": "Nothing is sent to FleetYards about your game until you connect your account. Your aUEC balance and your tracked contract stay out of it unless you switch them on. Your live status only goes to your squad while you share it, and your location has its own switch.",
           "unsigned": "The installer isn't signed yet, so Windows may warn about an unknown publisher.",
-          "updates": "The overlay doesn't update itself yet. Come back here for new versions."
+          "updates": "The overlay keeps itself up to date. New versions install once Star Citizen is closed."
         },
         "images": {
           "compare": "The overlay comparing two ship guns",
