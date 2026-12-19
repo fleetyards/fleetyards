@@ -16,6 +16,20 @@
           "rear": "Posteriore"
         }
       },
+      "overlay": {
+        "features": {
+          "search": "Cerca e confronta",
+          "vitals": "HUD dei parametri vitali",
+          "sync": "Sincronizzazione dell'hangar"
+        },
+        "notes": {
+          "window": "Modalità finestra",
+          "telemetry": "Dati in tempo reale",
+          "privacy": "I tuoi dati",
+          "unsigned": "Avviso di Windows",
+          "updates": "Aggiornamenti"
+        }
+      },
       "enlist": {
         "code": "Codice referral"
       },

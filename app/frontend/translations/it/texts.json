@@ -8,6 +8,26 @@
       "referral": {
         "hint": "Nuovo su Star Citizen? Iscriviti con questo codice e ricevi 50.000 UEC con il tuo primo pacchetto di gioco:"
       },
+      "overlay": {
+        "lede": "Cerca navi e oggetti senza uscire dal gioco. Premi un tasto, scrivi un nome e guarda le statistiche o confronta due oggetti, con gli stessi dati di FleetYards.",
+        "beta": "Gratuito e open source, per Windows 10 e 11. È una beta: qualcosa può cambiare o non funzionare, e i commenti sono benvenuti.",
+        "features": {
+          "search": "Tutte le navi e gli oggetti di LIVE e PTU. I dati restano sul tuo computer, quindi funziona anche offline.",
+          "vitals": "Un piccolo pannello sopra il gioco con salute, ossigeno, cibo e acqua, e lo scafo e gli scudi della tua nave.",
+          "sync": "Con il tuo account FleetYards collegato vengono registrati i voli con le navi del tuo hangar e dove le hai lasciate."
+        },
+        "notes": {
+          "window": "Avvia Star Citizen in finestra senza bordi, così l'overlay può comparire sopra il gioco.",
+          "telemetry": "L'HUD e la sincronizzazione dell'hangar usano il servizio di telemetria integrato in Star Citizen 5.0 e versioni successive. Attivalo nella console del gioco:",
+          "privacy": "Nulla sulla tua partita viene inviato a FleetYards finché non colleghi il tuo account. Il saldo aUEC e il contratto seguito restano esclusi, a meno che tu non li attivi.",
+          "unsigned": "Il programma di installazione non è ancora firmato, quindi Windows può segnalare un autore sconosciuto.",
+          "updates": "L'overlay non si aggiorna ancora da solo. Torna qui per le nuove versioni."
+        },
+        "images": {
+          "compare": "L'overlay che confronta due armi per navi",
+          "vitals": "L'HUD con salute, scafo e scudi"
+        }
+      },
       "enlist": {
         "lede": "Crea il tuo account Star Citizen con un codice referral e riceverai 50.000 UEC da spendere nel gioco quando acquisti il tuo primo pacchetto di gioco. Ogni codice dà lo stesso bonus, e con questo il merito di averti portato va a FleetYards.",
         "steps": {

@@ -16,6 +16,20 @@
           "rear": "Rear"
         }
       },
+      "overlay": {
+        "features": {
+          "search": "Search and compare",
+          "vitals": "Vitals HUD",
+          "sync": "Hangar sync"
+        },
+        "notes": {
+          "window": "Window mode",
+          "telemetry": "Live data",
+          "privacy": "Your data",
+          "unsigned": "Windows warning",
+          "updates": "Updates"
+        }
+      },
       "enlist": {
         "code": "Referral code"
       },

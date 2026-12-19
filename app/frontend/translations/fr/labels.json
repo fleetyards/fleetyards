@@ -16,6 +16,20 @@
           "rear": "Arrière"
         }
       },
+      "overlay": {
+        "features": {
+          "search": "Rechercher et comparer",
+          "vitals": "HUD des signes vitaux",
+          "sync": "Synchronisation du hangar"
+        },
+        "notes": {
+          "window": "Mode fenêtré",
+          "telemetry": "Données en direct",
+          "privacy": "Tes données",
+          "unsigned": "Avertissement Windows",
+          "updates": "Mises à jour"
+        }
+      },
       "enlist": {
         "code": "Code de parrainage"
       },

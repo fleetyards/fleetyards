@@ -16,6 +16,20 @@
           "rear": "后视"
         }
       },
+      "overlay": {
+        "features": {
+          "search": "搜索与比较",
+          "vitals": "生命体征 HUD",
+          "sync": "机库同步"
+        },
+        "notes": {
+          "window": "窗口模式",
+          "telemetry": "实时数据",
+          "privacy": "你的数据",
+          "unsigned": "Windows 警告",
+          "updates": "更新"
+        }
+      },
       "enlist": {
         "code": "邀请码"
       },

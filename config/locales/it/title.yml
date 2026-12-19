@@ -45,6 +45,7 @@ it:
       password_change: Cambia password
       password_request: Richiedi password
       enlist: "Codice referral di Star Citizen"
+      overlay: "Overlay per Star Citizen"
       privacy-policy: Informativa sulla privacy
       public_hangar: Hangar di %{user}
       public_plaque: "Targa di dedica di %{vehicle}"

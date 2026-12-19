@@ -465,6 +465,11 @@
         "paintBooth": "Lackiererei"
       },
       "rsiVerification": "Verify your RSI-Account",
+      "overlay": {
+        "index": "Star Citizen Overlay",
+        "features": "Was es kann",
+        "notes": "Gut zu wissen"
+      },
       "enlist": "Neu bei Star Citizen?",
       "support": "Support FleetYards.net",
       "supporters": "Danke an unsere Unterstützer",

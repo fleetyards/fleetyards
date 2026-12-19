@@ -16,6 +16,20 @@
           "rear": "後視"
         }
       },
+      "overlay": {
+        "features": {
+          "search": "搜尋與比較",
+          "vitals": "生命徵象 HUD",
+          "sync": "機庫同步"
+        },
+        "notes": {
+          "window": "視窗模式",
+          "telemetry": "即時資料",
+          "privacy": "你的資料",
+          "unsigned": "Windows 警告",
+          "updates": "更新"
+        }
+      },
       "enlist": {
         "code": "邀請碼"
       },

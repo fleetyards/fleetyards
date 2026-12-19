@@ -3,6 +3,8 @@ fr:
   meta:
     enlist:
       description: "Inscrivez-vous à Star Citizen avec le code de parrainage FleetYards et recevez 50 000 UEC avec votre premier pack de jeu."
+    overlay:
+      description: "Un overlay Star Citizen gratuit pour Windows : consulte et compare vaisseaux et objets sans quitter le jeu."
     plaque_tool:
       description: "Donne à n'importe quel vaisseau de Star Citizen une plaque de dédicace, comme celle que CIG a accrochée pour The Only Constant, et partage-la en image."
     admin_description: FleetYards.net Command App.

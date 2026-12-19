@@ -16,6 +16,20 @@
           "rear": "Trasera"
         }
       },
+      "overlay": {
+        "features": {
+          "search": "Buscar y comparar",
+          "vitals": "HUD de constantes vitales",
+          "sync": "Sincronización del hangar"
+        },
+        "notes": {
+          "window": "Modo de ventana",
+          "telemetry": "Datos en directo",
+          "privacy": "Tus datos",
+          "unsigned": "Aviso de Windows",
+          "updates": "Actualizaciones"
+        }
+      },
       "enlist": {
         "code": "Código de referido"
       },

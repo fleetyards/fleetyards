@@ -8,6 +8,26 @@
       "referral": {
         "hint": "Nouveau sur Star Citizen ? Inscrivez-vous avec ce code et recevez 50 000 UEC avec votre premier pack de jeu :"
       },
+      "overlay": {
+        "lede": "Consulte les vaisseaux et les objets sans quitter le jeu. Appuie sur une touche, tape un nom et regarde les statistiques ou compare deux objets, avec les mêmes données que sur FleetYards.",
+        "beta": "Gratuit et open source, pour Windows 10 et 11. C'est une bêta : des choses peuvent changer ou ne pas fonctionner, et tes retours sont les bienvenus.",
+        "features": {
+          "search": "Tous les vaisseaux et objets de LIVE et PTU. Les données sont enregistrées sur ton ordinateur, la recherche fonctionne donc aussi hors ligne.",
+          "vitals": "Un petit panneau par-dessus le jeu avec ta santé, ton oxygène, la faim et la soif, ainsi que la coque et les boucliers de ton vaisseau.",
+          "sync": "Avec ton compte FleetYards connecté, les vols avec les vaisseaux de ton hangar sont enregistrés, ainsi que l'endroit où tu les as laissés."
+        },
+        "notes": {
+          "window": "Lance Star Citizen en mode fenêtré sans bordure pour que l'overlay puisse s'afficher par-dessus.",
+          "telemetry": "Le HUD et la synchronisation du hangar utilisent le service de télémétrie intégré à Star Citizen 5.0 et versions ultérieures. Active-le dans la console du jeu :",
+          "privacy": "Rien sur ta partie n'est envoyé à FleetYards tant que tu n'as pas connecté ton compte. Ton solde d'aUEC et ton contrat suivi ne sont pas transmis, sauf si tu les actives.",
+          "unsigned": "Le programme d'installation n'est pas encore signé, Windows peut donc signaler un éditeur inconnu.",
+          "updates": "L'overlay ne se met pas encore à jour tout seul. Reviens ici pour les nouvelles versions."
+        },
+        "images": {
+          "compare": "L'overlay comparant deux armes de vaisseau",
+          "vitals": "Le HUD avec la santé, la coque et les boucliers"
+        }
+      },
       "enlist": {
         "lede": "Créez votre compte Star Citizen avec un code de parrainage et vous recevez 50 000 UEC à dépenser en jeu dès l'achat de votre premier pack de jeu. Tous les codes donnent le même bonus, et celui-ci indique que c'est FleetYards qui vous a amené.",
         "steps": {

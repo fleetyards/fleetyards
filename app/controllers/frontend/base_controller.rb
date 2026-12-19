@@ -48,6 +48,13 @@ module Frontend
       render_frontend
     end
 
+    def overlay
+      @title = I18n.t("title.frontend.overlay")
+      @description = I18n.t("meta.overlay.description")
+
+      render_frontend
+    end
+
     def model
       @model = model_record.first
       return if redirect_to_canonical_slug(@model)

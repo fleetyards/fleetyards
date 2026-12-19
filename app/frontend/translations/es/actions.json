@@ -54,6 +54,12 @@
       "sortBy": "Ordenar por",
       "back": "Atrás",
       "open": "Abrir",
+      "overlay": {
+        "download": "Descargar para Windows",
+        "source": "Código fuente",
+        "report": "Informar de un error",
+        "releases": "Todas las versiones"
+      },
       "enlist": {
         "signUp": "Registrarse en RSI"
       },

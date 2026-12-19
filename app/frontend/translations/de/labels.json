@@ -16,6 +16,20 @@
           "rear": "Hinten"
         }
       },
+      "overlay": {
+        "features": {
+          "search": "Suchen und vergleichen",
+          "vitals": "Vitalwerte-HUD",
+          "sync": "Hangar-Sync"
+        },
+        "notes": {
+          "window": "Fenstermodus",
+          "telemetry": "Live-Daten",
+          "privacy": "Deine Daten",
+          "unsigned": "Windows-Warnung",
+          "updates": "Updates"
+        }
+      },
       "enlist": {
         "code": "Referral-Code"
       },

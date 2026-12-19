@@ -8,6 +8,26 @@
       "referral": {
         "hint": "Neu bei Star Citizen? Registriere dich mit diesem Code und erhalte 50.000 UEC zu deinem ersten Game Package:"
       },
+      "overlay": {
+        "lede": "Schlage Schiffe und Items nach, ohne das Spiel zu verlassen. Taste drücken, Namen eintippen und die Werte ansehen oder zwei Items direkt vergleichen, mit denselben Daten wie auf FleetYards.",
+        "beta": "Kostenlos und Open Source, für Windows 10 und 11. Das ist eine Beta: Es kann sich noch etwas ändern oder nicht funktionieren, und Feedback ist willkommen.",
+        "features": {
+          "search": "Alle Schiffe und Items für LIVE und PTU. Die Daten liegen auf deinem Rechner, die Suche funktioniert also auch offline.",
+          "vitals": "Eine kleine Anzeige über dem Spiel mit Gesundheit, Sauerstoff, Essen und Trinken sowie Hülle und Schilden deines Schiffs.",
+          "sync": "Mit verbundenem FleetYards-Konto werden Flüge mit den Schiffen aus deinem Hangar erfasst, und auch, wo du sie abgestellt hast."
+        },
+        "notes": {
+          "window": "Starte Star Citizen im randlosen Fenstermodus, damit das Overlay darüber erscheinen kann.",
+          "telemetry": "Vitalwerte-HUD und Hangar-Sync nutzen den Telemetriedienst, der ab Version 5.0 in Star Citizen eingebaut ist. Schalte ihn in der Konsole des Spiels ein:",
+          "privacy": "Über dein Spiel wird nichts an FleetYards gesendet, bis du dein Konto verbindest. Dein aUEC-Guthaben und dein verfolgter Auftrag bleiben außen vor, solange du sie nicht einschaltest.",
+          "unsigned": "Der Installer ist noch nicht signiert, daher warnt Windows eventuell vor einem unbekannten Herausgeber.",
+          "updates": "Das Overlay aktualisiert sich noch nicht selbst. Neue Versionen findest du hier."
+        },
+        "images": {
+          "compare": "Das Overlay vergleicht zwei Schiffswaffen",
+          "vitals": "Das Vitalwerte-HUD mit Gesundheit, Hülle und Schilden"
+        }
+      },
       "enlist": {
         "lede": "Erstelle deinen Star Citizen Account mit einem Referral-Code und du erhältst 50.000 UEC für das Spiel, sobald du dein erstes Game Package kaufst. Jeder Code gibt denselben Bonus, und mit diesem wird FleetYards angerechnet, dich geworben zu haben.",
         "steps": {

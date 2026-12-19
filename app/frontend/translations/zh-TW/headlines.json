@@ -465,6 +465,11 @@
         "paintBooth": "噴漆間"
       },
       "rsiVerification": "Verify your RSI-Account",
+      "overlay": {
+        "index": "星際公民懸浮視窗",
+        "features": "功能",
+        "notes": "使用須知"
+      },
       "enlist": "剛接觸星際公民？",
       "support": "Support FleetYards.net",
       "supporters": "感謝我們的支持者",

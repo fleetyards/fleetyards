@@ -54,6 +54,12 @@
       "sortBy": "Ordina per",
       "back": "Indietro",
       "open": "Apri",
+      "overlay": {
+        "download": "Scarica per Windows",
+        "source": "Codice sorgente",
+        "report": "Segnala un bug",
+        "releases": "Tutte le versioni"
+      },
       "enlist": {
         "signUp": "Iscriviti su RSI"
       },
