@@ -95,9 +95,11 @@ const LOWER: ReadonlySet<string> = new Set([
   "weapons.spreadPerShot",
 ]);
 
-// Figures the stat builder leaves out when they change nothing. Next to an item
-// that does change them, a missing one is a zero to rank, not an unknown.
-const ZERO_WHEN_ABSENT: ReadonlySet<string> = new Set([
+// Figures that are a percent change themselves. The stat builder leaves out one
+// that changes nothing, so next to an item that has it, a missing one is a zero
+// to rank. Two of them differ by percentage points: a ratio between changes
+// means nothing, and has no zero to divide by.
+const PERCENT_CHANGES: ReadonlySet<string> = new Set([
   "armor.distortion",
   "armor.energy",
   "armor.physical",
@@ -107,8 +109,8 @@ const ZERO_WHEN_ABSENT: ReadonlySet<string> = new Set([
   "armor.thermal",
 ]);
 
-export const isZeroWhenAbsent = (key: string): boolean =>
-  ZERO_WHEN_ABSENT.has(key);
+export const isPercentChange = (key: string): boolean =>
+  PERCENT_CHANGES.has(key);
 
 export const statDirection = (key: string): CompareDirection | undefined => {
   if (HIGHER.has(key)) return "higher";

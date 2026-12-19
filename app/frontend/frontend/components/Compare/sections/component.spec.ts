@@ -126,7 +126,10 @@ describe("useComponentSections", () => {
     expect(distortion?.kind === "value" && distortion.direction).toBe("higher");
     expect(
       distortion?.kind === "value" && distortion.cells.map((cell) => cell.raw),
-    ).toEqual([0.5, 0]);
+    ).toEqual([50, 0]);
+    expect(distortion?.kind === "value" && distortion.counts).toEqual({
+      unit: "pp",
+    });
     expect(infrared?.kind === "value" && infrared.direction).toBe("lower");
     expect(infrared?.kind === "value" && infrared.cells[1]).toEqual({
       key: "m50",

@@ -8,7 +8,7 @@ import {
   type CompareTableRow,
 } from "@/frontend/components/Compare/types";
 import {
-  isZeroWhenAbsent,
+  isPercentChange,
   statDirection,
 } from "@/frontend/components/Compare/sections/statDirections";
 import { hardpointCategoryFor } from "@/frontend/composables/useComponentStats";
@@ -132,13 +132,14 @@ export const useComponentSections = (
       key: `stat-${key}`,
       label: labels.get(key) ?? key,
       direction: statDirection(key),
+      counts: isPercentChange(key) ? { unit: "pp" } : undefined,
       cells: list.map((component) => {
         const own = stats.value.get(component.slug);
         const stat = own?.find(
           (entry) => entry.group === group && statKey(entry) === key,
         );
 
-        if (!stat && own?.length && isZeroWhenAbsent(key)) {
+        if (!stat && own?.length && isPercentChange(key)) {
           return { key: component.slug, value: "0%", raw: 0 };
         }
 

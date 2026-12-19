@@ -2032,7 +2032,7 @@ const hardpointStatsBuilder = (count?: MaybeRefOrGetter<number>) => {
         if (typeof mult === "number" && mult !== 1) {
           result.push({
             ...resistanceStat(labelKey, 1 - mult),
-            raw: 1 - mult,
+            raw: Math.round((1 - mult) * 100),
           });
         }
       }
@@ -2073,7 +2073,7 @@ const hardpointStatsBuilder = (count?: MaybeRefOrGetter<number>) => {
             key: labelKey,
             label: t(`labels.hardpoint.${labelKey}`),
             value: signedPercent(percent),
-            raw: mult - 1,
+            raw: percent,
           });
         }
       }
