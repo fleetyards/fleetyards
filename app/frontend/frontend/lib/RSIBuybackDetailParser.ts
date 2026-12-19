@@ -13,6 +13,25 @@ export type RSIBuybackDetail = {
 // "ship: Shiv Manufacturer: Grey's Market Focus: Heavy Fighter"
 const SHIP_NAME = /^(?:ship:\s*)?(.+?)(?:\s*Manufacturer:.*)?$/i;
 
+// RSI sells the MPUV as one hull, and the pledge's module says which of the
+// game's three ships it is.
+const MPUV_HULL = "MPUV";
+const MPUV_VARIANTS = new Map([
+  ["mpuv-1c module", "MPUV Cargo"],
+  ["mpuv-1p module", "MPUV Personnel"],
+  ["mpuv-1t module", "MPUV"],
+]);
+
+const resolveMpuvVariants = (shipNames: string[], items: string[]) => {
+  const variants = items.flatMap(
+    (item) => MPUV_VARIANTS.get(item.replaceAll("–", "-").toLowerCase()) ?? [],
+  );
+
+  return shipNames.map((name) =>
+    name === MPUV_HULL ? (variants.shift() ?? name) : name,
+  );
+};
+
 // The buy-back page of one pledge (`/pledge/buyback/<id>`). `undefined` when the
 // HTML is not a pledge page at all, such as a login redirect or an error page.
 // A pledge page without a readable price still answers, with its insurance, so
@@ -54,6 +73,8 @@ export const extractBuybackDetail = (
     ...(priced ? { cents, currency } : {}),
     insuranceMonths,
     lifetimeInsurance,
-    ...(shipListing ? { shipNames } : {}),
+    ...(shipListing
+      ? { shipNames: resolveMpuvVariants(shipNames, items) }
+      : {}),
   };
 };
