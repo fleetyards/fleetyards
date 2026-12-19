@@ -9,13 +9,13 @@
         "hint": "¿Nuevo en Star Citizen? Regístrate con este código y obtén 50.000 UEC con tu primer paquete de juego:"
       },
       "overlay": {
-        "lede": "Consulta naves y objetos sin salir del juego. Pulsa una tecla, escribe un nombre y mira las estadísticas o compara dos objetos, con los mismos datos que en FleetYards.",
+        "lede": "Tú juegas y tu hangar de FleetYards se mantiene al día solo: cada vuelo queda en el registro de tu nave, junto con el lugar donde la dejaste. Únete a una escuadra y mira en directo cómo están todos.",
         "beta": "Gratuito y de código abierto, para Windows 10 y 11. Es una beta: puede haber cambios o fallos, y tus comentarios son bienvenidos.",
         "features": {
-          "search": "Todas las naves y objetos de LIVE y PTU. Los datos se guardan en tu ordenador, así que también funciona sin conexión.",
-          "vitals": "Un pequeño panel sobre el juego con tu salud, oxígeno, comida y agua, y el casco y los escudos de tu nave.",
-          "sync": "Con tu cuenta de FleetYards conectada, se registran los vuelos con las naves de tu hangar y dónde las dejaste. Para ello, tu perfil de FleetYards debe incluir tu handle de RSI.",
-          "squads": "Comparte en directo tu salud, tu nave y, si quieres, tu ubicación con tu escuadra, y mira cómo están los demás."
+          "sync": "Conecta tu cuenta de FleetYards una sola vez. A partir de ahí, los vuelos con las naves de tu hangar se registran solos: cuándo, de dónde a dónde y dónde está ahora cada nave. Para ello, tu perfil de FleetYards debe incluir tu handle de RSI.",
+          "squads": "Crea una escuadra, comparte el código y a volar. Ves la salud, la nave, el casco y los escudos de todos, quién ha caído y quién está bajo fuego, en el juego y en FleetYards. Tú decides si se incluye tu ubicación.",
+          "vitals": "Tu escuadra y tu propia salud, oxígeno, casco y escudos sobre el juego. Blanco mientras todo va bien; ámbar o rojo cuando algo falla.",
+          "search": "Pulsa una tecla en el juego y consulta cualquier nave u objeto de LIVE y PTU, o compara dos. También funciona sin conexión."
         },
         "notes": {
           "window": "Ejecuta Star Citizen en modo ventana sin bordes para que el overlay pueda mostrarse encima.",
@@ -25,8 +25,10 @@
           "updates": "El overlay se mantiene actualizado solo. Las nuevas versiones se instalan cuando Star Citizen está cerrado."
         },
         "images": {
-          "compare": "El overlay comparando dos armas de nave",
-          "vitals": "El HUD con salud, casco y escudos"
+          "sync": "La página de sincronización del overlay con la cuenta conectada y lo que se sincroniza",
+          "squad": "La página de escuadra del overlay con la salud, las naves, el casco y los escudos de los miembros",
+          "vitals": "El HUD con tres miembros de la escuadra y la nave y la salud del jugador",
+          "compare": "El overlay comparando dos armas de nave"
         }
       },
       "enlist": {

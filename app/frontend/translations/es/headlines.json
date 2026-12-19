@@ -468,6 +468,7 @@
       "overlay": {
         "index": "Overlay para Star Citizen",
         "features": "Qué hace",
+        "extra": "También incluye",
         "notes": "Conviene saber"
       },
       "enlist": "¿Nuevo en Star Citizen?",

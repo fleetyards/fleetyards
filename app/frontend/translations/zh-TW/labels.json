@@ -18,10 +18,10 @@
       },
       "overlay": {
         "features": {
-          "search": "搜尋與比較",
+          "sync": "飛行自動記入機庫",
+          "squads": "小隊即時狀態",
           "vitals": "生命徵象 HUD",
-          "sync": "機庫同步",
-          "squads": "小隊"
+          "search": "搜尋與比較"
         },
         "notes": {
           "window": "視窗模式",

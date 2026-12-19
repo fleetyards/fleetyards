@@ -3,7 +3,7 @@ en:
     enlist:
       description: "Sign up for Star Citizen with the FleetYards referral code and get 50,000 UEC with your first game package."
     overlay:
-      description: "A free Star Citizen overlay for Windows: look up and compare ships and items without leaving the game."
+      description: "A free Star Citizen overlay for Windows: logs your flights in your FleetYards hangar and shows live how your squad is doing."
     plaque_tool:
       description: "Give any Star Citizen ship a dedication plaque, like the one CIG hung for The Only Constant, and share it as a picture."
     admin_description: FleetYards.net Command App.

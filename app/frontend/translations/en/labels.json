@@ -18,10 +18,10 @@
       },
       "overlay": {
         "features": {
-          "search": "Search and compare",
+          "sync": "Your flights in your hangar",
+          "squads": "Your squad, live",
           "vitals": "Vitals HUD",
-          "sync": "Hangar sync",
-          "squads": "Squads"
+          "search": "Search and compare"
         },
         "notes": {
           "window": "Window mode",

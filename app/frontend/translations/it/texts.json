@@ -9,13 +9,13 @@
         "hint": "Nuovo su Star Citizen? Iscriviti con questo codice e ricevi 50.000 UEC con il tuo primo pacchetto di gioco:"
       },
       "overlay": {
-        "lede": "Cerca navi e oggetti senza uscire dal gioco. Premi un tasto, scrivi un nome e guarda le statistiche o confronta due oggetti, con gli stessi dati di FleetYards.",
+        "lede": "Tu giochi e il tuo hangar di FleetYards si aggiorna da solo: ogni volo finisce nel registro della tua nave, insieme al luogo in cui l'hai lasciata. Unisciti a una squadra e guarda in diretta come stanno tutti.",
         "beta": "Gratuito e open source, per Windows 10 e 11. È una beta: qualcosa può cambiare o non funzionare, e i commenti sono benvenuti.",
         "features": {
-          "search": "Tutte le navi e gli oggetti di LIVE e PTU. I dati restano sul tuo computer, quindi funziona anche offline.",
-          "vitals": "Un piccolo pannello sopra il gioco con salute, ossigeno, cibo e acqua, e lo scafo e gli scudi della tua nave.",
-          "sync": "Con il tuo account FleetYards collegato vengono registrati i voli con le navi del tuo hangar e dove le hai lasciate. Per questo il tuo handle RSI deve essere nel tuo profilo FleetYards.",
-          "squads": "Condividi in diretta salute, nave e, se vuoi, la posizione con la tua squadra, e guarda come stanno gli altri."
+          "sync": "Collega il tuo account FleetYards una sola volta. Da lì in poi i voli con le navi del tuo hangar vengono registrati da soli: quando, da dove a dove e dove si trova ora ogni nave. Per questo il tuo handle RSI deve essere nel tuo profilo FleetYards.",
+          "squads": "Crea una squadra, condividi il codice e vola. Vedi salute, nave, scafo e scudi di tutti, chi è a terra e chi è sotto tiro, nel gioco e su FleetYards. Decidi tu se includere la tua posizione.",
+          "vitals": "La tua squadra e la tua salute, ossigeno, scafo e scudi sopra il gioco. Bianco finché va tutto bene, ambra o rosso quando qualcosa non va.",
+          "search": "Premi un tasto nel gioco e cerca qualsiasi nave o oggetto di LIVE e PTU, o confrontane due. Funziona anche offline."
         },
         "notes": {
           "window": "Avvia Star Citizen in finestra senza bordi, così l'overlay può comparire sopra il gioco.",
@@ -25,8 +25,10 @@
           "updates": "L'overlay si aggiorna da solo. Le nuove versioni vengono installate quando Star Citizen è chiuso."
         },
         "images": {
-          "compare": "L'overlay che confronta due armi per navi",
-          "vitals": "L'HUD con salute, scafo e scudi"
+          "sync": "La pagina di sincronizzazione dell'overlay con l'account collegato e ciò che viene sincronizzato",
+          "squad": "La pagina della squadra dell'overlay con salute, navi, scafo e scudi dei membri",
+          "vitals": "L'HUD con tre membri della squadra e la nave e la salute del giocatore",
+          "compare": "L'overlay che confronta due armi per navi"
         }
       },
       "enlist": {

@@ -28,9 +28,24 @@ describe("OverlayPage", () => {
   it("has a text for everything it lists", async () => {
     const wrapper = await mountWithDefaults(OverlayPage);
 
-    expect(wrapper.findAll("dt")).toHaveLength(9);
+    expect(wrapper.findAll("dt")).toHaveLength(6);
     expect(wrapper.text()).toContain("server.game.telemetry.enabled 1");
     expect(wrapper.text()).not.toMatch(/missing|overlay\.(features|notes)/);
+  });
+
+  it("leads with sync and squads, and leaves the search for last", async () => {
+    const wrapper = await mountWithDefaults(OverlayPage);
+
+    expect(
+      wrapper
+        .findAll("[data-test^='overlay-feature-']")
+        .map((feature) => feature.attributes("data-test")),
+    ).toEqual([
+      "overlay-feature-sync",
+      "overlay-feature-squads",
+      "overlay-feature-vitals",
+      "overlay-feature-search",
+    ]);
   });
 
   it("is open to everybody at /overlay/", () => {

@@ -18,10 +18,10 @@
       },
       "overlay": {
         "features": {
-          "search": "搜索与比较",
+          "sync": "飞行自动记入机库",
+          "squads": "小队实时状态",
           "vitals": "生命体征 HUD",
-          "sync": "机库同步",
-          "squads": "小队"
+          "search": "搜索与比较"
         },
         "notes": {
           "window": "窗口模式",

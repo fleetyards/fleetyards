@@ -22,11 +22,17 @@ import {
   OVERLAY_REPO_URL,
 } from "@/frontend/utils/overlayDownload";
 import compareImage from "@/images/overlay/compare.webp";
+import squadImage from "@/images/overlay/squad.webp";
+import syncImage from "@/images/overlay/sync.webp";
 import vitalsImage from "@/images/overlay/vitals.webp";
 
 const { t } = useI18n();
 
-const features = ["search", "vitals", "sync", "squads"] as const;
+// What the overlay is for. The quick search is an extra and comes after it.
+const features = [
+  { name: "sync", image: syncImage, alt: "sync" },
+  { name: "squads", image: squadImage, alt: "squad" },
+] as const;
 
 const notes = [
   "window",
@@ -74,36 +80,77 @@ const TELEMETRY_COMMAND = "server.game.telemetry.enabled 1";
         </div>
 
         <p class="overlay-page__note">{{ t("texts.overlay.beta") }}</p>
-
-        <img
-          :src="compareImage"
-          :alt="t('texts.overlay.images.compare')"
-          width="1040"
-          height="640"
-          class="overlay-page__shot"
-        />
       </div>
     </Panel>
 
     <Panel inset>
       <div class="overlay-page__body">
-        <Heading :level="HeadingLevelEnum.H2" size="lg">
+        <Heading :level="HeadingLevelEnum.H2" size="xl">
           {{ t("headlines.overlay.features") }}
         </Heading>
 
-        <div class="overlay-page__features">
-          <dl class="overlay-page__list">
-            <div v-for="feature in features" :key="feature">
-              <dt>{{ t(`labels.overlay.features.${feature}`) }}</dt>
-              <dd>{{ t(`texts.overlay.features.${feature}`) }}</dd>
-            </div>
-          </dl>
+        <section
+          v-for="feature in features"
+          :key="feature.name"
+          class="overlay-page__feature"
+          :data-test="`overlay-feature-${feature.name}`"
+        >
+          <div class="overlay-page__copy">
+            <Heading :level="HeadingLevelEnum.H3" size="lg">
+              {{ t(`labels.overlay.features.${feature.name}`) }}
+            </Heading>
+            <p>{{ t(`texts.overlay.features.${feature.name}`) }}</p>
+          </div>
+          <img
+            :src="feature.image"
+            :alt="t(`texts.overlay.images.${feature.alt}`)"
+            width="960"
+            height="700"
+            class="overlay-page__shot"
+          />
+        </section>
+
+        <section
+          class="overlay-page__feature overlay-page__feature--hud"
+          data-test="overlay-feature-vitals"
+        >
+          <div class="overlay-page__copy">
+            <Heading :level="HeadingLevelEnum.H3" size="lg">
+              {{ t("labels.overlay.features.vitals") }}
+            </Heading>
+            <p>{{ t("texts.overlay.features.vitals") }}</p>
+          </div>
           <img
             :src="vitalsImage"
             :alt="t('texts.overlay.images.vitals')"
             width="280"
-            height="178"
+            height="343"
             class="overlay-page__vitals"
+            loading="lazy"
+          />
+        </section>
+      </div>
+    </Panel>
+
+    <Panel inset>
+      <div class="overlay-page__body">
+        <Heading :level="HeadingLevelEnum.H2" size="xl">
+          {{ t("headlines.overlay.extra") }}
+        </Heading>
+
+        <div class="overlay-page__extra" data-test="overlay-feature-search">
+          <dl class="overlay-page__list">
+            <div>
+              <dt>{{ t("labels.overlay.features.search") }}</dt>
+              <dd>{{ t("texts.overlay.features.search") }}</dd>
+            </div>
+          </dl>
+          <img
+            :src="compareImage"
+            :alt="t('texts.overlay.images.compare')"
+            width="1040"
+            height="640"
+            class="overlay-page__compare"
             loading="lazy"
           />
         </div>
@@ -112,7 +159,7 @@ const TELEMETRY_COMMAND = "server.game.telemetry.enabled 1";
 
     <Panel inset>
       <div class="overlay-page__body">
-        <Heading :level="HeadingLevelEnum.H2" size="lg">
+        <Heading :level="HeadingLevelEnum.H2" size="xl">
           {{ t("headlines.overlay.notes") }}
         </Heading>
 
@@ -182,24 +229,55 @@ const TELEMETRY_COMMAND = "server.game.telemetry.enabled 1";
   line-height: 1.45;
 }
 
-.overlay-page__shot {
-  width: 100%;
-  height: auto;
-}
+.overlay-page__feature {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 28px;
+  align-items: center;
 
-.overlay-page__features {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 24px;
-  align-items: flex-start;
+  & + & {
+    margin-top: 12px;
+  }
 
-  .overlay-page__list {
-    flex: 1 1 320px;
+  @media (max-width: 767px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
   }
 }
 
+.overlay-page__copy p {
+  margin: 8px 0 0;
+  line-height: 1.6;
+}
+
+.overlay-page__shot {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--color-edge-soft);
+  border-radius: 8px;
+}
+
 .overlay-page__vitals {
-  flex: none;
+  justify-self: center;
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.overlay-page__extra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: center;
+
+  .overlay-page__list {
+    flex: 1 1 280px;
+  }
+}
+
+.overlay-page__compare {
+  flex: 0 1 400px;
+  min-width: 0;
   max-width: 100%;
   height: auto;
 }

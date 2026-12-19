@@ -9,13 +9,13 @@
         "hint": "New to Star Citizen? Sign up with this code and get 50,000 UEC with your first game package:"
       },
       "overlay": {
-        "lede": "Look up ships and items without leaving the game. Press a key, type a name, and see the stats or compare two items side by side, with the same data as on FleetYards.",
+        "lede": "Play, and your FleetYards hangar keeps up by itself: every flight goes into your ship's log, along with where you left it. Join a squad and see live how everyone is doing.",
         "beta": "Free and open source, for Windows 10 and 11. This is a beta: things may change or break, and feedback is welcome.",
         "features": {
-          "search": "Every ship and item for LIVE and PTU. The data is kept on your computer, so it also works offline.",
-          "vitals": "A small panel over the game with your health, oxygen, food and water, and the hull and shields of your ship.",
-          "sync": "With your FleetYards account connected, flights on the ships in your hangar are logged, along with where you left them. This needs your RSI handle in your FleetYards profile.",
-          "squads": "Share your health, ship and, if you like, your location live with your squad, and see how the others are doing."
+          "sync": "Connect your FleetYards account once. From then on, flights on the ships in your hangar are logged by themselves: when, from where to where, and where each ship is now. This needs your RSI handle in your FleetYards profile.",
+          "squads": "Create a squad, pass on its code and fly. You see everyone's health, ship, hull and shields, who is downed and who is under fire, in game and on FleetYards. Whether your location is included is up to you.",
+          "vitals": "Your squad and your own health, oxygen, hull and shields on top of the game. It stays plain white while all is well and turns amber or red when something isn't.",
+          "search": "Press a key in game and look up any ship or item for LIVE and PTU, or compare two side by side. Works offline too."
         },
         "notes": {
           "window": "Run Star Citizen in borderless windowed mode, so the overlay can appear on top.",
@@ -25,8 +25,10 @@
           "updates": "The overlay keeps itself up to date. New versions install once Star Citizen is closed."
         },
         "images": {
-          "compare": "The overlay comparing two ship guns",
-          "vitals": "The vitals HUD with health, hull and shields"
+          "sync": "The overlay's sync page with the connected account and what is synced",
+          "squad": "The overlay's squad page with the members' health, ships, hull and shields",
+          "vitals": "The vitals HUD with three squad members and the player's own ship and health",
+          "compare": "The overlay comparing two ship guns"
         }
       },
       "enlist": {
