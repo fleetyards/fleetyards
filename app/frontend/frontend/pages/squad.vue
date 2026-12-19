@@ -183,41 +183,42 @@ const incidents = computed(() =>
   </div>
 
   <div v-else class="squad" data-test="squad">
-    <div class="squad__header">
-      <div>
-        <Heading hero>{{ t("squad.title") }}</Heading>
-        <p class="squad__subline">
-          {{ t("squad.joinCode") }}
-          <b class="squad__code" data-test="squad-code">{{ squad.code }}</b>
-          ·
-          {{ t("squad.memberCount", { count: members.length }) }}
-          <Pill :variant="PillVariantsEnum.NEUTRAL">
-            {{ t("squad.live") }}
-          </Pill>
-        </p>
-      </div>
-      <div class="squad__actions">
-        <Btn
-          :size="BtnSizesEnum.MD"
-          data-test="squad-copy-code"
-          @click="copyCode"
-        >
-          <i class="fa-light fa-copy" aria-hidden="true" />
-          {{ t("squad.copyCode") }}
-        </Btn>
-        <Btn
-          :size="BtnSizesEnum.MD"
-          :variant="BtnVariantsEnum.GHOST"
-          :tone="BtnTonesEnum.DANGER"
-          :loading="leaveMutation.isPending.value"
-          data-test="squad-leave"
-          @click="leave"
-        >
-          <i class="fa-light fa-right-from-bracket" aria-hidden="true" />
-          {{ t("squad.leave") }}
-        </Btn>
-      </div>
-    </div>
+    <Teleport to="#header-right">
+      <Btn
+        :size="BtnSizesEnum.MD"
+        :aria-label="t('squad.copyCode')"
+        mobile-icon-only
+        data-test="squad-copy-code"
+        @click="copyCode"
+      >
+        <i class="fa-light fa-copy" aria-hidden="true" />
+        {{ t("squad.copyCode") }}
+      </Btn>
+      <Btn
+        :size="BtnSizesEnum.MD"
+        :variant="BtnVariantsEnum.GHOST"
+        :tone="BtnTonesEnum.DANGER"
+        :loading="leaveMutation.isPending.value"
+        :aria-label="t('squad.leave')"
+        mobile-icon-only
+        data-test="squad-leave"
+        @click="leave"
+      >
+        <i class="fa-light fa-right-from-bracket" aria-hidden="true" />
+        {{ t("squad.leave") }}
+      </Btn>
+    </Teleport>
+
+    <Heading hero>{{ t("squad.title") }}</Heading>
+    <p class="squad__subline">
+      {{ t("squad.joinCode") }}
+      <b class="squad__code" data-test="squad-code">{{ squad.code }}</b>
+      ·
+      {{ t("squad.memberCount", { count: members.length }) }}
+      <Pill :variant="PillVariantsEnum.NEUTRAL">
+        {{ t("squad.live") }}
+      </Pill>
+    </p>
 
     <Alert
       v-if="incidents.length"
@@ -256,33 +257,18 @@ const incidents = computed(() =>
 </template>
 
 <style lang="scss" scoped>
-.squad__header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
-}
-
 .squad__subline {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  margin: 6px 0 0;
+  margin: 6px 0 16px;
   color: var(--color-text-dim, #959595);
 }
 
 .squad__code {
   color: var(--color-lifted, #eee);
   letter-spacing: 0.12em;
-}
-
-.squad__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
 }
 
 .squad__incident,

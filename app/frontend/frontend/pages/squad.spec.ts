@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { VueWrapper } from "@vue/test-utils";
 import { flushPromises } from "@vue/test-utils";
 import { mountWithDefaults } from "@/shared/utils/TestUtils";
@@ -76,6 +76,11 @@ const squad: Squad = {
 
 let wrapper: VueWrapper | undefined;
 
+// Copying the code and leaving sit in the app's header.
+beforeEach(() => {
+  document.body.innerHTML = '<div id="header-right"></div>';
+});
+
 afterEach(() => {
   wrapper?.unmount();
   wrapper = undefined;
@@ -132,7 +137,9 @@ describe("squad page", () => {
     leaveMutate.mockResolvedValue(undefined);
     wrapper = await mountWithDefaults(SquadPage);
 
-    await wrapper.find('[data-test="squad-leave"]').trigger("click");
+    document
+      .querySelector<HTMLElement>('#header-right [data-test="squad-leave"]')
+      ?.click();
     await flushPromises();
 
     expect(leaveMutate).toHaveBeenCalledWith({ code: "K7QX2M" });
