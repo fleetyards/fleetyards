@@ -1093,6 +1093,35 @@ paths:
           "$ref": "#/components/responses/SchemaValidationError"
     parameters:
     - "$ref": "#/components/parameters/ScDataSourceParameter"
+  "/components/ports":
+    get:
+      summary: The ports of the given parts, in each part's own frame
+      tags:
+      - Components
+      operationId: componentPorts
+      parameters:
+      - name: scKeys
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+          maxItems: 100
+        style: form
+        explode: true
+        required: true
+        description: Game-file keys of the parts, any case
+      responses:
+        '200':
+          description: the asked-for parts that carry ports
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ComponentPortsIndex"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+    parameters:
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
   "/components/weapons":
     get:
       summary: Ship guns for the deflection check
@@ -32634,6 +32663,26 @@ components:
           type: number
       additionalProperties: false
       title: ComponentPingProperties
+    ComponentPorts:
+      type: object
+      properties:
+        scKey:
+          type: string
+          description: The part's game-file key, lowercased
+        ports:
+          type: array
+          items:
+            "$ref": "#/components/schemas/ModelLoadoutPreviewPort"
+      additionalProperties: false
+      required:
+      - scKey
+      - ports
+      title: ComponentPorts
+    ComponentPortsIndex:
+      type: array
+      items:
+        "$ref": "#/components/schemas/ComponentPorts"
+      title: ComponentPortsIndex
     ComponentPowerPlant:
       type: object
       properties:

@@ -18,6 +18,7 @@ import {
   type PreviewSlot,
 } from "@/frontend/utils/loadoutPreview";
 import { useHoloDoors } from "@/frontend/composables/useHoloDoors";
+import { usePartPorts } from "@/frontend/composables/usePartPorts";
 import { useLoadoutHoloCard } from "@/frontend/composables/useLoadoutHoloCard";
 import LoadoutHoloCard from "@/frontend/components/Loadout/HoloCard/index.vue";
 import { useI18n } from "@/shared/composables/useI18n";
@@ -120,9 +121,13 @@ const {
   { query: { enabled } },
 );
 
+const partPorts = usePartPorts(() => props.slots);
+
 // Apart from the boxes, so pointing at an area leaves the parts as they are.
 const mounts = computed(() =>
-  preview.value ? loadoutMounts(preview.value, props.slots) : [],
+  preview.value
+    ? loadoutMounts(preview.value, props.slots, partPorts.value)
+    : [],
 );
 
 const doorAnimationEnabled = computed(() =>

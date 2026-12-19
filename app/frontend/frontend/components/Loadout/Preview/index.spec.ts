@@ -21,6 +21,7 @@ vi.mock("@/frontend/composables/useFeatures", () => ({
 
 vi.mock("@/services/fyApi", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
+  useComponentPorts: () => ({ data: ref([]) }),
   useModelLoadoutPreview: () => ({
     data: ref({
       holoHull: { url: "https://example.test/hull.glb", size: 1000 },

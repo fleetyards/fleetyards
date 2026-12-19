@@ -99,6 +99,34 @@ export const previewSlotsFromFitting = (
     slots: previewSlotsFromFitting(entry.children, activePaths),
   }));
 
+// A part's own ports by its lowercased game-file key.
+export type PartPorts = Map<string, ModelLoadoutPreviewPort[]>;
+
+// The parts whose own ports place what sits on them: a part swapped in for
+// the stock one, and every part below it, as the ship's export lists the stock
+// part's ports only.
+export const refittedPartKeys = (
+  slots: PreviewSlot[] = [],
+  parentRefitted = false,
+): string[] => {
+  const keys = new Set<string>();
+
+  const walk = (level: PreviewSlot[], refitted: boolean) => {
+    for (const slot of level) {
+      const swapped = refitted || !!slot.refitted;
+      const key = slot.part?.scKey;
+
+      if (swapped && key) keys.add(key.toLowerCase());
+
+      walk(slot.slots, swapped);
+    }
+  };
+
+  walk(slots, parentRefitted);
+
+  return [...keys].sort();
+};
+
 type PortNode = {
   port: ModelLoadoutPreviewPort;
   children: PortNode[];
@@ -299,6 +327,7 @@ export const loadoutHull = (
 export const loadoutMounts = (
   preview: ModelLoadoutPreview,
   slots?: PreviewSlot[],
+  partPorts?: PartPorts,
 ): HoloMount[] => {
   const defaultHolos = new Map(
     preview.items.map((item) => [item.scKey, item.holoUrl]),
@@ -364,11 +393,20 @@ export const loadoutMounts = (
       // docking port's slots.
       const vehicle = port.types.some(({ type }) => type === "NOITEM_Vehicle");
 
+      // Where the stock part's ports no longer apply, a part's own say what
+      // it holds. A part without them falls back to the loadout's own slots.
+      const ownPorts =
+        !hull && (slot?.refitted || parentRefitted) && slot?.part?.scKey
+          ? partPorts?.get(slot.part.scKey.toLowerCase())
+          : undefined;
+
       let mounts: HoloMount[];
       if (hull) {
         mounts = build(portTree(hull.ports), slot?.slots, false);
       } else if (vehicle) {
         mounts = build(node.children, levelSlots, parentRefitted, color);
+      } else if (ownPorts?.length) {
+        mounts = build(portTree(ownPorts), slot?.slots, true, color);
       } else {
         mounts = build(node.children, slot?.slots, !!slot?.refitted, color);
       }
