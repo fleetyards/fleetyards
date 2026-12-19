@@ -14,7 +14,7 @@
         "features": {
           "search": "Every ship and item for LIVE and PTU. The data is kept on your computer, so it also works offline.",
           "vitals": "A small panel over the game with your health, oxygen, food and water, and the hull and shields of your ship.",
-          "sync": "With your FleetYards account connected, flights on the ships in your hangar are logged, along with where you left them.",
+          "sync": "With your FleetYards account connected, flights on the ships in your hangar are logged, along with where you left them. This needs your RSI handle in your FleetYards profile.",
           "squads": "Share your health, ship and, if you like, your location live with your squad, and see how the others are doing."
         },
         "notes": {

@@ -14,7 +14,7 @@
         "features": {
           "search": "Tous les vaisseaux et objets de LIVE et PTU. Les données sont enregistrées sur ton ordinateur, la recherche fonctionne donc aussi hors ligne.",
           "vitals": "Un petit panneau par-dessus le jeu avec ta santé, ton oxygène, la faim et la soif, ainsi que la coque et les boucliers de ton vaisseau.",
-          "sync": "Avec ton compte FleetYards connecté, les vols avec les vaisseaux de ton hangar sont enregistrés, ainsi que l'endroit où tu les as laissés.",
+          "sync": "Avec ton compte FleetYards connecté, les vols avec les vaisseaux de ton hangar sont enregistrés, ainsi que l'endroit où tu les as laissés. Ton handle RSI doit pour cela figurer dans ton profil FleetYards.",
           "squads": "Partage en direct ta santé, ton vaisseau et, si tu veux, ta position avec ton escouade, et vois comment vont les autres."
         },
         "notes": {

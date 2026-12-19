@@ -14,7 +14,7 @@
         "features": {
           "search": "Tutte le navi e gli oggetti di LIVE e PTU. I dati restano sul tuo computer, quindi funziona anche offline.",
           "vitals": "Un piccolo pannello sopra il gioco con salute, ossigeno, cibo e acqua, e lo scafo e gli scudi della tua nave.",
-          "sync": "Con il tuo account FleetYards collegato vengono registrati i voli con le navi del tuo hangar e dove le hai lasciate.",
+          "sync": "Con il tuo account FleetYards collegato vengono registrati i voli con le navi del tuo hangar e dove le hai lasciate. Per questo il tuo handle RSI deve essere nel tuo profilo FleetYards.",
           "squads": "Condividi in diretta salute, nave e, se vuoi, la posizione con la tua squadra, e guarda come stanno gli altri."
         },
         "notes": {

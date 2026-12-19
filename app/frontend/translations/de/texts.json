@@ -14,7 +14,7 @@
         "features": {
           "search": "Alle Schiffe und Items für LIVE und PTU. Die Daten liegen auf deinem Rechner, die Suche funktioniert also auch offline.",
           "vitals": "Eine kleine Anzeige über dem Spiel mit Gesundheit, Sauerstoff, Essen und Trinken sowie Hülle und Schilden deines Schiffs.",
-          "sync": "Mit verbundenem FleetYards-Konto werden Flüge mit den Schiffen aus deinem Hangar erfasst, und auch, wo du sie abgestellt hast.",
+          "sync": "Mit verbundenem FleetYards-Konto werden Flüge mit den Schiffen aus deinem Hangar erfasst, und auch, wo du sie abgestellt hast. Dafür muss dein RSI-Handle in deinem FleetYards-Profil stehen.",
           "squads": "Teile Gesundheit, Schiff und auf Wunsch deinen Standort live mit deinem Squad und sieh, wie es den anderen geht."
         },
         "notes": {
