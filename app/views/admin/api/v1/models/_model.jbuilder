@@ -2,7 +2,7 @@
 
 stock_stat = model.stock_loadout_stat
 
-json.cache! ["v9", model, model.facts, stock_stat, Manufacturer.artwork_version, local_assigns.fetch(:extended, false)] do
+json.cache! ["v10", model, model.facts, stock_stat, Manufacturer.artwork_version, local_assigns.fetch(:extended, false)] do
   json.partial!("admin/api/v1/models/base", model:, extended: local_assigns.fetch(:extended, false))
   json.partial!("api/v1/vehicles/weapons", stat: stock_stat)
 end
