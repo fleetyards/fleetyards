@@ -137,6 +137,19 @@ channels:
     messages:
       RaffleChangedMessage:
         "$ref": "#/components/messages/RaffleChangedMessage"
+  SquadStatus:
+    address: squad:{code}
+    x-actioncable-channel: SquadStatusChannel
+    parameters:
+      code:
+        description: The squad's join code; only members may subscribe
+    messages:
+      SquadStatusMessage:
+        "$ref": "#/components/messages/SquadStatusMessage"
+      SquadMembershipMessage:
+        "$ref": "#/components/messages/SquadMembershipMessage"
+      SquadStatusPublishMessage:
+        "$ref": "#/components/messages/SquadStatusPublishMessage"
   UserNotifications:
     address: user_notifications:{user_gid}
     x-actioncable-channel: UserNotificationsChannel
@@ -293,6 +306,14 @@ operations:
     messages:
     - "$ref": "#/channels/Raffles/messages/RaffleChangedMessage"
     summary: A raffle or one of its entries changed
+  receiveSquadStatus:
+    action: receive
+    channel:
+      "$ref": "#/channels/SquadStatus"
+    messages:
+    - "$ref": "#/channels/SquadStatus/messages/SquadStatusMessage"
+    - "$ref": "#/channels/SquadStatus/messages/SquadMembershipMessage"
+    summary: A member's live status, or somebody joining or leaving
   receiveUserNotification:
     action: receive
     channel:
@@ -331,6 +352,13 @@ operations:
     messages:
     - "$ref": "#/channels/Wishlist/messages/Vehicle"
     summary: A wanted vehicle changed
+  sendSquadStatus:
+    action: send
+    channel:
+      "$ref": "#/channels/SquadStatus"
+    messages:
+    - "$ref": "#/channels/SquadStatus/messages/SquadStatusPublishMessage"
+    summary: The member's own live status
   sendUserPresenceActivity:
     action: send
     channel:
@@ -5656,6 +5684,151 @@ components:
       - name
       - slug
       - location
+    SquadMemberStatus:
+      type: object
+      properties:
+        condition:
+          type: string
+          enum:
+          - ok
+          - downed
+          - dead
+          - unknown
+        since:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: When the member went down or died; null while ok
+        health:
+          anyOf:
+          - type: object
+            properties:
+              current:
+                type: number
+                minimum: 0
+              max:
+                type: number
+                minimum: 0
+            additionalProperties: false
+            required:
+            - current
+            - max
+          - type: 'null'
+        oxygen:
+          anyOf:
+          - type: object
+            properties:
+              current:
+                type: number
+                minimum: 0
+              max:
+                type: number
+                minimum: 0
+            additionalProperties: false
+            required:
+            - current
+            - max
+          - type: 'null'
+        heartRate:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+        breathable:
+          type:
+          - boolean
+          - 'null'
+        ship:
+          anyOf:
+          - type: object
+            properties:
+              className:
+                type: string
+                description: The game's class name, matching a model's scKey
+              hull:
+                type:
+                - number
+                - 'null'
+                minimum: 0
+                maximum: 1
+              shields:
+                type:
+                - number
+                - 'null'
+                minimum: 0
+                maximum: 1
+            additionalProperties: false
+            required:
+            - className
+          - type: 'null'
+          description: Null on foot
+        location:
+          anyOf:
+          - type: object
+            properties:
+              id:
+                type: string
+              displayName:
+                type:
+                - string
+                - 'null'
+            additionalProperties: false
+            required:
+            - id
+          - type: 'null'
+          description: The deepest entry of the game's location hierarchy, sent only
+            when the member shares it
+      additionalProperties: false
+      required:
+      - condition
+    SquadMembershipMessage:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+          - joined
+          - left
+        user:
+          "$ref": "#/components/schemas/UserRefWithAvatar"
+      additionalProperties: false
+      required:
+      - type
+      - user
+    SquadStatusMessage:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+          - status
+        user:
+          "$ref": "#/components/schemas/UserRefWithAvatar"
+        status:
+          "$ref": "#/components/schemas/SquadMemberStatus"
+        at:
+          type: string
+          format: date-time
+      additionalProperties: false
+      required:
+      - type
+      - user
+      - status
+      - at
+    SquadStatusPublishMessage:
+      type: object
+      properties:
+        action:
+          type: string
+          enum:
+          - publish
+        status:
+          "$ref": "#/components/schemas/SquadMemberStatus"
+      additionalProperties: false
+      required:
+      - action
+      - status
     StorageContainer:
       type: object
       properties:
@@ -6215,6 +6388,15 @@ components:
     RaffleChangedMessage:
       payload:
         "$ref": "#/components/schemas/RaffleChangedMessage"
+    SquadMembershipMessage:
+      payload:
+        "$ref": "#/components/schemas/SquadMembershipMessage"
+    SquadStatusMessage:
+      payload:
+        "$ref": "#/components/schemas/SquadStatusMessage"
+    SquadStatusPublishMessage:
+      payload:
+        "$ref": "#/components/schemas/SquadStatusPublishMessage"
     UserPresenceActivityMessage:
       payload:
         "$ref": "#/components/schemas/UserPresenceActivityMessage"

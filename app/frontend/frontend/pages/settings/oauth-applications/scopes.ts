@@ -11,6 +11,7 @@ export const AVAILABLE_SCOPES = [
   "game:write",
   "game:wallet",
   "game:contract",
+  "game:live",
   "openid",
 ] as const;
 

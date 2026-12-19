@@ -25,7 +25,7 @@ module Oauth
     # The overlay ships this client ID, so it is fixed rather than generated.
     OVERLAY_UID = "M1uN7pWvW7FYuJ8itlU5scf7vX28nPbY8EDfIyJGC7g"
     OVERLAY_REDIRECT_URI = "http://127.0.0.1/callback"
-    OVERLAY_SCOPES = "public profile:read hangar:read hangar:write game:write game:wallet game:contract"
+    OVERLAY_SCOPES = "public profile:read hangar:read hangar:write game:write game:wallet game:contract game:live"
 
     # Run from a data migration whenever the constants above change, so the
     # existing row follows the code.

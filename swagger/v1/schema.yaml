@@ -26745,6 +26745,134 @@ paths:
           "$ref": "#/components/responses/SchemaValidationError"
     parameters:
     - "$ref": "#/components/parameters/ScDataSourceParameter"
+  "/squads":
+    post:
+      summary: Create a squad
+      tags:
+      - Squads
+      operationId: createSquad
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - game:live
+      - OpenId:
+        - game:live
+      responses:
+        '201':
+          description: created
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Squad"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: insufficient scope
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+    parameters:
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+  "/squads/{code}":
+    get:
+      summary: A squad the user is in, with every member's latest status
+      tags:
+      - Squads
+      operationId: squad
+      parameters:
+      - name: code
+        in: path
+        schema:
+          type: string
+        required: true
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - game:live
+      - OpenId:
+        - game:live
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Squad"
+        '404':
+          description: not found, or not a member
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+    parameters:
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+  "/squads/{code}/members":
+    post:
+      summary: Join a squad by its code
+      tags:
+      - Squads
+      operationId: joinSquad
+      parameters:
+      - name: code
+        in: path
+        schema:
+          type: string
+        required: true
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - game:live
+      - OpenId:
+        - game:live
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Squad"
+        '404':
+          description: unknown or expired code
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+    parameters:
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+  "/squads/{code}/members/me":
+    delete:
+      summary: Leave a squad
+      tags:
+      - Squads
+      operationId: leaveSquad
+      parameters:
+      - name: code
+        in: path
+        schema:
+          type: string
+        required: true
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - game:live
+      - OpenId:
+        - game:live
+      responses:
+        '204':
+          description: successful
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+    parameters:
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
   "/stats/components-by-class":
     get:
       summary: Stats Components by Class
@@ -31202,6 +31330,7 @@ components:
       - NotificationsChannel
       - PayoutLedgerChannel
       - RafflesChannel
+      - SquadStatusChannel
       - UserNotificationsChannel
       - UserPresenceChannel
       - WishlistChannel
@@ -31228,6 +31357,7 @@ components:
       - NOTIFICATIONS_CHANNEL
       - PAYOUT_LEDGER_CHANNEL
       - RAFFLES_CHANNEL
+      - SQUAD_STATUS_CHANNEL
       - USER_NOTIFICATIONS_CHANNEL
       - USER_PRESENCE_CHANNEL
       - WISHLIST_CHANNEL
@@ -59694,6 +59824,156 @@ components:
       - sorting
       additionalProperties: false
       title: SortInput
+    Squad:
+      type: object
+      properties:
+        code:
+          type: string
+          pattern: "^[2-9A-HJKMNP-Z]{6}$"
+        createdById:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        createdAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        expiresAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        members:
+          type: array
+          items:
+            "$ref": "#/components/schemas/SquadMember"
+      additionalProperties: false
+      required:
+      - code
+      - members
+      title: Squad
+    SquadMember:
+      type: object
+      properties:
+        user:
+          "$ref": "#/components/schemas/UserRefWithAvatar"
+        status:
+          anyOf:
+          - "$ref": "#/components/schemas/SquadMemberStatus"
+          - type: 'null'
+          description: Null once the member has sent nothing for a while
+        at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+      additionalProperties: false
+      required:
+      - user
+      - status
+      - at
+      title: SquadMember
+    SquadMemberStatus:
+      type: object
+      properties:
+        condition:
+          type: string
+          enum:
+          - ok
+          - downed
+          - dead
+          - unknown
+        since:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: When the member went down or died; null while ok
+        health:
+          anyOf:
+          - type: object
+            properties:
+              current:
+                type: number
+                minimum: 0
+              max:
+                type: number
+                minimum: 0
+            additionalProperties: false
+            required:
+            - current
+            - max
+          - type: 'null'
+        oxygen:
+          anyOf:
+          - type: object
+            properties:
+              current:
+                type: number
+                minimum: 0
+              max:
+                type: number
+                minimum: 0
+            additionalProperties: false
+            required:
+            - current
+            - max
+          - type: 'null'
+        heartRate:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+        breathable:
+          type:
+          - boolean
+          - 'null'
+        ship:
+          anyOf:
+          - type: object
+            properties:
+              className:
+                type: string
+                description: The game's class name, matching a model's scKey
+              hull:
+                type:
+                - number
+                - 'null'
+                minimum: 0
+                maximum: 1
+              shields:
+                type:
+                - number
+                - 'null'
+                minimum: 0
+                maximum: 1
+            additionalProperties: false
+            required:
+            - className
+          - type: 'null'
+          description: Null on foot
+        location:
+          anyOf:
+          - type: object
+            properties:
+              id:
+                type: string
+              displayName:
+                type:
+                - string
+                - 'null'
+            additionalProperties: false
+            required:
+            - id
+          - type: 'null'
+          description: The deepest entry of the game's location hierarchy, sent only
+            when the member shares it
+      additionalProperties: false
+      required:
+      - condition
+      title: SquadMemberStatus
     StandardError:
       type: object
       properties:
@@ -62522,6 +62802,7 @@ components:
             game:write: Write game sessions and ship locations
             game:wallet: Read aUEC balance from the game
             game:contract: Read tracked contract from the game
+            game:live: Share your live in-game status with squads you join
             openid: Authenticate your account
     OpenId:
       type: openIdConnect
