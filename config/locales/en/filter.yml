@@ -146,6 +146,7 @@ en:
           mining: "Mining"
           refining: "Refining"
           salvage: "Salvage"
+          cleaning: "Cleaning"
           construction: "Construction"
           science: "Science"
           data: "Data Running"

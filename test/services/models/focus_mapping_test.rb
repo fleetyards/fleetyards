@@ -18,6 +18,13 @@ module Models
       assert_equal %w[pathfinder], map("Reconnaissance / Intelligence").foci
     end
 
+    test "cleaning is a role of its own" do
+      result = map("Cleaning")
+
+      assert_equal %w[cleaning], result.foci
+      assert_empty result.unknown
+    end
+
     test "each part of a combination maps on its own" do
       assert_equal %w[freight starter], map("Starter / Light Freight").foci
       assert_equal %w[medium_fighter freight], map("Light Freight / Medium Fighter").foci

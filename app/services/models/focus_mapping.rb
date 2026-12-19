@@ -68,6 +68,7 @@ module Models
       "refinery" => %w[refining],
       "refining" => %w[refining],
       "salvage" => %w[salvage],
+      "cleaning" => %w[cleaning],
       "construction" => %w[construction],
       "science" => %w[science],
       "data" => %w[data],

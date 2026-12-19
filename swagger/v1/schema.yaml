@@ -52775,6 +52775,7 @@ components:
       - mining
       - refining
       - salvage
+      - cleaning
       - construction
       - science
       - data
@@ -52815,6 +52816,7 @@ components:
       - MINING
       - REFINING
       - SALVAGE
+      - CLEANING
       - CONSTRUCTION
       - SCIENCE
       - DATA

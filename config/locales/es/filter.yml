@@ -146,6 +146,7 @@ es:
           mining: "Minería"
           refining: "Refinería"
           salvage: "Salvamento"
+          cleaning: "Limpieza"
           construction: "Construcción"
           science: "Ciencia"
           data: "Transporte de datos"
