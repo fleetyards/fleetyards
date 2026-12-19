@@ -2554,7 +2554,10 @@
           "deflectPhysical": "Phys Deflect",
           "deflectEnergy": "Energy Deflect",
           "selfPhysical": "Self-Res Phys",
-          "selfEnergy": "Self-Res Energy"
+          "selfEnergy": "Self-Res Energy",
+          "signatureEm": "EM Signature",
+          "signatureIr": "IR Signature",
+          "signatureCs": "Cross Section"
         },
         "fuelIntakes": {
           "pushRate": "Push Rate",

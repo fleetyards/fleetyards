@@ -215,4 +215,45 @@ describe("useHardpointStats rows", () => {
     expect(valueOf(stats, "labels.hardpoint.emp.radius")).toBe("500 – 4500 m");
     expect(valueOf(stats, "labels.hardpoint.emp.cooldownTime")).toBe("7.5");
   });
+
+  it("lists the damage types an armor amplifies and its signature changes", () => {
+    const stats = statsFor(
+      hardpoint(HardpointCategoryEnum.ARMOR, {
+        health: 883,
+        damagePhysical: 1.05,
+        damageEnergy: 0.9,
+        damageDistortion: 0.5,
+        damageThermal: 1,
+        signalInfrared: 1.1,
+        signalElectromagnetic: 1.1,
+        signalCrossSection: 1.1,
+      }),
+    );
+
+    expect(valueOf(stats, "labels.hardpoint.armor.physical")).toBe("-5%");
+    expect(valueOf(stats, "labels.hardpoint.armor.energy")).toBe("10%");
+    expect(valueOf(stats, "labels.hardpoint.armor.distortion")).toBe("50%");
+    expect(valueOf(stats, "labels.hardpoint.armor.thermal")).toBeUndefined();
+    expect(valueOf(stats, "labels.hardpoint.armor.signatureEm")).toBe("+10");
+    expect(valueOf(stats, "labels.hardpoint.armor.signatureIr")).toBe("+10");
+    expect(valueOf(stats, "labels.hardpoint.armor.signatureCs")).toBe("+10");
+  });
+
+  it("leaves out the signatures an armor does not change", () => {
+    const stats = statsFor(
+      hardpoint(HardpointCategoryEnum.ARMOR, {
+        health: 883,
+        signalInfrared: 1,
+        signalElectromagnetic: 0.8,
+      }),
+    );
+
+    expect(valueOf(stats, "labels.hardpoint.armor.signatureEm")).toBe("-20");
+    expect(
+      valueOf(stats, "labels.hardpoint.armor.signatureIr"),
+    ).toBeUndefined();
+    expect(
+      valueOf(stats, "labels.hardpoint.armor.signatureCs"),
+    ).toBeUndefined();
+  });
 });

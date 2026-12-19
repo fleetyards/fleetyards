@@ -52,3 +52,22 @@ export function markExtremes(
     return undefined;
   });
 }
+
+// Share of the row's highest value. Eight numbers in a row is past what the eye ranks
+// unaided, so every comparable figure carries its rank as well as its value. A bar has
+// no length for a negative figure, so a row with one draws none.
+export function sharesOfHighest(
+  values: (number | undefined)[],
+  direction?: CompareDirection,
+): (number | undefined)[] {
+  const comparable = values.filter(isComparable);
+  const max = Math.max(...comparable, 0);
+
+  if (!direction || max === 0 || comparable.some((value) => value < 0)) {
+    return values.map(() => undefined);
+  }
+
+  return values.map((value) =>
+    isComparable(value) ? Math.max((value / max) * 100, 2) : undefined,
+  );
+}

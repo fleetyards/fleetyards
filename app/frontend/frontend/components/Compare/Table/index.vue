@@ -9,7 +9,10 @@ import ViewImage from "@/shared/components/ViewImage/index.vue";
 import { ViewImageSizeEnum } from "@/shared/components/ViewImage/types";
 import CompareShipImage from "@/frontend/components/Compare/ShipImage/index.vue";
 import CatalogueItemPopover from "@/frontend/components/CatalogueItemPopover/index.vue";
-import { markExtremes } from "@/frontend/components/Compare/highlights";
+import {
+  markExtremes,
+  sharesOfHighest,
+} from "@/frontend/components/Compare/highlights";
 import {
   deltasAgainst,
   type CompareDelta,
@@ -127,24 +130,11 @@ const marksFor = (row: ValueRow) =>
     row.direction,
   );
 
-// Share of the row's highest value. Eight numbers in a row is past what the eye ranks
-// unaided, so every comparable figure carries its rank as well as its value.
-const sharesFor = (row: ValueRow) => {
-  if (!row.direction) {
-    return row.cells.map(() => undefined);
-  }
-
-  const values = row.cells
-    .map((cell) => cell.raw)
-    .filter((value): value is number => typeof value === "number");
-  const max = Math.max(...values, 0);
-
-  return row.cells.map((cell) =>
-    typeof cell.raw === "number" && max > 0
-      ? Math.max((cell.raw / max) * 100, 2)
-      : undefined,
+const sharesFor = (row: ValueRow) =>
+  sharesOfHighest(
+    row.cells.map((cell) => cell.raw),
+    row.direction,
   );
-};
 
 const deltasFor = (row: ValueRow) =>
   deltasAgainst(
@@ -225,8 +215,9 @@ const catalogueItem = (part: CompareLinePart) => {
     : undefined;
 };
 
+// `toNumber` reads a zero as not available, but here it means no difference.
 const signed = (value: number) =>
-  `${value > 0 ? "+" : ""}${toNumber(value, "")}`;
+  value === 0 ? "0" : `${value > 0 ? "+" : ""}${toNumber(value, "")}`;
 
 const deltaLabel = (row: ValueRow, delta?: CompareDelta) => {
   if (!delta) {

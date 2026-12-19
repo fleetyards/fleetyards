@@ -5,7 +5,11 @@ import type { CompareDirection } from "@/frontend/components/Compare/highlights"
 // marked: a gun's fire rate or a radar's sensitivity trades against something
 // else, and a winner there would be an opinion the data does not support.
 const HIGHER: ReadonlySet<string> = new Set([
+  "armor.distortion",
+  "armor.energy",
   "armor.hp",
+  "armor.physical",
+  "armor.thermal",
   "coolers.coolingRate",
   "countermeasureStats.duration",
   "emp.distortionDamage",
@@ -55,6 +59,9 @@ const HIGHER: ReadonlySet<string> = new Set([
 ]);
 
 const LOWER: ReadonlySet<string> = new Set([
+  "armor.signatureCs",
+  "armor.signatureEm",
+  "armor.signatureIr",
   "controllers.launchCooldown",
   "controllers.reconfigurationCooldown",
   "emp.chargeTime",
@@ -87,6 +94,23 @@ const LOWER: ReadonlySet<string> = new Set([
   "weapons.spreadFirstShot",
   "weapons.spreadPerShot",
 ]);
+
+// Figures that are a percent change themselves. The stat builder leaves out one
+// that changes nothing, so next to an item that has it, a missing one is a zero
+// to rank. Two of them differ by percentage points: a ratio between changes
+// means nothing, and has no zero to divide by.
+const PERCENT_CHANGES: ReadonlySet<string> = new Set([
+  "armor.distortion",
+  "armor.energy",
+  "armor.physical",
+  "armor.signatureCs",
+  "armor.signatureEm",
+  "armor.signatureIr",
+  "armor.thermal",
+]);
+
+export const isPercentChange = (key: string): boolean =>
+  PERCENT_CHANGES.has(key);
 
 export const statDirection = (key: string): CompareDirection | undefined => {
   if (HIGHER.has(key)) return "higher";

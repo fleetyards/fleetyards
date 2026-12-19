@@ -2554,7 +2554,10 @@
           "deflectPhysical": "Defl. fís.",
           "deflectEnergy": "Defl. energía",
           "selfPhysical": "Autorres. fís.",
-          "selfEnergy": "Autorres. energía"
+          "selfEnergy": "Autorres. energía",
+          "signatureEm": "Firma EM",
+          "signatureIr": "Firma IR",
+          "signatureCs": "Sección transversal"
         },
         "fuelIntakes": {
           "pushRate": "Tasa de empuje",

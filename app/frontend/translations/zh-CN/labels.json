@@ -2554,7 +2554,10 @@
           "deflectPhysical": "物理偏转",
           "deflectEnergy": "能量偏转",
           "selfPhysical": "自身物理抗性",
-          "selfEnergy": "自身能量抗性"
+          "selfEnergy": "自身能量抗性",
+          "signatureEm": "电磁信号",
+          "signatureIr": "红外信号",
+          "signatureCs": "截面信号"
         },
         "fuelIntakes": {
           "pushRate": "输送速率",
