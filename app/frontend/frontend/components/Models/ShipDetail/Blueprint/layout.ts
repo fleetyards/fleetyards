@@ -171,6 +171,14 @@ export const blueprintLayout = (
   };
 };
 
+const SCALE_BAR_METRES = [10, 5, 2, 1];
+
+// The longest round distance whose bar takes no more than half the drawing's
+// width: ten metres of a small vehicle are wider than a phone.
+export const scaleBarMetres = (pxPerMetre: number, width: number) =>
+  SCALE_BAR_METRES.find((metres) => metres * pxPerMetre <= width / 2) ??
+  SCALE_BAR_METRES[SCALE_BAR_METRES.length - 1];
+
 // The band once it is wide enough to hold the top view beside the side view at
 // a readable size; narrower frames stack.
 export const BAND_MIN_WIDTH = 900;
