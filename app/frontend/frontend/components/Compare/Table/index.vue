@@ -215,8 +215,9 @@ const catalogueItem = (part: CompareLinePart) => {
     : undefined;
 };
 
+// `toNumber` reads a zero as not available, but here it means no difference.
 const signed = (value: number) =>
-  `${value > 0 ? "+" : ""}${toNumber(value, "")}`;
+  value === 0 ? "0" : `${value > 0 ? "+" : ""}${toNumber(value, "")}`;
 
 const deltaLabel = (row: ValueRow, delta?: CompareDelta) => {
   if (!delta) {
