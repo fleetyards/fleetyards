@@ -68,6 +68,7 @@ module Rsi
       pulse_variants = ["Pulse", "Pulse LX"]
       ironclad_variants = ["Ironclad", "Ironclad Assault"]
       terrapin_variants = ["Terrapin", "Terrapin Medic"]
+      storm_variants = ["Storm", "Storm AA"]
 
       models_map = {
         "315p (customized)" => ["315p"],
@@ -110,7 +111,8 @@ module Rsi
         "Zeus ES (+ CL)" => ["Zeus Mk II ES", "Zeus Mk II CL"],
         "Zeus ES and MR Variants" => ["Zeus Mk II MR", "Zeus Mk II ES"],
         "Zeus Variants" => zeus_variants,
-        "Storm Variants" => ["Storm", "Storm AA"],
+        "Storm Variants" => storm_variants,
+        "Storm (+ AA)" => storm_variants,
         "ROC (+ ROC DS)" => %w[ROC ROC-DS],
         "Retaliator" => ["Retaliator"],
         "San'Tok.yai" => ["San'tok.yāi"],
