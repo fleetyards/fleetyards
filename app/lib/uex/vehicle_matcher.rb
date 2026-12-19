@@ -20,6 +20,7 @@ module Uex
       "rsi-constellation-aquila" => "rsi-constellation-mk-iv-aquila",
       "rsi-constellation-phoenix" => "rsi-constellation-mk-iv-phoenix",
       "rsi-constellation-taurus" => "rsi-constellation-mk-iv-taurus",
+      "mpuv-tractor" => "argo-mpuv",
       "nova-tank" => "tmbl-nova",
       "san-tok-y-i" => "xnaa-san-tok-yai"
     }.freeze

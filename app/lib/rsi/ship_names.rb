@@ -58,6 +58,7 @@ module Rsi
       "Gatac Railen" => "Railen",
       "Carrack Expedition with Pisces Expedition" => "Carrack Expedition",
       "Carrack with Pisces Expedition" => "Carrack",
+      "MPUV Tractor" => "MPUV",
       "Mustang Omega : AMD Edition" => "Mustang Omega",
       "Nova Tank" => "Nova",
       "Pisces" => "C8 Pisces",

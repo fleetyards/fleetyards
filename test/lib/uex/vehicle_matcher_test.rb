@@ -43,6 +43,13 @@ module Uex
       assert_equal renamed.id, Uex::VehicleMatcher.new.match(vehicle).id
     end
 
+    test "finds the MPUV under the name it had as the Tractor" do
+      mpuv = create(:model, name: "MPUV", manufacturer: create(:manufacturer, code: "ARGO"))
+      vehicle = {"slug" => "mpuv-tractor", "name" => "MPUV Tractor", "name_full" => "Argo MPUV Tractor"}
+
+      assert_equal mpuv.id, Uex::VehicleMatcher.new.match(vehicle).id
+    end
+
     test "returns nil and records a miss for an unknown vehicle" do
       assert_nil @matcher.match(@vehicles[5])
       assert_equal ["vanduul-scythe"], @matcher.misses.map { |vehicle| vehicle["slug"] }
