@@ -31,6 +31,7 @@ module Rsi
           loaners.each do |loaner|
             loaner_name = loaner.squish
             loaner_model = Model.where(name: model_mapping(loaner_name)).first
+            loaner_model = ModularHull.successor(loaner_model) || loaner_model
 
             if loaner_model.present?
               model_loaner = ModelLoaner.find_or_create_by(model_id: model.id, loaner_model_id: loaner_model.id)

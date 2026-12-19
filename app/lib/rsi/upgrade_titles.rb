@@ -22,7 +22,8 @@ module Rsi
       return {} if names.empty?
 
       aliases = ShipNames::MODEL_MAPPING.to_h { |rsi_name, name| [rsi_name.downcase, name.downcase] }
-      lookup = names.uniq.index_with { |name| aliases.fetch(name, name) }
+      retired = ModularHull.retired.to_h { |model, hull| [model.name.downcase, hull.model.name.downcase] }
+      lookup = names.uniq.index_with { |name| aliases.fetch(name, name) }.transform_values { |name| retired.fetch(name, name) }
       found = Model.visible.active.includes(preload)
         .where("lower(models.name) IN (:names) OR lower(models.rsi_name) IN (:names)", names: lookup.values.uniq).to_a
 

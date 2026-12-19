@@ -113,7 +113,8 @@ class BuybackPledge < ApplicationRecord
     model = Model.find_by(slug:)
     return none unless model
 
-    names = Rsi::ShipNames.aliases([model.name, model.rsi_name])
+    ships = [model, *ModularHull.predecessors(model)]
+    names = Rsi::ShipNames.aliases(ships.flat_map { |ship| [ship.name, ship.rsi_name] })
     ship = <<~SQL.squish
       lower(trim(regexp_replace(buyback_pledges.contained,
         '(?i)[[:space:]]+and[[:space:]]+([0-9]+[[:space:]]|lifetime[[:space:]]+insurance).*$', '')))

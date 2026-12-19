@@ -15,6 +15,28 @@ class ModularHull
     all.select(&:live?)
   end
 
+  # The old ships that are hidden, each with the hull that replaced it. From
+  # then on the old ship's name, page and RSI id stand for the hull. While the
+  # old ship is still listed, or the hull not live, it stands for itself.
+  def self.retired
+    names = HangarModuleMapping::HULL_VARIANTS.flat_map do |name, attributes|
+      attributes[:variants].values.pluck(:model_name) - [name]
+    end
+    hidden = Model.where(hidden: true, name: names).to_a
+    return {} if hidden.empty?
+
+    live.flat_map { |hull| hidden.select { |model| hull.legacy_model_ids.include?(model.id) }.map { |model| [model, hull] } }.to_h
+  end
+
+  # The hull that replaced the ship, or nil for a ship that stands for itself.
+  def self.successor(model)
+    retired[model]&.model if model&.hidden?
+  end
+
+  def self.predecessors(model)
+    retired.filter_map { |legacy, hull| legacy if hull.model == model }
+  end
+
   def initialize(name, sc_key:, variants:)
     @name = name
     @sc_key = sc_key
@@ -53,6 +75,10 @@ class ModularHull
   # The ships that are a module of this hull now.
   def legacy_model_ids
     legacy_modules.keys
+  end
+
+  def legacy_module(model)
+    legacy_modules[model.id]
   end
 
   # Turns one of the old ships into the hull with the module that made it that

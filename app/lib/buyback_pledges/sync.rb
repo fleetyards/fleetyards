@@ -91,8 +91,16 @@ module BuybackPledges
         rsi_page: item[:page].presence&.to_i
       )
 
+      %i[upgrade_from_ship_id upgrade_to_ship_id].each do |attribute|
+        row[attribute] = retired_ship_ids.fetch(row[attribute].to_i, row[attribute])
+      end
+
       available = ActiveModel::Type::Boolean.new.cast(item[:available])
       available.nil? ? row : row.merge(available:)
+    end
+
+    private def retired_ship_ids
+      @retired_ship_ids ||= ModularHull.retired.to_h { |model, hull| [model.rsi_id, hull.model.rsi_id] }.compact
     end
   end
 end
