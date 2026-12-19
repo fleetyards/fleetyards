@@ -40,6 +40,18 @@ module HangarModuleMapping
     "retaliator personnel module - stern" => {model_names: ["Retaliator"], module_name: "Rear Living Module", sc_key: "AEGS_Retaliator_Module_Rear_Base"}
   }.freeze
 
+  # Hulls RSI sells as one ship with a module while the live game still has a
+  # ship per module: the pledge's module says which of those ships it is. Kept
+  # out of COMPONENT_MAPPING, which would have the modules importer create them
+  # on a hull that has no module slot yet.
+  HULL_VARIANTS = {
+    "mpuv" => {
+      "mpuv-1c module" => "MPUV Cargo",
+      "mpuv-1p module" => "MPUV Personnel",
+      "mpuv-1t module" => "MPUV"
+    }
+  }.freeze
+
   def component_mapping(name)
     COMPONENT_MAPPING[HangarModuleMapping.normalize(name)]
   end

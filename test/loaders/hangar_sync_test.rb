@@ -845,6 +845,85 @@ class HangarSyncTest < ActiveSupport::TestCase
     end
   end
 
+  # RSI lists every MPUV as one hull, with the module that tells them apart.
+  class MpuvTest < HangarSyncTest
+    setup do
+      @mpuv = Model.find_by!(name: "MPUV")
+      @cargo = Model.find_by!(name: "MPUV Cargo")
+      @personnel = Model.find_by!(name: "MPUV Personnel")
+    end
+
+    private def pledge(id, *modules, hulls: 1)
+      Array.new(hulls) { {"id" => id, "name" => "MPUV", "type" => "ship"} } +
+        modules.map { |name| {"id" => id, "name" => name, "type" => "component"} }
+    end
+
+    private def sync(items)
+      ::HangarSync.new(items).run(@user.id)
+    end
+
+    test "keeps each owned ship its pledge's module stands for" do
+      owned = {"1C" => @cargo, "1P" => @personnel, "1T" => @mpuv}.map do |key, model|
+        [key, create(:vehicle, user: @user, model:, wanted: false, rsi_pledge_id: "pledge-#{key}")]
+      end
+
+      result = sync(owned.flat_map { |key, _| pledge("pledge-#{key}", "MPUV-#{key} Module") })
+
+      assert_equal owned.map { |_, vehicle| vehicle.id }.sort, result[:found_vehicles].sort
+      assert_empty result[:imported_vehicles]
+      assert_empty result[:moved_vehicles_to_wanted]
+      assert_empty result[:missing_components]
+    end
+
+    test "adds the ship the module stands for, and keeps the module with the ship components" do
+      result = sync(pledge("1", "MPUV-1C Module"))
+
+      assert_equal [@cargo.id], Vehicle.where(id: result[:imported_vehicles]).pluck(:model_id)
+      assert_equal ["MPUV-1C Module"], @user.hangar_pledge_items.ship_components.pluck(:name)
+    end
+
+    test "takes a hull without a module, or under its old name, for the MPUV" do
+      result = sync(pledge("1") + [{"id" => "2", "name" => "MPUV Tractor", "type" => "ship"}])
+
+      assert_equal [@mpuv.id, @mpuv.id], Vehicle.where(id: result[:imported_vehicles]).pluck(:model_id)
+    end
+
+    test "gives each hull of a pack its own module" do
+      result = sync(pledge("1", "MPUV-1C Module", "MPUV-1P Module", hulls: 2))
+
+      assert_equal [@cargo.id, @personnel.id].sort, Vehicle.where(id: result[:imported_vehicles]).pluck(:model_id).sort
+      assert_empty result[:missing_components]
+    end
+
+    test "keeps both owned ships of a pack that lists one hull" do
+      vehicles = [@cargo, @personnel].map { |model| create(:vehicle, user: @user, model:, wanted: false, rsi_pledge_id: "1") }
+
+      result = sync(pledge("1", "MPUV-1C Module", "MPUV-1P Module"))
+
+      assert_equal vehicles.map(&:id).sort, result[:found_vehicles].sort
+      assert_empty result[:moved_vehicles_to_wanted]
+      assert_empty result[:missing_components]
+    end
+
+    test "adds no ship for a module beyond the pledge's hulls, and reports it" do
+      result = sync(pledge("1", "MPUV-1C Module", "MPUV-1P Module"))
+
+      assert_equal [@cargo.id], Vehicle.where(id: result[:imported_vehicles]).pluck(:model_id)
+      assert_equal ["MPUV-1P Module"], result[:missing_components]
+    end
+
+    test "takes back a ship an earlier sync swapped for the MPUV" do
+      cargo = create(:vehicle, user: @user, model: @cargo, wanted: true)
+      wrong = create(:vehicle, user: @user, model: @mpuv, wanted: false, rsi_pledge_id: "1")
+
+      result = sync(pledge("1", "MPUV-1C Module"))
+
+      assert_equal [cargo.id], result[:found_vehicles]
+      assert_not cargo.reload.wanted
+      assert_equal [wrong.id], result[:moved_vehicles_to_wanted]
+    end
+  end
+
   class CcusOnlyTest < HangarSyncTest
     setup do
       ::HangarSync.new(@input).run(@user.id)
