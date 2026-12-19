@@ -21,6 +21,20 @@ module GameSync
       def vehicle_ids = vehicles&.map(&:id)
 
       def model_id = model&.id
+
+      # What tells the ships to pick from apart: the owner's name for it or
+      # its serial. Ships that still read the same are numbered in the order they
+      # were added.
+      def candidate_names
+        names = Array(vehicles).map do |vehicle|
+          label = vehicle.name.presence || vehicle.serial.presence
+          label ? "#{model.name} \"#{label}\"" : model.name
+        end
+        counts = names.tally
+        seen = Hash.new(0)
+
+        names.map { |name| (counts[name] > 1) ? "#{name} (#{seen[name] += 1})" : name }
+      end
     end
 
     Result = Data.define(:sessions, :unmatched_locations, :wallet_stored, :contract_stored)
@@ -89,7 +103,8 @@ module GameSync
       channel = session[:channel].nil? ? @channel : session[:channel]
       return if channel.nil?
 
-      VehicleLogEntry::CHANNELS.include?(channel.to_s) ? channel.to_s : "ptu"
+      channel = channel.to_s.strip.downcase
+      VehicleLogEntry::CHANNELS.include?(channel) ? channel : "ptu"
     end
 
     # A pick that no longer names a candidate -- the ship was removed since --

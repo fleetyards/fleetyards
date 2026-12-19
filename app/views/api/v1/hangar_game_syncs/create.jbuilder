@@ -14,10 +14,9 @@ json.results @result.sessions do |session|
   json.status session.outcome.camelize(:lower)
   json.vehicle_id session.vehicle_id
   json.log_entry_id session.log_entry_id
-  json.candidates session.vehicles || [] do |vehicle|
-    label = vehicle.name.presence || vehicle.serial.presence
+  json.candidates Array(session.vehicles).zip(session.candidate_names) do |vehicle, name|
     json.id vehicle.id
-    json.name label ? "#{session.model.name} \"#{label}\"" : session.model.name
+    json.name name
   end
   if session.model
     json.model do

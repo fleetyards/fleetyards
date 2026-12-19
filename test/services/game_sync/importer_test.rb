@@ -68,6 +68,26 @@ module GameSync
       assert_equal [@vehicle.id, second.id].sort, result.vehicle_ids.sort
     end
 
+    test "names the ships to pick from so that no two read the same" do
+      @vehicle.update!(name: nil, serial: nil)
+      create(:vehicle, user: @user, model: @model, name: "Valkyrie")
+      create(:vehicle, user: @user, model: @model, name: nil, serial: nil)
+
+      names = import([session]).sessions.first.candidate_names
+
+      assert_equal [
+        "#{@model.name} (1)",
+        %(#{@model.name} "Valkyrie"),
+        "#{@model.name} (2)"
+      ], names
+    end
+
+    test "reads a channel in any case, as the game's folders are written" do
+      result = import([session(channel: "LIVE"), session(channel: "EPTU")]).sessions
+
+      assert_equal %w[live eptu], result.map { |entry| VehicleLogEntry.find(entry.log_entry_id).channel }
+    end
+
     test "logs into the ship the player picked" do
       second = create(:vehicle, user: @user, model: @model)
 
