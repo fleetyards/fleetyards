@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.91.0](https://github.com/fleetyards/fleetyards/compare/v9.90.0...v9.91.0) (2026-12-19)
+
+
+### Features
+
+* **hangar:** prepare retiring MPUV Cargo and Personnel ([#6832](https://github.com/fleetyards/fleetyards/issues/6832)) ([1482182](https://github.com/fleetyards/fleetyards/commit/148218229d06f91eecd6027b2dfdf740e486dc24))
+* **models:** add a fabrication focus ([#6837](https://github.com/fleetyards/fleetyards/issues/6837)) ([31083ae](https://github.com/fleetyards/fleetyards/commit/31083ae97912f5d328ce12db601d65f470acead4))
+* **overlay:** download page for the in-game overlay ([#6834](https://github.com/fleetyards/fleetyards/issues/6834)) ([b395b5d](https://github.com/fleetyards/fleetyards/commit/b395b5d4bc7fa04012e03210d6acd70a2ad76131))
+
+
+### Bug Fixes
+
+* **overlay:** the download page says the overlay updates itself ([#6838](https://github.com/fleetyards/fleetyards/issues/6838)) ([1123075](https://github.com/fleetyards/fleetyards/commit/11230750269c627d0d9f639f36c6a92d5d139f0c))
+
 ## [9.90.0](https://github.com/fleetyards/fleetyards/compare/v9.89.1...v9.90.0) (2026-12-19)
 
 
