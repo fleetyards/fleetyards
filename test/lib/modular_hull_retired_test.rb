@@ -61,7 +61,23 @@ class ModularHullRetiredTest < ActiveSupport::TestCase
 
     Rsi::LoanerLoader.new.run(html)
 
-    assert_equal [@mpuv, @personnel].to_set, ModelLoaner.where(model: idris).map(&:loaner_model).to_set
+    assert_equal [[@mpuv, @modules["1C"]], [@personnel, nil]].to_set,
+      ModelLoaner.where(model: idris).map { |loaner| [loaner.loaner_model, loaner.model_module] }.to_set
+
+    parent = create(:vehicle, user: @user, model: idris.reload)
+
+    assert_equal [[@mpuv, [@modules["1C"]]], [@personnel, []]].to_set,
+      Vehicle.where(vehicle_id: parent.id, loaner: true).map { |vehicle| [vehicle.model, vehicle.model_modules.to_a] }.to_set
+  end
+
+  test "a link pointed at another ship drops the module of the one before" do
+    craft = ModelSnubCraft.create!(model: create(:model), snub_craft: @mpuv, model_module: @modules["1P"])
+    loaner = ModelLoaner.create!(model: create(:model), loaner_model: @mpuv, model_module: @modules["1P"])
+
+    craft.update!(snub_craft: @personnel)
+    loaner.update!(loaner_model: @personnel)
+
+    assert_equal [nil, nil], [craft.reload.model_module, loaner.reload.model_module]
   end
 
   test "an import of a hidden ship adds the hull with its module" do

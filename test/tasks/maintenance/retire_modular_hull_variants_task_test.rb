@@ -55,6 +55,22 @@ module Maintenance
       assert_equal [@mpuv, [@modules["1P"]]], [carried.reload.model, carried.model_modules.to_a]
     end
 
+    test "a bigger ship added later carries the hull with the old ship's module" do
+      idris = create(:model, name: "Idris-M")
+      javelin = create(:model, name: "Javelin")
+      ModelSnubCraft.create!(model: idris, snub_craft: @personnel)
+      ModelSnubCraft.create!(model: javelin, snub_craft: @cargo)
+      ModelSnubCraft.create!(model: javelin, snub_craft: @mpuv)
+
+      run_task
+
+      carried = [idris, javelin].map do |model|
+        parent = create(:vehicle, user: @user, model: model.reload, wanted: false)
+        Vehicle.where(vehicle_id: parent.id, bundled: true).map { |vehicle| [vehicle.model, vehicle.model_modules.to_a] }
+      end
+      assert_equal [[[@mpuv, [@modules["1P"]]]], [[@mpuv, [@modules["1C"]]]]], carried
+    end
+
     test "points buy-back upgrades at the hull" do
       pledge = create(:buyback_pledge, user: @user, kind: "upgrade", upgrade_from_ship_id: 1, upgrade_to_ship_id: 114)
 

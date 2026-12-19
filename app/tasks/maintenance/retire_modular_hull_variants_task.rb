@@ -45,10 +45,14 @@ module Maintenance
 
     private def move_snub_crafts(hull)
       ModelSnubCraft.where(snub_craft_id: hull.legacy_model_ids).find_each do |snub_craft|
-        if ModelSnubCraft.exists?(model_id: snub_craft.model_id, snub_craft_id: hull.model.id)
+        model_module = hull.legacy_module(snub_craft.snub_craft)
+        existing = ModelSnubCraft.find_by(model_id: snub_craft.model_id, snub_craft_id: hull.model.id)
+
+        if existing
+          existing.update!(model_module:) if existing.model_module.nil?
           snub_craft.destroy!
         else
-          snub_craft.update!(snub_craft: hull.model)
+          snub_craft.update!(snub_craft: hull.model, model_module:)
         end
       end
     end

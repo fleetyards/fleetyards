@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "hstore"
   enable_extension "pg_catalog.plpgsql"
@@ -2765,6 +2765,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_100000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "hidden", default: false
+    t.uuid "model_module_id"
+    t.index ["model_module_id"], name: "index_model_loaners_on_model_module_id"
   end
 
   create_table "model_module_builds", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -2873,6 +2875,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_100000) do
     t.uuid "snub_craft_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.uuid "model_module_id"
+    t.index ["model_module_id"], name: "index_model_snub_crafts_on_model_module_id"
   end
 
   create_table "model_upgrades", id: :uuid, default: -> { "public.gen_random_uuid()" }, force: :cascade do |t|
@@ -4103,11 +4107,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_100000) do
   add_foreign_key "model_build_changes", "models", on_delete: :cascade
   add_foreign_key "model_builds", "models", on_delete: :cascade
   add_foreign_key "model_hardpoint_transforms", "models", on_delete: :cascade
+  add_foreign_key "model_loaners", "model_modules", on_delete: :nullify
   add_foreign_key "model_module_builds", "model_modules", on_delete: :cascade
   add_foreign_key "model_paints", "components", on_delete: :nullify
   add_foreign_key "model_positions", "hardpoints", on_delete: :nullify
   add_foreign_key "model_positions", "models"
   add_foreign_key "model_sales", "models", on_delete: :cascade
+  add_foreign_key "model_snub_crafts", "model_modules", on_delete: :nullify
   add_foreign_key "models", "models", column: "command_module_id", on_delete: :nullify
   add_foreign_key "notification_preferences", "users"
   add_foreign_key "notifications", "users"
