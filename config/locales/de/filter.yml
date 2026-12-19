@@ -146,6 +146,7 @@ de:
           mining: "Bergbau"
           refining: "Raffinerie"
           salvage: "Bergung"
+          cleaning: "Reinigung"
           construction: "Bau"
           science: "Wissenschaft"
           data: "Datentransport"

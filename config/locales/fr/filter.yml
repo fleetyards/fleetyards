@@ -146,6 +146,7 @@ fr:
           mining: "Minage"
           refining: "Raffinage"
           salvage: "Récupération"
+          cleaning: "Nettoyage"
           construction: "Construction"
           science: "Science"
           data: "Transport de données"

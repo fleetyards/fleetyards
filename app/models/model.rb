@@ -876,7 +876,7 @@ class Model < ApplicationRecord
     corvette frigate destroyer battlecruiser warship
     tank anti_air assault
     freight passenger touring carrier merchant
-    mining refining salvage construction science data
+    mining refining salvage cleaning construction science data
     medical refuel repair recovery
     expedition pathfinder racing starter generalist modular
   ].freeze
