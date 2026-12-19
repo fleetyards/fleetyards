@@ -310,7 +310,6 @@ const incidents = computed(() =>
   display: flex;
   flex: 1 1 320px;
   flex-direction: column;
-  gap: 16px;
   min-width: 0;
 }
 
