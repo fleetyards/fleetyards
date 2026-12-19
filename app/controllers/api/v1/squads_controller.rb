@@ -17,6 +17,18 @@ module Api
         render status: :created
       end
 
+      # The overlay can join a squad without the site knowing its code, so a
+      # page finds it here after a reload.
+      def current
+        authorize! to: :show?, with: ::SquadPolicy
+
+        @squad = ::Squad.find(::Squad.current_code(current_resource_owner.id))
+
+        return head :no_content unless @squad&.member?(current_resource_owner.id)
+
+        render :show
+      end
+
       # Members only, and a stranger is told the same as for a code that does
       # not exist, so the endpoint cannot confirm a guessed code.
       def show

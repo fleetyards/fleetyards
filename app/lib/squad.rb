@@ -222,10 +222,15 @@ class Squad
     "#{namespace}squad:#{code}:status:#{user_id}"
   end
 
+  # Every member's own key is renewed along with the squad: somebody who only
+  # watches never publishes, and losing the key would leave them a member of a
+  # squad they can no longer be found in.
   private def touch(user_id)
+    ids = member_ids
     redis.multi do |tx|
       tx.expire(squad_key, TTL)
       tx.expire(members_key, TTL)
+      ids.each { |id| tx.expire(self.class.user_key(id), TTL) }
       tx.set(self.class.user_key(user_id), code, ex: TTL)
     end
   end

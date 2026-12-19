@@ -1,0 +1,107 @@
+{
+  "zh-CN": {
+    "squad": {
+      "title": "小队",
+      "joinCode": "加入码",
+      "memberCount": {
+        "one": "%{count} 名成员",
+        "other": "%{count} 名成员"
+      },
+      "live": "来自叠加层的实时数据",
+      "copyCode": "复制加入码",
+      "leave": "离开小队",
+      "start": {
+        "intro": "游戏时与队友分享生命值、氧气、舰船和位置。Fleetyards 叠加层发送你的状态，此页面显示所有人的状态。",
+        "createTitle": "新建小队",
+        "createHint": "你会得到一个加入码，交给其他人即可。",
+        "create": "创建小队"
+      },
+      "join": {
+        "title": "加入小队",
+        "another": "加入其他小队",
+        "hint": "输入小队成员给你的加入码。",
+        "label": "加入码",
+        "placeholder": "加入码",
+        "submit": "加入"
+      },
+      "sharing": {
+        "title": "你的分享",
+        "hint": "你在游戏中时，Fleetyards 叠加层大约每秒发送一次你的状态，并决定分享哪些内容。关闭游戏或离开小队后分享即停止。不会保存任何数据。"
+      },
+      "summary": {
+        "title": "小队状态",
+        "needHelp": "需要帮助",
+        "needHelpSub": "%{downed} 人倒地，%{dead} 人死亡",
+        "allUp": "所有人都安好",
+        "lowestHealth": "最低生命值",
+        "inShips": "在舰船中",
+        "sharing": "正在分享",
+        "of": "/ %{count}",
+        "withoutSignal": {
+          "one": "%{count} 人无信号",
+          "other": "%{count} 人无信号"
+        }
+      },
+      "incident": {
+        "downedAt": "%{username} 在 %{location} 倒地 · %{since}。",
+        "downed": "%{username} 倒地 · %{since}。",
+        "dead": "%{username} 已死亡 %{since}，尚未重生。"
+      },
+      "activity": {
+        "title": "动态",
+        "empty": "自你打开此页面以来没有发生任何事。",
+        "created": "%{username} 创建了小队",
+        "joined": "%{username} 加入了",
+        "left": "%{username} 离开了",
+        "downed": "%{username} 倒地了",
+        "downedAt": "%{username} 在 %{location} 倒地了",
+        "died": "%{username} 死亡了",
+        "revived": "%{username} 被救起",
+        "respawned": "%{username} 已重生",
+        "underFire": "%{username} 的 %{ship} 正遭受攻击",
+        "stopped": "%{username} 停止发送"
+      },
+      "member": {
+        "lastKnown": "最后已知",
+        "downFor": "倒地 %{since}",
+        "deadFor": "死亡 %{since}",
+        "eva": "舱外",
+        "neverSeen": "尚无状态",
+        "seenNow": "刚刚",
+        "seenSeconds": {
+          "one": "%{count} 秒前",
+          "other": "%{count} 秒前"
+        },
+        "seenMinutes": {
+          "one": "%{count} 分钟前",
+          "other": "%{count} 分钟前"
+        },
+        "states": {
+          "ok": "正常",
+          "downed": "倒地",
+          "dead": "死亡",
+          "unknown": "未知",
+          "noSignal": "无信号"
+        },
+        "health": "生命值 %{value}",
+        "healthUnknown": "生命值 –",
+        "oxygen": "O₂：",
+        "pulse": "心率：",
+        "hull": "船体：",
+        "shields": "护盾：",
+        "ship": "舰船",
+        "onFoot": "步行",
+        "underFire": "遭受攻击",
+        "location": "位置"
+      },
+      "messages": {
+        "createFailed": "无法创建小队。",
+        "unknownCode": "没有小队使用此代码，可能已过期。",
+        "joinFailed": "加入小队失败。",
+        "leaveFailed": "离开小队失败。",
+        "copied": "已复制加入码",
+        "copyFailed": "无法复制加入码。"
+      }
+    }
+  }
+}

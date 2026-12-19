@@ -26778,6 +26778,35 @@ paths:
                 "$ref": "#/components/schemas/StandardError"
     parameters:
     - "$ref": "#/components/parameters/ScDataSourceParameter"
+  "/squads/current":
+    get:
+      summary: The squad the user is in
+      tags:
+      - Squads
+      operationId: currentSquad
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - game:live
+      - OpenId:
+        - game:live
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Squad"
+        '204':
+          description: not in a squad
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+    parameters:
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
   "/squads/{code}":
     get:
       summary: A squad the user is in, with every member's latest status
@@ -60046,6 +60075,12 @@ components:
                 - 'null'
                 minimum: 0
                 maximum: 1
+              underFire:
+                type:
+                - boolean
+                - 'null'
+                description: Whether the ship was hit within the last few seconds;
+                  null when the sender cannot tell
             additionalProperties: false
             required:
             - className

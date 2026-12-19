@@ -1,0 +1,107 @@
+{
+  "en": {
+    "squad": {
+      "title": "Squad",
+      "joinCode": "Join code",
+      "memberCount": {
+        "one": "%{count} member",
+        "other": "%{count} members"
+      },
+      "live": "Live from the overlay",
+      "copyCode": "Copy join code",
+      "leave": "Leave squad",
+      "start": {
+        "intro": "Share health, oxygen, ship and location with your group while you play. The Fleetyards Overlay sends your status; this page shows everyone's.",
+        "createTitle": "New squad",
+        "createHint": "You get a join code to hand to the others.",
+        "create": "Create squad"
+      },
+      "join": {
+        "title": "Join a squad",
+        "another": "Join another squad",
+        "hint": "Enter the code someone in the squad gave you.",
+        "label": "Join code",
+        "placeholder": "Join code",
+        "submit": "Join"
+      },
+      "sharing": {
+        "title": "Your sharing",
+        "hint": "The Fleetyards Overlay sends your status about once a second while you're in game, and decides what it shares. Sharing stops when you close the game or leave the squad. Nothing is stored."
+      },
+      "summary": {
+        "title": "Squad status",
+        "needHelp": "Need help",
+        "needHelpSub": "%{downed} downed, %{dead} dead",
+        "allUp": "Everyone is up",
+        "lowestHealth": "Lowest health",
+        "inShips": "In ships",
+        "sharing": "Sharing",
+        "of": "of %{count}",
+        "withoutSignal": {
+          "one": "%{count} without signal",
+          "other": "%{count} without signal"
+        }
+      },
+      "incident": {
+        "downedAt": "%{username} is down at %{location} · %{since}.",
+        "downed": "%{username} is down · %{since}.",
+        "dead": "%{username} died %{since} ago and hasn't respawned yet."
+      },
+      "activity": {
+        "title": "Activity",
+        "empty": "Nothing has happened since you opened this page.",
+        "created": "%{username} created the squad",
+        "joined": "%{username} joined",
+        "left": "%{username} left",
+        "downed": "%{username} went down",
+        "downedAt": "%{username} went down at %{location}",
+        "died": "%{username} died",
+        "revived": "%{username} was revived",
+        "respawned": "%{username} respawned",
+        "underFire": "%{username} is under fire in the %{ship}",
+        "stopped": "%{username} stopped sending"
+      },
+      "member": {
+        "lastKnown": "last known",
+        "downFor": "down %{since}",
+        "deadFor": "dead %{since}",
+        "eva": "EVA",
+        "neverSeen": "no status yet",
+        "seenNow": "now",
+        "seenSeconds": {
+          "one": "%{count} s ago",
+          "other": "%{count} s ago"
+        },
+        "seenMinutes": {
+          "one": "%{count} min ago",
+          "other": "%{count} min ago"
+        },
+        "states": {
+          "ok": "OK",
+          "downed": "Downed",
+          "dead": "Dead",
+          "unknown": "Unknown",
+          "noSignal": "No signal"
+        },
+        "health": "Health %{value}",
+        "healthUnknown": "Health –",
+        "oxygen": "O₂:",
+        "pulse": "Pulse:",
+        "hull": "Hull:",
+        "shields": "Shields:",
+        "ship": "Ship",
+        "onFoot": "On foot",
+        "underFire": "Under fire",
+        "location": "Location"
+      },
+      "messages": {
+        "createFailed": "The squad could not be created.",
+        "unknownCode": "No squad has this code. It may have expired.",
+        "joinFailed": "Joining the squad failed.",
+        "leaveFailed": "Leaving the squad failed.",
+        "copied": "Join code copied",
+        "copyFailed": "The join code could not be copied."
+      }
+    }
+  }
+}

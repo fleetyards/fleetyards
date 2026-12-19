@@ -255,6 +255,17 @@ export const routes: RouteRecordRaw[] = [
     },
   },
   {
+    path: "/squad/",
+    name: "squad",
+    component: () => import("@/frontend/pages/squad.vue"),
+    meta: {
+      title: "squad",
+      needsAuthentication: true,
+      nav: "sub",
+      mobileBack: true,
+    },
+  },
+  {
     path: "/cart/",
     name: "cart",
     component: () => import("@/frontend/pages/cart/index.vue"),

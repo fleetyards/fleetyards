@@ -1,0 +1,107 @@
+{
+  "it": {
+    "squad": {
+      "title": "Squadra",
+      "joinCode": "Codice di accesso",
+      "memberCount": {
+        "one": "%{count} membro",
+        "other": "%{count} membri"
+      },
+      "live": "In diretta dall'overlay",
+      "copyCode": "Copia codice",
+      "leave": "Lascia la squadra",
+      "start": {
+        "intro": "Condividi salute, ossigeno, nave e posizione con il tuo gruppo mentre giochi. L'overlay di Fleetyards invia il tuo stato; questa pagina mostra quello di tutti.",
+        "createTitle": "Nuova squadra",
+        "createHint": "Ricevi un codice di accesso da dare agli altri.",
+        "create": "Crea squadra"
+      },
+      "join": {
+        "title": "Unisciti a una squadra",
+        "another": "Unisciti a un'altra squadra",
+        "hint": "Inserisci il codice che ti ha dato qualcuno della squadra.",
+        "label": "Codice di accesso",
+        "placeholder": "Codice di accesso",
+        "submit": "Unisciti"
+      },
+      "sharing": {
+        "title": "Cosa condividi",
+        "hint": "L'overlay di Fleetyards invia il tuo stato circa una volta al secondo mentre sei in gioco, e decide cosa condividere. La condivisione si ferma quando chiudi il gioco o lasci la squadra. Non viene salvato nulla."
+      },
+      "summary": {
+        "title": "Stato della squadra",
+        "needHelp": "Serve aiuto",
+        "needHelpSub": "%{downed} a terra, %{dead} morti",
+        "allUp": "Tutti in piedi",
+        "lowestHealth": "Salute più bassa",
+        "inShips": "In nave",
+        "sharing": "Condividono",
+        "of": "su %{count}",
+        "withoutSignal": {
+          "one": "%{count} senza segnale",
+          "other": "%{count} senza segnale"
+        }
+      },
+      "incident": {
+        "downedAt": "%{username} è a terra presso %{location} · %{since}.",
+        "downed": "%{username} è a terra · %{since}.",
+        "dead": "%{username} è morto %{since} fa e non è ancora ricomparso."
+      },
+      "activity": {
+        "title": "Attività",
+        "empty": "Non è successo nulla da quando hai aperto questa pagina.",
+        "created": "%{username} ha creato la squadra",
+        "joined": "%{username} si è unito",
+        "left": "%{username} è uscito",
+        "downed": "%{username} è a terra",
+        "downedAt": "%{username} è a terra presso %{location}",
+        "died": "%{username} è morto",
+        "revived": "%{username} è stato rianimato",
+        "respawned": "%{username} è ricomparso",
+        "underFire": "%{username} è sotto attacco (%{ship})",
+        "stopped": "%{username} non invia più"
+      },
+      "member": {
+        "lastKnown": "ultimo noto",
+        "downFor": "a terra %{since}",
+        "deadFor": "morto %{since}",
+        "eva": "EVA",
+        "neverSeen": "nessuno stato ancora",
+        "seenNow": "ora",
+        "seenSeconds": {
+          "one": "%{count} s fa",
+          "other": "%{count} s fa"
+        },
+        "seenMinutes": {
+          "one": "%{count} min fa",
+          "other": "%{count} min fa"
+        },
+        "states": {
+          "ok": "OK",
+          "downed": "A terra",
+          "dead": "Morto",
+          "unknown": "Sconosciuto",
+          "noSignal": "Nessun segnale"
+        },
+        "health": "Salute %{value}",
+        "healthUnknown": "Salute –",
+        "oxygen": "O₂:",
+        "pulse": "Battito:",
+        "hull": "Scafo:",
+        "shields": "Scudi:",
+        "ship": "Nave",
+        "onFoot": "A piedi",
+        "underFire": "Sotto attacco",
+        "location": "Posizione"
+      },
+      "messages": {
+        "createFailed": "Impossibile creare la squadra.",
+        "unknownCode": "Nessuna squadra ha questo codice. Potrebbe essere scaduto.",
+        "joinFailed": "Impossibile unirsi alla squadra.",
+        "leaveFailed": "Impossibile lasciare la squadra.",
+        "copied": "Codice copiato",
+        "copyFailed": "Impossibile copiare il codice."
+      }
+    }
+  }
+}

@@ -87,6 +87,44 @@ class SquadStatusChannelBehaviourTest < ActionCable::Channel::TestCase
     assert_not stored.key?("secret")
   end
 
+  test "publish keeps whether the ship is under fire, and nothing that is not a boolean" do
+    connect_with
+    subscribe code: @squad.code
+
+    {true => true, false => false, "yes" => nil, nil => nil}.each do |sent, kept|
+      perform :publish, status: status(ship: {"className" => "ANVL_Carrack", "underFire" => sent})
+
+      ship = @squad.statuses[@user.id]["status"]["ship"]
+      assert ship.key?("underFire")
+      kept.nil? ? assert_nil(ship["underFire"]) : assert_equal(kept, ship["underFire"])
+    end
+  end
+
+  test "publishing keeps the squad findable for a member who only watches" do
+    watcher = create(:user)
+    Squad.join(@squad.code, watcher)
+    Squad.redis.expire(Squad.user_key(watcher.id), 5)
+
+    connect_with
+    subscribe code: @squad.code
+    perform :publish, status: status
+
+    assert_operator Squad.redis.ttl(Squad.user_key(watcher.id)), :>, 5
+    assert_equal @squad.code, Squad.current_code(watcher.id)
+  end
+
+  test "publishing does not bring back the key of someone who left" do
+    leaver = create(:user)
+    Squad.join(@squad.code, leaver)
+    Squad.leave(leaver)
+
+    connect_with
+    subscribe code: @squad.code
+    perform :publish, status: status
+
+    assert_nil Squad.current_code(leaver.id)
+  end
+
   test "publish broadcasts a status message" do
     connect_with
     subscribe code: @squad.code

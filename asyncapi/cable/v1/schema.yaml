@@ -3,6 +3,10 @@ asyncapi: 3.0.0
 info:
   title: FleetYards.net Cable API
   version: v1
+  description: 'A client outside the browser sends its access token as `Authorization:
+    Bearer` on the handshake, along with the `Origin` of the site it connects to,
+    such as `https://fleetyards.net`. A connection without an allowed `Origin` is
+    refused before the token is looked at.'
   license:
     name: GNU General Public License v3.0
     url: https://github.com/fleetyards/fleetyards/blob/main/LICENSE
@@ -5760,6 +5764,12 @@ components:
                 - 'null'
                 minimum: 0
                 maximum: 1
+              underFire:
+                type:
+                - boolean
+                - 'null'
+                description: Whether the ship was hit within the last few seconds;
+                  null when the sender cannot tell
             additionalProperties: false
             required:
             - className
