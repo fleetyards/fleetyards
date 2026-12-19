@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.91.1](https://github.com/fleetyards/fleetyards/compare/v9.91.0...v9.91.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **overlay:** the download page says that squads see the live status by default ([#6839](https://github.com/fleetyards/fleetyards/issues/6839)) ([07d397a](https://github.com/fleetyards/fleetyards/commit/07d397a7be740273ea4297d092f4786212e4b1e8))
+
 ## [9.91.0](https://github.com/fleetyards/fleetyards/compare/v9.90.0...v9.91.0) (2026-12-19)
 
 
