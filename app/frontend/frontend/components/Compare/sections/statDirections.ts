@@ -5,7 +5,11 @@ import type { CompareDirection } from "@/frontend/components/Compare/highlights"
 // marked: a gun's fire rate or a radar's sensitivity trades against something
 // else, and a winner there would be an opinion the data does not support.
 const HIGHER: ReadonlySet<string> = new Set([
+  "armor.distortion",
+  "armor.energy",
   "armor.hp",
+  "armor.physical",
+  "armor.thermal",
   "coolers.coolingRate",
   "countermeasureStats.duration",
   "emp.distortionDamage",
@@ -55,6 +59,9 @@ const HIGHER: ReadonlySet<string> = new Set([
 ]);
 
 const LOWER: ReadonlySet<string> = new Set([
+  "armor.signatureCs",
+  "armor.signatureEm",
+  "armor.signatureIr",
   "controllers.launchCooldown",
   "controllers.reconfigurationCooldown",
   "emp.chargeTime",
@@ -87,6 +94,21 @@ const LOWER: ReadonlySet<string> = new Set([
   "weapons.spreadFirstShot",
   "weapons.spreadPerShot",
 ]);
+
+// Figures the stat builder leaves out when they change nothing. Next to an item
+// that does change them, a missing one is a zero to rank, not an unknown.
+const ZERO_WHEN_ABSENT: ReadonlySet<string> = new Set([
+  "armor.distortion",
+  "armor.energy",
+  "armor.physical",
+  "armor.signatureCs",
+  "armor.signatureEm",
+  "armor.signatureIr",
+  "armor.thermal",
+]);
+
+export const isZeroWhenAbsent = (key: string): boolean =>
+  ZERO_WHEN_ABSENT.has(key);
 
 export const statDirection = (key: string): CompareDirection | undefined => {
   if (HIGHER.has(key)) return "higher";

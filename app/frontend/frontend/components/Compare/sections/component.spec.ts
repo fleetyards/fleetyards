@@ -106,4 +106,32 @@ describe("useComponentSections", () => {
       "damage-energy",
     ]);
   });
+
+  it("ranks an armor that changes nothing as zero", () => {
+    const armor = (slug: string, typeData: Record<string, unknown>) =>
+      shield(slug, { health: 883, ...typeData }, { category: "armor" });
+
+    const { sections } = useComponentSections([
+      armor("m60", { damageDistortion: 0.5, signalInfrared: 1.1 }),
+      armor("m50", { damageDistortion: 1, signalInfrared: 1 }),
+    ]);
+
+    const distortion = rowOf(
+      sections.value,
+      "metrics",
+      "stat-armor.distortion",
+    );
+    const infrared = rowOf(sections.value, "metrics", "stat-armor.signatureIr");
+
+    expect(distortion?.kind === "value" && distortion.direction).toBe("higher");
+    expect(
+      distortion?.kind === "value" && distortion.cells.map((cell) => cell.raw),
+    ).toEqual([0.5, 0]);
+    expect(infrared?.kind === "value" && infrared.direction).toBe("lower");
+    expect(infrared?.kind === "value" && infrared.cells[1]).toEqual({
+      key: "m50",
+      value: "0%",
+      raw: 0,
+    });
+  });
 });
