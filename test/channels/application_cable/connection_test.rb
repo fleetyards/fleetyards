@@ -144,6 +144,18 @@ class ApplicationCable::ConnectionTest < ActionCable::Connection::TestCase
     assert_equal token, connection.oauth_token
   end
 
+  test "a bearer token does not stand in for an allowed origin" do
+    token = token_for(@user)
+    allowed = ActionCable.server.config.allowed_request_origins.first
+
+    {nil => false, "https://elsewhere.example" => false, allowed => true}.each do |origin, accepted|
+      env = Rack::MockRequest.env_for("/cable", "HTTP_AUTHORIZATION" => "Bearer #{token.token}", "HTTP_ORIGIN" => origin)
+      candidate = ApplicationCable::Connection.new(ActionCable.server, env)
+
+      assert_equal accepted, candidate.send(:allow_request_origin?), "origin #{origin.inspect}"
+    end
+  end
+
   test "a session connection carries no token" do
     connect_as(@user)
 
