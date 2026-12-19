@@ -168,7 +168,11 @@ export const useSquadLive = (
 
       const ship = message.status.ship;
 
-      if (ship?.underFire && !known?.status?.ship?.underFire) {
+      // What a member sent before going quiet says nothing about now.
+      const wasUnderFire =
+        !stale.has(user.id) && known?.status?.ship?.underFire === true;
+
+      if (ship?.underFire && !wasUnderFire) {
         record({
           kind: "underFire",
           at,

@@ -115,6 +115,26 @@ describe("useSquadLive", () => {
     expect(reported()).toHaveLength(2);
   });
 
+  it("reports under fire again for a member back from no signal", () => {
+    const { receive, tick, events } = setup();
+    const underFire = {
+      ...statusMessage("ok"),
+      status: {
+        condition: "ok" as const,
+        ship: { className: "ANVL_Carrack", underFire: true },
+      },
+    };
+
+    receive(underFire);
+    vi.advanceTimersByTime(STALE_AFTER_MS + 1_000);
+    tick();
+    receive(underFire);
+
+    expect(
+      events.value.filter(({ kind }) => kind === "underFire"),
+    ).toHaveLength(2);
+  });
+
   it("adds members who join and drops those who leave", () => {
     const { receive, members, events } = setup();
     const brennan = { id: "u-brennan", username: "Brennan_Hale" };
