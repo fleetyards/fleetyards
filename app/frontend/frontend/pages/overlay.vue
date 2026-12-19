@@ -124,7 +124,7 @@ const TELEMETRY_COMMAND = "server.game.telemetry.enabled 1";
             :src="vitalsImage"
             :alt="t('texts.overlay.images.vitals')"
             width="280"
-            height="343"
+            height="318"
             class="overlay-page__vitals"
             loading="lazy"
           />
