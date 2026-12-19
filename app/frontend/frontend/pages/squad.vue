@@ -244,10 +244,10 @@ const incidents = computed(() =>
       </div>
 
       <div class="squad__side">
+        <SquadActivity :events="events" />
         <MetricsCard :title="t('squad.sharing.title')" variant="slim">
           <p class="squad-hint">{{ t("squad.sharing.hint") }}</p>
         </MetricsCard>
-        <SquadActivity :events="events" />
         <MetricsCard :title="t('squad.join.another')" variant="slim">
           <SquadJoinForm :loading="joinMutation.isPending.value" @join="join" />
         </MetricsCard>
