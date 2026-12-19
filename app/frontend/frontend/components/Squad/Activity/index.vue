@@ -9,6 +9,7 @@ import { format } from "date-fns";
 import MetricsCard from "@/frontend/components/Models/MetricsCard/index.vue";
 import { useI18n } from "@/shared/composables/useI18n";
 import type { SquadEvent } from "@/frontend/composables/useSquadLive";
+import { shipLabel } from "@/frontend/components/Squad/format";
 
 type Props = {
   events: SquadEvent[];
@@ -24,7 +25,10 @@ const text = (event: SquadEvent) =>
         username: event.username,
         location: event.location,
       })
-    : t(`squad.activity.${event.kind}`, { username: event.username });
+    : t(`squad.activity.${event.kind}`, {
+        username: event.username,
+        ship: event.ship && shipLabel(event.ship),
+      });
 </script>
 
 <template>

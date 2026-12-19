@@ -95,6 +95,11 @@ const pulse = computed(() =>
 
 const ship = computed(() => status.value?.ship);
 
+// A last known value would read as live.
+const underFire = computed(
+  () => state.value !== "noSignal" && ship.value?.underFire === true,
+);
+
 const seen = computed(() => {
   const seconds = secondsAgo(props.member.at, props.now);
 
@@ -188,6 +193,12 @@ const seen = computed(() => {
         <div>
           <dt>{{ t("squad.member.ship") }}</dt>
           <dd data-test="squad-member-ship">
+            <span
+              v-if="underFire"
+              class="squad-member__under-fire"
+              data-test="squad-member-under-fire"
+              >{{ t("squad.member.underFire") }}</span
+            >
             {{ ship ? shipLabel(ship.className) : t("squad.member.onFoot") }}
           </dd>
         </div>
@@ -331,6 +342,12 @@ const seen = computed(() => {
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+}
+
+.squad-member__under-fire {
+  margin-right: 6px;
+  color: $danger;
+  font-weight: 600;
 }
 
 dt {

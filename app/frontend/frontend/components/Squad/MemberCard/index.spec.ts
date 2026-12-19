@@ -55,6 +55,25 @@ describe("SquadMemberCard", () => {
     expect(wrapper.text()).toContain("41 %");
   });
 
+  it("marks a ship under fire only while the member has a signal", async () => {
+    const status = (underFire: boolean | null): SquadMemberLive["status"] => ({
+      condition: "ok",
+      ship: { className: "ANVL_Carrack", hull: 0.5, shields: 0.1, underFire },
+    });
+    const mark = '[data-test="squad-member-under-fire"]';
+
+    const live = await mount({ member: member({ status: status(true) }) });
+    expect(live.find(mark).text()).toBe("Under fire");
+
+    const calm = await mount({ member: member({ status: status(null) }) });
+    expect(calm.find(mark).exists()).toBe(false);
+
+    const quiet = await mount({
+      member: member({ status: status(true), at: new Date(NOW - 24_000) }),
+    });
+    expect(quiet.find(mark).exists()).toBe(false);
+  });
+
   it("keeps the last status of a member who went quiet", async () => {
     const wrapper = await mount({
       member: member({ at: new Date(NOW - 24_000) }),

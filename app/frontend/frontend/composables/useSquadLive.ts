@@ -39,6 +39,7 @@ export type SquadEventKind =
   | "died"
   | "revived"
   | "respawned"
+  | "underFire"
   | "stopped";
 
 export type SquadEvent = {
@@ -47,6 +48,8 @@ export type SquadEvent = {
   at: Date;
   username: string;
   location?: string | null;
+  // The game's class name.
+  ship?: string;
 };
 
 type Condition = SquadMemberStatus["condition"];
@@ -160,6 +163,17 @@ export const useSquadLive = (
           at,
           username: user.username,
           location: message.status.location?.displayName,
+        });
+      }
+
+      const ship = message.status.ship;
+
+      if (ship?.underFire && !known?.status?.ship?.underFire) {
+        record({
+          kind: "underFire",
+          at,
+          username: user.username,
+          ship: ship.className,
         });
       }
 

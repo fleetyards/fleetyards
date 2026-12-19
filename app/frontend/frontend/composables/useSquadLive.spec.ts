@@ -86,6 +86,35 @@ describe("useSquadLive", () => {
     });
   });
 
+  it("reports a ship coming under fire once until it stops", () => {
+    const { receive, events } = setup();
+    const send = (underFire: boolean | null) =>
+      receive({
+        ...statusMessage("ok"),
+        status: {
+          condition: "ok",
+          ship: { className: "ANVL_Carrack", underFire },
+        },
+      });
+    const reported = () =>
+      events.value.filter(({ kind }) => kind === "underFire");
+
+    send(false);
+    expect(reported()).toHaveLength(0);
+
+    send(true);
+    send(true);
+    expect(reported()).toHaveLength(1);
+    expect(reported()[0]).toMatchObject({
+      username: "Kaori_Vance",
+      ship: "ANVL_Carrack",
+    });
+
+    send(null);
+    send(true);
+    expect(reported()).toHaveLength(2);
+  });
+
   it("adds members who join and drops those who leave", () => {
     const { receive, members, events } = setup();
     const brennan = { id: "u-brennan", username: "Brennan_Hale" };
