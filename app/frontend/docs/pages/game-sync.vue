@@ -117,6 +117,15 @@ const responseExample = `{
       "logEntryId": "<log entry id>"
     }
   ],
+  "results": [
+    {
+      "sessionId": "9b2f6c1e-3f0a-4c55-9a4e-6f1d2b7c8e90",
+      "status": "logged",
+      "vehicleId": "<hangar ship id>",
+      "logEntryId": "<log entry id>",
+      "candidates": []
+    }
+  ],
   "unmatchedLocations": [],
   "walletStored": true,
   "contractStored": true
@@ -134,8 +143,7 @@ const batchFields: Field[] = [
     name: "channel",
     type: "live · ptu · eptu",
     description:
-      "The build the batch was read from. Test builds keep their own hangar: their flights are logged but hidden by default, and they never move a ship.",
-    required: true,
+      "The build the batch was read from, for every session that names none of its own. Test builds keep their own hangar: their flights are logged but hidden by default, and they never move a ship.",
   },
   {
     name: "sessions",
@@ -156,7 +164,8 @@ const batchFields: Field[] = [
   {
     name: "gameVersion",
     type: "string",
-    description: "The game build, kept with each logged flight.",
+    description:
+      "The game build, kept with each logged flight that names none of its own.",
   },
   {
     name: "client",
@@ -181,6 +190,17 @@ const sessionFields: Field[] = [
     required: true,
   },
   {
+    name: "channel",
+    type: "string",
+    description:
+      "The build this flight was read from, when one batch holds several. Required unless the batch names one. Any name other than live, ptu or eptu counts as a test build.",
+  },
+  {
+    name: "gameVersion",
+    type: "string",
+    description: "The game build of this flight.",
+  },
+  {
     name: "startedAt",
     type: "date-time",
     description: "When the player boarded.",
@@ -201,12 +221,17 @@ const sessionFields: Field[] = [
     name: "leftAt",
     type: "location",
     description:
-      "Where the ship was left, which becomes its location in the hangar.",
+      "Where the ship was left, which becomes its location in the hangar. Without it, endLocation is used.",
   },
   {
     name: "quantumJumps",
     type: "array, up to 500",
     description: "Each jump's time and destination.",
+  },
+  {
+    name: "vehicleType",
+    type: "string",
+    description: "Such as spaceship, ground or gravlev.",
   },
   {
     name: "crewRole",
@@ -265,7 +290,8 @@ const outcomes: Outcome[] = [
   {
     name: "invalid",
     variant: PillVariantsEnum.DANGER,
-    meaning: "The id is not a UUID, or the session could not be stored.",
+    meaning:
+      "The id is not a UUID, no channel is given, or the session could not be stored.",
     next: "Fix the session; resending it unchanged gives the same answer.",
   },
 ];
@@ -382,7 +408,7 @@ const rules = [
 
   <SectionHeading
     title="Upload a batch"
-    lead="Send what queued up since the last upload. Only channel is required, so a batch can carry just a wallet or just a contract."
+    lead="Send what queued up since the last upload. Every part is optional, so a batch can carry just a wallet or just a contract. Each flight needs a channel, its own or the batch's."
   />
   <CodeExample :code="requestExample" language="bash" />
   <CodeExample :code="bodyExample" language="json" title="batch.json" />
@@ -427,7 +453,7 @@ const rules = [
 
   <SectionHeading
     title="Read the answer"
-    lead="The response reports each session by the id you sent, and lists the places it could not match to the location database."
+    lead="The response reports each session by the id you sent, and lists the places it could not match to the location database. results repeats the answers with names to show the player: the ships to pick from in candidates, and the matched model. Its status is the outcome in camelCase, such as notInHangar."
   />
   <CodeExample :code="responseExample" language="json" title="200 OK" />
   <BaseTable

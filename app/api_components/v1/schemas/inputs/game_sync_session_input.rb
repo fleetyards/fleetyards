@@ -15,11 +15,17 @@ module V1
             className: {type: :string, maxLength: 255, description: "The game's class name for the ship"},
             name: {type: [:string, :null], maxLength: 255},
             manufacturer: {type: [:string, :null], maxLength: 255},
+            vehicleType: {type: [:string, :null], maxLength: 50, description: "Such as spaceship, ground or gravlev"},
             vehicleId: {
               type: [:string, :null], format: :uuid,
               description: "The hangar ship the player picked after an ambiguous result"
             },
             crewRole: {type: [:string, :null], maxLength: 100},
+            gameVersion: {type: [:string, :null], maxLength: 50, description: "Overrides the batch's"},
+            channel: {
+              type: [:string, :null], maxLength: 50,
+              description: "Overrides the batch's. A folder name other than live, ptu or eptu counts as a test build"
+            },
             startedAt: {type: :string, format: "date-time"},
             endedAt: {type: [:string, :null], format: "date-time"},
             startLocation: GameLocationInput,
