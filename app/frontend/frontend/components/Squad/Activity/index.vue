@@ -32,7 +32,11 @@ const text = (event: SquadEvent) =>
 </script>
 
 <template>
-  <MetricsCard :title="t('squad.activity.title')" data-test="squad-activity">
+  <MetricsCard
+    :title="t('squad.activity.title')"
+    variant="slim"
+    data-test="squad-activity"
+  >
     <ol v-if="events.length" class="squad-activity">
       <li
         v-for="event in events"

@@ -67,7 +67,11 @@ const ships = computed(() =>
 </script>
 
 <template>
-  <MetricsCard :title="t('squad.summary.title')" data-test="squad-summary">
+  <MetricsCard
+    :title="t('squad.summary.title')"
+    variant="slim"
+    data-test="squad-summary"
+  >
     <div class="metrics-card__hero">
       <div class="metrics-card__tile metrics-card__tile--primary">
         <div class="metrics-card__tile__label">
