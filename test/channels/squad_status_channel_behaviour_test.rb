@@ -87,6 +87,31 @@ class SquadStatusChannelBehaviourTest < ActionCable::Channel::TestCase
     assert_not stored.key?("secret")
   end
 
+  test "publishing keeps the squad findable for a member who only watches" do
+    watcher = create(:user)
+    Squad.join(@squad.code, watcher)
+    Squad.redis.expire(Squad.user_key(watcher.id), 5)
+
+    connect_with
+    subscribe code: @squad.code
+    perform :publish, status: status
+
+    assert_operator Squad.redis.ttl(Squad.user_key(watcher.id)), :>, 5
+    assert_equal @squad.code, Squad.current_code(watcher.id)
+  end
+
+  test "publishing does not bring back the key of someone who left" do
+    leaver = create(:user)
+    Squad.join(@squad.code, leaver)
+    Squad.leave(leaver)
+
+    connect_with
+    subscribe code: @squad.code
+    perform :publish, status: status
+
+    assert_nil Squad.current_code(leaver.id)
+  end
+
   test "publish broadcasts a status message" do
     connect_with
     subscribe code: @squad.code
