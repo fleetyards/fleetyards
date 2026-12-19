@@ -40,7 +40,7 @@ class SquadStatusChannelTest < AsyncapiTestCase
       "oxygen" => {"current" => 1, "max" => 1},
       "heartRate" => 142,
       "breathable" => true,
-      "ship" => {"className" => "ANVL_Carrack", "hull" => 0.55, "shields" => 0.9},
+      "ship" => {"className" => "ANVL_Carrack", "hull" => 0.55, "shields" => 0.9, "underFire" => true},
       "location" => {"id" => "Nyx1", "displayName" => "Nyx I"}
     })
 

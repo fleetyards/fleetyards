@@ -23,7 +23,7 @@ module SquadStatus
       "health" => gauge(raw["health"]),
       "oxygen" => gauge(raw["oxygen"]),
       "heartRate" => number(raw["heartRate"], MAX_HEART_RATE)&.round,
-      "breathable" => [true, false].include?(raw["breathable"]) ? raw["breathable"] : nil,
+      "breathable" => boolean(raw["breathable"]),
       "ship" => ship(raw["ship"]),
       "location" => location(raw["location"])
     }
@@ -43,7 +43,8 @@ module SquadStatus
     {
       "className" => raw["className"],
       "hull" => number(raw["hull"], 1),
-      "shields" => number(raw["shields"], 1)
+      "shields" => number(raw["shields"], 1),
+      "underFire" => boolean(raw["underFire"])
     }
   end
 
@@ -52,6 +53,10 @@ module SquadStatus
 
     name = raw["displayName"].is_a?(String) ? raw["displayName"].gsub(/[[:cntrl:]]/, "").strip.first(MAX_DISPLAY_NAME) : nil
     {"id" => raw["id"], "displayName" => name.presence}
+  end
+
+  def boolean(raw)
+    raw if [true, false].include?(raw)
   end
 
   def number(raw, max)

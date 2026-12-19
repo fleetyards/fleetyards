@@ -39,7 +39,8 @@ module V1
                   properties: {
                     className: {type: :string, description: "The game's class name, matching a model's scKey"},
                     hull: {type: [:number, :null], minimum: 0, maximum: 1},
-                    shields: {type: [:number, :null], minimum: 0, maximum: 1}
+                    shields: {type: [:number, :null], minimum: 0, maximum: 1},
+                    underFire: {type: [:boolean, :null], description: "Whether the ship was hit within the last few seconds; null when the sender cannot tell"}
                   },
                   additionalProperties: false,
                   required: %w[className]
