@@ -26,7 +26,7 @@ import vitalsImage from "@/images/overlay/vitals.webp";
 
 const { t } = useI18n();
 
-const features = ["search", "vitals", "sync"] as const;
+const features = ["search", "vitals", "sync", "squads"] as const;
 
 const notes = [
   "window",

@@ -20,7 +20,8 @@
         "features": {
           "search": "搜索与比较",
           "vitals": "生命体征 HUD",
-          "sync": "机库同步"
+          "sync": "机库同步",
+          "squads": "小队"
         },
         "notes": {
           "window": "窗口模式",

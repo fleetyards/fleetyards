@@ -28,7 +28,7 @@ describe("OverlayPage", () => {
   it("has a text for everything it lists", async () => {
     const wrapper = await mountWithDefaults(OverlayPage);
 
-    expect(wrapper.findAll("dt")).toHaveLength(8);
+    expect(wrapper.findAll("dt")).toHaveLength(9);
     expect(wrapper.text()).toContain("server.game.telemetry.enabled 1");
     expect(wrapper.text()).not.toMatch(/missing|overlay\.(features|notes)/);
   });

@@ -20,7 +20,8 @@
         "features": {
           "search": "Cerca e confronta",
           "vitals": "HUD dei parametri vitali",
-          "sync": "Sincronizzazione dell'hangar"
+          "sync": "Sincronizzazione dell'hangar",
+          "squads": "Squadre"
         },
         "notes": {
           "window": "Modalità finestra",

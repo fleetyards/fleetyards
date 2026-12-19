@@ -14,12 +14,13 @@
         "features": {
           "search": "Todas las naves y objetos de LIVE y PTU. Los datos se guardan en tu ordenador, así que también funciona sin conexión.",
           "vitals": "Un pequeño panel sobre el juego con tu salud, oxígeno, comida y agua, y el casco y los escudos de tu nave.",
-          "sync": "Con tu cuenta de FleetYards conectada, se registran los vuelos con las naves de tu hangar y dónde las dejaste."
+          "sync": "Con tu cuenta de FleetYards conectada, se registran los vuelos con las naves de tu hangar y dónde las dejaste.",
+          "squads": "Comparte en directo tu salud, tu nave y, si quieres, tu ubicación con tu escuadra, y mira cómo están los demás."
         },
         "notes": {
           "window": "Ejecuta Star Citizen en modo ventana sin bordes para que el overlay pueda mostrarse encima.",
-          "telemetry": "El HUD y la sincronización del hangar usan el servicio de telemetría integrado en Star Citizen 5.0 y posteriores. Actívalo en la consola del juego:",
-          "privacy": "No se envía nada sobre tu partida a FleetYards hasta que conectes tu cuenta. Tu saldo de aUEC y tu contrato en seguimiento quedan fuera salvo que los actives.",
+          "telemetry": "El HUD, la sincronización del hangar y el estado compartido con la escuadra usan el servicio de telemetría integrado en Star Citizen 5.0 y posteriores. Actívalo en la consola del juego:",
+          "privacy": "No se envía nada sobre tu partida a FleetYards hasta que conectes tu cuenta. Tu saldo de aUEC y tu contrato en seguimiento quedan fuera salvo que los actives. Tu estado en directo solo llega a tu escuadra mientras lo compartes, y tu ubicación tiene su propio interruptor.",
           "unsigned": "El instalador aún no está firmado, así que Windows puede avisar de un editor desconocido.",
           "updates": "El overlay todavía no se actualiza solo. Vuelve aquí para ver si hay nuevas versiones."
         },

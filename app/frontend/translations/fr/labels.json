@@ -20,7 +20,8 @@
         "features": {
           "search": "Rechercher et comparer",
           "vitals": "HUD des signes vitaux",
-          "sync": "Synchronisation du hangar"
+          "sync": "Synchronisation du hangar",
+          "squads": "Escouades"
         },
         "notes": {
           "window": "Mode fenêtré",

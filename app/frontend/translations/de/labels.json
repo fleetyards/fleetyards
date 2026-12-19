@@ -20,7 +20,8 @@
         "features": {
           "search": "Suchen und vergleichen",
           "vitals": "Vitalwerte-HUD",
-          "sync": "Hangar-Sync"
+          "sync": "Hangar-Sync",
+          "squads": "Squads"
         },
         "notes": {
           "window": "Fenstermodus",

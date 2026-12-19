@@ -20,7 +20,8 @@
         "features": {
           "search": "Buscar y comparar",
           "vitals": "HUD de constantes vitales",
-          "sync": "Sincronización del hangar"
+          "sync": "Sincronización del hangar",
+          "squads": "Escuadras"
         },
         "notes": {
           "window": "Modo de ventana",

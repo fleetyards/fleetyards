@@ -14,12 +14,13 @@
         "features": {
           "search": "Every ship and item for LIVE and PTU. The data is kept on your computer, so it also works offline.",
           "vitals": "A small panel over the game with your health, oxygen, food and water, and the hull and shields of your ship.",
-          "sync": "With your FleetYards account connected, flights on the ships in your hangar are logged, along with where you left them."
+          "sync": "With your FleetYards account connected, flights on the ships in your hangar are logged, along with where you left them.",
+          "squads": "Share your health, ship and, if you like, your location live with your squad, and see how the others are doing."
         },
         "notes": {
           "window": "Run Star Citizen in borderless windowed mode, so the overlay can appear on top.",
-          "telemetry": "The vitals HUD and the hangar sync use the telemetry service built into Star Citizen 5.0 and later. Turn it on in the game's console:",
-          "privacy": "Nothing is sent to FleetYards about your game until you connect your account. Your aUEC balance and your tracked contract stay out of it unless you switch them on.",
+          "telemetry": "The vitals HUD, the hangar sync and squad sharing use the telemetry service built into Star Citizen 5.0 and later. Turn it on in the game's console:",
+          "privacy": "Nothing is sent to FleetYards about your game until you connect your account. Your aUEC balance and your tracked contract stay out of it unless you switch them on. Your live status only goes to your squad while you share it, and your location has its own switch.",
           "unsigned": "The installer isn't signed yet, so Windows may warn about an unknown publisher.",
           "updates": "The overlay doesn't update itself yet. Come back here for new versions."
         },

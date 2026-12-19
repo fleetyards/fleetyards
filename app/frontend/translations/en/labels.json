@@ -20,7 +20,8 @@
         "features": {
           "search": "Search and compare",
           "vitals": "Vitals HUD",
-          "sync": "Hangar sync"
+          "sync": "Hangar sync",
+          "squads": "Squads"
         },
         "notes": {
           "window": "Window mode",
