@@ -8,6 +8,27 @@
       "referral": {
         "hint": "¿Nuevo en Star Citizen? Regístrate con este código y obtén 50.000 UEC con tu primer paquete de juego:"
       },
+      "overlay": {
+        "lede": "Consulta naves y objetos sin salir del juego. Pulsa una tecla, escribe un nombre y mira las estadísticas o compara dos objetos, con los mismos datos que en FleetYards.",
+        "beta": "Gratuito y de código abierto, para Windows 10 y 11. Es una beta: puede haber cambios o fallos, y tus comentarios son bienvenidos.",
+        "features": {
+          "search": "Todas las naves y objetos de LIVE y PTU. Los datos se guardan en tu ordenador, así que también funciona sin conexión.",
+          "vitals": "Un pequeño panel sobre el juego con tu salud, oxígeno, comida y agua, y el casco y los escudos de tu nave.",
+          "sync": "Con tu cuenta de FleetYards conectada, se registran los vuelos con las naves de tu hangar y dónde las dejaste. Para ello, tu perfil de FleetYards debe incluir tu handle de RSI.",
+          "squads": "Comparte en directo tu salud, tu nave y, si quieres, tu ubicación con tu escuadra, y mira cómo están los demás."
+        },
+        "notes": {
+          "window": "Ejecuta Star Citizen en modo ventana sin bordes para que el overlay pueda mostrarse encima.",
+          "telemetry": "El HUD, la sincronización del hangar y el estado compartido con la escuadra usan el servicio de telemetría integrado en Star Citizen 5.0 y posteriores. Actívalo en la consola del juego:",
+          "privacy": "No se envía nada sobre tu partida a FleetYards hasta que conectes tu cuenta. Tu saldo de aUEC y tu contrato en seguimiento quedan fuera salvo que los actives. Tu estado en directo solo llega a tu escuadra mientras lo compartes, y tu ubicación tiene su propio interruptor.",
+          "unsigned": "El instalador aún no está firmado, así que Windows puede avisar de un editor desconocido.",
+          "updates": "El overlay todavía no se actualiza solo. Vuelve aquí para ver si hay nuevas versiones."
+        },
+        "images": {
+          "compare": "El overlay comparando dos armas de nave",
+          "vitals": "El HUD con salud, casco y escudos"
+        }
+      },
       "enlist": {
         "lede": "Crea tu cuenta de Star Citizen con un código de referido y recibirás 50.000 UEC para gastar en el juego al comprar tu primer paquete de juego. Todos los códigos dan la misma bonificación, y con este FleetYards figura como quien te trajo.",
         "steps": {

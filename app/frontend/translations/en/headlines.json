@@ -467,6 +467,11 @@
         "paintBooth": "Paint Booth"
       },
       "rsiVerification": "Verify your RSI-Account",
+      "overlay": {
+        "index": "Star Citizen Overlay",
+        "features": "What it does",
+        "notes": "Good to know"
+      },
       "enlist": "New to Star Citizen?",
       "support": "Support FleetYards.net",
       "supporters": "Thanks to our supporters",

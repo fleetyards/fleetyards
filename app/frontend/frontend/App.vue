@@ -397,6 +397,9 @@ usePageFade(page, () => pageKey(route));
           >
             RSI
           </a>
+          <router-link :to="{ name: 'overlay' }">
+            {{ t("nav.overlay") }}
+          </router-link>
           <router-link :to="{ name: 'enlist' }">
             {{ t("nav.enlist") }}
           </router-link>

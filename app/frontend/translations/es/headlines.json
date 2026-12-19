@@ -465,6 +465,11 @@
         "paintBooth": "Taller de pintura"
       },
       "rsiVerification": "Verify your RSI-Account",
+      "overlay": {
+        "index": "Overlay para Star Citizen",
+        "features": "Qué hace",
+        "notes": "Conviene saber"
+      },
       "enlist": "¿Nuevo en Star Citizen?",
       "support": "Support FleetYards.net",
       "supporters": "Gracias a nuestros patrocinadores",

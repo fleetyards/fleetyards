@@ -54,6 +54,12 @@
       "sortBy": "排序方式",
       "back": "返回",
       "open": "打开",
+      "overlay": {
+        "download": "下载 Windows 版",
+        "source": "源代码",
+        "report": "报告问题",
+        "releases": "所有版本"
+      },
       "enlist": {
         "signUp": "在 RSI 注册"
       },

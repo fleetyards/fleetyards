@@ -61,6 +61,14 @@ export const routes: RouteRecordRaw[] = [
     },
   },
   {
+    path: "/overlay/",
+    name: "overlay",
+    component: () => import("@/frontend/pages/overlay.vue"),
+    meta: {
+      title: "overlay",
+    },
+  },
+  {
     path: "/enlist/",
     name: "enlist",
     component: () => import("@/frontend/pages/enlist.vue"),

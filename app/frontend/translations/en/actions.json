@@ -54,6 +54,12 @@
       "sortBy": "Sort by",
       "back": "Back",
       "open": "Open",
+      "overlay": {
+        "download": "Download for Windows",
+        "source": "Source code",
+        "report": "Report a bug",
+        "releases": "All versions"
+      },
       "enlist": {
         "signUp": "Sign up on RSI"
       },
