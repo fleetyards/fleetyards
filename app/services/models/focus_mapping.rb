@@ -70,6 +70,7 @@ module Models
       "salvage" => %w[salvage],
       "cleaning" => %w[cleaning],
       "construction" => %w[construction],
+      "fabrication" => %w[fabrication],
       "science" => %w[science],
       "data" => %w[data],
       "reporting" => %w[data],

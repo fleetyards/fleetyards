@@ -148,6 +148,7 @@ fr:
           salvage: "Récupération"
           cleaning: "Nettoyage"
           construction: "Construction"
+          fabrication: "Fabrication"
           science: "Science"
           data: "Transport de données"
           medical: "Médical"

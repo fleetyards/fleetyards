@@ -4026,6 +4026,7 @@ components:
       - salvage
       - cleaning
       - construction
+      - fabrication
       - science
       - data
       - medical
@@ -4067,6 +4068,7 @@ components:
       - SALVAGE
       - CLEANING
       - CONSTRUCTION
+      - FABRICATION
       - SCIENCE
       - DATA
       - MEDICAL

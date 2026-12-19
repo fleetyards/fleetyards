@@ -148,6 +148,7 @@ es:
           salvage: "Salvamento"
           cleaning: "Limpieza"
           construction: "Construcción"
+          fabrication: "Fabricación"
           science: "Ciencia"
           data: "Transporte de datos"
           medical: "Médico"

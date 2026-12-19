@@ -25,6 +25,13 @@ module Models
       assert_empty result.unknown
     end
 
+    test "fabrication is a role of its own" do
+      result = map("Fabrication")
+
+      assert_equal %w[fabrication], result.foci
+      assert_empty result.unknown
+    end
+
     test "each part of a combination maps on its own" do
       assert_equal %w[freight starter], map("Starter / Light Freight").foci
       assert_equal %w[medium_fighter freight], map("Light Freight / Medium Fighter").foci
