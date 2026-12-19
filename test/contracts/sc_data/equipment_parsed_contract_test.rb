@@ -62,11 +62,13 @@ module ScData
 
       # The carryables folders hold the harvestables and SLAM too, which the
       # commodities parser loads from the same records. Only the commodities a
-      # player holds in hand can collide -- an empty food tin is not the metal.
+      # player holds in hand can collide. The empty food tins are named like the
+      # metal, which is a commodity of its own.
       test "no carried prop is also a commodity" do
         commodity_names = real_tree_loader(::ScData::Loader::CommoditiesLoader).load_items("commodities")
           .select { |commodity| commodity[:counted] || commodity[:consumable] }.pluck(:name)
         carried = parsed.values.select { |item| %w[carryable container sustenance].include?(item[:equipment_type]) }
+          .reject { |item| item[:key].start_with?("food_tin_") }
 
         assert_empty carried.map { |item| item[:name] } & commodity_names
       end
