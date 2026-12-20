@@ -468,6 +468,7 @@
       "overlay": {
         "index": "星际公民悬浮窗",
         "features": "功能",
+        "extra": "还包括",
         "notes": "使用须知"
       },
       "enlist": "刚接触星际公民？",

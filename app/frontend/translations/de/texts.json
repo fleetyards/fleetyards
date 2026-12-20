@@ -9,13 +9,13 @@
         "hint": "Neu bei Star Citizen? Registriere dich mit diesem Code und erhalte 50.000 UEC zu deinem ersten Game Package:"
       },
       "overlay": {
-        "lede": "Schlage Schiffe und Items nach, ohne das Spiel zu verlassen. Taste drücken, Namen eintippen und die Werte ansehen oder zwei Items direkt vergleichen, mit denselben Daten wie auf FleetYards.",
+        "lede": "Du spielst, und dein FleetYards-Hangar bleibt von selbst aktuell: Jeder Flug landet im Logbuch deines Schiffs, zusammen mit dem Ort, an dem du es abgestellt hast. Im Squad siehst du live, wie es allen geht.",
         "beta": "Kostenlos und Open Source, für Windows 10 und 11. Das ist eine Beta: Es kann sich noch etwas ändern oder nicht funktionieren, und Feedback ist willkommen.",
         "features": {
-          "search": "Alle Schiffe und Items für LIVE und PTU. Die Daten liegen auf deinem Rechner, die Suche funktioniert also auch offline.",
-          "vitals": "Eine kleine Anzeige über dem Spiel mit Gesundheit, Sauerstoff, Essen und Trinken sowie Hülle und Schilden deines Schiffs.",
-          "sync": "Mit verbundenem FleetYards-Konto werden Flüge mit den Schiffen aus deinem Hangar erfasst, und auch, wo du sie abgestellt hast. Dafür muss dein RSI-Handle in deinem FleetYards-Profil stehen.",
-          "squads": "Teile Gesundheit, Schiff und auf Wunsch deinen Standort live mit deinem Squad und sieh, wie es den anderen geht."
+          "sync": "Verbinde einmal dein FleetYards-Konto. Danach werden Flüge mit den Schiffen aus deinem Hangar von selbst erfasst: wann, von wo nach wo und wo jedes Schiff jetzt steht. Dafür muss dein RSI-Handle in deinem FleetYards-Profil stehen.",
+          "squads": "Erstelle einen Squad, gib den Code weiter und flieg los. Du siehst von allen Gesundheit, Schiff, Hülle und Schilde, wer am Boden liegt und wer beschossen wird, im Spiel und auf FleetYards. Ob dein Standort dabei ist, entscheidest du.",
+          "vitals": "Dein Squad und deine eigene Gesundheit, Sauerstoff, Hülle und Schilde direkt über dem Spiel. Blaue Balken, solange alles gut ist, orange oder rot, wenn etwas nicht stimmt.",
+          "search": "Drücke im Spiel eine Taste und schlage jedes Schiff und Item für LIVE und PTU nach oder vergleiche zwei direkt miteinander. Geht auch offline."
         },
         "notes": {
           "window": "Starte Star Citizen im randlosen Fenstermodus, damit das Overlay darüber erscheinen kann.",
@@ -25,8 +25,10 @@
           "updates": "Das Overlay hält sich selbst aktuell. Neue Versionen werden installiert, sobald Star Citizen beendet ist."
         },
         "images": {
-          "compare": "Das Overlay vergleicht zwei Schiffswaffen",
-          "vitals": "Das Vitalwerte-HUD mit Gesundheit, Hülle und Schilden"
+          "sync": "Die Sync-Seite des Overlays mit dem verbundenen Konto und dem, was synchronisiert wird",
+          "squad": "Die Squad-Seite des Overlays mit Gesundheit, Schiffen, Hülle und Schilden der Mitglieder",
+          "vitals": "Das Vitalwerte-HUD mit vier Squad-Mitgliedern sowie Schiff und Gesundheit des Spielers",
+          "compare": "Das Overlay vergleicht zwei Schiffswaffen"
         }
       },
       "enlist": {

@@ -18,10 +18,10 @@
       },
       "overlay": {
         "features": {
-          "search": "Rechercher et comparer",
+          "sync": "Tes vols dans ton hangar",
+          "squads": "Ton escouade, en direct",
           "vitals": "HUD des signes vitaux",
-          "sync": "Synchronisation du hangar",
-          "squads": "Escouades"
+          "search": "Rechercher et comparer"
         },
         "notes": {
           "window": "Mode fenêtré",

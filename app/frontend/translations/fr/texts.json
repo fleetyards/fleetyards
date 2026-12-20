@@ -9,13 +9,13 @@
         "hint": "Nouveau sur Star Citizen ? Inscrivez-vous avec ce code et recevez 50 000 UEC avec votre premier pack de jeu :"
       },
       "overlay": {
-        "lede": "Consulte les vaisseaux et les objets sans quitter le jeu. Appuie sur une touche, tape un nom et regarde les statistiques ou compare deux objets, avec les mêmes données que sur FleetYards.",
+        "lede": "Tu joues, et ton hangar FleetYards se met à jour tout seul : chaque vol est inscrit dans le journal de ton vaisseau, avec l'endroit où tu l'as laissé. Rejoins une escouade et vois en direct comment vont les autres.",
         "beta": "Gratuit et open source, pour Windows 10 et 11. C'est une bêta : des choses peuvent changer ou ne pas fonctionner, et tes retours sont les bienvenus.",
         "features": {
-          "search": "Tous les vaisseaux et objets de LIVE et PTU. Les données sont enregistrées sur ton ordinateur, la recherche fonctionne donc aussi hors ligne.",
-          "vitals": "Un petit panneau par-dessus le jeu avec ta santé, ton oxygène, la faim et la soif, ainsi que la coque et les boucliers de ton vaisseau.",
-          "sync": "Avec ton compte FleetYards connecté, les vols avec les vaisseaux de ton hangar sont enregistrés, ainsi que l'endroit où tu les as laissés. Ton handle RSI doit pour cela figurer dans ton profil FleetYards.",
-          "squads": "Partage en direct ta santé, ton vaisseau et, si tu veux, ta position avec ton escouade, et vois comment vont les autres."
+          "sync": "Connecte ton compte FleetYards une seule fois. Ensuite, les vols avec les vaisseaux de ton hangar sont enregistrés automatiquement : quand, d'où à où, et où se trouve maintenant chaque vaisseau. Ton handle RSI doit pour cela figurer dans ton profil FleetYards.",
+          "squads": "Crée une escouade, transmets son code et décolle. Tu vois la santé, le vaisseau, la coque et les boucliers de chacun, qui est à terre et qui se fait tirer dessus, en jeu et sur FleetYards. C'est toi qui décides si ta position est incluse.",
+          "vitals": "Ton escouade et ta propre santé, ton oxygène, ta coque et tes boucliers par-dessus le jeu. Barres bleues tant que tout va bien, orange ou rouges quand quelque chose ne va pas.",
+          "search": "Appuie sur une touche en jeu et consulte n'importe quel vaisseau ou objet de LIVE et PTU, ou compares-en deux. Fonctionne aussi hors ligne."
         },
         "notes": {
           "window": "Lance Star Citizen en mode fenêtré sans bordure pour que l'overlay puisse s'afficher par-dessus.",
@@ -25,8 +25,10 @@
           "updates": "L'overlay se met à jour tout seul. Les nouvelles versions s'installent une fois Star Citizen fermé."
         },
         "images": {
-          "compare": "L'overlay comparant deux armes de vaisseau",
-          "vitals": "Le HUD avec la santé, la coque et les boucliers"
+          "sync": "La page de synchronisation de l'overlay avec le compte connecté et ce qui est synchronisé",
+          "squad": "La page escouade de l'overlay avec la santé, les vaisseaux, la coque et les boucliers des membres",
+          "vitals": "Le HUD avec quatre membres de l'escouade ainsi que le vaisseau et la santé du joueur",
+          "compare": "L'overlay comparant deux armes de vaisseau"
         }
       },
       "enlist": {

@@ -470,6 +470,7 @@
       "overlay": {
         "index": "Star Citizen Overlay",
         "features": "What it does",
+        "extra": "Also included",
         "notes": "Good to know"
       },
       "enlist": "New to Star Citizen?",

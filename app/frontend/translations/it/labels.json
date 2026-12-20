@@ -18,10 +18,10 @@
       },
       "overlay": {
         "features": {
-          "search": "Cerca e confronta",
+          "sync": "I tuoi voli nel tuo hangar",
+          "squads": "La tua squadra, in diretta",
           "vitals": "HUD dei parametri vitali",
-          "sync": "Sincronizzazione dell'hangar",
-          "squads": "Squadre"
+          "search": "Cerca e confronta"
         },
         "notes": {
           "window": "Modalità finestra",
