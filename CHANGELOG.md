@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.92.0](https://github.com/fleetyards/fleetyards/compare/v9.91.1...v9.92.0) (2026-12-20)
+
+
+### Features
+
+* **hangar:** bundled ships come with their module ([#6845](https://github.com/fleetyards/fleetyards/issues/6845)) ([50fd4e3](https://github.com/fleetyards/fleetyards/commit/50fd4e3fac1b0b922da531e4e93fb29363a03c84))
+* **overlay:** the download page leads with sync and squads ([#6841](https://github.com/fleetyards/fleetyards/issues/6841)) ([0dcfeac](https://github.com/fleetyards/fleetyards/commit/0dcfeaccc202c35726cfe919bbc59dc0cf2424e0))
+
+
+### Bug Fixes
+
+* **loaners:** read RSI's combined row for the Storm and Storm AA ([#6844](https://github.com/fleetyards/fleetyards/issues/6844)) ([45184bc](https://github.com/fleetyards/fleetyards/commit/45184bc1c1c85e1bae4f7036f293beb4c22f99ce))
+
 ## [9.91.1](https://github.com/fleetyards/fleetyards/compare/v9.91.0...v9.91.1) (2026-12-19)
 
 
