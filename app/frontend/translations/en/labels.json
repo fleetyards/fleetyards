@@ -17,6 +17,7 @@
         }
       },
       "overlay": {
+        "otherDownloads": "Other downloads:",
         "features": {
           "sync": "Your flights in your hangar",
           "squads": "Your squad, live",
@@ -28,6 +29,7 @@
           "telemetry": "Live data",
           "privacy": "Your data",
           "unsigned": "Windows warning",
+          "linux": "First start on Linux",
           "updates": "Updates"
         }
       },

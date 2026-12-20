@@ -17,6 +17,7 @@
         }
       },
       "overlay": {
+        "otherDownloads": "Autres téléchargements :",
         "features": {
           "sync": "Tes vols dans ton hangar",
           "squads": "Ton escouade, en direct",
@@ -28,6 +29,7 @@
           "telemetry": "Données en direct",
           "privacy": "Tes données",
           "unsigned": "Avertissement Windows",
+          "linux": "Premier lancement sous Linux",
           "updates": "Mises à jour"
         }
       },

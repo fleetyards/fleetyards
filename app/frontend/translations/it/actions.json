@@ -55,7 +55,10 @@
       "back": "Indietro",
       "open": "Apri",
       "overlay": {
-        "download": "Scarica per Windows",
+        "download": {
+          "windows": "Scarica per Windows",
+          "linux": "Scarica per Linux"
+        },
         "source": "Codice sorgente",
         "report": "Segnala un bug",
         "releases": "Tutte le versioni"

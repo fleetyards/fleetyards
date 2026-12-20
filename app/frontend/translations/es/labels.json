@@ -17,6 +17,7 @@
         }
       },
       "overlay": {
+        "otherDownloads": "Otras descargas:",
         "features": {
           "sync": "Tus vuelos en tu hangar",
           "squads": "Tu escuadra, en directo",
@@ -28,6 +29,7 @@
           "telemetry": "Datos en directo",
           "privacy": "Tus datos",
           "unsigned": "Aviso de Windows",
+          "linux": "Primer inicio en Linux",
           "updates": "Actualizaciones"
         }
       },

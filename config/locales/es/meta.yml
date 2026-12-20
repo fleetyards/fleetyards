@@ -4,7 +4,7 @@ es:
     enlist:
       description: "Regístrate en Star Citizen con el código de referido de FleetYards y obtén 50.000 UEC con tu primer paquete de juego."
     overlay:
-      description: "Un overlay gratuito de Star Citizen para Windows: registra tus vuelos en tu hangar de FleetYards y muestra en directo cómo está tu escuadra."
+      description: "Un overlay gratuito de Star Citizen para Windows y Linux: registra tus vuelos en tu hangar de FleetYards y muestra en directo cómo está tu escuadra."
     plaque_tool:
       description: "Dale a cualquier nave de Star Citizen una placa de dedicatoria, como la que CIG colgó para The Only Constant, y compártela como imagen."
     admin_description: FleetYards.net Command App.

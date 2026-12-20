@@ -16,10 +16,11 @@ import {
 } from "@/shared/components/base/Btn/types";
 import { useI18n } from "@/shared/composables/useI18n";
 import {
-  OVERLAY_DOWNLOAD_URL,
+  OVERLAY_DOWNLOADS,
   OVERLAY_ISSUES_URL,
   OVERLAY_RELEASES_URL,
   OVERLAY_REPO_URL,
+  overlaySystem,
 } from "@/frontend/utils/overlayDownload";
 import compareImage from "@/images/overlay/compare.webp";
 import squadImage from "@/images/overlay/squad.webp";
@@ -27,6 +28,10 @@ import syncImage from "@/images/overlay/sync.webp";
 import vitalsImage from "@/images/overlay/vitals.webp";
 
 const { t } = useI18n();
+
+const system = overlaySystem();
+const download = OVERLAY_DOWNLOADS.find((file) => file.system === system)!;
+const otherDownloads = OVERLAY_DOWNLOADS.filter((file) => file !== download);
 
 // What the overlay is for. The quick search is an extra and comes after it.
 const features = [
@@ -38,7 +43,7 @@ const notes = [
   "window",
   "telemetry",
   "privacy",
-  "unsigned",
+  system === "linux" ? "linux" : "unsigned",
   "updates",
 ] as const;
 
@@ -61,12 +66,12 @@ const TELEMETRY_COMMAND = "server.game.telemetry.enabled 1";
 
         <div class="overlay-page__actions">
           <Btn
-            :href="OVERLAY_DOWNLOAD_URL"
+            :href="download.url"
             :size="BtnSizesEnum.LG"
             data-test="overlay-download"
           >
             <i class="fa-light fa-download" />
-            {{ t("actions.overlay.download") }}
+            {{ t(`actions.overlay.download.${system}`) }}
           </Btn>
           <Btn
             :href="OVERLAY_REPO_URL"
@@ -78,6 +83,17 @@ const TELEMETRY_COMMAND = "server.game.telemetry.enabled 1";
             {{ t("actions.overlay.source") }}
           </Btn>
         </div>
+
+        <p class="overlay-page__note overlay-page__others">
+          {{ t("labels.overlay.otherDownloads") }}
+          <a
+            v-for="file in otherDownloads"
+            :key="file.name"
+            :href="file.url"
+            :data-test="`overlay-download-${file.name}`"
+            >{{ file.label }}</a
+          >
+        </p>
 
         <p class="overlay-page__note">{{ t("texts.overlay.beta") }}</p>
       </div>
@@ -227,6 +243,12 @@ const TELEMETRY_COMMAND = "server.game.telemetry.enabled 1";
   color: var(--color-text-dim);
   font-size: 0.82rem;
   line-height: 1.45;
+}
+
+.overlay-page__others {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
 }
 
 .overlay-page__feature {
