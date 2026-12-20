@@ -21,8 +21,9 @@ module HangarPledgeItems
 
       Array(PaintsImporter.models_mapping(paint[:model_name])).filter_map do |model_name|
         model_id = model_ids[model_name]
+        name = PaintsImporter.model_paint_name(model_name, paint_name)
 
-        paint_ids[[model_id, paint_name]] if model_id
+        paint_ids[[model_id, name]] if model_id && name
       end
     end
 

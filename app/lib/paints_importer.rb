@@ -38,6 +38,40 @@ class PaintsImporter
     "Xua'cha" => "Xuā’cha"
   }.freeze
 
+  # The hangar sells the HM6 paints for the whole series under one name, but
+  # the catalogue already held them per vehicle under the names they had
+  # before Anvil's rename. A name mapped to nil is a paint that model never had.
+  MODEL_PAINT_NAMES = {
+    "HM6 Auxilia" => {
+      "Beachhead" => "Beachhead Camo",
+      "Ice Storm" => "Ice Storm Camo",
+      "Sandstorm" => "Sandstorm Camo",
+      "Polar" => "Polar Camo",
+      "Dunestalker" => nil,
+      "Snowblind" => nil
+    },
+    "HM6 Ballista" => {
+      "Beachhead" => "Beachhead Camo",
+      "Ice Storm" => "Ice Storm Camo",
+      "Sandstorm" => "Sandstorm Camo",
+      "Polar" => "Polar Camo",
+      "Dunestalker" => "Ballista Dunestalker",
+      "Snowblind" => "Ballista Snowblind"
+    },
+    "HM6 Centurion" => {
+      "Polar" => "Polar Camo",
+      "Dunestalker" => nil,
+      "Snowblind" => nil
+    },
+    "HM6 Spartan" => {
+      "Beachhead" => "Beachhead Camo",
+      "Ice Storm" => "Ice Storm Camo",
+      "Sandstorm" => "Sandstorm Camo",
+      "Dunestalker" => nil,
+      "Snowblind" => nil
+    }
+  }.freeze
+
   # The hangar puts the year first ("2952 Best in Show") but capitalises "In" on
   # some years; older store names put it last, and 2952's carried its "Red
   # Alert" title as well. Names are matched exactly, so all of them get one form.
@@ -212,8 +246,11 @@ class PaintsImporter
       }
     end
 
-    models.map do |model|
-      existing_paint = ModelPaint.find_by(model_id: model.id, name: paint_name)
+    models.filter_map do |model|
+      name = self.class.model_paint_name(model.name, paint_name)
+      next if name.nil?
+
+      existing_paint = ModelPaint.find_by(model_id: model.id, name:)
 
       if existing_paint.present?
         begin
@@ -227,14 +264,14 @@ class PaintsImporter
           paint_id: existing_paint.id,
           model_id: model.id,
           model_name: model.name,
-          name: paint_name,
+          name:,
           error: false
         }
       end
 
       model_paint = ModelPaint.create!(
         model_id: model.id,
-        name: paint_name,
+        name:,
         hidden: false,
         active: true
       )
@@ -246,7 +283,7 @@ class PaintsImporter
         paint_id: 1,
         model_id: model.id,
         model_name: model.name,
-        name: paint_name,
+        name:,
         error: false
       }
     rescue => e
@@ -257,7 +294,7 @@ class PaintsImporter
         paint_id: 1,
         model_id: model.id,
         model_name: model.name,
-        name: paint_name,
+        name:,
         error: true
       }
     end
@@ -440,6 +477,14 @@ class PaintsImporter
     best_in_show ? "#{best_in_show[1] || best_in_show[2]} Best in Show" : name
   end
 
+  # The name a series paint goes by on one model of that series, or nil when
+  # the model never had it.
+  def self.model_paint_name(model_name, paint_name)
+    names = MODEL_PAINT_NAMES.fetch(model_name, {})
+
+    names.key?(paint_name) ? names[paint_name] : paint_name
+  end
+
   private def models_mapping(name)
     self.class.models_mapping(name)
   end
@@ -504,6 +549,7 @@ class PaintsImporter
     apollo = ["Apollo Medivac", "Apollo Triage"]
     mtc = ["MTC"]
     mole = ["MOLE"]
+    hm6 = ["HM6 Auxilia", "HM6 Ballista", "HM6 Centurion", "HM6 Spartan"]
 
     models_map = {
       "Wolf" => ["L-21 Wolf"],
@@ -526,7 +572,11 @@ class PaintsImporter
       "Fury" => fury,
       "Ursa" => ursa,
       "MPUV TRACTOR" => mpuv,
+      "MPUV Tractor" => mpuv,
       "MPUV" => mpuv,
+      "HM6" => hm6,
+      "Centurion" => ["HM6 Centurion"],
+      "Spartan" => ["HM6 Spartan"],
       "MTC Citizens for Prosperity Liberation" => mtc,
       "MTC Headhunters Reaper" => mtc,
       "MXC" => mxc,
