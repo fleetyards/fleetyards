@@ -77,6 +77,7 @@ module Rsi
         "315p (customized)" => ["315p"],
         "Carrack / Carrack Expedition" => ["Carrack"],
         "Carrack w/ C8X / Carrack Expedition w/C8X" => ["Carrack"],
+        "Centurion" => ["HM6 Centurion"],
         "Fury Variants" => ["Fury", "Fury MX", "Fury LX"],
         "100 Series" => %w[100i 125a 135c],
         "600i Series" => ["600i Touring", "600i Explorer", "600i Executive-Edition"],
