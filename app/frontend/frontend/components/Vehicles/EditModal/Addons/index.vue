@@ -128,6 +128,7 @@ const badges = (addon: Addon): AddonBadge[] => {
       :key="addon.id"
       :name="addon.name"
       :image="addon.media?.storeImage?.smallUrl"
+      :render="isModule(addon) ? addon.angledView?.smallUrl : undefined"
       :contents="summary(addon)"
       :badges="badges(addon)"
       :selected="editable && countFor(addon.id) > 0"

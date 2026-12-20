@@ -15,6 +15,9 @@ import fallbackImage from "@/images/fallback/store_image.webp";
 type Props = {
   name: string;
   image?: string;
+  // Shown where there is no image: a render on a transparent ground, so it is
+  // fitted into the frame rather than cropped to it.
+  render?: string;
   // A glyph instead of a photograph, for a row that stands for the absence of a
   // choice rather than for a thing with a picture.
   icon?: string;
@@ -31,6 +34,7 @@ type Props = {
 
 const props = withDefaults(defineProps<Props>(), {
   image: undefined,
+  render: undefined,
   icon: undefined,
   contents: undefined,
   badges: () => [],
@@ -54,7 +58,10 @@ const { supported: webpSupported } = useWebpCheck();
 // Named apart from the prop it reads: a setup binding sharing a prop's name
 // shadows it in the template, which is a trap rather than a shorthand.
 const imageSrc = computed(
-  () => props.image || (webpSupported.value ? fallbackImage : fallbackImageJpg),
+  () =>
+    props.image ||
+    props.render ||
+    (webpSupported.value ? fallbackImage : fallbackImageJpg),
 );
 
 const stepper = computed(
@@ -95,6 +102,7 @@ const accessibleName = computed(() =>
       :src="imageSrc"
       :alt="name"
       class="addon-option__image"
+      :class="{ 'addon-option__image--render': !image && render }"
       loading="lazy"
     />
 
