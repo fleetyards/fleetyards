@@ -1169,9 +1169,14 @@ class Vehicle < ApplicationRecord
   end
 
   def to_jbuilder_hash(*_args)
+    # Read before its row was added, one of these is stale, and the render is
+    # cached under the new `updated_at`. Left to the render to load: preloading
+    # them would leave their join rows loaded on the ship, and stale in turn.
+    %i[model_paints model_upgrades model_modules].each { |name| association(name).reset }
+
     ActiveRecord::Associations::Preloader.new(
       records: [self],
-      associations: [:model_paints, :picture, :model_upgrades, :model_modules, :module_package, :hangar_groups, :task_forces,
+      associations: [:picture, :module_package, :hangar_groups, :task_forces,
         model: [:manufacturer]]
     ).call
 
