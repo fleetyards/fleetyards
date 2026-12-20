@@ -55,7 +55,10 @@
       "back": "Back",
       "open": "Open",
       "overlay": {
-        "download": "Download for Windows",
+        "download": {
+          "windows": "Download for Windows",
+          "linux": "Download for Linux"
+        },
         "source": "Source code",
         "report": "Report a bug",
         "releases": "All versions"

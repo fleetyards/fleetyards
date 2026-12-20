@@ -17,6 +17,7 @@
         }
       },
       "overlay": {
+        "otherDownloads": "其他下载：",
         "features": {
           "sync": "飞行自动记入机库",
           "squads": "小队实时状态",
@@ -28,6 +29,7 @@
           "telemetry": "实时数据",
           "privacy": "你的数据",
           "unsigned": "Windows 警告",
+          "linux": "在 Linux 上首次启动",
           "updates": "更新"
         }
       },

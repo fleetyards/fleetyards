@@ -17,6 +17,7 @@
         }
       },
       "overlay": {
+        "otherDownloads": "Altri download:",
         "features": {
           "sync": "I tuoi voli nel tuo hangar",
           "squads": "La tua squadra, in diretta",
@@ -28,6 +29,7 @@
           "telemetry": "Dati in tempo reale",
           "privacy": "I tuoi dati",
           "unsigned": "Avviso di Windows",
+          "linux": "Primo avvio su Linux",
           "updates": "Aggiornamenti"
         }
       },
