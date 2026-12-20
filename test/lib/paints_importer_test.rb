@@ -285,4 +285,33 @@ class PaintsImporterTest < ActiveSupport::TestCase
 
     assert_equal ["Electric Blue", "Shocking Blue"], aurora_mr.paints.order(:name).pluck(:name)
   end
+
+  test "#run files the HM6 series paints under each vehicle's own name" do
+    ships = ["HM6 Auxilia", "HM6 Ballista", "HM6 Centurion", "HM6 Spartan"].to_h do |name|
+      [name, create(:model, name:)]
+    end
+    hangar_sync("HM6 - Beachhead Paint", "HM6 - Polar Paint", "HM6 - Dunestalker Paint")
+
+    PaintsImporter.new.run
+
+    names = ships.transform_values { |ship| ship.paints.order(:name).pluck(:name) }
+
+    assert_equal ["Beachhead Camo", "Polar Camo"], names["HM6 Auxilia"]
+    assert_equal ["Ballista Dunestalker", "Beachhead Camo", "Polar Camo"], names["HM6 Ballista"]
+    assert_equal ["Beachhead", "Polar Camo"], names["HM6 Centurion"]
+    assert_equal ["Beachhead Camo", "Polar"], names["HM6 Spartan"]
+  end
+
+  test "#run files the pre-rename HM6 and MPUV Tractor names under the current models" do
+    centurion = create(:model, name: "HM6 Centurion")
+    spartan = create(:model, name: "HM6 Spartan")
+    mpuv = create(:model, name: "MPUV")
+    hangar_sync("Centurion - Ice Storm Paint", "Spartan Paint - Polar", "MPUV Tractor  - Sunlight Paint")
+
+    PaintsImporter.new.run
+
+    assert_equal ["Ice Storm"], centurion.paints.pluck(:name)
+    assert_equal ["Polar"], spartan.paints.pluck(:name)
+    assert_equal ["Sunlight"], mpuv.paints.pluck(:name)
+  end
 end
