@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.93.0](https://github.com/fleetyards/fleetyards/compare/v9.92.0...v9.93.0) (2026-12-20)
+
+
+### Features
+
+* **overlay:** offer the download for the visitor's system ([#6852](https://github.com/fleetyards/fleetyards/issues/6852)) ([d8d2c8a](https://github.com/fleetyards/fleetyards/commit/d8d2c8aaf993e06a3ab68cdb1aee2b3e7eebb8c8))
+
+
+### Bug Fixes
+
+* **hangar:** modules without a store image show their 3D view ([#6851](https://github.com/fleetyards/fleetyards/issues/6851)) ([7557798](https://github.com/fleetyards/fleetyards/commit/7557798ee9b9ab26abdf3678fe0343f19ea45b2a))
+* **hangar:** ships show the modules, paints and upgrades just added to them ([#6855](https://github.com/fleetyards/fleetyards/issues/6855)) ([11a38f7](https://github.com/fleetyards/fleetyards/commit/11a38f7375cb86b3858cff9ed5f07960111b5da9))
+* **loaners:** map the Centurion row to the HM6 Centurion ([#6859](https://github.com/fleetyards/fleetyards/issues/6859)) ([645d990](https://github.com/fleetyards/fleetyards/commit/645d99029200854684403703e0811bf8e976b699))
+* **paints:** file RSI's HM6 series paints under each vehicle's own name ([#6858](https://github.com/fleetyards/fleetyards/issues/6858)) ([2f8c510](https://github.com/fleetyards/fleetyards/commit/2f8c510ba1a684a357b82d7c385fd490e2b2b879))
+
 ## [9.92.0](https://github.com/fleetyards/fleetyards/compare/v9.91.1...v9.92.0) (2026-12-20)
 
 
