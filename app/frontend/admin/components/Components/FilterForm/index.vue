@@ -23,10 +23,17 @@ const { t } = useI18n();
 
 const { booleanOptions } = useFilterOptions();
 
+// The API answers from the current build unless told otherwise, so the reset
+// choice is that build and the one option is the way out of it.
+const buildOptions = computed(() => [
+  { label: t("labels.filters.components.allBuilds"), value: "false" },
+]);
+
 const prefillFormValues = () => {
   return {
     nameCont: filters.value.nameCont,
     storeImageBlank: filters.value.storeImageBlank,
+    currentVersion: filters.value.currentVersion,
     categoryIn: filters.value.categoryIn || [],
     manufacturerIdIn: filters.value.manufacturerIdIn || [],
     buyPriceGteq: filters.value.buyPriceGteq,
@@ -79,6 +86,14 @@ watch(
     />
 
     <ComponentCategorySelect v-model="form.categoryIn" name="category" />
+
+    <RadioList
+      v-model="form.currentVersion"
+      :label="t('labels.filters.components.build')"
+      :reset-label="t('labels.filters.components.currentBuild')"
+      :options="buildOptions"
+      name="currentVersion"
+    />
 
     <RadioList
       v-model="form.storeImageBlank"

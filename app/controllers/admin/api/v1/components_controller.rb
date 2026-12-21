@@ -12,13 +12,14 @@ module Admin
           normalize_sort_params(component_query_params)
           component_query_params["sorts"] = sorting_params(Component, component_query_params[:sorts])
 
-          # The fallback join, not the fast one: the admin list has to show a
-          # retired component, and one an admin created by hand that no load has
-          # described yet.
-          @q = authorized_scope(Component.with_facts(false))
+          # The build we are on unless asked for everything: a PTU's leftovers
+          # and other retired rows would otherwise crowd the list. Asking for
+          # everything takes the fallback join, which also reaches a component an
+          # admin created by hand that no load has described yet.
+          @q = authorized_scope(Component.with_facts(current_version))
             .includes(:manufacturer, :item_prices)
             .with_attached_store_image.with_attached_angled_view
-            .ransack(component_query_params)
+            .ransack(component_query_params.except(:current_version))
 
           @components = @q.result
             .page(page_params)
@@ -90,10 +91,14 @@ module Admin
           )
         end
 
+        private def current_version
+          component_query_params.fetch(:current_version, true)
+        end
+
         private def component_query_params
           @component_query_params ||= params.permit(q: [
             :name_cont, :name_eq, :id_eq, :store_image_blank, :buy_price_gteq,
-            :buy_price_lteq, :sell_price_gteq, :sell_price_lteq, :s, :sorts,
+            :buy_price_lteq, :sell_price_gteq, :sell_price_lteq, :s, :sorts, :current_version,
             sorts: [], name_in: [], id_in: [], category_in: [], manufacturer_id_in: []
           ]).fetch(:q, {})
         end
