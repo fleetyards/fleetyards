@@ -79,7 +79,7 @@
     "nanoevents": "^10.0.0",
     "panzoom": "9.4.4",
     "photoswipe": "5.4.4",
-    "pinia": "^4.1.0",
+    "pinia": "^4.1.1",
     "pinia-plugin-persistedstate": "^4.7.1",
     "qs": "^6.17.2",
     "sortablejs": "^1.15.7",
