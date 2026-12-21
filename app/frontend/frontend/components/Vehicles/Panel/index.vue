@@ -312,7 +312,7 @@ const tone = computed(() => {
         >
           {{ model.manufacturer.name }}
         </router-link>
-        <span v-if="customName">
+        <span v-if="customName" class="shrink-0 max-w-full truncate">
           {{ modelName }}
         </span>
       </span>
