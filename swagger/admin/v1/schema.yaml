@@ -14589,6 +14589,9 @@ components:
           type: string
         storeImageBlank:
           type: boolean
+        currentVersion:
+          type: boolean
+          default: true
         idIn:
           type: array
           items:
