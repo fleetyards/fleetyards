@@ -7,12 +7,12 @@ export default {
 <script lang="ts" setup>
 import Pill from "@/shared/components/base/Pill/index.vue";
 import { PillVariantsEnum } from "@/shared/components/base/Pill/types";
-import { useScDataBuilds } from "@/services/fyApi";
+import { useScDataSources } from "@/services/fyApi";
 
-const { data } = useScDataBuilds();
+// The sources list rather than the build archive: it offers a PTU only while
+// it is ahead of live, so the pill goes away once live catches up.
+const { data } = useScDataSources();
 
-// Only the builds the game is on right now: LIVE first, then PTU when there is
-// one, never the archive of every build the export has seen.
 const builds = computed(() =>
   ["live", "ptu"].flatMap((environment) => {
     const build = data.value?.items.find(
