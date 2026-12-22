@@ -182,10 +182,10 @@ importers:
         version: 3.35.2(@floating-ui/dom@1.8.0)(@tiptap/core@3.35.2(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2)(vue@3.5.47(typescript@6.0.3))
       '@tresjs/cientos':
         specifier: ^5.13.0
-        version: 5.13.0(@tresjs/core@5.12.0(three@0.186.1)(vue@3.5.47(typescript@6.0.3)))(react@19.1.0)(three@0.186.1)(vue@3.5.47(typescript@6.0.3))
+        version: 5.13.0(@tresjs/core@5.13.0(three@0.186.1)(vue@3.5.47(typescript@6.0.3)))(react@19.1.0)(three@0.186.1)(vue@3.5.47(typescript@6.0.3))
       '@tresjs/core':
-        specifier: ^5.12.0
-        version: 5.12.0(three@0.186.1)(vue@3.5.47(typescript@6.0.3))
+        specifier: ^5.13.0
+        version: 5.13.0(three@0.186.1)(vue@3.5.47(typescript@6.0.3))
       '@vee-validate/rules':
         specifier: ^4.15.1
         version: 4.15.1(vue@3.5.47(typescript@6.0.3))
@@ -3454,8 +3454,8 @@ packages:
       three: '>=0.133'
       vue: '>=3.5.17'
 
-  '@tresjs/core@5.12.0':
-    resolution: {integrity: sha512-/rgHB6IFQURu7+A1RmZAKCSmANe5O6MHTtnI3iu+uhVHxrdm+YXGMZ3rpY2v0FQVSscf6ZfkP2W5cVkmeNQTWQ==}
+  '@tresjs/core@5.13.0':
+    resolution: {integrity: sha512-TNt/vZu0uNrwaQpSEk6u+/PTigN9OpLnUOYodGKMfNZkEDbJVyCcpYD60ZsCcS4JBtBtQPDZ4YNhX0S6EOniDw==}
     peerDependencies:
       three: '>=0.133'
       vue: '>=3.4'
@@ -10203,9 +10203,9 @@ snapshots:
       '@tiptap/extension-bubble-menu': 3.35.2(@tiptap/core@3.35.2(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2)
       '@tiptap/extension-floating-menu': 3.35.2(@floating-ui/dom@1.8.0)(@tiptap/core@3.35.2(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2)
 
-  '@tresjs/cientos@5.13.0(@tresjs/core@5.12.0(three@0.186.1)(vue@3.5.47(typescript@6.0.3)))(react@19.1.0)(three@0.186.1)(vue@3.5.47(typescript@6.0.3))':
+  '@tresjs/cientos@5.13.0(@tresjs/core@5.13.0(three@0.186.1)(vue@3.5.47(typescript@6.0.3)))(react@19.1.0)(three@0.186.1)(vue@3.5.47(typescript@6.0.3))':
     dependencies:
-      '@tresjs/core': 5.12.0(three@0.186.1)(vue@3.5.47(typescript@6.0.3))
+      '@tresjs/core': 5.13.0(three@0.186.1)(vue@3.5.47(typescript@6.0.3))
       '@vueuse/core': 15.1.0(vue@3.5.47(typescript@6.0.3))
       camera-controls: 3.1.2(three@0.186.1)
       stats-gl: 4.2.3(three@0.186.1)
@@ -10219,7 +10219,7 @@ snapshots:
       - '@react-three/fiber'
       - react
 
-  '@tresjs/core@5.12.0(three@0.186.1)(vue@3.5.47(typescript@6.0.3))':
+  '@tresjs/core@5.13.0(three@0.186.1)(vue@3.5.47(typescript@6.0.3))':
     dependencies:
       '@pmndrs/pointer-events': 6.6.32
       '@vue/devtools-api': 8.2.1
