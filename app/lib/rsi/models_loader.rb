@@ -4,9 +4,13 @@ module Rsi
 
     attr_accessor :hardpoints_loader, :manufacturers_loader, :pledge_store_loader
 
+    # Matrix name to validation message, for the ships the full run left out.
+    attr_reader :skipped_ships
+
     def initialize(options = {})
       super
 
+      @skipped_ships = {}
       self.manufacturers_loader = ::Rsi::ManufacturersLoader.new
       self.hardpoints_loader = ::Rsi::HardpointsLoader.new
       self.pledge_store_loader = ::Rsi::PledgeStoreLoader.new
@@ -19,6 +23,11 @@ module Rsi
         next if blocked(data["id"])
 
         sync_model(data)
+      rescue ActiveRecord::RecordInvalid => e
+        # Only a record we refuse is that ship's own problem. Anything else,
+        # such as RSI being unreachable, would fail every ship after it too.
+        Rails.logger.error("Rsi::ModelsLoader: #{data["name"]} was skipped: #{e.message}")
+        skipped_ships[data["name"]] = e.message
       end
 
       cleanup_variants
