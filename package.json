@@ -42,7 +42,7 @@
     "@appsignal/vue": "^1.1.7",
     "@date-fns/tz": "1.5.0",
     "@event-calendar/core": "^5.24.2",
-    "@floating-ui/dom": "^1.8.0",
+    "@floating-ui/dom": "^1.8.1",
     "@google/model-viewer": "^4.4.0",
     "@number-flow/vue": "^0.5.2",
     "@rails/activestorage": "^8.1.401",
