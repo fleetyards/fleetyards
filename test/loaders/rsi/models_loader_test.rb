@@ -315,6 +315,21 @@ module Rsi
       assert_equal "large", model.vehicle_size
     end
 
+    # RSI sizes its ground vehicles on the ship scale, and relabels them from
+    # "vehicle" to "Medium" and the like as it edits their pages.
+    test "#keeps a vehicle a vehicle when the matrix gives it a ship size" do
+      create(:model, name: "Ursa", rsi_id: 139, rsi_chassis_id: 40, size: "vehicle", rsi_size: "vehicle", vehicle_size: "large")
+      data = JSON.parse(File.read("test/fixtures/rsi/matrix.json"))["data"].find { |ship| ship["id"] == 139 }
+
+      @loader.sync_model(data.merge("size" => "Medium", "time_modified.unfiltered" => "2030-01-01 12:00:00"))
+
+      model = Model.find_by(rsi_id: 139)
+
+      assert_equal "vehicle", model.size
+      assert_equal "large", model.vehicle_size
+      assert_equal "Medium", model.rsi_size
+    end
+
     # The manufacturer loader is the only thing that fills a manufacturer's
     # logo and its RSI metadata, and it used to be reached only for a model
     # whose manufacturer was unset -- so a sync over ships that all had one

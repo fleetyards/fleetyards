@@ -215,8 +215,11 @@ module Rsi
       # ones 20260920110000 fills in. Copying that absence over would undo the
       # backfill on the next run -- or fail the whole update, since a vehicle
       # placed on the ladder may not stop being a vehicle.
+      #
+      # Nor does the matrix move a vehicle off that size: it rates ground
+      # vehicles on the ship scale, so its "Medium" for one is not our medium.
       updates["rsi_size"] = data["size"]
-      if (model_updated(model, data) && data["size"] != model.rsi_size) || model.rsi_size.blank?
+      if model.size != ::Model::VEHICLE_SIZE && ((model_updated(model, data) && data["size"] != model.rsi_size) || model.rsi_size.blank?)
         size = data["size"].to_s.strip.downcase.presence
 
         if ::Model::SIZES.include?(size)
