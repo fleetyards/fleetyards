@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.93.2](https://github.com/fleetyards/fleetyards/compare/v9.93.1...v9.93.2) (2026-12-22)
+
+
+### Chores
+
+* **deps-dev:** bump @typescript-eslint/eslint-plugin ([#6887](https://github.com/fleetyards/fleetyards/issues/6887)) ([5ece346](https://github.com/fleetyards/fleetyards/commit/5ece34614cf3d134d1244d67f2e15f7d310a82c8))
+* **deps-dev:** bump @vitejs/plugin-vue from 6.1.1 to 6.1.2 ([#6885](https://github.com/fleetyards/fleetyards/issues/6885)) ([b8aad7d](https://github.com/fleetyards/fleetyards/commit/b8aad7d46b1dfd3b310e4ad5ef511056607537f3))
+* **deps-dev:** bump @vue/compiler-sfc from 3.5.47 to 3.5.48 ([#6883](https://github.com/fleetyards/fleetyards/issues/6883)) ([470b59e](https://github.com/fleetyards/fleetyards/commit/470b59ee03df31b4d46369de9b3d302a279f43b7))
+* **deps-dev:** bump kamal from 2.11.0 to 2.13.0 ([#6882](https://github.com/fleetyards/fleetyards/issues/6882)) ([c2478b6](https://github.com/fleetyards/fleetyards/commit/c2478b6951a5109287fcd52d5b5d0af47fbe5ad6))
+* **deps-dev:** bump msw from 3.0.11 to 3.0.12 ([#6881](https://github.com/fleetyards/fleetyards/issues/6881)) ([f532843](https://github.com/fleetyards/fleetyards/commit/f532843a4dedc7c554684026bd9e95f85b0f515e))
+* **deps-dev:** bump the playwright group across 1 directory with 2 updates ([#6862](https://github.com/fleetyards/fleetyards/issues/6862)) ([017a72d](https://github.com/fleetyards/fleetyards/commit/017a72d23d6a2ad9fe484157733205960aa2eba1))
+* **deps:** bump @event-calendar/core from 5.23.0 to 5.24.2 ([#6888](https://github.com/fleetyards/fleetyards/issues/6888)) ([73ac597](https://github.com/fleetyards/fleetyards/commit/73ac5975adedcae10329520b6501d91043ce4a2e))
+* **deps:** bump @floating-ui/dom from 1.8.0 to 1.8.1 ([#6886](https://github.com/fleetyards/fleetyards/issues/6886)) ([fbe83f8](https://github.com/fleetyards/fleetyards/commit/fbe83f82ea1d1858c253cf770369dc2dce2ff4a0))
+* **deps:** bump @tresjs/cientos from 5.13.0 to 5.14.0 ([#6889](https://github.com/fleetyards/fleetyards/issues/6889)) ([249fae1](https://github.com/fleetyards/fleetyards/commit/249fae17e74db598e96a53f8567a6461a11271fa))
+* **deps:** bump @tresjs/core from 5.12.0 to 5.13.0 ([#6884](https://github.com/fleetyards/fleetyards/issues/6884)) ([37abc61](https://github.com/fleetyards/fleetyards/commit/37abc61b3be5e886cda3653a41a1db56e31b8cdd))
+* **deps:** bump action_policy from 0.7.8 to 0.7.9 ([#6879](https://github.com/fleetyards/fleetyards/issues/6879)) ([21973cb](https://github.com/fleetyards/fleetyards/commit/21973cbea926acb68e67c751fda02770b17007a3))
+* **deps:** bump the tiptap group with 8 updates ([#6880](https://github.com/fleetyards/fleetyards/issues/6880)) ([8f63d0a](https://github.com/fleetyards/fleetyards/commit/8f63d0af308bbb00a641ea052e00eef30213bd3b))
+* **tools:** add SC CargoDeck to the tools page ([#6890](https://github.com/fleetyards/fleetyards/issues/6890)) ([65be0af](https://github.com/fleetyards/fleetyards/commit/65be0afc6d6325e5b0a43df41140d26e1cd77aaf))
+
 ## [9.93.1](https://github.com/fleetyards/fleetyards/compare/v9.93.0...v9.93.1) (2026-12-22)
 
 
