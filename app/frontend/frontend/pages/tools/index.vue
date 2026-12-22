@@ -28,6 +28,7 @@ import spviewerImage from "@/images/tools/spviewer.webp";
 import citizenIdImage from "@/images/tools/citizen-id.webp";
 import haulerImage from "@/images/tools/hauler.webp";
 import verseintelImage from "@/images/tools/verseintel.webp";
+import renegadesRebornImage from "@/images/tools/renegades-reborn.webp";
 
 const { t } = useI18n();
 const route = useRoute();
@@ -49,6 +50,7 @@ const toolImages: Record<string, string> = {
   citizenId: citizenIdImage,
   hauler: haulerImage,
   verseintel: verseintelImage,
+  renegadesReborn: renegadesRebornImage,
 };
 
 type ToolEntry = Tool & { key: string; category?: string };
@@ -143,6 +145,12 @@ const tools: Array<ToolEntry> = [
     url: "https://hauler.thespacecoder.space/",
     name: "Hauler",
     description: t("tools.descriptions.hauler"),
+  },
+  {
+    key: "renegadesReborn",
+    url: "https://screnegadesreborn.com/",
+    name: "Renegades Reborn",
+    description: t("tools.descriptions.renegadesReborn"),
   },
 ];
 

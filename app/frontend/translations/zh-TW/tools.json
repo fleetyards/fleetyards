@@ -17,7 +17,8 @@
         "regolith": "星際公民採礦工具，提供岩石掃描、精煉計算和採礦頭比較",
         "spviewer": "Ship performance analysis tool with detailed flight characteristics, speed comparisons, and maneuverability data",
         "citizenId": "星際公民身份驗證和OAuth認證服務，為社群工具提供身份認證",
-        "hauler": "星際公民貨運路線規劃和利潤計算工具"
+        "hauler": "星際公民貨運路線規劃和利潤計算工具",
+        "renegadesReborn": "西班牙語組織 Renegades Reborn 的粉絲網站，提供西班牙語和英語的星際公民工具與指南"
       },
       "categories": {
         "trading": "貿易與經濟",

@@ -17,7 +17,8 @@
         "regolith": "Star Citizen mining tool with rock scanning, refining calculations, and mining head comparisons",
         "spviewer": "Ship performance analysis tool with detailed flight characteristics, speed comparisons, and maneuverability data",
         "citizenId": "Star Citizen identity verification and OAuth authentication service for community tools",
-        "hauler": "Cargo hauling route planner and profit calculator for Star Citizen traders"
+        "hauler": "Cargo hauling route planner and profit calculator for Star Citizen traders",
+        "renegadesReborn": "Fan site by the Spanish-speaking org Renegades Reborn with Star Citizen tools and guides in Spanish and English"
       },
       "categories": {
         "trading": "Trading & Economy",
