@@ -25,6 +25,10 @@ const props = withDefaults(defineProps<Props>(), {
   withLabels: false,
 });
 
+const emit = defineEmits<{
+  destroyed: [id: string];
+}>();
+
 const { t } = useI18n();
 const { displayConfirm, displaySuccess } = useAppNotifications();
 const queryClient = useQueryClient();
@@ -36,6 +40,9 @@ const invalidate = () =>
 
 const destroyMutation = useDestroySupporterContribution({
   mutation: {
+    // Not after the mutation settles: the refetch unmounts this row, and an
+    // unmounted component's events are dropped.
+    onSuccess: (_data, { id }) => emit("destroyed", id),
     onSettled: invalidate,
   },
 });
