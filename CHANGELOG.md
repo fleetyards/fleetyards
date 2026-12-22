@@ -2,6 +2,33 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.93.1](https://github.com/fleetyards/fleetyards/compare/v9.93.0...v9.93.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **admin:** list only the current build's components by default ([#6861](https://github.com/fleetyards/fleetyards/issues/6861)) ([d2b298c](https://github.com/fleetyards/fleetyards/commit/d2b298c88ada81d5ad5deac839ab434f69a2eff0))
+* **hangar:** keep a custom-named card's model name on one line ([#6878](https://github.com/fleetyards/fleetyards/issues/6878)) ([b71b89f](https://github.com/fleetyards/fleetyards/commit/b71b89f7e46d84ade926f28a5af83bc660f22fbf))
+* **home:** drop the PTU pill once live catches up ([#6860](https://github.com/fleetyards/fleetyards/issues/6860)) ([abf0336](https://github.com/fleetyards/fleetyards/commit/abf033604648dca78f5cb98fa0c7f2737cc1bf07))
+
+
+### Chores
+
+* **deps-dev:** bump @tanstack/eslint-plugin-query ([#6868](https://github.com/fleetyards/fleetyards/issues/6868)) ([bf3a776](https://github.com/fleetyards/fleetyards/commit/bf3a776541755c34c158d6a3302b2f4cdf1e9478))
+* **deps-dev:** bump debug from 1.11.2 to 1.12.0 ([#6869](https://github.com/fleetyards/fleetyards/issues/6869)) ([641694d](https://github.com/fleetyards/fleetyards/commit/641694dc3c5a9ccc6cc9930bebf89e71607e2e3f))
+* **deps-dev:** bump knip from 6.56.0 to 6.56.2 ([#6865](https://github.com/fleetyards/fleetyards/issues/6865)) ([f895057](https://github.com/fleetyards/fleetyards/commit/f89505764d7453c0546898f4c8b5b79e47a7f907))
+* **deps-dev:** bump orval from 8.53.0 to 8.54.0 ([#6873](https://github.com/fleetyards/fleetyards/issues/6873)) ([264d01e](https://github.com/fleetyards/fleetyards/commit/264d01e5d1833ea5c346eabc287b718caea57536))
+* **deps-dev:** bump oxlint-tsgolint from 7.0.2009 to 7.1.2000 ([#6872](https://github.com/fleetyards/fleetyards/issues/6872)) ([3a6576c](https://github.com/fleetyards/fleetyards/commit/3a6576cc15e9d4b2d87e5b325ec6b5e4807c2e9b))
+* **deps-dev:** bump vite from 8.4.3 to 8.4.4 ([#6875](https://github.com/fleetyards/fleetyards/issues/6875)) ([fb8f43d](https://github.com/fleetyards/fleetyards/commit/fb8f43d6945bca8fbce4a3300175f00e1f400948))
+* **deps-dev:** bump vue-component-type-helpers from 3.4.1 to 3.4.3 ([#6871](https://github.com/fleetyards/fleetyards/issues/6871)) ([2318c96](https://github.com/fleetyards/fleetyards/commit/2318c96a42ec43dfa441973d5f3e9e6fecb009f0))
+* **deps-dev:** bump webmock from 5.1.0 to 5.1.1 ([#6874](https://github.com/fleetyards/fleetyards/issues/6874)) ([8568b4a](https://github.com/fleetyards/fleetyards/commit/8568b4ae10d7a5326bb23eb1ec998afed48f125e))
+* **deps:** bump @tanstack/vue-query from 5.108.7 to 5.108.8 ([#6876](https://github.com/fleetyards/fleetyards/issues/6876)) ([166a062](https://github.com/fleetyards/fleetyards/commit/166a0626e764a5c672c844cddcd2145757562469))
+* **deps:** bump appsignal from 5.0.7 to 5.0.8 ([#6866](https://github.com/fleetyards/fleetyards/issues/6866)) ([7fd4770](https://github.com/fleetyards/fleetyards/commit/7fd4770e79631f4f5d7f1ec6f156398fa534b6a5))
+* **deps:** bump aws-sdk-s3 from 1.248.0 to 1.249.0 ([#6864](https://github.com/fleetyards/fleetyards/issues/6864)) ([7b31b7b](https://github.com/fleetyards/fleetyards/commit/7b31b7b44f1a03cf7d204a02f3c8f97f4a7c239a))
+* **deps:** bump highlight.js from 11.12.0 to 11.13.0 ([#6867](https://github.com/fleetyards/fleetyards/issues/6867)) ([1d60324](https://github.com/fleetyards/fleetyards/commit/1d60324b67449b259851eee89ba2bffc9a6757d2))
+* **deps:** bump pinia from 4.1.0 to 4.1.1 ([#6870](https://github.com/fleetyards/fleetyards/issues/6870)) ([a51a6df](https://github.com/fleetyards/fleetyards/commit/a51a6df32aebc9feed2a61372683ba676bc5c7cb))
+* **deps:** bump psych from 5.5.4 to 5.5.5 ([#6863](https://github.com/fleetyards/fleetyards/issues/6863)) ([c3ef32a](https://github.com/fleetyards/fleetyards/commit/c3ef32a417256d27af12f1d8cc8e94be4a6b0206))
+
 ## [9.93.0](https://github.com/fleetyards/fleetyards/compare/v9.92.0...v9.93.0) (2026-12-20)
 
 
