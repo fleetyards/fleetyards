@@ -17,7 +17,8 @@
         "regolith": "星际公民采矿工具，提供岩石扫描、精炼计算和采矿头比较",
         "spviewer": "Ship performance analysis tool with detailed flight characteristics, speed comparisons, and maneuverability data",
         "citizenId": "星际公民身份验证和OAuth认证服务，为社区工具提供身份认证",
-        "hauler": "星际公民货运路线规划和利润计算工具"
+        "hauler": "星际公民货运路线规划和利润计算工具",
+        "scCargoDeck": "贸易路线和货运合同规划工具，提供 UEX 实时价格、3D 货舱网格，以及 Stanton、Pyro 和 Nyx 星系的每小时净利润"
       },
       "categories": {
         "trading": "贸易与经济",

@@ -17,7 +17,8 @@
         "regolith": "Strumento minerario Star Citizen con scansione rocce, calcoli di raffinazione e confronti di testine di estrazione",
         "spviewer": "Ship performance analysis tool with detailed flight characteristics, speed comparisons, and maneuverability data",
         "citizenId": "Servizio di verifica dell'identità e autenticazione OAuth di Star Citizen per strumenti della comunità",
-        "hauler": "Pianificatore di rotte di trasporto merci e calcolatore di profitti per i commercianti di Star Citizen"
+        "hauler": "Pianificatore di rotte di trasporto merci e calcolatore di profitti per i commercianti di Star Citizen",
+        "scCargoDeck": "Pianificatore di rotte commerciali e contratti di trasporto con prezzi UEX in tempo reale, griglie di carico 3D e profitto netto orario in Stanton, Pyro e Nyx"
       },
       "categories": {
         "trading": "Commercio ed Economia",

@@ -28,6 +28,7 @@ import spviewerImage from "@/images/tools/spviewer.webp";
 import citizenIdImage from "@/images/tools/citizen-id.webp";
 import haulerImage from "@/images/tools/hauler.webp";
 import verseintelImage from "@/images/tools/verseintel.webp";
+import scCargoDeckImage from "@/images/tools/sc-cargodeck.webp";
 
 const { t } = useI18n();
 const route = useRoute();
@@ -49,6 +50,7 @@ const toolImages: Record<string, string> = {
   citizenId: citizenIdImage,
   hauler: haulerImage,
   verseintel: verseintelImage,
+  scCargoDeck: scCargoDeckImage,
 };
 
 type ToolEntry = Tool & { key: string; category?: string };
@@ -143,6 +145,12 @@ const tools: Array<ToolEntry> = [
     url: "https://hauler.thespacecoder.space/",
     name: "Hauler",
     description: t("tools.descriptions.hauler"),
+  },
+  {
+    key: "scCargoDeck",
+    url: "https://sccargodeck.com/",
+    name: "SC CargoDeck",
+    description: t("tools.descriptions.scCargoDeck"),
   },
 ];
 
