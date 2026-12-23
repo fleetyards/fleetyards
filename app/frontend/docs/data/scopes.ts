@@ -72,9 +72,10 @@ export const OAUTH_SCOPES: OauthScope[] = [
   },
   {
     name: "game:live",
-    label: "Share your live in-game status with squads you join",
+    label:
+      "Share your live in-game status with squads you join and with the squads of fleet events you are confirmed for",
     description:
-      "Join squads and send live vitals over the SquadStatusChannel.",
+      "Join squads, list the fleet events that have one, and send live vitals over the SquadStatusChannel.",
   },
   {
     name: "openid",
