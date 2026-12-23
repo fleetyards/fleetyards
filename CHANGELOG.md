@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.93.4](https://github.com/fleetyards/fleetyards/compare/v9.93.3...v9.93.4) (2026-12-23)
+
+
+### Bug Fixes
+
+* **deploy:** name the bind address of the accessory ports ([999fbdc](https://github.com/fleetyards/fleetyards/commit/999fbdc97eb7978c214c9ddb65147093d0fcb39a))
+
 ## [9.93.3](https://github.com/fleetyards/fleetyards/compare/v9.93.2...v9.93.3) (2026-12-23)
 
 
