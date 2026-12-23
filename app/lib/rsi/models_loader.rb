@@ -4,9 +4,13 @@ module Rsi
 
     attr_accessor :hardpoints_loader, :manufacturers_loader, :pledge_store_loader
 
+    # Matrix name to validation message, for the ships the full run left out.
+    attr_reader :skipped_ships
+
     def initialize(options = {})
       super
 
+      @skipped_ships = {}
       self.manufacturers_loader = ::Rsi::ManufacturersLoader.new
       self.hardpoints_loader = ::Rsi::HardpointsLoader.new
       self.pledge_store_loader = ::Rsi::PledgeStoreLoader.new
@@ -19,6 +23,11 @@ module Rsi
         next if blocked(data["id"])
 
         sync_model(data)
+      rescue ActiveRecord::RecordInvalid => e
+        # Only a record we refuse is that ship's own problem. Anything else,
+        # such as RSI being unreachable, would fail every ship after it too.
+        Rails.logger.error("Rsi::ModelsLoader: #{data["name"]} was skipped: #{e.message}")
+        skipped_ships[data["name"]] = e.message
       end
 
       cleanup_variants
@@ -215,8 +224,11 @@ module Rsi
       # ones 20260920110000 fills in. Copying that absence over would undo the
       # backfill on the next run -- or fail the whole update, since a vehicle
       # placed on the ladder may not stop being a vehicle.
+      #
+      # Nor does the matrix move a vehicle off that size: it rates ground
+      # vehicles on the ship scale, so its "Medium" for one is not our medium.
       updates["rsi_size"] = data["size"]
-      if (model_updated(model, data) && data["size"] != model.rsi_size) || model.rsi_size.blank?
+      if model.size != ::Model::VEHICLE_SIZE && ((model_updated(model, data) && data["size"] != model.rsi_size) || model.rsi_size.blank?)
         size = data["size"].to_s.strip.downcase.presence
 
         if ::Model::SIZES.include?(size)
