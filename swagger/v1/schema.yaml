@@ -26807,6 +26807,75 @@ paths:
                 "$ref": "#/components/schemas/StandardError"
     parameters:
     - "$ref": "#/components/parameters/ScDataSourceParameter"
+  "/squads/events":
+    get:
+      summary: Events the user is confirmed for that are running or about to start
+      tags:
+      - Squads
+      operationId: squadEvents
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - game:live
+      - OpenId:
+        - game:live
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SquadEventsList"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: insufficient scope
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+    parameters:
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+  "/squads/events/{id}/members":
+    post:
+      summary: Join the squad of an event
+      tags:
+      - Squads
+      operationId: joinSquadEvent
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: string
+          format: uuid
+        required: true
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - game:live
+      - OpenId:
+        - game:live
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Squad"
+        '404':
+          description: not open, or the user is not confirmed for it
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+    parameters:
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
   "/squads/{code}":
     get:
       summary: A squad the user is in, with every member's latest status
@@ -59973,6 +60042,11 @@ components:
           - string
           - 'null'
           format: date-time
+        event:
+          anyOf:
+          - "$ref": "#/components/schemas/SquadEventRef"
+          - type: 'null'
+          description: The fleet event this squad was opened for
         members:
           type: array
           items:
@@ -59982,6 +60056,70 @@ components:
       - code
       - members
       title: Squad
+    SquadEvent:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        occurrenceDate:
+          type: string
+          format: date
+          description: Set on a recurring event
+        title:
+          type: string
+        fleet:
+          "$ref": "#/components/schemas/FleetRef"
+        opensAt:
+          type: string
+          format: date-time
+          description: From when the event's squad can be joined
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+          description: A default length after the start for an event without an end
+        left:
+          type: boolean
+          description: The user left this event's squad, so nothing should join it
+            for them
+      additionalProperties: false
+      required:
+      - id
+      - title
+      - fleet
+      - opensAt
+      - startsAt
+      - endsAt
+      - left
+      title: SquadEvent
+    SquadEventRef:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        occurrenceDate:
+          type: string
+          format: date
+        title:
+          type: string
+        endsAt:
+          type: string
+          format: date-time
+      additionalProperties: false
+      required:
+      - id
+      - title
+      - endsAt
+      title: SquadEventRef
+    SquadEventsList:
+      type: array
+      items:
+        "$ref": "#/components/schemas/SquadEvent"
+      title: SquadEventsList
     SquadMember:
       type: object
       properties:
