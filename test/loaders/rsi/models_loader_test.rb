@@ -349,6 +349,41 @@ module Rsi
       assert_equal "Medium", model.rsi_size
     end
 
+    # RSI resizes a ship without moving `time_modified`. The shadow takes the new
+    # size either way, so a live size waiting for the timestamp would never see a
+    # difference again.
+    test "#follows a resize that leaves time_modified alone" do
+      data = JSON.parse(File.read("test/fixtures/rsi/matrix.json"))["data"].find { |ship| ship["id"] == 7 }
+      @loader.send(:create_or_update_model, data.merge("size" => "medium"))
+
+      @loader.send(:create_or_update_model, data.merge("size" => "Large"))
+
+      model = Model.find_by(rsi_id: 7)
+      assert_equal "large", model.size
+      assert_equal "Large", model.rsi_size
+    end
+
+    test "#keeps a hand-picked size when the matrix resizes the ship" do
+      data = JSON.parse(File.read("test/fixtures/rsi/matrix.json"))["data"].find { |ship| ship["id"] == 7 }
+      @loader.send(:create_or_update_model, data.merge("size" => "Small"))
+      Model.find_by(rsi_id: 7).update!(size: "large")
+
+      @loader.send(:create_or_update_model, data.merge("size" => "Medium", "time_modified.unfiltered" => "2030-01-01 12:00:00"))
+
+      model = Model.find_by(rsi_id: 7)
+      assert_equal "large", model.size
+      assert_equal "Medium", model.rsi_size
+    end
+
+    test "#keeps a snub a snub when the matrix gives it a ship size" do
+      data = JSON.parse(File.read("test/fixtures/rsi/matrix.json"))["data"].find { |ship| ship["id"] == 7 }
+      @loader.send(:create_or_update_model, data.merge("size" => "snub"))
+
+      @loader.send(:create_or_update_model, data.merge("size" => "Small", "time_modified.unfiltered" => "2030-01-01 12:00:00"))
+
+      assert_equal "snub", Model.find_by(rsi_id: 7).size
+    end
+
     # The manufacturer loader is the only thing that fills a manufacturer's
     # logo and its RSI metadata, and it used to be reached only for a model
     # whose manufacturer was unset -- so a sync over ships that all had one
