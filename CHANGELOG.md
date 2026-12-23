@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.93.3](https://github.com/fleetyards/fleetyards/compare/v9.93.2...v9.93.3) (2026-12-23)
+
+
+### Bug Fixes
+
+* **admin:** drop deleted records from the selection ([#6895](https://github.com/fleetyards/fleetyards/issues/6895)) ([4691747](https://github.com/fleetyards/fleetyards/commit/469174717fa91bca6047d51ce105c5dbb5825ba8))
+* **admin:** upload only newly added files in the uploader ([#6894](https://github.com/fleetyards/fleetyards/issues/6894)) ([9f3c51e](https://github.com/fleetyards/fleetyards/commit/9f3c51e452a4c75b58d71401645a84347a1d13d5))
+* **models:** follow ship matrix resizes ([#6897](https://github.com/fleetyards/fleetyards/issues/6897)) ([445525f](https://github.com/fleetyards/fleetyards/commit/445525f4b3119ab4b009ed85495f276cad848c8a))
+* **models:** stop one ship from failing the ship matrix import ([#6893](https://github.com/fleetyards/fleetyards/issues/6893)) ([2f070b6](https://github.com/fleetyards/fleetyards/commit/2f070b6f3ddfe891ca7659d6aee4543352b95e87))
+
 ## [9.93.2](https://github.com/fleetyards/fleetyards/compare/v9.93.1...v9.93.2) (2026-12-22)
 
 
