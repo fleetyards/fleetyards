@@ -133,6 +133,10 @@ const onSelectedChange = (ids: string[]) => {
   selected.value = ids;
 };
 
+const deselect = (id: string) => {
+  selected.value = selected.value.filter((selectedId) => selectedId !== id);
+};
+
 const updateBulkMutation = useUpdateBulkImageMutation();
 
 const updating = ref(false);
@@ -290,7 +294,7 @@ const columns: BaseTableCol<Image>[] = [
           {{ l(record.updatedAt, "datetime.formats.short") }}
         </template>
         <template #actions="{ record }">
-          <ImageActions :image="record" />
+          <ImageActions :image="record" @destroyed="deselect" />
         </template>
       </BaseTable>
     </template>

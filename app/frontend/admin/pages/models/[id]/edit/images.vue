@@ -48,6 +48,7 @@ const editableList = ref<{
   selected: string[];
   finishEdit: () => void;
   resetSelected: () => void;
+  deselect: (id: string) => void;
 } | null>(null);
 
 const imagesQueryParams = computed(() => ({
@@ -114,6 +115,8 @@ const destroyMutation = useDestroyImageMutation({
 
 const onDestroy = async (record: Image) => {
   await destroyMutation.mutateAsync({ id: record.id });
+
+  editableList.value?.deselect(record.id);
 };
 
 // Bulk update
