@@ -2,6 +2,26 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.93.5](https://github.com/fleetyards/fleetyards/compare/v9.93.4...v9.93.5) (2026-12-23)
+
+
+### Bug Fixes
+
+* **ci:** keep the CDN cleanup going past a file Bunny cannot delete ([d7e757c](https://github.com/fleetyards/fleetyards/commit/d7e757c06011c88916350dd0c04d1ad0e5a49cad))
+* **search:** keep the header search overlay at full width on phones ([#6908](https://github.com/fleetyards/fleetyards/issues/6908)) ([9ce232e](https://github.com/fleetyards/fleetyards/commit/9ce232e3585b782dc3438bbb0b2d47f07e6c0418))
+
+
+### Chores
+
+* **deps-dev:** bump @pinia/testing from 2.0.2 to 2.0.3 ([#6900](https://github.com/fleetyards/fleetyards/issues/6900)) ([c0e72c9](https://github.com/fleetyards/fleetyards/commit/c0e72c961db80e6e874875aa649b304681ef25ad))
+* **deps-dev:** bump @tanstack/eslint-plugin-query ([#6902](https://github.com/fleetyards/fleetyards/issues/6902)) ([fc2c250](https://github.com/fleetyards/fleetyards/commit/fc2c250c336e1fe76110506562971000b02c122b))
+* **deps-dev:** bump debug from 1.12.0 to 1.13.0 ([#6903](https://github.com/fleetyards/fleetyards/issues/6903)) ([925829a](https://github.com/fleetyards/fleetyards/commit/925829a380efb879c6ec7e3009b936036ddb3e8c))
+* **deps-dev:** bump knip from 6.56.2 to 6.57.0 ([#6901](https://github.com/fleetyards/fleetyards/issues/6901)) ([48f565b](https://github.com/fleetyards/fleetyards/commit/48f565b3722c206c0d2155c499e34f94de68c2b8))
+* **deps:** bump @tanstack/vue-query from 5.108.8 to 5.108.9 ([#6899](https://github.com/fleetyards/fleetyards/issues/6899)) ([3491223](https://github.com/fleetyards/fleetyards/commit/3491223671cc2708a496fb6e2ac058fa42fddde1))
+* **deps:** bump core-js from 3.51.0 to 3.52.0 ([#6905](https://github.com/fleetyards/fleetyards/issues/6905)) ([4a3008b](https://github.com/fleetyards/fleetyards/commit/4a3008b13cbe7250799dd729f5fbcad83f2783e7))
+* **deps:** bump vue from 3.5.47 to 3.5.48 ([#6906](https://github.com/fleetyards/fleetyards/issues/6906)) ([08e8d64](https://github.com/fleetyards/fleetyards/commit/08e8d649aa5ad0f6e6bca0f51fea2fa4e6ed51ab))
+* **deps:** bump vue-router from 5.7.1 to 5.7.6 ([#6904](https://github.com/fleetyards/fleetyards/issues/6904)) ([39feb0c](https://github.com/fleetyards/fleetyards/commit/39feb0c326c928361263b763e047474c56fccdf3))
+
 ## [9.93.4](https://github.com/fleetyards/fleetyards/compare/v9.93.3...v9.93.4) (2026-12-23)
 
 
