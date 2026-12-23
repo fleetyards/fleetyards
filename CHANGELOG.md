@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.94.0](https://github.com/fleetyards/fleetyards/compare/v9.93.5...v9.94.0) (2026-12-23)
+
+
+### Features
+
+* **squads:** one squad per fleet event for its confirmed members ([#6910](https://github.com/fleetyards/fleetyards/issues/6910)) ([e2fcf35](https://github.com/fleetyards/fleetyards/commit/e2fcf35fc468e9f54f30c9560060b2c8c9523285))
+
 ## [9.93.5](https://github.com/fleetyards/fleetyards/compare/v9.93.4...v9.93.5) (2026-12-23)
 
 
