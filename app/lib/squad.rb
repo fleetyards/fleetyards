@@ -18,6 +18,12 @@ class Squad
 
   PUBLISHES_PER_SECOND = 4
 
+  # Which squad belongs to an event, and who left it. Longer than a squad's own
+  # TTL, so a quiet hour in a long event does not forget who opted out.
+  EVENT_TTL = 7.days.to_i
+
+  EVENT_ATTEMPTS = 3
+
   attr_reader :code
 
   class << self
@@ -48,6 +54,22 @@ class Squad
 
       new(previous).remove(user) if previous.present? && previous != squad.code
       squad
+    end
+
+    # Everybody of one event ends up in the same squad: the first one in
+    # creates it, and so does the first one back after it has emptied.
+    def join_event(squad_event, user)
+      EVENT_ATTEMPTS.times do
+        code = event_code(squad_event, user)
+        squad = join(code, user) if code
+        return squad if squad
+      end
+
+      raise "No squad for event #{squad_event.key} after #{EVENT_ATTEMPTS} attempts"
+    end
+
+    def left_event?(event_key, user_id)
+      redis.exists?(left_event_key(event_key, user_id))
     end
 
     def leave(user)
@@ -109,7 +131,35 @@ class Squad
       "#{namespace}user:#{user_id}:squad"
     end
 
-    private def claim_code(user)
+    def left_event_key(event_key, user_id)
+      "#{namespace}squad:event:#{event_key}:left:#{user_id}"
+    end
+
+    # Replaces the code only if it is still the one that was found dead, so two
+    # members arriving together cannot end up in a squad each.
+    REPLACE_SCRIPT = <<~LUA
+      if (redis.call("GET", KEYS[1]) or "") ~= ARGV[1] then return 0 end
+      redis.call("SET", KEYS[1], ARGV[2], "EX", ARGV[3])
+      return 1
+    LUA
+
+    private def event_code(squad_event, user)
+      key = "#{namespace}squad:event:#{squad_event.key}"
+      known = redis.get(key)
+      if known && find(known)
+        redis.expire(key, EVENT_TTL)
+        return known
+      end
+
+      code = claim_code(user, event: squad_event)
+      replaced = redis.eval(REPLACE_SCRIPT, keys: [key], argv: [known.to_s, code, EVENT_TTL])
+      return code if replaced == 1
+
+      redis.del(new(code).squad_key)
+      redis.get(key)
+    end
+
+    private def claim_code(user, event: nil)
       10.times do
         code = Array.new(CODE_LENGTH) { CODE_ALPHABET[SecureRandom.random_number(CODE_ALPHABET.size)] }.join
         key = new(code).squad_key
@@ -117,6 +167,7 @@ class Squad
 
         redis.multi do |tx|
           tx.hset(key, "created_at", Time.current.iso8601)
+          tx.hset(key, "event", event.to_h.to_json) if event
           tx.expire(key, TTL)
         end
         return code
@@ -156,6 +207,12 @@ class Squad
     Time.iso8601(value) if value
   end
 
+  # The event this squad was opened for, or nil for one somebody started.
+  def event
+    value = redis.hget(squad_key, "event")
+    JSON.parse(value) if value
+  end
+
   def stream
     "squad:#{code}"
   end
@@ -182,14 +239,20 @@ class Squad
     return false if added == -1
 
     touch(user.id)
+    event_key = event&.dig("key")
+    redis.del(self.class.left_event_key(event_key, user.id)) if event_key
     broadcast(type: "joined", user: self.class.user_payload(user)) if added == 1
     true
   end
 
+  # Leaving an event's squad is remembered, so that the overlay does not put
+  # the player straight back in.
   def remove(user)
+    event_key = event&.dig("key")
     removed = redis.eval(REMOVE_SCRIPT, keys: [squad_key, members_key], argv: [user.id])
     redis.del(status_key(user.id))
     redis.del(self.class.user_key(user.id)) if self.class.current_code(user.id) == code
+    redis.set(self.class.left_event_key(event_key, user.id), 1, ex: EVENT_TTL) if event_key && removed == 1
     broadcast(type: "left", user: self.class.user_payload(user)) if removed == 1
   end
 

@@ -13,4 +13,4 @@ en:
       game:write: Write game sessions and ship locations
       game:wallet: Read aUEC balance from the game
       game:contract: Read tracked contract from the game
-      game:live: Share your live in-game status with squads you join
+      game:live: Share your live in-game status with squads you join and with the squads of fleet events you are confirmed for
