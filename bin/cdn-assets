@@ -152,6 +152,8 @@ end
 # A file goes once it is in none of the last KEEP_RELEASES releases and is
 # older than MIN_AGE_DAYS: the releases keep the previous build loadable for
 # open tabs however long ago it shipped, the age covers several releases a day.
+# Bunny can answer 500 for a single file on every attempt, so one that cannot be
+# deleted must not keep the rest in storage.
 def cleanup(storage)
   releases = storage.list(RELEASES_PREFIX).sort_by { -_2[:changed_at].to_f }
   if releases.size < KEEP_RELEASES
@@ -170,7 +172,16 @@ def cleanup(storage)
   end
 
   puts "Deleting #{stale.size} files..."
-  in_parallel(stale) { storage.delete(it) }
+  failed = Queue.new
+  in_parallel(stale) do |path|
+    storage.delete(path)
+  rescue ServerError => e
+    failed << e.message
+  end
+  return if failed.empty?
+
+  puts "::warning title=CDN cleanup::#{failed.size} of #{stale.size} files could not be deleted, the next cleanup tries them again."
+  puts Array.new(failed.size) { failed.pop }.sort
 end
 
 case ARGV
