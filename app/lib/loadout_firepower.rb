@@ -243,6 +243,10 @@ class LoadoutFirepower
       return time_firing / (time_firing + heat["overheat_fix_time"])
     end
 
+    # Neither charge nor heat holds a rocket pod back, only the few rounds it
+    # carries, so it sustains nothing.
+    return 0 if truthy_number?(weapon["max_ammo"]) && regen.empty? && heat.empty?
+
     1
   end
 

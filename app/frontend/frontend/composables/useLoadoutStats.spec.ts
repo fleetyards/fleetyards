@@ -67,6 +67,20 @@ const gun = (energy: number) =>
   weaponHardpoint({ fireRate: 60, damagePerShot: { energy } });
 
 describe("computeLoadoutStats", () => {
+  it("gives a rocket pod burst damage but nothing sustained", () => {
+    const stats = computeLoadoutStats([
+      weaponHardpoint({
+        fireRate: 60,
+        maxAmmo: 36,
+        damagePerShot: { physical: 150 },
+      }),
+    ]);
+
+    expect(stats.alpha.total).toBeCloseTo(150);
+    expect(stats.dps.total).toBeCloseTo(150);
+    expect(stats.sustainedDps.total).toBe(0);
+  });
+
   it("returns empty stats when there are no weapons", () => {
     const stats = computeLoadoutStats([]);
 
