@@ -7,6 +7,15 @@ module ScData
       # respawns where an Ambulance bed only stabilises.
       MEDICAL_BED_TIERS = {"Hospital" => 1, "Clinic" => 2, "Ambulance" => 3}.freeze
 
+      AMMO_DAMAGE_TYPES = {
+        physical: "DamagePhysical",
+        energy: "DamageEnergy",
+        distortion: "DamageDistortion",
+        thermal: "DamageThermal",
+        biochemical: "DamageBiochemical",
+        stun: "DamageStun"
+      }.freeze
+
       def all
         load_weapon_records
         load_cargogrids
@@ -1275,17 +1284,30 @@ module ScData
       private def extract_ammo_damage(ammo)
         return if ammo.blank?
 
-        damage_info = ammo.dig("projectileParams", "BulletProjectileParams", "damage", "DamageInfo")
-        return if damage_info.blank?
+        bullet = ammo.dig("projectileParams", "BulletProjectileParams")
+        return unless bullet.is_a?(Hash)
 
-        {
-          physical: damage_info["DamagePhysical"]&.to_f,
-          energy: damage_info["DamageEnergy"]&.to_f,
-          distortion: damage_info["DamageDistortion"]&.to_f,
-          thermal: damage_info["DamageThermal"]&.to_f,
-          biochemical: damage_info["DamageBiochemical"]&.to_f,
-          stun: damage_info["DamageStun"]&.to_f
-        }.compact.presence
+        impact = bullet.dig("damage", "DamageInfo")
+        impact = nil unless impact.is_a?(Hash)
+
+        damages = [impact, impact_blast(bullet)].compact
+        return if damages.empty?
+
+        AMMO_DAMAGE_TYPES.filter_map { |type, attribute|
+          amounts = damages.filter_map { |damage| damage[attribute]&.to_f }
+
+          [type, amounts.sum.round(8)] if amounts.any?
+        }.to_h.presence
+      end
+
+      # What a round sets off when it hits. Distortion guns deal nearly all of
+      # their damage here and next to none on impact.
+      private def impact_blast(bullet)
+        detonation = bullet.dig("detonationParams", "ProjectileDetonationParams")
+        return unless detonation.is_a?(Hash) && detonation["explodeOnImpact"] == "1"
+
+        blast = detonation.dig("explosionParams", "damage", "DamageInfo")
+        blast if blast.is_a?(Hash)
       end
 
       private def extract_ammo_penetration(ammo)
