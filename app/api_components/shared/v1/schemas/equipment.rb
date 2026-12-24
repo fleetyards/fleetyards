@@ -12,6 +12,7 @@ module Shared
             id: {type: :string, format: :uuid},
             name: {type: :string},
             slug: {type: :string},
+            scRef: {type: [:string, :null], description: "The game's own GUID for the item"},
             description: {type: [:string, :null]},
 
             equipmentType: ::Shared::V1::Schemas::Enums::EquipmentTypeEnum,

@@ -3,6 +3,7 @@
 json.id equipment.id
 json.name equipment.name
 json.slug equipment.slug
+json.sc_ref equipment.sc_ref
 json.description equipment.description
 
 json.equipment_type equipment.equipment_type
