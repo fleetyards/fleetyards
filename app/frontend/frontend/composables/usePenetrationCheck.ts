@@ -22,6 +22,7 @@ import {
   byMargin,
   DEFLECTION_DAMAGE_TYPES,
   evaluateWeapon,
+  pelletDamage,
   type DeflectionOutcome,
   type DeflectionResult,
 } from "@/frontend/composables/useDeflectionCheck";
@@ -150,9 +151,15 @@ export function collectLoadoutWeapons(
 }
 
 // Whether any of the guns has per-shot alpha to test against deflection. Beams
-// alone only feed the time to kill.
+// and distortion guns alone only feed the time to kill.
 export function hasAlphaGuns(weapons: LoadoutWeapon[]): boolean {
-  return weapons.some((weapon) => !weapon.beam);
+  return weapons.some(
+    (weapon) =>
+      !weapon.beam &&
+      DEFLECTION_DAMAGE_TYPES.some(
+        ({ key }) => key !== "distortion" && pelletDamage(weapon, key) > 0,
+      ),
+  );
 }
 
 // Ships whose build installs no armor are left out: with no threshold there is
