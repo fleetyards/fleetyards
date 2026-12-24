@@ -31,6 +31,10 @@ module ScData
       }.freeze
       LAWFUL_PROPERTY = "entityLawful"
 
+      # The text a property's key names: `@Foxwell_RepUI_Leadership`.
+      TEXT_KEY = /_RepUI_(?<text>[a-z]+)(?:,P)?\z/i
+      TEXTS = TEXT_PROPERTIES.values.index_by { |property| property.delete_prefix("entity").downcase }.freeze
+
       def all
         parsed = factions
 
@@ -151,7 +155,17 @@ module ScData
       private def text_property(values, name)
         key = property(values, name)&.dig("SBBDynamicPropertyLocString", "value")
 
-        value_or_nil(localize(key))
+        value_or_nil(localize(own_text_key(key, name)) || localize(key))
+      end
+
+      # A few records point one property at another's text: the Mercenary Guild
+      # names its founding year as its leader, while the leader's own text sits
+      # unused beside it. Nil where the key is not another property's.
+      private def own_text_key(key, name)
+        stated = TEXTS[TEXT_KEY.match(key.to_s)&.[](:text)&.downcase]
+        return if stated.nil? || stated == name
+
+        key.sub(TEXT_KEY, "_RepUI_#{name.delete_prefix("entity")}")
       end
 
       private def lawful(values)
