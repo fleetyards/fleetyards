@@ -952,27 +952,27 @@ module ScData
       end
 
       test "reads the damage a distortion gun's round sets off on impact" do
-        ref = write_ammo("distortion_probe", impact: {energy: 0.000245}, blast: {distortion: 25.7})
+        ref = write_ammo("distortion_probe", impact: {energy: 0.000245}, blast: {energy: 0.0001, distortion: 25.7})
         write_gun("distortion_probe", ammo_ref: ref)
 
         damage = parsed_item("distortion_probe")["type_data"]["damage_per_shot"]
 
         assert_in_delta 25.7, damage["distortion"]
-        assert_in_delta 0.000245, damage["energy"], 0.0000001
+        assert_equal 0.0, damage["energy"]
       end
 
-      test "adds a round's blast to what it deals on impact" do
+      test "leaves out the blast of a round that deals real damage on impact" do
         ref = write_ammo("cannon_probe", impact: {physical: 39_960}, blast: {physical: 13_500})
         write_gun("cannon_probe", ammo_ref: ref)
 
-        assert_in_delta 53_460.0, parsed_item("cannon_probe")["type_data"]["damage_per_shot"]["physical"]
+        assert_in_delta 39_960.0, parsed_item("cannon_probe")["type_data"]["damage_per_shot"]["physical"]
       end
 
       test "leaves out a blast the round does not set off on impact" do
-        ref = write_ammo("airburst_probe", impact: {physical: 10}, blast: {physical: 500}, explode_on_impact: "0")
+        ref = write_ammo("airburst_probe", impact: {physical: 0.5}, blast: {physical: 500}, explode_on_impact: "0")
         write_gun("airburst_probe", ammo_ref: ref)
 
-        assert_in_delta 10.0, parsed_item("airburst_probe")["type_data"]["damage_per_shot"]["physical"]
+        assert_in_delta 0.5, parsed_item("airburst_probe")["type_data"]["damage_per_shot"]["physical"]
       end
 
       test "reads a round that carries no blast" do

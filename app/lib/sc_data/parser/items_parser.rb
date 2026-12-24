@@ -16,6 +16,12 @@ module ScData
         stun: "DamageStun"
       }.freeze
 
+      # Distortion guns and rocket pods deal their damage through the blast and
+      # give the impact none, or a trace like 0.000245. Where the impact is real,
+      # the blast stays out: armor deflects each on its own, so their sum would
+      # pierce where neither does.
+      TOKEN_DAMAGE = 1
+
       def all
         load_weapon_records
         load_cargogrids
@@ -1287,27 +1293,25 @@ module ScData
         bullet = ammo.dig("projectileParams", "BulletProjectileParams")
         return unless bullet.is_a?(Hash)
 
-        impact = bullet.dig("damage", "DamageInfo")
-        impact = nil unless impact.is_a?(Hash)
+        impact = damage_amounts(bullet.dig("damage", "DamageInfo"))
+        return impact if impact && impact.values.sum >= TOKEN_DAMAGE
 
-        damages = [impact, impact_blast(bullet)].compact
-        return if damages.empty?
-
-        AMMO_DAMAGE_TYPES.filter_map { |type, attribute|
-          amounts = damages.filter_map { |damage| damage[attribute]&.to_f }
-
-          [type, amounts.sum.round(8)] if amounts.any?
-        }.to_h.presence
+        impact_blast(bullet) || impact
       end
 
-      # What a round sets off when it hits. Distortion guns deal nearly all of
-      # their damage here and next to none on impact.
+      # What a round sets off when it hits. Every pellet is a round of its own.
       private def impact_blast(bullet)
         detonation = bullet.dig("detonationParams", "ProjectileDetonationParams")
         return unless detonation.is_a?(Hash) && detonation["explodeOnImpact"] == "1"
 
-        blast = detonation.dig("explosionParams", "damage", "DamageInfo")
-        blast if blast.is_a?(Hash)
+        # Rounded because two distortion guns carry a trace of energy here too.
+        damage_amounts(detonation.dig("explosionParams", "damage", "DamageInfo"))&.transform_values { |amount| amount.round(3) }
+      end
+
+      private def damage_amounts(info)
+        return unless info.is_a?(Hash)
+
+        AMMO_DAMAGE_TYPES.transform_values { |attribute| info[attribute]&.to_f }.compact.presence
       end
 
       private def extract_ammo_penetration(ammo)
