@@ -2054,6 +2054,9 @@
         "size": "Size"
       },
       "hull": {
+        "breaksOff": "Breaks off once destroyed",
+        "breaksOffAt": "Breaks off at %{percent}% damage",
+        "breaksOffNote": "These parts break off the ship once they have taken enough damage.",
         "category": {
           "vital": "Vital",
           "secondary": "Secondary",
@@ -2061,11 +2064,15 @@
           "subpart": "Subparts",
           "cosmetic": "Cosmetic"
         },
+        "componentDamage": "Damage to components",
         "composition": "Hull Composition",
         "door": "Door",
         "doors": "Doors",
         "doorsNote": "Breakable interior doors are a separate area — they carry their own health and are not part of hull HP.",
         "doorsSub": "%{count} breakable",
+        "fuseDamage": "Damage to fuses",
+        "fuseSlots": "Fuse slots",
+        "fuseSlotsValue": "%{slots} (relays: %{relays})",
         "hullHp": "Hull HP",
         "hullHpSub": "total across all parts",
         "integrity": "Hull Integrity",
@@ -2074,9 +2081,18 @@
         "partsNote": "Parts are ranked by health; cosmetic parts (doors, ladders, flaps) carry no health of their own. The game files expose no parent/child links, so this is a flat list rather than a structural tree.",
         "partsSub": "across %{count} categories",
         "partsTree": "Parts · damageMax",
+        "penetratingShots": "Penetrating shots",
         "showParts": "Show hull parts",
         "title": "Hull",
         "totalHp": "Total Hull HP"
+      },
+      "insurance": {
+        "claimTime": "Claim time",
+        "expediteFee": "Expedite fee",
+        "expeditedTime": "Expedited",
+        "time": "%{minutes}:%{seconds} min",
+        "timeWithHours": "%{hours} h %{minutes} min",
+        "title": "Insurance"
       },
       "manufacturer": {
         "shortName": "Short name",

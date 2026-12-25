@@ -2054,6 +2054,9 @@
         "size": "尺寸"
       },
       "hull": {
+        "breaksOff": "被摧毁后脱落",
+        "breaksOffAt": "受到 %{percent}% 伤害时脱落",
+        "breaksOffNote": "这些部件受到足够伤害后会从飞船上脱落。",
         "category": {
           "vital": "关键",
           "secondary": "次要",
@@ -2061,11 +2064,15 @@
           "subpart": "子部件",
           "cosmetic": "装饰"
         },
+        "componentDamage": "对组件的伤害",
         "composition": "船体构成",
         "door": "舱门",
         "doors": "舱门",
         "doorsNote": "可破坏的内部舱门属于独立区域 — 它们有各自的耐久度，不计入船体 HP。",
         "doorsSub": "%{count} 个可破坏",
+        "fuseDamage": "对保险丝的伤害",
+        "fuseSlots": "保险丝插槽",
+        "fuseSlotsValue": "%{slots}（继电器：%{relays}）",
         "hullHp": "船体 HP",
         "hullHpSub": "所有部件合计",
         "integrity": "船体完整度",
@@ -2074,9 +2081,18 @@
         "partsNote": "部件按耐久度排序；装饰性部件（舱门、梯子、襟翼）本身没有耐久度。游戏文件未提供父子层级关系，因此这里是平铺列表而非结构树。",
         "partsSub": "分布于 %{count} 个类别",
         "partsTree": "部件 · damageMax",
+        "penetratingShots": "穿透射击",
         "showParts": "显示船体部件",
         "title": "船体",
         "totalHp": "船体总 HP"
+      },
+      "insurance": {
+        "claimTime": "理赔时间",
+        "expediteFee": "加急费用",
+        "expeditedTime": "加急",
+        "time": "%{minutes}:%{seconds} 分",
+        "timeWithHours": "%{hours} 小时 %{minutes} 分",
+        "title": "保险"
       },
       "manufacturer": {
         "shortName": "简称",

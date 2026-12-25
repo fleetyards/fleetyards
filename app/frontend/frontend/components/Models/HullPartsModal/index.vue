@@ -12,6 +12,7 @@ import { useI18n } from "@/shared/composables/useI18n";
 import {
   useHullParts,
   humanizeHullPart,
+  breakOffShare,
   HULL_CATEGORY_COLORS,
 } from "@/frontend/composables/useHullParts";
 
@@ -39,6 +40,22 @@ const round = (value: number) => Math.round(value);
 const num = (value: number) => (value ? toNumber(value, "integer") : "0");
 
 const hoveredCategory = ref<string | null>(null);
+
+const breakOffHint = (part: ModelHullPart) => {
+  const share = breakOffShare(part);
+
+  if (!share) {
+    return undefined;
+  }
+
+  return share === 1
+    ? t("labels.hull.breaksOff")
+    : t("labels.hull.breaksOffAt", { percent: Math.round(share * 100) });
+};
+
+const anyBreaksOff = computed(() =>
+  rankedParts.value.some((part) => breakOffShare(part)),
+);
 
 const barWidth = (health: number) =>
   maxPartHealth.value > 0 ? `${(health / maxPartHealth.value) * 100}%` : "0%";
@@ -122,6 +139,14 @@ const doorBarWidth = (health: number) =>
             >
               <td class="parts-table__name">
                 {{ humanizeHullPart(part.name) }}
+                <i
+                  v-if="breakOffHint(part)"
+                  v-tooltip="breakOffHint(part)"
+                  class="fa-regular fa-link-slash parts-table__breaks-off"
+                  role="img"
+                  :aria-label="breakOffHint(part)"
+                  data-test="hull-part-breaks-off"
+                />
               </td>
               <td class="parts-table__cat">
                 <span
@@ -190,6 +215,10 @@ const doorBarWidth = (health: number) =>
         <p class="parts-note">{{ t("labels.hull.doorsNote") }}</p>
       </template>
 
+      <p v-if="anyBreaksOff" class="parts-note">
+        <i class="fa-regular fa-link-slash" aria-hidden="true" />
+        {{ t("labels.hull.breaksOffNote") }}
+      </p>
       <p class="parts-note">{{ t("labels.hull.partsNote") }}</p>
     </div>
   </Modal>
@@ -357,6 +386,12 @@ const doorBarWidth = (health: number) =>
   &__name {
     color: lighten($text-color, 15%);
     white-space: nowrap;
+  }
+
+  &__breaks-off {
+    margin-left: 6px;
+    font-size: 0.6875rem;
+    color: $gray-light;
   }
 
   &__cat {

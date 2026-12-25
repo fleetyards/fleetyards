@@ -2054,6 +2054,9 @@
         "size": "尺寸"
       },
       "hull": {
+        "breaksOff": "被摧毀後脫落",
+        "breaksOffAt": "受到 %{percent}% 傷害時脫落",
+        "breaksOffNote": "這些部件受到足夠傷害後會從飛船上脫落。",
         "category": {
           "vital": "要害",
           "secondary": "次要",
@@ -2061,11 +2064,15 @@
           "subpart": "子部件",
           "cosmetic": "外觀"
         },
+        "componentDamage": "對組件的傷害",
         "composition": "船體組成",
         "door": "門",
         "doors": "門",
         "doorsNote": "可破壞的內部艙門屬於獨立區域 — 它們有自己的血量，不計入船體 HP。",
         "doorsSub": "%{count} 個可破壞",
+        "fuseDamage": "對保險絲的傷害",
+        "fuseSlots": "保險絲插槽",
+        "fuseSlotsValue": "%{slots}（繼電器：%{relays}）",
         "hullHp": "船體 HP",
         "hullHpSub": "所有部件的總和",
         "integrity": "船體完整度",
@@ -2074,9 +2081,18 @@
         "partsNote": "部件依血量排序；外觀部件（門、梯子、擋板）本身沒有血量。遊戲檔案沒有提供父子關係，因此這是一份平面清單，而不是結構樹。",
         "partsSub": "分佈於 %{count} 個類別",
         "partsTree": "部件 · damageMax",
+        "penetratingShots": "穿透射擊",
         "showParts": "顯示船體部件",
         "title": "船體",
         "totalHp": "船體總 HP"
+      },
+      "insurance": {
+        "claimTime": "理賠時間",
+        "expediteFee": "加急費用",
+        "expeditedTime": "加急",
+        "time": "%{minutes}:%{seconds} 分",
+        "timeWithHours": "%{hours} 小時 %{minutes} 分",
+        "title": "保險"
       },
       "manufacturer": {
         "shortName": "簡稱",

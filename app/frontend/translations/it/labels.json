@@ -2054,6 +2054,9 @@
         "size": "Dimensione"
       },
       "hull": {
+        "breaksOff": "Si stacca una volta distrutta",
+        "breaksOffAt": "Si stacca al %{percent}% di danno",
+        "breaksOffNote": "Queste parti si staccano dalla nave quando hanno subito abbastanza danni.",
         "category": {
           "vital": "Vitali",
           "secondary": "Secondarie",
@@ -2061,11 +2064,15 @@
           "subpart": "Sottoparti",
           "cosmetic": "Estetiche"
         },
+        "componentDamage": "Danni ai componenti",
         "composition": "Composizione dello scafo",
         "door": "Porta",
         "doors": "Porte",
         "doorsNote": "Le porte interne distruttibili sono un'area a sé — hanno una salute propria e non fanno parte degli HP dello scafo.",
         "doorsSub": "%{count} distruttibili",
+        "fuseDamage": "Danni ai fusibili",
+        "fuseSlots": "Alloggiamenti fusibili",
+        "fuseSlotsValue": "%{slots} (relè: %{relays})",
         "hullHp": "HP scafo",
         "hullHpSub": "totale su tutte le parti",
         "integrity": "Integrità dello scafo",
@@ -2074,9 +2081,18 @@
         "partsNote": "Le parti sono ordinate per salute; le parti estetiche (porte, scale, portelli) non hanno una salute propria. I file di gioco non espongono alcun legame padre/figlio, quindi questo è un elenco piatto e non un albero strutturale.",
         "partsSub": "su %{count} categorie",
         "partsTree": "Parti · damageMax",
+        "penetratingShots": "Colpi penetranti",
         "showParts": "Mostra le parti dello scafo",
         "title": "Scafo",
         "totalHp": "HP scafo totali"
+      },
+      "insurance": {
+        "claimTime": "Tempo di attesa",
+        "expediteFee": "Costo accelerazione",
+        "expeditedTime": "Accelerato",
+        "time": "%{minutes}:%{seconds} min",
+        "timeWithHours": "%{hours} h %{minutes} min",
+        "title": "Assicurazione"
       },
       "manufacturer": {
         "shortName": "Nome breve",

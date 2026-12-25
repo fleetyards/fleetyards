@@ -7,7 +7,13 @@ export default {
 <script lang="ts" setup>
 import CompositionBar from "@/frontend/components/Models/CompositionBar/index.vue";
 import MetricsCard from "@/frontend/components/Models/MetricsCard/index.vue";
-import type { ModelHullPart, ModelHullDoor } from "@/services/fyApi";
+import type {
+  Hardpoint,
+  ModelHullPart,
+  ModelHullDoor,
+  ModelPenetrationMultipliers,
+} from "@/services/fyApi";
+import { summarizeFuses } from "@/frontend/utils/fuses";
 import { useI18n } from "@/shared/composables/useI18n";
 import { useComlink } from "@/shared/composables/useComlink";
 import { useHullParts } from "@/frontend/composables/useHullParts";
@@ -16,12 +22,16 @@ type Props = {
   hullHealth?: number;
   hullParts?: ModelHullPart[];
   hullDoors?: ModelHullDoor[];
+  penetrationMultipliers?: ModelPenetrationMultipliers;
+  hardpoints?: Hardpoint[];
 };
 
 const props = withDefaults(defineProps<Props>(), {
   hullHealth: undefined,
   hullParts: () => [],
   hullDoors: () => [],
+  penetrationMultipliers: undefined,
+  hardpoints: () => [],
 });
 
 const { t, toNumber } = useI18n();
@@ -50,6 +60,36 @@ const hasData = computed(
 const doorHp = computed(() =>
   props.hullDoors.reduce((sum, door) => sum + door.health, 0),
 );
+
+const fuses = computed(() => summarizeFuses(props.hardpoints));
+
+const internalRows = computed(() => {
+  const { component, fuse } = props.penetrationMultipliers ?? {};
+  const percent = (value: number) => `${Math.round(value * 100)}%`;
+
+  return [
+    {
+      key: "component-damage",
+      label: t("labels.hull.componentDamage"),
+      value: component == null ? undefined : percent(component),
+    },
+    {
+      key: "fuse-damage",
+      label: t("labels.hull.fuseDamage"),
+      value: fuse == null ? undefined : percent(fuse),
+    },
+    {
+      key: "fuse-slots",
+      label: t("labels.hull.fuseSlots"),
+      value: fuses.value.slots
+        ? t("labels.hull.fuseSlotsValue", {
+            slots: fuses.value.slots,
+            relays: fuses.value.relays,
+          })
+        : undefined,
+    },
+  ].filter((row) => row.value !== undefined);
+});
 
 const openPartsModal = () => {
   comlink.emit("open-modal", {
@@ -121,6 +161,23 @@ const openPartsModal = () => {
       />
     </template>
 
+    <template v-if="internalRows.length">
+      <div class="metrics-card__section-label hull-panel__internals">
+        {{ t("labels.hull.penetratingShots") }}
+      </div>
+      <dl class="metrics-card__rows">
+        <div
+          v-for="row in internalRows"
+          :key="row.key"
+          class="metrics-card__row"
+          :data-test="`hull-${row.key}`"
+        >
+          <dt class="metrics-card__row__label">{{ row.label }}</dt>
+          <dd class="metrics-card__row__value">{{ row.value }}</dd>
+        </div>
+      </dl>
+    </template>
+
     <div v-if="hullParts.length" class="metrics-card__actions">
       <button
         type="button"
@@ -135,4 +192,8 @@ const openPartsModal = () => {
 
 <style lang="scss" scoped>
 @import "@/shared/components/metricsCard";
+
+.hull-panel__internals {
+  margin-top: 20px;
+}
 </style>

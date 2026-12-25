@@ -2054,6 +2054,9 @@
         "size": "Tamaño"
       },
       "hull": {
+        "breaksOff": "Se desprende al ser destruida",
+        "breaksOffAt": "Se desprende con un %{percent} % de daño",
+        "breaksOffNote": "Estas piezas se desprenden de la nave cuando han recibido suficiente daño.",
         "category": {
           "vital": "Vitales",
           "secondary": "Secundarias",
@@ -2061,11 +2064,15 @@
           "subpart": "Subpiezas",
           "cosmetic": "Cosméticas"
         },
+        "componentDamage": "Daño a componentes",
         "composition": "Composición del casco",
         "door": "Puerta",
         "doors": "Puertas",
         "doorsNote": "Las puertas interiores rompibles son un apartado aparte: tienen su propia salud y no forman parte de los HP del casco.",
         "doorsSub": "%{count} rompibles",
+        "fuseDamage": "Daño a fusibles",
+        "fuseSlots": "Ranuras de fusibles",
+        "fuseSlotsValue": "%{slots} (relés: %{relays})",
         "hullHp": "HP del casco",
         "hullHpSub": "total de todas las piezas",
         "integrity": "Integridad del casco",
@@ -2074,9 +2081,18 @@
         "partsNote": "Las piezas se ordenan por salud; las piezas cosméticas (puertas, escaleras, aletas) no tienen salud propia. Los archivos del juego no exponen vínculos padre/hijo, así que esto es una lista plana y no un árbol estructural.",
         "partsSub": "en %{count} categorías",
         "partsTree": "Piezas · damageMax",
+        "penetratingShots": "Disparos penetrantes",
         "showParts": "Mostrar piezas del casco",
         "title": "Casco",
         "totalHp": "HP total del casco"
+      },
+      "insurance": {
+        "claimTime": "Tiempo de espera",
+        "expediteFee": "Tarifa exprés",
+        "expeditedTime": "Acelerado",
+        "time": "%{minutes}:%{seconds} min",
+        "timeWithHours": "%{hours} h %{minutes} min",
+        "title": "Seguro"
       },
       "manufacturer": {
         "shortName": "Nombre corto",
