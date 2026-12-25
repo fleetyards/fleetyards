@@ -1081,7 +1081,9 @@ class Vehicle < ApplicationRecord
   end
 
   private def active_loadout_matches?
-    active_loadout.nil? || (active_loadout.user_id == user_id && active_loadout.model_id == model_id)
+    return true if active_loadout.nil?
+
+    active_loadout.model_id == model_id && (active_loadout.system? || active_loadout.user_id == user_id)
   end
 
   private def active_loadout_fits

@@ -14,15 +14,21 @@ class VehicleLoadout < ApplicationRecord
   # documents -- `touch: true` below makes this that trap in miniature -- and
   # `:destroy` for the reason `Vehicle` leaves it out: the concern above erases
   # the row in the same transaction paper_trail writes it.
-  has_paper_trail on: %i[create update]
+  has_paper_trail on: %i[create update], unless: ->(loadout) { loadout.system? }
 
   # A loadout is a plan for a model, kept by its owner whether or not a ship of
   # that model is in their hangar; the ships flying it point at it.
-  belongs_to :user
+  #
+  # A system loadout is a fitting the game ships on a hull, named by `sc_key`:
+  # nobody owns it, a game data load writes it, and any ship of the model can fly
+  # it. `sc_version` is the build it was last in, and blank once a build drops it.
+  belongs_to :user, optional: true
   belongs_to :model
   has_many :flying_vehicles, class_name: "Vehicle", foreign_key: :active_loadout_id,
     inverse_of: :active_loadout, dependent: nil
   attr_readonly :user_id, :model_id
+
+  scope :system, -> { where.not(sc_key: nil) }
 
   # A link points at a build kept on another site; a fleetyards loadout keeps
   # its own record of what is fitted, slot by slot. Never both.
@@ -40,11 +46,14 @@ class VehicleLoadout < ApplicationRecord
 
   before_validation :set_default_name, if: -> { name.blank? }
 
+  validates :user, presence: true, unless: :system?
+  validates :user, absence: true, if: :system?
   validates :url, presence: true, if: :kind_link?
   validates :url, absence: true, if: :kind_fleetyards?
   validates :name, uniqueness: {scope: %i[user_id model_id]}, allow_nil: true
-  validate :ship_is_flight_ready, on: :create
-  validate :item_list_fits, unless: -> { item_list.nil? }
+  validate :ship_is_flight_ready, on: :create, unless: :system?
+  # The game fits parts a player could not: what it ships is right by definition.
+  validate :item_list_fits, unless: -> { system? || item_list.nil? }
   validate :crafted_items_fit, unless: -> { item_list.nil? }
   validate :power_presets_fit
 
@@ -56,6 +65,10 @@ class VehicleLoadout < ApplicationRecord
   before_destroy :ground_flying_vehicles
 
   attr_reader :item_list
+
+  def system?
+    sc_key.present?
+  end
 
   # The whole fitting at once: a list of `{slot_path:, item_type:, item_id:}`
   # that replaces whatever was fitted before, written after the loadout
