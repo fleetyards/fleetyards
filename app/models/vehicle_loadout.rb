@@ -29,6 +29,8 @@ class VehicleLoadout < ApplicationRecord
   attr_readonly :user_id, :model_id
 
   scope :system, -> { where.not(sc_key: nil) }
+  # A build that drops one leaves its row for the ships flying it.
+  scope :offered, -> { system.where.not(sc_version: nil) }
 
   # A link points at a build kept on another site; a fleetyards loadout keeps
   # its own record of what is fitted, slot by slot. Never both.
@@ -68,6 +70,14 @@ class VehicleLoadout < ApplicationRecord
 
   def system?
     sc_key.present?
+  end
+
+  # Whether `vehicle` flies it; without one, whether any of its owner's ships
+  # does. Who flies a system loadout is nobody else's business.
+  def flown?(vehicle = nil)
+    return vehicle.active_loadout_id == id if vehicle
+
+    !system? && flying_vehicles.any?
   end
 
   # The whole fitting at once: a list of `{slot_path:, item_type:, item_id:}`
@@ -165,6 +175,14 @@ class VehicleLoadout < ApplicationRecord
       list = list.reject { |item| paths.include?(item[:slot_path]) }
     end
     problems.sort_by { |problem| problem[:slot_path] }.map { |problem| problem.except(:codes) }
+  end
+
+  # The names of the parts a list of problems is about, by id.
+  def self.item_names(problems)
+    ids = problems.pluck(:item_id).compact
+
+    Component.where(id: ids).pluck(:id, :name).to_h
+      .merge(ModelModule.where(id: ids).pluck(:id, :name).to_h)
   end
 
   private def item_list_fits

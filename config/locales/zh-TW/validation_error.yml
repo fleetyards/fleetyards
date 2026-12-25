@@ -53,6 +53,7 @@ zh-TW:
     vehicle_loadout:
       activate: "無法啟用配裝。"
       create: Loadout could not be created.
+      deactivate: "無法停用配裝。"
       destroy: Loadout could not be removed.
       update: Loadout could not be updated.
     vehicle_log_entry:

@@ -22242,6 +22242,109 @@ paths:
           description: successful
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
+  "/models/{slug}/system-loadouts":
+    parameters:
+    - name: slug
+      in: path
+      schema:
+        type: string
+      description: Model slug
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    get:
+      summary: Model System Loadouts
+      tags:
+      - Models
+      operationId: modelSystemLoadouts
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/VehicleLoadoutsList"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+  "/models/{slug}/system-loadouts/{id}/problems":
+    parameters:
+    - name: slug
+      in: path
+      schema:
+        type: string
+      description: Model slug
+      required: true
+    - name: id
+      in: path
+      description: Loadout id
+      schema:
+        type: string
+        format: uuid
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    get:
+      summary: Model System Loadout Problems
+      tags:
+      - Models
+      operationId: modelSystemLoadoutProblems
+      description: The parts a player's own copy could not keep, as only the game
+        fits them
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/LoadoutItemProblemList"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+  "/models/{slug}/system-loadouts/{id}/slots":
+    parameters:
+    - name: slug
+      in: path
+      schema:
+        type: string
+      description: Model slug
+      required: true
+    - name: id
+      in: path
+      description: Loadout id
+      schema:
+        type: string
+        format: uuid
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    get:
+      summary: Model System Loadout Slots
+      tags:
+      - Models
+      operationId: modelSystemLoadoutSlots
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/LoadoutSlotList"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
   "/models/{slug}/upgrades":
     parameters:
     - name: slug
@@ -29316,6 +29419,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
         '404':
           description: not found
           content:
@@ -29390,6 +29499,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
         '404':
           description: not found
           content:
@@ -29419,6 +29534,40 @@ paths:
       tags:
       - VehicleLoadouts
       operationId: activateVehicleLoadout
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - hangar
+        - hangar:write
+      - OpenId:
+        - hangar
+        - hangar:write
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/VehicleLoadout"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+    delete:
+      summary: Deactivate Vehicle Loadout
+      tags:
+      - VehicleLoadouts
+      operationId: deactivateVehicleLoadout
       security:
       - SessionCookie: []
       - Oauth2:
@@ -62059,6 +62208,10 @@ components:
           type: boolean
         kind:
           "$ref": "#/components/schemas/VehicleLoadoutKindEnum"
+        system:
+          type: boolean
+          description: A fitting the game ships on the model. Nobody owns it, and
+            nobody can change it
         url:
           type: string
         urlSource:
@@ -62084,6 +62237,7 @@ components:
       - active
       - public
       - kind
+      - system
       - items
       - powerPresets
       - createdAt
@@ -62246,6 +62400,10 @@ components:
           type: boolean
         kind:
           "$ref": "#/components/schemas/VehicleLoadoutKindEnum"
+        system:
+          type: boolean
+          description: A fitting the game ships on the model. Nobody owns it, and
+            nobody can change it
         url:
           type: string
         urlSource:
@@ -62272,6 +62430,7 @@ components:
       - active
       - public
       - kind
+      - system
       - items
       - powerPresets
       - createdAt

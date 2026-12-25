@@ -6227,6 +6227,10 @@ components:
           type: boolean
         kind:
           "$ref": "#/components/schemas/VehicleLoadoutKindEnum"
+        system:
+          type: boolean
+          description: A fitting the game ships on the model. Nobody owns it, and
+            nobody can change it
         url:
           type: string
         urlSource:
@@ -6253,6 +6257,7 @@ components:
       - active
       - public
       - kind
+      - system
       - items
       - powerPresets
       - createdAt

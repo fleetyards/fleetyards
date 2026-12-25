@@ -53,6 +53,7 @@ it:
     vehicle_loadout:
       activate: "Impossibile attivare la configurazione."
       create: Loadout could not be created.
+      deactivate: "Impossibile disattivare la configurazione."
       destroy: Loadout could not be removed.
       update: Loadout could not be updated.
     vehicle_log_entry:

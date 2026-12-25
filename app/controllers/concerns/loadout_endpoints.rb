@@ -27,10 +27,9 @@ module LoadoutEndpoints
   end
 
   def problems
-    @item_problems = @vehicle_loadout.item_problems
-    ids = @item_problems.pluck(:item_id).compact
-    @item_names = Component.where(id: ids).pluck(:id, :name).to_h
-      .merge(ModelModule.where(id: ids).pluck(:id, :name).to_h)
+    # What the game fits is right on the ship, whatever a player could fit.
+    @item_problems = @vehicle_loadout.system? ? [] : @vehicle_loadout.item_problems
+    @item_names = VehicleLoadout.item_names(@item_problems)
   end
 
   private def save_new_loadout(model_id)

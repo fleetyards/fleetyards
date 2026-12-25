@@ -1063,9 +1063,17 @@ class Vehicle < ApplicationRecord
     loadout if loadout&.kind_fleetyards? && (!public_only || loadout.public?)
   end
 
-  # The loadouts this ship can fly: its owner's, for its model.
+  # Its owner's loadouts for its model.
   def loadouts
     VehicleLoadout.where(user_id:, model_id:)
+  end
+
+  # Those, and the system loadouts of its model: the ones on offer, and one it
+  # flies already that the game has since dropped.
+  def flyable_loadouts
+    loadouts
+      .or(VehicleLoadout.offered.where(model_id:))
+      .or(VehicleLoadout.system.where(model_id:, id: active_loadout_id))
   end
 
   # The figures as `fitted_stat_sql` reads them, from the preloaded
