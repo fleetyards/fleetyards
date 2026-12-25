@@ -62,6 +62,15 @@ class Api::V1::ComponentsShowTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "GET /components/{slug} serves the fuses a relay holds" do
+    relay = create(:component, name: "Relay", category: "relay", component_type: "Relay",
+      type_data: {"fuses" => {"slots" => 3, "health" => 150.0}})
+
+    assert_api_response :get, 200, params: {slug: relay.slug} do
+      assert_equal({"slots" => 3, "health" => 150.0}, parsed_body.dig("typeData", "fuses"))
+    end
+  end
+
   test "GET /components/{slug} serves a missile controller's lock capacity" do
     controller = create(:component, name: "Missile Controller", category: "controller", component_type: "MissileController",
       type_data: {"max_armed_missiles" => 4, "launch_cooldown" => 4.0, "lock_angle" => 18.0})

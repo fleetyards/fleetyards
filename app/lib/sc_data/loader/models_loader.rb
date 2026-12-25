@@ -329,6 +329,8 @@ module ScData
         update_params[:landing_services] = model_data["landing_services"].presence
         update_params[:servicing_areas] = servicing_areas(model_data)
         update_params[:signature_cross_section] = model_data.dig("signature_cross_section")
+        update_params[:insurance] = insurance(model_data)
+        update_params[:penetration_multipliers] = model_data["penetration_multipliers"].presence
         update_params.merge!(dimensions(model, model_data))
         update_params[:ground] = model_data.dig("ground") || false
 
@@ -338,6 +340,21 @@ module ScData
         update_params[:crew] = crew if crew.positive?
 
         update_params
+      end
+
+      # Nothing unless the build states all three: a ship without insurance would
+      # otherwise read as one that is claimed at once and for free.
+      private def insurance(model_data)
+        stated = Hash(model_data["insurance"])
+          .slice("base_wait_time_minutes", "mandatory_wait_time_minutes", "base_expediting_fee")
+          .compact_blank
+        return unless stated.size == 3
+
+        {
+          claim_minutes: stated["base_wait_time_minutes"].to_f,
+          expedited_claim_minutes: stated["mandatory_wait_time_minutes"].to_f,
+          expedite_fee: stated["base_expediting_fee"].to_f
+        }
       end
 
       # Only the ship matrix fills these in, so a ship it does not list has none of

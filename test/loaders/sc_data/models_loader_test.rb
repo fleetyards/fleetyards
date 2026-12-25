@@ -104,6 +104,31 @@ module ScData
         assert_equal cross_section, model.reload.signature_cross_section
       end
 
+      test "#load_model stores what an insurance claim takes and the penetration multipliers" do
+        loader = ::ScData::Loader::ModelsLoader.new
+        model = create(:model, :in_game)
+
+        loader.stubs(:load_model_data).returns({
+          "loadout" => [],
+          "insurance" => {"base_wait_time_minutes" => "5.83", "mandatory_wait_time_minutes" => "1.94", "base_expediting_fee" => "2335"},
+          "penetration_multipliers" => {"fuse" => 0.7, "component" => 0.4}
+        })
+        loader.load_model(model)
+
+        assert_equal({"claim_minutes" => 5.83, "expedited_claim_minutes" => 1.94, "expedite_fee" => 2335.0}, model.reload.insurance)
+        assert_equal({"fuse" => 0.7, "component" => 0.4}, model.penetration_multipliers)
+      end
+
+      test "#load_model stores no insurance for a ship the build states none for" do
+        loader = ::ScData::Loader::ModelsLoader.new
+        model = create(:model, :in_game)
+
+        loader.stubs(:load_model_data).returns({"loadout" => [], "insurance" => {"base_wait_time_minutes" => nil}})
+        loader.load_model(model)
+
+        assert_nil model.reload.insurance
+      end
+
       # A ship made from the game files has no mass until this load writes one,
       # and its accelerations are worked out before that.
       test "#load_model derives the accelerations from the mass it is loading" do
