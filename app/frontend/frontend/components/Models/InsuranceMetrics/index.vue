@@ -20,56 +20,53 @@ const props = withDefaults(defineProps<Props>(), {
 
 const { t, toNumber } = useI18n();
 
-const hasData = computed(
-  () =>
-    !!props.insurance?.claimMinutes ||
-    !!props.insurance?.expeditedClaimMinutes ||
-    !!props.insurance?.expediteFee,
-);
-
 const claimTime = (minutes: number) => {
   const { key, parts } = claimTimeKey(minutes);
 
   return t(key, parts);
 };
+
+const rows = computed(() => {
+  const { claimMinutes, expeditedClaimMinutes, expediteFee } =
+    props.insurance ?? {};
+
+  return [
+    {
+      key: "claim-time",
+      label: t("labels.insurance.claimTime"),
+      value: claimMinutes ? claimTime(claimMinutes) : undefined,
+    },
+    {
+      key: "expedited-time",
+      label: t("labels.insurance.expeditedTime"),
+      value: expeditedClaimMinutes
+        ? claimTime(expeditedClaimMinutes)
+        : undefined,
+    },
+    {
+      key: "expedite-fee",
+      label: t("labels.insurance.expediteFee"),
+      value: expediteFee
+        ? `${toNumber(expediteFee, "integer")} ${t("number.units.uec")}`
+        : undefined,
+    },
+  ].filter((row) => row.value !== undefined);
+});
 </script>
 
 <template>
   <MetricsCard
-    v-if="hasData"
+    v-if="rows.length"
     collapse-key="insurance"
     :title="t('labels.insurance.title')"
     data-test="insurance-metrics"
   >
-    <div class="metrics-card__hero metrics-card__hero--grid">
-      <div v-if="insurance?.claimMinutes" class="metrics-card__tile">
-        <div class="metrics-card__tile__label">
-          {{ t("labels.insurance.claimTime") }}
-        </div>
-        <div class="metrics-card__tile__value">
-          {{ claimTime(insurance.claimMinutes) }}
-        </div>
+    <dl class="metrics-card__rows">
+      <div v-for="row in rows" :key="row.key" class="metrics-card__row">
+        <dt class="metrics-card__row__label">{{ row.label }}</dt>
+        <dd class="metrics-card__row__value">{{ row.value }}</dd>
       </div>
-      <div v-if="insurance?.expeditedClaimMinutes" class="metrics-card__tile">
-        <div class="metrics-card__tile__label">
-          {{ t("labels.insurance.expeditedTime") }}
-        </div>
-        <div class="metrics-card__tile__value">
-          {{ claimTime(insurance.expeditedClaimMinutes) }}
-        </div>
-      </div>
-      <div v-if="insurance?.expediteFee" class="metrics-card__tile">
-        <div class="metrics-card__tile__label">
-          {{ t("labels.insurance.expediteFee") }}
-        </div>
-        <div class="metrics-card__tile__value">
-          {{ toNumber(insurance.expediteFee, "integer") }}
-          <span class="metrics-card__tile__unit">
-            {{ t("number.units.uec") }}
-          </span>
-        </div>
-      </div>
-    </div>
+    </dl>
   </MetricsCard>
 </template>
 

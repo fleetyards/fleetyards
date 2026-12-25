@@ -31,7 +31,7 @@ describe("ModelInsuranceMetrics", () => {
       },
     });
 
-    expect(wrapper.findAll(".metrics-card__tile")).toHaveLength(1);
+    expect(wrapper.findAll(".metrics-card__row")).toHaveLength(1);
   });
 
   it("does not render without insurance data", async () => {
