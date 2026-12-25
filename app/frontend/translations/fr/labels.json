@@ -5062,7 +5062,9 @@
         "deletesOn": "Supprimée"
       },
       "unlistedModel": {
-        "linkHint": "Quel vaisseau du catalogue est %{identifier} ? La suggestion vient de l'export et peut être fausse."
+        "linkHint": "Quel vaisseau du catalogue est %{identifier} ? La suggestion vient de l'export et peut être fausse.",
+        "loadoutHint": "De quel vaisseau %{identifier} est-il un équipement, et comment s'appelle-t-il ? Il apparaîtra sur le vaisseau une fois ses pièces chargées depuis les fichiers du jeu live.",
+        "loadoutName": "Nom de l'équipement"
       },
       "slug": "Slug",
       "inventories": {

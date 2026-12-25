@@ -104,6 +104,60 @@ module ScData
         assert_equal({"hardpoint_bay" => stock_module, "hardpoint_cooler" => @special}, items_of(VehicleLoadout.system.sole))
       end
 
+      test "keeps a ship an admin called a loadout, under the ship and name they gave" do
+        write_ship("xnaa_night", name: "Night", ports: {"hardpoint_cooler" => "cool_special"})
+        entry = create(:sc_data_unlisted_model, identifier: "xnaa_night")
+
+        load_all
+        assert_empty VehicleLoadout.system
+
+        entry.mark_as_loadout!(@ship, "Night Special")
+        load_all
+
+        loadout = VehicleLoadout.system.sole
+        assert_equal ["Night Special", @ship], [loadout.name, loadout.model]
+        assert_equal({"hardpoint_cooler" => @special}, items_of(loadout))
+      end
+
+      test "lets an admin's choice win over the vendor's name" do
+        other = create(:model, name: "Sabre", sc_key: "aegs_sabre")
+        port("hardpoint_cooler", component: @stock, category: :cooler, types: ["Cooler"], parent: other)
+        write_ship("aegs_gladius_collector_military", name: "Aegis Gladius Wikelo War Special",
+          ports: {"hardpoint_cooler" => "cool_special"})
+        create(:sc_data_unlisted_model, identifier: "aegs_gladius_collector_military")
+          .mark_as_loadout!(other, "Night Special")
+
+        load_all
+
+        assert_equal [["Night Special", other]], VehicleLoadout.system.map { |loadout| [loadout.name, loadout.model] }
+      end
+
+      test "stops offering a loadout whose decision was taken back" do
+        write_ship("aegs_gladius_exec_stealth", name: "Gladius PYAM Exec", ports: {"hardpoint_cooler" => "cool_special"})
+        write_ship("xnaa_night", name: "Night", ports: {"hardpoint_cooler" => "cool_special"})
+        entry = create(:sc_data_unlisted_model, identifier: "xnaa_night")
+        entry.mark_as_loadout!(@ship, "Night Special")
+        load_all
+        entry.reset!
+
+        load_all
+
+        assert_equal ["aegs_gladius_exec_stealth"], VehicleLoadout.offered.pluck(:sc_key)
+      end
+
+      test "takes a fitting that comes back under another key with the same name" do
+        write_ship("aegs_gladius_collector_military", name: "Aegis Gladius Wikelo War Special",
+          ports: {"hardpoint_cooler" => "cool_special"})
+        load_all
+        FileUtils.rm(File.join(models_path, "aegs_gladius_collector_military.json"))
+        write_ship("aegs_gladius_collector_war", name: "Aegis Gladius Wikelo War Special",
+          ports: {"hardpoint_cooler" => "cool_special"})
+
+        load_all
+
+        assert_equal ["aegs_gladius_collector_war"], VehicleLoadout.offered.pluck(:sc_key)
+      end
+
       test "tells the two PYAM fittings of a ship apart" do
         write_ship("aegs_gladius_exec_military", name: "Gladius PYAM Exec", ports: {"hardpoint_cooler" => "cool_special"})
         write_ship("aegs_gladius_exec_stealth", name: "Gladius PYAM Exec", ports: {"hardpoint_cooler" => nil})

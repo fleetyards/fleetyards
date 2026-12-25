@@ -45,6 +45,7 @@ en:
       already_reverted: The field already holds the value this version replaced.
     sc_data_unlisted_model:
       link: Ship could not be linked to the catalogue.
+      mark_as_loadout: Ship could not be kept as a loadout.
       create_model: Ship could not be created from the game files.
     change_pasword: Password Change failed.
     confirmation: Confirmation failed.

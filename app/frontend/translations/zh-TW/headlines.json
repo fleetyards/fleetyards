@@ -108,7 +108,8 @@
         },
         "unlistedModels": {
           "index": "遊戲檔案中沒有對應條目的飛船",
-          "link": "關聯到目錄中的飛船"
+          "link": "關聯到目錄中的飛船",
+          "loadout": "儲存為飛船的裝配"
         },
         "manufacturers": {
           "index": "製造商",

@@ -5062,7 +5062,9 @@
         "deletesOn": "Eliminata il"
       },
       "unlistedModel": {
-        "linkHint": "Quale nave del catalogo è %{identifier}? Il suggerimento viene dall'export e può essere sbagliato."
+        "linkHint": "Quale nave del catalogo è %{identifier}? Il suggerimento viene dall'export e può essere sbagliato.",
+        "loadoutHint": "Di quale nave %{identifier} è un equipaggiamento, e come si chiama? Apparirà sulla nave quando le sue parti saranno caricate dai file di gioco live.",
+        "loadoutName": "Nome dell'equipaggiamento"
       },
       "slug": "Slug",
       "inventories": {

@@ -12,7 +12,8 @@ class ScDataUnlistedModel < ApplicationRecord
   # already carry.
   belongs_to :base_model, class_name: "Model", optional: true
 
-  # Set once a decision turns into a model.
+  # The ship a decision named: the one the entry is, or the one it is a loadout
+  # of.
   belongs_to :model, optional: true
 
   # How the export's version compares to that base ship. Descriptive rather than
@@ -24,15 +25,19 @@ class ScDataUnlistedModel < ApplicationRecord
   # `ignored` is for anything the catalogue should not carry, whatever the
   # reason -- an NPC copy the marker filter missed, a prop, a template, or a ship
   # that simply does not belong in it. `paint` means it belongs on an existing
-  # model as a livery instead.
-  DECISIONS = %w[ignored model paint].freeze
+  # model as a livery instead, and `loadout` that it is an existing model with
+  # other parts fitted.
+  DECISIONS = %w[ignored model paint loadout].freeze
 
   validates :identifier, presence: true, uniqueness: true
   validates :comparison, inclusion: {in: COMPARISONS}, allow_nil: true
   validates :decision, inclusion: {in: DECISIONS}, allow_nil: true
 
+  validates :model, :loadout_name, presence: true, if: -> { decision == "loadout" }
+
   scope :undecided, -> { where(decision: nil) }
   scope :decided, -> { where.not(decision: nil) }
+  scope :loadouts, -> { where(decision: "loadout") }
 
   # Everything this build showed for the first time, which is what a person
   # actually wants to see -- as opposed to the pile that has been sitting
@@ -156,6 +161,13 @@ class ScDataUnlistedModel < ApplicationRecord
     decide!("paint")
   end
 
+  # The load writes the loadout itself, from the parts the game file fits.
+  def mark_as_loadout!(target, name)
+    raise ArgumentError, "already decided" if decision.present?
+
+    update!(decision: "loadout", model: target, loadout_name: name.to_s.strip, decided_at: Time.current)
+  end
+
   # Back to undecided, for a decision made in error. The model a `create_model`
   # left behind is not deleted here -- deleting a ship is its own action, and a
   # hangar entry may already point at it.
@@ -169,7 +181,7 @@ class ScDataUnlistedModel < ApplicationRecord
     released = model if claimed_sc_key && model.present? && model.sc_key == identifier
 
     transaction do
-      update!(decision: nil, model: nil, decided_at: nil, claimed_sc_key: false)
+      update!(decision: nil, model: nil, loadout_name: nil, decided_at: nil, claimed_sc_key: false)
       released&.update!(sc_key: nil)
     end
 

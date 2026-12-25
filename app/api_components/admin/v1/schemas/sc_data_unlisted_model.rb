@@ -24,6 +24,7 @@ module Admin
             comparison: ::Admin::V1::Schemas::Enums::UnlistedModelComparisonEnum,
             decision: ::Admin::V1::Schemas::Enums::UnlistedModelDecisionEnum,
             decidedAt: {type: [:string, :null], format: "date-time"},
+            loadoutName: {type: [:string, :null]},
 
             firstSeenVersion: {type: :string},
             lastSeenVersion: {type: :string},

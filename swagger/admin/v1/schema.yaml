@@ -9794,6 +9794,57 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+  "/unlisted-models/{id}/mark-as-loadout":
+    parameters:
+    - name: id
+      in: path
+      description: Unlisted model id
+      schema:
+        type: string
+        format: uuid
+      required: true
+    post:
+      summary: Keep as a loadout of a model
+      tags:
+      - ScDataUnlistedModels
+      operationId: scDataUnlistedModelMarkAsLoadout
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ScDataUnlistedModelLoadoutInput"
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ScDataUnlistedModel"
+        '400':
+          description: bad request
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
   "/unlisted-models/{id}/mark-as-paint":
     parameters:
     - name: id
@@ -24867,6 +24918,10 @@ components:
           - string
           - 'null'
           format: date-time
+        loadoutName:
+          type:
+          - string
+          - 'null'
         firstSeenVersion:
           type: string
         lastSeenVersion:
@@ -24936,6 +24991,19 @@ components:
       required:
       - modelId
       title: ScDataUnlistedModelLinkInput
+    ScDataUnlistedModelLoadoutInput:
+      type: object
+      properties:
+        modelId:
+          type: string
+          format: uuid
+        name:
+          type: string
+      additionalProperties: false
+      required:
+      - modelId
+      - name
+      title: ScDataUnlistedModelLoadoutInput
     ScDataUnlistedModelQuery:
       type: object
       properties:
@@ -25590,6 +25658,7 @@ components:
       - ignored
       - model
       - paint
+      - loadout
       -
       title: UnlistedModelDecisionEnum
     User:
