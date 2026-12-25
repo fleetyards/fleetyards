@@ -364,6 +364,20 @@ const doorBarWidth = (health: number) =>
   overflow-y: auto;
 }
 
+// The figures above and the doors below leave the list no height of its own
+// here, so everything scrolls together.
+@media (max-width: 992px), (max-height: 900px) {
+  .hull-modal {
+    display: block;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .parts-scroll {
+    overflow: visible;
+  }
+}
+
 .parts-table {
   width: 100%;
   border-collapse: collapse;
