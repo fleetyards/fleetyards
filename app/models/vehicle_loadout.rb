@@ -52,7 +52,8 @@ class VehicleLoadout < ApplicationRecord
   validates :user, absence: true, if: :system?
   validates :url, presence: true, if: :kind_link?
   validates :url, absence: true, if: :kind_fleetyards?
-  validates :name, uniqueness: {scope: %i[user_id model_id]}, allow_nil: true
+  # The game may ship a fitting under a new key and the name of one it dropped.
+  validates :name, uniqueness: {scope: %i[user_id model_id]}, allow_nil: true, unless: :system?
   validate :ship_is_flight_ready, on: :create, unless: :system?
   # The game fits parts a player could not: what it ships is right by definition.
   validate :item_list_fits, unless: -> { system? || item_list.nil? }

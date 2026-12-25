@@ -9,6 +9,9 @@ module ScData
     # the parts it comes with, so it is kept as a loadout of that ship which
     # nobody owns.
     #
+    # An admin can say the same of any other unlisted ship, and that choice wins
+    # over what is recognised here.
+    #
     # Runs after the modules load: a module slot is fitted with a `ModelModule`,
     # and those are linked to their slots there.
     class SystemLoadoutsLoader < ::ScData::Loader::BaseLoader
@@ -57,12 +60,19 @@ module ScData
         Dir.glob(export_path.join("models", "*.json")).sort.filter_map do |file|
           identifier = File.basename(file, ".json")
           next if known.key?(identifier)
+          next [identifier, *chosen[identifier]] if chosen.key?(identifier)
           next if ::ScData::UnlistedModels::MARKERS.any? { |marker| identifier.include?(marker) }
 
           name = loadout_name(identifier, JSON.parse(File.read(file))["name"].to_s)
           model = base_model(identifier, known) if name
           [identifier, name, model] if model
         end
+      end
+
+      # The name and the ship an admin gave an unlisted ship.
+      private def chosen
+        @chosen ||= ::ScDataUnlistedModel.loadouts.includes(:model).select(&:model)
+          .to_h { |entry| [entry.identifier, [entry.loadout_name, entry.model]] }
       end
 
       private def loadout_name(identifier, ship_name)
