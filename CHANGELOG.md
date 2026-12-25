@@ -2,6 +2,29 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.95.0](https://github.com/fleetyards/fleetyards/compare/v9.94.0...v9.95.0) (2026-12-25)
+
+
+### Features
+
+* **equipment:** public scRef, and stats in the list ([#6918](https://github.com/fleetyards/fleetyards/issues/6918)) ([d6252c4](https://github.com/fleetyards/fleetyards/commit/d6252c45aa9777e654e74e2daa02d89bb38bd3e1))
+
+
+### Bug Fixes
+
+* **sc-data:** read a faction's own text where its record names another's ([#6920](https://github.com/fleetyards/fleetyards/issues/6920)) ([48b33f1](https://github.com/fleetyards/fleetyards/commit/48b33f10106d4d4b0f1aae06fddd94f1111be467))
+* **sc-data:** read the damage of distortion guns and rocket pods ([#6919](https://github.com/fleetyards/fleetyards/issues/6919)) ([9b5ee2f](https://github.com/fleetyards/fleetyards/commit/9b5ee2fc12234c51e2b6b653682fa7663fc57565))
+
+
+### Chores
+
+* **deps-dev:** bump debug from 1.13.0 to 1.13.2 ([#6916](https://github.com/fleetyards/fleetyards/issues/6916)) ([a2ff207](https://github.com/fleetyards/fleetyards/commit/a2ff207a9bc251f5b0341b9a5d1b83d915939f66))
+* **deps-dev:** bump msw from 3.0.12 to 3.0.13 ([#6915](https://github.com/fleetyards/fleetyards/issues/6915)) ([366b2fb](https://github.com/fleetyards/fleetyards/commit/366b2fbcbb67d6dbc257023174ca8013f0720e52))
+* **deps-dev:** bump vue-component-type-helpers from 3.4.3 to 3.4.4 ([#6914](https://github.com/fleetyards/fleetyards/issues/6914)) ([f025b7d](https://github.com/fleetyards/fleetyards/commit/f025b7dfb7256ffe886aeb886cd25496c2cfe2d7))
+* **deps:** bump accept_language from 2.2.0 to 3.0.1 ([#6800](https://github.com/fleetyards/fleetyards/issues/6800)) ([5835902](https://github.com/fleetyards/fleetyards/commit/58359026ebe457a420b6030eb4c860df501930bd))
+* **deps:** bump csv from 3.3.7 to 3.3.8 ([#6913](https://github.com/fleetyards/fleetyards/issues/6913)) ([bc0ae99](https://github.com/fleetyards/fleetyards/commit/bc0ae99931f8ba7f45a7a7cf4a034e78c5445d08))
+* **deps:** bump pghero from 4.1.0 to 4.1.1 ([#6912](https://github.com/fleetyards/fleetyards/issues/6912)) ([bb0274f](https://github.com/fleetyards/fleetyards/commit/bb0274f770819b8cc6e4fb5e3e9842802c2d7285))
+
 ## [9.94.0](https://github.com/fleetyards/fleetyards/compare/v9.93.5...v9.94.0) (2026-12-23)
 
 
