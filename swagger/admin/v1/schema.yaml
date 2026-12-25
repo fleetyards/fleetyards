@@ -16044,6 +16044,11 @@ components:
           type: string
         slug:
           type: string
+        scRef:
+          type:
+          - string
+          - 'null'
+          description: The game's own GUID for the item
         description:
           type:
           - string
@@ -16117,8 +16122,8 @@ components:
           - 'null'
           description: The most damage per second across the weapon's fire modes
         stats:
-          description: What the gear does, from the game files; on the detail payload
-            only, and absent for gear the files give nothing for
+          description: What the gear does, from the game files; absent for gear the
+            files give nothing for
           anyOf:
           - "$ref": "#/components/schemas/EquipmentStats"
           - type: 'null'
@@ -16227,10 +16232,6 @@ components:
           - number
           - 'null'
         scKey:
-          type:
-          - string
-          - 'null'
-        scRef:
           type:
           - string
           - 'null'
