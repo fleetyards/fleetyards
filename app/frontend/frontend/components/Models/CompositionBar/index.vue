@@ -83,6 +83,8 @@ const rows = computed(() => {
 
 <style lang="scss" scoped>
 .composition {
+  container-type: inline-size;
+
   &__bar {
     display: flex;
     height: 16px;
@@ -109,7 +111,9 @@ const rows = computed(() => {
     gap: 4px 22px;
     margin-top: 16px;
 
-    @media (max-width: 576px) {
+    // The card's own width, not the viewport's: a third of a small desktop is
+    // narrower than a phone.
+    @container (max-width: 380px) {
       grid-template-columns: 1fr;
     }
   }
