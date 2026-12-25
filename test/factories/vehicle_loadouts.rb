@@ -9,7 +9,7 @@ FactoryBot.define do
       active { false }
     end
 
-    name { Faker::Lorem.word }
+    sequence(:name) { |n| "#{Faker::Lorem.word} #{n}" }
     url { "https://erkul.games/loadout/#{SecureRandom.hex(8)}" }
     user { vehicle&.user || association(:user) }
     model { vehicle&.model || association(:model, production_status: "flight-ready") }
