@@ -1237,6 +1237,50 @@ module ScData
         XML
       end
 
+      test "carries how many fuses a relay holds and the health of the ones it comes with" do
+        write_fuse(health: 150)
+        write_relay("relay_2slot", fuses: 2, fitted: true)
+        write_relay("relay_empty", fuses: 1, fitted: false)
+        write_relay("relay_bare", fuses: 0, fitted: false)
+
+        @parser.all
+
+        assert_equal({"fuses" => {"slots" => 2, "health" => 150.0}}, parsed_item("relay_2slot")["type_data"])
+        assert_equal({"fuses" => {"slots" => 1}}, parsed_item("relay_empty")["type_data"])
+        assert_nil parsed_item("relay_bare")["type_data"]
+      end
+
+      FUSE_REF = "00000000-0000-0000-0000-00000000f05e"
+
+      private def write_fuse(health:)
+        folder = "#{@raw_path}/#{::ScData::Parser::BaseParser::FOUNDRY_PATH}/entities/scitem/ships/subitem/fuses"
+        FileUtils.mkdir_p(folder)
+
+        File.write("#{folder}/fuse_standard.xml", <<~XML)
+          <EntityClassDefinition.fuse_standard __ref="#{FUSE_REF}">
+            <Components><SHealthComponentParams Health="#{health}" /></Components>
+          </EntityClassDefinition.fuse_standard>
+        XML
+      end
+
+      private def write_relay(key, fuses:, fitted:)
+        ports = (1..fuses).map { |slot| <<~XML }.join
+          <SItemPortDef Name="$slot_fuse_0#{slot}" MinSize="0" MaxSize="1">
+            <Types><SItemPortDefTypes Type="Misc"><SubTypes><Enum value="Fuse" /></SubTypes></SItemPortDefTypes></Types>
+          </SItemPortDef>
+        XML
+        entries = (1..(fitted ? fuses : 0)).map { |slot|
+          %(<SItemPortLoadoutEntryParams itemPortName="$slot_fuse_0#{slot}" entityClassReference="#{FUSE_REF}" />)
+        }.join
+
+        write_item(key, name: "@item_Name#{key}", category: "relay", type: "Relay", components: <<~XML)
+          <SItemPortContainerComponentParams><Ports>#{ports}</Ports></SItemPortContainerComponentParams>
+          <SEntityComponentDefaultLoadoutParams>
+            <loadout><SItemPortLoadoutManualParams><entries>#{entries}</entries></SItemPortLoadoutManualParams></loadout>
+          </SEntityComponentDefaultLoadoutParams>
+        XML
+      end
+
       private def write_item(key, name:, short_name: "@LOC_EMPTY", description: "@LOC_EMPTY", tags: nil, required_tags: nil, category: "armor", type: "Armor", sub_type: "UNDEFINED", components: "", attach_extra: "", static: "")
         folder = "#{@raw_path}/#{::ScData::Parser::BaseParser::FOUNDRY_PATH}/entities/scitem/ships/#{category}"
 
