@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "hstore"
   enable_extension "pg_catalog.plpgsql"
@@ -3716,7 +3716,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_180000) do
     t.jsonb "power_presets", default: [], null: false
     t.uuid "user_id"
     t.uuid "model_id"
+    t.string "sc_key"
+    t.string "sc_version"
     t.index ["model_id"], name: "index_vehicle_loadouts_on_model_id"
+    t.index ["sc_key"], name: "index_vehicle_loadouts_on_sc_key", unique: true
     t.index ["user_id", "model_id", "name"], name: "index_vehicle_loadouts_on_user_id_and_model_id_and_name", unique: true
   end
 

@@ -26,5 +26,14 @@ FactoryBot.define do
       kind { "fleetyards" }
       url { nil }
     end
+
+    # A fitting the game ships, which nobody owns.
+    trait :system do
+      fleetyards
+      user { nil }
+      public { true }
+      sequence(:sc_key) { |n| "test_ship_collector_#{n}" }
+      sc_version { ::ScData::Source.version }
+    end
   end
 end

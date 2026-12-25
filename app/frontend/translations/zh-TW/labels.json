@@ -386,6 +386,7 @@
             "items": "物品",
             "models": "艦船",
             "model_modules": "艦船模組",
+            "system_loadouts": "系統裝配",
             "commodities": "商品",
             "equipment": "裝備",
             "blueprints": "藍圖",

@@ -386,6 +386,7 @@
             "items": "Items",
             "models": "Ships",
             "model_modules": "Ship modules",
+            "system_loadouts": "System loadouts",
             "commodities": "Commodities",
             "equipment": "Equipment",
             "blueprints": "Blueprints",

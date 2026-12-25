@@ -386,6 +386,7 @@
             "items": "物品",
             "models": "舰船",
             "model_modules": "舰船模块",
+            "system_loadouts": "系统配装",
             "commodities": "商品",
             "equipment": "装备",
             "blueprints": "蓝图",
