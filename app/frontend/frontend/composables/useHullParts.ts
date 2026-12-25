@@ -31,6 +31,14 @@ export function humanizeHullPart(name: string) {
     .replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
+// The share of its health in damage at which a part breaks off. Zero does not
+// say when, and anything past its full health is never reached.
+export function breakOffShare(part: ModelHullPart) {
+  const ratio = part.detachRatio;
+
+  return ratio && ratio > 0 && ratio <= 1 ? ratio : undefined;
+}
+
 export function computeHullPartGroups(
   parts: ModelHullPart[] | undefined,
 ): HullPartGroup[] {

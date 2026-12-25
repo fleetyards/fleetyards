@@ -23,6 +23,7 @@ import { BtnVariantsEnum } from "@/shared/components/base/Btn/types";
 import ModelCombatMetrics from "@/frontend/components/Models/CombatMetrics/index.vue";
 import ModelDefenseMetrics from "@/frontend/components/Models/DefenseMetrics/index.vue";
 import ModelHullMetrics from "@/frontend/components/Models/HullMetrics/index.vue";
+import ModelInsuranceMetrics from "@/frontend/components/Models/InsuranceMetrics/index.vue";
 import ModelFlightMetrics from "@/frontend/components/Models/FlightMetrics/index.vue";
 import ModelCargoMetrics from "@/frontend/components/Models/CargoMetrics/index.vue";
 import ModelPowerDistribution from "@/frontend/components/Models/PowerDistribution/index.vue";
@@ -572,6 +573,8 @@ useMetricsMasonry(metricsGrid);
           :hull-health="model.metrics.hullHealth"
           :hull-parts="model.metrics.hullParts"
           :hull-doors="model.metrics.hullDoors"
+          :penetration-multipliers="model.metrics.penetrationMultipliers"
+          :hardpoints="loadoutHardpoints"
         />
         <ModelFlightMetrics
           :model="model"
@@ -583,6 +586,7 @@ useMetricsMasonry(metricsGrid);
         <ModelStorageContainers :model="model" />
         <ModelWeaponRacks :model="model" />
         <ModelRefuelBoom :model="model" />
+        <ModelInsuranceMetrics :insurance="model.metrics.insurance" />
         <ModelCrewMetrics
           v-if="crewPositions && crewPositionList?.length"
           :model="model"

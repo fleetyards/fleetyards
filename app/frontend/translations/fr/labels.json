@@ -2054,6 +2054,9 @@
         "size": "Taille"
       },
       "hull": {
+        "breaksOff": "Se détache une fois détruite",
+        "breaksOffAt": "Se détache à %{percent} % de dégâts",
+        "breaksOffNote": "Ces pièces se détachent du vaisseau lorsqu'elles ont subi assez de dégâts.",
         "category": {
           "vital": "Vital",
           "secondary": "Secondaire",
@@ -2061,11 +2064,17 @@
           "subpart": "Sous-pièces",
           "cosmetic": "Cosmétique"
         },
+        "componentDamage": "Dégâts aux composants",
+        "componentPenetration": "Pénétration des composants",
         "composition": "Composition de la coque",
         "door": "Porte",
         "doors": "Portes",
         "doorsNote": "Les portes intérieures destructibles forment une zone à part — elles disposent de leur propre santé et ne comptent pas dans les HP de la coque.",
         "doorsSub": "%{count} destructibles",
+        "fuseDamage": "Dégâts aux fusibles",
+        "fusePenetration": "Pénétration des fusibles",
+        "fuseSlots": "Emplacements de fusibles",
+        "fuseSlotsValue": "%{slots} (relais : %{relays})",
         "hullHp": "HP de la coque",
         "hullHpSub": "total sur toutes les pièces",
         "integrity": "Intégrité de la coque",
@@ -2074,9 +2083,18 @@
         "partsNote": "Les pièces sont classées par santé ; les pièces cosmétiques (portes, échelles, volets) n'ont pas de santé propre. Les fichiers du jeu n'exposent aucun lien parent/enfant, il s'agit donc d'une liste à plat plutôt que d'un arbre structurel.",
         "partsSub": "réparties sur %{count} catégories",
         "partsTree": "Pièces · damageMax",
+        "penetratingShots": "Tirs perforants",
         "showParts": "Afficher les pièces de la coque",
         "title": "Coque",
         "totalHp": "HP totaux de la coque"
+      },
+      "insurance": {
+        "claimTime": "Délai de livraison",
+        "expediteFee": "Frais d'accélération",
+        "expeditedTime": "Accéléré",
+        "time": "%{minutes}:%{seconds} min",
+        "timeWithHours": "%{hours} h %{minutes} min",
+        "title": "Assurance"
       },
       "manufacturer": {
         "shortName": "Nom court",
