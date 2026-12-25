@@ -29,6 +29,7 @@ import {
   computeHullPartGroups,
   HULL_CATEGORY_COLORS,
 } from "@/frontend/composables/useHullParts";
+import { summarizeFuses } from "@/frontend/utils/fuses";
 import { useLoadoutLines } from "@/frontend/components/Compare/sections/lines";
 import { salvageSummary } from "@/frontend/components/Compare/sections/salvageSummary";
 import { useI18n } from "@/shared/composables/useI18n";
@@ -416,6 +417,25 @@ export const useLoadoutSections = (
           color: HULL_CATEGORY_COLORS[group.category],
         }));
 
+    const penetration = (
+      part: "component" | "fuse",
+      label: string,
+    ): CompareMetric<Model> => ({
+      key: `${part}-damage`,
+      label,
+      direction: "lower",
+      raw: (m) => m.metrics.penetrationMultipliers?.[part],
+      value: (m) => percent(m.metrics.penetrationMultipliers?.[part]),
+      visible: (all) =>
+        all.some((m) => m.metrics.penetrationMultipliers?.[part] !== undefined),
+    });
+
+    const fuseSlots = (model: Model) => {
+      const { slots } = summarizeFuses(hardpointsFor(model));
+
+      return slots ? String(slots) : undefined;
+    };
+
     const metrics: CompareMetric<Model>[] = [
       {
         key: "hull-hp",
@@ -443,6 +463,14 @@ export const useLoadoutSections = (
         value: (m) =>
           doorHealth(m) ? rounded(doorHealth(m), "integer") : undefined,
         visible: (all) => all.some((m) => doors(m).length > 0),
+      },
+      penetration("component", t("labels.hull.componentDamage")),
+      penetration("fuse", t("labels.hull.fuseDamage")),
+      {
+        key: "fuse-slots",
+        label: t("labels.hull.fuseSlots"),
+        value: (m) => fuseSlots(m) || undefined,
+        visible: (all) => all.some((m) => !!fuseSlots(m)),
       },
     ];
 
