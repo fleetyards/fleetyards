@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_230000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "hstore"
   enable_extension "pg_catalog.plpgsql"
@@ -2742,6 +2742,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_100000) do
     t.jsonb "landing_services"
     t.jsonb "servicing_areas"
     t.decimal "cargo", precision: 15, scale: 2
+    t.jsonb "insurance"
+    t.jsonb "penetration_multipliers"
     t.index ["environment", "version"], name: "index_model_builds_on_environment_and_version"
     t.index ["model_id", "environment", "version"], name: "index_model_builds_on_model_and_build", unique: true
   end
@@ -3030,6 +3032,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_100000) do
     t.jsonb "servicing_area_names", default: {}, null: false
     t.integer "rsi_standalone_sku_id"
     t.integer "rsi_upgrade_sku_id"
+    t.jsonb "insurance"
+    t.jsonb "penetration_multipliers"
     t.index ["base_model_id"], name: "index_models_on_base_model_id"
     t.index ["classification"], name: "index_models_on_classification"
     t.index ["command_module_id"], name: "index_models_on_command_module_id"

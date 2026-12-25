@@ -13666,6 +13666,7 @@ components:
           - "$ref": "#/components/schemas/ComponentEmp"
           - "$ref": "#/components/schemas/ComponentQuantumEnforcement"
           - "$ref": "#/components/schemas/ComponentLifeSupport"
+          - "$ref": "#/components/schemas/ComponentRelay"
         durability:
           "$ref": "#/components/schemas/ComponentDurability"
         temperature:
@@ -14678,6 +14679,29 @@ components:
       - sensitivityAddition
       - contactGroups
       title: ComponentRadarContactSensitivity
+    ComponentRelay:
+      type: object
+      properties:
+        fuses:
+          "$ref": "#/components/schemas/ComponentRelayFuses"
+      additionalProperties: false
+      required:
+      - fuses
+      title: ComponentRelay
+    ComponentRelayFuses:
+      type: object
+      properties:
+        slots:
+          type: integer
+          description: How many fuses the relay holds
+        health:
+          type: number
+          description: The health of the fuse it comes with, absent when it comes
+            empty
+      additionalProperties: false
+      required:
+      - slots
+      title: ComponentRelayFuses
     ComponentSalvageCarrier:
       type: object
       properties:
@@ -21657,6 +21681,10 @@ components:
           type: string
         health:
           type: number
+        detachRatio:
+          type: number
+          description: The share of its health in damage at which the part detaches,
+            as the game files state it. Absent for a part they give none.
         category:
           "$ref": "#/components/schemas/ModelHullPartCategoryEnum"
       required:
@@ -21680,6 +21708,25 @@ components:
       - SUBPART
       - COSMETIC
       title: ModelHullPartCategoryEnum
+    ModelInsurance:
+      type: object
+      description: What an insurance claim on the ship takes
+      properties:
+        claimMinutes:
+          type: number
+          description: Minutes until a claimed ship is delivered
+        expeditedClaimMinutes:
+          type: number
+          description: Minutes left to wait when the claim is expedited
+        expediteFee:
+          type: number
+          description: What expediting costs, in aUEC
+      additionalProperties: false
+      required:
+      - claimMinutes
+      - expeditedClaimMinutes
+      - expediteFee
+      title: ModelInsurance
     ModelLinkInput:
       type: object
       properties:
@@ -21879,6 +21926,10 @@ components:
           type: array
           items:
             "$ref": "#/components/schemas/ModelHullDoor"
+        insurance:
+          "$ref": "#/components/schemas/ModelInsurance"
+        penetrationMultipliers:
+          "$ref": "#/components/schemas/ModelPenetrationMultipliers"
         quantumFuelTankSize:
           type: number
         weaponPoolSize:
@@ -22865,6 +22916,20 @@ components:
       - meta
       - items
       title: ModelPaints
+    ModelPenetrationMultipliers:
+      type: object
+      description: The ship's multipliers on the damage a penetrating shot does to
+        its fuses and components
+      properties:
+        fuse:
+          type: number
+        component:
+          type: number
+      additionalProperties: false
+      required:
+      - fuse
+      - component
+      title: ModelPenetrationMultipliers
     ModelPosition:
       type: object
       properties:

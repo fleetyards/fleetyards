@@ -11,6 +11,7 @@ module Shared
           properties: {
             name: {type: :string},
             health: {type: :number},
+            detachRatio: {type: :number, description: "The share of its health in damage at which the part detaches, as the game files state it. Absent for a part they give none."},
             category: ::Shared::V1::Schemas::Enums::ModelHullPartCategoryEnum
           },
           required: %w[name health category],

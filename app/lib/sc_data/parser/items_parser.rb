@@ -86,6 +86,25 @@ module ScData
         paint_logos[item[:manufacturer_ref]]
       end
 
+      # How many fuses a relay holds, and the health of the one it comes with.
+      private def extract_relay_fuses(item)
+        slots = Array(item[:loadout]).count { |port| port[:sub_types].to_h.values.flatten.include?("Fuse") }
+        return if slots.zero?
+
+        health = Array(item[:default_loadout]).filter_map { |entry| fuse_health[entry[:ref]] }.first
+
+        {slots:, health:}.compact
+      end
+
+      private def fuse_health
+        @fuse_health ||= Dir.glob("#{import_path}/entities/scitem/ships/subitem/fuses/*.xml").filter_map { |file|
+          values = Hash.from_xml(File.read(file)).values.first
+          health = values.dig("Components", "SHealthComponentParams", "Health")
+
+          [values["__ref"], health.to_f] if health.present?
+        }.to_h
+      end
+
       # The box an item is held in when it is put on a cargo grid, in metres.
       private def cargo_dimensions(attach_def)
         min, max = attach_def.values_at("inventoryOccupancyLocalBoundsMin", "inventoryOccupancyLocalBoundsMax")
@@ -344,6 +363,11 @@ module ScData
           if cooling_rate
             item[:type_data] = {cooling_rate: cooling_rate}
           end
+        end
+
+        if category == "relay"
+          fuses = extract_relay_fuses(item)
+          item[:type_data] = {fuses:} if fuses
         end
 
         if category == "powerplant"

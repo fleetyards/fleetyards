@@ -35,7 +35,8 @@ module Shared
             ::Shared::V1::Schemas::ComponentSalvageCarrier,
             ::Shared::V1::Schemas::ComponentEmp,
             ::Shared::V1::Schemas::ComponentQuantumEnforcement,
-            ::Shared::V1::Schemas::ComponentLifeSupport
+            ::Shared::V1::Schemas::ComponentLifeSupport,
+            ::Shared::V1::Schemas::ComponentRelay
           ]
         }.freeze
 
