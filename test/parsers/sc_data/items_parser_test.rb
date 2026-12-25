@@ -951,7 +951,67 @@ module ScData
         assert_nil parsed_item("no_spread")["type_data"]["spread"]
       end
 
-      private def write_gun(key, spread: "")
+      test "reads the damage a distortion gun's round sets off on impact" do
+        ref = write_ammo("distortion_probe", impact: {energy: 0.000245}, blast: {energy: 0.0001, distortion: 25.7})
+        write_gun("distortion_probe", ammo_ref: ref)
+
+        damage = parsed_item("distortion_probe")["type_data"]["damage_per_shot"]
+
+        assert_in_delta 25.7, damage["distortion"]
+        assert_equal 0.0, damage["energy"]
+      end
+
+      test "leaves out the blast of a round that deals real damage on impact" do
+        ref = write_ammo("cannon_probe", impact: {physical: 39_960}, blast: {physical: 13_500})
+        write_gun("cannon_probe", ammo_ref: ref)
+
+        assert_in_delta 39_960.0, parsed_item("cannon_probe")["type_data"]["damage_per_shot"]["physical"]
+      end
+
+      test "leaves out a blast the round does not set off on impact" do
+        ref = write_ammo("airburst_probe", impact: {physical: 0.5}, blast: {physical: 500}, explode_on_impact: "0")
+        write_gun("airburst_probe", ammo_ref: ref)
+
+        assert_in_delta 0.5, parsed_item("airburst_probe")["type_data"]["damage_per_shot"]["physical"]
+      end
+
+      test "reads a round that carries no blast" do
+        ref = write_ammo("plain_probe", impact: {energy: 43.65})
+        write_gun("plain_probe", ammo_ref: ref)
+
+        assert_in_delta 43.65, parsed_item("plain_probe")["type_data"]["damage_per_shot"]["energy"]
+      end
+
+      private def write_ammo(key, impact:, blast: nil, explode_on_impact: "1")
+        ref = Digest::UUID.uuid_v5(Digest::UUID::OID_NAMESPACE, key)
+        folder = "#{@raw_path}/#{::ScData::Parser::BaseParser::FOUNDRY_PATH}/ammoparams/vehicle"
+        FileUtils.mkdir_p(folder)
+
+        detonation = blast && <<~XML
+          <ProjectileDetonationParams explodeOnImpact="#{explode_on_impact}">
+            <explosionParams minRadius="15" maxRadius="25"><damage>#{damage_info(**blast)}</damage></explosionParams>
+          </ProjectileDetonationParams>
+        XML
+
+        File.write("#{folder}/#{key}_ammo.xml", <<~XML)
+          <AmmoParams.#{key} lifetime="1" speed="1000" __ref="#{ref}">
+            <projectileParams>
+              <BulletProjectileParams>
+                <detonationParams>#{detonation}</detonationParams>
+                <damage>#{damage_info(**impact)}</damage>
+              </BulletProjectileParams>
+            </projectileParams>
+          </AmmoParams.#{key}>
+        XML
+
+        ref
+      end
+
+      private def damage_info(physical: 0, energy: 0, distortion: 0)
+        %(<DamageInfo DamagePhysical="#{physical}" DamageEnergy="#{energy}" DamageDistortion="#{distortion}" DamageThermal="0" DamageBiochemical="0" DamageStun="0" />)
+      end
+
+      private def write_gun(key, spread: "", ammo_ref: nil)
         write_item(key, name: "@item_Name#{key}", category: "weapons", type: "WeaponGun", sub_type: "Gun", components: <<~XML)
           <SCItemWeaponComponentParams>
             <fireActions>
@@ -964,6 +1024,7 @@ module ScData
               </SWeaponActionFireSingleParams>
             </fireActions>
           </SCItemWeaponComponentParams>
+          #{%(<SAmmoContainerComponentParams maxAmmoCount="0" ammoParamsRecord="#{ammo_ref}" />) if ammo_ref}
         XML
       end
 

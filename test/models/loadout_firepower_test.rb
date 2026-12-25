@@ -29,4 +29,16 @@ class LoadoutFirepowerTest < ActiveSupport::TestCase
       assert_in_delta expected["sustained_dps_max"], result.sustained_dps_max, 1e-6
     end
   end
+
+  test "a rocket pod has burst damage but sustains nothing" do
+    pod = {"category" => "weapons", "component" => {"type" => "WeaponGun", "type_data" => {
+      "fire_rate" => 60.0, "max_ammo" => 36, "pellets_per_shot" => 1, "damage_per_shot" => {"physical" => 150.0}
+    }}}
+
+    result = LoadoutFirepower.new([pod]).call
+
+    assert_in_delta 150.0, result.alpha
+    assert_in_delta 150.0, result.burst_dps
+    assert_in_delta 0.0, result.sustained_dps_max
+  end
 end

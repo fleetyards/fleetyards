@@ -7,6 +7,21 @@ module ScData
       # respawns where an Ambulance bed only stabilises.
       MEDICAL_BED_TIERS = {"Hospital" => 1, "Clinic" => 2, "Ambulance" => 3}.freeze
 
+      AMMO_DAMAGE_TYPES = {
+        physical: "DamagePhysical",
+        energy: "DamageEnergy",
+        distortion: "DamageDistortion",
+        thermal: "DamageThermal",
+        biochemical: "DamageBiochemical",
+        stun: "DamageStun"
+      }.freeze
+
+      # Distortion guns and rocket pods deal their damage through the blast and
+      # give the impact none, or a trace like 0.000245. Where the impact is real,
+      # the blast stays out: armor deflects each on its own, so their sum would
+      # pierce where neither does.
+      TOKEN_DAMAGE = 1
+
       def all
         load_weapon_records
         load_cargogrids
@@ -1275,17 +1290,28 @@ module ScData
       private def extract_ammo_damage(ammo)
         return if ammo.blank?
 
-        damage_info = ammo.dig("projectileParams", "BulletProjectileParams", "damage", "DamageInfo")
-        return if damage_info.blank?
+        bullet = ammo.dig("projectileParams", "BulletProjectileParams")
+        return unless bullet.is_a?(Hash)
 
-        {
-          physical: damage_info["DamagePhysical"]&.to_f,
-          energy: damage_info["DamageEnergy"]&.to_f,
-          distortion: damage_info["DamageDistortion"]&.to_f,
-          thermal: damage_info["DamageThermal"]&.to_f,
-          biochemical: damage_info["DamageBiochemical"]&.to_f,
-          stun: damage_info["DamageStun"]&.to_f
-        }.compact.presence
+        impact = damage_amounts(bullet.dig("damage", "DamageInfo"))
+        return impact if impact && impact.values.sum >= TOKEN_DAMAGE
+
+        impact_blast(bullet) || impact
+      end
+
+      # What a round sets off when it hits. Every pellet is a round of its own.
+      private def impact_blast(bullet)
+        detonation = bullet.dig("detonationParams", "ProjectileDetonationParams")
+        return unless detonation.is_a?(Hash) && detonation["explodeOnImpact"] == "1"
+
+        # Rounded because two distortion guns carry a trace of energy here too.
+        damage_amounts(detonation.dig("explosionParams", "damage", "DamageInfo"))&.transform_values { |amount| amount.round(3) }
+      end
+
+      private def damage_amounts(info)
+        return unless info.is_a?(Hash)
+
+        AMMO_DAMAGE_TYPES.transform_values { |attribute| info[attribute]&.to_f }.compact.presence
       end
 
       private def extract_ammo_penetration(ammo)
