@@ -3,15 +3,16 @@
 module ScData
   module Loader
     # The fittings the game itself ships on a hull the catalogue already has:
-    # what Wikelo's Emporium and PYAM hand out, and the referral Gladius. The
-    # export describes each as a ship of its own; what sets it apart from the
-    # ship it extends is the parts it comes with, so it is kept as a loadout of
-    # that ship which nobody owns.
+    # what Wikelo's Emporium, PYAM and Recco Battaglia hand out, what Teach's
+    # Ship Shop in Levski sells, and the referral Gladius. The export describes
+    # each as a ship of its own; what sets it apart from the ship it extends is
+    # the parts it comes with, so it is kept as a loadout of that ship which
+    # nobody owns.
     #
     # Runs after the modules load: a module slot is fitted with a `ModelModule`,
     # and those are linked to their slots there.
     class SystemLoadoutsLoader < ::ScData::Loader::BaseLoader
-      # Ships named after neither vendor that are still handed out as a fitting.
+      # Ships named after no vendor that are still handed out as a fitting.
       NAMES = {
         "aegs_gladius_dunlevy" => "Dunlevy"
       }.freeze
@@ -28,6 +29,9 @@ module ScData
         "stealth" => "Stealth",
         "military" => "Military"
       }.freeze
+
+      # Battaglia's rewards. "Alliance" alone is too common a word to match on.
+      ALLIANCE = /_btala\z/
 
       def all
         # One row serves every environment, so the one readers get by default
@@ -63,6 +67,8 @@ module ScData
 
       private def loadout_name(identifier, ship_name)
         return NAMES[identifier] if NAMES.key?(identifier)
+        return "Alliance" if identifier.match?(ALLIANCE)
+        return "Teach's Special" if ship_name.match?(/\bteach's special\b/i)
 
         if (special = ship_name[/\bwikelo\b.*/i])
           return special.casecmp?("wikelo") ? "Wikelo Special" : special.strip

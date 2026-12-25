@@ -113,6 +113,16 @@ module ScData
         assert_equal ["PYAM Exec Military", "PYAM Exec Stealth"], VehicleLoadout.system.pluck(:name).sort
       end
 
+      test "takes what Teach's sells and Battaglia rewards in Levski" do
+        special = {"hardpoint_cooler" => "cool_special"}
+        write_ship("aegs_gladius_teach", name: "Aegis Gladius Teach's Special", ports: special)
+        write_ship("aegs_gladius_btala", name: "Aegis Gladius Alliance", ports: special)
+
+        load_all
+
+        assert_equal ["Alliance", "Teach's Special"], VehicleLoadout.system.pluck(:name).sort
+      end
+
       test "leaves out NPC copies, unnamed variants, fittings that match the ship and ships of their own" do
         create(:model, sc_key: "aegs_gladius_exec", name: "Gladius Wikelo")
         special = {"hardpoint_cooler" => "cool_special"}
