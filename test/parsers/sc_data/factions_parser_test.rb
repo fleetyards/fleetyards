@@ -28,6 +28,8 @@ module ScData
           Foxwell_RepUI_Name=Foxwell Enforcement
           Foxwell_RepUI_Description=Private security.
           Foxwell_RepUI_Area=Stanton
+          Foxwell_RepUI_Founded=2542
+          Foxwell_RepUI_Leadership,P=Carey Sun, President
           Rep_Standing=Standing
           Rep_Security=Security
           Rep_Affinity=Affinity
@@ -60,6 +62,21 @@ module ScData
         assert_equal "Private security.", parsed[:description]
         assert_equal "Stanton", parsed[:area]
         assert parsed[:lawful]
+      end
+
+      test "#factions reads a property's own text where the record names another property's" do
+        faction(context: nil, founded: "@Foxwell_RepUI_Founded", leadership: "@Foxwell_RepUI_Founded")
+
+        parsed = @parser.factions.sole
+
+        assert_equal "2542", parsed[:founded]
+        assert_equal "Carey Sun, President", parsed[:leadership]
+      end
+
+      test "#factions keeps the text a record names where the property has none of its own" do
+        faction(context: nil, headquarters: "@Foxwell_RepUI_Area")
+
+        assert_equal "Stanton", @parser.factions.sole[:headquarters]
       end
 
       test "#factions skips a stub the export gives no name" do
@@ -150,11 +167,14 @@ module ScData
         assert_path_exists "#{@base_folder}/parsed/test/factions/factionreputation_lawful_foxwell.json"
       end
 
-      private def faction(context: CONTEXT_REF, display_name: "@Foxwell_RepUI_Name", logo: nil)
+      private def faction(context: CONTEXT_REF, display_name: "@Foxwell_RepUI_Name", logo: nil, founded: nil, leadership: nil, headquarters: nil)
+        stated = {entityFounded: founded, entityLeadership: leadership, entityHeadquarters: headquarters}.compact
+
         write("factions/factionreputation/factionreputation_lawful_foxwell", "FactionReputation", FACTION_REF, <<~XML,
           <propertiesBB>
             #{text_entry("entityDescription", "@Foxwell_RepUI_Description")}
             #{text_entry("entityArea", "@Foxwell_RepUI_Area")}
+            #{stated.map { |name, key| text_entry(name, key) }.join}
             <SReputationContextBBPropertyParams name="entityLawful">
               <dynamicProperty><SBBDynamicPropertyBool value="1" /></dynamicProperty>
             </SReputationContextBBPropertyParams>
