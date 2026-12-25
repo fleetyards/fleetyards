@@ -5044,7 +5044,9 @@
         "deletesOn": "Gelöscht"
       },
       "unlistedModel": {
-        "linkHint": "Welches Schiff im Katalog ist %{identifier}? Der Vorschlag stammt aus dem Export und kann falsch sein."
+        "linkHint": "Welches Schiff im Katalog ist %{identifier}? Der Vorschlag stammt aus dem Export und kann falsch sein.",
+        "loadoutHint": "Zu welchem Schiff gehört %{identifier} als Loadout, und wie heißt es dort? Es erscheint beim Schiff, sobald seine Teile aus den Live-Spieldateien geladen sind.",
+        "loadoutName": "Name des Loadouts"
       },
       "slug": "Slug",
       "inventories": {

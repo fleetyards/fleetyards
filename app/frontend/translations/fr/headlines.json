@@ -108,7 +108,8 @@
         },
         "unlistedModels": {
           "index": "Vaisseaux des fichiers de jeu sans modèle",
-          "link": "Lier à un vaisseau du catalogue"
+          "link": "Lier à un vaisseau du catalogue",
+          "loadout": "Garder comme équipement d'un vaisseau"
         },
         "manufacturers": {
           "index": "Fabricants",

@@ -612,6 +612,8 @@
         "noManufacturer": "Aucun constructeur ne correspond à cet identifiant",
         "alreadyExists": "%{name} est déjà dans le catalogue",
         "link": "Déjà dans le catalogue",
+        "loadout": "Équipement de…",
+        "markAsLoadout": "Enregistrer l'équipement",
         "markAsPaintSelected": "Marquer la sélection comme peintures",
         "ignoreSelected": "Ignorer la sélection"
       },

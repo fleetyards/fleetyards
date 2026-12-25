@@ -108,7 +108,8 @@
         },
         "unlistedModels": {
           "index": "Schiffe in den Spieldateien ohne Model",
-          "link": "Mit einem Schiff im Katalog verknüpfen"
+          "link": "Mit einem Schiff im Katalog verknüpfen",
+          "loadout": "Als Loadout eines Schiffs übernehmen"
         },
         "manufacturers": {
           "index": "Hersteller",

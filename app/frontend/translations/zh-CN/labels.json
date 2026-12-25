@@ -5041,7 +5041,9 @@
         "deletesOn": "删除"
       },
       "unlistedModel": {
-        "linkHint": "%{identifier} 对应目录中的哪艘飞船？建议来自导出数据，可能有误。"
+        "linkHint": "%{identifier} 对应目录中的哪艘飞船？建议来自导出数据，可能有误。",
+        "loadoutHint": "%{identifier} 是哪艘飞船的配装？名称是什么？从正式服游戏文件载入其部件后，它会显示在该飞船上。",
+        "loadoutName": "配装名称"
       },
       "slug": "Slug",
       "inventories": {

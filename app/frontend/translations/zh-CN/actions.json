@@ -612,6 +612,8 @@
         "noManufacturer": "此标识符无法解析出制造商",
         "alreadyExists": "%{name} 已在目录中",
         "link": "已在目录中",
+        "loadout": "属于某飞船的配装…",
+        "markAsLoadout": "保存配装",
         "markAsPaintSelected": "将所选标记为涂装",
         "ignoreSelected": "忽略所选"
       },

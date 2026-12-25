@@ -108,7 +108,8 @@
         },
         "unlistedModels": {
           "index": "游戏文件中没有对应条目的飞船",
-          "link": "关联到目录中的飞船"
+          "link": "关联到目录中的飞船",
+          "loadout": "保存为飞船的配装"
         },
         "manufacturers": {
           "index": "制造商",

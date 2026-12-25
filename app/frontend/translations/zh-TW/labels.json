@@ -5041,7 +5041,9 @@
         "deletesOn": "刪除於"
       },
       "unlistedModel": {
-        "linkHint": "%{identifier} 對應目錄中的哪艘飛船？建議來自匯出資料，可能有誤。"
+        "linkHint": "%{identifier} 對應目錄中的哪艘飛船？建議來自匯出資料，可能有誤。",
+        "loadoutHint": "%{identifier} 是哪艘飛船的裝配？名稱是什麼？從正式服遊戲檔案載入其部件後，它會顯示在該飛船上。",
+        "loadoutName": "裝配名稱"
       },
       "slug": "Slug",
       "inventories": {

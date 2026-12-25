@@ -108,7 +108,8 @@
         },
         "unlistedModels": {
           "index": "Naves en los archivos del juego sin modelo",
-          "link": "Vincular con una nave del catálogo"
+          "link": "Vincular con una nave del catálogo",
+          "loadout": "Guardar como equipamiento de una nave"
         },
         "manufacturers": {
           "index": "Fabricantes",

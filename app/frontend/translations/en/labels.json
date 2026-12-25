@@ -5058,7 +5058,9 @@
         "deletesOn": "Deleted"
       },
       "unlistedModel": {
-        "linkHint": "Which ship in the catalogue is %{identifier}? The suggestion comes from the export and may be wrong."
+        "linkHint": "Which ship in the catalogue is %{identifier}? The suggestion comes from the export and may be wrong.",
+        "loadoutHint": "Which ship is %{identifier} a loadout of, and what is it called there? It appears on the ship once its parts are loaded from the live game files.",
+        "loadoutName": "Name of the loadout"
       },
       "slug": "Slug",
       "inventories": {
