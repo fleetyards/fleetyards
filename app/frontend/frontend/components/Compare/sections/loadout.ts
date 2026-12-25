@@ -464,8 +464,8 @@ export const useLoadoutSections = (
           doorHealth(m) ? rounded(doorHealth(m), "integer") : undefined,
         visible: (all) => all.some((m) => doors(m).length > 0),
       },
-      penetration("component", t("labels.hull.componentDamage")),
-      penetration("fuse", t("labels.hull.fuseDamage")),
+      penetration("component", t("labels.hull.componentPenetration")),
+      penetration("fuse", t("labels.hull.fusePenetration")),
       {
         key: "fuse-slots",
         label: t("labels.hull.fuseSlots"),
