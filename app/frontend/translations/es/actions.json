@@ -705,6 +705,8 @@
         "makePrivate": "Hacer privado",
         "linkInstead": "Enlazar una configuración",
         "createOnFleetyards": "Crear un loadout en Fleetyards",
+        "customize": "Personalizar",
+        "backToStock": "Volver a las piezas de serie",
         "viewLoadout": "Ver equipamiento",
         "hideServicingAreas": "Ocultar zonas de servicio",
         "hideFigures": "Ocultar cifras",

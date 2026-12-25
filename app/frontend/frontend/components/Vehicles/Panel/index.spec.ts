@@ -389,6 +389,7 @@ describe("loadout marker", () => {
     modelId: "model-1",
     active: true,
     public: false,
+    system: false,
     kind: VehicleLoadoutKindEnum.FLEETYARDS,
     items: [],
     powerPresets: [],

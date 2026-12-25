@@ -35,6 +35,7 @@ Element.prototype.scrollTo = vi.fn();
 const hullSlots = ref<unknown[]>([]);
 const savedSlots = ref<unknown[]>([]);
 const loadoutProblems = ref<unknown[]>([]);
+const gameOnlyProblems = ref<unknown[]>([]);
 const componentOptions = ref<unknown[]>([]);
 const optionsStale = ref(false);
 let optionsParams: () => Record<string, unknown> = () => ({});
@@ -139,6 +140,11 @@ vi.mock("@/services/fyApi", async (importOriginal) => ({
   useModelLoadoutSlots: () => ({ data: hullSlots, ...resolved() }),
   useVehicleLoadoutSlots: () => ({ data: savedSlots, ...resolved() }),
   useVehicleLoadoutProblems: () => ({ data: loadoutProblems, ...resolved() }),
+  useModelSystemLoadoutSlots: () => ({ data: ref([]), ...resolved() }),
+  useModelSystemLoadoutProblems: () => ({
+    data: gameOnlyProblems,
+    ...resolved(),
+  }),
   useModelHardpoints: () => ({
     data: modelHardpoints,
     ...resolved(),
@@ -337,6 +343,7 @@ beforeEach(() => {
   hullSlots.value = [];
   savedSlots.value = [];
   loadoutProblems.value = [];
+  gameOnlyProblems.value = [];
   componentOptions.value = [];
   optionsStale.value = false;
   modelHardpoints.value = [];
@@ -1757,6 +1764,67 @@ describe("VehicleLoadoutModal component tabs", () => {
     await flushPromises();
 
     expect(optionsParams().ancestorIds).toEqual(["hull-nose"]);
+  });
+
+  describe("based on a loadout the game ships", () => {
+    const gun = "hardpoint_gun_nose/hardpoint_class_2";
+
+    const special = {
+      id: "s1",
+      name: "Wikelo War Special",
+      kind: "fleetyards",
+      system: true,
+      active: true,
+      public: true,
+      items: [
+        { slotPath: gun, itemType: "Component", itemId: "gun2" },
+        { slotPath: "hardpoint_locked", itemType: "Component", itemId: "x1" },
+      ],
+    };
+
+    it("saves a copy of the reader's own, without what only the game fits", async () => {
+      gameOnlyProblems.value = [
+        {
+          slotPath: "hardpoint_locked",
+          itemType: "Component",
+          itemId: "x1",
+          itemName: "Locked Part",
+          code: "slot_not_editable",
+        },
+      ];
+      const wrapper = await mountClosed(vehicle(), {
+        tab: "weapons",
+        basedOn: special,
+      });
+      await flushPromises();
+
+      expect(
+        wrapper.get("[data-test='vehicle-loadout-game-only']").text(),
+      ).toContain("Locked Part");
+
+      await save(wrapper);
+
+      expect(updateVehicleLoadout).not.toHaveBeenCalled();
+      expect(createVehicleLoadout).toHaveBeenCalledWith(
+        "v1",
+        expect.objectContaining({ name: "Wikelo War Special", public: false }),
+      );
+      expect(savedItems()).toEqual([
+        expect.objectContaining({ slotPath: gun, itemId: "gun2" }),
+      ]);
+    });
+
+    it("never opens the one the ship flies for editing", async () => {
+      const wrapper = await mountClosed(
+        vehicle([], { activeLoadout: special }),
+        { tab: "weapons" },
+      );
+      await flushPromises();
+      await save(wrapper);
+
+      expect(updateVehicleLoadout).not.toHaveBeenCalled();
+      expect(createVehicleLoadout).toHaveBeenCalled();
+    });
   });
 
   describe("with items a new build refuses", () => {

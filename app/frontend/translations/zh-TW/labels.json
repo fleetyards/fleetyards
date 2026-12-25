@@ -1494,6 +1494,8 @@
         "fleetyards": "Fleetyards 配裝",
         "namePlaceholder": "配置名稱...",
         "urlPlaceholder": "貼上 erkul.games 或 spviewer.eu 的配置網址...",
+        "system": "遊戲內建",
+        "deactivateHint": "點擊恢復原廠部件",
         "activateHint": "點擊將其設為目前配置",
         "activeHint": "這是目前配置",
         "kinds": {
@@ -5485,6 +5487,10 @@
         "comingSoon": "即將推出",
         "ownedModules": "你擁有的模組",
         "nothingFitted": "未裝配",
+        "gameOnly": {
+          "title": "僅遊戲本身可安裝",
+          "kept": "你的副本在這些位置保留飛船的原廠部件。"
+        },
         "refused": {
           "title": "遊戲更新後已不再適配",
           "removedOnSave": "儲存時會將這些從配置中移除。",

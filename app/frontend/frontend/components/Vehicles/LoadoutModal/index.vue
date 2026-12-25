@@ -79,6 +79,8 @@ import {
   HardpointSourceEnum,
   useModelHardpoints,
   useModelLoadoutSlots,
+  useModelSystemLoadoutProblems,
+  useModelSystemLoadoutSlots,
   useModelModules as useModelModulesQuery,
   type ModelLoadoutPreviewServicingArea,
 } from "@/services/fyApi";
@@ -90,6 +92,7 @@ import {
   type LoadoutDraft,
   useLoadoutDraftStore,
 } from "@/frontend/stores/loadoutDraft";
+import type { SystemLoadout } from "@/frontend/composables/useSystemLoadouts";
 import { useRedirectBackStore } from "@/shared/stores/redirectBack";
 
 type Props = {
@@ -105,6 +108,8 @@ type Props = {
   // active fleetyards loadout, or a new one.
   loadoutId?: string;
   newLoadout?: boolean;
+  // A fitting the game ships, to start a loadout of the reader's own from.
+  basedOn?: SystemLoadout;
 };
 
 const props = withDefaults(defineProps<Props>(), {
@@ -115,6 +120,7 @@ const props = withDefaults(defineProps<Props>(), {
   tab: undefined,
   loadoutId: undefined,
   newLoadout: false,
+  basedOn: undefined,
 });
 
 const { t } = useI18n();
@@ -153,7 +159,7 @@ const loadoutsData = target.loadouts;
 const loadoutsPending = target.loadoutsPending;
 
 const editedLoadout = computed(() => {
-  if (props.newLoadout) {
+  if (props.newLoadout || props.basedOn) {
     return undefined;
   }
 
@@ -164,7 +170,7 @@ const editedLoadout = computed(() => {
   }
 
   const active = target.activeLoadout.value;
-  if (active?.kind === VehicleLoadoutKindEnum.FLEETYARDS) {
+  if (active?.kind === VehicleLoadoutKindEnum.FLEETYARDS && !active.system) {
     return active;
   }
 
@@ -177,12 +183,33 @@ const editedLoadout = computed(() => {
 
 // Until the list is in, a save could not tell an edit from a new loadout.
 const loadoutPending = computed(
-  () => props.editable && !props.newLoadout && loadoutsPending.value,
+  () =>
+    props.editable &&
+    !props.newLoadout &&
+    !props.basedOn &&
+    loadoutsPending.value,
 );
 
 // The modules the ship comes with, by slot, once its module list is in: a
 // slot the loadout fits nothing in holds its stock module, as the ship does.
 const stockModuleSlots = ref<Record<string, string>>({});
+
+// What only the game can fit is left out of a copy from the start, so the copy
+// on screen is the one a save writes.
+const { data: gameOnlyProblems, isLoading: gameOnlyLoading } =
+  useModelSystemLoadoutProblems(
+    () => target.model.value?.slug ?? "",
+    () => props.basedOn?.id ?? "",
+    { query: { enabled: () => !!props.basedOn && !!target.model.value } },
+  );
+
+const gameOnlyParts = computed(() => gameOnlyProblems.value ?? []);
+
+const copiedItems = () => {
+  const left = new Set(gameOnlyParts.value.map((part) => part.slotPath));
+
+  return props.basedOn?.items.filter((item) => !left.has(item.slotPath));
+};
 
 const savedValues = (): LoadoutValues => {
   const { modules, components, crafted } = props.draft
@@ -191,10 +218,14 @@ const savedValues = (): LoadoutValues => {
         components: props.draft.fittedComponents,
         crafted: props.draft.craftedComponents,
       }
-    : loadoutValues(editedLoadout.value?.items);
+    : loadoutValues(editedLoadout.value?.items ?? copiedItems());
 
   return {
-    loadoutName: editedLoadout.value?.name ?? "",
+    loadoutName:
+      editedLoadout.value?.name ??
+      props.draft?.name ??
+      props.basedOn?.name ??
+      "",
     // A new loadout starts private, as the server makes it, and the ship's
     // default when it has none yet.
     loadoutPublic: editedLoadout.value?.public ?? false,
@@ -247,6 +278,7 @@ watch(
     () => props.vehicle,
     () => props.model,
     () => editedLoadout.value?.updatedAt,
+    gameOnlyParts,
   ],
   () => {
     if (changed.value) {
@@ -262,6 +294,8 @@ const [fittedModules] = defineField("fittedModules");
 const [fittedComponents] = defineField("fittedComponents");
 
 const [craftedComponents] = defineField("craftedComponents");
+
+const [loadoutName] = defineField("loadoutName");
 
 const [loadoutPublic] = defineField("loadoutPublic");
 
@@ -352,6 +386,13 @@ const savedSlots = target.savedSlots(() => editedLoadout.value?.id);
 
 watch(hullSlots, (slots) => fitting.learn(slots), { immediate: true });
 watch(savedSlots, (slots) => fitting.learn(slots), { immediate: true });
+
+const { data: basedOnSlots, isLoading: basedOnLoading } =
+  useModelSystemLoadoutSlots(modelSlug, () => props.basedOn?.id ?? "", {
+    query: { enabled: () => !!props.basedOn && !!modelSlug.value },
+  });
+
+watch(basedOnSlots, (slots) => fitting.learn(slots), { immediate: true });
 watch(
   modulesData,
   (data) =>
@@ -364,6 +405,8 @@ watch(
 const initialising = computed(
   () =>
     loadoutPending.value ||
+    basedOnLoading.value ||
+    gameOnlyLoading.value ||
     (flightReady.value &&
       (hullSlotsAsyncStatus.isPending.value ||
         modulesAsyncStatus.isPending.value)),
@@ -1571,6 +1614,7 @@ const signInToSave = () => {
   if (!model.value) return;
 
   loadoutDraftStore.keep(model.value.slug, {
+    name: loadoutName.value,
     fittedModules: { ...(fittedModules.value ?? {}) },
     fittedComponents: { ...(fittedComponents.value ?? {}) },
     craftedComponents: { ...(craftedComponents.value ?? {}) },
@@ -1805,6 +1849,22 @@ const onSaveAsNew = handleSubmit((values) => save(values, true));
           <ul class="vehicle-loadout__refused">
             <li v-for="problem in refusedItems" :key="problem.slotPath">
               {{ loadoutProblems.describe(problem) }}
+            </li>
+          </ul>
+        </Alert>
+
+        <Alert
+          v-if="gameOnlyParts.length"
+          class="vehicle-loadout__refused-alert"
+          :variant="AlertVariantsEnum.INFO"
+          :size="AlertSizesEnum.COMPACT"
+          :title="t('labels.vehicleLoadout.gameOnly.title')"
+          data-test="vehicle-loadout-game-only"
+        >
+          <p>{{ t("labels.vehicleLoadout.gameOnly.kept") }}</p>
+          <ul class="vehicle-loadout__refused">
+            <li v-for="part in gameOnlyParts" :key="part.slotPath">
+              {{ loadoutProblems.place(part) }}
             </li>
           </ul>
         </Alert>
@@ -2087,7 +2147,7 @@ const onSaveAsNew = handleSubmit((values) => save(values, true));
     <template v-else-if="editable" #footer>
       <CartAddLoadout v-if="!linking" :items="cartItems" in-modal />
       <Btn
-        v-if="flightReady && !editedLoadout && !createdLoadout"
+        v-if="flightReady && !editedLoadout && !createdLoadout && !basedOn"
         :variant="BtnVariantsEnum.GHOST"
         class="vehicle-loadout__mode"
         data-test="vehicle-loadout-mode"
