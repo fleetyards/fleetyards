@@ -163,7 +163,7 @@ const savePowerPresets = async (powerPresets: PowerPreset[]) => {
 
 providePowerPresets({
   presets: () => loadout.value?.powerPresets,
-  editable: isOwner,
+  editable: () => isOwner.value && !loadout.value?.system,
   saving: () => presetsMutation.isPending.value,
   save: savePowerPresets,
 });
@@ -315,7 +315,9 @@ const edit = () => {
 
   openLoadoutModal(ownVehicle.value, {
     editable: true,
-    loadoutId: loadoutId.value,
+    ...(loadout.value?.system
+      ? { basedOn: loadout.value }
+      : { loadoutId: loadoutId.value }),
     tab: VehicleLoadoutTabsEnum.MODULES,
   });
 };
@@ -389,7 +391,11 @@ const edit = () => {
                 @click="edit"
               >
                 <i class="fa-duotone fa-screwdriver-wrench" />
-                {{ t("actions.vehicleLoadout.editLoadout") }}
+                {{
+                  loadout.system
+                    ? t("actions.vehicleLoadout.customize")
+                    : t("actions.vehicleLoadout.editLoadout")
+                }}
               </Btn>
             </Teleport>
 

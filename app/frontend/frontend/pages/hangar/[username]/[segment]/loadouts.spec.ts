@@ -5,52 +5,59 @@ import { describe, expect, it, vi } from "vitest";
 import { ModelProductionStatusEnum, type Vehicle } from "@/services/fyApi";
 import Component from "./loadouts.vue";
 
-const { updateLoadout, loadouts, mutation, openLoadoutModal } = vi.hoisted(
-  () => ({
-    openLoadoutModal: vi.fn(),
-    mutation:
-      (mutateAsync = vi.fn(() => Promise.resolve())) =>
-      () => ({
-        mutateAsync,
-        isPending: ref(false),
-      }),
-    updateLoadout: vi.fn(() => Promise.resolve()),
-    loadouts: [
-      {
-        id: "l1",
-        name: "Hauler",
-        kind: "fleetyards",
-        active: true,
-        public: false,
-        items: [],
-        createdAt: "2026-10-01T00:00:00Z",
-        updatedAt: "2026-10-01T00:00:00Z",
-      },
-      {
-        id: "l2",
-        name: "Brawler",
-        kind: "fleetyards",
-        active: false,
-        public: true,
-        items: [],
-        createdAt: "2026-10-01T00:00:00Z",
-        updatedAt: "2026-10-01T00:00:00Z",
-      },
-      {
-        id: "l3",
-        name: "Erkul build",
-        kind: "link",
-        url: "https://www.erkul.games/loadout/abc",
-        urlSource: "erkul",
-        active: false,
-        public: false,
-        items: [],
-        createdAt: "2026-10-01T00:00:00Z",
-        updatedAt: "2026-10-01T00:00:00Z",
-      },
-    ],
-  }),
-);
+const {
+  updateLoadout,
+  activateLoadout,
+  deactivateLoadout,
+  loadouts,
+  mutation,
+  openLoadoutModal,
+} = vi.hoisted(() => ({
+  activateLoadout: vi.fn(() => Promise.resolve()),
+  deactivateLoadout: vi.fn(() => Promise.resolve()),
+  openLoadoutModal: vi.fn(),
+  mutation:
+    (mutateAsync = vi.fn(() => Promise.resolve())) =>
+    () => ({
+      mutateAsync,
+      isPending: ref(false),
+    }),
+  updateLoadout: vi.fn(() => Promise.resolve()),
+  loadouts: [
+    {
+      id: "l1",
+      name: "Hauler",
+      kind: "fleetyards",
+      active: true,
+      public: false,
+      items: [],
+      createdAt: "2026-10-01T00:00:00Z",
+      updatedAt: "2026-10-01T00:00:00Z",
+    },
+    {
+      id: "l2",
+      name: "Brawler",
+      kind: "fleetyards",
+      active: false,
+      public: true,
+      items: [],
+      createdAt: "2026-10-01T00:00:00Z",
+      updatedAt: "2026-10-01T00:00:00Z",
+    },
+    {
+      id: "l3",
+      name: "Erkul build",
+      kind: "link",
+      url: "https://www.erkul.games/loadout/abc",
+      urlSource: "erkul",
+      active: false,
+      public: false,
+      items: [],
+      createdAt: "2026-10-01T00:00:00Z",
+      updatedAt: "2026-10-01T00:00:00Z",
+    },
+  ],
+}));
 
 vi.mock("@/services/fyApi", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
@@ -58,7 +65,22 @@ vi.mock("@/services/fyApi", async (importOriginal) => ({
   useCreateVehicleLoadout: mutation(),
   useUpdateVehicleLoadout: mutation(updateLoadout),
   useDestroyVehicleLoadout: mutation(),
-  useActivateVehicleLoadout: mutation(),
+  useActivateVehicleLoadout: mutation(activateLoadout),
+  useDeactivateVehicleLoadout: mutation(deactivateLoadout),
+  useModelSystemLoadouts: () => ({
+    data: ref([
+      {
+        id: "s1",
+        name: "Wikelo Sneak Special",
+        kind: "fleetyards",
+        system: true,
+        active: false,
+        public: true,
+        items: [],
+      },
+    ]),
+    isLoading: ref(false),
+  }),
 }));
 
 // The desktop row, whose actions sit in the row rather than a menu.
@@ -220,5 +242,45 @@ describe("HangarVehicleLoadoutsPage", () => {
         }[]
       ).find(({ id }) => id === "l1")?.public,
     ).toBe(true);
+  });
+
+  it("lists what the game ships apart, to fly or to start from but not to edit", async () => {
+    const wrapper = await mountWithDefaults(Component, { props: { vehicle } });
+
+    const system = wrapper.get("[data-test='loadouts-system']");
+    expect(system.text()).toContain("Wikelo Sneak Special");
+    expect(system.find("[data-test='loadout-edit-s1']").exists()).toBe(false);
+    expect(system.find("[data-test='destroy']").exists()).toBe(false);
+
+    await system.get("[data-test='loadout-activate-s1']").trigger("click");
+    expect(activateLoadout).toHaveBeenCalledWith({ vehicleId: "v1", id: "s1" });
+
+    await system.get("[data-test='loadout-customize-s1']").trigger("click");
+    expect(openLoadoutModal).toHaveBeenLastCalledWith(
+      vehicle,
+      expect.objectContaining({
+        basedOn: expect.objectContaining({ id: "s1" }),
+      }),
+    );
+  });
+
+  it("keeps one the game dropped while the ship flies it, with a way back to stock", async () => {
+    const wrapper = await mountWithDefaults(Component, {
+      props: {
+        vehicle: {
+          ...vehicle,
+          activeLoadout: { id: "s0", name: "Old Special", system: true },
+        } as unknown as Vehicle,
+      },
+    });
+
+    expect(wrapper.find("[data-test='loadout-active-s0']").exists()).toBe(true);
+    await wrapper
+      .get("[data-test='loadout-back-to-stock-s0']")
+      .trigger("click");
+    expect(deactivateLoadout).toHaveBeenCalledWith({
+      vehicleId: "v1",
+      id: "s0",
+    });
   });
 });
