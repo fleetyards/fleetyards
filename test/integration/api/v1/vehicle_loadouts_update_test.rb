@@ -33,6 +33,10 @@ class Api::V1::VehicleLoadoutsUpdateTest < ActionDispatch::IntegrationTest
         schema ::Shared::V1::Schemas::StandardError
       end
 
+      response(403, "forbidden") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
+
       response(404, "not found") do
         schema ::Shared::V1::Schemas::StandardError
       end
@@ -209,5 +213,13 @@ class Api::V1::VehicleLoadoutsUpdateTest < ActionDispatch::IntegrationTest
 
     assert_response :bad_request
     assert loadout.reload.kind_fleetyards?
+  end
+
+  test "PUT /vehicles/:vehicle_id/loadouts/:id returns 403 for a system loadout" do
+    loadout = create(:vehicle_loadout, :system, model: @vehicle.model, name: "Wikelo Special")
+    sign_in @user
+
+    assert_api_response :put, 403, path_params: {vehicle_id: @vehicle.id, id: loadout.id}, body: {name: "Mine"}
+    assert_equal "Wikelo Special", loadout.reload.name
   end
 end

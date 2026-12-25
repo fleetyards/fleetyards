@@ -38,7 +38,10 @@ class SystemLoadoutTest < ActiveSupport::TestCase
   test "is nobody's to read as theirs or to manage" do
     user = @vehicle.user
 
-    assert_not VehicleLoadoutPolicy.new(@loadout, user:).apply(:manage?)
+    policy = VehicleLoadoutPolicy.new(@loadout, user:)
+    assert_not policy.apply(:update?)
+    assert_not policy.apply(:destroy?)
+    assert policy.apply(policy.resolve_rule(:activate?))
     assert_empty user.vehicle_loadouts
     assert_empty @vehicle.loadouts
   end
@@ -55,5 +58,22 @@ class SystemLoadoutTest < ActiveSupport::TestCase
     @vehicle.user.destroy!
 
     assert VehicleLoadout.exists?(@loadout.id)
+  end
+
+  test "a ship can fly the ones on offer, and one it flies that the game dropped" do
+    dropped = create(:vehicle_loadout, :system, model: @vehicle.model, name: "Dropped", sc_version: nil)
+
+    assert_equal [@loadout], @vehicle.flyable_loadouts.to_a
+
+    @vehicle.update!(active_loadout: dropped)
+
+    assert_equal [@loadout, dropped].to_set, @vehicle.flyable_loadouts.to_set
+  end
+
+  test "says only of the ship asked about that it is flown" do
+    @vehicle.update!(active_loadout: @loadout)
+
+    assert @loadout.flown?(@vehicle)
+    assert_not @loadout.flown?
   end
 end

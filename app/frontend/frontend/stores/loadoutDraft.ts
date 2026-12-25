@@ -7,6 +7,7 @@ import type { FittingKnowledge } from "@/frontend/composables/useComponentFittin
 const KEPT_FOR_MS = 24 * 60 * 60 * 1000;
 
 export type LoadoutDraft = {
+  name?: string;
   fittedModules: Record<string, string>;
   fittedComponents: Record<string, string>;
   craftedComponents: Record<string, CraftedPart>;

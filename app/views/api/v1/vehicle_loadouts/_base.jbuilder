@@ -3,9 +3,10 @@
 json.id vehicle_loadout.id
 json.name vehicle_loadout.name
 json.model_id vehicle_loadout.model_id
-json.active local_assigns[:vehicle] ? vehicle.active_loadout_id == vehicle_loadout.id : vehicle_loadout.flying_vehicles.any?
+json.active vehicle_loadout.flown?(local_assigns[:vehicle])
 json.public vehicle_loadout.public
 json.kind vehicle_loadout.kind
+json.system vehicle_loadout.system?
 # Left out rather than null on a fleetyards loadout, which links nowhere.
 json.url vehicle_loadout.url if vehicle_loadout.url.present?
 json.url_source vehicle_loadout.url_source if vehicle_loadout.url_source.present?

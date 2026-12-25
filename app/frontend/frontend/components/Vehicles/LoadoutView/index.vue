@@ -361,7 +361,9 @@ const edit = () => {
   comlink.emit("close-modal");
   openLoadoutModal(props.vehicle as Vehicle, {
     editable: true,
-    loadoutId: props.loadout?.id,
+    ...(props.loadout?.system
+      ? { basedOn: props.loadout }
+      : { loadoutId: props.loadout?.id }),
     tab: VehicleLoadoutTabsEnum.MODULES,
   });
 };
@@ -573,7 +575,11 @@ const edit = () => {
         @click="edit"
       >
         <i class="fa-duotone fa-screwdriver-wrench" />
-        {{ t("actions.vehicleLoadout.editLoadout") }}
+        {{
+          loadout?.system
+            ? t("actions.vehicleLoadout.customize")
+            : t("actions.vehicleLoadout.editLoadout")
+        }}
       </Btn>
       <Btn
         v-if="editable && loadoutPage"

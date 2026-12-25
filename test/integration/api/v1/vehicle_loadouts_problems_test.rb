@@ -88,4 +88,15 @@ class Api::V1::VehicleLoadoutsProblemsTest < ActionDispatch::IntegrationTest
 
     assert_api_response :get, 404, path_params: {vehicle_id: @vehicle.id, id: @loadout.id}
   end
+
+  test "GET /vehicles/:vehicle_id/loadouts/:id/problems has none for what the game fits" do
+    part = create(:component, name: "Game Only")
+    loadout = create(:vehicle_loadout, :system, model: @vehicle.model,
+      item_list: [{slot_path: "hardpoint_gone", item_type: "Component", item_id: part.id}])
+    sign_in @user
+
+    assert_api_response :get, 200, path_params: {vehicle_id: @vehicle.id, id: loadout.id} do
+      assert_empty parsed_body
+    end
+  end
 end

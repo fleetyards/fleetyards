@@ -53,6 +53,7 @@ fr:
     vehicle_loadout:
       activate: "La configuration n'a pas pu être activée."
       create: Loadout could not be created.
+      deactivate: "La configuration n'a pas pu être désactivée."
       destroy: Loadout could not be removed.
       update: Loadout could not be updated.
     vehicle_log_entry:

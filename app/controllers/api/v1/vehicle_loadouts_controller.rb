@@ -17,7 +17,7 @@ module Api
         except: %i[index show slots problems]
 
       before_action :set_vehicle
-      before_action :set_vehicle_loadout, only: %i[show update destroy activate slots problems]
+      before_action :set_vehicle_loadout, only: %i[show update destroy activate deactivate slots problems]
 
       def index
         authorize! with: VehicleLoadoutPolicy
@@ -40,12 +40,22 @@ module Api
           status: :bad_request
       end
 
+      # Back to the parts the ship comes with. Asked for a loadout it does not
+      # fly, the ship keeps the one it does.
+      def deactivate
+        return unless @vehicle_loadout.flown?(@vehicle)
+        return if @vehicle.update(active_loadout: nil)
+
+        render json: ValidationError.new("vehicle_loadout.deactivate", errors: @vehicle.errors),
+          status: :bad_request
+      end
+
       private def set_vehicle
         @vehicle = current_resource_owner.vehicles.find_by_id_or_serial!(params[:vehicle_id])
       end
 
       private def set_vehicle_loadout
-        @vehicle_loadout = @vehicle.loadouts.find(params[:id])
+        @vehicle_loadout = @vehicle.flyable_loadouts.find(params[:id])
         authorize! @vehicle_loadout
       end
     end

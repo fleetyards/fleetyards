@@ -1494,6 +1494,8 @@
         "fleetyards": "Fleetyards loadout",
         "namePlaceholder": "Loadout name...",
         "urlPlaceholder": "Paste erkul.games or spviewer.eu loadout URL...",
+        "system": "Provided by the game",
+        "deactivateHint": "Click to go back to the stock parts",
         "activateHint": "Click to make this the active loadout",
         "activeHint": "This is the active loadout",
         "kinds": {
@@ -5502,6 +5504,10 @@
         "comingSoon": "Coming soon",
         "ownedModules": "Modules you own",
         "nothingFitted": "Nothing fitted",
+        "gameOnly": {
+          "title": "Only the game can fit these",
+          "kept": "Your copy keeps the ship's own parts there."
+        },
         "refused": {
           "title": "No longer fits since a game update",
           "removedOnSave": "Saving takes these out of the loadout.",

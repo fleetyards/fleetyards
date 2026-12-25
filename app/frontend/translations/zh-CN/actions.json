@@ -705,6 +705,8 @@
         "makePrivate": "设为私密",
         "linkInstead": "改为链接配置",
         "createOnFleetyards": "在 Fleetyards 上创建配置",
+        "customize": "自定义",
+        "backToStock": "恢复原厂部件",
         "viewLoadout": "查看配置",
         "hideServicingAreas": "隐藏服务区域",
         "hideFigures": "隐藏数值",

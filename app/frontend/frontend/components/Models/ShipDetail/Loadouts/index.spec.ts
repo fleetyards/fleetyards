@@ -37,6 +37,10 @@ vi.mock("@/frontend/stores/loadoutDraft", async (importOriginal) => ({
 vi.mock("@/services/fyApi", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   useLoadouts: () => ({ data: ref(loadouts.value), isPending: ref(false) }),
+  useModelSystemLoadouts: () => ({
+    data: ref([{ id: "s1", name: "Teach's Special", system: true, items: [] }]),
+    isLoading: ref(false),
+  }),
 }));
 
 vi.mock("@/shared/composables/useComlink", () => ({
@@ -157,5 +161,26 @@ describe("ShipDetailLoadouts", () => {
     expect(takeDraft).toHaveBeenCalledWith("retaliator");
     expect(openedProps()).toMatchObject({ draft, newLoadout: true });
     wrapper.unmount();
+  });
+
+  it("starts a loadout from one the game ships, signed in or not", async () => {
+    signedIn.value = false;
+    const wrapper = await mountWithDefaults(Component, {
+      props: { model: model() },
+    });
+    await openMenu(wrapper);
+
+    menuItem("ship-detail-system-loadout-s1")?.click();
+
+    expect(comlinkEmit).toHaveBeenLastCalledWith(
+      "open-modal",
+      expect.objectContaining({
+        props: expect.objectContaining({
+          loadoutId: undefined,
+          basedOn: expect.objectContaining({ id: "s1", system: true }),
+        }),
+      }),
+    );
+    signedIn.value = true;
   });
 });

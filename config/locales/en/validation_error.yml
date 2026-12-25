@@ -60,6 +60,7 @@ en:
     vehicle_loadout:
       activate: "Loadout could not be activated."
       create: Loadout could not be created.
+      deactivate: "Loadout could not be deactivated."
       destroy: Loadout could not be removed.
       update: Loadout could not be updated.
     vehicle_log_entry:

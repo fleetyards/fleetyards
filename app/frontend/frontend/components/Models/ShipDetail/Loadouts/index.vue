@@ -16,6 +16,10 @@ import {
 } from "@/services/fyApi";
 import { useI18n } from "@/shared/composables/useI18n";
 import { useComlink } from "@/shared/composables/useComlink";
+import {
+  type SystemLoadout,
+  useSystemLoadouts,
+} from "@/frontend/composables/useSystemLoadouts";
 import { useSessionStore } from "@/frontend/stores/session";
 import {
   type LoadoutDraft,
@@ -62,8 +66,14 @@ const linkedLoadouts = computed(() =>
   ),
 );
 
+const { systemLoadouts } = useSystemLoadouts(() => props.model);
+
 const openEditor = (
-  options: { loadoutId?: string; draft?: LoadoutDraft } = {},
+  options: {
+    loadoutId?: string;
+    draft?: LoadoutDraft;
+    basedOn?: SystemLoadout;
+  } = {},
 ) => {
   comlink.emit("open-modal", {
     component: () =>
@@ -75,6 +85,7 @@ const openEditor = (
       loadoutId: options.loadoutId,
       newLoadout: !options.loadoutId,
       draft: options.draft,
+      basedOn: options.basedOn,
     },
   });
 };
@@ -131,5 +142,28 @@ watch(
       <i class="fa-light fa-link" />
       <span>{{ loadout.name }}</span>
     </Btn>
+    <template v-if="systemLoadouts.length">
+      <span class="ship-detail-loadouts__group" role="presentation">
+        {{ t("labels.loadout.system") }}
+      </span>
+      <Btn
+        v-for="loadout in systemLoadouts"
+        :key="loadout.id"
+        :data-test="`ship-detail-system-loadout-${loadout.id}`"
+        @click="openEditor({ basedOn: loadout })"
+      >
+        <i class="fa-light fa-award" />
+        <span>{{ loadout.name }}</span>
+      </Btn>
+    </template>
   </BtnDropdown>
 </template>
+
+<style lang="scss" scoped>
+.ship-detail-loadouts__group {
+  display: block;
+  padding: 10px 14px 4px;
+  color: var(--color-text-dim);
+  font-size: 0.75rem;
+}
+</style>

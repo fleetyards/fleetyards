@@ -67,4 +67,16 @@ class Api::V1::VehicleLoadoutsShowTest < ActionDispatch::IntegrationTest
       path_params: {vehicle_id: @vehicle.id, id: loadout.id},
       headers: oauth_headers_for(@user, scopes: ["hangar", "hangar:read"])
   end
+
+  test "GET /vehicles/:vehicle_id/loadouts/:id still shows a dropped system loadout to the ship flying it" do
+    user = create(:user)
+    vehicle = create(:vehicle, user:, model: create(:model, production_status: "flight-ready"))
+    loadout = create(:vehicle_loadout, :system, model: vehicle.model, sc_version: nil)
+    vehicle.update!(active_loadout: loadout)
+    sign_in user
+
+    assert_api_response :get, 200, path_params: {vehicle_id: vehicle.id, id: loadout.id} do
+      assert_equal true, parsed_body["system"]
+    end
+  end
 end

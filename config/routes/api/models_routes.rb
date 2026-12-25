@@ -32,6 +32,12 @@ resources :models, param: :slug, only: %i[index show] do
     get :fleetchart_image, path: "fleetchart-image"
     get :owners, to: "model_owners#index"
   end
+  resources :system_loadouts, path: "system-loadouts", only: %i[index] do
+    member do
+      get :slots
+      get :problems
+    end
+  end
 end
 
 resources :model_paints, path: "model-paints", only: %i[index]

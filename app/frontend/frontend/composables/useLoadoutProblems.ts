@@ -49,11 +49,14 @@ export const useLoadoutProblems = (
   const reason = (problem: LoadoutItemProblem) =>
     t(`labels.vehicleLoadout.refused.reasons.${problem.code}`);
 
-  const describe = (problem: LoadoutItemProblem) =>
+  const place = (problem: LoadoutItemProblem) =>
     `${problem.itemName || t("labels.loadoutPicker.emptySocket")} (${problem.slotPath
       .split("/")
       .map(slotName)
-      .join(" › ")}): ${reason(problem)}`;
+      .join(" › ")})`;
+
+  const describe = (problem: LoadoutItemProblem) =>
+    `${place(problem)}: ${reason(problem)}`;
 
   const markSocket = (
     socket: LoadoutSocketSlot,
@@ -88,5 +91,12 @@ export const useLoadoutProblems = (
     }));
   };
 
-  return { problems, reason, describe, markRefused, loading: isLoading };
+  return {
+    problems,
+    reason,
+    place,
+    describe,
+    markRefused,
+    loading: isLoading,
+  };
 };

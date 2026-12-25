@@ -1494,6 +1494,8 @@
         "fleetyards": "Fleetyards 配装",
         "namePlaceholder": "配置名称...",
         "urlPlaceholder": "粘贴 erkul.games 或 spviewer.eu 的配置链接...",
+        "system": "游戏自带",
+        "deactivateHint": "点击恢复原厂部件",
         "activateHint": "点击将其设为当前配置",
         "activeHint": "这是当前配置",
         "kinds": {
@@ -5485,6 +5487,10 @@
         "comingSoon": "即将推出",
         "ownedModules": "你拥有的模块",
         "nothingFitted": "未装配",
+        "gameOnly": {
+          "title": "仅游戏本身可安装",
+          "kept": "你的副本在这些位置保留飞船的原厂部件。"
+        },
         "refused": {
           "title": "游戏更新后已不再适配",
           "removedOnSave": "保存时会将这些从配置中移除。",

@@ -1494,6 +1494,8 @@
         "fleetyards": "Configuración de Fleetyards",
         "namePlaceholder": "Nombre de la configuración...",
         "urlPlaceholder": "Pega la URL de una configuración de erkul.games o spviewer.eu...",
+        "system": "Incluidos en el juego",
+        "deactivateHint": "Haz clic para volver a las piezas de serie",
         "activateHint": "Haz clic para convertirlo en el loadout activo",
         "activeHint": "Este es el loadout activo",
         "kinds": {
@@ -5488,6 +5490,10 @@
         "comingSoon": "Próximamente",
         "ownedModules": "Tus módulos",
         "nothingFitted": "Nada equipado",
+        "gameOnly": {
+          "title": "Solo el juego puede montar esto",
+          "kept": "Tu copia conserva ahí las piezas de serie de la nave."
+        },
         "refused": {
           "title": "Ya no encaja desde una actualización del juego",
           "removedOnSave": "Al guardar se quitan del loadout.",

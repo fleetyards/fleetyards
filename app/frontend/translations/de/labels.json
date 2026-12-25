@@ -1494,6 +1494,8 @@
         "fleetyards": "Fleetyards-Loadout",
         "namePlaceholder": "Loadout-Name...",
         "urlPlaceholder": "Loadout-URL von erkul.games oder spviewer.eu einfügen...",
+        "system": "Vom Spiel vorgegeben",
+        "deactivateHint": "Klicken, um zur Serienausstattung zurückzukehren",
         "activateHint": "Klicken, um dies zum aktiven Loadout zu machen",
         "activeHint": "Dies ist das aktive Loadout",
         "kinds": {
@@ -5488,6 +5490,10 @@
         "comingSoon": "Demnächst verfügbar",
         "ownedModules": "Deine Module",
         "nothingFitted": "Nichts ausgerüstet",
+        "gameOnly": {
+          "title": "Das kann nur das Spiel einbauen",
+          "kept": "Deine Kopie behält dort die Serienteile des Schiffs."
+        },
         "refused": {
           "title": "Passt seit einem Spielupdate nicht mehr",
           "removedOnSave": "Beim Speichern wird das aus dem Loadout entfernt.",
