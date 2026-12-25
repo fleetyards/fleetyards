@@ -272,6 +272,9 @@ const changed = computed(() =>
  *
  * A pending choice wins over the refresh, or a background refetch of the hangar
  * would discard what you had just picked and not yet saved.
+ *
+ * Forced, because a plain reset merges: a slot the new values no longer hold
+ * would keep its old part, and a save would send it.
  */
 watch(
   [
@@ -285,7 +288,7 @@ watch(
       return;
     }
 
-    resetForm({ values: savedValues() });
+    resetForm({ values: savedValues() }, { force: true });
   },
 );
 
@@ -354,7 +357,7 @@ watch(
   modules,
   (list) => {
     stockModuleSlots.value = stockModuleValues(list);
-    if (!changed.value) resetForm({ values: savedValues() });
+    if (!changed.value) resetForm({ values: savedValues() }, { force: true });
   },
   { immediate: true },
 );

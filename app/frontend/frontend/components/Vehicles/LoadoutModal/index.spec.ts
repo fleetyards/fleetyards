@@ -1814,6 +1814,30 @@ describe("VehicleLoadoutModal component tabs", () => {
       ]);
     });
 
+    it("leaves them out too when they are known only after opening", async () => {
+      const wrapper = await mountClosed(vehicle(), {
+        tab: "weapons",
+        basedOn: special,
+      });
+      await flushPromises();
+
+      gameOnlyProblems.value = [
+        {
+          slotPath: gun,
+          itemType: "Component",
+          itemId: "gun2",
+          itemName: "Locked Part",
+          code: "slot_not_editable",
+        },
+      ];
+      await flushPromises();
+      await save(wrapper);
+
+      expect(savedItems()).not.toContainEqual(
+        expect.objectContaining({ itemId: "gun2" }),
+      );
+    });
+
     it("never opens the one the ship flies for editing", async () => {
       const wrapper = await mountClosed(
         vehicle([], { activeLoadout: special }),
