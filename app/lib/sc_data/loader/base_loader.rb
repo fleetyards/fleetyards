@@ -19,7 +19,8 @@ module ScData
       # body is still being evaluated would be a circular load.
       #
       # Order matters -- items resolve their manufacturer, models resolve the
-      # components a loadout names, modules hang off models, and a blueprint
+      # components a loadout names, modules hang off models, a system
+      # loadout fits both to a ship, and a blueprint
       # resolves against all three of the catalogues a recipe can make or
       # consume. Missions link to the places they take place at, so locations
       # load before them.
@@ -29,6 +30,7 @@ module ScData
           ::ScData::Loader::ItemsLoader,
           ::ScData::Loader::ModelsLoader,
           ::ScData::Loader::ModelModulesLoader,
+          ::ScData::Loader::SystemLoadoutsLoader,
           ::ScData::Loader::CommoditiesLoader,
           ::ScData::Loader::EquipmentLoader,
           ::ScData::Loader::BlueprintsLoader,

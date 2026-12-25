@@ -386,6 +386,7 @@
             "items": "Gegenstände",
             "models": "Schiffe",
             "model_modules": "Schiffsmodule",
+            "system_loadouts": "System-Loadouts",
             "commodities": "Waren",
             "equipment": "Ausrüstung",
             "blueprints": "Baupläne",

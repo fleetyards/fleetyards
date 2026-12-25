@@ -386,6 +386,7 @@
             "items": "Objetos",
             "models": "Naves",
             "model_modules": "Módulos de nave",
+            "system_loadouts": "Configuraciones del sistema",
             "commodities": "Mercancías",
             "equipment": "Equipamiento",
             "blueprints": "Planos",

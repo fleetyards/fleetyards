@@ -9,7 +9,7 @@ module Imports
   class Progress
     STEPS = %w[
       fetch_tree
-      manufacturers items models model_modules commodities
+      manufacturers items models model_modules system_loadouts commodities
       equipment blueprints locations game_missions factions mining
       ship_views item_views character_bodies character_assets loading_screens
     ].freeze

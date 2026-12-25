@@ -386,6 +386,7 @@
             "items": "Objets",
             "models": "Vaisseaux",
             "model_modules": "Modules de vaisseau",
+            "system_loadouts": "Équipements système",
             "commodities": "Marchandises",
             "equipment": "Équipement",
             "blueprints": "Plans",

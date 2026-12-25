@@ -386,6 +386,7 @@
             "items": "Oggetti",
             "models": "Navi",
             "model_modules": "Moduli nave",
+            "system_loadouts": "Equipaggiamenti di sistema",
             "commodities": "Merci",
             "equipment": "Equipaggiamento",
             "blueprints": "Progetti",
