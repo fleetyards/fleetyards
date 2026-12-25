@@ -45,6 +45,7 @@ de:
       already_reverted: Das Feld hat bereits den Wert, den diese Version ersetzt hat.
     sc_data_unlisted_model:
       link: Schiff konnte nicht mit dem Katalog verknüpft werden.
+      mark_as_loadout: Schiff konnte nicht als Loadout übernommen werden.
       create_model: Schiff konnte nicht aus den Spieldateien angelegt werden.
     change_pasword: Passwortänderung fehlgeschlagen.
     confirmation: Bestätigung fehlgeschlagen.

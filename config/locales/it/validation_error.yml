@@ -423,6 +423,8 @@ it:
       update: Impossibile aggiornare le impostazioni di notifica.
     version:
       revert: Impossibile ripristinare il campo.
+    sc_data_unlisted_model:
+      mark_as_loadout: "Impossibile salvare la nave come equipaggiamento."
     tours:
       create: Impossibile creare la spedizione.
       update: Impossibile aggiornare la spedizione.

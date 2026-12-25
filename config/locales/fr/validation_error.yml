@@ -423,6 +423,8 @@ fr:
       update: Impossible de mettre à jour les paramètres de notification.
     version:
       revert: Impossible de rétablir le champ.
+    sc_data_unlisted_model:
+      mark_as_loadout: "Le vaisseau n'a pas pu être enregistré comme équipement."
     tours:
       create: L'expédition n'a pas pu être créée.
       update: L'expédition n'a pas pu être mise à jour.

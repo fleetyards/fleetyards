@@ -41,6 +41,7 @@ es:
       ignore: "No se ha podido ignorar la solicitud."
     sc_data_unlisted_model:
       link: No se pudo vincular la nave con el catálogo.
+      mark_as_loadout: No se pudo guardar la nave como equipamiento.
       create_model: No se pudo crear la nave a partir de los archivos del juego.
     change_pasword: Cambio de contraseña fallido.
     confirmation: Confirmación fallida.
