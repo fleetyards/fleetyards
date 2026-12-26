@@ -42,6 +42,8 @@ import ComponentComparison from "./ComponentComparison/index.vue";
 import Crafter from "@/frontend/components/Blueprints/Crafter/index.vue";
 import type { CraftedPart } from "@/frontend/composables/craftedComponent";
 import { useCraftedRecipes } from "@/frontend/composables/useCraftedRecipes";
+import { loadoutCandidates } from "@/frontend/composables/ownedComponents";
+import { useSessionStore } from "@/frontend/stores/session";
 import LoadoutMetrics from "./Metrics/index.vue";
 import LoadoutChanges from "@/frontend/components/Loadout/Changes/index.vue";
 import LoadoutPreview from "@/frontend/components/Loadout/Preview/index.vue";
@@ -60,6 +62,7 @@ import { useModuleSockets } from "@/frontend/composables/useModuleSockets";
 import {
   COMPONENT_TABS,
   type ComponentTab,
+  craftingKey,
   EMPTIED,
   loadoutValues,
   slotName,
@@ -77,6 +80,7 @@ import {
   ModelProductionStatusEnum,
   VehicleLoadoutItemTypeEnum,
   VehicleLoadoutKindEnum,
+  useHangarOwnedComponents,
   useHardpointLoadoutOptions,
   HardpointSourceEnum,
   useModelHardpoints,
@@ -1044,12 +1048,49 @@ const {
   },
 );
 
+const sessionStore = useSessionStore();
+
+const { data: ownedComponents } = useHangarOwnedComponents({
+  query: {
+    enabled: () => props.editable && sessionStore.isAuthenticated,
+  },
+});
+
+const componentCandidates = computed(() =>
+  loadoutCandidates(
+    componentOptions.value ?? [],
+    ownedComponents.value ?? [],
+    craftingKey,
+  ),
+);
+
+// The crafted batches on offer show their crafted figures before one is picked.
+useCraftedRecipes(fitting, () =>
+  componentCandidates.value.flatMap(({ crafted }) => crafted ?? []),
+);
+
+// What the open slot holds: the batch crafted alike, else the part itself.
+const selectedCandidateId = computed(() => {
+  const entry = activeComponentSlot.value;
+  const key = craftingKey(entry?.crafted);
+
+  return (
+    componentCandidates.value.find(
+      ({ component, crafted }) =>
+        !!crafted &&
+        component.id === entry?.content?.id &&
+        craftingKey(crafted) === key,
+    )?.id ?? entry?.content?.id
+  );
+});
+
 const pickerOptions = computed(() => {
   if (activeComponentSlot.value) {
     return fitting.options(
-      componentOptions.value ?? [],
+      componentCandidates.value,
       activeComponentSlot.value.slot,
       activeComponentSlot.value.content,
+      selectedCandidateId.value,
     );
   }
 
@@ -1080,7 +1121,7 @@ const pickerBindings = computed(() => {
     return {
       title: slotName(component.slot.name),
       options: pickerOptions.value,
-      selectedId: component.content?.id,
+      selectedId: selectedCandidateId.value,
       sorts: pickerSorts.value,
       clearable: true,
       // The previous slot's list stays in the query until this one's lands.
@@ -1123,16 +1164,22 @@ const onPick = (itemId: string | null) => {
 
   const component = activeComponentSlot.value;
   if (component) {
+    // What the slot already holds: nothing changes, its crafting included.
+    if ((itemId ?? undefined) === selectedCandidateId.value) {
+      void closePicker();
+      return;
+    }
+
+    const candidate = componentCandidates.value.find(({ id }) => id === itemId);
+    const partId = candidate?.component.id;
     const option = componentOptions.value?.find(
-      (entry) => entry.component.id === itemId,
+      (entry) => entry.component.id === partId,
     );
 
     // Another part is not the crafted one, and what sat inside the old part
     // went with it.
     const swapped = activeMembers.value.filter(
-      (path) =>
-        (itemId ?? undefined) !==
-        fitting.find(componentTree.value, path)?.content?.id,
+      (path) => partId !== fitting.find(componentTree.value, path)?.content?.id,
     );
     if (swapped.length) {
       craftedComponents.value = withoutCrafting(swapped);
@@ -1144,8 +1191,10 @@ const onPick = (itemId: string | null) => {
       if (!entry) return next;
       if (option) fitting.learnOption(path, option);
 
-      return fitting.pick(next, entry, itemId);
+      return fitting.pick(next, entry, partId ?? null);
     }, fittedComponents.value || {});
+
+    onCrafted(candidate?.crafted);
 
     void closePicker();
     return;
@@ -1281,6 +1330,16 @@ const pickerListeners = {
   close: closePicker,
 };
 
+const hoveredComponent = (candidateId: string) => {
+  const candidate = componentCandidates.value.find(
+    ({ id }) => id === candidateId,
+  );
+
+  return candidate
+    ? fitting.craft(candidate.component, candidate.crafted)
+    : activeComponentSlot.value?.content;
+};
+
 // Against what the slot holds now, picked but not yet saved included, as the
 // module comparison reads it.
 const componentComparison = computed(() => {
@@ -1293,9 +1352,7 @@ const componentComparison = computed(() => {
     hoveredId === undefined
       ? entry.content
       : hoveredId
-        ? (componentOptions.value?.find(
-            (option) => option.component.id === hoveredId,
-          )?.component ?? entry.content)
+        ? hoveredComponent(hoveredId)
         : undefined;
 
   return {
