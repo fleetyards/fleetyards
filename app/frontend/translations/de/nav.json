@@ -13,6 +13,7 @@
       "ships": {
         "index": "Schiffe"
       },
+      "loadouts": "Loadouts",
       "compare": {
         "index": "Vergleichen",
         "ships": "Schiffe",

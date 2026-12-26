@@ -1492,6 +1492,13 @@
       },
       "source": "Quelle",
       "loadout": {
+        "by": "von",
+        "listed": "Auf der Loadout-Seite zeigen",
+        "listedHint": "Dort kann es jeder finden, mit deinem Namen",
+        "listedShort": "Gelistet",
+        "listedIntro": "Loadouts, die Spieler teilen. Öffne eins, um es anzusehen, oder speichere eine Kopie als dein eigenes.",
+        "burstDps": "Burst-DPS",
+        "lastChanged": "Zuletzt geändert",
         "rewardOf": "Belohnung aus dem Auftrag",
         "marker": "Loadout „%{name}“",
         "fleetyards": "Fleetyards-Loadout",
@@ -2974,6 +2981,10 @@
         }
       },
       "filters": {
+        "loadouts": {
+          "name": "Name",
+          "ship": "Schiff"
+        },
         "locations": {
           "name": "Orte durchsuchen",
           "system": "System",

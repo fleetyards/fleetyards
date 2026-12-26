@@ -576,6 +576,7 @@
       },
       "confirm": {
         "vehicleLoadout": {
+          "notListed": "此配置已不再展示。",
           "moduleContents": {
             "one": "此模組中安裝的部件將一併移除。",
             "other": "此模組中安裝的 %{count} 個部件將一併移除。"

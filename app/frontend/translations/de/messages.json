@@ -582,6 +582,7 @@
       },
       "confirm": {
         "vehicleLoadout": {
+          "notListed": "Dieses Loadout ist nicht mehr gelistet.",
           "moduleContents": {
             "one": "Das in diesem Modul ausgerüstete Teil wird mit entfernt.",
             "other": "Die %{count} in diesem Modul ausgerüsteten Teile werden mit entfernt."

@@ -5,6 +5,7 @@ export default {
 </script>
 
 <script lang="ts" setup>
+import LoadoutOwner from "@/frontend/components/Loadout/Owner/index.vue";
 import LoadoutContracts from "@/frontend/components/Loadout/Contracts/index.vue";
 import BetaBadge from "@/shared/components/BetaBadge/index.vue";
 import { categoryIcon } from "@/frontend/components/Models/Hardpoints/categoryIcon";
@@ -82,6 +83,8 @@ import {
   useModelLoadoutSlots,
   useModelSystemLoadoutProblems,
   useModelSystemLoadoutSlots,
+  usePublicLoadoutProblems,
+  usePublicLoadoutSlots,
   useModelModules as useModelModulesQuery,
   type ModelLoadoutPreviewServicingArea,
 } from "@/services/fyApi";
@@ -93,7 +96,10 @@ import {
   type LoadoutDraft,
   useLoadoutDraftStore,
 } from "@/frontend/stores/loadoutDraft";
-import type { SystemLoadout } from "@/frontend/composables/useSystemLoadouts";
+import {
+  type SourceLoadout,
+  isListedLoadout,
+} from "@/frontend/composables/useSystemLoadouts";
 import { useRedirectBackStore } from "@/shared/stores/redirectBack";
 
 type Props = {
@@ -109,8 +115,9 @@ type Props = {
   // active fleetyards loadout, or a new one.
   loadoutId?: string;
   newLoadout?: boolean;
-  // A fitting the game ships, to start a loadout of the reader's own from.
-  basedOn?: SystemLoadout;
+  // A fitting the game ships or another player listed, to start a loadout of
+  // the reader's own from.
+  basedOn?: SourceLoadout;
 };
 
 const props = withDefaults(defineProps<Props>(), {
@@ -137,6 +144,7 @@ type LoadoutValues = {
   // the fitting; on a new one they go with its first save. Fields either way,
   // which the change detection leaves out.
   loadoutPublic: boolean;
+  loadoutListed: boolean;
   loadoutActive: boolean;
   // A build planned on another site, which a new loadout can be instead of a
   // fitting of its own.
@@ -172,7 +180,10 @@ const editedLoadout = computed(() => {
 
   const active = target.activeLoadout.value;
   if (active?.kind === VehicleLoadoutKindEnum.FLEETYARDS && !active.system) {
-    return active;
+    // The ship carries a shorter one, without the switches only its owner sees.
+    return (
+      loadoutsData.value?.find((loadout) => loadout.id === active.id) ?? active
+    );
   }
 
   // A linked build is active: the ship's own loadout is still the one to
@@ -195,22 +206,42 @@ const loadoutPending = computed(
 // slot the loadout fits nothing in holds its stock module, as the ship does.
 const stockModuleSlots = ref<Record<string, string>>({});
 
-// What only the game can fit is left out of a copy from the start, so the copy
-// on screen is the one a save writes.
+const listedSource = computed(() =>
+  isListedLoadout(props.basedOn) ? props.basedOn : undefined,
+);
+
+const systemSource = computed(() =>
+  listedSource.value ? undefined : props.basedOn,
+);
+
+// What a player cannot fit is left out of a copy from the start, so the copy on
+// screen is the one a save writes: parts only the game fits, or parts of
+// another player's loadout that a new build no longer takes.
 const { data: gameOnlyProblems, isLoading: gameOnlyLoading } =
   useModelSystemLoadoutProblems(
     () => target.model.value?.slug ?? "",
-    () => props.basedOn?.id ?? "",
-    { query: { enabled: () => !!props.basedOn && !!target.model.value } },
+    () => systemSource.value?.id ?? "",
+    { query: { enabled: () => !!systemSource.value && !!target.model.value } },
   );
 
-const gameOnlyParts = computed(() => gameOnlyProblems.value ?? []);
+const { data: listedProblems, isLoading: listedProblemsLoading } =
+  usePublicLoadoutProblems(() => listedSource.value?.id ?? "", {
+    query: { enabled: () => !!listedSource.value },
+  });
+
+const leftOutParts = computed(
+  () =>
+    (listedSource.value ? listedProblems.value : gameOnlyProblems.value) ?? [],
+);
 
 const copiedItems = () => {
-  const left = new Set(gameOnlyParts.value.map((part) => part.slotPath));
+  const left = new Set(leftOutParts.value.map((part) => part.slotPath));
 
   return props.basedOn?.items.filter((item) => !left.has(item.slotPath));
 };
+
+const isListed = (loadout?: object) =>
+  !!loadout && "listed" in loadout && loadout.listed === true;
 
 const savedValues = (): LoadoutValues => {
   const { modules, components, crafted } = props.draft
@@ -230,6 +261,7 @@ const savedValues = (): LoadoutValues => {
     // A new loadout starts private, as the server makes it, and the ship's
     // default when it has none yet.
     loadoutPublic: editedLoadout.value?.public ?? false,
+    loadoutListed: isListed(editedLoadout.value),
     loadoutActive:
       editedLoadout.value?.active ??
       (target.onShip.value && !target.activeLoadout.value),
@@ -257,6 +289,7 @@ const {
 // save, and count until then.
 const INSTANT_FIELDS: (keyof LoadoutValues)[] = [
   "loadoutPublic",
+  "loadoutListed",
   "loadoutActive",
 ];
 
@@ -282,7 +315,8 @@ watch(
     () => props.vehicle,
     () => props.model,
     () => editedLoadout.value?.updatedAt,
-    gameOnlyParts,
+    () => isListed(editedLoadout.value),
+    leftOutParts,
   ],
   () => {
     if (changed.value) {
@@ -302,6 +336,8 @@ const [craftedComponents] = defineField("craftedComponents");
 const [loadoutName] = defineField("loadoutName");
 
 const [loadoutPublic] = defineField("loadoutPublic");
+
+const [loadoutListed] = defineField("loadoutListed");
 
 const [loadoutActive] = defineField("loadoutActive");
 
@@ -392,11 +428,17 @@ watch(hullSlots, (slots) => fitting.learn(slots), { immediate: true });
 watch(savedSlots, (slots) => fitting.learn(slots), { immediate: true });
 
 const { data: basedOnSlots, isLoading: basedOnLoading } =
-  useModelSystemLoadoutSlots(modelSlug, () => props.basedOn?.id ?? "", {
-    query: { enabled: () => !!props.basedOn && !!modelSlug.value },
+  useModelSystemLoadoutSlots(modelSlug, () => systemSource.value?.id ?? "", {
+    query: { enabled: () => !!systemSource.value && !!modelSlug.value },
+  });
+
+const { data: listedSlots, isLoading: listedSlotsLoading } =
+  usePublicLoadoutSlots(() => listedSource.value?.id ?? "", {
+    query: { enabled: () => !!listedSource.value },
   });
 
 watch(basedOnSlots, (slots) => fitting.learn(slots), { immediate: true });
+watch(listedSlots, (slots) => fitting.learn(slots), { immediate: true });
 watch(
   modulesData,
   (data) =>
@@ -411,6 +453,8 @@ const initialising = computed(
     loadoutPending.value ||
     basedOnLoading.value ||
     gameOnlyLoading.value ||
+    listedSlotsLoading.value ||
+    listedProblemsLoading.value ||
     (flightReady.value &&
       (hullSlotsAsyncStatus.isPending.value ||
         modulesAsyncStatus.isPending.value)),
@@ -1293,39 +1337,52 @@ const updateCachedLoadouts = target.updateCachedLoadouts;
 
 // One write at a time, the switch held while it runs, so an earlier answer can
 // never land over a later choice; "saved" shows only once the server agrees.
-const savingPublic = ref(false);
+const savingSwitch = ref(false);
 
 const publicSaved = ref<InstanceType<typeof SavedIndicator>>();
 
-const onTogglePublic = async (value: boolean) => {
+const listedSaved = ref<InstanceType<typeof SavedIndicator>>();
+
+const saveSwitch = async (
+  key: "public" | "listed",
+  value: boolean,
+  saved?: InstanceType<typeof SavedIndicator>,
+) => {
+  const field = key === "public" ? "loadoutPublic" : "loadoutListed";
   const loadout = editedLoadout.value;
   if (!loadout) {
-    setFieldValue("loadoutPublic", value);
+    setFieldValue(field, value);
     return;
   }
-  if (savingPublic.value) return;
+  if (savingSwitch.value) return;
 
-  savingPublic.value = true;
+  savingSwitch.value = true;
 
   try {
-    await target.update(loadout.id, { public: value });
-    resetField("loadoutPublic", { value });
+    await target.update(loadout.id, { [key]: value });
+    resetField(field, { value });
     updateCachedLoadouts((entry) =>
-      entry.id === loadout.id ? { ...entry, public: value } : entry,
+      entry.id === loadout.id ? { ...entry, [key]: value } : entry,
     );
-    publicSaved.value?.show();
+    saved?.show();
     await target.invalidate();
   } catch (error) {
-    resetField("loadoutPublic", { value: !value });
+    resetField(field, { value: !value });
     displayAlert({
       text: [t("messages.vehicleLoadout.failure"), firstErrorMessageFrom(error)]
         .filter(Boolean)
         .join(": "),
     });
   } finally {
-    savingPublic.value = false;
+    savingSwitch.value = false;
   }
 };
+
+const onTogglePublic = (value: boolean) =>
+  saveSwitch("public", value, publicSaved.value);
+
+const onToggleListed = (value: boolean) =>
+  saveSwitch("listed", value, listedSaved.value);
 
 // Switched on as asked, apart from the fitting, like the visibility: the
 // active loadout is the one the ship's figures and plaque show. There is no
@@ -1556,7 +1613,12 @@ const save = async (values: LoadoutValues, asNew: boolean) => {
         name,
         // A copy takes the server's default, not the switches of the loadout
         // it was copied from.
-        ...(asNew ? {} : { public: values.loadoutPublic }),
+        ...(asNew
+          ? {}
+          : { public: values.loadoutPublic, listed: values.loadoutListed }),
+        ...(listedSource.value?.powerPresets.length
+          ? { powerPresets: listedSource.value.powerPresets }
+          : {}),
         items,
       });
     }
@@ -1858,26 +1920,36 @@ const onSaveAsNew = handleSubmit((values) => save(values, true));
         </Alert>
 
         <Alert
-          v-if="gameOnlyParts.length"
+          v-if="leftOutParts.length"
           class="vehicle-loadout__refused-alert"
           :variant="AlertVariantsEnum.INFO"
           :size="AlertSizesEnum.COMPACT"
-          :title="t('labels.vehicleLoadout.gameOnly.title')"
+          :title="
+            listedSource
+              ? t('labels.vehicleLoadout.refused.title')
+              : t('labels.vehicleLoadout.gameOnly.title')
+          "
           data-test="vehicle-loadout-game-only"
         >
           <p>{{ t("labels.vehicleLoadout.gameOnly.kept") }}</p>
           <ul class="vehicle-loadout__refused">
-            <li v-for="part in gameOnlyParts" :key="part.slotPath">
+            <li v-for="part in leftOutParts" :key="part.slotPath">
               {{ loadoutProblems.place(part) }}
             </li>
           </ul>
         </Alert>
 
         <LoadoutContracts
-          v-if="basedOn"
-          :loadout="basedOn"
+          v-if="systemSource"
+          :loadout="systemSource"
           class="vehicle-loadout__contracts"
         />
+
+        <div v-if="listedSource" class="vehicle-loadout__owner">
+          <strong>{{ listedSource.name }}</strong>
+          {{ " " }}
+          <LoadoutOwner :owner="listedSource.owner" />
+        </div>
 
         <FormTabs
           v-show="!linking"
@@ -2121,13 +2193,27 @@ const onSaveAsNew = handleSubmit((values) => save(values, true));
           :model-value="loadoutPublic"
           name="loadoutPublic"
           :label="t('labels.loadout.public')"
-          :disabled="savingPublic"
+          :disabled="savingSwitch"
           no-placeholder
           class="vehicle-loadout__switch"
           data-test="vehicle-loadout-public"
           @update:model-value="onTogglePublic"
         />
         <SavedIndicator v-if="editedLoadout" ref="publicSaved" />
+        <!-- A build on another site has no fitting here to show. -->
+        <FormToggle
+          v-if="!linking"
+          v-tooltip="t('labels.loadout.listedHint')"
+          :model-value="loadoutListed"
+          name="loadoutListed"
+          :label="t('labels.loadout.listed')"
+          :disabled="savingSwitch"
+          no-placeholder
+          class="vehicle-loadout__switch"
+          data-test="vehicle-loadout-listed"
+          @update:model-value="onToggleListed"
+        />
+        <SavedIndicator v-if="editedLoadout && !linking" ref="listedSaved" />
         <FormToggle
           v-if="onShip"
           :model-value="loadoutActive"

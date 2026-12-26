@@ -203,6 +203,15 @@ export const routes: RouteRecordRaw[] = [
     },
   },
   {
+    path: "/loadouts/",
+    name: "loadouts",
+    component: () => import("@/frontend/pages/loadouts.vue"),
+    meta: {
+      title: "loadouts",
+      nav: "main",
+    },
+  },
+  {
     path: "/images/",
     name: "images",
     component: () => import("@/frontend/pages/images.vue"),

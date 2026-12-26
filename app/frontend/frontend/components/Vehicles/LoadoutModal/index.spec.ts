@@ -140,6 +140,11 @@ vi.mock("@/services/fyApi", async (importOriginal) => ({
   useModelLoadoutSlots: () => ({ data: hullSlots, ...resolved() }),
   useVehicleLoadoutSlots: () => ({ data: savedSlots, ...resolved() }),
   useVehicleLoadoutProblems: () => ({ data: loadoutProblems, ...resolved() }),
+  usePublicLoadoutSlots: () => ({ data: ref([]), ...resolved() }),
+  usePublicLoadoutProblems: () => ({
+    data: ref([{ slotPath: "hardpoint_gone", code: "slot_unknown" }]),
+    ...resolved(),
+  }),
   useModelSystemLoadoutSlots: () => ({ data: ref([]), ...resolved() }),
   useModelSystemLoadoutProblems: () => ({
     data: gameOnlyProblems,
@@ -478,6 +483,7 @@ describe("VehicleLoadoutModal", () => {
       kind: "fleetyards",
       name: "",
       public: false,
+      listed: false,
       items: [
         { slotPath: "hardpoint_module", itemType: "ModelModule", itemId: "m1" },
       ],
@@ -759,6 +765,34 @@ describe("VehicleLoadoutModal", () => {
       ["l1", false],
       ["l2", true],
     ]);
+  });
+
+  it("lists a saved loadout at once, apart from its visibility", async () => {
+    loadouts.value = [
+      {
+        id: "l1",
+        name: "Medical run",
+        public: true,
+        listed: false,
+        kind: "fleetyards",
+        active: false,
+        updatedAt: "2026-10-01T00:00:00Z",
+        items: [],
+      },
+    ];
+    const wrapper = await mountModal(vehicle(["m1"]), { loadoutId: "l1" });
+    await flushPromises();
+
+    const listed = wrapper.get("[data-test='toggle-loadoutListed']");
+    expect((listed.element as HTMLInputElement).checked).toBe(false);
+
+    (listed.element as HTMLInputElement).checked = true;
+    await listed.trigger("change");
+    await flushPromises();
+
+    expect(updateVehicleLoadout).toHaveBeenCalledExactlyOnceWith("v1", "l1", {
+      listed: true,
+    });
   });
 
   it("saves a new loadout with the visibility and active state picked for it", async () => {
@@ -1808,6 +1842,46 @@ describe("VehicleLoadoutModal component tabs", () => {
       expect(createVehicleLoadout).toHaveBeenCalledWith(
         "v1",
         expect.objectContaining({ name: "Wikelo War Special", public: false }),
+      );
+      expect(savedItems()).toEqual([
+        expect.objectContaining({ slotPath: gun, itemId: "gun2" }),
+      ]);
+    });
+
+    it("saves a copy of one another player listed, unlisted and with their power presets", async () => {
+      const powerPresets = [{ name: "Stealth", scm: [], nav: [] }];
+      const wrapper = await mountClosed(vehicle(), {
+        tab: "weapons",
+        basedOn: {
+          ...special,
+          id: "p1",
+          name: "Bounty fit",
+          system: false,
+          listed: true,
+          powerPresets,
+          items: [
+            { slotPath: gun, itemType: "Component", itemId: "gun2" },
+            { slotPath: "hardpoint_gone", itemType: "Component", itemId: "x" },
+          ],
+          owner: { username: "ada", publicHangar: false },
+        },
+      });
+      await flushPromises();
+
+      expect(wrapper.get("[data-test='loadout-owner']").text()).toContain(
+        "ada",
+      );
+
+      await save(wrapper);
+
+      expect(createVehicleLoadout).toHaveBeenCalledWith(
+        "v1",
+        expect.objectContaining({
+          name: "Bounty fit",
+          public: false,
+          listed: false,
+          powerPresets,
+        }),
       );
       expect(savedItems()).toEqual([
         expect.objectContaining({ slotPath: gun, itemId: "gun2" }),

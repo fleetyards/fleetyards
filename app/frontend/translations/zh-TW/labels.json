@@ -1492,6 +1492,13 @@
       },
       "source": "來源",
       "loadout": {
+        "by": "作者：",
+        "listed": "在配置頁面展示",
+        "listedHint": "所有人都能在那裡看到它，並顯示你的名字",
+        "listedShort": "已展示",
+        "listedIntro": "玩家分享的配置。打開查看，或儲存一份作為自己的配置。",
+        "burstDps": "爆發 DPS",
+        "lastChanged": "最近更改",
         "rewardOf": "任務獎勵：",
         "marker": "配置「%{name}」",
         "fleetyards": "Fleetyards 配裝",
@@ -2974,6 +2981,10 @@
         }
       },
       "filters": {
+        "loadouts": {
+          "name": "名稱",
+          "ship": "飛船"
+        },
         "locations": {
           "name": "搜尋地點",
           "system": "星系",

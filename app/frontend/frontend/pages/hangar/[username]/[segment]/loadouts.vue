@@ -299,18 +299,21 @@ const visibilitySaving = visibilityMutation.isPending;
 
 const { displayAlert } = useAppNotifications();
 
-const onToggleVisibility = async (record: VehicleLoadout) => {
+const onToggleSwitch = async (
+  record: VehicleLoadout,
+  key: "public" | "listed",
+) => {
   if (visibilitySaving.value) return;
 
   try {
-    const value = !record.public;
+    const value = !record[key];
     await visibilityMutation.mutateAsync({
       vehicleId: props.vehicle.id,
       id: record.id,
-      data: { public: value },
+      data: { [key]: value },
     });
     updateCachedLoadouts((loadout) =>
-      loadout.id === record.id ? { ...loadout, public: value } : loadout,
+      loadout.id === record.id ? { ...loadout, [key]: value } : loadout,
     );
   } catch (error) {
     displayAlert({
@@ -375,6 +378,14 @@ const onToggleVisibility = async (record: VehicleLoadout) => {
               :data-test="`loadout-public-${item.id}`"
             >
               {{ t("labels.loadout.public") }}
+            </Pill>
+            <Pill
+              v-if="item.listed"
+              :variant="PillVariantsEnum.NEUTRAL"
+              uppercase
+              :data-test="`loadout-listed-${item.id}`"
+            >
+              {{ t("labels.loadout.listedShort") }}
             </Pill>
             <Pill
               :variant="PillVariantsEnum.NEUTRAL"
@@ -470,7 +481,7 @@ const onToggleVisibility = async (record: VehicleLoadout) => {
           :aria-pressed="item.public"
           :disabled="visibilitySaving"
           :data-test="`loadout-visibility-${item.id}`"
-          @click="onToggleVisibility(item)"
+          @click="onToggleSwitch(item, 'public')"
         >
           <i
             :class="
@@ -484,6 +495,17 @@ const onToggleVisibility = async (record: VehicleLoadout) => {
                 : t("actions.vehicleLoadout.makePublic")
             }}
           </span>
+        </Btn>
+        <Btn
+          v-if="!fittingEditable && item.listed"
+          v-tooltip="t('actions.vehicleLoadout.unlist')"
+          :aria-label="t('actions.vehicleLoadout.unlist')"
+          :disabled="visibilitySaving"
+          :data-test="`loadout-unlist-${item.id}`"
+          @click="onToggleSwitch(item, 'listed')"
+        >
+          <i class="fa-duotone fa-user-slash" />
+          <span v-if="mobile">{{ t("actions.vehicleLoadout.unlist") }}</span>
         </Btn>
         <Btn
           v-if="fittingEditable"

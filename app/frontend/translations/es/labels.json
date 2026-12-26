@@ -1492,6 +1492,13 @@
       },
       "source": "Fuente",
       "loadout": {
+        "by": "de",
+        "listed": "Mostrar en la página de equipamientos",
+        "listedHint": "Cualquiera puede encontrarlo allí, con tu nombre",
+        "listedShort": "En la lista",
+        "listedIntro": "Equipamientos que comparten los jugadores. Abre uno para verlo o guarda una copia como tuya.",
+        "burstDps": "DPS en ráfaga",
+        "lastChanged": "Último cambio",
         "rewardOf": "Recompensa del contrato",
         "marker": "Equipamiento «%{name}»",
         "fleetyards": "Configuración de Fleetyards",
@@ -2974,6 +2981,10 @@
         }
       },
       "filters": {
+        "loadouts": {
+          "name": "Nombre",
+          "ship": "Nave"
+        },
         "locations": {
           "name": "Buscar ubicaciones",
           "system": "Sistema",

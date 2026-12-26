@@ -586,6 +586,7 @@
       },
       "confirm": {
         "vehicleLoadout": {
+          "notListed": "This loadout is no longer listed.",
           "moduleContents": {
             "one": "The part fitted in this module goes with it.",
             "other": "The %{count} parts fitted in this module go with it."
