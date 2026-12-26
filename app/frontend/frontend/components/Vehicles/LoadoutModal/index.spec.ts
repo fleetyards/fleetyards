@@ -126,6 +126,9 @@ vi.mock("vue-router", async (importOriginal) => ({
 }));
 
 // Partial: the row and the contents summary reach for real enums from here.
+const ownedComponents = ref<unknown[]>([]);
+let ownedEnabled: (() => boolean) | undefined;
+
 vi.mock("@/services/fyApi", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   useModelModules: () => ({ data: modules, ...resolved() }),
@@ -166,6 +169,13 @@ vi.mock("@/services/fyApi", async (importOriginal) => ({
       ...resolved(),
       isPlaceholderData: optionsStale,
     };
+  },
+  useHangarOwnedComponents: (options: {
+    query: { enabled: () => boolean };
+  }) => {
+    ownedEnabled = options.query.enabled;
+
+    return { data: ownedComponents, ...resolved() };
   },
   useBlueprints: () => ({ data: recipes, ...resolved() }),
   useBlueprint: () => ({ data: ref(RECIPE), ...resolved() }),
@@ -1552,6 +1562,118 @@ describe("VehicleLoadoutModal component tabs", () => {
       await flushPromises();
     };
 
+    describe("with parts the reader owns", () => {
+      const lot = (quality?: number, attributes = {}) => ({
+        componentId: "gun1",
+        quantity: 2,
+        inventory: { name: "Workshop", slug: "workshop" },
+        ...(quality && {
+          crafted: {
+            blueprintId: "bp",
+            blueprintSlug: "bp-gun",
+            qualities: [{ position: 0, quality }],
+          },
+        }),
+        ...attributes,
+      });
+
+      afterEach(() => {
+        ownedComponents.value = [];
+      });
+
+      const openGun = async () => {
+        const wrapper = await mountClosed(vehicle(), { tab: "weapons" });
+        await flushPromises();
+        await socket(wrapper, GUN).trigger("click");
+        await flushPromises();
+
+        return wrapper;
+      };
+
+      const rows = (wrapper: Wrapper) =>
+        wrapper.findAll("[data-test='loadout-picker-option']");
+
+      const row = (wrapper: Wrapper, text: string) =>
+        rows(wrapper).find((entry) => entry.text().includes(text))!;
+
+      it("offers each crafted grade once, ahead of the catalogue, with where it is", async () => {
+        ownedComponents.value = [
+          lot(750),
+          lot(750, { quantity: 1, inventory: undefined }),
+          lot(900),
+        ];
+        const wrapper = await openGun();
+
+        expect(rows(wrapper)).toHaveLength(4);
+        const places = rows(wrapper).map((entry) =>
+          entry.find("[data-test='loadout-picker-places']").exists(),
+        );
+        expect(places).toEqual([true, true, false, false]);
+        expect(
+          rows(wrapper)
+            .map((entry) => entry.text())
+            .filter((text) =>
+              text.includes(
+                "Workshop × 2 · labels.loadoutPicker.rsiHangar × 1",
+              ),
+            ),
+        ).toHaveLength(1);
+      });
+
+      it("fits a crafted batch crafted, and saves its recipe and grades", async () => {
+        ownedComponents.value = [lot(750)];
+        const wrapper = await openGun();
+
+        await row(wrapper, "Workshop").trigger("click");
+        await flushPromises();
+
+        expect(socket(wrapper, GUN).text()).toContain(
+          "labels.vehicleLoadout.crafted",
+        );
+
+        await save(wrapper);
+        expect(savedItems()).toEqual([
+          {
+            slotPath: GUN,
+            itemType: "Component",
+            itemId: "gun1",
+            crafted: {
+              blueprintId: "bp",
+              qualities: [{ position: 0, quality: 750 }],
+            },
+          },
+        ]);
+      });
+
+      it("shows the batch a slot holds as picked, and takes its crafting off with the plain part", async () => {
+        ownedComponents.value = [lot(750)];
+        const wrapper = await openGun();
+        await row(wrapper, "Workshop").trigger("click");
+        await flushPromises();
+        await socket(wrapper, GUN).trigger("click");
+        await flushPromises();
+
+        expect(
+          rows(wrapper).map((entry) => entry.attributes("aria-pressed")),
+        ).toEqual(["true", "false", "false"]);
+
+        await row(wrapper, "labels.loadoutPicker.stock").trigger("click");
+        await flushPromises();
+        expect(socket(wrapper, GUN).text()).not.toContain(
+          "labels.vehicleLoadout.crafted",
+        );
+      });
+
+      it("asks for them only where somebody is signed in", async () => {
+        await openGun();
+        expect(ownedEnabled?.()).toBe(true);
+
+        signedIn.value = false;
+        expect(ownedEnabled?.()).toBe(false);
+        signedIn.value = true;
+      });
+    });
+
     it("offers crafting on a socket only for a part a recipe makes", async () => {
       const wrapper = await mountClosed(vehicle(), { tab: "weapons" });
       await flushPromises();
@@ -2477,6 +2599,15 @@ describe("VehicleLoadoutModal component tabs", () => {
         .find("[data-test='loadout-socket-hardpoint_shield_generator_left']")
         .exists(),
     ).toBe(false);
+
+    // Pointing at a part weighs it against what the whole stack holds.
+    await wrapper
+      .findAll("[data-test='loadout-picker-option']")
+      .find((option) => option.text().includes("FR-66"))!
+      .trigger("mouseenter");
+    expect(
+      wrapper.get("[data-test='vehicle-loadout-comparison-swap']").text(),
+    ).toContain("FR-66");
 
     await wrapper
       .findAll("[data-test='loadout-picker-option']")

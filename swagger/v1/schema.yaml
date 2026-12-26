@@ -17644,6 +17644,35 @@ paths:
                 "$ref": "#/components/schemas/StandardError"
     parameters:
     - "$ref": "#/components/parameters/ScDataSourceParameter"
+  "/hangar/owned-components":
+    get:
+      summary: Hangar Owned Components
+      tags:
+      - Hangar
+      operationId: hangarOwnedComponents
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - hangar
+        - hangar:read
+      - OpenId:
+        - hangar
+        - hangar:read
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/OwnedComponentsList"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+    parameters:
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
   "/hangar/paints":
     get:
       summary: The paints you own
@@ -57939,6 +57968,32 @@ components:
       items:
         "$ref": "#/components/schemas/Outfit"
       title: OutfitsList
+    OwnedComponent:
+      type: object
+      properties:
+        componentId:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+          minimum: 1
+        inventory:
+          allOf:
+          - "$ref": "#/components/schemas/InventoryRef"
+          description: Where it is kept. Left out for a component synced from the
+            RSI hangar
+        crafted:
+          "$ref": "#/components/schemas/VehicleLoadoutItemCrafted"
+      additionalProperties: false
+      required:
+      - componentId
+      - quantity
+      title: OwnedComponent
+    OwnedComponentsList:
+      type: array
+      items:
+        "$ref": "#/components/schemas/OwnedComponent"
+      title: OwnedComponentsList
     Pagination:
       type: object
       properties:

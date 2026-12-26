@@ -18,6 +18,11 @@ import {
   type CraftedPart,
   craftedComponent,
 } from "@/frontend/composables/craftedComponent";
+import {
+  toCraftedPart,
+  type LoadoutCandidate,
+} from "@/frontend/composables/ownedComponents";
+import { craftedGrades } from "@/frontend/components/Logistics/crafted";
 import { NEUTRAL_QUALITY } from "@/frontend/composables/useQualityRamp";
 import {
   type BlueprintCostSlot,
@@ -28,6 +33,7 @@ import {
   type LoadoutComponentRef,
   type LoadoutOption,
   type LoadoutSlot,
+  type OwnedComponent,
   type VehicleLoadoutItem,
   VehicleLoadoutItemTypeEnum,
 } from "@/services/fyApi";
@@ -227,23 +233,7 @@ export const loadoutValues = (items: ItemValue[] = []) => {
     },
     crafted: Object.fromEntries(
       items.flatMap((item): [string, CraftedPart][] =>
-        item.crafted
-          ? [
-              [
-                item.slotPath,
-                {
-                  blueprintId: item.crafted.blueprintId,
-                  blueprintSlug: item.crafted.blueprintSlug,
-                  qualities: Object.fromEntries(
-                    item.crafted.qualities.map((entry) => [
-                      entry.position,
-                      entry.quality,
-                    ]),
-                  ),
-                },
-              ],
-            ]
-          : [],
+        item.crafted ? [[item.slotPath, toCraftedPart(item.crafted)]] : [],
       ),
     ),
   };
@@ -1084,27 +1074,46 @@ export const useComponentFitting = () => {
     });
   };
 
+  const placeOf = (lot: OwnedComponent) =>
+    lot.inventory
+      ? (lot.inventory.vehicleName ?? lot.inventory.name ?? "")
+      : t("labels.loadoutPicker.rsiHangar");
+
   // The parts a slot takes, each with its headline figure and how far that
   // moves from what the slot holds now.
   const options = (
-    candidates: LoadoutOption[],
+    candidates: LoadoutCandidate[],
     slot: LoadoutSlot,
     fitted?: LoadoutComponentRef,
+    selectedId = fitted?.id,
   ): LoadoutPickerOption[] =>
-    candidates.map(({ component }) => {
+    candidates.map((candidate) => {
+      const { id, crafted, owned } = candidate;
+      const component = craft(candidate.component, crafted);
       const primary = compare(fitted, component, slot.category)[0];
 
       return {
-        id: component.id,
+        id,
         name: component.name,
         image: component.imageUrl,
         description: [typeName(component), componentFigure(component)]
           .filter(Boolean)
           .join(" · "),
-        stock: component.id === slot.stock?.id,
+        crafted:
+          crafted &&
+          t("labels.logistics.crafted.summary", {
+            grades: craftedGrades(crafted.qualities).join(" / "),
+          }),
+        owned: owned.length > 0,
+        ownedCount: owned.reduce((sum, lot) => sum + lot.quantity, 0),
+        places: owned.map((lot) => ({
+          name: placeOf(lot),
+          count: lot.quantity,
+        })),
+        stock: !crafted && component.id === slot.stock?.id,
         figure: headline(component, slot.category),
         delta:
-          component.id !== fitted?.id && primary?.deltaLabel && primary.tone
+          id !== selectedId && primary?.deltaLabel && primary.tone
             ? { label: primary.deltaLabel, tone: primary.tone }
             : undefined,
         sortValues: sortValues(component, slot.category),
@@ -1225,6 +1234,7 @@ export const useComponentFitting = () => {
     );
 
   return {
+    craft,
     learn,
     learnModules,
     knowledge,
