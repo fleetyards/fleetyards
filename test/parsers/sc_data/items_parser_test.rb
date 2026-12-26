@@ -1281,8 +1281,47 @@ module ScData
         XML
       end
 
-      private def write_item(key, name:, short_name: "@LOC_EMPTY", description: "@LOC_EMPTY", tags: nil, required_tags: nil, category: "armor", type: "Armor", sub_type: "UNDEFINED", components: "", attach_extra: "", static: "")
-        folder = "#{@raw_path}/#{::ScData::Parser::BaseParser::FOUNDRY_PATH}/entities/scitem/ships/#{category}"
+      test "reads the door guns a ship carries and leaves the generic mounts out" do
+        write_gun_mount("weaponmount_gun_s1_probe_ship", gun: "probe_gatling_mounted_s1_ship", required_tags: "Probe_Ship")
+        write_gun_mount("weaponmount_gun_s1_probe_ground", gun: "probe_gatling_mounted_s1")
+        %w[probe_gatling_mounted_s1_ship probe_gatling_mounted_s1].each do |key|
+          write_item(key, name: "@item_Name_probe", path: "weapons/weapon_mounted", type: "WeaponGun", sub_type: "Gun")
+        end
+
+        mount = parsed_item("weaponmount_gun_s1_probe_ship")
+
+        assert_equal "Gun Mount", mount["name"]
+        assert_equal "turret", mount["category"]
+        assert_equal({"control" => "manned"}, mount["type_data"])
+        assert_equal ["weapon"], mount["loadout"].pluck("name")
+        assert_equal ["probe_gatling_mounted_s1_ship"], mount["default_loadout"].pluck("key")
+        assert_equal %w[probe_gatling_mounted_s1_ship weaponmount_gun_s1_probe_ship],
+          Dir.glob("#{@base_folder}/parsed/test/items/*probe*.json").map { |file| File.basename(file, ".json") }.sort
+      end
+
+      private def write_gun_mount(key, gun:, required_tags: nil)
+        write_item(key, name: "@LOC_EMPTY", path: "weaponmounts", type: "WeaponMount", sub_type: "WeaponControl", required_tags:, components: <<~XML)
+          <SItemPortContainerComponentParams>
+            <Ports>
+              <SItemPortDef Name="weapon" MinSize="1" MaxSize="1" Flags="uneditable" />
+              <SItemPortDef Name="ammo_slot" MinSize="1" MaxSize="1" />
+            </Ports>
+          </SItemPortContainerComponentParams>
+          <SEntityComponentDefaultLoadoutParams>
+            <loadout>
+              <SItemPortLoadoutManualParams>
+                <entries>
+                  <SItemPortLoadoutEntryParams itemPortName="weapon" entityClassName="#{gun}" />
+                  <SItemPortLoadoutEntryParams itemPortName="ammo_slot" entityClassName="AmmoBox" />
+                </entries>
+              </SItemPortLoadoutManualParams>
+            </loadout>
+          </SEntityComponentDefaultLoadoutParams>
+        XML
+      end
+
+      private def write_item(key, name:, short_name: "@LOC_EMPTY", description: "@LOC_EMPTY", tags: nil, required_tags: nil, category: "armor", path: "ships/#{category}", type: "Armor", sub_type: "UNDEFINED", components: "", attach_extra: "", static: "")
+        folder = "#{@raw_path}/#{::ScData::Parser::BaseParser::FOUNDRY_PATH}/entities/scitem/#{path}"
 
         FileUtils.mkdir_p(folder)
 
