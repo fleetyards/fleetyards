@@ -198,6 +198,7 @@
           "backupCodes": "Generate Two-Factor Backup Codes"
         }
       },
+      "loadouts": "Equipamientos",
       "compare": {
         "ships": "Comparar naves",
         "components": "Comparar componentes",

@@ -171,6 +171,12 @@ export const SHIPS_ITEMS: NavEntry[] = [
     activeRoutes: ["compare-components", "compare-equipment", "compare-builds"],
   },
   {
+    key: "loadouts",
+    route: "loadouts",
+    labelKey: "nav.loadouts",
+    icon: "fa-duotone fa-screwdriver-wrench",
+  },
+  {
     key: "images",
     route: "images",
     labelKey: "nav.images",

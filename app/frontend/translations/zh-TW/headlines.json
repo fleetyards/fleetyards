@@ -417,6 +417,7 @@
         "create": "Create Group",
         "edit": "Edit Group"
       },
+      "loadouts": "配置",
       "compare": {
         "ships": "比較飛船",
         "components": "比較組件",

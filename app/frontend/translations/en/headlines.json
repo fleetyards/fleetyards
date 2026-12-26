@@ -419,6 +419,7 @@
         "create": "Create Group",
         "edit": "Edit Group"
       },
+      "loadouts": "Loadouts",
       "compare": {
         "ships": "Compare Ships",
         "components": "Compare Components",

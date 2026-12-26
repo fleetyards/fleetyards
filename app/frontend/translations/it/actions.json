@@ -696,6 +696,8 @@
         "showPublic": "Diario di bordo"
       },
       "vehicleLoadout": {
+        "browseListed": "Equipaggiamenti dei giocatori",
+        "unlist": "Togli dalla pagina degli equipaggiamenti",
         "craft": "Fabbrica",
         "swapModule": "Cambia modulo",
         "removeModule": "Rimuovi modulo",

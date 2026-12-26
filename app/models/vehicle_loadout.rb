@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class VehicleLoadout < ApplicationRecord
+  paginates_per 24
+
   # `name` is whatever the owner typed and `url` is their build, and the
   # loadouts go with the account.
   include ErasableVersionsConcern
@@ -59,6 +61,8 @@ class VehicleLoadout < ApplicationRecord
   validate :item_list_fits, unless: -> { system? || item_list.nil? }
   validate :crafted_items_fit, unless: -> { item_list.nil? }
   validate :power_presets_fit
+  # A linked build has no fitting here to look at or copy.
+  validates :listed, absence: {message: :not_fleetyards}, unless: :kind_fleetyards?
 
   after_save :write_item_list, unless: -> { item_list.nil? }
   after_save :note_fitting_change, if: -> { previously_new_record? || saved_change_to_kind? }
@@ -139,6 +143,24 @@ class VehicleLoadout < ApplicationRecord
   # What a visitor of a public hangar may see: the loadout's page, and the
   # active one on the ship's plaque.
   scope :public_loadouts, -> { where(public: true) }
+
+  # What the public loadouts page shows, under its owner's name: only what the
+  # owner put there. `public` says nothing about it.
+  scope :listed_publicly, -> {
+    kind_fleetyards.where(listed: true).where.not(user_id: nil)
+      .where(model_id: Model.visible.active.select(:id))
+  }
+
+  DEFAULT_SORTING_PARAMS = ["updated_at desc"]
+  ALLOWED_SORTING_PARAMS = ["name asc", "name desc", "modelName asc", "modelName desc", "updatedAt asc", "updatedAt desc"]
+
+  def self.ransackable_attributes(_auth_object = nil)
+    %w[name updated_at]
+  end
+
+  def self.ransackable_associations(_auth_object = nil)
+    %w[model]
+  end
 
   # The saved fitting's slots, the stock parts it left in place included.
   def slots

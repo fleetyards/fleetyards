@@ -696,6 +696,8 @@
         "showPublic": "Cuaderno de bitácora"
       },
       "vehicleLoadout": {
+        "browseListed": "Equipamientos de jugadores",
+        "unlist": "Quitar de la página de equipamientos",
         "craft": "Fabricar",
         "swapModule": "Cambiar módulo",
         "removeModule": "Quitar módulo",

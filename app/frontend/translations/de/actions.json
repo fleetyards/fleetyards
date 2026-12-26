@@ -696,6 +696,8 @@
         "showPublic": "Logbuch"
       },
       "vehicleLoadout": {
+        "browseListed": "Loadouts von Spielern",
+        "unlist": "Von der Loadout-Seite nehmen",
         "craft": "Herstellen",
         "swapModule": "Modul tauschen",
         "removeModule": "Modul entfernen",

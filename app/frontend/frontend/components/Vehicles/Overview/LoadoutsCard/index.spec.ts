@@ -50,6 +50,7 @@ const loadout = (overrides: Partial<VehicleLoadout> = {}): VehicleLoadout => ({
   modelId: "model-1",
   active: false,
   public: false,
+  listed: false,
   system: false,
   kind: VehicleLoadoutKindEnum.FLEETYARDS,
   items: [],

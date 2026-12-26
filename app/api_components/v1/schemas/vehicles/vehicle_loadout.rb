@@ -14,6 +14,7 @@ module V1
             modelId: {type: :string, format: :uuid},
             active: {type: :boolean, description: "Whether the ship it was read through flies it; read on its own, whether any of the owner's ships does"},
             public: {type: :boolean},
+            listed: {type: :boolean, description: "Listed on the public loadouts page, with the owner's name"},
             kind: ::V1::Schemas::Enums::VehicleLoadoutKindEnum,
             system: {type: :boolean, description: "A fitting the game ships on the model. Nobody owns it, and nobody can change it"},
             url: {type: :string},
@@ -28,7 +29,7 @@ module V1
             updatedAt: {type: :string, format: "date-time"}
           },
           additionalProperties: false,
-          required: %w[id modelId active public kind system items powerPresets createdAt updatedAt]
+          required: %w[id modelId active public listed kind system items powerPresets createdAt updatedAt]
         })
       end
     end

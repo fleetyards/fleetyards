@@ -37,7 +37,24 @@ vi.mock("@/frontend/stores/loadoutDraft", async (importOriginal) => ({
 
 vi.mock("@/services/fyApi", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
-  useLoadouts: () => ({ data: ref(loadouts.value), isPending: ref(false) }),
+  useLoadouts: () => ({
+    data: ref(loadouts.value),
+    isPending: ref(false),
+    isLoading: ref(false),
+  }),
+  usePublicLoadout: (id: { value: string }) => ({
+    data: ref(
+      id.value === "p1"
+        ? {
+            id: "p1",
+            name: "Bounty fit",
+            model: { id: "model-1" },
+            owner: { username: "ada", publicHangar: false },
+          }
+        : undefined,
+    ),
+    isError: ref(id.value === "gone"),
+  }),
   useModelSystemLoadouts: () => ({
     data: ref([{ id: "s1", name: "Teach's Special", system: true, items: [] }]),
     isLoading: ref(false),
@@ -185,25 +202,42 @@ describe("ShipDetailLoadouts", () => {
     signedIn.value = true;
   });
 
-  it("opens the loadout a contract links to, once", async () => {
+  it.each([
+    ["one a contract rewards", "s1", { basedOn: { id: "s1" } }],
+    ["one another player listed", "p1", { basedOn: { id: "p1" } }],
+    ["the reader's own", "l1", { loadoutId: "l1", basedOn: undefined }],
+  ])("opens the loadout a link names, once: %s", async (_, id, opened) => {
     const page = { template: "<div />" };
     const router = createRouter({
       history: createWebHashHistory(),
       routes: [
         { path: "/", name: "home", component: page },
         { path: "/compare", name: "compare", component: page },
+        { path: "/loadouts", name: "loadouts", component: page },
       ],
     });
-    await router.push({ path: "/", query: { loadout: "s1", tab: "x" } });
+    await router.push({ path: "/", query: { loadout: id, tab: "x" } });
 
     const wrapper = await mountWithDefaults(Component, {
       props: { model: model() },
       plugins: [router],
     });
 
-    expect(openedProps()).toMatchObject({ basedOn: { id: "s1" } });
+    expect(openedProps()).toMatchObject(opened);
     expect(comlinkEmit).toHaveBeenCalledTimes(1);
     expect(router.currentRoute.value.query).toEqual({ tab: "x" });
+    wrapper.unmount();
+  });
+
+  it("leads to what players listed for the ship", async () => {
+    const wrapper = await mountWithDefaults(Component, {
+      props: { model: model() },
+    });
+    await openMenu(wrapper);
+
+    expect(
+      menuItem("ship-detail-loadouts-listed")?.getAttribute("href"),
+    ).toContain("/loadouts/?modelSlugEq=retaliator");
     wrapper.unmount();
   });
 });

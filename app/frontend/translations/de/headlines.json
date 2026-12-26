@@ -417,6 +417,7 @@
         "create": "Create Group",
         "edit": "Edit Group"
       },
+      "loadouts": "Loadouts",
       "compare": {
         "ships": "Schiffe vergleichen",
         "components": "Komponenten vergleichen",

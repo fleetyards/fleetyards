@@ -275,6 +275,9 @@
         "destroyedFleets": {
           "nameOrFid": "名称或 FID"
         },
+        "loadouts": {
+          "name": "货运、赏金猎人..."
+        },
         "commodities": {
           "name": "Agricium、Laranite、Quantainium…",
           "description": "ore、ammunition、material……",

@@ -1492,6 +1492,13 @@
       },
       "source": "Source",
       "loadout": {
+        "by": "par",
+        "listed": "Afficher sur la page des équipements",
+        "listedHint": "Tout le monde peut l'y trouver, avec votre nom",
+        "listedShort": "Listé",
+        "listedIntro": "Des équipements partagés par les joueurs. Ouvrez-en un pour le regarder, ou enregistrez-en une copie.",
+        "burstDps": "DPS en rafale",
+        "lastChanged": "Dernière modification",
         "rewardOf": "Récompense du contrat",
         "marker": "Équipement « %{name} »",
         "fleetyards": "Configuration Fleetyards",
@@ -2974,6 +2981,10 @@
         }
       },
       "filters": {
+        "loadouts": {
+          "name": "Nom",
+          "ship": "Vaisseau"
+        },
         "locations": {
           "name": "Rechercher des lieux",
           "system": "Système",

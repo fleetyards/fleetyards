@@ -124,6 +124,13 @@ namespace :public do
 
   resources :wishlists, param: :username, only: %i[show]
 
+  resources :loadouts, only: %i[index show] do
+    member do
+      get :slots
+      get :problems
+    end
+  end
+
   resources :fleetchart_layouts, path: "fleetchart-layouts", param: :token, only: %i[show]
 
   resources :hangar_plans, path: "hangar-plans", param: :token, only: %i[show] do

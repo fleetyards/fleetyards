@@ -257,6 +257,39 @@ describe("HangarVehicleLoadoutsPage", () => {
     ).toBe(true);
   });
 
+  it("takes a listed loadout off the page where the editor is not available", async () => {
+    updateLoadout.mockClear();
+    const listed = loadouts.find(({ id }) => id === "l1") as {
+      listed?: boolean;
+    };
+    listed.listed = true;
+
+    const wrapper = await mountWithDefaults(Component, {
+      props: {
+        vehicle: {
+          ...vehicle,
+          model: {
+            ...vehicle.model,
+            productionStatus: ModelProductionStatusEnum.IN_CONCEPT,
+          },
+        } as Vehicle,
+      },
+    });
+
+    expect(wrapper.find("[data-test='loadout-unlist-l2']").exists()).toBe(
+      false,
+    );
+    await wrapper.get("[data-test='loadout-unlist-l1']").trigger("click");
+    await flushPromises();
+
+    expect(updateLoadout).toHaveBeenCalledWith({
+      vehicleId: "v1",
+      id: "l1",
+      data: { listed: false },
+    });
+    listed.listed = false;
+  });
+
   it("lists what the game ships apart, to fly or to start from but not to edit", async () => {
     const wrapper = await mountWithDefaults(Component, { props: { vehicle } });
 

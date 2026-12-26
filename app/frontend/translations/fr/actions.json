@@ -696,6 +696,8 @@
         "showPublic": "Journal de bord"
       },
       "vehicleLoadout": {
+        "browseListed": "Équipements des joueurs",
+        "unlist": "Retirer de la page des équipements",
         "craft": "Fabriquer",
         "swapModule": "Changer de module",
         "removeModule": "Retirer le module",

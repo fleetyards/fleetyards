@@ -580,6 +580,7 @@
       },
       "confirm": {
         "vehicleLoadout": {
+          "notListed": "Cet équipement n'est plus listé.",
           "moduleContents": {
             "one": "La pièce montée dans ce module part avec lui.",
             "other": "Les %{count} pièces montées dans ce module partent avec lui."

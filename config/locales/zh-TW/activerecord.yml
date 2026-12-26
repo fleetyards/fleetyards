@@ -445,6 +445,8 @@ zh-TW:
               crafted_slot_unknown: "只能指定藍圖中存在的槽位"
               crafted_slot_repeated: "每個藍圖槽位只能指定一次"
               crafted_quality_out_of_range: "材料品質必須在 0 到 1000 之間"
+            listed:
+              not_fleetyards: "只能是 Fleetyards 配裝"
             power_presets:
               too_many: "最多只能有 %{count} 個"
               name_blank: "每個都需要名稱"

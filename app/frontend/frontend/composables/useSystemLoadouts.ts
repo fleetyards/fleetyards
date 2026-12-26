@@ -1,5 +1,6 @@
 import type { MaybeRefOrGetter } from "vue";
 import {
+  type ListedLoadout,
   ModelProductionStatusEnum,
   type Vehicle,
   type VehicleLoadout,
@@ -9,6 +10,14 @@ import {
 import type { LoadoutModel } from "@/frontend/composables/useLoadoutTarget";
 
 export type SystemLoadout = VehicleLoadout | VehicleLoadoutMinimal;
+
+// What a player can start a loadout of their own from: one the game ships, or
+// one another player listed.
+export type SourceLoadout = SystemLoadout | ListedLoadout;
+
+export const isListedLoadout = (
+  loadout?: SourceLoadout,
+): loadout is ListedLoadout => !!loadout && "owner" in loadout;
 
 /**
  * The fittings the game ships on a model, the same for everybody. Read for a

@@ -13,11 +13,13 @@ import {
   ModelProductionStatusEnum,
   VehicleLoadoutKindEnum,
   useLoadouts,
+  usePublicLoadout,
 } from "@/services/fyApi";
 import { useI18n } from "@/shared/composables/useI18n";
+import { useAppNotifications } from "@/shared/composables/useAppNotifications";
 import { useComlink } from "@/shared/composables/useComlink";
 import {
-  type SystemLoadout,
+  type SourceLoadout,
   useSystemLoadouts,
 } from "@/frontend/composables/useSystemLoadouts";
 import { compareLoadoutsRoute } from "@/frontend/utils/compareShip";
@@ -37,6 +39,8 @@ const { t } = useI18n();
 
 const comlink = useComlink();
 
+const { displayAlert } = useAppNotifications();
+
 const sessionStore = useSessionStore();
 
 const loadoutDraftStore = useLoadoutDraftStore();
@@ -47,11 +51,14 @@ const flightReady = computed(
   () => props.model.productionStatus === ModelProductionStatusEnum.FLIGHT_READY,
 );
 
-const { data: loadouts } = useLoadouts(() => ({ modelId: props.model.id }), {
-  query: {
-    enabled: () => flightReady.value && sessionStore.isAuthenticated,
+const { data: loadouts, isLoading: loadoutsLoading } = useLoadouts(
+  () => ({ modelId: props.model.id }),
+  {
+    query: {
+      enabled: () => flightReady.value && sessionStore.isAuthenticated,
+    },
   },
-});
+);
 
 // A link is read on the site it points to; only a fitting of our own opens
 // in the editor.
@@ -67,7 +74,9 @@ const linkedLoadouts = computed(() =>
   ),
 );
 
-const { systemLoadouts } = useSystemLoadouts(() => props.model);
+const { systemLoadouts, isLoading: systemLoading } = useSystemLoadouts(
+  () => props.model,
+);
 
 // Beside the ship as it comes, and few enough to read at a glance.
 const MAX_COMPARED = 3;
@@ -85,7 +94,7 @@ const openEditor = (
   options: {
     loadoutId?: string;
     draft?: LoadoutDraft;
-    basedOn?: SystemLoadout;
+    basedOn?: SourceLoadout;
   } = {},
 ) => {
   comlink.emit("open-modal", {
@@ -106,17 +115,57 @@ const openEditor = (
 const route = useRoute();
 const router = useRouter();
 
-// A contract links to the loadout it rewards: it opens once, and leaves the
-// address, so going back to the page does not open it again.
-watch(
-  [() => route.query.loadout, systemLoadouts],
-  ([wanted]) => {
-    const linked = systemLoadouts.value.find(
-      (loadout) => loadout.id === wanted,
-    );
-    if (!linked) return;
+// A contract links to the loadout it rewards, and the loadouts page to one a
+// player listed.
+const linkedId = computed(() => {
+  const value = route.query.loadout;
 
-    openEditor({ basedOn: linked });
+  return typeof value === "string" ? value : "";
+});
+
+const ownLinked = computed(() =>
+  ownLoadouts.value.find((loadout) => loadout.id === linkedId.value),
+);
+
+const systemLinked = computed(() =>
+  systemLoadouts.value.find((loadout) => loadout.id === linkedId.value),
+);
+
+const { data: listedLinked, isError: listedMissing } = usePublicLoadout(
+  linkedId,
+  {
+    query: {
+      enabled: () =>
+        !!linkedId.value &&
+        flightReady.value &&
+        !loadoutsLoading.value &&
+        !systemLoading.value &&
+        !ownLinked.value &&
+        !systemLinked.value,
+      retry: false,
+    },
+  },
+);
+
+// It opens once and leaves the address, so going back to the page does not
+// open it again. The reader's own opens as theirs, not as a copy.
+watch(
+  [linkedId, ownLinked, systemLinked, listedLinked, listedMissing],
+  () => {
+    if (!linkedId.value) return;
+
+    const listed =
+      listedLinked.value?.id === linkedId.value &&
+      listedLinked.value.model.id === props.model.id
+        ? listedLinked.value
+        : undefined;
+    const source = systemLinked.value ?? listed;
+
+    if (ownLinked.value) openEditor({ loadoutId: ownLinked.value.id });
+    else if (source) openEditor({ basedOn: source });
+    else if (listedMissing.value) {
+      displayAlert({ text: t("messages.vehicleLoadout.notListed") });
+    } else return;
 
     const { loadout: _, ...query } = route.query;
     void router.replace({ query, hash: route.hash });
@@ -165,6 +214,13 @@ watch(
     >
       <i class="fa-light fa-code-compare" />
       <span>{{ t("actions.compare.loadouts") }}</span>
+    </Btn>
+    <Btn
+      :to="{ name: 'loadouts', query: { modelSlugEq: model.slug } }"
+      data-test="ship-detail-loadouts-listed"
+    >
+      <i class="fa-light fa-users" />
+      <span>{{ t("actions.vehicleLoadout.browseListed") }}</span>
     </Btn>
     <Btn
       v-for="loadout in ownLoadouts"

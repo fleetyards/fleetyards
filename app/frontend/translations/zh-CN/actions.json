@@ -696,6 +696,8 @@
         "showPublic": "舰长日志"
       },
       "vehicleLoadout": {
+        "browseListed": "玩家配置",
+        "unlist": "从配置页面移除",
         "craft": "制作",
         "swapModule": "更换模块",
         "removeModule": "移除模块",

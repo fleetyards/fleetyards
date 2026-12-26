@@ -62,6 +62,7 @@ const routes = [
   "locations-places",
   "location",
   "shop",
+  "loadouts",
   "images",
   "stats",
   "cart",

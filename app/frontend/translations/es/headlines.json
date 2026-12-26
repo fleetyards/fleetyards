@@ -417,6 +417,7 @@
         "create": "Create Group",
         "edit": "Edit Group"
       },
+      "loadouts": "Equipamientos",
       "compare": {
         "ships": "Comparar naves",
         "components": "Comparar componentes",

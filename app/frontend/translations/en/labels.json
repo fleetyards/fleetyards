@@ -1492,6 +1492,13 @@
       },
       "source": "Source",
       "loadout": {
+        "by": "by",
+        "listed": "List on the loadouts page",
+        "listedHint": "Anyone can find it there, with your name on it",
+        "listedShort": "Listed",
+        "listedIntro": "Loadouts players share. Open one to look at it, or save a copy as your own.",
+        "burstDps": "Burst DPS",
+        "lastChanged": "Last changed",
         "rewardOf": "Reward from the contract",
         "marker": "Loadout \"%{name}\"",
         "fleetyards": "Fleetyards loadout",
@@ -2974,6 +2981,10 @@
         }
       },
       "filters": {
+        "loadouts": {
+          "name": "Name",
+          "ship": "Ship"
+        },
         "locations": {
           "name": "Search locations",
           "system": "System",
