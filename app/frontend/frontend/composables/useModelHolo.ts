@@ -16,6 +16,8 @@ import { isLowPowerDevice } from "@/shared/composables/useLowPowerDevice";
 type Options = {
   textured?: boolean;
   paintId?: string;
+  // The lite export where there is one, whatever the device.
+  lite?: boolean;
 };
 
 // The holo a ship is shown by in a state: the plain one, or the textured
@@ -29,7 +31,7 @@ export const useModelHolo = (
 
   // Decided once: `lowPower` follows the window width, and a resize across the
   // breakpoint should change the render settings, not download the other file.
-  const preferLiteHolo = isLowPowerDevice();
+  const preferLiteHolo = options.lite ?? isLowPowerDevice();
 
   const texturedHolo = ref(options.textured ?? false);
 
@@ -168,8 +170,11 @@ export const useModelHolo = (
     };
   });
 
+  const texturedHoloLite = computed(() => !!texturedHoloExport.value?.lite);
+
   return {
     texturedHolo,
+    texturedHoloLite,
     texturedHoloAvailable,
     toggleTexturedHolo,
     holoPaints,

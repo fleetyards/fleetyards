@@ -601,6 +601,7 @@ export const useComponentFitting = () => {
         name: mod.name,
         category: HardpointCategoryEnum.MODULE,
         holoUrl: mod.holoUrl ?? undefined,
+        holoTexturedUrl: mod.holoTexturedUrl,
         scKey: mod.scKey,
       });
       if (mod.slot)
