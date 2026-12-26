@@ -91,6 +91,7 @@ describe("OverlayPage", () => {
       "overlay-feature-sync",
       "overlay-feature-squads",
       "overlay-feature-vitals",
+      "overlay-feature-dashboard",
       "overlay-feature-search",
     ]);
   });

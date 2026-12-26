@@ -13,13 +13,14 @@
         "beta": "Kostenlos und Open Source, für Windows 10 und 11 und für Linux. Das ist eine Beta: Es kann sich noch etwas ändern oder nicht funktionieren, und Feedback ist willkommen.",
         "features": {
           "sync": "Verbinde einmal dein FleetYards-Konto. Danach werden Flüge mit den Schiffen aus deinem Hangar von selbst erfasst: wann, von wo nach wo und wo jedes Schiff jetzt steht. Dafür muss dein RSI-Handle in deinem FleetYards-Profil stehen.",
-          "squads": "Erstelle einen Squad, gib den Code weiter und flieg los. Du siehst von allen Gesundheit, Schiff, Hülle und Schilde, wer am Boden liegt und wer beschossen wird, im Spiel und auf FleetYards. Ob dein Standort dabei ist, entscheidest du.",
+          "squads": "Erstelle einen Squad, gib den Code weiter und flieg los. Du siehst von allen Gesundheit, Schiff, Hülle und Schilde, wer am Boden liegt und wer beschossen wird, im Spiel und auf FleetYards. Ob dein Standort dabei ist, entscheidest du. Im Overlay sind alle nach Schiff gruppiert.",
           "vitals": "Dein Squad und deine eigene Gesundheit, Sauerstoff, Hülle und Schilde direkt über dem Spiel. Blaue Balken, solange alles gut ist, orange oder rot, wenn etwas nicht stimmt.",
+          "dashboard": "Dein Flug auf einem weiteren Monitor: Geschwindigkeit und Höhe, Hülle und Schilde, Treibstoff, Quantum-Reise, deine Vitalwerte und dein Auftrag, dazu ein Hologramm und Bilder deines aktuellen Schiffs. Ordne die Panels an, wie du willst, und wähle, was jedes zeigt.",
           "search": "Drücke im Spiel eine Taste und schlage jedes Schiff und Item für LIVE und PTU nach oder vergleiche zwei direkt miteinander. Geht auch offline."
         },
         "notes": {
           "window": "Starte Star Citizen im randlosen Fenstermodus, damit das Overlay darüber erscheinen kann.",
-          "telemetry": "Vitalwerte-HUD, Hangar-Sync und das Teilen im Squad nutzen den Telemetriedienst, der ab Version 5.0 in Star Citizen eingebaut ist. Schalte ihn in der Konsole des Spiels ein:",
+          "telemetry": "Dashboard, Vitalwerte-HUD, Hangar-Sync und das Teilen im Squad nutzen den Telemetriedienst, der ab Version 5.0 in Star Citizen eingebaut ist. Schalte ihn in der Konsole des Spiels ein:",
           "privacy": "Über dein Spiel wird nichts an FleetYards gesendet, bis du dein Konto verbindest. Dein aUEC-Guthaben und dein verfolgter Auftrag bleiben außen vor, solange du sie nicht einschaltest. Während du in einem Squad spielst, sehen dessen Mitglieder deinen Live-Status, solange du das nicht ausschaltest. Dein Standort ist nur dabei, wenn du ihn einschaltest.",
           "unsigned": "Der Installer ist noch nicht signiert, daher warnt Windows eventuell vor einem unbekannten Herausgeber.",
           "linux": "Mach das AppImage vor dem Start ausführbar: chmod +x Fleetyards-Overlay.AppImage. Es braucht glibc 2.35 oder neuer. Unter Wayland fragt dein Desktop eventuell nach einem Tastenkürzel für die Schnellsuche.",
@@ -29,6 +30,7 @@
           "sync": "Die Sync-Seite des Overlays mit dem verbundenen Konto und dem, was synchronisiert wird",
           "squad": "Die Squad-Seite des Overlays mit Gesundheit, Schiffen, Hülle und Schilden der Mitglieder",
           "vitals": "Das Vitalwerte-HUD mit vier Squad-Mitgliedern sowie Schiff und Gesundheit des Spielers",
+          "dashboard": "Das Dashboard des Overlays mit dem Hologramm eines Schiffs, seinen Flugdaten und den Vitalwerten des Spielers",
           "compare": "Das Overlay vergleicht zwei Schiffswaffen"
         }
       },

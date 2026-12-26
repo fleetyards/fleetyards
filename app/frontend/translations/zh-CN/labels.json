@@ -24,6 +24,7 @@
           "sync": "飞行自动记入机库",
           "squads": "小队实时状态",
           "vitals": "生命体征 HUD",
+          "dashboard": "第二屏幕仪表盘",
           "search": "搜索与比较"
         },
         "notes": {
