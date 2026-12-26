@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class VehicleLoadout < ApplicationRecord
+  paginates_per 24
+
   # `name` is whatever the owner typed and `url` is their build, and the
   # loadouts go with the account.
   include ErasableVersionsConcern
