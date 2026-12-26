@@ -7,12 +7,30 @@
         "blueprint": "Blueprint",
         "scale": "%{distance} · all views to scale",
         "buyFor": "Buy for: %{price}",
+        "loadouts": "Loadouts",
         "figures": "Key figures",
         "views": {
           "top": "Top",
           "side": "Side",
           "front": "Front",
           "rear": "Rear"
+        }
+      },
+      "overlay": {
+        "otherDownloads": "Other downloads:",
+        "features": {
+          "sync": "Your flights in your hangar",
+          "squads": "Your squad, live",
+          "vitals": "Vitals HUD",
+          "search": "Search and compare"
+        },
+        "notes": {
+          "window": "Window mode",
+          "telemetry": "Live data",
+          "privacy": "Your data",
+          "unsigned": "Windows warning",
+          "linux": "First start on Linux",
+          "updates": "Updates"
         }
       },
       "enlist": {
@@ -368,6 +386,7 @@
             "items": "Items",
             "models": "Ships",
             "model_modules": "Ship modules",
+            "system_loadouts": "System loadouts",
             "commodities": "Commodities",
             "equipment": "Equipment",
             "blueprints": "Blueprints",
@@ -769,6 +788,8 @@
       "selectFleet": "Select a Fleet",
       "findFleet": "Type to find a Fleet",
       "compare": {
+        "stockLoadout": "Stock loadout",
+        "loadoutOf": "%{ship}: %{loadout}",
         "removeModel": "Remove Ship",
         "addModel": {
           "nullablePrompt": "Add a Ship"
@@ -922,6 +943,16 @@
           "roleMappingHint": "Fleetyards gives members these roles in the server and takes them away when they change rank or leave the fleet. It only ever adds or removes the roles picked here.",
           "memberRole": "Member Role",
           "memberRoleHint": "Every member of the fleet gets this role, whatever their rank.",
+          "pings": "Pings",
+          "pingsHint": "The bot mentions these roles in its announcements, so their members are notified. Each event can pick another role or ping nobody. Pings only go out where the bot posts itself, never through the webhook.",
+          "publishPingRole": "New Event Role",
+          "publishPingRoleHint": "Pinged when an event is published.",
+          "reminderPingRole": "Event Start Role",
+          "reminderPingRoleHint": "Pinged with the reminder shortly before an event starts.",
+          "pingCodes": {
+            "unknown_role": "A role picked to ping no longer exists on Discord: %{names}.",
+            "not_mentionable": "Mentioning %{names} notifies nobody: the role is not mentionable and the bot may not mention every role. Allow anyone to mention the role, or give the bot's role Mention @everyone, @here, and All Roles."
+          },
           "rolesCodes": {
             "missing_manage_roles": "The bot may not manage roles in this server. Use the install link to re-authorise it.",
             "unknown_role": "A role picked here no longer exists on Discord: %{names}.",
@@ -1461,10 +1492,13 @@
       },
       "source": "Source",
       "loadout": {
+        "rewardOf": "Reward from the contract",
         "marker": "Loadout \"%{name}\"",
         "fleetyards": "Fleetyards loadout",
         "namePlaceholder": "Loadout name...",
         "urlPlaceholder": "Paste erkul.games or spviewer.eu loadout URL...",
+        "system": "Provided by the game",
+        "deactivateHint": "Click to go back to the stock parts",
         "activateHint": "Click to make this the active loadout",
         "activeHint": "This is the active loadout",
         "kinds": {
@@ -2023,6 +2057,9 @@
         "size": "Size"
       },
       "hull": {
+        "breaksOff": "Breaks off once destroyed",
+        "breaksOffAt": "Breaks off at %{percent}% damage",
+        "breaksOffNote": "These parts break off the ship once they have taken enough damage.",
         "category": {
           "vital": "Vital",
           "secondary": "Secondary",
@@ -2030,11 +2067,17 @@
           "subpart": "Subparts",
           "cosmetic": "Cosmetic"
         },
+        "componentDamage": "Damage to components",
+        "componentPenetration": "Penetration to components",
         "composition": "Hull Composition",
         "door": "Door",
         "doors": "Doors",
         "doorsNote": "Breakable interior doors are a separate area — they carry their own health and are not part of hull HP.",
         "doorsSub": "%{count} breakable",
+        "fuseDamage": "Damage to fuses",
+        "fusePenetration": "Penetration to fuses",
+        "fuseSlots": "Fuse slots",
+        "fuseSlotsValue": "%{slots} (relays: %{relays})",
         "hullHp": "Hull HP",
         "hullHpSub": "total across all parts",
         "integrity": "Hull Integrity",
@@ -2043,9 +2086,18 @@
         "partsNote": "Parts are ranked by health; cosmetic parts (doors, ladders, flaps) carry no health of their own. The game files expose no parent/child links, so this is a flat list rather than a structural tree.",
         "partsSub": "across %{count} categories",
         "partsTree": "Parts · damageMax",
+        "penetratingShots": "Penetrating shots",
         "showParts": "Show hull parts",
         "title": "Hull",
         "totalHp": "Total Hull HP"
+      },
+      "insurance": {
+        "claimTime": "Claim time",
+        "expediteFee": "Expedite fee",
+        "expeditedTime": "Expedited",
+        "time": "%{minutes}:%{seconds} min",
+        "timeWithHours": "%{hours} h %{minutes} min",
+        "title": "Insurance"
       },
       "manufacturer": {
         "shortName": "Short name",
@@ -2245,7 +2297,8 @@
         "productionNote": "Production Note",
         "copyHint": "Select the target ship to copy this paint to. The paint data is not modified during the copy.",
         "bulkCopyHint": "Select the target ship to copy these %{count} paints to. The paint data is not modified during the copy.",
-        "copySameModel": "Target ship must differ from the source ship."
+        "copySameModel": "Target ship must differ from the source ship.",
+        "views": "Views"
       },
       "component": {
         "temperature": {
@@ -2542,7 +2595,10 @@
           "deflectPhysical": "Phys Deflect",
           "deflectEnergy": "Energy Deflect",
           "selfPhysical": "Self-Res Phys",
-          "selfEnergy": "Self-Res Energy"
+          "selfEnergy": "Self-Res Energy",
+          "signatureEm": "EM Signature",
+          "signatureIr": "IR Signature",
+          "signatureCs": "Cross Section"
         },
         "fuelIntakes": {
           "pushRate": "Push Rate",
@@ -2934,6 +2990,9 @@
           "sellPriceGt": "Sell Price >=",
           "sellPriceLt": "Sell Price <=",
           "storeImageBlank": "Without Store Image?",
+          "build": "Build",
+          "currentBuild": "Current build",
+          "allBuilds": "All builds",
           "description": "Description",
           "manufacturer": "Manufacturer",
           "category": "Category",
@@ -4571,6 +4630,18 @@
             "missing": "not signed up yet"
           },
           "taskForceOwnersAttend": "Owners of Task Force ships must attend",
+          "discordPingsHeading": "Discord Pings",
+          "discordPingsHint": "Which role the bot pings when it announces this event and when it is about to start.",
+          "discordPublishPing": "When Published",
+          "discordPublishPingHint": "A recurring event is announced once, for the whole series.",
+          "discordReminderPing": "When Starting",
+          "discordReminderPingHint": "Sent with the reminder shortly before each occurrence.",
+          "discordPingRole": "Role",
+          "discordPings": {
+            "fleet": "Fleet default",
+            "role": "Another role",
+            "off": "No ping"
+          },
           "taskForceOwnersAttendHint": "A ship needs its owner online in the game to fly. Switch this off once org mates can fly each other's ships."
         },
         "contracts": {
@@ -5008,7 +5079,9 @@
         "deletesOn": "Deleted"
       },
       "unlistedModel": {
-        "linkHint": "Which ship in the catalogue is %{identifier}? The suggestion comes from the export and may be wrong."
+        "linkHint": "Which ship in the catalogue is %{identifier}? The suggestion comes from the export and may be wrong.",
+        "loadoutHint": "Which ship is %{identifier} a loadout of, and what is it called there? It appears on the ship once its parts are loaded from the live game files.",
+        "loadoutName": "Name of the loadout"
       },
       "slug": "Slug",
       "inventories": {
@@ -5454,6 +5527,10 @@
         "comingSoon": "Coming soon",
         "ownedModules": "Modules you own",
         "nothingFitted": "Nothing fitted",
+        "gameOnly": {
+          "title": "Only the game can fit these",
+          "kept": "Your copy keeps the ship's own parts there."
+        },
         "refused": {
           "title": "No longer fits since a game update",
           "removedOnSave": "Saving takes these out of the loadout.",
@@ -5481,6 +5558,7 @@
         "linkBuild": "Link to a build planned elsewhere",
         "stock": "Stock",
         "notFlightReady": "Loadouts are only available for flight-ready ships",
+        "sharedByModel": "Kept for every %{model} in your hangar: each one picks the loadout it flies.",
         "slots": {
           "default": "Module slot",
           "front": "Front module slot",

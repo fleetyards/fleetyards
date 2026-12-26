@@ -36,6 +36,10 @@ class Api::V1::VehiclesMoveTest < ActionDispatch::IntegrationTest
         schema ::Shared::V1::Schemas::StandardError
       end
 
+      response(403, "forbidden") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
+
       response(404, "not found") do
         schema ::Shared::V1::Schemas::StandardError
       end
@@ -180,8 +184,8 @@ class Api::V1::VehiclesMoveTest < ActionDispatch::IntegrationTest
       body: {afterId: @bravo.id}
   end
 
-  test "PUT /vehicles/:id/move returns 401 for a token with the wrong scope" do
-    assert_api_response :put, 401,
+  test "PUT /vehicles/:id/move returns 403 for a token with the wrong scope" do
+    assert_api_response :put, 403,
       headers: oauth_headers_for(@user, scopes: ["hangar:read"]),
       path_params: {id: @alpha.id},
       body: {afterId: @bravo.id}

@@ -168,6 +168,23 @@ class Admin::Api::V1::ModelSnubCraftsTest < ActionDispatch::IntegrationTest
     assert_api_response :post, 201, body: {modelId: model.id, snubCraftId: snub.id}
   end
 
+  test "POST /model-snub-crafts takes the module the craft comes with" do
+    snub = create(:model)
+    model_module = create(:module_hardpoint, model: snub, model_module: create(:model_module)).model_module
+    sign_in @user
+
+    assert_api_response :post, 201, body: {modelId: create(:model).id, snubCraftId: snub.id, modelModuleId: model_module.id} do
+      assert_equal [model_module.id, model_module.name], [parsed_body["modelModuleId"], parsed_body.dig("modelModule", "name")]
+    end
+  end
+
+  test "POST /model-snub-crafts returns 400 for a module the craft does not take" do
+    sign_in @user
+
+    assert_api_response :post, 400,
+      body: {modelId: create(:model).id, snubCraftId: create(:model).id, modelModuleId: create(:model_module).id}
+  end
+
   test "POST /model-snub-crafts returns 400 for invalid input" do
     sign_in @user
 
@@ -223,6 +240,16 @@ class Admin::Api::V1::ModelSnubCraftsTest < ActionDispatch::IntegrationTest
     sign_in @user
 
     assert_api_response :put, 200, path_params: {id: record.id}, body: {snubCraftId: new_snub.id}
+  end
+
+  test "PUT /model-snub-crafts/:id clears the module" do
+    record = create(:model_snub_craft)
+    model_module = create(:module_hardpoint, model: record.snub_craft, model_module: create(:model_module)).model_module
+    record.update!(model_module:)
+    sign_in @user
+
+    assert_api_response :put, 200, path_params: {id: record.id}, body: {snubCraftId: record.snub_craft_id, modelModuleId: nil}
+    assert_nil record.reload.model_module
   end
 
   test "PUT /model-snub-crafts/:id returns 404 for missing id" do

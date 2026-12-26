@@ -22,6 +22,7 @@ import ModelLoadoutHolo from "@/frontend/components/Models/LoadoutHolo/index.vue
 import ModelHoloPaintMenu from "@/frontend/components/Models/HoloPaintMenu/index.vue";
 import ShipDetailHeader from "./Header/index.vue";
 import ShipDetailActions from "./Actions/index.vue";
+import ShipDetailLoadouts from "./Loadouts/index.vue";
 import ShipDetailFigureStrip from "./FigureStrip/index.vue";
 import ShipDetailBlueprint from "./Blueprint/index.vue";
 import { useShipArrival } from "@/frontend/composables/useShipArrival";
@@ -509,7 +510,11 @@ useResizeObserver(
         landing-services
         @update:summary-shown="summaryShown = $event"
         class="ship-detail__hardpoints"
-      />
+      >
+        <template #toolbar>
+          <ShipDetailLoadouts :model="model" />
+        </template>
+      </Hardpoints>
     </div>
 
     <div :id="GROUPS_TARGET" class="ship-detail__groups" />

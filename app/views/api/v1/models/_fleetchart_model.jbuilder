@@ -4,7 +4,7 @@ json.id model.id
 json.name model.name
 json.slug model.slug
 json.classification model.classification
-json.classification_label model.classification&.humanize
+json.classification_label Model.classification_label(model.classification)
 json.production_status model.production_status
 
 json.manufacturer do

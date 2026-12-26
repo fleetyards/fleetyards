@@ -64,6 +64,8 @@ const discordAnnouncementChannelId = ref<string | null>(null);
 const discordOfficersChannelId = ref<string | null>(null);
 const discordJoinRoleId = ref<string | null>(null);
 const discordMemberRoleId = ref<string | null>(null);
+const discordPublishPingRoleId = ref<string | null>(null);
+const discordReminderPingRoleId = ref<string | null>(null);
 const rankRoleIds = ref<Record<string, string | null>>({});
 
 // Letting a role in without a request is handing out an invite, so the field
@@ -112,6 +114,8 @@ const hydrate = (s: FleetNotificationSetting) => {
   discordOfficersChannelId.value = s.discordOfficersChannelId ?? null;
   discordJoinRoleId.value = s.discordJoinRoleId ?? null;
   discordMemberRoleId.value = s.discordMemberRoleId ?? null;
+  discordPublishPingRoleId.value = s.discordPublishPingRoleId ?? null;
+  discordReminderPingRoleId.value = s.discordReminderPingRoleId ?? null;
   discordDigestWeekday.value =
     s.discordDigestWeekday === null || s.discordDigestWeekday === undefined
       ? null
@@ -219,6 +223,9 @@ const save = async () => {
         discordAnnouncementChannelId.value || null;
       payload.discordOfficersChannelId = discordOfficersChannelId.value || null;
       payload.discordMemberRoleId = discordMemberRoleId.value || null;
+      payload.discordPublishPingRoleId = discordPublishPingRoleId.value || null;
+      payload.discordReminderPingRoleId =
+        discordReminderPingRoleId.value || null;
       if (canSetJoinRole.value) {
         payload.discordJoinRoleId = discordJoinRoleId.value || null;
       }
@@ -283,6 +290,9 @@ type DiscordStatus = {
   rolesOk?: boolean;
   rolesCode?: string;
   rolesDetail?: string;
+  pingOk?: boolean;
+  pingCode?: string;
+  pingDetail?: string;
 };
 
 const discordStatus = ref<DiscordStatus | null>(null);
@@ -355,6 +365,26 @@ const rolesProblem = computed(() => {
   return tExists(key)
     ? t(key, { names: rolesDetail(status) })
     : t(`labels.fleet.discord.statusCodes.${status.rolesCode}`);
+});
+
+const pingProblem = computed(() => {
+  const status = discordStatus.value;
+  if (!status?.pingCode || status.pingOk) return null;
+
+  const key = `labels.fleet.discord.pingCodes.${status.pingCode}`;
+  if (!tExists(key)) {
+    return t(`labels.fleet.discord.statusCodes.${status.pingCode}`);
+  }
+
+  const names =
+    status.pingCode === "not_mentionable"
+      ? (status.pingDetail ?? "")
+          .split(", ")
+          .map((name) => `@${name}`)
+          .join(", ")
+      : (status.pingDetail ?? "");
+
+  return t(key, { names });
 });
 
 const joinRoleProblem = computed(() => {
@@ -440,6 +470,14 @@ const joinRoleProblem = computed(() => {
       >
         <i class="fa-light fa-triangle-exclamation" />
         <span>{{ rolesProblem }}</span>
+      </span>
+      <span
+        v-if="pingProblem"
+        class="discord-status discord-status--err"
+        data-test="ping-problem"
+      >
+        <i class="fa-light fa-triangle-exclamation" />
+        <span>{{ pingProblem }}</span>
       </span>
       <span
         v-if="joinRoleProblem"
@@ -542,6 +580,37 @@ const joinRoleProblem = computed(() => {
             :disabled="guildUnsaved"
             :name="`rankRole-${mapping.fleetRoleId}`"
             :label="mapping.name"
+          />
+        </div>
+      </div>
+    </div>
+
+    <div data-test="pings">
+      <Heading :level="HeadingLevelEnum.H2" mt>
+        {{ t("labels.fleet.discord.pings") }}
+      </Heading>
+      <p class="text-muted small">
+        {{ t("labels.fleet.discord.pingsHint") }}
+      </p>
+      <div class="row">
+        <div class="col-12 col-md-6">
+          <DiscordRoleSelect
+            v-model="discordPublishPingRoleId"
+            :fleet-slug="props.fleet.slug"
+            :disabled="guildUnsaved"
+            name="discordPublishPingRoleId"
+            :label="t('labels.fleet.discord.publishPingRole')"
+            :info="t('labels.fleet.discord.publishPingRoleHint')"
+          />
+        </div>
+        <div class="col-12 col-md-6">
+          <DiscordRoleSelect
+            v-model="discordReminderPingRoleId"
+            :fleet-slug="props.fleet.slug"
+            :disabled="guildUnsaved"
+            name="discordReminderPingRoleId"
+            :label="t('labels.fleet.discord.reminderPingRole')"
+            :info="t('labels.fleet.discord.reminderPingRoleHint')"
           />
         </div>
       </div>

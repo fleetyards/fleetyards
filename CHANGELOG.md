@@ -2,6 +2,312 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.95.0](https://github.com/fleetyards/fleetyards/compare/v9.94.0...v9.95.0) (2026-12-25)
+
+
+### Features
+
+* **equipment:** public scRef, and stats in the list ([#6918](https://github.com/fleetyards/fleetyards/issues/6918)) ([d6252c4](https://github.com/fleetyards/fleetyards/commit/d6252c45aa9777e654e74e2daa02d89bb38bd3e1))
+
+
+### Bug Fixes
+
+* **sc-data:** read a faction's own text where its record names another's ([#6920](https://github.com/fleetyards/fleetyards/issues/6920)) ([48b33f1](https://github.com/fleetyards/fleetyards/commit/48b33f10106d4d4b0f1aae06fddd94f1111be467))
+* **sc-data:** read the damage of distortion guns and rocket pods ([#6919](https://github.com/fleetyards/fleetyards/issues/6919)) ([9b5ee2f](https://github.com/fleetyards/fleetyards/commit/9b5ee2fc12234c51e2b6b653682fa7663fc57565))
+
+
+### Chores
+
+* **deps-dev:** bump debug from 1.13.0 to 1.13.2 ([#6916](https://github.com/fleetyards/fleetyards/issues/6916)) ([a2ff207](https://github.com/fleetyards/fleetyards/commit/a2ff207a9bc251f5b0341b9a5d1b83d915939f66))
+* **deps-dev:** bump msw from 3.0.12 to 3.0.13 ([#6915](https://github.com/fleetyards/fleetyards/issues/6915)) ([366b2fb](https://github.com/fleetyards/fleetyards/commit/366b2fbcbb67d6dbc257023174ca8013f0720e52))
+* **deps-dev:** bump vue-component-type-helpers from 3.4.3 to 3.4.4 ([#6914](https://github.com/fleetyards/fleetyards/issues/6914)) ([f025b7d](https://github.com/fleetyards/fleetyards/commit/f025b7dfb7256ffe886aeb886cd25496c2cfe2d7))
+* **deps:** bump accept_language from 2.2.0 to 3.0.1 ([#6800](https://github.com/fleetyards/fleetyards/issues/6800)) ([5835902](https://github.com/fleetyards/fleetyards/commit/58359026ebe457a420b6030eb4c860df501930bd))
+* **deps:** bump csv from 3.3.7 to 3.3.8 ([#6913](https://github.com/fleetyards/fleetyards/issues/6913)) ([bc0ae99](https://github.com/fleetyards/fleetyards/commit/bc0ae99931f8ba7f45a7a7cf4a034e78c5445d08))
+* **deps:** bump pghero from 4.1.0 to 4.1.1 ([#6912](https://github.com/fleetyards/fleetyards/issues/6912)) ([bb0274f](https://github.com/fleetyards/fleetyards/commit/bb0274f770819b8cc6e4fb5e3e9842802c2d7285))
+
+## [9.94.0](https://github.com/fleetyards/fleetyards/compare/v9.93.5...v9.94.0) (2026-12-23)
+
+
+### Features
+
+* **squads:** one squad per fleet event for its confirmed members ([#6910](https://github.com/fleetyards/fleetyards/issues/6910)) ([e2fcf35](https://github.com/fleetyards/fleetyards/commit/e2fcf35fc468e9f54f30c9560060b2c8c9523285))
+
+## [9.93.5](https://github.com/fleetyards/fleetyards/compare/v9.93.4...v9.93.5) (2026-12-23)
+
+
+### Bug Fixes
+
+* **ci:** keep the CDN cleanup going past a file Bunny cannot delete ([d7e757c](https://github.com/fleetyards/fleetyards/commit/d7e757c06011c88916350dd0c04d1ad0e5a49cad))
+* **search:** keep the header search overlay at full width on phones ([#6908](https://github.com/fleetyards/fleetyards/issues/6908)) ([9ce232e](https://github.com/fleetyards/fleetyards/commit/9ce232e3585b782dc3438bbb0b2d47f07e6c0418))
+
+
+### Chores
+
+* **deps-dev:** bump @pinia/testing from 2.0.2 to 2.0.3 ([#6900](https://github.com/fleetyards/fleetyards/issues/6900)) ([c0e72c9](https://github.com/fleetyards/fleetyards/commit/c0e72c961db80e6e874875aa649b304681ef25ad))
+* **deps-dev:** bump @tanstack/eslint-plugin-query ([#6902](https://github.com/fleetyards/fleetyards/issues/6902)) ([fc2c250](https://github.com/fleetyards/fleetyards/commit/fc2c250c336e1fe76110506562971000b02c122b))
+* **deps-dev:** bump debug from 1.12.0 to 1.13.0 ([#6903](https://github.com/fleetyards/fleetyards/issues/6903)) ([925829a](https://github.com/fleetyards/fleetyards/commit/925829a380efb879c6ec7e3009b936036ddb3e8c))
+* **deps-dev:** bump knip from 6.56.2 to 6.57.0 ([#6901](https://github.com/fleetyards/fleetyards/issues/6901)) ([48f565b](https://github.com/fleetyards/fleetyards/commit/48f565b3722c206c0d2155c499e34f94de68c2b8))
+* **deps:** bump @tanstack/vue-query from 5.108.8 to 5.108.9 ([#6899](https://github.com/fleetyards/fleetyards/issues/6899)) ([3491223](https://github.com/fleetyards/fleetyards/commit/3491223671cc2708a496fb6e2ac058fa42fddde1))
+* **deps:** bump core-js from 3.51.0 to 3.52.0 ([#6905](https://github.com/fleetyards/fleetyards/issues/6905)) ([4a3008b](https://github.com/fleetyards/fleetyards/commit/4a3008b13cbe7250799dd729f5fbcad83f2783e7))
+* **deps:** bump vue from 3.5.47 to 3.5.48 ([#6906](https://github.com/fleetyards/fleetyards/issues/6906)) ([08e8d64](https://github.com/fleetyards/fleetyards/commit/08e8d649aa5ad0f6e6bca0f51fea2fa4e6ed51ab))
+* **deps:** bump vue-router from 5.7.1 to 5.7.6 ([#6904](https://github.com/fleetyards/fleetyards/issues/6904)) ([39feb0c](https://github.com/fleetyards/fleetyards/commit/39feb0c326c928361263b763e047474c56fccdf3))
+
+## [9.93.4](https://github.com/fleetyards/fleetyards/compare/v9.93.3...v9.93.4) (2026-12-23)
+
+
+### Bug Fixes
+
+* **deploy:** name the bind address of the accessory ports ([999fbdc](https://github.com/fleetyards/fleetyards/commit/999fbdc97eb7978c214c9ddb65147093d0fcb39a))
+
+## [9.93.3](https://github.com/fleetyards/fleetyards/compare/v9.93.2...v9.93.3) (2026-12-23)
+
+
+### Bug Fixes
+
+* **admin:** drop deleted records from the selection ([#6895](https://github.com/fleetyards/fleetyards/issues/6895)) ([4691747](https://github.com/fleetyards/fleetyards/commit/469174717fa91bca6047d51ce105c5dbb5825ba8))
+* **admin:** upload only newly added files in the uploader ([#6894](https://github.com/fleetyards/fleetyards/issues/6894)) ([9f3c51e](https://github.com/fleetyards/fleetyards/commit/9f3c51e452a4c75b58d71401645a84347a1d13d5))
+* **models:** follow ship matrix resizes ([#6897](https://github.com/fleetyards/fleetyards/issues/6897)) ([445525f](https://github.com/fleetyards/fleetyards/commit/445525f4b3119ab4b009ed85495f276cad848c8a))
+* **models:** stop one ship from failing the ship matrix import ([#6893](https://github.com/fleetyards/fleetyards/issues/6893)) ([2f070b6](https://github.com/fleetyards/fleetyards/commit/2f070b6f3ddfe891ca7659d6aee4543352b95e87))
+
+## [9.93.2](https://github.com/fleetyards/fleetyards/compare/v9.93.1...v9.93.2) (2026-12-22)
+
+
+### Chores
+
+* **deps-dev:** bump @typescript-eslint/eslint-plugin ([#6887](https://github.com/fleetyards/fleetyards/issues/6887)) ([5ece346](https://github.com/fleetyards/fleetyards/commit/5ece34614cf3d134d1244d67f2e15f7d310a82c8))
+* **deps-dev:** bump @vitejs/plugin-vue from 6.1.1 to 6.1.2 ([#6885](https://github.com/fleetyards/fleetyards/issues/6885)) ([b8aad7d](https://github.com/fleetyards/fleetyards/commit/b8aad7d46b1dfd3b310e4ad5ef511056607537f3))
+* **deps-dev:** bump @vue/compiler-sfc from 3.5.47 to 3.5.48 ([#6883](https://github.com/fleetyards/fleetyards/issues/6883)) ([470b59e](https://github.com/fleetyards/fleetyards/commit/470b59ee03df31b4d46369de9b3d302a279f43b7))
+* **deps-dev:** bump kamal from 2.11.0 to 2.13.0 ([#6882](https://github.com/fleetyards/fleetyards/issues/6882)) ([c2478b6](https://github.com/fleetyards/fleetyards/commit/c2478b6951a5109287fcd52d5b5d0af47fbe5ad6))
+* **deps-dev:** bump msw from 3.0.11 to 3.0.12 ([#6881](https://github.com/fleetyards/fleetyards/issues/6881)) ([f532843](https://github.com/fleetyards/fleetyards/commit/f532843a4dedc7c554684026bd9e95f85b0f515e))
+* **deps-dev:** bump the playwright group across 1 directory with 2 updates ([#6862](https://github.com/fleetyards/fleetyards/issues/6862)) ([017a72d](https://github.com/fleetyards/fleetyards/commit/017a72d23d6a2ad9fe484157733205960aa2eba1))
+* **deps:** bump @event-calendar/core from 5.23.0 to 5.24.2 ([#6888](https://github.com/fleetyards/fleetyards/issues/6888)) ([73ac597](https://github.com/fleetyards/fleetyards/commit/73ac5975adedcae10329520b6501d91043ce4a2e))
+* **deps:** bump @floating-ui/dom from 1.8.0 to 1.8.1 ([#6886](https://github.com/fleetyards/fleetyards/issues/6886)) ([fbe83f8](https://github.com/fleetyards/fleetyards/commit/fbe83f82ea1d1858c253cf770369dc2dce2ff4a0))
+* **deps:** bump @tresjs/cientos from 5.13.0 to 5.14.0 ([#6889](https://github.com/fleetyards/fleetyards/issues/6889)) ([249fae1](https://github.com/fleetyards/fleetyards/commit/249fae17e74db598e96a53f8567a6461a11271fa))
+* **deps:** bump @tresjs/core from 5.12.0 to 5.13.0 ([#6884](https://github.com/fleetyards/fleetyards/issues/6884)) ([37abc61](https://github.com/fleetyards/fleetyards/commit/37abc61b3be5e886cda3653a41a1db56e31b8cdd))
+* **deps:** bump action_policy from 0.7.8 to 0.7.9 ([#6879](https://github.com/fleetyards/fleetyards/issues/6879)) ([21973cb](https://github.com/fleetyards/fleetyards/commit/21973cbea926acb68e67c751fda02770b17007a3))
+* **deps:** bump the tiptap group with 8 updates ([#6880](https://github.com/fleetyards/fleetyards/issues/6880)) ([8f63d0a](https://github.com/fleetyards/fleetyards/commit/8f63d0af308bbb00a641ea052e00eef30213bd3b))
+* **tools:** add SC CargoDeck to the tools page ([#6890](https://github.com/fleetyards/fleetyards/issues/6890)) ([65be0af](https://github.com/fleetyards/fleetyards/commit/65be0afc6d6325e5b0a43df41140d26e1cd77aaf))
+
+## [9.93.1](https://github.com/fleetyards/fleetyards/compare/v9.93.0...v9.93.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **admin:** list only the current build's components by default ([#6861](https://github.com/fleetyards/fleetyards/issues/6861)) ([d2b298c](https://github.com/fleetyards/fleetyards/commit/d2b298c88ada81d5ad5deac839ab434f69a2eff0))
+* **hangar:** keep a custom-named card's model name on one line ([#6878](https://github.com/fleetyards/fleetyards/issues/6878)) ([b71b89f](https://github.com/fleetyards/fleetyards/commit/b71b89f7e46d84ade926f28a5af83bc660f22fbf))
+* **home:** drop the PTU pill once live catches up ([#6860](https://github.com/fleetyards/fleetyards/issues/6860)) ([abf0336](https://github.com/fleetyards/fleetyards/commit/abf033604648dca78f5cb98fa0c7f2737cc1bf07))
+
+
+### Chores
+
+* **deps-dev:** bump @tanstack/eslint-plugin-query ([#6868](https://github.com/fleetyards/fleetyards/issues/6868)) ([bf3a776](https://github.com/fleetyards/fleetyards/commit/bf3a776541755c34c158d6a3302b2f4cdf1e9478))
+* **deps-dev:** bump debug from 1.11.2 to 1.12.0 ([#6869](https://github.com/fleetyards/fleetyards/issues/6869)) ([641694d](https://github.com/fleetyards/fleetyards/commit/641694dc3c5a9ccc6cc9930bebf89e71607e2e3f))
+* **deps-dev:** bump knip from 6.56.0 to 6.56.2 ([#6865](https://github.com/fleetyards/fleetyards/issues/6865)) ([f895057](https://github.com/fleetyards/fleetyards/commit/f89505764d7453c0546898f4c8b5b79e47a7f907))
+* **deps-dev:** bump orval from 8.53.0 to 8.54.0 ([#6873](https://github.com/fleetyards/fleetyards/issues/6873)) ([264d01e](https://github.com/fleetyards/fleetyards/commit/264d01e5d1833ea5c346eabc287b718caea57536))
+* **deps-dev:** bump oxlint-tsgolint from 7.0.2009 to 7.1.2000 ([#6872](https://github.com/fleetyards/fleetyards/issues/6872)) ([3a6576c](https://github.com/fleetyards/fleetyards/commit/3a6576cc15e9d4b2d87e5b325ec6b5e4807c2e9b))
+* **deps-dev:** bump vite from 8.4.3 to 8.4.4 ([#6875](https://github.com/fleetyards/fleetyards/issues/6875)) ([fb8f43d](https://github.com/fleetyards/fleetyards/commit/fb8f43d6945bca8fbce4a3300175f00e1f400948))
+* **deps-dev:** bump vue-component-type-helpers from 3.4.1 to 3.4.3 ([#6871](https://github.com/fleetyards/fleetyards/issues/6871)) ([2318c96](https://github.com/fleetyards/fleetyards/commit/2318c96a42ec43dfa441973d5f3e9e6fecb009f0))
+* **deps-dev:** bump webmock from 5.1.0 to 5.1.1 ([#6874](https://github.com/fleetyards/fleetyards/issues/6874)) ([8568b4a](https://github.com/fleetyards/fleetyards/commit/8568b4ae10d7a5326bb23eb1ec998afed48f125e))
+* **deps:** bump @tanstack/vue-query from 5.108.7 to 5.108.8 ([#6876](https://github.com/fleetyards/fleetyards/issues/6876)) ([166a062](https://github.com/fleetyards/fleetyards/commit/166a0626e764a5c672c844cddcd2145757562469))
+* **deps:** bump appsignal from 5.0.7 to 5.0.8 ([#6866](https://github.com/fleetyards/fleetyards/issues/6866)) ([7fd4770](https://github.com/fleetyards/fleetyards/commit/7fd4770e79631f4f5d7f1ec6f156398fa534b6a5))
+* **deps:** bump aws-sdk-s3 from 1.248.0 to 1.249.0 ([#6864](https://github.com/fleetyards/fleetyards/issues/6864)) ([7b31b7b](https://github.com/fleetyards/fleetyards/commit/7b31b7b44f1a03cf7d204a02f3c8f97f4a7c239a))
+* **deps:** bump highlight.js from 11.12.0 to 11.13.0 ([#6867](https://github.com/fleetyards/fleetyards/issues/6867)) ([1d60324](https://github.com/fleetyards/fleetyards/commit/1d60324b67449b259851eee89ba2bffc9a6757d2))
+* **deps:** bump pinia from 4.1.0 to 4.1.1 ([#6870](https://github.com/fleetyards/fleetyards/issues/6870)) ([a51a6df](https://github.com/fleetyards/fleetyards/commit/a51a6df32aebc9feed2a61372683ba676bc5c7cb))
+* **deps:** bump psych from 5.5.4 to 5.5.5 ([#6863](https://github.com/fleetyards/fleetyards/issues/6863)) ([c3ef32a](https://github.com/fleetyards/fleetyards/commit/c3ef32a417256d27af12f1d8cc8e94be4a6b0206))
+
+## [9.93.0](https://github.com/fleetyards/fleetyards/compare/v9.92.0...v9.93.0) (2026-12-20)
+
+
+### Features
+
+* **overlay:** offer the download for the visitor's system ([#6852](https://github.com/fleetyards/fleetyards/issues/6852)) ([d8d2c8a](https://github.com/fleetyards/fleetyards/commit/d8d2c8aaf993e06a3ab68cdb1aee2b3e7eebb8c8))
+
+
+### Bug Fixes
+
+* **hangar:** modules without a store image show their 3D view ([#6851](https://github.com/fleetyards/fleetyards/issues/6851)) ([7557798](https://github.com/fleetyards/fleetyards/commit/7557798ee9b9ab26abdf3678fe0343f19ea45b2a))
+* **hangar:** ships show the modules, paints and upgrades just added to them ([#6855](https://github.com/fleetyards/fleetyards/issues/6855)) ([11a38f7](https://github.com/fleetyards/fleetyards/commit/11a38f7375cb86b3858cff9ed5f07960111b5da9))
+* **loaners:** map the Centurion row to the HM6 Centurion ([#6859](https://github.com/fleetyards/fleetyards/issues/6859)) ([645d990](https://github.com/fleetyards/fleetyards/commit/645d99029200854684403703e0811bf8e976b699))
+* **paints:** file RSI's HM6 series paints under each vehicle's own name ([#6858](https://github.com/fleetyards/fleetyards/issues/6858)) ([2f8c510](https://github.com/fleetyards/fleetyards/commit/2f8c510ba1a684a357b82d7c385fd490e2b2b879))
+
+## [9.92.0](https://github.com/fleetyards/fleetyards/compare/v9.91.1...v9.92.0) (2026-12-20)
+
+
+### Features
+
+* **hangar:** bundled ships come with their module ([#6845](https://github.com/fleetyards/fleetyards/issues/6845)) ([50fd4e3](https://github.com/fleetyards/fleetyards/commit/50fd4e3fac1b0b922da531e4e93fb29363a03c84))
+* **overlay:** the download page leads with sync and squads ([#6841](https://github.com/fleetyards/fleetyards/issues/6841)) ([0dcfeac](https://github.com/fleetyards/fleetyards/commit/0dcfeaccc202c35726cfe919bbc59dc0cf2424e0))
+
+
+### Bug Fixes
+
+* **loaners:** read RSI's combined row for the Storm and Storm AA ([#6844](https://github.com/fleetyards/fleetyards/issues/6844)) ([45184bc](https://github.com/fleetyards/fleetyards/commit/45184bc1c1c85e1bae4f7036f293beb4c22f99ce))
+
+## [9.91.1](https://github.com/fleetyards/fleetyards/compare/v9.91.0...v9.91.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **overlay:** the download page says that squads see the live status by default ([#6839](https://github.com/fleetyards/fleetyards/issues/6839)) ([07d397a](https://github.com/fleetyards/fleetyards/commit/07d397a7be740273ea4297d092f4786212e4b1e8))
+
+## [9.91.0](https://github.com/fleetyards/fleetyards/compare/v9.90.0...v9.91.0) (2026-12-19)
+
+
+### Features
+
+* **hangar:** prepare retiring MPUV Cargo and Personnel ([#6832](https://github.com/fleetyards/fleetyards/issues/6832)) ([1482182](https://github.com/fleetyards/fleetyards/commit/148218229d06f91eecd6027b2dfdf740e486dc24))
+* **models:** add a fabrication focus ([#6837](https://github.com/fleetyards/fleetyards/issues/6837)) ([31083ae](https://github.com/fleetyards/fleetyards/commit/31083ae97912f5d328ce12db601d65f470acead4))
+* **overlay:** download page for the in-game overlay ([#6834](https://github.com/fleetyards/fleetyards/issues/6834)) ([b395b5d](https://github.com/fleetyards/fleetyards/commit/b395b5d4bc7fa04012e03210d6acd70a2ad76131))
+
+
+### Bug Fixes
+
+* **overlay:** the download page says the overlay updates itself ([#6838](https://github.com/fleetyards/fleetyards/issues/6838)) ([1123075](https://github.com/fleetyards/fleetyards/commit/11230750269c627d0d9f639f36c6a92d5d139f0c))
+
+## [9.90.0](https://github.com/fleetyards/fleetyards/compare/v9.89.1...v9.90.0) (2026-12-19)
+
+
+### Features
+
+* **hangar:** move MPUVs onto the modular hull ([#6823](https://github.com/fleetyards/fleetyards/issues/6823)) ([eda5098](https://github.com/fleetyards/fleetyards/commit/eda50989275831bb3f099811296d0c2eb70d1630))
+* **models:** add a cleaning focus ([#6824](https://github.com/fleetyards/fleetyards/issues/6824)) ([3b64f98](https://github.com/fleetyards/fleetyards/commit/3b64f98a69e3dced3bf4b527f9260dbfd69c188d))
+* **oauth:** overlay login fixes: hangar:write, approved scope sync, 403 for missing scopes ([#6815](https://github.com/fleetyards/fleetyards/issues/6815)) ([636f9c6](https://github.com/fleetyards/fleetyards/commit/636f9c65721e6917bd0942df8ef6f1913f3d149f))
+* **squads:** live squad page ([#6819](https://github.com/fleetyards/fleetyards/issues/6819)) ([9433122](https://github.com/fleetyards/fleetyards/commit/9433122cb203b6e1e2109636778d09525302d7c7))
+* **squads:** live squad status for the overlay over ActionCable ([#6816](https://github.com/fleetyards/fleetyards/issues/6816)) ([f9e69e8](https://github.com/fleetyards/fleetyards/commit/f9e69e839d4f9dd4d8aa93b3b58516404ba01c22))
+
+
+### Bug Fixes
+
+* **components:** show amplified damage types and signatures on armor ([#6829](https://github.com/fleetyards/fleetyards/issues/6829)) ([2abe688](https://github.com/fleetyards/fleetyards/commit/2abe688030d26fc29deac03fa6db16174e4daceb))
+* **game-sync:** take the overlay's batches and answer with names ([#6827](https://github.com/fleetyards/fleetyards/issues/6827)) ([6c413cb](https://github.com/fleetyards/fleetyards/commit/6c413cb99a3bb4fef42d296891bffa32fb3555d5))
+* **hangar-sync:** tell RSI's single MPUV apart by its module ([#6822](https://github.com/fleetyards/fleetyards/issues/6822)) ([d74365d](https://github.com/fleetyards/fleetyards/commit/d74365d8e8b2ad43cee9b0144e8da353f63ddac1))
+* **ship-detail:** keep the blueprint legend inside the panel on mobile ([#6830](https://github.com/fleetyards/fleetyards/issues/6830)) ([d13fa01](https://github.com/fleetyards/fleetyards/commit/d13fa016ddc667de084bc780c21a8a766b9ce4bb))
+
+
+### Chores
+
+* **deps-dev:** bump @typescript-eslint/parser from 8.75.0 to 8.76.0 ([#6810](https://github.com/fleetyards/fleetyards/issues/6810)) ([2267f66](https://github.com/fleetyards/fleetyards/commit/2267f666bcace81e873c0f19cf9dd89de49bee18))
+* **deps-dev:** bump msw from 3.0.10 to 3.0.11 ([#6811](https://github.com/fleetyards/fleetyards/issues/6811)) ([c33e435](https://github.com/fleetyards/fleetyards/commit/c33e435bddc9d29142ee393a3795ba11d63b024d))
+* **deps-dev:** bump oxfmt from 0.82.0 to 0.83.0 ([#6807](https://github.com/fleetyards/fleetyards/issues/6807)) ([9259dae](https://github.com/fleetyards/fleetyards/commit/9259daeecd2586c8ff04d075f30a510584af6261))
+* **deps-dev:** bump oxlint from 1.97.0 to 1.98.0 ([#6812](https://github.com/fleetyards/fleetyards/issues/6812)) ([b2cbfc7](https://github.com/fleetyards/fleetyards/commit/b2cbfc75ef626585b03174db3d7d94e6c6afad18))
+* **deps-dev:** bump vite from 8.4.2 to 8.4.3 ([#6808](https://github.com/fleetyards/fleetyards/issues/6808)) ([42ad686](https://github.com/fleetyards/fleetyards/commit/42ad68698db14e860c64f4b33ad4203da9a23804))
+* **deps:** bump aws-sdk-s3 from 1.247.0 to 1.248.0 ([#6809](https://github.com/fleetyards/fleetyards/issues/6809)) ([340c9a3](https://github.com/fleetyards/fleetyards/commit/340c9a3e33fafd3a6ffe2657eeddb12fb3ac23b5))
+* **sc_data:** bump live to 5.0.0-live.13468618 ([#6828](https://github.com/fleetyards/fleetyards/issues/6828)) ([6b713f9](https://github.com/fleetyards/fleetyards/commit/6b713f931b5cbe06313237281cc7d90b3e0ed02b))
+
+## [9.89.1](https://github.com/fleetyards/fleetyards/compare/v9.89.0...v9.89.1) (2026-12-17)
+
+
+### Chores
+
+* **sc_data:** bump ptu to 5.0.0-ptu.13459838 ([#6805](https://github.com/fleetyards/fleetyards/issues/6805)) ([1372ccb](https://github.com/fleetyards/fleetyards/commit/1372ccb3b30b27a4ea136d68be737faef4203e7d))
+
+## [9.89.0](https://github.com/fleetyards/fleetyards/compare/v9.88.0...v9.89.0) (2026-12-17)
+
+
+### Features
+
+* **ship-detail:** move the loadouts button into the hardpoints toolbar ([2c03651](https://github.com/fleetyards/fleetyards/commit/2c03651b2eec3d05808f62f134c1df5e2896b4ab))
+
+
+### Bug Fixes
+
+* **loadout-editor:** set shields and module hulls apart from the holo's blue hull ([#6803](https://github.com/fleetyards/fleetyards/issues/6803)) ([465393a](https://github.com/fleetyards/fleetyards/commit/465393a622b1385b9ac8ad945a5c8cdc2f0a918f))
+
+## [9.88.0](https://github.com/fleetyards/fleetyards/compare/v9.87.2...v9.88.0) (2026-12-17)
+
+
+### Features
+
+* **fleet-events:** ping a discord role when an event is published and when it starts ([#6795](https://github.com/fleetyards/fleetyards/issues/6795)) ([4205d2a](https://github.com/fleetyards/fleetyards/commit/4205d2a3ba1e360717fb21a4b6cb584d943a4e2c))
+* **paints:** import each paint's rendered views from the ship export ([#6802](https://github.com/fleetyards/fleetyards/issues/6802)) ([570e0b8](https://github.com/fleetyards/fleetyards/commit/570e0b80b997cce79aabc73d95f787326841b696))
+* **ships:** try and save loadouts from the ship page ([#6788](https://github.com/fleetyards/fleetyards/issues/6788)) ([2f019fc](https://github.com/fleetyards/fleetyards/commit/2f019fc46fd34f7885d5c3f60a12fa6943f1afac))
+
+
+### Bug Fixes
+
+* **hardpoints:** file an empty port that takes only a module as a module slot ([#6796](https://github.com/fleetyards/fleetyards/issues/6796)) ([2924036](https://github.com/fleetyards/fleetyards/commit/2924036861f19c4f571e4565aef90f4f30bb9359))
+* **i18n:** translate the ship page's classification, size and manufacturer labels ([#6794](https://github.com/fleetyards/fleetyards/issues/6794)) ([948eac9](https://github.com/fleetyards/fleetyards/commit/948eac9e58816531b454d0f6719a4604b2e359c7))
+* **models:** count the MPUV Tractor's PTU cargo once ([#6791](https://github.com/fleetyards/fleetyards/issues/6791)) ([a3838b3](https://github.com/fleetyards/fleetyards/commit/a3838b3418ee7bf4797c294c95359a3745fed22f))
+* **models:** read a ship's stock modules from the build shown ([#6792](https://github.com/fleetyards/fleetyards/issues/6792)) ([24e7c2e](https://github.com/fleetyards/fleetyards/commit/24e7c2ea732312b7076cfe2a59992fb4608f36c2))
+
+
+### Refactorings
+
+* **loadouts:** keep loadouts per player and model, flown by a ship ([#6786](https://github.com/fleetyards/fleetyards/issues/6786)) ([5b5ca3e](https://github.com/fleetyards/fleetyards/commit/5b5ca3e25d16fd83842b3a118e645e7d3123543d))
+
+
+### Chores
+
+* **deps-dev:** bump jsdom from 31.2.0 to 31.3.0 ([#6797](https://github.com/fleetyards/fleetyards/issues/6797)) ([70c903f](https://github.com/fleetyards/fleetyards/commit/70c903f97dfd2ee4d4b863dc6e39a6bd0e53758d))
+* **deps-dev:** bump knip from 6.55.0 to 6.56.0 ([#6798](https://github.com/fleetyards/fleetyards/issues/6798)) ([835422f](https://github.com/fleetyards/fleetyards/commit/835422f63b0baf872ed89431c5e2f1451bce1ef6))
+* **deps:** bump reline from 0.7.0 to 0.8.0 ([#6799](https://github.com/fleetyards/fleetyards/issues/6799)) ([d3408f7](https://github.com/fleetyards/fleetyards/commit/d3408f7d98000c12465ac6590700ce8f128d654d))
+
+## [9.87.2](https://github.com/fleetyards/fleetyards/compare/v9.87.1...v9.87.2) (2026-12-16)
+
+
+### Bug Fixes
+
+* **api:** restore request locale negotiation ([e528ef3](https://github.com/fleetyards/fleetyards/commit/e528ef3925e246e937b4e20e94d37a4248d37dbd))
+
+## [9.87.1](https://github.com/fleetyards/fleetyards/compare/v9.87.0...v9.87.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **ci:** install cached apt packages in dependency order ([#6780](https://github.com/fleetyards/fleetyards/issues/6780)) ([0c03c51](https://github.com/fleetyards/fleetyards/commit/0c03c518dbb9435cbb7c97e4cd18640196ec2c21))
+* **sc_data:** file a module kept with the cargo grids as a module ([#6784](https://github.com/fleetyards/fleetyards/issues/6784)) ([deaab23](https://github.com/fleetyards/fleetyards/commit/deaab23edc6f9feae736f31dcfbd35168ba218dd))
+
+
+### Refactorings
+
+* **db:** drop the equipment and commodity fact columns ([#6749](https://github.com/fleetyards/fleetyards/issues/6749)) ([140f1fc](https://github.com/fleetyards/fleetyards/commit/140f1fc8bea9e756c0e51cf5da0f766713ee99ab))
+
+
+### Chores
+
+* **deps-dev:** bump @tanstack/eslint-plugin-query ([#6763](https://github.com/fleetyards/fleetyards/issues/6763)) ([916e459](https://github.com/fleetyards/fleetyards/commit/916e459d996420d06497976ad23676d26e240d6e))
+* **deps-dev:** bump @types/node from 26.6.11 to 26.6.12 ([#6766](https://github.com/fleetyards/fleetyards/issues/6766)) ([37af966](https://github.com/fleetyards/fleetyards/commit/37af96640d8d8571e38a140507f27c24c881a0a8))
+* **deps-dev:** bump @typescript-eslint/eslint-plugin ([#6764](https://github.com/fleetyards/fleetyards/issues/6764)) ([9f766d4](https://github.com/fleetyards/fleetyards/commit/9f766d43990724882f024b63a07fcf001028aa23))
+* **deps-dev:** bump debug from 1.11.1 to 1.11.2 ([#6755](https://github.com/fleetyards/fleetyards/issues/6755)) ([1d4d916](https://github.com/fleetyards/fleetyards/commit/1d4d916f8ea93c29f35cc0526a75a0b3fe0967b1))
+* **deps-dev:** bump eslint from 10.16.0 to 10.17.0 ([#6772](https://github.com/fleetyards/fleetyards/issues/6772)) ([90f81ba](https://github.com/fleetyards/fleetyards/commit/90f81ba6535e33bd4e4f6d751caaefa8456f6b36))
+* **deps-dev:** bump jsdom from 31.0.1 to 31.2.0 ([#6756](https://github.com/fleetyards/fleetyards/issues/6756)) ([b6f604f](https://github.com/fleetyards/fleetyards/commit/b6f604f25e13d19726fa9642a236e2c004698340))
+* **deps-dev:** bump knip from 6.53.0 to 6.55.0 ([#6757](https://github.com/fleetyards/fleetyards/issues/6757)) ([0879c28](https://github.com/fleetyards/fleetyards/commit/0879c283db12ceff359362777cba56a50e9a4150))
+* **deps-dev:** bump orval from 8.52.0 to 8.53.0 ([#6775](https://github.com/fleetyards/fleetyards/issues/6775)) ([79b02c2](https://github.com/fleetyards/fleetyards/commit/79b02c2058d0c881e7694c5387530376dc73aa80))
+* **deps-dev:** bump sass from 1.108.2 to 1.109.0 ([#6760](https://github.com/fleetyards/fleetyards/issues/6760)) ([312135f](https://github.com/fleetyards/fleetyards/commit/312135f5e42eff8f1c99e98fa4e5bc98e92b29f5))
+* **deps-dev:** bump the playwright group across 1 directory with 2 updates ([#6754](https://github.com/fleetyards/fleetyards/issues/6754)) ([c5bd5db](https://github.com/fleetyards/fleetyards/commit/c5bd5dba8c90ceab5f19976a8ca7752c5aaaebfe))
+* **deps-dev:** bump timecop from 0.9.11 to 0.9.12 ([#6767](https://github.com/fleetyards/fleetyards/issues/6767)) ([38462f5](https://github.com/fleetyards/fleetyards/commit/38462f50044a77c3e975a32b852e107f062087ed))
+* **deps-dev:** bump vite from 8.4.1 to 8.4.2 ([#6759](https://github.com/fleetyards/fleetyards/issues/6759)) ([9277afc](https://github.com/fleetyards/fleetyards/commit/9277afc8610a246a972c1dcd50099abbdda73657))
+* **deps-dev:** bump webmock from 4.4.0 to 5.1.0 ([#6771](https://github.com/fleetyards/fleetyards/issues/6771)) ([06adf54](https://github.com/fleetyards/fleetyards/commit/06adf54bb2fa40b0f8057090b18477b2ce891a1b))
+* **deps:** bump @event-calendar/core from 5.22.0 to 5.23.0 ([#6773](https://github.com/fleetyards/fleetyards/issues/6773)) ([7b8903e](https://github.com/fleetyards/fleetyards/commit/7b8903e5a512d4fbeb28e5354c4bd74c4653b3f0))
+* **deps:** bump @tanstack/vue-query from 5.108.6 to 5.108.7 ([#6761](https://github.com/fleetyards/fleetyards/issues/6761)) ([771b4f6](https://github.com/fleetyards/fleetyards/commit/771b4f609759db346978d854439ddbe1832b4d58))
+* **deps:** bump accept_language from 2.2.0 to 3.0.0 ([#6652](https://github.com/fleetyards/fleetyards/issues/6652)) ([4295b5b](https://github.com/fleetyards/fleetyards/commit/4295b5b19ec864b512ed653b2d7ffae574f6dc3d))
+* **deps:** bump bootsnap from 1.26.2 to 1.27.0 ([#6778](https://github.com/fleetyards/fleetyards/issues/6778)) ([9e25b18](https://github.com/fleetyards/fleetyards/commit/9e25b1806e1206b46680d17041d8e036ae107a58))
+* **deps:** bump leaflet.markercluster from 1.5.3 to 2.0.0 ([#6577](https://github.com/fleetyards/fleetyards/issues/6577)) ([45c01fd](https://github.com/fleetyards/fleetyards/commit/45c01fd963d533a89552e0215c4dc89238f4f2e7))
+* **deps:** bump pg_query from 6.2.5 to 18.1.0 ([#6765](https://github.com/fleetyards/fleetyards/issues/6765)) ([f8d597d](https://github.com/fleetyards/fleetyards/commit/f8d597d937213f9b92c1f881159d7fc03bf8b5dc))
+* **deps:** bump psych from 5.5.2 to 5.5.3 ([#6774](https://github.com/fleetyards/fleetyards/issues/6774)) ([35aa83b](https://github.com/fleetyards/fleetyards/commit/35aa83b89b789f68f2287d1313b0dfc397901086))
+* **deps:** bump psych from 5.5.3 to 5.5.4 ([#6779](https://github.com/fleetyards/fleetyards/issues/6779)) ([6c4fd26](https://github.com/fleetyards/fleetyards/commit/6c4fd2643bd9433fe9819417e341a2b8fda25ec3))
+* **deps:** bump puma from 8.1.4 to 8.2.0 ([#6758](https://github.com/fleetyards/fleetyards/issues/6758)) ([b03ca9a](https://github.com/fleetyards/fleetyards/commit/b03ca9ac7b1d604a2d9b38aac6a1d87bef3ee518))
+* **deps:** bump qs from 6.17.1 to 6.17.2 ([#6770](https://github.com/fleetyards/fleetyards/issues/6770)) ([f932eff](https://github.com/fleetyards/fleetyards/commit/f932effcc85931413598cd187bbd4ef5da8e0ee3))
+* **deps:** bump vue-router from 5.6.1 to 5.7.1 ([#6776](https://github.com/fleetyards/fleetyards/issues/6776)) ([9569052](https://github.com/fleetyards/fleetyards/commit/9569052f5a0a92adc7530d8be84d1330d294b9a9))
+* **sc_data:** bump ptu to 5.0.0-ptu.13441759 ([#6781](https://github.com/fleetyards/fleetyards/issues/6781)) ([16f6749](https://github.com/fleetyards/fleetyards/commit/16f6749b505ca19d8d22e06d6ef8484df1519aa3))
+
+## [9.87.0](https://github.com/fleetyards/fleetyards/compare/v9.86.1...v9.87.0) (2026-12-13)
+
+
+### Features
+
+* **inventories:** tell an inventory's goods apart by colour on a phone ([#6751](https://github.com/fleetyards/fleetyards/issues/6751)) ([a5dcd8e](https://github.com/fleetyards/fleetyards/commit/a5dcd8ec8c9687a1427046fac7ff0811dde7fe63))
+
+
+### Bug Fixes
+
+* **fleet-events:** find the live fleet when a deleted one shared its slug ([#6753](https://github.com/fleetyards/fleetyards/issues/6753)) ([b2a828c](https://github.com/fleetyards/fleetyards/commit/b2a828c1012f4b7d8c456eec4dbd455cd962f4ed))
+
+
+### Refactorings
+
+* **components:** delete the build-less components and the hardpoints they own ([#6748](https://github.com/fleetyards/fleetyards/issues/6748)) ([c91d055](https://github.com/fleetyards/fleetyards/commit/c91d0552330dbe7fefbe3edfd3ef5c6aaf4a2464))
+
 ## [9.86.1](https://github.com/fleetyards/fleetyards/compare/v9.86.0...v9.86.1) (2026-12-12)
 
 

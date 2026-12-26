@@ -94,8 +94,8 @@ class Api::V1::FleetsShowTest < ActionDispatch::IntegrationTest
       headers: oauth_headers_for(@admin, scopes: ["fleet", "fleet:read"])
   end
 
-  test "GET /fleets/:slug returns 401 for OAuth token with wrong scope" do
-    assert_api_response :get, 401,
+  test "GET /fleets/:slug returns 403 for OAuth token with wrong scope" do
+    assert_api_response :get, 403,
       path_params: {slug: @fleet.slug},
       headers: oauth_headers_for(@admin, scopes: ["public"])
   end

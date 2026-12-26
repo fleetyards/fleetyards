@@ -267,8 +267,10 @@ describe("VehicleHero", () => {
     const activeLoadout = {
       id: "loadout-1",
       name: "Hauler",
+      modelId: "model-1",
       active: true,
       public: false,
+      system: false,
       kind: VehicleLoadoutKindEnum.FLEETYARDS,
       items: [],
       powerPresets: [],
@@ -289,8 +291,10 @@ describe("VehicleHero", () => {
       activeLoadout: {
         id: "loadout-2",
         name: "Erkul build",
+        modelId: "model-1",
         active: true,
         public: false,
+        system: false,
         kind: VehicleLoadoutKindEnum.LINK,
         url: "https://www.erkul.games/loadout/abc",
         urlSource: "erkul",

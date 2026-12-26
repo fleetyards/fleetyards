@@ -7,12 +7,30 @@
         "blueprint": "藍圖",
         "scale": "%{distance} · 所有視圖按比例",
         "buyFor": "購買價：%{price}",
+        "loadouts": "裝配",
         "figures": "關鍵數據",
         "views": {
           "top": "俯視",
           "side": "側視",
           "front": "前視",
           "rear": "後視"
+        }
+      },
+      "overlay": {
+        "otherDownloads": "其他下載：",
+        "features": {
+          "sync": "飛行自動記入機庫",
+          "squads": "小隊即時狀態",
+          "vitals": "生命徵象 HUD",
+          "search": "搜尋與比較"
+        },
+        "notes": {
+          "window": "視窗模式",
+          "telemetry": "即時資料",
+          "privacy": "你的資料",
+          "unsigned": "Windows 警告",
+          "linux": "在 Linux 上首次啟動",
+          "updates": "更新"
         }
       },
       "enlist": {
@@ -368,6 +386,7 @@
             "items": "物品",
             "models": "艦船",
             "model_modules": "艦船模組",
+            "system_loadouts": "系統裝配",
             "commodities": "商品",
             "equipment": "裝備",
             "blueprints": "藍圖",
@@ -769,6 +788,8 @@
       "selectFleet": "選擇艦隊",
       "findFleet": "輸入以搜尋艦隊",
       "compare": {
+        "stockLoadout": "原廠裝配",
+        "loadoutOf": "%{ship}：%{loadout}",
         "removeModel": "移除飛船",
         "addModel": {
           "nullablePrompt": "新增飛船"
@@ -922,6 +943,16 @@
           "roleMappingHint": "Fleetyards 會在伺服器中給成員這些身分組，並在成員變更軍階或離開艦隊時收回。它只會新增或移除這裡選擇的身分組。",
           "memberRole": "成員身分組",
           "memberRoleHint": "艦隊的每位成員都會獲得此身分組，與軍階無關。",
+          "pings": "提及通知",
+          "pingsHint": "機器人會在公告中提及這些身分組，讓其成員收到通知。每個活動都可以選擇其他身分組，或不提及任何人。提及只會出現在機器人自己發布的訊息中，絕不會透過 Webhook 傳送。",
+          "publishPingRole": "新活動身分組",
+          "publishPingRoleHint": "活動發布時提及。",
+          "reminderPingRole": "活動開始身分組",
+          "reminderPingRoleHint": "在活動即將開始的提醒中提及。",
+          "pingCodes": {
+            "unknown_role": "選擇用於提及的身分組在 Discord 上已不存在：%{names}。",
+            "not_mentionable": "提及 %{names} 不會通知任何人：該身分組無法被提及，且機器人無權提及所有身分組。請允許任何人提及該身分組，或為機器人的身分組授予「提及 @everyone、@here 和所有身分組」權限。"
+          },
           "rolesCodes": {
             "missing_manage_roles": "機器人無權在此伺服器中管理身分組。請使用安裝連結重新授權。",
             "unknown_role": "這裡選擇的身分組在 Discord 上已不存在：%{names}。",
@@ -1461,10 +1492,13 @@
       },
       "source": "來源",
       "loadout": {
+        "rewardOf": "任務獎勵：",
         "marker": "配置「%{name}」",
         "fleetyards": "Fleetyards 配裝",
         "namePlaceholder": "配置名稱...",
         "urlPlaceholder": "貼上 erkul.games 或 spviewer.eu 的配置網址...",
+        "system": "遊戲內建",
+        "deactivateHint": "點擊恢復原廠部件",
         "activateHint": "點擊將其設為目前配置",
         "activeHint": "這是目前配置",
         "kinds": {
@@ -2023,6 +2057,9 @@
         "size": "尺寸"
       },
       "hull": {
+        "breaksOff": "被摧毀後脫落",
+        "breaksOffAt": "受到 %{percent}% 傷害時脫落",
+        "breaksOffNote": "這些部件受到足夠傷害後會從飛船上脫落。",
         "category": {
           "vital": "要害",
           "secondary": "次要",
@@ -2030,11 +2067,17 @@
           "subpart": "子部件",
           "cosmetic": "外觀"
         },
+        "componentDamage": "對組件的傷害",
+        "componentPenetration": "對組件的穿透傷害",
         "composition": "船體組成",
         "door": "門",
         "doors": "門",
         "doorsNote": "可破壞的內部艙門屬於獨立區域 — 它們有自己的血量，不計入船體 HP。",
         "doorsSub": "%{count} 個可破壞",
+        "fuseDamage": "對保險絲的傷害",
+        "fusePenetration": "對保險絲的穿透傷害",
+        "fuseSlots": "保險絲插槽",
+        "fuseSlotsValue": "%{slots}（繼電器：%{relays}）",
         "hullHp": "船體 HP",
         "hullHpSub": "所有部件的總和",
         "integrity": "船體完整度",
@@ -2043,9 +2086,18 @@
         "partsNote": "部件依血量排序；外觀部件（門、梯子、擋板）本身沒有血量。遊戲檔案沒有提供父子關係，因此這是一份平面清單，而不是結構樹。",
         "partsSub": "分佈於 %{count} 個類別",
         "partsTree": "部件 · damageMax",
+        "penetratingShots": "穿透射擊",
         "showParts": "顯示船體部件",
         "title": "船體",
         "totalHp": "船體總 HP"
+      },
+      "insurance": {
+        "claimTime": "理賠時間",
+        "expediteFee": "加急費用",
+        "expeditedTime": "加急",
+        "time": "%{minutes}:%{seconds} 分",
+        "timeWithHours": "%{hours} 小時 %{minutes} 分",
+        "title": "保險"
       },
       "manufacturer": {
         "shortName": "簡稱",
@@ -2245,7 +2297,8 @@
         "productionNote": "生產備註",
         "copyHint": "選擇要把這個塗裝複製過去的目標飛船。複製過程不會修改塗裝資料。",
         "bulkCopyHint": "選擇要把這 %{count} 個塗裝複製過去的目標飛船。複製過程不會修改塗裝資料。",
-        "copySameModel": "目標飛船必須與來源飛船不同。"
+        "copySameModel": "目標飛船必須與來源飛船不同。",
+        "views": "視圖"
       },
       "component": {
         "temperature": {
@@ -2542,7 +2595,10 @@
           "deflectPhysical": "物理偏轉",
           "deflectEnergy": "能量偏轉",
           "selfPhysical": "自身物理抗性",
-          "selfEnergy": "自身能量抗性"
+          "selfEnergy": "自身能量抗性",
+          "signatureEm": "電磁訊號",
+          "signatureIr": "紅外線訊號",
+          "signatureCs": "截面訊號"
         },
         "fuelIntakes": {
           "pushRate": "輸送速率",
@@ -2934,6 +2990,9 @@
           "sellPriceGt": "出售價格 >=",
           "sellPriceLt": "出售價格 <=",
           "storeImageBlank": "沒有商店圖片?",
+          "build": "版本",
+          "currentBuild": "目前版本",
+          "allBuilds": "所有版本",
           "description": "描述",
           "manufacturer": "製造商",
           "category": "分類",
@@ -4554,6 +4613,18 @@
             "missing": "尚未報名"
           },
           "taskForceOwnersAttend": "特遣隊艦船的擁有者必須參加",
+          "discordPingsHeading": "Discord 提及",
+          "discordPingsHint": "機器人在公告此活動以及活動即將開始時提及哪個身分組。",
+          "discordPublishPing": "發布時",
+          "discordPublishPingHint": "週期性活動只公告一次，涵蓋整個系列。",
+          "discordReminderPing": "開始時",
+          "discordReminderPingHint": "隨每一場活動開始前的提醒一起傳送。",
+          "discordPingRole": "身分組",
+          "discordPings": {
+            "fleet": "艦隊預設",
+            "role": "其他身分組",
+            "off": "不提及"
+          },
           "taskForceOwnersAttendHint": "艦船需要擁有者在遊戲中在線才能飛行。等組織成員可以駕駛彼此的艦船後再關閉此項。"
         },
         "contracts": {
@@ -4991,7 +5062,9 @@
         "deletesOn": "刪除於"
       },
       "unlistedModel": {
-        "linkHint": "%{identifier} 對應目錄中的哪艘飛船？建議來自匯出資料，可能有誤。"
+        "linkHint": "%{identifier} 對應目錄中的哪艘飛船？建議來自匯出資料，可能有誤。",
+        "loadoutHint": "%{identifier} 是哪艘飛船的裝配？名稱是什麼？從正式服遊戲檔案載入其部件後，它會顯示在該飛船上。",
+        "loadoutName": "裝配名稱"
       },
       "slug": "Slug",
       "inventories": {
@@ -5437,6 +5510,10 @@
         "comingSoon": "即將推出",
         "ownedModules": "你擁有的模組",
         "nothingFitted": "未裝配",
+        "gameOnly": {
+          "title": "僅遊戲本身可安裝",
+          "kept": "你的副本在這些位置保留飛船的原廠部件。"
+        },
         "refused": {
           "title": "遊戲更新後已不再適配",
           "removedOnSave": "儲存時會將這些從配置中移除。",
@@ -5464,6 +5541,7 @@
         "linkBuild": "連結到在其他網站規劃的配置",
         "stock": "原廠",
         "notFlightReady": "只有可飛行的艦船才能使用配裝",
+        "sharedByModel": "適用於你機庫中的每一艘 %{model}：每艘艦船各自選擇要使用的配裝。",
         "slots": {
           "default": "模組槽位",
           "front": "前方模組槽位",

@@ -26,6 +26,10 @@ class Api::V1::UserFeaturesIndexTest < ActionDispatch::IntegrationTest
       response(401, "unauthorized") do
         schema ::Shared::V1::Schemas::StandardError
       end
+
+      response(403, "forbidden") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
     end
   end
 
@@ -50,10 +54,10 @@ class Api::V1::UserFeaturesIndexTest < ActionDispatch::IntegrationTest
     assert_api_response :get, 200, headers: {"Authorization" => "Bearer #{token.token}"}
   end
 
-  test "GET /user-features returns 401 with wrong-scope OAuth token" do
+  test "GET /user-features returns 403 with wrong-scope OAuth token" do
     token = create(:oauth_access_token, resource_owner_id: @user.id, scopes: ["public"])
 
-    assert_api_response :get, 401, headers: {"Authorization" => "Bearer #{token.token}"}
+    assert_api_response :get, 403, headers: {"Authorization" => "Bearer #{token.token}"}
   end
 
   test "GET /user-features returns 401 when not signed in" do

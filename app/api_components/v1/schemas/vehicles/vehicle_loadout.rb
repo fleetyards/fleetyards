@@ -11,18 +11,24 @@ module V1
           properties: {
             id: {type: :string, format: :uuid},
             name: {type: :string},
-            active: {type: :boolean},
+            modelId: {type: :string, format: :uuid},
+            active: {type: :boolean, description: "Whether the ship it was read through flies it; read on its own, whether any of the owner's ships does"},
             public: {type: :boolean},
             kind: ::V1::Schemas::Enums::VehicleLoadoutKindEnum,
+            system: {type: :boolean, description: "A fitting the game ships on the model. Nobody owns it, and nobody can change it"},
             url: {type: :string},
             urlSource: {type: :string},
             items: {type: :array, items: ::V1::Schemas::Vehicles::VehicleLoadoutItem},
             powerPresets: {type: :array, items: ::V1::Schemas::Vehicles::PowerPreset},
+            contracts: {
+              type: :array, items: ::V1::Schemas::Loadouts::LoadoutContract,
+              description: "The contracts that reward a system loadout. Only given where the loadouts the game ships on a model are listed"
+            },
             createdAt: {type: :string, format: "date-time"},
             updatedAt: {type: :string, format: "date-time"}
           },
           additionalProperties: false,
-          required: %w[id active public kind items powerPresets createdAt updatedAt]
+          required: %w[id modelId active public kind system items powerPresets createdAt updatedAt]
         })
       end
     end

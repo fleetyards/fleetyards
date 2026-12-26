@@ -37,6 +37,15 @@ class HangarPledgeItems::PaintResolverTest < ActiveSupport::TestCase
     assert_includes resolve("Spirit - Deck the Hull Paint"), paint.id
   end
 
+  test "resolves an HM6 series pledge to each vehicle's own name for the paint" do
+    spartan = create(:model_paint, model: create(:model, name: "HM6 Spartan"), name: "Beachhead Camo")
+    centurion = create(:model_paint, model: create(:model, name: "HM6 Centurion"), name: "Beachhead")
+    create(:model_paint, model: create(:model, name: "HM6 Auxilia"), name: "Dunestalker")
+
+    assert_equal [spartan.id, centurion.id].sort, resolve("HM6 - Beachhead Paint")
+    assert_empty resolve("HM6 - Dunestalker Paint")
+  end
+
   test "resolves nothing for a paint the catalogue does not have" do
     create(:model, name: "Nomad")
 

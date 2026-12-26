@@ -41,7 +41,8 @@ module Api
           :game_version, :channel,
           client: %i[name version],
           sessions: [
-            :id, :class_name, :name, :manufacturer, :vehicle_id, :crew_role, :started_at, :ended_at,
+            :id, :class_name, :name, :manufacturer, :vehicle_type, :vehicle_id, :crew_role,
+            :game_version, :channel, :started_at, :ended_at,
             {start_location: LOCATION, end_location: LOCATION, left_at: LOCATION,
              quantum_jumps: [:at, {destination: %i[id display_name]}]}
           ],

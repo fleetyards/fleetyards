@@ -2,8 +2,11 @@
 
 module Api
   module V1
+    # The owner's loadouts for the model of a ship in their hangar, and which
+    # one that ship flies.
     class VehicleLoadoutsController < ::Api::BaseController
       include CraftableComponentsConcern
+      include LoadoutEndpoints
 
       before_action :authenticate_user!, only: []
       before_action -> { doorkeeper_authorize! "hangar", "hangar:read" },
@@ -14,58 +17,37 @@ module Api
         except: %i[index show slots problems]
 
       before_action :set_vehicle
-      before_action :set_vehicle_loadout, only: %i[show update destroy activate slots problems]
+      before_action :set_vehicle_loadout, only: %i[show update destroy activate deactivate slots problems]
 
       def index
         authorize! with: VehicleLoadoutPolicy
 
-        @vehicle_loadouts = @vehicle.vehicle_loadouts.includes(items: :blueprint).order(active: :desc, name: :asc)
-      end
-
-      def show
+        flown, others = @vehicle.loadouts.includes(items: :blueprint).order(name: :asc)
+          .partition { |loadout| loadout.id == @vehicle.active_loadout_id }
+        @vehicle_loadouts = flown + others
       end
 
       def create
         authorize! with: VehicleLoadoutPolicy
 
-        @vehicle_loadout = @vehicle.vehicle_loadouts.new(vehicle_loadout_params)
-        @vehicle_loadout.public = @vehicle_loadout.public_by_default? unless vehicle_loadout_params.key?(:public)
-
-        if @vehicle_loadout.save
-          render status: :created
-        else
-          render json: ValidationError.new("vehicle_loadout.create", errors: @vehicle_loadout.errors),
-            status: :bad_request
-        end
-      end
-
-      def update
-        return if @vehicle_loadout.update(vehicle_loadout_params)
-
-        render json: ValidationError.new("vehicle_loadout.update", errors: @vehicle_loadout.errors),
-          status: :bad_request
-      end
-
-      def destroy
-        return if @vehicle_loadout.destroy
-
-        render json: ValidationError.new("vehicle_loadout.destroy", errors: @vehicle_loadout.errors),
-          status: :bad_request
+        save_new_loadout(@vehicle.model_id)
       end
 
       def activate
-        @vehicle_loadout.activate!
+        return if @vehicle.update(active_loadout: @vehicle_loadout)
+
+        render json: ValidationError.new("vehicle_loadout.activate", errors: @vehicle.errors),
+          status: :bad_request
       end
 
-      def slots
-        @loadout_slots = @vehicle_loadout.slots
-      end
+      # Back to the parts the ship comes with. Asked for a loadout it does not
+      # fly, the ship keeps the one it does.
+      def deactivate
+        return unless @vehicle_loadout.flown?(@vehicle)
+        return if @vehicle.update(active_loadout: nil)
 
-      def problems
-        @item_problems = @vehicle_loadout.item_problems
-        ids = @item_problems.pluck(:item_id).compact
-        @item_names = Component.where(id: ids).pluck(:id, :name).to_h
-          .merge(ModelModule.where(id: ids).pluck(:id, :name).to_h)
+        render json: ValidationError.new("vehicle_loadout.deactivate", errors: @vehicle.errors),
+          status: :bad_request
       end
 
       private def set_vehicle
@@ -73,22 +55,8 @@ module Api
       end
 
       private def set_vehicle_loadout
-        @vehicle_loadout = @vehicle.vehicle_loadouts.find(params[:id])
+        @vehicle_loadout = @vehicle.flyable_loadouts.find(params[:id])
         authorize! @vehicle_loadout
-      end
-
-      private def vehicle_loadout_params
-        @vehicle_loadout_params ||= begin
-          # The kind is chosen once: a link turned fleetyards loadout, or the
-          # other way round, would keep fields the new kind does not allow.
-          keys = [:name, :url, :public, {items: [:slot_path, :item_type, :item_id, {crafted: [:blueprint_id, {qualities: %i[position quality]}]}]},
-            {power_presets: [:name, {scm: %i[port_path pips]}, {nav: %i[port_path pips]}]}]
-          keys << :kind if action_name == "create"
-          permitted = params.transform_keys(&:underscore).permit(*keys)
-
-          permitted[:item_list] = permitted.delete(:items) if permitted.key?(:items)
-          permitted
-        end
       end
     end
   end

@@ -61,6 +61,14 @@ export const routes: RouteRecordRaw[] = [
     },
   },
   {
+    path: "/overlay/",
+    name: "overlay",
+    component: () => import("@/frontend/pages/overlay.vue"),
+    meta: {
+      title: "overlay",
+    },
+  },
+  {
     path: "/enlist/",
     name: "enlist",
     component: () => import("@/frontend/pages/enlist.vue"),
@@ -249,6 +257,17 @@ export const routes: RouteRecordRaw[] = [
     component: () => import("@/frontend/pages/notifications.vue"),
     meta: {
       title: "notifications",
+      needsAuthentication: true,
+      nav: "sub",
+      mobileBack: true,
+    },
+  },
+  {
+    path: "/squad/",
+    name: "squad",
+    component: () => import("@/frontend/pages/squad.vue"),
+    meta: {
+      title: "squad",
       needsAuthentication: true,
       nav: "sub",
       mobileBack: true,

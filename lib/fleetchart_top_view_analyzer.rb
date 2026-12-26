@@ -12,6 +12,7 @@ class FleetchartTopViewAnalyzer < ActiveStorage::Analyzer::ImageAnalyzer::Vips
   # an angle than the ship's own outline says.
   MEASURED_ATTACHMENTS = {
     "Model" => TOP_VIEW_NAMES,
+    "ModelPaint" => TOP_VIEW_NAMES,
     "ModelModulePackage" => %w[top_view]
   }.freeze
 

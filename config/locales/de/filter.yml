@@ -99,6 +99,25 @@ de:
       model:
         title: Modell
     model:
+      classification:
+        items:
+          combat: "Kampf"
+          competition: "Wettkampf"
+          exploration: "Erkundung"
+          ground: "Bodenfahrzeug"
+          industrial: "Industrie"
+          multi: "Mehrzweck"
+          support: "Unterstützung"
+          transport: "Transport"
+      size:
+        items:
+          vehicle: "Fahrzeug"
+          snub: "Snub"
+          small: "Klein"
+          medium: "Mittel"
+          large: "Groß"
+          extra_large: "Extra groß"
+          capital: "Großkampfschiff"
       focus:
         items:
           light_fighter: "Leichter Jäger"
@@ -127,7 +146,9 @@ de:
           mining: "Bergbau"
           refining: "Raffinerie"
           salvage: "Bergung"
+          cleaning: "Reinigung"
           construction: "Bau"
+          fabrication: "Fertigung"
           science: "Wissenschaft"
           data: "Datentransport"
           medical: "Medizin"

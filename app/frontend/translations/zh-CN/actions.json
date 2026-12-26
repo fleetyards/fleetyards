@@ -54,6 +54,15 @@
       "sortBy": "排序方式",
       "back": "返回",
       "open": "打开",
+      "overlay": {
+        "download": {
+          "windows": "下载 Windows 版",
+          "linux": "下载 Linux 版"
+        },
+        "source": "源代码",
+        "report": "报告问题",
+        "releases": "所有版本"
+      },
       "enlist": {
         "signUp": "在 RSI 注册"
       },
@@ -236,6 +245,9 @@
         "patreon": "Patreon"
       },
       "compare": {
+        "addLoadout": "添加另一个配装",
+        "loadouts": "比较配装",
+        "toStock": "与原厂比较",
         "ships": "对比",
         "item": "比较"
       },
@@ -603,6 +615,8 @@
         "noManufacturer": "此标识符无法解析出制造商",
         "alreadyExists": "%{name} 已在目录中",
         "link": "已在目录中",
+        "loadout": "属于某飞船的配装…",
+        "markAsLoadout": "保存配装",
         "markAsPaintSelected": "将所选标记为涂装",
         "ignoreSelected": "忽略所选"
       },
@@ -687,6 +701,8 @@
         "removeModule": "移除模块",
         "editLoadout": "编辑配置",
         "newLoadout": "新建配置",
+        "tryLoadout": "试用配装",
+        "signInToSave": "登录后保存",
         "saveLoadout": "保存配置",
         "saveAsNewLoadout": "另存为新配置",
         "openLoadoutPage": "打开配置页面",
@@ -694,6 +710,8 @@
         "makePrivate": "设为私密",
         "linkInstead": "改为链接配置",
         "createOnFleetyards": "在 Fleetyards 上创建配置",
+        "customize": "自定义",
+        "backToStock": "恢复原厂部件",
         "viewLoadout": "查看配置",
         "hideServicingAreas": "隐藏服务区域",
         "hideFigures": "隐藏数值",

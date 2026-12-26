@@ -13,13 +13,13 @@ class Oauth::OverlayClientTest < ActionDispatch::IntegrationTest
     @application = Oauth::Application.ensure_overlay!
   end
 
-  def authorize(redirect_uri:, **pkce)
+  def authorize(redirect_uri:, scope: "public game:write", **pkce)
     sign_in @user
     post "#{FRONTEND_ENDPOINT}/oauth/authorize", as: :json, params: {
       clientId: @application.uid,
       redirectUri: redirect_uri,
       responseType: "code",
-      scope: "public game:write",
+      scope:,
       state: "state",
       **pkce
     }
@@ -48,6 +48,76 @@ class Oauth::OverlayClientTest < ActionDispatch::IntegrationTest
     assert_predicate response.parsed_body["access_token"], :present?
     assert_predicate response.parsed_body["refresh_token"], :present?
     assert_equal "public game:write", response.parsed_body["scope"]
+  end
+
+  def tokens_for(scope:)
+    redirect_uri = "http://127.0.0.1:47615/callback"
+    authorize(redirect_uri:, scope:, codeChallenge: CODE_CHALLENGE, codeChallengeMethod: "S256")
+
+    post "#{FRONTEND_ENDPOINT}/oauth/token", params: {
+      grant_type: "authorization_code",
+      client_id: @application.uid,
+      code: code_from(response.parsed_body["redirect_uri"]),
+      redirect_uri:,
+      code_verifier: CODE_VERIFIER
+    }
+    assert_response :ok
+    response.parsed_body
+  end
+
+  def refresh(refresh_token)
+    post "#{FRONTEND_ENDPOINT}/oauth/token", params: {
+      grant_type: "refresh_token",
+      client_id: @application.uid,
+      refresh_token:
+    }
+  end
+
+  test "grants every scope the overlay asks for" do
+    tokens = tokens_for(scope: Oauth::Application::OVERLAY_SCOPES)
+
+    assert_equal Oauth::Application::OVERLAY_SCOPES.split.sort, tokens["scope"].split.sort
+  end
+
+  test "access tokens last two hours and refresh tokens do not expire" do
+    tokens = tokens_for(scope: "public game:write")
+
+    assert_equal 2.hours.to_i, tokens["expires_in"]
+    assert_nil tokens["refresh_token_expires_in"]
+  end
+
+  # The old refresh token keeps working until the new access token is used, so
+  # a client that loses the refresh response can still retry.
+  test "refreshing without a secret hands out a new refresh token and retires the old one once the new one is used" do
+    tokens = tokens_for(scope: "public profile:read game:write")
+
+    refresh(tokens["refresh_token"])
+    assert_response :ok
+    refreshed = response.parsed_body
+    assert_not_equal tokens["refresh_token"], refreshed["refresh_token"]
+
+    get "/api/v1/users/me", headers: {"Authorization" => "Bearer #{refreshed["access_token"]}"}
+    assert_response :ok
+
+    refresh(tokens["refresh_token"])
+    assert_response :bad_request
+    assert_equal "invalid_grant", response.parsed_body["error"]
+
+    refresh(refreshed["refresh_token"])
+    assert_response :ok
+  end
+
+  test "revoking with only the client id ends the session" do
+    tokens = tokens_for(scope: "public game:write")
+
+    post "#{FRONTEND_ENDPOINT}/oauth/revoke", params: {token: tokens["refresh_token"], client_id: @application.uid}
+    assert_response :ok
+
+    token = Oauth::AccessToken.find_by(refresh_token: tokens["refresh_token"])
+    assert_predicate token, :revoked?
+
+    refresh(tokens["refresh_token"])
+    assert_response :bad_request
   end
 
   test "refuses a code exchanged with the wrong verifier" do

@@ -5,6 +5,7 @@
     },
     "model": {
       "focus": "Specializzazione",
+      "manufacturerPrefix": "di",
       "landingServices": "Servizi di atterraggio",
       "servicingArea": "Area di servizio %{index}",
       "landingService": {

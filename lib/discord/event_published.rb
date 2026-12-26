@@ -58,6 +58,10 @@ module Discord
       event.next_occurrence&.to_date
     end
 
+    def ping_role_id
+      event.discord_ping_role_id(:publish)
+    end
+
     private def get_title
       I18n.t("discord.event_published.title", title: event_title)
     end

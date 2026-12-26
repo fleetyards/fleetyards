@@ -79,6 +79,22 @@ module Loaders
       ::Loaders::ModelsJob.new.perform
     end
 
+    test "#perform warns about the ships the run skipped, without opening an issue" do
+      Rsi::ModelsLoader.any_instance.stubs(:all).returns(nil)
+      Rsi::ModelsLoader.any_instance.stubs(:skipped_ships).returns({"MDC" => "Validation failed: Size is not included in the list"})
+      GithubIssueCreator.expects(:new).never
+
+      ::Loaders::ModelsJob.new.perform
+
+      notification = AdminNotification.find_by(
+        admin_user: @admin_user, notification_type: "ship_matrix_import"
+      )
+
+      assert_equal "warning", notification.severity
+      assert_includes notification.body, "### Skipped\n\n- **MDC**: Validation failed: Size is not included in the list"
+      assert_predicate Imports::ModelsImport.last, :finished?
+    end
+
     test "#perform names the models the run added" do
       Rsi::ModelsLoader.any_instance.stubs(:all).with do
         create(:model, name: "Spirit C1")
@@ -265,6 +281,7 @@ module Loaders
           loader = Rsi::ModelsLoader.new
           loader.stubs(:store_changes).returns({})
           loader.stubs(:without_standalone).returns([])
+          loader.stubs(:skipped_ships).returns({})
         }
       )
     end

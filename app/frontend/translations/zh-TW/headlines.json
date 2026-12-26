@@ -92,7 +92,8 @@
           "new": "新塗裝",
           "edit": "編輯塗裝",
           "copy": "複製塗裝至飛船",
-          "bulkCopy": "複製 %{count} 個塗裝至飛船"
+          "bulkCopy": "複製 %{count} 個塗裝至飛船",
+          "views": "塗裝視圖"
         },
         "modelModules": {
           "index": "模組",
@@ -107,7 +108,8 @@
         },
         "unlistedModels": {
           "index": "遊戲檔案中沒有對應條目的飛船",
-          "link": "關聯到目錄中的飛船"
+          "link": "關聯到目錄中的飛船",
+          "loadout": "儲存為飛船的裝配"
         },
         "manufacturers": {
           "index": "製造商",
@@ -268,6 +270,7 @@
       "syncCcus": "同步CCU",
       "editMyVehicle": "Edit my %{vehicle}",
       "vehicleLoadout": "%{vehicle} 的裝配",
+      "modelLoadout": "%{model} 的裝配",
       "nameMyVehicle": "Name my %{vehicle}",
       "editGroups": "Edit Groups",
       "newVehicles": "Add Ships",
@@ -463,6 +466,12 @@
         "paintBooth": "噴漆間"
       },
       "rsiVerification": "Verify your RSI-Account",
+      "overlay": {
+        "index": "星際公民懸浮視窗",
+        "features": "功能",
+        "extra": "還包括",
+        "notes": "使用須知"
+      },
       "enlist": "剛接觸星際公民？",
       "support": "Support FleetYards.net",
       "supporters": "感謝我們的支持者",

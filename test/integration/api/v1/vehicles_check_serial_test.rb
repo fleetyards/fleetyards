@@ -29,6 +29,10 @@ class Api::V1::VehiclesCheckSerialTest < ActionDispatch::IntegrationTest
       response(401, "unauthorized with wrong scope token") do
         schema ::Shared::V1::Schemas::StandardError
       end
+
+      response(403, "forbidden") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
     end
   end
 
@@ -68,8 +72,8 @@ class Api::V1::VehiclesCheckSerialTest < ActionDispatch::IntegrationTest
       body: {value: "DO-1234-AB"}
   end
 
-  test "POST /vehicles/check-serial returns 401 for OAuth bearer with wrong scope" do
-    assert_api_response :post, 401,
+  test "POST /vehicles/check-serial returns 403 for OAuth bearer with wrong scope" do
+    assert_api_response :post, 403,
       headers: oauth_headers_for(@user, scopes: ["public"]),
       body: {value: "DO-1234-AB"}
   end

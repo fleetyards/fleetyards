@@ -92,7 +92,8 @@
           "new": "Nuova verniciatura",
           "edit": "Modifica verniciatura",
           "copy": "Copia verniciatura su nave",
-          "bulkCopy": "Copia %{count} verniciature su nave"
+          "bulkCopy": "Copia %{count} verniciature su nave",
+          "views": "Viste della verniciatura"
         },
         "modelModules": {
           "index": "Moduli",
@@ -107,7 +108,8 @@
         },
         "unlistedModels": {
           "index": "Navi nei file di gioco senza modello",
-          "link": "Collega a una nave del catalogo"
+          "link": "Collega a una nave del catalogo",
+          "loadout": "Conserva come equipaggiamento di una nave"
         },
         "manufacturers": {
           "index": "Produttori",
@@ -268,6 +270,7 @@
       "syncCcus": "Sincronizza CCU",
       "editMyVehicle": "Modifica il mio %{vehicle}",
       "vehicleLoadout": "Configurazione per %{vehicle}",
+      "modelLoadout": "Configurazione per %{model}",
       "nameMyVehicle": "Dai un nome al mio %{vehicle}",
       "editGroups": "Modifica i Gruppi",
       "newVehicles": "Aggiungi Navi",
@@ -463,6 +466,12 @@
         "paintBooth": "Officina di verniciatura"
       },
       "rsiVerification": "Verifica il tuo account RSI",
+      "overlay": {
+        "index": "Overlay per Star Citizen",
+        "features": "Cosa fa",
+        "extra": "Incluso anche",
+        "notes": "Buono a sapersi"
+      },
       "enlist": "Nuovo su Star Citizen?",
       "support": "Supporta FleetYards.net",
       "supporters": "Grazie ai nostri sostenitori",

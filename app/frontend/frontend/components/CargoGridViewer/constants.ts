@@ -12,6 +12,26 @@ export { CONTAINER_COLORS, CONTAINER_DEFS, SCU_UNIT };
 export const containerColor = (size: number) =>
   CONTAINER_COLORS[size] ?? "#ffffff";
 
+// Told apart on a dark canvas, and from one another, in the order goods are
+// listed; a longer list starts over.
+export const GOODS_COLORS = [
+  "#4fc3f7",
+  "#ffb74d",
+  "#81c784",
+  "#f06292",
+  "#fff176",
+  "#9575cd",
+  "#4db6ac",
+  "#e57373",
+  "#aed581",
+  "#7986cb",
+  "#a1887f",
+  "#90a4ae",
+];
+
+export const goodsColor = (index: number) =>
+  GOODS_COLORS[index % GOODS_COLORS.length];
+
 // Something standing on the grid as it is rather than in a container.
 export type GridItem = {
   id: string;
@@ -30,6 +50,9 @@ export type ContainerRequest = {
   item?: GridItem;
   // The slug of what is in them, where it is known.
   commodity?: string;
+  // What they are drawn in where no model or picture shows what they hold,
+  // in place of their size's colour.
+  color?: string;
   // Without a hold to go into, what carries the same label is stacked together
   // under it.
   label?: string;

@@ -29,6 +29,10 @@ class Api::V1::FleetsEventsCompleteTest < ActionDispatch::IntegrationTest
       response(401, "unauthorized") do
         schema ::Shared::V1::Schemas::StandardError
       end
+
+      response(403, "forbidden") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
     end
   end
 
@@ -55,10 +59,10 @@ class Api::V1::FleetsEventsCompleteTest < ActionDispatch::IntegrationTest
       headers: oauth_headers_for(@admin, scopes: ["fleet", "fleet:write"])
   end
 
-  test "PUT /fleets/:slug/events/:slug/complete returns 401 for OAuth token with wrong scope" do
+  test "PUT /fleets/:slug/events/:slug/complete returns 403 for OAuth token with wrong scope" do
     fleet_event = create(:fleet_event, :active, fleet: @fleet, created_by: @admin)
 
-    assert_api_response :put, 401,
+    assert_api_response :put, 403,
       path_params: {fleetSlug: @fleet.slug, slug: fleet_event.slug},
       headers: oauth_headers_for(@admin, scopes: ["public"])
   end

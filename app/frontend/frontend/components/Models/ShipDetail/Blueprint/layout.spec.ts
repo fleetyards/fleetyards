@@ -9,6 +9,7 @@ import {
   DIMENSION_SPACE,
   END_GAP,
   ROW_GAP,
+  scaleBarMetres,
 } from "./layout";
 
 const galaxy = { length: 119.8, beam: 62.5, height: 20.8 };
@@ -190,6 +191,19 @@ describe("blueprintLayout", () => {
     );
 
     expect(layout.top).toEqual({ width: 0, height: 0 });
+  });
+});
+
+describe("scaleBarMetres", () => {
+  it("marks ten metres where they fit", () => {
+    expect(scaleBarMetres(14.9, 310)).toBe(10);
+    expect(scaleBarMetres(40, 1571)).toBe(10);
+  });
+
+  it("marks a shorter distance for a small vehicle on a phone", () => {
+    expect(scaleBarMetres(40, 688)).toBe(5);
+    expect(scaleBarMetres(40, 310)).toBe(2);
+    expect(scaleBarMetres(40, 100)).toBe(1);
   });
 });
 

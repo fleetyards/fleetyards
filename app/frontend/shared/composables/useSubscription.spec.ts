@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DisconnectedError } from "@anycable/core";
 import { createCable, type Channel } from "@anycable/web";
 import { AppVersionChannel } from "@/services/fyCable/channels/AppVersionChannel";
+import { SquadStatusChannel } from "@/services/fyCable/channels/SquadStatusChannel";
 
 let subscribed: Channel | undefined;
 let disconnect: ReturnType<typeof vi.spyOn> | undefined;
@@ -47,6 +48,22 @@ describe("useSubscription", () => {
     expect(subscribe).toHaveBeenCalledOnce();
     expect(subscribed).toBeInstanceOf(AppVersionChannel);
     expect(channel.value).toBe(subscribed);
+  });
+
+  it("subscribes with the params read at subscribe time", () => {
+    const code = ref("K7QX2M");
+
+    const { subscribe: start } = useSubscription({
+      channel: SquadStatusChannel,
+      params: () => ({ code: code.value }),
+    });
+
+    start();
+    expect(subscribed?.params).toEqual({ code: "K7QX2M" });
+
+    code.value = "ABCDEF";
+    start();
+    expect(subscribed?.params).toEqual({ code: "ABCDEF" });
   });
 
   it("hands the payload the channel declares to the receiver", () => {

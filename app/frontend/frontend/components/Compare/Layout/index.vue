@@ -155,6 +155,9 @@ const baseline = computed({
                 <template #corner>
                   <slot name="add" :compact="true" />
                 </template>
+                <template #column="{ column }">
+                  <slot name="column" :column="column" />
+                </template>
               </CompareTable>
             </Panel>
           </template>

@@ -92,7 +92,8 @@
           "new": "新涂装",
           "edit": "编辑涂装",
           "copy": "复制涂装到飞船",
-          "bulkCopy": "复制 %{count} 个涂装到飞船"
+          "bulkCopy": "复制 %{count} 个涂装到飞船",
+          "views": "涂装视图"
         },
         "modelModules": {
           "index": "模块",
@@ -107,7 +108,8 @@
         },
         "unlistedModels": {
           "index": "游戏文件中没有对应条目的飞船",
-          "link": "关联到目录中的飞船"
+          "link": "关联到目录中的飞船",
+          "loadout": "保存为飞船的配装"
         },
         "manufacturers": {
           "index": "制造商",
@@ -268,6 +270,7 @@
       "syncCcus": "同步CCU",
       "editMyVehicle": "Edit my %{vehicle}",
       "vehicleLoadout": "%{vehicle} 的配装",
+      "modelLoadout": "%{model} 的配装",
       "nameMyVehicle": "Name my %{vehicle}",
       "editGroups": "Edit Groups",
       "newVehicles": "Add Ships",
@@ -463,6 +466,12 @@
         "paintBooth": "喷漆间"
       },
       "rsiVerification": "Verify your RSI-Account",
+      "overlay": {
+        "index": "星际公民悬浮窗",
+        "features": "功能",
+        "extra": "还包括",
+        "notes": "使用须知"
+      },
       "enlist": "刚接触星际公民？",
       "support": "Support FleetYards.net",
       "supporters": "感谢我们的支持者",

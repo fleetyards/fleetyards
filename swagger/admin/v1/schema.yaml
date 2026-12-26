@@ -9794,6 +9794,57 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+  "/unlisted-models/{id}/mark-as-loadout":
+    parameters:
+    - name: id
+      in: path
+      description: Unlisted model id
+      schema:
+        type: string
+        format: uuid
+      required: true
+    post:
+      summary: Keep as a loadout of a model
+      tags:
+      - ScDataUnlistedModels
+      operationId: scDataUnlistedModelMarkAsLoadout
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ScDataUnlistedModelLoadoutInput"
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ScDataUnlistedModel"
+        '400':
+          description: bad request
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
   "/unlisted-models/{id}/mark-as-paint":
     parameters:
     - name: id
@@ -11743,27 +11794,107 @@ components:
     AdminModelPaintMedia:
       type: object
       properties:
+        fleetchartImage:
+          type: string
+        rsiStoreImage:
+          "$ref": "#/components/schemas/MediaFile"
+        storeImage:
+          "$ref": "#/components/schemas/MediaFile"
         angledView:
           "$ref": "#/components/schemas/MediaFile"
         angledViewColored:
           "$ref": "#/components/schemas/MediaFile"
-        fleetchartImage:
-          type: string
+        extendedAngledView:
+          "$ref": "#/components/schemas/MediaFile"
+        extendedAngledViewColored:
+          "$ref": "#/components/schemas/MediaFile"
+        landedAngledView:
+          "$ref": "#/components/schemas/MediaFile"
+        landedAngledViewColored:
+          "$ref": "#/components/schemas/MediaFile"
+        angledRearView:
+          "$ref": "#/components/schemas/MediaFile"
+        angledRearViewColored:
+          "$ref": "#/components/schemas/MediaFile"
+        extendedAngledRearView:
+          "$ref": "#/components/schemas/MediaFile"
+        extendedAngledRearViewColored:
+          "$ref": "#/components/schemas/MediaFile"
+        landedAngledRearView:
+          "$ref": "#/components/schemas/MediaFile"
+        landedAngledRearViewColored:
+          "$ref": "#/components/schemas/MediaFile"
+        bottomView:
+          "$ref": "#/components/schemas/MediaFile"
+        bottomViewColored:
+          "$ref": "#/components/schemas/MediaFile"
+        extendedBottomView:
+          "$ref": "#/components/schemas/MediaFile"
+        extendedBottomViewColored:
+          "$ref": "#/components/schemas/MediaFile"
+        landedBottomView:
+          "$ref": "#/components/schemas/MediaFile"
+        landedBottomViewColored:
+          "$ref": "#/components/schemas/MediaFile"
         frontView:
           "$ref": "#/components/schemas/MediaFile"
         frontViewColored:
+          "$ref": "#/components/schemas/MediaFile"
+        extendedFrontView:
+          "$ref": "#/components/schemas/MediaFile"
+        extendedFrontViewColored:
+          "$ref": "#/components/schemas/MediaFile"
+        landedFrontView:
+          "$ref": "#/components/schemas/MediaFile"
+        landedFrontViewColored:
           "$ref": "#/components/schemas/MediaFile"
         portView:
           "$ref": "#/components/schemas/MediaFile"
         portViewColored:
           "$ref": "#/components/schemas/MediaFile"
-        rsiStoreImage:
+        extendedPortView:
           "$ref": "#/components/schemas/MediaFile"
-        storeImage:
+        extendedPortViewColored:
+          "$ref": "#/components/schemas/MediaFile"
+        landedPortView:
+          "$ref": "#/components/schemas/MediaFile"
+        landedPortViewColored:
+          "$ref": "#/components/schemas/MediaFile"
+        rearView:
+          "$ref": "#/components/schemas/MediaFile"
+        rearViewColored:
+          "$ref": "#/components/schemas/MediaFile"
+        extendedRearView:
+          "$ref": "#/components/schemas/MediaFile"
+        extendedRearViewColored:
+          "$ref": "#/components/schemas/MediaFile"
+        landedRearView:
+          "$ref": "#/components/schemas/MediaFile"
+        landedRearViewColored:
+          "$ref": "#/components/schemas/MediaFile"
+        starboardView:
+          "$ref": "#/components/schemas/MediaFile"
+        starboardViewColored:
+          "$ref": "#/components/schemas/MediaFile"
+        extendedStarboardView:
+          "$ref": "#/components/schemas/MediaFile"
+        extendedStarboardViewColored:
+          "$ref": "#/components/schemas/MediaFile"
+        landedStarboardView:
+          "$ref": "#/components/schemas/MediaFile"
+        landedStarboardViewColored:
           "$ref": "#/components/schemas/MediaFile"
         topView:
           "$ref": "#/components/schemas/MediaFile"
         topViewColored:
+          "$ref": "#/components/schemas/MediaFile"
+        extendedTopView:
+          "$ref": "#/components/schemas/MediaFile"
+        extendedTopViewColored:
+          "$ref": "#/components/schemas/MediaFile"
+        landedTopView:
+          "$ref": "#/components/schemas/MediaFile"
+        landedTopViewColored:
           "$ref": "#/components/schemas/MediaFile"
       additionalProperties: false
       title: AdminModelPaintMedia
@@ -13243,6 +13374,7 @@ components:
       - NotificationsChannel
       - PayoutLedgerChannel
       - RafflesChannel
+      - SquadStatusChannel
       - UserNotificationsChannel
       - UserPresenceChannel
       - WishlistChannel
@@ -13269,6 +13401,7 @@ components:
       - NOTIFICATIONS_CHANNEL
       - PAYOUT_LEDGER_CHANNEL
       - RAFFLES_CHANNEL
+      - SQUAD_STATUS_CHANNEL
       - USER_NOTIFICATIONS_CHANNEL
       - USER_PRESENCE_CHANNEL
       - WISHLIST_CHANNEL
@@ -13584,6 +13717,7 @@ components:
           - "$ref": "#/components/schemas/ComponentEmp"
           - "$ref": "#/components/schemas/ComponentQuantumEnforcement"
           - "$ref": "#/components/schemas/ComponentLifeSupport"
+          - "$ref": "#/components/schemas/ComponentRelay"
         durability:
           "$ref": "#/components/schemas/ComponentDurability"
         temperature:
@@ -14507,6 +14641,9 @@ components:
           type: string
         storeImageBlank:
           type: boolean
+        currentVersion:
+          type: boolean
+          default: true
         idIn:
           type: array
           items:
@@ -14593,6 +14730,29 @@ components:
       - sensitivityAddition
       - contactGroups
       title: ComponentRadarContactSensitivity
+    ComponentRelay:
+      type: object
+      properties:
+        fuses:
+          "$ref": "#/components/schemas/ComponentRelayFuses"
+      additionalProperties: false
+      required:
+      - fuses
+      title: ComponentRelay
+    ComponentRelayFuses:
+      type: object
+      properties:
+        slots:
+          type: integer
+          description: How many fuses the relay holds
+        health:
+          type: number
+          description: The health of the fuse it comes with, absent when it comes
+            empty
+      additionalProperties: false
+      required:
+      - slots
+      title: ComponentRelayFuses
     ComponentSalvageCarrier:
       type: object
       properties:
@@ -15959,6 +16119,11 @@ components:
           type: string
         slug:
           type: string
+        scRef:
+          type:
+          - string
+          - 'null'
+          description: The game's own GUID for the item
         description:
           type:
           - string
@@ -16032,8 +16197,8 @@ components:
           - 'null'
           description: The most damage per second across the weapon's fire modes
         stats:
-          description: What the gear does, from the game files; on the detail payload
-            only, and absent for gear the files give nothing for
+          description: What the gear does, from the game files; absent for gear the
+            files give nothing for
           anyOf:
           - "$ref": "#/components/schemas/EquipmentStats"
           - type: 'null'
@@ -16142,10 +16307,6 @@ components:
           - number
           - 'null'
         scKey:
-          type:
-          - string
-          - 'null'
-        scRef:
           type:
           - string
           - 'null'
@@ -18640,6 +18801,25 @@ components:
       - id
       - slug
       title: GameMissionLink
+    GameMissionLoadout:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        modelName:
+          type: string
+        modelSlug:
+          type: string
+      additionalProperties: false
+      required:
+      - id
+      - name
+      - modelName
+      - modelSlug
+      title: GameMissionLoadout
     GameMissionLocation:
       type: object
       properties:
@@ -18897,6 +19077,10 @@ components:
         catalogueItem:
           anyOf:
           - "$ref": "#/components/schemas/GameMissionCatalogueItem"
+          - type: 'null'
+        systemLoadout:
+          anyOf:
+          - "$ref": "#/components/schemas/GameMissionLoadout"
           - type: 'null'
         badge:
           type:
@@ -19578,6 +19762,7 @@ components:
       - items
       - models
       - model_modules
+      - system_loadouts
       - commodities
       - equipment
       - blueprints
@@ -19596,6 +19781,7 @@ components:
       - ITEMS
       - MODELS
       - MODEL_MODULES
+      - SYSTEM_LOADOUTS
       - COMMODITIES
       - EQUIPMENT
       - BLUEPRINTS
@@ -21492,7 +21678,9 @@ components:
       - mining
       - refining
       - salvage
+      - cleaning
       - construction
+      - fabrication
       - science
       - data
       - medical
@@ -21532,7 +21720,9 @@ components:
       - MINING
       - REFINING
       - SALVAGE
+      - CLEANING
       - CONSTRUCTION
+      - FABRICATION
       - SCIENCE
       - DATA
       - MEDICAL
@@ -21565,6 +21755,10 @@ components:
           type: string
         health:
           type: number
+        detachRatio:
+          type: number
+          description: The share of its health in damage at which the part detaches,
+            as the game files state it. Absent for a part they give none.
         category:
           "$ref": "#/components/schemas/ModelHullPartCategoryEnum"
       required:
@@ -21588,6 +21782,25 @@ components:
       - SUBPART
       - COSMETIC
       title: ModelHullPartCategoryEnum
+    ModelInsurance:
+      type: object
+      description: What an insurance claim on the ship takes
+      properties:
+        claimMinutes:
+          type: number
+          description: Minutes until a claimed ship is delivered
+        expeditedClaimMinutes:
+          type: number
+          description: Minutes left to wait when the claim is expedited
+        expediteFee:
+          type: number
+          description: What expediting costs, in aUEC
+      additionalProperties: false
+      required:
+      - claimMinutes
+      - expeditedClaimMinutes
+      - expediteFee
+      title: ModelInsurance
     ModelLinkInput:
       type: object
       properties:
@@ -21787,6 +22000,10 @@ components:
           type: array
           items:
             "$ref": "#/components/schemas/ModelHullDoor"
+        insurance:
+          "$ref": "#/components/schemas/ModelInsurance"
+        penetrationMultipliers:
+          "$ref": "#/components/schemas/ModelPenetrationMultipliers"
         quantumFuelTankSize:
           type: number
         weaponPoolSize:
@@ -22499,7 +22716,99 @@ components:
           type:
           - string
           - 'null'
-        topView:
+        angledView:
+          type:
+          - string
+          - 'null'
+        angledViewColored:
+          type:
+          - string
+          - 'null'
+        extendedAngledView:
+          type:
+          - string
+          - 'null'
+        extendedAngledViewColored:
+          type:
+          - string
+          - 'null'
+        landedAngledView:
+          type:
+          - string
+          - 'null'
+        landedAngledViewColored:
+          type:
+          - string
+          - 'null'
+        angledRearView:
+          type:
+          - string
+          - 'null'
+        angledRearViewColored:
+          type:
+          - string
+          - 'null'
+        extendedAngledRearView:
+          type:
+          - string
+          - 'null'
+        extendedAngledRearViewColored:
+          type:
+          - string
+          - 'null'
+        landedAngledRearView:
+          type:
+          - string
+          - 'null'
+        landedAngledRearViewColored:
+          type:
+          - string
+          - 'null'
+        bottomView:
+          type:
+          - string
+          - 'null'
+        bottomViewColored:
+          type:
+          - string
+          - 'null'
+        extendedBottomView:
+          type:
+          - string
+          - 'null'
+        extendedBottomViewColored:
+          type:
+          - string
+          - 'null'
+        landedBottomView:
+          type:
+          - string
+          - 'null'
+        landedBottomViewColored:
+          type:
+          - string
+          - 'null'
+        frontView:
+          type:
+          - string
+          - 'null'
+        frontViewColored:
+          type:
+          - string
+          - 'null'
+        extendedFrontView:
+          type:
+          - string
+          - 'null'
+        extendedFrontViewColored:
+          type:
+          - string
+          - 'null'
+        landedFrontView:
+          type:
+          - string
+          - 'null'
+        landedFrontViewColored:
           type:
           - string
           - 'null'
@@ -22507,7 +22816,95 @@ components:
           type:
           - string
           - 'null'
-        angledView:
+        portViewColored:
+          type:
+          - string
+          - 'null'
+        extendedPortView:
+          type:
+          - string
+          - 'null'
+        extendedPortViewColored:
+          type:
+          - string
+          - 'null'
+        landedPortView:
+          type:
+          - string
+          - 'null'
+        landedPortViewColored:
+          type:
+          - string
+          - 'null'
+        rearView:
+          type:
+          - string
+          - 'null'
+        rearViewColored:
+          type:
+          - string
+          - 'null'
+        extendedRearView:
+          type:
+          - string
+          - 'null'
+        extendedRearViewColored:
+          type:
+          - string
+          - 'null'
+        landedRearView:
+          type:
+          - string
+          - 'null'
+        landedRearViewColored:
+          type:
+          - string
+          - 'null'
+        starboardView:
+          type:
+          - string
+          - 'null'
+        starboardViewColored:
+          type:
+          - string
+          - 'null'
+        extendedStarboardView:
+          type:
+          - string
+          - 'null'
+        extendedStarboardViewColored:
+          type:
+          - string
+          - 'null'
+        landedStarboardView:
+          type:
+          - string
+          - 'null'
+        landedStarboardViewColored:
+          type:
+          - string
+          - 'null'
+        topView:
+          type:
+          - string
+          - 'null'
+        topViewColored:
+          type:
+          - string
+          - 'null'
+        extendedTopView:
+          type:
+          - string
+          - 'null'
+        extendedTopViewColored:
+          type:
+          - string
+          - 'null'
+        landedTopView:
+          type:
+          - string
+          - 'null'
+        landedTopViewColored:
           type:
           - string
           - 'null'
@@ -22593,6 +22990,20 @@ components:
       - meta
       - items
       title: ModelPaints
+    ModelPenetrationMultipliers:
+      type: object
+      description: The ship's multipliers on the damage a penetrating shot does to
+        its fuses and components
+      properties:
+        fuse:
+          type: number
+        component:
+          type: number
+      additionalProperties: false
+      required:
+      - fuse
+      - component
+      title: ModelPenetrationMultipliers
     ModelPosition:
       type: object
       properties:
@@ -22797,9 +23208,16 @@ components:
         snubCraftId:
           type: string
           format: uuid
+        modelModuleId:
+          type:
+          - string
+          - 'null'
+          format: uuid
         model:
           "$ref": "#/components/schemas/ModelRef"
         snubCraft:
+          "$ref": "#/components/schemas/ModelRef"
+        modelModule:
           "$ref": "#/components/schemas/ModelRef"
         createdAt:
           type: string
@@ -22823,6 +23241,11 @@ components:
           format: uuid
         snubCraftId:
           type: string
+          format: uuid
+        modelModuleId:
+          type:
+          - string
+          - 'null'
           format: uuid
       additionalProperties: false
       title: ModelSnubCraftInput
@@ -24518,6 +24941,10 @@ components:
           - string
           - 'null'
           format: date-time
+        loadoutName:
+          type:
+          - string
+          - 'null'
         firstSeenVersion:
           type: string
         lastSeenVersion:
@@ -24587,6 +25014,19 @@ components:
       required:
       - modelId
       title: ScDataUnlistedModelLinkInput
+    ScDataUnlistedModelLoadoutInput:
+      type: object
+      properties:
+        modelId:
+          type: string
+          format: uuid
+        name:
+          type: string
+      additionalProperties: false
+      required:
+      - modelId
+      - name
+      title: ScDataUnlistedModelLoadoutInput
     ScDataUnlistedModelQuery:
       type: object
       properties:
@@ -25241,6 +25681,7 @@ components:
       - ignored
       - model
       - paint
+      - loadout
       -
       title: UnlistedModelDecisionEnum
     User:
@@ -26148,6 +26589,8 @@ components:
             game:write: Write game sessions and ship locations
             game:wallet: Read aUEC balance from the game
             game:contract: Read tracked contract from the game
+            game:live: Share your live in-game status with squads you join and with
+              the squads of fleet events you are confirmed for
             openid: Authenticate your account
     OpenId:
       type: openIdConnect

@@ -5,6 +5,7 @@
       "calendar": "Calendrier",
       "cart": "Panier",
       "friends": "Amis",
+      "squad": "Escouade",
       "locations": {
         "index": "Lieux",
         "places": "Tous les lieux"
@@ -220,6 +221,7 @@
         }
       },
       "impressum": "Mentions légales",
+      "overlay": "Overlay pour Star Citizen",
       "enlist": "Code de parrainage Star Citizen",
       "support": "Soutenir",
       "share": "Partager",

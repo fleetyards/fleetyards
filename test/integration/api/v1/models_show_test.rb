@@ -331,6 +331,25 @@ class Api::V1::ModelsShowTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "GET /models/:slug serves its insurance, penetration multipliers and where parts detach" do
+    model = create(:model,
+      insurance: {"claim_minutes" => 5.83, "expedited_claim_minutes" => 1.94, "expedite_fee" => 2335.0},
+      penetration_multipliers: {"fuse" => 0.7, "component" => 0.0},
+      hull_parts: [
+        {"name" => "wing", "health" => 600.0, "category" => "secondary", "detach_ratio" => 1.0},
+        {"name" => "nose", "health" => 50.0, "category" => "subpart"}
+      ])
+
+    assert_api_response :get, 200, path_params: {slug: model.slug} do
+      metrics = parsed_body["metrics"]
+
+      assert_equal({"claimMinutes" => 5.83, "expeditedClaimMinutes" => 1.94, "expediteFee" => 2335.0}, metrics["insurance"])
+      assert_equal({"fuse" => 0.7, "component" => 0.0}, metrics["penetrationMultipliers"])
+      assert_equal [1.0, nil], metrics["hullParts"].pluck("detachRatio")
+      assert_not metrics["hullParts"].last.key?("detachRatio")
+    end
+  end
+
   test "GET /models/:slug serves the engineering buff on its guns" do
     model = create(:model, weapon_regen_modifier: {"power_ratio" => 1.0, "max_ammo_load" => 9.0, "max_regen_per_second" => 1.0})
 

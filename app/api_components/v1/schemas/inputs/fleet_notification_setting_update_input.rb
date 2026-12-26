@@ -18,6 +18,8 @@ module V1
             discordDigestTimezone: {type: [:string, :null]},
             discordMemberRoleId: {type: [:string, :null]},
             discordJoinRoleId: {type: [:string, :null]},
+            discordPublishPingRoleId: {type: [:string, :null]},
+            discordReminderPingRoleId: {type: [:string, :null]},
             discordWebhookUrl: {type: [:string, :null]},
             enabledInAppEvents: {type: :array, items: {type: :string}}
           }

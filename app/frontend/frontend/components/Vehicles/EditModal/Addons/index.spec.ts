@@ -146,6 +146,24 @@ describe("VehicleLoadoutModalAddons", () => {
     expect(wrapper.text()).toContain("nothing fitted");
   });
 
+  it("pictures a module without a store image by its render", async () => {
+    const wrapper = await mount({
+      addons: [
+        modul("m1", "Cargo", { angledView: { smallUrl: "/render.webp" } }),
+        modul("m2", "Combat", {
+          angledView: { smallUrl: "/render.webp" },
+          media: { storeImage: { smallUrl: "/store.webp" } },
+        }),
+      ],
+    });
+    const images = wrapper.findAll("img");
+
+    expect(images[0].attributes("src")).toBe("/render.webp");
+    expect(images[0].classes()).toContain("addon-option__image--render");
+    expect(images[1].attributes("src")).toBe("/store.webp");
+    expect(images[1].classes()).not.toContain("addon-option__image--render");
+  });
+
   // An upgrade kit carries no hardpoints, cargo or production status, so the row
   // has to hold together on a name and a description alone.
   it("renders an upgrade kit, which has no module fields at all", async () => {

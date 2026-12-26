@@ -94,7 +94,8 @@
           "new": "New Paint",
           "edit": "Edit Paint",
           "copy": "Copy Paint to Ship",
-          "bulkCopy": "Copy %{count} Paints to Ship"
+          "bulkCopy": "Copy %{count} Paints to Ship",
+          "views": "Paint Views"
         },
         "modelModules": {
           "index": "Modules",
@@ -109,7 +110,8 @@
         },
         "unlistedModels": {
           "index": "Ships in the game files with no model",
-          "link": "Link to a ship in the catalogue"
+          "link": "Link to a ship in the catalogue",
+          "loadout": "Keep as a loadout of a ship"
         },
         "manufacturers": {
           "index": "Manufacturers",
@@ -270,6 +272,7 @@
       "syncCcus": "Sync CCUs",
       "editMyVehicle": "Edit my %{vehicle}",
       "vehicleLoadout": "Loadout for %{vehicle}",
+      "modelLoadout": "Loadout for the %{model}",
       "nameMyVehicle": "Name my %{vehicle}",
       "editGroups": "Edit Groups",
       "newVehicles": "Add Ships",
@@ -465,6 +468,12 @@
         "paintBooth": "Paint Booth"
       },
       "rsiVerification": "Verify your RSI-Account",
+      "overlay": {
+        "index": "Star Citizen Overlay",
+        "features": "What it does",
+        "extra": "Also included",
+        "notes": "Good to know"
+      },
       "enlist": "New to Star Citizen?",
       "support": "Support FleetYards.net",
       "supporters": "Thanks to our supporters",

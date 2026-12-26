@@ -73,6 +73,11 @@ $phone-indent: 106px;
   object-fit: cover;
   border-radius: $panelContentBorderRadius;
 
+  &--render {
+    object-fit: contain;
+    background-color: rgba($gray-black, 0.6);
+  }
+
   &--glyph {
     display: flex;
     align-items: center;

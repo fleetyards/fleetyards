@@ -73,6 +73,6 @@ class Api::V1::OauthApplicationsRegenerateSecretTest < ActionDispatch::Integrati
 
     put "/api/v1/oauth-applications/#{app.id}/regenerate-secret", headers: oauth_headers_for(@user, scopes: %w[public profile:read]), as: :json
 
-    assert_response :unauthorized
+    assert_response :forbidden
   end
 end

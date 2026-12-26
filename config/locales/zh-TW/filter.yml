@@ -99,6 +99,25 @@ zh-TW:
       model:
         title: 型號
     model:
+      classification:
+        items:
+          combat: "戰鬥"
+          competition: "競速"
+          exploration: "探索"
+          ground: "地面"
+          industrial: "工業"
+          multi: "多用途"
+          support: "支援"
+          transport: "運輸"
+      size:
+        items:
+          vehicle: "載具"
+          snub: "子艇"
+          small: "小型"
+          medium: "中型"
+          large: "大型"
+          extra_large: "超大型"
+          capital: "主力艦"
       focus:
         items:
           light_fighter: "輕型戰鬥機"
@@ -127,7 +146,9 @@ zh-TW:
           mining: "採礦"
           refining: "精煉"
           salvage: "打撈"
+          cleaning: "清潔"
           construction: "建造"
+          fabrication: "製造"
           science: "科研"
           data: "數據運輸"
           medical: "醫療"

@@ -92,7 +92,8 @@
           "new": "Neue Lackierung",
           "edit": "Lackierung bearbeiten",
           "copy": "Lackierung auf Schiff kopieren",
-          "bulkCopy": "%{count} Lackierungen auf Schiff kopieren"
+          "bulkCopy": "%{count} Lackierungen auf Schiff kopieren",
+          "views": "Lackierungsansichten"
         },
         "modelModules": {
           "index": "Module",
@@ -107,7 +108,8 @@
         },
         "unlistedModels": {
           "index": "Schiffe in den Spieldateien ohne Model",
-          "link": "Mit einem Schiff im Katalog verknüpfen"
+          "link": "Mit einem Schiff im Katalog verknüpfen",
+          "loadout": "Als Loadout eines Schiffs übernehmen"
         },
         "manufacturers": {
           "index": "Hersteller",
@@ -268,6 +270,7 @@
       "syncCcus": "CCUs synchronisieren",
       "editMyVehicle": "Edit my %{vehicle}",
       "vehicleLoadout": "Loadout für %{vehicle}",
+      "modelLoadout": "Loadout für %{model}",
       "nameMyVehicle": "Name my %{vehicle}",
       "editGroups": "Edit Groups",
       "newVehicles": "Add Ships",
@@ -463,6 +466,12 @@
         "paintBooth": "Lackiererei"
       },
       "rsiVerification": "Verify your RSI-Account",
+      "overlay": {
+        "index": "Star Citizen Overlay",
+        "features": "Was es kann",
+        "extra": "Außerdem dabei",
+        "notes": "Gut zu wissen"
+      },
       "enlist": "Neu bei Star Citizen?",
       "support": "Support FleetYards.net",
       "supporters": "Danke an unsere Unterstützer",

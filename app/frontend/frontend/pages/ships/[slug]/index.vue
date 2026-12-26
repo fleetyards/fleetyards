@@ -395,7 +395,9 @@ const adiMap = computed(() => {
           <h1 class="headline" data-test="model-headline">
             {{ model.name }}
             <small class="text-muted manufacturer">
-              <span class="manufacturer-prefix">from</span>
+              <span class="manufacturer-prefix">{{
+                t("model.manufacturerPrefix")
+              }}</span>
               <span>{{ model.manufacturer?.name }}</span>
               <img
                 v-if="manufacturerLogo"

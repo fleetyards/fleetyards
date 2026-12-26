@@ -32,6 +32,10 @@ class Api::V1::HangarBlueprintImportsTest < ActionDispatch::IntegrationTest
       response(401, "unauthorized") do
         schema ::Shared::V1::Schemas::StandardError
       end
+
+      response(403, "forbidden") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
     end
   end
 
@@ -55,6 +59,10 @@ class Api::V1::HangarBlueprintImportsTest < ActionDispatch::IntegrationTest
       end
 
       response(401, "unauthorized") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
+
+      response(403, "forbidden") do
         schema ::Shared::V1::Schemas::StandardError
       end
     end
@@ -191,8 +199,8 @@ class Api::V1::HangarBlueprintImportsTest < ActionDispatch::IntegrationTest
   test "PUT match and import refuse a token without the hangar scope" do
     headers = oauth_headers_for(@user, scopes: "fleet")
 
-    assert_api_response :put, 401, api_path: MATCH_PATH, headers: headers, body: {names: ["5CA 'Akura'"]}
-    assert_api_response :put, 401, api_path: IMPORT_PATH, headers: headers, body: {slugs: [@akura.slug]}
+    assert_api_response :put, 403, api_path: MATCH_PATH, headers: headers, body: {names: ["5CA 'Akura'"]}
+    assert_api_response :put, 403, api_path: IMPORT_PATH, headers: headers, body: {slugs: [@akura.slug]}
 
     assert_empty UserBlueprint.where(user: @user)
   end

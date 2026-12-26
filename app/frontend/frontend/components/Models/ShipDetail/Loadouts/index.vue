@@ -1,0 +1,211 @@
+<script lang="ts">
+export default {
+  name: "ShipDetailLoadouts",
+};
+</script>
+
+<script lang="ts" setup>
+import Btn from "@/shared/components/base/Btn/index.vue";
+import BtnDropdown from "@/shared/components/base/BtnDropdown/index.vue";
+import { BtnSizesEnum } from "@/shared/components/base/Btn/types";
+import {
+  type ModelExtended,
+  ModelProductionStatusEnum,
+  VehicleLoadoutKindEnum,
+  useLoadouts,
+} from "@/services/fyApi";
+import { useI18n } from "@/shared/composables/useI18n";
+import { useComlink } from "@/shared/composables/useComlink";
+import {
+  type SystemLoadout,
+  useSystemLoadouts,
+} from "@/frontend/composables/useSystemLoadouts";
+import { compareLoadoutsRoute } from "@/frontend/utils/compareShip";
+import { useSessionStore } from "@/frontend/stores/session";
+import {
+  type LoadoutDraft,
+  useLoadoutDraftStore,
+} from "@/frontend/stores/loadoutDraft";
+
+type Props = {
+  model: ModelExtended;
+};
+
+const props = defineProps<Props>();
+
+const { t } = useI18n();
+
+const comlink = useComlink();
+
+const sessionStore = useSessionStore();
+
+const loadoutDraftStore = useLoadoutDraftStore();
+
+// The API saves no loadout for a ship nobody can fly yet, and there are no
+// slots to fit on one.
+const flightReady = computed(
+  () => props.model.productionStatus === ModelProductionStatusEnum.FLIGHT_READY,
+);
+
+const { data: loadouts } = useLoadouts(() => ({ modelId: props.model.id }), {
+  query: {
+    enabled: () => flightReady.value && sessionStore.isAuthenticated,
+  },
+});
+
+// A link is read on the site it points to; only a fitting of our own opens
+// in the editor.
+const ownLoadouts = computed(() =>
+  (loadouts.value ?? []).filter(
+    (loadout) => loadout.kind === VehicleLoadoutKindEnum.FLEETYARDS,
+  ),
+);
+
+const linkedLoadouts = computed(() =>
+  (loadouts.value ?? []).filter(
+    (loadout) => loadout.kind === VehicleLoadoutKindEnum.LINK && loadout.url,
+  ),
+);
+
+const { systemLoadouts } = useSystemLoadouts(() => props.model);
+
+// Beside the ship as it comes, and few enough to read at a glance.
+const MAX_COMPARED = 3;
+
+const compareRoute = computed(() =>
+  compareLoadoutsRoute(
+    props.model.slug,
+    [...ownLoadouts.value, ...systemLoadouts.value]
+      .slice(0, MAX_COMPARED)
+      .map((loadout) => loadout.id),
+  ),
+);
+
+const openEditor = (
+  options: {
+    loadoutId?: string;
+    draft?: LoadoutDraft;
+    basedOn?: SystemLoadout;
+  } = {},
+) => {
+  comlink.emit("open-modal", {
+    component: () =>
+      import("@/frontend/components/Vehicles/LoadoutModal/index.vue"),
+    large: true,
+    props: {
+      model: props.model,
+      editable: true,
+      loadoutId: options.loadoutId,
+      newLoadout: !options.loadoutId,
+      draft: options.draft,
+      basedOn: options.basedOn,
+    },
+  });
+};
+
+const route = useRoute();
+const router = useRouter();
+
+// A contract links to the loadout it rewards: it opens once, and leaves the
+// address, so going back to the page does not open it again.
+watch(
+  [() => route.query.loadout, systemLoadouts],
+  ([wanted]) => {
+    const linked = systemLoadouts.value.find(
+      (loadout) => loadout.id === wanted,
+    );
+    if (!linked) return;
+
+    openEditor({ basedOn: linked });
+
+    const { loadout: _, ...query } = route.query;
+    void router.replace({ query, hash: route.hash });
+  },
+  { immediate: true },
+);
+
+// Back and signed in with a fitting kept for this ship: it opens again, ready
+// to save. Watched rather than read on mount, as a session restored after an
+// OAuth redirect signs in only after the page is up.
+watch(
+  () => sessionStore.isAuthenticated,
+  (signedIn) => {
+    if (!signedIn) return;
+
+    const draft = loadoutDraftStore.take(props.model.slug);
+    if (draft) openEditor({ draft });
+  },
+  { immediate: true },
+);
+</script>
+
+<template>
+  <BtnDropdown
+    v-if="flightReady"
+    :size="BtnSizesEnum.SM"
+    expand-left
+    data-test="ship-detail-loadouts"
+  >
+    <template #label>
+      <i class="fa-duotone fa-screwdriver-wrench" />
+      <span>{{ t("labels.shipDetail.loadouts") }}</span>
+    </template>
+    <Btn data-test="ship-detail-loadouts-new" @click="openEditor()">
+      <i class="fa-light fa-plus" />
+      <span>{{
+        sessionStore.isAuthenticated
+          ? t("actions.vehicleLoadout.newLoadout")
+          : t("actions.vehicleLoadout.tryLoadout")
+      }}</span>
+    </Btn>
+    <Btn
+      v-if="ownLoadouts.length || systemLoadouts.length"
+      :to="compareRoute"
+      data-test="ship-detail-loadouts-compare"
+    >
+      <i class="fa-light fa-code-compare" />
+      <span>{{ t("actions.compare.loadouts") }}</span>
+    </Btn>
+    <Btn
+      v-for="loadout in ownLoadouts"
+      :key="loadout.id"
+      :data-test="`ship-detail-loadout-${loadout.id}`"
+      @click="openEditor({ loadoutId: loadout.id })"
+    >
+      <i class="fa-light fa-screwdriver-wrench" />
+      <span>{{ loadout.name }}</span>
+    </Btn>
+    <Btn
+      v-for="loadout in linkedLoadouts"
+      :key="loadout.id"
+      :href="loadout.url"
+      :data-test="`ship-detail-loadout-${loadout.id}`"
+    >
+      <i class="fa-light fa-link" />
+      <span>{{ loadout.name }}</span>
+    </Btn>
+    <template v-if="systemLoadouts.length">
+      <span class="ship-detail-loadouts__group" role="presentation">
+        {{ t("labels.loadout.system") }}
+      </span>
+      <Btn
+        v-for="loadout in systemLoadouts"
+        :key="loadout.id"
+        :data-test="`ship-detail-system-loadout-${loadout.id}`"
+        @click="openEditor({ basedOn: loadout })"
+      >
+        <i class="fa-light fa-award" />
+        <span>{{ loadout.name }}</span>
+      </Btn>
+    </template>
+  </BtnDropdown>
+</template>
+
+<style lang="scss" scoped>
+.ship-detail-loadouts__group {
+  display: block;
+  padding: 10px 14px 4px;
+  color: var(--color-text-dim);
+  font-size: 0.75rem;
+}
+</style>

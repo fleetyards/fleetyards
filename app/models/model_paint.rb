@@ -43,10 +43,25 @@ class ModelPaint < ApplicationRecord
   has_one_attached :store_image
   has_one_attached :rsi_store_image
   has_one_attached :fleetchart_image
-  has_one_attached :top_view
-  has_one_attached :port_view
-  has_one_attached :front_view
-  has_one_attached :angled_view
+  # The ship's renders, in this paint: every view and pose the ship has.
+  VIEW_ATTACHMENT_NAMES = Model::FLEETCHART_VIEW_ATTACHMENT_NAMES
+
+  VIEW_ATTACHMENT_NAMES.each { |name| has_one_attached name }
+
+  # What a list of paints carries; one ship's paints carry every view.
+  LIST_VIEW_ATTACHMENT_NAMES = %i[
+    top_view port_view front_view angled_view
+    top_view_colored port_view_colored front_view_colored angled_view_colored
+  ].freeze
+
+  DETAIL_VIEW_ATTACHMENT_NAMES = (VIEW_ATTACHMENT_NAMES - LIST_VIEW_ATTACHMENT_NAMES).freeze
+
+  def self.list_attachment_preloads
+    detail_only = DETAIL_VIEW_ATTACHMENT_NAMES.map { |name| :"#{name}_attachment" }
+
+    attachment_preloads.reject { |preload| detail_only.include?(preload.keys.first) }
+  end
+
   # The maps that repaint the model's textured holo: base colour, the
   # occlusion/roughness/metallic map that makes a metal paint a metal, and the
   # stencil sheet carrying a paint's own artwork. The lite holo has a smaller
@@ -60,7 +75,7 @@ class ModelPaint < ApplicationRecord
 
   # A painted ship is drawn on the fleetchart from its own views, on the same
   # terms as the model's. See Model.
-  trim_attachment :top_view, :port_view, :front_view, :angled_view
+  trim_attachment(*VIEW_ATTACHMENT_NAMES)
 
   def self.ransackable_attributes(auth_object = nil)
     [

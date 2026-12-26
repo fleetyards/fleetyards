@@ -45,6 +45,7 @@ en:
       already_reverted: The field already holds the value this version replaced.
     sc_data_unlisted_model:
       link: Ship could not be linked to the catalogue.
+      mark_as_loadout: Ship could not be kept as a loadout.
       create_model: Ship could not be created from the game files.
     change_pasword: Password Change failed.
     confirmation: Confirmation failed.
@@ -58,7 +59,9 @@ en:
       move_all_ingame_to_wish_list: In-game ships could not be moved to the wishlist.
       sync: Hangar could not be synchronised.
     vehicle_loadout:
+      activate: "Loadout could not be activated."
       create: Loadout could not be created.
+      deactivate: "Loadout could not be deactivated."
       destroy: Loadout could not be removed.
       update: Loadout could not be updated.
     vehicle_log_entry:

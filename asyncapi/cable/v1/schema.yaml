@@ -3,6 +3,10 @@ asyncapi: 3.0.0
 info:
   title: FleetYards.net Cable API
   version: v1
+  description: 'A client outside the browser sends its access token as `Authorization:
+    Bearer` on the handshake, along with the `Origin` of the site it connects to,
+    such as `https://fleetyards.net`. A connection without an allowed `Origin` is
+    refused before the token is looked at.'
   license:
     name: GNU General Public License v3.0
     url: https://github.com/fleetyards/fleetyards/blob/main/LICENSE
@@ -137,6 +141,19 @@ channels:
     messages:
       RaffleChangedMessage:
         "$ref": "#/components/messages/RaffleChangedMessage"
+  SquadStatus:
+    address: squad:{code}
+    x-actioncable-channel: SquadStatusChannel
+    parameters:
+      code:
+        description: The squad's join code; only members may subscribe
+    messages:
+      SquadStatusMessage:
+        "$ref": "#/components/messages/SquadStatusMessage"
+      SquadMembershipMessage:
+        "$ref": "#/components/messages/SquadMembershipMessage"
+      SquadStatusPublishMessage:
+        "$ref": "#/components/messages/SquadStatusPublishMessage"
   UserNotifications:
     address: user_notifications:{user_gid}
     x-actioncable-channel: UserNotificationsChannel
@@ -293,6 +310,14 @@ operations:
     messages:
     - "$ref": "#/channels/Raffles/messages/RaffleChangedMessage"
     summary: A raffle or one of its entries changed
+  receiveSquadStatus:
+    action: receive
+    channel:
+      "$ref": "#/channels/SquadStatus"
+    messages:
+    - "$ref": "#/channels/SquadStatus/messages/SquadStatusMessage"
+    - "$ref": "#/channels/SquadStatus/messages/SquadMembershipMessage"
+    summary: A member's live status, or somebody joining or leaving
   receiveUserNotification:
     action: receive
     channel:
@@ -331,6 +356,13 @@ operations:
     messages:
     - "$ref": "#/channels/Wishlist/messages/Vehicle"
     summary: A wanted vehicle changed
+  sendSquadStatus:
+    action: send
+    channel:
+      "$ref": "#/channels/SquadStatus"
+    messages:
+    - "$ref": "#/channels/SquadStatus/messages/SquadStatusPublishMessage"
+    summary: The member's own live status
   sendUserPresenceActivity:
     action: send
     channel:
@@ -571,6 +603,7 @@ components:
           - "$ref": "#/components/schemas/ComponentEmp"
           - "$ref": "#/components/schemas/ComponentQuantumEnforcement"
           - "$ref": "#/components/schemas/ComponentLifeSupport"
+          - "$ref": "#/components/schemas/ComponentRelay"
         durability:
           "$ref": "#/components/schemas/ComponentDurability"
         temperature:
@@ -1403,6 +1436,27 @@ components:
       required:
       - sensitivityAddition
       - contactGroups
+    ComponentRelay:
+      type: object
+      properties:
+        fuses:
+          "$ref": "#/components/schemas/ComponentRelayFuses"
+      additionalProperties: false
+      required:
+      - fuses
+    ComponentRelayFuses:
+      type: object
+      properties:
+        slots:
+          type: integer
+          description: How many fuses the relay holds
+        health:
+          type: number
+          description: The health of the fuse it comes with, absent when it comes
+            empty
+      additionalProperties: false
+      required:
+      - slots
     ComponentSalvageCarrier:
       type: object
       properties:
@@ -2648,6 +2702,8 @@ components:
           type: boolean
         updateEvents:
           type: boolean
+        setEventDiscordPings:
+          type: boolean
         readMissions:
           type: boolean
         readContracts:
@@ -2705,6 +2761,7 @@ components:
       - readEvents
       - createEvents
       - updateEvents
+      - setEventDiscordPings
       - readMissions
       - readContracts
       - createContracts
@@ -3989,7 +4046,9 @@ components:
       - mining
       - refining
       - salvage
+      - cleaning
       - construction
+      - fabrication
       - science
       - data
       - medical
@@ -4029,7 +4088,9 @@ components:
       - MINING
       - REFINING
       - SALVAGE
+      - CLEANING
       - CONSTRUCTION
+      - FABRICATION
       - SCIENCE
       - DATA
       - MEDICAL
@@ -4060,6 +4121,10 @@ components:
           type: string
         health:
           type: number
+        detachRatio:
+          type: number
+          description: The share of its health in damage at which the part detaches,
+            as the game files state it. Absent for a part they give none.
         category:
           "$ref": "#/components/schemas/ModelHullPartCategoryEnum"
       required:
@@ -4081,6 +4146,24 @@ components:
       - BREAKABLE
       - SUBPART
       - COSMETIC
+    ModelInsurance:
+      type: object
+      description: What an insurance claim on the ship takes
+      properties:
+        claimMinutes:
+          type: number
+          description: Minutes until a claimed ship is delivered
+        expeditedClaimMinutes:
+          type: number
+          description: Minutes left to wait when the claim is expedited
+        expediteFee:
+          type: number
+          description: What expediting costs, in aUEC
+      additionalProperties: false
+      required:
+      - claimMinutes
+      - expeditedClaimMinutes
+      - expediteFee
     ModelLinks:
       type: object
       properties:
@@ -4333,6 +4416,10 @@ components:
           type: array
           items:
             "$ref": "#/components/schemas/ModelHullDoor"
+        insurance:
+          "$ref": "#/components/schemas/ModelInsurance"
+        penetrationMultipliers:
+          "$ref": "#/components/schemas/ModelPenetrationMultipliers"
         quantumFuelTankSize:
           type: number
         weaponPoolSize:
@@ -4586,6 +4673,19 @@ components:
         topView:
           "$ref": "#/components/schemas/MediaFile"
       additionalProperties: false
+    ModelPenetrationMultipliers:
+      type: object
+      description: The ship's multipliers on the damage a penetrating shot does to
+        its fuses and components
+      properties:
+        fuse:
+          type: number
+        component:
+          type: number
+      additionalProperties: false
+      required:
+      - fuse
+      - component
     ModelProductionStatusEnum:
       type: string
       enum:
@@ -5653,6 +5753,157 @@ components:
       - name
       - slug
       - location
+    SquadMemberStatus:
+      type: object
+      properties:
+        condition:
+          type: string
+          enum:
+          - ok
+          - downed
+          - dead
+          - unknown
+        since:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: When the member went down or died; null while ok
+        health:
+          anyOf:
+          - type: object
+            properties:
+              current:
+                type: number
+                minimum: 0
+              max:
+                type: number
+                minimum: 0
+            additionalProperties: false
+            required:
+            - current
+            - max
+          - type: 'null'
+        oxygen:
+          anyOf:
+          - type: object
+            properties:
+              current:
+                type: number
+                minimum: 0
+              max:
+                type: number
+                minimum: 0
+            additionalProperties: false
+            required:
+            - current
+            - max
+          - type: 'null'
+        heartRate:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+        breathable:
+          type:
+          - boolean
+          - 'null'
+        ship:
+          anyOf:
+          - type: object
+            properties:
+              className:
+                type: string
+                description: The game's class name, matching a model's scKey
+              hull:
+                type:
+                - number
+                - 'null'
+                minimum: 0
+                maximum: 1
+              shields:
+                type:
+                - number
+                - 'null'
+                minimum: 0
+                maximum: 1
+              underFire:
+                type:
+                - boolean
+                - 'null'
+                description: Whether the ship was hit within the last few seconds;
+                  null when the sender cannot tell
+            additionalProperties: false
+            required:
+            - className
+          - type: 'null'
+          description: Null on foot
+        location:
+          anyOf:
+          - type: object
+            properties:
+              id:
+                type: string
+              displayName:
+                type:
+                - string
+                - 'null'
+            additionalProperties: false
+            required:
+            - id
+          - type: 'null'
+          description: The deepest entry of the game's location hierarchy, sent only
+            when the member shares it
+      additionalProperties: false
+      required:
+      - condition
+    SquadMembershipMessage:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+          - joined
+          - left
+        user:
+          "$ref": "#/components/schemas/UserRefWithAvatar"
+      additionalProperties: false
+      required:
+      - type
+      - user
+    SquadStatusMessage:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+          - status
+        user:
+          "$ref": "#/components/schemas/UserRefWithAvatar"
+        status:
+          "$ref": "#/components/schemas/SquadMemberStatus"
+        at:
+          type: string
+          format: date-time
+      additionalProperties: false
+      required:
+      - type
+      - user
+      - status
+      - at
+    SquadStatusPublishMessage:
+      type: object
+      properties:
+        action:
+          type: string
+          enum:
+          - publish
+        status:
+          "$ref": "#/components/schemas/SquadMemberStatus"
+      additionalProperties: false
+      required:
+      - action
+      - status
     StorageContainer:
       type: object
       properties:
@@ -6026,12 +6277,21 @@ components:
           format: uuid
         name:
           type: string
+        modelId:
+          type: string
+          format: uuid
         active:
           type: boolean
+          description: Whether the ship it was read through flies it; read on its
+            own, whether any of the owner's ships does
         public:
           type: boolean
         kind:
           "$ref": "#/components/schemas/VehicleLoadoutKindEnum"
+        system:
+          type: boolean
+          description: A fitting the game ships on the model. Nobody owns it, and
+            nobody can change it
         url:
           type: string
         urlSource:
@@ -6054,9 +6314,11 @@ components:
       required:
       - id
       - name
+      - modelId
       - active
       - public
       - kind
+      - system
       - items
       - powerPresets
       - createdAt
@@ -6206,6 +6468,15 @@ components:
     RaffleChangedMessage:
       payload:
         "$ref": "#/components/schemas/RaffleChangedMessage"
+    SquadMembershipMessage:
+      payload:
+        "$ref": "#/components/schemas/SquadMembershipMessage"
+    SquadStatusMessage:
+      payload:
+        "$ref": "#/components/schemas/SquadStatusMessage"
+    SquadStatusPublishMessage:
+      payload:
+        "$ref": "#/components/schemas/SquadStatusPublishMessage"
     UserPresenceActivityMessage:
       payload:
         "$ref": "#/components/schemas/UserPresenceActivityMessage"

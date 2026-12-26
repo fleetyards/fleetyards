@@ -39,6 +39,14 @@ module ScData
         parsed["loadout"].index_by { |entry| entry["name"] }
       end
 
+      test "carries the ship's own id, which a contract awards it by" do
+        @parser.all
+
+        parsed = JSON.parse(File.read("#{@base_folder}/parsed/test/models/test_bomber.json"))
+
+        assert_equal "00000000-0000-0000-0000-00000000b0b0", parsed["ref"]
+      end
+
       # The port that motivated all of this: an ordnance bay holding an S9
       # torpedo rack, which the files say takes anything from S3 up and is as
       # happy with a bomb rack as with the rack in it.
@@ -164,6 +172,24 @@ module ScData
         @parser.translations = {"vehicle_DescTEST_Bomber" => 'Focus: Combat\n\nA bomber.'}
 
         assert_equal 'Focus: Combat\n\nA bomber.', parsed_ship["description"]
+      end
+
+      test "carries the share of its health at which a hull part detaches" do
+        parts = parsed_ship["hull_parts"].index_by { |part| part["name"] }
+
+        assert_in_delta 1.0, parts.fetch("body")["detach_ratio"]
+        assert_in_delta 0.0, parts.fetch("hardpoint_wing")["detach_ratio"]
+        assert_not parts.fetch("nose").key?("detach_ratio")
+      end
+
+      test "carries what a penetrating shot does to fuses and components" do
+        write_ship(params: 'fusePenetrationDamageMultiplier="0.7" componentPenetrationDamageMultiplier="0"')
+
+        assert_equal({"fuse" => 0.7, "component" => 0.0}, parsed_ship["penetration_multipliers"])
+      end
+
+      test "carries no penetration multipliers for a ship that states none" do
+        assert_nil parsed_ship["penetration_multipliers"]
       end
 
       test "carries the ship's own item size" do
@@ -425,13 +451,13 @@ module ScData
         JSON.parse(File.read("#{@base_folder}/parsed/test/models/test_bomber.json"))
       end
 
-      private def write_ship(name: "@vehicle_NameTEST_Bomber", ports: "", entries: "", components: "", object_containers: "")
+      private def write_ship(name: "@vehicle_NameTEST_Bomber", ports: "", entries: "", components: "", object_containers: "", params: "")
         FileUtils.mkdir_p("#{@raw_path}/#{::ScData::Parser::BaseParser::FOUNDRY_PATH}/entities/spaceships")
 
         File.write("#{@raw_path}/#{::ScData::Parser::BaseParser::FOUNDRY_PATH}/entities/spaceships/test_bomber.xml", <<~XML)
           <EntityClassDefinition.TEST_Bomber __ref="00000000-0000-0000-0000-00000000b0b0">
             <Components>
-              <VehicleComponentParams vehicleName="#{name}" vehicleDescription="@vehicle_DescTEST_Bomber" vehicleDefinition="#{DEFINITION_PATH}">
+              <VehicleComponentParams vehicleName="#{name}" vehicleDescription="@vehicle_DescTEST_Bomber" vehicleDefinition="#{DEFINITION_PATH}" #{params}>
                 <objectContainers>#{object_containers}</objectContainers>
               </VehicleComponentParams>
               <SAttachableComponentParams>
@@ -487,7 +513,7 @@ module ScData
         File.write("#{@raw_path}/Data/#{DEFINITION_PATH}", <<~XML)
           <Vehicle>
             <Parts>
-              <Part name="body" class="Animated" damageMax="1000">
+              <Part name="body" class="Animated" damageMax="1000" detachRatio="1">
                 <Parts>
                   <Part name="hardpoint_torpedorack" class="ItemPort">
                     <ItemPort minSize="3" maxSize="10" flags="editable $swaponly" portTags="Eclipse_BombRack" requiredTags="$Eclipse_BombRack">
@@ -533,7 +559,8 @@ module ScData
                       </Types>
                     </ItemPort>
                   </Part>
-                  <Part name="hardpoint_wing" class="Animated" damageMax="500" />
+                  <Part name="hardpoint_wing" class="Animated" damageMax="500" detachRatio="0" />
+                  <Part name="nose" class="Animated" damageMax="200" />
                 </Parts>
               </Part>
             </Parts>

@@ -5,6 +5,7 @@
     },
     "model": {
       "focus": "Focus",
+      "manufacturerPrefix": "from",
       "landingServices": "Landing Services",
       "servicingArea": "Service area %{index}",
       "landingService": {

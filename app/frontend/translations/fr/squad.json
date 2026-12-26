@@ -1,0 +1,107 @@
+{
+  "fr": {
+    "squad": {
+      "title": "Escouade",
+      "joinCode": "Code d'accès",
+      "memberCount": {
+        "one": "%{count} membre",
+        "other": "%{count} membres"
+      },
+      "live": "En direct depuis l'overlay",
+      "copyCode": "Copier le code",
+      "leave": "Quitter l'escouade",
+      "start": {
+        "intro": "Partagez santé, oxygène, vaisseau et position avec votre groupe pendant que vous jouez. L'overlay Fleetyards envoie votre statut ; cette page affiche celui de tout le monde.",
+        "createTitle": "Nouvelle escouade",
+        "createHint": "Vous recevez un code d'accès à transmettre aux autres.",
+        "create": "Créer une escouade"
+      },
+      "join": {
+        "title": "Rejoindre une escouade",
+        "another": "Rejoindre une autre escouade",
+        "hint": "Saisissez le code qu'un membre de l'escouade vous a donné.",
+        "label": "Code d'accès",
+        "placeholder": "Code d'accès",
+        "submit": "Rejoindre"
+      },
+      "sharing": {
+        "title": "Votre partage",
+        "hint": "L'overlay Fleetyards envoie votre statut environ une fois par seconde tant que vous êtes en jeu, et décide de ce qu'il partage. Le partage s'arrête quand vous fermez le jeu ou quittez l'escouade. Rien n'est conservé."
+      },
+      "summary": {
+        "title": "Statut de l'escouade",
+        "needHelp": "Besoin d'aide",
+        "needHelpSub": "%{downed} à terre, %{dead} morts",
+        "allUp": "Tout le monde est debout",
+        "lowestHealth": "Santé la plus basse",
+        "inShips": "En vaisseau",
+        "sharing": "Partagent",
+        "of": "sur %{count}",
+        "withoutSignal": {
+          "one": "%{count} sans signal",
+          "other": "%{count} sans signal"
+        }
+      },
+      "incident": {
+        "downedAt": "%{username} est à terre à %{location} · %{since}.",
+        "downed": "%{username} est à terre · %{since}.",
+        "dead": "%{username} est mort il y a %{since} et n'a pas encore réapparu."
+      },
+      "activity": {
+        "title": "Activité",
+        "empty": "Rien ne s'est passé depuis l'ouverture de cette page.",
+        "created": "%{username} a créé l'escouade",
+        "joined": "%{username} a rejoint l'escouade",
+        "left": "%{username} a quitté l'escouade",
+        "downed": "%{username} est à terre",
+        "downedAt": "%{username} est à terre à %{location}",
+        "died": "%{username} est mort",
+        "revived": "%{username} a été réanimé",
+        "respawned": "%{username} a réapparu",
+        "underFire": "%{username} est sous le feu ennemi (%{ship})",
+        "stopped": "%{username} n'envoie plus rien"
+      },
+      "member": {
+        "lastKnown": "dernier connu",
+        "downFor": "à terre %{since}",
+        "deadFor": "mort %{since}",
+        "eva": "EVA",
+        "neverSeen": "pas encore de statut",
+        "seenNow": "maintenant",
+        "seenSeconds": {
+          "one": "il y a %{count} s",
+          "other": "il y a %{count} s"
+        },
+        "seenMinutes": {
+          "one": "il y a %{count} min",
+          "other": "il y a %{count} min"
+        },
+        "states": {
+          "ok": "OK",
+          "downed": "À terre",
+          "dead": "Mort",
+          "unknown": "Inconnu",
+          "noSignal": "Aucun signal"
+        },
+        "health": "Santé %{value}",
+        "healthUnknown": "Santé –",
+        "oxygen": "O₂ :",
+        "pulse": "Pouls :",
+        "hull": "Coque :",
+        "shields": "Boucliers :",
+        "ship": "Vaisseau",
+        "onFoot": "À pied",
+        "underFire": "Sous le feu",
+        "location": "Position"
+      },
+      "messages": {
+        "createFailed": "L'escouade n'a pas pu être créée.",
+        "unknownCode": "Aucune escouade n'a ce code. Il a peut-être expiré.",
+        "joinFailed": "Impossible de rejoindre l'escouade.",
+        "leaveFailed": "Impossible de quitter l'escouade.",
+        "copied": "Code d'accès copié",
+        "copyFailed": "Le code d'accès n'a pas pu être copié."
+      }
+    }
+  }
+}

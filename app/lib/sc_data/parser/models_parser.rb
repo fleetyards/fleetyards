@@ -41,6 +41,7 @@ module ScData
 
           {
             key:,
+            ref: value_or_nil(values["__ref"]),
             ground: false,
             movement_class: values.dig("Components", "VehicleComponentParams", "movementClass"),
             gravlev: values.dig("Components", "VehicleComponentParams", "isGravlevVehicle"),
@@ -55,6 +56,7 @@ module ScData
               mandatory_wait_time_minutes: values.dig("StaticEntityClassData", "SEntityInsuranceProperties", "shipInsuranceParams", "mandatoryWaitTimeMinutes"),
               base_expediting_fee: values.dig("StaticEntityClassData", "SEntityInsuranceProperties", "shipInsuranceParams", "baseExpeditingFee")
             },
+            penetration_multipliers: extract_penetration_multipliers(values.dig("Components", "VehicleComponentParams")),
             mass: extract_mass(values.dig("Components", "VehicleComponentParams")),
             inventory_container_ref: value_or_nil(values.dig("Components", "VehicleComponentParams", "inventoryContainerParams")),
             weapon_pool_size: extract_weapon_pool_size(values),
@@ -135,6 +137,7 @@ module ScData
 
           {
             key:,
+            ref: value_or_nil(values["__ref"]),
             ground: true,
             movement_class: values.dig("Components", "VehicleComponentParams", "movementClass"),
             gravlev: values.dig("Components", "VehicleComponentParams", "isGravlevVehicle"),
@@ -149,6 +152,7 @@ module ScData
               mandatory_wait_time_minutes: insurance.dig("shipInsuranceParams", "mandatoryWaitTimeMinutes"),
               base_expediting_fee: insurance.dig("shipInsuranceParams", "baseExpeditingFee")
             },
+            penetration_multipliers: extract_penetration_multipliers(values.dig("Components", "VehicleComponentParams")),
             mass: extract_mass(values.dig("Components", "VehicleComponentParams")),
             inventory_container_ref: value_or_nil(values.dig("Components", "VehicleComponentParams", "inventoryContainerParams")),
             **extract_hull(values.dig("Components", "VehicleComponentParams")),
@@ -195,6 +199,7 @@ module ScData
 
           {
             key:,
+            ref: value_or_nil(values["__ref"]),
             ground: true,
             movement_class: nil,
             gravlev: nil,
@@ -612,6 +617,16 @@ module ScData
         end
       end
 
+      # What a shot that gets through the hull does to the fuses and components
+      # behind it, set per ship rather than on its armor.
+      private def extract_penetration_multipliers(component_params)
+        fuse = component_params["fusePenetrationDamageMultiplier"].presence
+        component = component_params["componentPenetrationDamageMultiplier"].presence
+        return if fuse.nil? || component.nil?
+
+        {fuse: fuse.to_f, component: component.to_f}
+      end
+
       # The ship's manual radar cross-section per axis — its passive
       # detectability. erkul lets you pick which axis (x/y/z) to read.
       private def extract_cross_section(values)
@@ -640,7 +655,12 @@ module ScData
         when Hash
           if node["name"].present? && node["class"] != "ItemPort"
             damage_max = node["damageMax"].to_f
-            parts << {name: node["name"], health: damage_max, category: part_category(node, damage_max)}
+            parts << {
+              name: node["name"],
+              health: damage_max,
+              category: part_category(node, damage_max),
+              detach_ratio: node["detachRatio"].presence&.to_f
+            }.compact
           end
           collect_hull_parts(node.dig("Parts", "Part"), parts)
         end

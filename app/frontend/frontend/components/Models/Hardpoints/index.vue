@@ -23,6 +23,7 @@ import { BtnVariantsEnum } from "@/shared/components/base/Btn/types";
 import ModelCombatMetrics from "@/frontend/components/Models/CombatMetrics/index.vue";
 import ModelDefenseMetrics from "@/frontend/components/Models/DefenseMetrics/index.vue";
 import ModelHullMetrics from "@/frontend/components/Models/HullMetrics/index.vue";
+import ModelInsuranceMetrics from "@/frontend/components/Models/InsuranceMetrics/index.vue";
 import ModelFlightMetrics from "@/frontend/components/Models/FlightMetrics/index.vue";
 import ModelCargoMetrics from "@/frontend/components/Models/CargoMetrics/index.vue";
 import ModelPowerDistribution from "@/frontend/components/Models/PowerDistribution/index.vue";
@@ -572,6 +573,8 @@ useMetricsMasonry(metricsGrid);
           :hull-health="model.metrics.hullHealth"
           :hull-parts="model.metrics.hullParts"
           :hull-doors="model.metrics.hullDoors"
+          :penetration-multipliers="model.metrics.penetrationMultipliers"
+          :hardpoints="loadoutHardpoints"
         />
         <ModelFlightMetrics
           :model="model"
@@ -583,6 +586,7 @@ useMetricsMasonry(metricsGrid);
         <ModelStorageContainers :model="model" />
         <ModelWeaponRacks :model="model" />
         <ModelRefuelBoom :model="model" />
+        <ModelInsuranceMetrics :insurance="model.metrics.insurance" />
         <ModelCrewMetrics
           v-if="crewPositions && crewPositionList?.length"
           :model="model"
@@ -636,28 +640,31 @@ useMetricsMasonry(metricsGrid);
                 }}
               </Btn>
             </BtnGroup>
-            <Btn
-              v-if="
-                shownGroups.length && source === HardpointSourceEnum.GAME_FILES
-              "
-              class="hardpoints__fold-all"
-              :variant="BtnVariantsEnum.BARE"
-              data-test="hardpoints-fold-all"
-              @click="toggleAllGroups"
-            >
-              {{
-                t(
-                  allCollapsed
-                    ? "labels.hardpoints.expandAll"
-                    : "labels.hardpoints.collapseAll",
-                )
-              }}
-              <i
-                class="fa-solid"
-                :class="allCollapsed ? 'fa-chevron-down' : 'fa-chevron-up'"
-                aria-hidden="true"
-              />
-            </Btn>
+            <div class="hardpoints__toolbar-end">
+              <Btn
+                v-if="
+                  shownGroups.length &&
+                  source === HardpointSourceEnum.GAME_FILES
+                "
+                :variant="BtnVariantsEnum.BARE"
+                data-test="hardpoints-fold-all"
+                @click="toggleAllGroups"
+              >
+                {{
+                  t(
+                    allCollapsed
+                      ? "labels.hardpoints.expandAll"
+                      : "labels.hardpoints.collapseAll",
+                  )
+                }}
+                <i
+                  class="fa-solid"
+                  :class="allCollapsed ? 'fa-chevron-down' : 'fa-chevron-up'"
+                  aria-hidden="true"
+                />
+              </Btn>
+              <slot name="toolbar" />
+            </div>
           </div>
           <div
             class="hardpoints__list"

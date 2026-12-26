@@ -312,6 +312,7 @@ type EditableListRef = {
   finishEdit: () => void;
   finishCreate: () => void;
   resetSelected: () => void;
+  deselect: (id: string) => void;
 } | null;
 
 const editableList = ref<EditableListRef>(null);
@@ -378,11 +379,7 @@ const toggleExpanded = (id: string) => {
 const onDestroy = (item: Dock) => {
   docks.value = docks.value.filter((entry) => entry.id !== item.id);
 
-  if (editableList.value) {
-    editableList.value.selected = editableList.value.selected.filter(
-      (id) => id !== item.id,
-    );
-  }
+  editableList.value?.deselect(item.id);
 
   if (expandedId.value === item.id) {
     expandedId.value = null;

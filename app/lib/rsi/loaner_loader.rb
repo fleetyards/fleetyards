@@ -31,9 +31,13 @@ module Rsi
           loaners.each do |loaner|
             loaner_name = loaner.squish
             loaner_model = Model.where(name: model_mapping(loaner_name)).first
+            hull = ModularHull.retired[loaner_model] if loaner_model&.hidden?
+            loaner_module = hull&.legacy_module(loaner_model)
+            loaner_model = hull.model if hull
 
             if loaner_model.present?
               model_loaner = ModelLoaner.find_or_create_by(model_id: model.id, loaner_model_id: loaner_model.id)
+              model_loaner.update!(model_module: loaner_module) if loaner_module
               model_loaners << model_loaner.id
             else
               missing_loaners << {
@@ -67,11 +71,13 @@ module Rsi
       pulse_variants = ["Pulse", "Pulse LX"]
       ironclad_variants = ["Ironclad", "Ironclad Assault"]
       terrapin_variants = ["Terrapin", "Terrapin Medic"]
+      storm_variants = ["Storm", "Storm AA"]
 
       models_map = {
         "315p (customized)" => ["315p"],
         "Carrack / Carrack Expedition" => ["Carrack"],
         "Carrack w/ C8X / Carrack Expedition w/C8X" => ["Carrack"],
+        "Centurion" => ["HM6 Centurion"],
         "Fury Variants" => ["Fury", "Fury MX", "Fury LX"],
         "100 Series" => %w[100i 125a 135c],
         "600i Series" => ["600i Touring", "600i Explorer", "600i Executive-Edition"],
@@ -109,7 +115,8 @@ module Rsi
         "Zeus ES (+ CL)" => ["Zeus Mk II ES", "Zeus Mk II CL"],
         "Zeus ES and MR Variants" => ["Zeus Mk II MR", "Zeus Mk II ES"],
         "Zeus Variants" => zeus_variants,
-        "Storm Variants" => ["Storm", "Storm AA"],
+        "Storm Variants" => storm_variants,
+        "Storm (+ AA)" => storm_variants,
         "ROC (+ ROC DS)" => %w[ROC ROC-DS],
         "Retaliator" => ["Retaliator"],
         "San'Tok.yai" => ["San'tok.yāi"],
@@ -119,7 +126,8 @@ module Rsi
         "Reliant Variants" => ["Reliant Kore", "Reliant Mako", "Reliant Sen", "Reliant Tana"],
         "Cyclone Variants" => %w[Cyclone Cyclone-TR Cyclone-RN Cyclone-RC Cyclone-AA],
         "Mole (all variants)" => ["MOLE"],
-        "MPUV-Tractor" => ["MPUV Tractor"],
+        "MPUV-Tractor" => ["MPUV"],
+        "MPUV Tractor" => ["MPUV"],
         "Pulse (+ LX)" => pulse_variants,
         "Ironclad (+ Assault)" => ironclad_variants,
         "Terrapin (+ Medic)" => terrapin_variants,

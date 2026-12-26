@@ -65,7 +65,7 @@ import {
   type PinnedPlacement,
   type Spot,
 } from "./arrangement";
-import { isLowPowerDevice } from "@/shared/composables/useLowPowerDevice";
+import { useLowPowerDevice } from "@/shared/composables/useLowPowerDevice";
 import { buildHoldMarking, type HoldMarking } from "./holdMarking";
 import ModelLighting from "./ModelLighting/index.vue";
 import CargoGridViewerContainer from "./Container/index.vue";
@@ -84,6 +84,8 @@ import {
 const { t } = useI18n();
 
 const mobile = useMobile();
+
+const lowPower = useLowPowerDevice();
 
 const dpr = computed(() =>
   mobile.value
@@ -311,7 +313,7 @@ const stacked = computed(() =>
 const previewContainers = computed<PlacedContainer[]>(() =>
   (stacked.value?.containers ?? []).map((container) => ({
     ...container,
-    color: containerColor(container.size),
+    color: container.color ?? containerColor(container.size),
   })),
 );
 
@@ -343,6 +345,11 @@ const previewTotalSCU = computed(() => {
   return total;
 });
 
+// A size's colour means nothing where the goods bring their own.
+const coloredBySize = computed(
+  () => !props.containerRequests.some(({ color }) => color),
+);
+
 // Several commodities may travel in containers of one size.
 const previewCounts = computed(() => {
   const counts = new Map<number, number>();
@@ -355,11 +362,12 @@ const previewCounts = computed(() => {
 // Every container asked for, largest first.
 const containersOf = (requests: ContainerRequest[]) =>
   requests
-    .flatMap(({ size, quantity, commodity, item, positionId }) =>
+    .flatMap(({ size, quantity, commodity, item, color, positionId }) =>
       Array.from({ length: quantity }, () => ({
         size,
         commodity,
         item,
+        color,
         positionId,
       })),
     )
@@ -474,6 +482,7 @@ const packResult = computed<PackResult>(() => {
     container.nth = placed[request.size];
     container.commodity = request.commodity;
     container.item = request.item;
+    container.color = request.color ?? container.color;
     container.positionId = request.positionId;
   }
 
@@ -492,6 +501,7 @@ const packResult = computed<PackResult>(() => {
     size: containerSize,
     commodity,
     item,
+    color,
     positionId,
   } of containersToPlace) {
     const def = containerDef({ size: containerSize, item });
@@ -517,6 +527,7 @@ const packResult = computed<PackResult>(() => {
         container.nth = placed[containerSize];
         container.commodity = commodity;
         container.item = item;
+        container.color = color ?? container.color;
         container.positionId = positionId;
         break;
       }
@@ -700,7 +711,12 @@ function packSingleShip(
     .sort((a, b) => a.volume - b.volume)
     .map((h) => h.hi);
 
-  for (const { size: containerSize, commodity, item } of containersToPlace) {
+  for (const {
+    size: containerSize,
+    commodity,
+    item,
+    color,
+  } of containersToPlace) {
     const def = containerDef({ size: containerSize, item });
     if (!def) {
       notPlaced[containerSize] = (notPlaced[containerSize] || 0) + 1;
@@ -724,6 +740,7 @@ function packSingleShip(
         container.nth = placed[containerSize];
         container.commodity = commodity;
         container.item = item;
+        container.color = color ?? container.color;
         break;
       }
     }
@@ -888,7 +905,7 @@ const load = computed<LoadedContainer[]>(() => {
 });
 
 const modelledLoad = computed(() =>
-  webglSupported.value && !isLowPowerDevice() ? drawnAsModels(load.value) : [],
+  webglSupported.value && !lowPower.value ? drawnAsModels(load.value) : [],
 );
 
 const drawsModels = computed(() => modelledLoad.value.length > 0);
@@ -930,6 +947,10 @@ const lookFor = ({
     ? lookOf(size, key, commodity)
     : undefined;
 };
+
+// A weak device draws every container as a plain box in its colour.
+const skinSize = (container: Pick<PlacedContainer, "size" | "item">) =>
+  !lowPower.value && looksContained(container) ? container.size : 0;
 
 // Each container's look, by its key.
 const loadLooks = computed(() => {
@@ -1682,6 +1703,7 @@ const resetArrangement = () => emit("arrange", []);
               class="cargo-grid-viewer__stat"
             >
               <span
+                v-if="coloredBySize"
                 class="cargo-grid-viewer__stat-color"
                 :style="{ backgroundColor: containerColor(Number(size)) }"
               />
@@ -1748,6 +1770,7 @@ const resetArrangement = () => emit("arrange", []);
                 class="cargo-grid-viewer__stat"
               >
                 <span
+                  v-if="coloredBySize"
                   class="cargo-grid-viewer__stat-color"
                   :style="{ backgroundColor: containerColor(Number(size)) }"
                 />
@@ -1852,6 +1875,7 @@ const resetArrangement = () => emit("arrange", []);
               class="cargo-grid-viewer__stat"
             >
               <span
+                v-if="coloredBySize"
                 class="cargo-grid-viewer__stat-color"
                 :style="{ backgroundColor: containerColor(Number(size)) }"
               />
@@ -2017,7 +2041,7 @@ const resetArrangement = () => emit("arrange", []);
             v-for="(container, cIdx) in previewContainers"
             :key="previewKey(container, cIdx)"
             :container-key="previewKey(container, cIdx)"
-            :size="looksContained(container) ? container.size : 0"
+            :size="skinSize(container)"
             :position="container.position"
             :dimensions="container.dimensions"
             :color="container.color"
@@ -2123,7 +2147,7 @@ const resetArrangement = () => emit("arrange", []);
                       container,
                     )
                   "
-                  :size="looksContained(container) ? container.size : 0"
+                  :size="skinSize(container)"
                   :position="container.position"
                   :dimensions="container.dimensions"
                   :color="container.color"
@@ -2196,7 +2220,7 @@ const resetArrangement = () => emit("arrange", []);
                 v-for="container in layout.containers"
                 :key="containerKey(0, ships[0]?.name, container)"
                 :container-key="containerKey(0, ships[0]?.name, container)"
-                :size="looksContained(container) ? container.size : 0"
+                :size="skinSize(container)"
                 :position="container.position"
                 :dimensions="container.dimensions"
                 :color="container.color"

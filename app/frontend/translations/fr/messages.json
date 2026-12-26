@@ -1413,6 +1413,7 @@
         }
       },
       "vehicleLoadout": {
+        "savedForModel": "Enregistrée dans vos configurations pour %{model}.",
         "failure": "La configuration n'a pas pu être enregistrée."
       },
       "hangarPledgeItems": {

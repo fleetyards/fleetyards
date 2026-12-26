@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_013000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "hstore"
   enable_extension "pg_catalog.plpgsql"
@@ -472,21 +472,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_200000) do
   create_table "commodities", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "sc_key"
     t.string "sc_ref"
-    t.string "name"
     t.string "slug"
-    t.string "commodity_type"
-    t.text "description"
     t.string "version"
     t.integer "uex_id"
     t.string "uex_code"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.boolean "counted", default: false, null: false
-    t.decimal "piece_volume", precision: 16, scale: 8
-    t.boolean "consumable", default: false, null: false
-    t.decimal "container_sizes", precision: 16, scale: 8, default: [], null: false, array: true
     t.uuid "refines_into_id"
-    t.index ["commodity_type"], name: "index_commodities_on_commodity_type"
     t.index ["refines_into_id"], name: "index_commodities_on_refines_into_id"
     t.index ["sc_key"], name: "index_commodities_on_sc_key", unique: true
     t.index ["slug"], name: "index_commodities_on_slug", unique: true
@@ -740,51 +732,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_200000) do
   end
 
   create_table "equipment", id: :uuid, default: -> { "public.gen_random_uuid()" }, force: :cascade do |t|
-    t.string "name"
     t.string "slug"
-    t.boolean "hidden", default: false
-    t.text "description"
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
-    t.uuid "manufacturer_id"
-    t.string "size"
-    t.string "grade"
-    t.decimal "damage_reduction", precision: 15, scale: 2
-    t.decimal "rate_of_fire", precision: 15, scale: 2
-    t.decimal "range", precision: 15, scale: 2
-    t.integer "slot"
-    t.decimal "storage", precision: 15, scale: 2
-    t.decimal "volume", precision: 15, scale: 6
-    t.string "temperature_rating"
-    t.integer "backpack_compatibility"
-    t.integer "core_compatibility"
     t.string "sc_key"
     t.string "sc_ref"
     t.string "version"
-    t.string "sub_type"
-    t.string "equipment_type"
-    t.string "item_type"
-    t.string "weapon_class"
-    t.decimal "radiation_protection", precision: 15, scale: 2
-    t.decimal "radiation_scrub_rate", precision: 15, scale: 2
-    t.decimal "g_force_tolerance", precision: 15, scale: 2
-    t.jsonb "volume_dimensions"
     t.string "item_views_digest"
     t.jsonb "item_view_md5s", default: {}, null: false
     t.string "family_key"
     t.jsonb "attach_points"
-    t.jsonb "fit"
-    t.jsonb "stats"
-    t.decimal "alpha_damage", precision: 15, scale: 2
-    t.decimal "dps", precision: 15, scale: 2
-    t.jsonb "inventory"
     t.jsonb "head_wear"
-    t.index ["equipment_type"], name: "index_equipment_on_equipment_type"
     t.index ["family_key"], name: "index_equipment_on_family_key"
-    t.index ["item_type"], name: "index_equipment_on_item_type"
-    t.index ["manufacturer_id"], name: "index_equipment_on_manufacturer_id"
     t.index ["sc_key"], name: "index_equipment_on_sc_key", unique: true
-    t.index ["slot"], name: "index_equipment_on_slot"
     t.index ["slug"], name: "index_equipment_on_slug", unique: true
   end
 
@@ -1306,6 +1266,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_200000) do
     t.uuid "location_id"
     t.uuid "meetup_location_id"
     t.boolean "task_force_owners_attend", default: true, null: false
+    t.string "discord_publish_ping", default: "fleet", null: false
+    t.string "discord_publish_ping_role_id"
+    t.string "discord_reminder_ping", default: "fleet", null: false
+    t.string "discord_reminder_ping_role_id"
     t.index ["external_uid"], name: "index_fleet_events_on_external_uid", unique: true
     t.index ["fleet_id", "recurring"], name: "index_fleet_events_on_fleet_id_and_recurring"
     t.index ["fleet_id", "slug"], name: "index_fleet_events_on_fleet_id_and_slug", unique: true
@@ -1496,6 +1460,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_200000) do
     t.string "discord_digest_timezone"
     t.string "discord_join_role_id"
     t.datetime "discord_join_role_swept_at"
+    t.string "discord_publish_ping_role_id"
+    t.string "discord_reminder_ping_role_id"
     t.index ["discord_digest_weekday"], name: "index_fleet_notification_settings_on_discord_digest_weekday", where: "(discord_digest_weekday IS NOT NULL)"
     t.index ["discord_guild_id"], name: "index_fleet_notification_settings_on_discord_guild_id"
     t.index ["fleet_id"], name: "index_fleet_notification_settings_on_fleet_id", unique: true
@@ -2775,6 +2741,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_200000) do
     t.jsonb "weapon_regen_modifier"
     t.jsonb "landing_services"
     t.jsonb "servicing_areas"
+    t.decimal "cargo", precision: 15, scale: 2
+    t.jsonb "insurance"
+    t.jsonb "penetration_multipliers"
     t.index ["environment", "version"], name: "index_model_builds_on_environment_and_version"
     t.index ["model_id", "environment", "version"], name: "index_model_builds_on_model_and_build", unique: true
   end
@@ -2798,6 +2767,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_200000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "hidden", default: false
+    t.uuid "model_module_id"
+    t.index ["model_module_id"], name: "index_model_loaners_on_model_module_id"
   end
 
   create_table "model_module_builds", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -2872,6 +2843,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_200000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.uuid "component_id"
+    t.string "views_digest"
+    t.jsonb "view_md5s", default: {}, null: false
     t.index ["component_id"], name: "index_model_paints_on_component_id"
   end
 
@@ -2904,6 +2877,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_200000) do
     t.uuid "snub_craft_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.uuid "model_module_id"
+    t.index ["model_module_id"], name: "index_model_snub_crafts_on_model_module_id"
   end
 
   create_table "model_upgrades", id: :uuid, default: -> { "public.gen_random_uuid()" }, force: :cascade do |t|
@@ -3057,6 +3032,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_200000) do
     t.jsonb "servicing_area_names", default: {}, null: false
     t.integer "rsi_standalone_sku_id"
     t.integer "rsi_upgrade_sku_id"
+    t.jsonb "insurance"
+    t.jsonb "penetration_multipliers"
     t.index ["base_model_id"], name: "index_models_on_base_model_id"
     t.index ["classification"], name: "index_models_on_classification"
     t.index ["command_module_id"], name: "index_models_on_command_module_id"
@@ -3421,6 +3398,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_200000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "claimed_sc_key", default: false, null: false
+    t.string "loadout_name"
     t.index ["base_model_id"], name: "index_sc_data_unlisted_models_on_base_model_id"
     t.index ["decision"], name: "index_sc_data_unlisted_models_on_decision"
     t.index ["identifier"], name: "index_sc_data_unlisted_models_on_identifier", unique: true
@@ -3732,7 +3710,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_200000) do
   end
 
   create_table "vehicle_loadouts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.uuid "vehicle_id", null: false
+    t.uuid "vehicle_id"
     t.string "name", null: false
     t.boolean "active", default: false, null: false
     t.datetime "created_at", null: false
@@ -3741,7 +3719,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_200000) do
     t.string "kind", default: "link", null: false
     t.boolean "public", default: false, null: false
     t.jsonb "power_presets", default: [], null: false
-    t.index ["vehicle_id", "name"], name: "index_vehicle_loadouts_on_vehicle_id_and_name", unique: true
+    t.uuid "user_id"
+    t.uuid "model_id"
+    t.string "sc_key"
+    t.string "sc_version"
+    t.string "sc_ref"
+    t.index ["model_id"], name: "index_vehicle_loadouts_on_model_id"
+    t.index ["sc_key"], name: "index_vehicle_loadouts_on_sc_key", unique: true
+    t.index ["sc_ref"], name: "index_vehicle_loadouts_on_sc_ref"
+    t.index ["user_id", "model_id", "name"], name: "index_vehicle_loadouts_on_user_id_and_model_id_and_name", unique: true
   end
 
   create_table "vehicle_log_entries", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -3844,6 +3830,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_200000) do
     t.integer "rsi_pledge_insurance_months"
     t.jsonb "snub_craft_swaps"
     t.datetime "location_synced_at"
+    t.uuid "active_loadout_id"
+    t.index ["active_loadout_id"], name: "index_vehicles_on_active_loadout_id"
     t.index ["hidden", "loaner", "wanted"], name: "index_vehicles_on_hidden_and_loaner_and_wanted"
     t.index ["launch_port_location_id"], name: "index_vehicles_on_launch_port_location_id"
     t.index ["location_id"], name: "index_vehicles_on_location_id"
@@ -4129,11 +4117,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_200000) do
   add_foreign_key "model_build_changes", "models", on_delete: :cascade
   add_foreign_key "model_builds", "models", on_delete: :cascade
   add_foreign_key "model_hardpoint_transforms", "models", on_delete: :cascade
+  add_foreign_key "model_loaners", "model_modules", on_delete: :nullify
   add_foreign_key "model_module_builds", "model_modules", on_delete: :cascade
   add_foreign_key "model_paints", "components", on_delete: :nullify
   add_foreign_key "model_positions", "hardpoints", on_delete: :nullify
   add_foreign_key "model_positions", "models"
   add_foreign_key "model_sales", "models", on_delete: :cascade
+  add_foreign_key "model_snub_crafts", "model_modules", on_delete: :nullify
   add_foreign_key "models", "models", column: "command_module_id", on_delete: :nullify
   add_foreign_key "notification_preferences", "users"
   add_foreign_key "notifications", "users"
@@ -4193,10 +4183,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_200000) do
   add_foreign_key "users", "outfits", column: "default_outfit_id", on_delete: :nullify
   add_foreign_key "vehicle_loadout_items", "blueprints", on_delete: :nullify
   add_foreign_key "vehicle_loadout_items", "vehicle_loadouts", on_delete: :cascade
-  add_foreign_key "vehicle_loadouts", "vehicles"
+  add_foreign_key "vehicle_loadouts", "models"
+  add_foreign_key "vehicle_loadouts", "users"
   add_foreign_key "vehicle_log_entries", "vehicles", on_delete: :cascade
   add_foreign_key "vehicle_paints", "model_paints", on_delete: :cascade
   add_foreign_key "vehicle_paints", "vehicles", on_delete: :cascade
   add_foreign_key "vehicles", "locations", column: "launch_port_location_id", on_delete: :nullify
   add_foreign_key "vehicles", "locations", on_delete: :nullify
+  add_foreign_key "vehicles", "vehicle_loadouts", column: "active_loadout_id", on_delete: :nullify
 end

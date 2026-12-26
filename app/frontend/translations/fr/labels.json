@@ -7,12 +7,30 @@
         "blueprint": "Plan",
         "scale": "%{distance} · toutes les vues à l'échelle",
         "buyFor": "Acheter pour : %{price}",
+        "loadouts": "Configurations",
         "figures": "Chiffres clés",
         "views": {
           "top": "Dessus",
           "side": "Profil",
           "front": "Avant",
           "rear": "Arrière"
+        }
+      },
+      "overlay": {
+        "otherDownloads": "Autres téléchargements :",
+        "features": {
+          "sync": "Tes vols dans ton hangar",
+          "squads": "Ton escouade, en direct",
+          "vitals": "HUD des signes vitaux",
+          "search": "Rechercher et comparer"
+        },
+        "notes": {
+          "window": "Mode fenêtré",
+          "telemetry": "Données en direct",
+          "privacy": "Tes données",
+          "unsigned": "Avertissement Windows",
+          "linux": "Premier lancement sous Linux",
+          "updates": "Mises à jour"
         }
       },
       "enlist": {
@@ -368,6 +386,7 @@
             "items": "Objets",
             "models": "Vaisseaux",
             "model_modules": "Modules de vaisseau",
+            "system_loadouts": "Équipements système",
             "commodities": "Marchandises",
             "equipment": "Équipement",
             "blueprints": "Plans",
@@ -769,6 +788,8 @@
       "selectFleet": "Sélectionner une flotte",
       "findFleet": "Tapez pour trouver une flotte",
       "compare": {
+        "stockLoadout": "Équipement d'origine",
+        "loadoutOf": "%{ship} : %{loadout}",
         "removeModel": "Enlever un vaisseau",
         "addModel": {
           "nullablePrompt": "Ajouter un vaisseau"
@@ -922,6 +943,16 @@
           "roleMappingHint": "Fleetyards donne ces rôles aux membres sur le serveur et les leur retire quand ils changent de rang ou quittent la flotte. Il n'ajoute ou ne retire que les rôles choisis ici.",
           "memberRole": "Rôle de membre",
           "memberRoleHint": "Chaque membre de la flotte reçoit ce rôle, quel que soit son rang.",
+          "pings": "Pings",
+          "pingsHint": "Le bot mentionne ces rôles dans ses annonces pour que leurs membres soient notifiés. Chaque événement peut choisir un autre rôle ou ne pinger personne. Les pings ne partent que là où le bot publie lui-même, jamais via le webhook.",
+          "publishPingRole": "Rôle des nouveaux événements",
+          "publishPingRoleHint": "Pingé à la publication d’un événement.",
+          "reminderPingRole": "Rôle du début d’événement",
+          "reminderPingRoleHint": "Pingé avec le rappel peu avant le début d’un événement.",
+          "pingCodes": {
+            "unknown_role": "Un rôle choisi pour les pings n’existe plus sur Discord : %{names}.",
+            "not_mentionable": "Mentionner %{names} ne notifie personne : le rôle n’est pas mentionnable et le bot ne peut pas mentionner tous les rôles. Autorisez tout le monde à mentionner le rôle, ou donnez au rôle du bot « Mentionner @everyone, @here et tous les rôles »."
+          },
           "rolesCodes": {
             "missing_manage_roles": "Le bot n'a pas le droit de gérer les rôles sur ce serveur. Utilise le lien d'installation pour l'autoriser à nouveau.",
             "unknown_role": "Un rôle choisi ici n'existe plus sur Discord : %{names}.",
@@ -1461,10 +1492,13 @@
       },
       "source": "Source",
       "loadout": {
+        "rewardOf": "Récompense du contrat",
         "marker": "Équipement « %{name} »",
         "fleetyards": "Configuration Fleetyards",
         "namePlaceholder": "Nom de la configuration...",
         "urlPlaceholder": "Coller l'URL de configuration erkul.games ou spviewer.eu...",
+        "system": "Fournis par le jeu",
+        "deactivateHint": "Cliquer pour revenir aux pièces d'origine",
         "activateHint": "Cliquer pour en faire le loadout actif",
         "activeHint": "C'est le loadout actif",
         "kinds": {
@@ -1648,7 +1682,7 @@
           "in-production": "En cours de production",
           "in-concept": "En concept",
           "ready": "Hangar prêt",
-          "flight-ready": "Le vol est prêt",
+          "flight-ready": "Prêt pour le vol",
           "announced": "Annoncée"
         },
         "carriedBy": "Peut être transporté par",
@@ -2023,6 +2057,9 @@
         "size": "Taille"
       },
       "hull": {
+        "breaksOff": "Se détache une fois détruite",
+        "breaksOffAt": "Se détache à %{percent} % de dégâts",
+        "breaksOffNote": "Ces pièces se détachent du vaisseau lorsqu'elles ont subi assez de dégâts.",
         "category": {
           "vital": "Vital",
           "secondary": "Secondaire",
@@ -2030,11 +2067,17 @@
           "subpart": "Sous-pièces",
           "cosmetic": "Cosmétique"
         },
+        "componentDamage": "Dégâts aux composants",
+        "componentPenetration": "Pénétration des composants",
         "composition": "Composition de la coque",
         "door": "Porte",
         "doors": "Portes",
         "doorsNote": "Les portes intérieures destructibles forment une zone à part — elles disposent de leur propre santé et ne comptent pas dans les HP de la coque.",
         "doorsSub": "%{count} destructibles",
+        "fuseDamage": "Dégâts aux fusibles",
+        "fusePenetration": "Pénétration des fusibles",
+        "fuseSlots": "Emplacements de fusibles",
+        "fuseSlotsValue": "%{slots} (relais : %{relays})",
         "hullHp": "HP de la coque",
         "hullHpSub": "total sur toutes les pièces",
         "integrity": "Intégrité de la coque",
@@ -2043,9 +2086,18 @@
         "partsNote": "Les pièces sont classées par santé ; les pièces cosmétiques (portes, échelles, volets) n'ont pas de santé propre. Les fichiers du jeu n'exposent aucun lien parent/enfant, il s'agit donc d'une liste à plat plutôt que d'un arbre structurel.",
         "partsSub": "réparties sur %{count} catégories",
         "partsTree": "Pièces · damageMax",
+        "penetratingShots": "Tirs perforants",
         "showParts": "Afficher les pièces de la coque",
         "title": "Coque",
         "totalHp": "HP totaux de la coque"
+      },
+      "insurance": {
+        "claimTime": "Délai de livraison",
+        "expediteFee": "Frais d'accélération",
+        "expeditedTime": "Accéléré",
+        "time": "%{minutes}:%{seconds} min",
+        "timeWithHours": "%{hours} h %{minutes} min",
+        "title": "Assurance"
       },
       "manufacturer": {
         "shortName": "Nom court",
@@ -2245,7 +2297,8 @@
         "productionNote": "Note de production",
         "copyHint": "Sélectionnez le vaisseau cible vers lequel copier cette peinture. Les données de la peinture ne sont pas modifiées lors de la copie.",
         "bulkCopyHint": "Sélectionnez le vaisseau cible vers lequel copier ces %{count} peintures. Les données des peintures ne sont pas modifiées lors de la copie.",
-        "copySameModel": "Le vaisseau cible doit être différent du vaisseau source."
+        "copySameModel": "Le vaisseau cible doit être différent du vaisseau source.",
+        "views": "Vues"
       },
       "component": {
         "temperature": {
@@ -2542,7 +2595,10 @@
           "deflectPhysical": "Défl. phys.",
           "deflectEnergy": "Défl. énergie",
           "selfPhysical": "Rés. propre phys.",
-          "selfEnergy": "Rés. propre énergie"
+          "selfEnergy": "Rés. propre énergie",
+          "signatureEm": "Signature EM",
+          "signatureIr": "Signature IR",
+          "signatureCs": "Section efficace"
         },
         "fuelIntakes": {
           "pushRate": "Débit d'admission",
@@ -2934,6 +2990,9 @@
           "sellPriceGt": "Prix de vente >=",
           "sellPriceLt": "Prix de vente <=",
           "storeImageBlank": "Sans image de boutique ?",
+          "build": "Build",
+          "currentBuild": "Build actuel",
+          "allBuilds": "Tous les builds",
           "description": "Description",
           "manufacturer": "Fabricant",
           "category": "Catégorie",
@@ -4557,6 +4616,18 @@
             "missing": "pas encore inscrit"
           },
           "taskForceOwnersAttend": "Les propriétaires des vaisseaux de Task Force doivent participer",
+          "discordPingsHeading": "Pings Discord",
+          "discordPingsHint": "Quel rôle le bot pinge quand il annonce cet événement et quand celui-ci est sur le point de commencer.",
+          "discordPublishPing": "À la publication",
+          "discordPublishPingHint": "Un événement récurrent est annoncé une seule fois, pour toute la série.",
+          "discordReminderPing": "Au début",
+          "discordReminderPingHint": "Envoyé avec le rappel peu avant chaque occurrence.",
+          "discordPingRole": "Rôle",
+          "discordPings": {
+            "fleet": "Par défaut de la flotte",
+            "role": "Un autre rôle",
+            "off": "Aucun ping"
+          },
           "taskForceOwnersAttendHint": "Un vaisseau a besoin que son propriétaire soit connecté en jeu pour voler. Désactivez ceci quand les membres de l'org pourront piloter les vaisseaux des autres."
         },
         "contracts": {
@@ -4994,7 +5065,9 @@
         "deletesOn": "Supprimée"
       },
       "unlistedModel": {
-        "linkHint": "Quel vaisseau du catalogue est %{identifier} ? La suggestion vient de l'export et peut être fausse."
+        "linkHint": "Quel vaisseau du catalogue est %{identifier} ? La suggestion vient de l'export et peut être fausse.",
+        "loadoutHint": "De quel vaisseau %{identifier} est-il un équipement, et comment s'appelle-t-il ? Il apparaîtra sur le vaisseau une fois ses pièces chargées depuis les fichiers du jeu live.",
+        "loadoutName": "Nom de l'équipement"
       },
       "slug": "Slug",
       "inventories": {
@@ -5440,6 +5513,10 @@
         "comingSoon": "Bientôt disponible",
         "ownedModules": "Vos modules",
         "nothingFitted": "Rien d'équipé",
+        "gameOnly": {
+          "title": "Seul le jeu peut monter ceci",
+          "kept": "Votre copie y conserve les pièces d'origine du vaisseau."
+        },
         "refused": {
           "title": "Ne convient plus depuis une mise à jour du jeu",
           "removedOnSave": "L'enregistrement retire ces éléments du loadout.",
@@ -5467,6 +5544,7 @@
         "linkBuild": "Lien vers un build planifié ailleurs",
         "stock": "D'origine",
         "notFlightReady": "Les configurations ne sont disponibles que pour les vaisseaux prêts à voler",
+        "sharedByModel": "Conservée pour chaque %{model} de votre hangar : chacun choisit la configuration qu'il utilise.",
         "slots": {
           "default": "Emplacement de module",
           "front": "Emplacement de module avant",

@@ -29,6 +29,10 @@ class Api::V1::FleetsCheckTest < ActionDispatch::IntegrationTest
       response(401, "unauthorized") do
         schema ::Shared::V1::Schemas::StandardError
       end
+
+      response(403, "forbidden") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
     end
   end
 
@@ -90,8 +94,8 @@ class Api::V1::FleetsCheckTest < ActionDispatch::IntegrationTest
       body: {value: "STF"}
   end
 
-  test "POST /fleets/check returns 401 for OAuth token with wrong scope" do
-    assert_api_response :post, 401,
+  test "POST /fleets/check returns 403 for OAuth token with wrong scope" do
+    assert_api_response :post, 403,
       headers: oauth_headers_for(@user, scopes: ["public"]),
       body: {value: "STF"}
   end

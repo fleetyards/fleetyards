@@ -21,6 +21,20 @@ class Api::V1::FleetEventSignupsUpsertTest < ActionDispatch::IntegrationTest
     assert_equal "interested", JSON.parse(response.body)["status"]
   end
 
+  test "POST /fleets/:fleet/events/:slug/signup finds the event when a deleted fleet had the same slug" do
+    deleted = create(:fleet, fid: "RECLAIMED", admins: [create(:user)])
+    deleted.update_columns(discarded_at: 1.month.ago)
+    fleet = create(:fleet, fid: "RECLAIMED", admins: [@admin], members: [@member])
+    event = create(:fleet_event, :open, fleet:, created_by: @admin)
+    # Rewritten last, the live row sits behind the deleted one, as it does on live.
+    fleet.touch
+
+    post "/api/v1/fleets/#{fleet.slug}/events/#{event.slug}/signup", params: {}, as: :json
+
+    assert_response :created
+    assert_equal 1, event.fleet_event_signups.count
+  end
+
   test "squadron visibility protects both event and slot signups" do
     squadron = create(:fleet_squadron, fleet: @fleet)
     @event.update!(visibility: "squadron", fleet_squadrons: [squadron])

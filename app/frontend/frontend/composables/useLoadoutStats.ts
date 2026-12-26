@@ -228,6 +228,10 @@ export function dutyCycle(
     return cycleOf(timeFiring, heat.overheatFixTime);
   }
 
+  // Neither charge nor heat holds a rocket pod back, only the few rounds it
+  // carries, so it sustains nothing.
+  if (weapon.maxAmmo && !weapon.regen && !heat) return SILENT;
+
   return CONTINUOUS;
 }
 

@@ -1409,6 +1409,7 @@
         }
       },
       "vehicleLoadout": {
+        "savedForModel": "已保存到你的 %{model} 配装。",
         "failure": "无法保存配装。"
       },
       "hangarPledgeItems": {

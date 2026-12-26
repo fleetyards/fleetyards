@@ -150,6 +150,23 @@ const fittedParts = (entries: FittedSlot[]): CarriedPart[] =>
 export const fittedCategory = (entry: FittedSlot) =>
   categoryCarrying(entry.slot.category, fittedParts(entry.children));
 
+const GUN_PORT_CATEGORIES = new Set<string | undefined>([
+  HardpointCategoryEnum.WEAPONS,
+  HardpointCategoryEnum.WEAPON_MOUNTS,
+]);
+
+// A gun port takes a gimbal or a bare gun, and only what sits in it tells
+// whether it is a gun or carries one.
+const gunPortCategory = ({ slot, content }: FittedSlot) => {
+  if (!GUN_PORT_CATEGORIES.has(slot.category)) return undefined;
+  if (content?.category === HardpointCategoryEnum.WEAPON_MOUNTS)
+    return HardpointCategoryEnum.WEAPON_MOUNTS;
+
+  return content?.type === "WeaponGun"
+    ? HardpointCategoryEnum.WEAPONS
+    : undefined;
+};
+
 export const componentTabOf = (category?: string) =>
   COMPONENT_TABS.find((tab) =>
     tab.categories.includes(category as HardpointCategoryEnum),
@@ -395,6 +412,11 @@ const sizeLabel = (slot: LoadoutSlot) => {
  *
  * A slot nothing is fitted to keeps its stock part, as the server reads it.
  */
+export type FittingKnowledge = {
+  components: Record<string, LoadoutComponentRef>;
+  below: Record<string, Record<string, LoadoutSlot[]>>;
+};
+
 export const useComponentFitting = () => {
   const { t, toNumber } = useI18n();
 
@@ -605,6 +627,35 @@ export const useComponentFitting = () => {
     if (below.value[path]?.[option.component.id]) return;
 
     learnBelow(path, option.component.id, option.slots);
+  };
+
+  // What the editor knows of the fitted parts, to carry a fitting off the page
+  // and back: picks are learned from the picker's options, which the editor
+  // does not fetch again for a fitting it is handed.
+  const knowledge = (fitted: Record<string, string>): FittingKnowledge => {
+    const ids = new Set(Object.values(fitted));
+
+    return {
+      components: Object.fromEntries(
+        Object.entries(components.value).filter(([id]) => ids.has(id)),
+      ),
+      below: Object.fromEntries(
+        Object.entries(fitted)
+          .filter(([path, id]) => below.value[path]?.[id])
+          .map(([path, id]) => [path, { [id]: below.value[path][id] }]),
+      ),
+    };
+  };
+
+  const restore = (known?: FittingKnowledge) => {
+    if (!known) return;
+
+    Object.values(known.components).forEach(remember);
+    Object.entries(known.below).forEach(([path, parts]) =>
+      Object.entries(parts).forEach(([id, slots]) =>
+        learnBelow(path, id, slots),
+      ),
+    );
   };
 
   const resolve = (
@@ -1005,11 +1056,12 @@ export const useComponentFitting = () => {
         // does, and failing that the part in it, which is what the figures
         // read a gun or a shield by.
         category:
-          entry.slot.category &&
+          gunPortCategory(entry) ??
+          (entry.slot.category &&
           entry.slot.category !== HardpointCategoryEnum.UNKNOWN
             ? entry.slot.category
             : (original?.category ??
-              (entry.content?.category as HardpointCategoryEnum | undefined)),
+              (entry.content?.category as HardpointCategoryEnum | undefined))),
         minSize: entry.slot.minSize,
         maxSize: entry.slot.maxSize,
         component: entry.content as Component | undefined,
@@ -1175,6 +1227,8 @@ export const useComponentFitting = () => {
   return {
     learn,
     learnModules,
+    knowledge,
+    restore,
     moduleContents,
     learnOption,
     learnRecipe,

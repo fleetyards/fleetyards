@@ -35,6 +35,10 @@ class Api::V1::FleetsEventsIndexTest < ActionDispatch::IntegrationTest
       response(401, "unauthorized") do
         schema ::Shared::V1::Schemas::StandardError
       end
+
+      response(403, "forbidden") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
     end
   end
 
@@ -61,8 +65,8 @@ class Api::V1::FleetsEventsIndexTest < ActionDispatch::IntegrationTest
       headers: oauth_headers_for(@admin, scopes: ["fleet", "fleet:read"])
   end
 
-  test "GET /fleets/:slug/events returns 401 for OAuth token with wrong scope" do
-    assert_api_response :get, 401,
+  test "GET /fleets/:slug/events returns 403 for OAuth token with wrong scope" do
+    assert_api_response :get, 403,
       path_params: {fleetSlug: @fleet.slug},
       headers: oauth_headers_for(@admin, scopes: ["public"])
   end

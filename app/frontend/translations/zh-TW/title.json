@@ -5,6 +5,7 @@
       "calendar": "行事曆",
       "cart": "購物車",
       "friends": "好友",
+      "squad": "小隊",
       "locations": {
         "index": "地點",
         "places": "所有地點"
@@ -220,6 +221,7 @@
         }
       },
       "impressum": "版權聲明",
+      "overlay": "星際公民懸浮視窗",
       "enlist": "星際公民邀請碼",
       "support": "支持",
       "share": "分享",

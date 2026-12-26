@@ -75,6 +75,10 @@ module Shared
 
             # Badge only. The export states the key and nothing that resolves
             # it to a name or a picture.
+            systemLoadout: {
+              anyOf: [::Shared::V1::Schemas::GameMissionLoadout, {type: :null}]
+            },
+
             badge: {type: [:string, :null]}
           },
           additionalProperties: false,

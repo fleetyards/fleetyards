@@ -51,7 +51,9 @@ fr:
       move_all_ingame_to_wish_list: Impossible de déplacer les vaisseaux in-game vers la liste de souhaits.
       sync: Impossible de synchroniser le hangar.
     vehicle_loadout:
+      activate: "La configuration n'a pas pu être activée."
       create: Loadout could not be created.
+      deactivate: "La configuration n'a pas pu être désactivée."
       destroy: Loadout could not be removed.
       update: Loadout could not be updated.
     vehicle_log_entry:
@@ -421,6 +423,8 @@ fr:
       update: Impossible de mettre à jour les paramètres de notification.
     version:
       revert: Impossible de rétablir le champ.
+    sc_data_unlisted_model:
+      mark_as_loadout: "Le vaisseau n'a pas pu être enregistré comme équipement."
     tours:
       create: L'expédition n'a pas pu être créée.
       update: L'expédition n'a pas pu être mise à jour.

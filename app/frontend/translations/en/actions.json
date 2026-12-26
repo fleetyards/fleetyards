@@ -54,6 +54,15 @@
       "sortBy": "Sort by",
       "back": "Back",
       "open": "Open",
+      "overlay": {
+        "download": {
+          "windows": "Download for Windows",
+          "linux": "Download for Linux"
+        },
+        "source": "Source code",
+        "report": "Report a bug",
+        "releases": "All versions"
+      },
       "enlist": {
         "signUp": "Sign up on RSI"
       },
@@ -236,6 +245,9 @@
         "patreon": "Patreon"
       },
       "compare": {
+        "addLoadout": "Add another loadout",
+        "loadouts": "Compare loadouts",
+        "toStock": "Compare to stock",
         "ships": "Compare",
         "item": "Compare"
       },
@@ -603,6 +615,8 @@
         "noManufacturer": "No manufacturer resolves from this identifier",
         "alreadyExists": "%{name} is already in the catalogue",
         "link": "Already in the catalogue",
+        "loadout": "Loadout of…",
+        "markAsLoadout": "Save loadout",
         "markAsPaintSelected": "Mark selected as paints",
         "ignoreSelected": "Ignore selected"
       },
@@ -687,6 +701,8 @@
         "removeModule": "Remove module",
         "editLoadout": "Edit loadout",
         "newLoadout": "New loadout",
+        "tryLoadout": "Try a loadout",
+        "signInToSave": "Sign in to save",
         "saveLoadout": "Save loadout",
         "saveAsNewLoadout": "Save as new loadout",
         "openLoadoutPage": "Open loadout page",
@@ -694,6 +710,8 @@
         "makePrivate": "Make private",
         "linkInstead": "Link a build instead",
         "createOnFleetyards": "Create a loadout on Fleetyards",
+        "customize": "Customize",
+        "backToStock": "Go back to stock parts",
         "viewLoadout": "View loadout",
         "hideServicingAreas": "Hide service areas",
         "hideFigures": "Hide figures",

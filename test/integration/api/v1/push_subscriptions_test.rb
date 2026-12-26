@@ -219,7 +219,7 @@ class Api::V1::PushSubscriptionsTest < ActionDispatch::IntegrationTest
   test "POST with only a read token is unauthorized" do
     token = create(:oauth_access_token, resource_owner_id: @user.id, scopes: ["notifications:read"])
 
-    assert_api_response :post, 401, body: subscription_body, headers: {"Authorization" => "Bearer #{token.token}"}
+    assert_api_response :post, 403, body: subscription_body, headers: {"Authorization" => "Bearer #{token.token}"}
   end
 
   test "PUT touch marks the browser as in use and keeps its failures" do

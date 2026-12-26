@@ -31,6 +31,16 @@ class FleetNotificationSettingDiscordIdsTest < ActiveSupport::TestCase
     assert_nil @setting.discord_guild_id
   end
 
+  test "rejects @everyone as a role to ping" do
+    @setting.update!(discord_guild_id: "123456789012345678")
+    @setting.discord_publish_ping_role_id = "123456789012345678"
+    @setting.discord_reminder_ping_role_id = "123456789012345678"
+
+    assert_not @setting.valid?
+    assert_includes @setting.errors.details[:discord_publish_ping_role_id], {error: :everyone_role}
+    assert_includes @setting.errors.details[:discord_reminder_ping_role_id], {error: :everyone_role}
+  end
+
   test "rejects @everyone as the member role" do
     @setting.update!(discord_guild_id: "123456789012345678")
     @setting.discord_member_role_id = "123456789012345678"

@@ -50,7 +50,7 @@ class Api::V1::VehicleLoadoutsProblemsTest < ActionDispatch::IntegrationTest
       types: ["Cooler"], min_size: 1, max_size: 1, component: create(:component, component_type: "Cooler",
         category: "cooler", size: "1"))
 
-    @loadout = @vehicle.vehicle_loadouts.create!(kind: "fleetyards", item_list: [
+    @loadout = @vehicle.loadouts.create!(kind: "fleetyards", item_list: [
       {slot_path: "hardpoint_power_plant", item_type: "Component", item_id: @upgrade.id},
       {slot_path: "hardpoint_cooler", item_type: "Component", item_id: @cooler.id}
     ])
@@ -87,5 +87,16 @@ class Api::V1::VehicleLoadoutsProblemsTest < ActionDispatch::IntegrationTest
     sign_in create(:user)
 
     assert_api_response :get, 404, path_params: {vehicle_id: @vehicle.id, id: @loadout.id}
+  end
+
+  test "GET /vehicles/:vehicle_id/loadouts/:id/problems has none for what the game fits" do
+    part = create(:component, name: "Game Only")
+    loadout = create(:vehicle_loadout, :system, model: @vehicle.model,
+      item_list: [{slot_path: "hardpoint_gone", item_type: "Component", item_id: part.id}])
+    sign_in @user
+
+    assert_api_response :get, 200, path_params: {vehicle_id: @vehicle.id, id: loadout.id} do
+      assert_empty parsed_body
+    end
   end
 end

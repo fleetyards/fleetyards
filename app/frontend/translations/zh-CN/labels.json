@@ -7,12 +7,30 @@
         "blueprint": "蓝图",
         "scale": "%{distance} · 所有视图按比例",
         "buyFor": "购买价：%{price}",
+        "loadouts": "配装",
         "figures": "关键数据",
         "views": {
           "top": "俯视",
           "side": "侧视",
           "front": "前视",
           "rear": "后视"
+        }
+      },
+      "overlay": {
+        "otherDownloads": "其他下载：",
+        "features": {
+          "sync": "飞行自动记入机库",
+          "squads": "小队实时状态",
+          "vitals": "生命体征 HUD",
+          "search": "搜索与比较"
+        },
+        "notes": {
+          "window": "窗口模式",
+          "telemetry": "实时数据",
+          "privacy": "你的数据",
+          "unsigned": "Windows 警告",
+          "linux": "在 Linux 上首次启动",
+          "updates": "更新"
         }
       },
       "enlist": {
@@ -368,6 +386,7 @@
             "items": "物品",
             "models": "舰船",
             "model_modules": "舰船模块",
+            "system_loadouts": "系统配装",
             "commodities": "商品",
             "equipment": "装备",
             "blueprints": "蓝图",
@@ -769,6 +788,8 @@
       "selectFleet": "选择舰队",
       "findFleet": "输入以搜索舰队",
       "compare": {
+        "stockLoadout": "原厂配装",
+        "loadoutOf": "%{ship}：%{loadout}",
         "removeModel": "移除飞船",
         "addModel": {
           "nullablePrompt": "添加飞船"
@@ -922,6 +943,16 @@
           "roleMappingHint": "Fleetyards 会在服务器中给成员分配这些身份组，并在成员变更军衔或离开舰队时收回。它只会添加或移除这里选择的身份组。",
           "memberRole": "成员身份组",
           "memberRoleHint": "舰队的每位成员都会获得此身份组，与军衔无关。",
+          "pings": "提及通知",
+          "pingsHint": "机器人会在公告中提及这些身份组，让其成员收到通知。每个活动都可以选择其他身份组，或不提及任何人。提及只会出现在机器人自己发布的消息中，绝不会通过 Webhook 发送。",
+          "publishPingRole": "新活动身份组",
+          "publishPingRoleHint": "活动发布时提及。",
+          "reminderPingRole": "活动开始身份组",
+          "reminderPingRoleHint": "在活动即将开始的提醒中提及。",
+          "pingCodes": {
+            "unknown_role": "选择用于提及的身份组在 Discord 上已不存在：%{names}。",
+            "not_mentionable": "提及 %{names} 不会通知任何人：该身份组不可被提及，且机器人无权提及所有身份组。请允许任何人提及该身份组，或为机器人的身份组授予“提及 @everyone、@here 和所有身份组”权限。"
+          },
           "rolesCodes": {
             "missing_manage_roles": "机器人无权在此服务器中管理身份组。请使用安装链接重新授权。",
             "unknown_role": "这里选择的身份组在 Discord 上已不存在：%{names}。",
@@ -1461,10 +1492,13 @@
       },
       "source": "来源",
       "loadout": {
+        "rewardOf": "任务奖励：",
         "marker": "配置“%{name}”",
         "fleetyards": "Fleetyards 配装",
         "namePlaceholder": "配置名称...",
         "urlPlaceholder": "粘贴 erkul.games 或 spviewer.eu 的配置链接...",
+        "system": "游戏自带",
+        "deactivateHint": "点击恢复原厂部件",
         "activateHint": "点击将其设为当前配置",
         "activeHint": "这是当前配置",
         "kinds": {
@@ -2023,6 +2057,9 @@
         "size": "尺寸"
       },
       "hull": {
+        "breaksOff": "被摧毁后脱落",
+        "breaksOffAt": "受到 %{percent}% 伤害时脱落",
+        "breaksOffNote": "这些部件受到足够伤害后会从飞船上脱落。",
         "category": {
           "vital": "关键",
           "secondary": "次要",
@@ -2030,11 +2067,17 @@
           "subpart": "子部件",
           "cosmetic": "装饰"
         },
+        "componentDamage": "对组件的伤害",
+        "componentPenetration": "对组件的穿透伤害",
         "composition": "船体构成",
         "door": "舱门",
         "doors": "舱门",
         "doorsNote": "可破坏的内部舱门属于独立区域 — 它们有各自的耐久度，不计入船体 HP。",
         "doorsSub": "%{count} 个可破坏",
+        "fuseDamage": "对保险丝的伤害",
+        "fusePenetration": "对保险丝的穿透伤害",
+        "fuseSlots": "保险丝插槽",
+        "fuseSlotsValue": "%{slots}（继电器：%{relays}）",
         "hullHp": "船体 HP",
         "hullHpSub": "所有部件合计",
         "integrity": "船体完整度",
@@ -2043,9 +2086,18 @@
         "partsNote": "部件按耐久度排序；装饰性部件（舱门、梯子、襟翼）本身没有耐久度。游戏文件未提供父子层级关系，因此这里是平铺列表而非结构树。",
         "partsSub": "分布于 %{count} 个类别",
         "partsTree": "部件 · damageMax",
+        "penetratingShots": "穿透射击",
         "showParts": "显示船体部件",
         "title": "船体",
         "totalHp": "船体总 HP"
+      },
+      "insurance": {
+        "claimTime": "理赔时间",
+        "expediteFee": "加急费用",
+        "expeditedTime": "加急",
+        "time": "%{minutes}:%{seconds} 分",
+        "timeWithHours": "%{hours} 小时 %{minutes} 分",
+        "title": "保险"
       },
       "manufacturer": {
         "shortName": "简称",
@@ -2245,7 +2297,8 @@
         "productionNote": "生产备注",
         "copyHint": "选择要将此涂装复制到的目标飞船。复制过程中不会修改涂装数据。",
         "bulkCopyHint": "选择要将这 %{count} 个涂装复制到的目标飞船。复制过程中不会修改涂装数据。",
-        "copySameModel": "目标飞船必须与源飞船不同。"
+        "copySameModel": "目标飞船必须与源飞船不同。",
+        "views": "视图"
       },
       "component": {
         "temperature": {
@@ -2542,7 +2595,10 @@
           "deflectPhysical": "物理偏转",
           "deflectEnergy": "能量偏转",
           "selfPhysical": "自身物理抗性",
-          "selfEnergy": "自身能量抗性"
+          "selfEnergy": "自身能量抗性",
+          "signatureEm": "电磁信号",
+          "signatureIr": "红外信号",
+          "signatureCs": "截面信号"
         },
         "fuelIntakes": {
           "pushRate": "输送速率",
@@ -2934,6 +2990,9 @@
           "sellPriceGt": "卖出价格 >=",
           "sellPriceLt": "卖出价格 <=",
           "storeImageBlank": "没有商店图片?",
+          "build": "版本",
+          "currentBuild": "当前版本",
+          "allBuilds": "所有版本",
           "description": "描述",
           "manufacturer": "制造商",
           "category": "分类",
@@ -4554,6 +4613,18 @@
             "missing": "尚未报名"
           },
           "taskForceOwnersAttend": "特遣队舰船的所有者必须参加",
+          "discordPingsHeading": "Discord 提及",
+          "discordPingsHint": "机器人在公告此活动以及活动即将开始时提及哪个身份组。",
+          "discordPublishPing": "发布时",
+          "discordPublishPingHint": "周期性活动只公告一次，涵盖整个系列。",
+          "discordReminderPing": "开始时",
+          "discordReminderPingHint": "随每一场活动开始前的提醒一起发送。",
+          "discordPingRole": "身份组",
+          "discordPings": {
+            "fleet": "舰队默认",
+            "role": "其他身份组",
+            "off": "不提及"
+          },
           "taskForceOwnersAttendHint": "舰船需要所有者在游戏中在线才能飞行。等组织成员可以驾驶彼此的舰船后再关闭此项。"
         },
         "contracts": {
@@ -4991,7 +5062,9 @@
         "deletesOn": "删除"
       },
       "unlistedModel": {
-        "linkHint": "%{identifier} 对应目录中的哪艘飞船？建议来自导出数据，可能有误。"
+        "linkHint": "%{identifier} 对应目录中的哪艘飞船？建议来自导出数据，可能有误。",
+        "loadoutHint": "%{identifier} 是哪艘飞船的配装？名称是什么？从正式服游戏文件载入其部件后，它会显示在该飞船上。",
+        "loadoutName": "配装名称"
       },
       "slug": "Slug",
       "inventories": {
@@ -5437,6 +5510,10 @@
         "comingSoon": "即将推出",
         "ownedModules": "你拥有的模块",
         "nothingFitted": "未装配",
+        "gameOnly": {
+          "title": "仅游戏本身可安装",
+          "kept": "你的副本在这些位置保留飞船的原厂部件。"
+        },
         "refused": {
           "title": "游戏更新后已不再适配",
           "removedOnSave": "保存时会将这些从配置中移除。",
@@ -5464,6 +5541,7 @@
         "linkBuild": "链接到在其他网站规划的配置",
         "stock": "原厂",
         "notFlightReady": "只有可飞行的舰船才能使用配装",
+        "sharedByModel": "适用于你机库中的每一艘 %{model}：每艘舰船各自选择要使用的配装。",
         "slots": {
           "default": "模块槽位",
           "front": "前部模块槽位",

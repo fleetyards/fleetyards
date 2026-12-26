@@ -12,12 +12,16 @@ import { PillVariantsEnum } from "@/shared/components/base/Pill/types";
 import { useI18n } from "@/shared/composables/useI18n";
 import {
   type Vehicle,
-  type VehicleLoadout,
   getVehicleLoadoutsQueryKey,
   useActivateVehicleLoadout,
+  useDeactivateVehicleLoadout,
   useVehicleLoadouts,
 } from "@/services/fyApi";
 import { useQueryClient } from "@tanstack/vue-query";
+import {
+  type SystemLoadout,
+  useSystemLoadouts,
+} from "@/frontend/composables/useSystemLoadouts";
 import { useVehicleRoute } from "@/frontend/composables/useVehicleRoute";
 import { useVehicleModals } from "@/frontend/composables/useVehicleModals";
 import { useVehicleMutations } from "@/frontend/composables/useVehicleMutations";
@@ -34,21 +38,37 @@ const { data: loadouts, isLoading } = useVehicleLoadouts(
   () => props.vehicle.id,
 );
 
-const all = computed<VehicleLoadout[]>(() => loadouts.value || []);
+const { systemLoadouts } = useSystemLoadouts(
+  () => props.vehicle.model,
+  () => props.vehicle,
+);
 
-const name = (loadout: VehicleLoadout) =>
+const all = computed<SystemLoadout[]>(() => [
+  ...(loadouts.value || []),
+  ...systemLoadouts.value,
+]);
+
+const name = (loadout: SystemLoadout) =>
   loadout.name || loadout.urlSource || loadout.url || "";
 
 // A fleetyards loadout is kept here rather than on another site, so it opens
 // here and names its kind where a link names its site.
-const source = (loadout: VehicleLoadout) =>
-  loadout.urlSource ||
-  (loadout.url ? undefined : t("labels.loadout.fleetyards"));
+const source = (loadout: SystemLoadout) => {
+  if (loadout.system) return t("labels.loadout.system");
 
-const icon = (loadout: VehicleLoadout) =>
-  loadout.url ? "fa-duotone fa-link" : "fa-duotone fa-crosshairs";
+  return (
+    loadout.urlSource ||
+    (loadout.url ? undefined : t("labels.loadout.fleetyards"))
+  );
+};
 
-const badges = (loadout: VehicleLoadout) =>
+const icon = (loadout: SystemLoadout) => {
+  if (loadout.system) return "fa-duotone fa-award";
+
+  return loadout.url ? "fa-duotone fa-link" : "fa-duotone fa-crosshairs";
+};
+
+const badges = (loadout: SystemLoadout) =>
   loadout.active
     ? [
         {
@@ -65,27 +85,48 @@ const { invalidateVehiclePage } = useVehicleMutations();
 
 // The vehicle carries its active loadout, which the header's stats and badge
 // are read from.
-const activateMutation = useActivateVehicleLoadout({
-  mutation: {
-    onSettled: () =>
-      Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: getVehicleLoadoutsQueryKey(props.vehicle.id),
-        }),
-        invalidateVehiclePage(props.vehicle),
-      ]),
-  },
+const onSettled = () =>
+  Promise.all([
+    queryClient.invalidateQueries({
+      queryKey: getVehicleLoadoutsQueryKey(props.vehicle.id),
+    }),
+    invalidateVehiclePage(props.vehicle),
+  ]);
+
+const activateMutation = useActivateVehicleLoadout({ mutation: { onSettled } });
+
+const deactivateMutation = useDeactivateVehicleLoadout({
+  mutation: { onSettled },
 });
 
-const activate = (loadout: VehicleLoadout) => {
-  if (loadout.active || activateMutation.isPending.value) return;
+const switching = computed(
+  () => activateMutation.isPending.value || deactivateMutation.isPending.value,
+);
 
-  activateMutation.mutate({ vehicleId: props.vehicle.id, id: loadout.id });
+// Nobody can delete a system loadout, so a click on the one flown is the way
+// back to the stock parts.
+const toggle = (loadout: SystemLoadout) => {
+  if (switching.value) return;
+
+  const target = { vehicleId: props.vehicle.id, id: loadout.id };
+  if (!loadout.active) {
+    activateMutation.mutate(target);
+  } else if (loadout.system) {
+    deactivateMutation.mutate(target);
+  }
+};
+
+const hint = (loadout: SystemLoadout) => {
+  if (!loadout.active) return t("labels.loadout.activateHint");
+
+  return loadout.system
+    ? t("labels.loadout.deactivateHint")
+    : t("labels.loadout.activeHint");
 };
 
 const { openLoadoutView } = useVehicleModals();
 
-const view = (loadout: VehicleLoadout) => {
+const view = (loadout: SystemLoadout) => {
   openLoadoutView(props.vehicle, { editable: true, loadout });
 };
 
@@ -107,11 +148,7 @@ const loadoutsRoute = computed(() =>
       {{ t("texts.vehicleOverview.noLoadouts") }}
     </p>
 
-    <ul
-      v-if="all.length"
-      class="overview-loadouts"
-      :aria-busy="activateMutation.isPending.value"
-    >
+    <ul v-if="all.length" class="overview-loadouts" :aria-busy="switching">
       <li
         v-for="loadout in all"
         :key="loadout.id"
@@ -120,11 +157,7 @@ const loadoutsRoute = computed(() =>
         <!-- A click on a row switches that loadout on, which nothing else on
              the row says. -->
         <AddonOption
-          v-tooltip="
-            loadout.active
-              ? t('labels.loadout.activeHint')
-              : t('labels.loadout.activateHint')
-          "
+          v-tooltip="hint(loadout)"
           :name="name(loadout)"
           :icon="icon(loadout)"
           :contents="source(loadout)"
@@ -132,7 +165,7 @@ const loadoutsRoute = computed(() =>
           :selected="loadout.active"
           :test-id="`vehicle-overview-loadout-${loadout.id}`"
           class="overview-loadouts__option"
-          @toggle="activate(loadout)"
+          @toggle="toggle(loadout)"
         />
         <Btn
           v-if="loadout.url"

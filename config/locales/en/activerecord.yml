@@ -630,6 +630,9 @@ en:
               not_its_destination: "does not deliver into this inventory"
             holder_id:
               not_a_member: must be an accepted member of this fleet
+        fleet_event:
+          not_a_discord_id: "must be the numeric ID Discord copies with \"Copy ID\", not a name"
+          everyone_role: "is @everyone, which every member of the server holds"
         fleet_notification_setting:
           not_a_discord_id: "must be the numeric ID Discord copies with \"Copy ID\", not a name"
           everyone_role: "is @everyone, which every member of the server holds"
@@ -777,6 +780,8 @@ en:
         vehicle:
           serial_format: "must look like the registration the game shows, such as L8-4261-HA"
           attributes:
+            active_loadout:
+              not_this_ship: "must be your loadout for this ship's model"
             model:
               not_player_ownable: cannot be added to a hangar (not player ownable)
         user:

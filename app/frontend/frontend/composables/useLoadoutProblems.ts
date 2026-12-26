@@ -7,6 +7,7 @@ import { slotName } from "@/frontend/composables/useComponentFitting";
 import { useI18n } from "@/shared/composables/useI18n";
 import {
   type LoadoutItemProblem,
+  useLoadoutProblems as useSavedLoadoutProblems,
   useVehicleLoadoutProblems,
 } from "@/services/fyApi";
 
@@ -14,35 +15,48 @@ import {
  * The saved items the build in force refuses. A loadout floats with the build,
  * so a slot a new build narrowed or removed leaves an item behind that no save
  * would accept; these name each one and why, for the owner to see before a
- * save takes them out.
+ * save takes them out. Read through the ship in the hangar it was opened from,
+ * or, without one, as the reader's own loadout.
  */
 export const useLoadoutProblems = (
-  vehicleId: MaybeRefOrGetter<string>,
+  vehicleId: MaybeRefOrGetter<string | undefined>,
   loadoutId: MaybeRefOrGetter<string | undefined>,
   enabled: MaybeRefOrGetter<boolean>,
 ) => {
   const { t } = useI18n();
 
-  const { data, isLoading } = useVehicleLoadoutProblems(
-    vehicleId,
+  const onShip = () => !!toValue(vehicleId);
+  const wanted = () => toValue(enabled) && !!toValue(loadoutId);
+
+  const onVehicle = useVehicleLoadoutProblems(
+    () => toValue(vehicleId) ?? "",
     () => toValue(loadoutId) ?? "",
-    {
-      query: {
-        enabled: () => toValue(enabled) && !!toValue(loadoutId),
-      },
-    },
+    { query: { enabled: () => wanted() && onShip() } },
   );
 
-  const problems = computed<LoadoutItemProblem[]>(() => data.value ?? []);
+  const onModel = useSavedLoadoutProblems(() => toValue(loadoutId) ?? "", {
+    query: { enabled: () => wanted() && !onShip() },
+  });
+
+  const problems = computed<LoadoutItemProblem[]>(
+    () => (onShip() ? onVehicle.data.value : onModel.data.value) ?? [],
+  );
+
+  const isLoading = computed(() =>
+    onShip() ? onVehicle.isLoading.value : onModel.isLoading.value,
+  );
 
   const reason = (problem: LoadoutItemProblem) =>
     t(`labels.vehicleLoadout.refused.reasons.${problem.code}`);
 
-  const describe = (problem: LoadoutItemProblem) =>
+  const place = (problem: LoadoutItemProblem) =>
     `${problem.itemName || t("labels.loadoutPicker.emptySocket")} (${problem.slotPath
       .split("/")
       .map(slotName)
-      .join(" › ")}): ${reason(problem)}`;
+      .join(" › ")})`;
+
+  const describe = (problem: LoadoutItemProblem) =>
+    `${place(problem)}: ${reason(problem)}`;
 
   const markSocket = (
     socket: LoadoutSocketSlot,
@@ -77,5 +91,12 @@ export const useLoadoutProblems = (
     }));
   };
 
-  return { problems, reason, describe, markRefused, loading: isLoading };
+  return {
+    problems,
+    reason,
+    place,
+    describe,
+    markRefused,
+    loading: isLoading,
+  };
 };

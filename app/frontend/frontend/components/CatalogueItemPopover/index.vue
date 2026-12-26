@@ -138,9 +138,9 @@ const fetchesInFleet = (type: Ref<boolean>) => {
 const { data: fetchedComponent, isPending: componentPending } =
   useComponentQuery(slug, { query: { enabled: fetches(isComponent) } });
 
-// A list hands over its rows without `stats`, which only the detail payload
-// carries, so a row is completed from the detail when the card opens: a tool
-// leads with its tractor or healing figures, not just its volume.
+// A record that arrives without `stats` is completed from the detail when the
+// card opens: a tool leads with its tractor or healing figures, not just its
+// volume.
 const equipmentRecordWithoutStats = computed(
   () =>
     isEquipment.value &&

@@ -46,7 +46,7 @@ class Api::V1::VehicleLoadoutsSlotsTest < ActionDispatch::IntegrationTest
     create(:hardpoint, parent: model, sc_name: "hardpoint_power_plant", source: :game_files,
       types: ["PowerPlant"], min_size: 1, max_size: 1, component: stock)
 
-    @loadout = @vehicle.vehicle_loadouts.create!(kind: "fleetyards",
+    @loadout = @vehicle.loadouts.create!(kind: "fleetyards",
       item_list: [{slot_path: "hardpoint_power_plant", item_type: "Component", item_id: @upgrade.id}])
   end
 
@@ -66,7 +66,7 @@ class Api::V1::VehicleLoadoutsSlotsTest < ActionDispatch::IntegrationTest
     create(:hardpoint, parent: @vehicle.model, sc_name: "hardpoint_module", source: :game_files, category: :module, component: base)
     cargo = create(:model_module, name: "Cargo Module", sc_key: "RSI_Galaxy_Module_Cargo")
     create(:module_hardpoint, model: @vehicle.model, model_module: cargo, slot: "hardpoint_module")
-    loadout = @vehicle.vehicle_loadouts.create!(kind: "fleetyards",
+    loadout = @vehicle.loadouts.create!(kind: "fleetyards",
       item_list: [{slot_path: "hardpoint_module", item_type: "ModelModule", item_id: cargo.id}])
     sign_in @user
 

@@ -54,13 +54,10 @@ module Maintenance
     test "#process drops the rows an orphaned vehicle carries" do
       orphan = orphan_vehicle
       carried = FleetVehicle.create!(fleet: create(:fleet), vehicle: orphan)
-      orphan.model.update!(production_status: "flight-ready")
-      loadout = create(:vehicle_loadout, vehicle: orphan)
 
       run_task(dry_run: false)
 
       assert_nil FleetVehicle.find_by(id: carried.id)
-      assert_nil VehicleLoadout.find_by(id: loadout.id)
     end
 
     test "#process keeps the rows of a vehicle that still has its parent" do

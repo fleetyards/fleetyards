@@ -55,7 +55,7 @@ module Api
               classification_count: classification_count_models.count { |model| model.classification == classification },
 
               name: classification,
-              label: classification.humanize
+              label: Model.classification_label(classification)
             )
           end,
           groups: HangarGroup.where(user: current_user).order([{sort: :asc, name: :asc}]).map do |group|

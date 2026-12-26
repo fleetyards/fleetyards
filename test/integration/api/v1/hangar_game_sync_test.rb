@@ -28,6 +28,10 @@ class Api::V1::HangarGameSyncTest < ActionDispatch::IntegrationTest
       response(401, "unauthorized") do
         schema ::Shared::V1::Schemas::StandardError
       end
+
+      response(403, "insufficient scope") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
     end
 
     delete("Remove everything synced from the game") do
@@ -42,6 +46,10 @@ class Api::V1::HangarGameSyncTest < ActionDispatch::IntegrationTest
       response(204, "successful")
 
       response(401, "unauthorized") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
+
+      response(403, "insufficient scope") do
         schema ::Shared::V1::Schemas::StandardError
       end
     end
@@ -103,6 +111,82 @@ class Api::V1::HangarGameSyncTest < ActionDispatch::IntegrationTest
     end
   end
 
+  # What the overlay sends, field for field: the build on each session instead
+  # of the batch, and only an end location for where the ship was left.
+  def overlay_session(**overrides)
+    place = {
+      id: "b", displayName: "Lorville",
+      hierarchy: [{id: "s", displayName: "Stanton"}, {id: "b", displayName: "Lorville"}],
+      jurisdiction: {id: "h", displayName: "Hurston Dynamics"},
+      armisticeZone: true
+    }
+
+    {
+      id: SecureRandom.uuid,
+      className: "DRAK_Cutlass_Black",
+      name: "Drake Cutlass Black",
+      manufacturer: "Drake Interplanetary",
+      vehicleType: "spaceship",
+      crewRole: "pilot",
+      gameVersion: "5.0.205.46557",
+      channel: "live",
+      startedAt: "2026-12-04T18:02:11.123456789Z",
+      endedAt: "2026-12-04T19:40:03.987654321Z",
+      startLocation: place,
+      endLocation: place,
+      quantumJumps: [{at: "2026-12-04T18:40:00Z", destination: {id: "c", displayName: "Crusader"}}, {at: "2026-12-04T18:50:00Z"}]
+    }.merge(overrides)
+  end
+
+  test "POST takes the overlay's batch and answers with names" do
+    lorville = create(:location, name: "Lorville", kind: "city")
+    aurora = create(:model, sc_key: "rsi_aurora_mr")
+    sessions = [
+      overlay_session,
+      overlay_session(className: "RSI_Aurora_MR", channel: "ptu"),
+      overlay_session(className: "XNAA_SanTokYai")
+    ]
+    body = {
+      client: {name: "fy-overlay", version: "0.1.0"},
+      sessions:,
+      contract: {
+        contractId: "c1", title: "Deliver cargo", giverName: "Covalex",
+        objectivesCompleted: 0, objectivesTotal: 2, at: "2026-12-04T19:40:03.987654321Z"
+      }
+    }
+
+    assert_api_response :post, 200, body:, headers: headers("game:write game:contract") do
+      logged, missing, unmatched = parsed_body["results"]
+
+      assert_equal sessions.pluck(:id), parsed_body["results"].pluck("sessionId")
+      assert_equal "logged", logged["status"]
+      assert_equal @vehicle.id, logged["vehicleId"]
+      assert_equal [], logged["candidates"]
+      assert_equal "notInHangar", missing["status"]
+      assert_equal({"id" => aurora.id, "name" => aurora.name, "slug" => aurora.slug}, missing["model"])
+      assert_equal "unmatched", unmatched["status"]
+      assert_not unmatched.key?("model")
+    end
+
+    entry = @vehicle.log_entries.sole
+
+    assert_equal "5.0.205.46557", entry.data["game_version"]
+    assert_equal "spaceship", entry.data["vehicle_type"]
+    assert_equal lorville.id, @vehicle.reload.location_id
+  end
+
+  test "POST names the ships to pick from" do
+    named = create(:vehicle, user: @user, model: @model, name: "Valkyrie")
+
+    assert_api_response :post, 200, body: {sessions: [overlay_session]}, headers: headers do
+      result = parsed_body["results"].first
+
+      assert_equal "ambiguous", result["status"]
+      assert_includes result["candidates"], {"id" => named.id, "name" => %(#{@model.name} "Valkyrie")}
+      assert_equal 2, result["candidates"].size
+    end
+  end
+
   test "POST stores the wallet and contract only with their scopes" do
     body = {
       channel: "live",
@@ -131,10 +215,18 @@ class Api::V1::HangarGameSyncTest < ActionDispatch::IntegrationTest
     assert_nil @user.reload.game_state.contract
   end
 
-  test "POST is refused without the game:write scope" do
-    assert_api_response :post, 401, body: {channel: "live"}, headers: headers("hangar hangar:write") do
+  test "POST without the game:write scope is forbidden, not unauthorized" do
+    assert_api_response :post, 403, body: {channel: "live"}, headers: headers("hangar hangar:write") do
+      assert_equal "insufficient_scope", parsed_body["code"]
       assert_includes parsed_body["message"], "game:write"
+      assert_includes response.headers["WWW-Authenticate"], %(error="insufficient_scope")
     end
+  end
+
+  test "POST with a revoked token is unauthorized" do
+    token = create(:oauth_access_token, resource_owner_id: @user.id, scopes: "game:write", revoked_at: 1.minute.ago)
+
+    assert_api_response :post, 401, body: {channel: "live"}, headers: {"Authorization" => "Bearer #{token.token}"}
   end
 
   test "POST is refused for a browser session" do

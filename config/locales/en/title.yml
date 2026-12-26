@@ -44,6 +44,7 @@ en:
       password_change: Change Password
       password_request: Request Password
       enlist: "Star Citizen Referral Code"
+      overlay: "Star Citizen Overlay"
       privacy-policy: Privacy Policy
       public_hangar: "%{user} Hangar"
       public_plaque: "%{vehicle} dedication plaque"

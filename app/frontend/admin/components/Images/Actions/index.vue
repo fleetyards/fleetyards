@@ -15,14 +15,22 @@ type Props = {
 
 const props = defineProps<Props>();
 
+const emit = defineEmits<{
+  destroyed: [id: string];
+}>();
+
 const mobile = useMobile();
 </script>
 
 <template>
   <BtnDropdown v-if="mobile">
-    <Items :image="props.image" with-labels />
+    <Items
+      :image="props.image"
+      with-labels
+      @destroyed="emit('destroyed', $event)"
+    />
   </BtnDropdown>
   <BtnGroup v-else>
-    <Items :image="props.image" />
+    <Items :image="props.image" @destroyed="emit('destroyed', $event)" />
   </BtnGroup>
 </template>

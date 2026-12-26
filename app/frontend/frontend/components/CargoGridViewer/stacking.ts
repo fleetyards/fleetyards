@@ -13,6 +13,7 @@ export type StackedContainer = {
   size: number;
   commodity?: string;
   item?: GridItem;
+  color?: string;
   position: [number, number, number];
   dimensions: [number, number, number];
 };
@@ -32,18 +33,27 @@ type Packed = {
   width: number;
   depth: number;
   height: number;
-  boxes: (ContainerPlacement & { commodity?: string; item?: GridItem })[];
+  boxes: (ContainerPlacement & {
+    commodity?: string;
+    item?: GridItem;
+    color?: string;
+  })[];
 };
 
 // As square on the floor as its longest container allows, grown until
 // everything fits under the maximum height.
 const packStack = (label: string, requests: ContainerRequest[]): Packed => {
   const boxes = requests
-    .flatMap(({ size, quantity, commodity, item }) => {
+    .flatMap(({ size, quantity, commodity, item, color }) => {
       const def = containerDef({ size, item });
 
       return def
-        ? Array.from({ length: quantity }, () => ({ def, commodity, item }))
+        ? Array.from({ length: quantity }, () => ({
+            def,
+            commodity,
+            item,
+            color,
+          }))
         : [];
     })
     .sort((a, b) => b.def.size - a.def.size);
@@ -64,11 +74,11 @@ const packStack = (label: string, requests: ContainerRequest[]): Packed => {
     const occupied = new Uint8Array(width * depth * maxHeight);
     const placed: Packed["boxes"] = [];
 
-    for (const { def, commodity, item } of boxes) {
+    for (const { def, commodity, item, color } of boxes) {
       const spot = placeInGrid(def, width, depth, maxHeight, occupied);
       if (!spot) break;
 
-      placed.push({ ...spot, commodity, item });
+      placed.push({ ...spot, commodity, item, color });
     }
 
     if (placed.length === boxes.length) {
@@ -144,6 +154,7 @@ export const stackContainers = (requests: ContainerRequest[]) => {
         size: box.size,
         commodity: box.commodity,
         item: box.item,
+        color: box.color,
         position: [
           (left + box.x + box.cx / 2) * SCU_UNIT,
           (box.z + box.cz / 2) * SCU_UNIT,

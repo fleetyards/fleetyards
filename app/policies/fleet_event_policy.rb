@@ -44,8 +44,24 @@ class FleetEventPolicy < FleetBasePolicy
   alias_rule :publish?, :lock_signups?, :unlock_signups?, :start?, :complete?, :cancel?, to: :update?
   alias_rule :unarchive?, to: :destroy?
 
+  # Whoever may create an event is not necessarily trusted to ping a role
+  # across the fleet's server, so aiming the ping is held back to the people
+  # who run its events or its Discord settings. Everyone else's events follow
+  # the fleet's default.
+  def set_discord_pings?
+    accepted_fleet_membership&.has_access?(FleetMembership::CAPABILITY_PRIVILEGES[:set_event_discord_pings]) || false
+  end
+
+  DISCORD_PING_PARAMS = %i[
+    discord_publish_ping discord_publish_ping_role_id
+    discord_reminder_ping discord_reminder_ping_role_id
+  ].freeze
+
   params_filter do |params|
+    pings = set_discord_pings? ? DISCORD_PING_PARAMS : []
+
     params.permit(
+      *pings,
       :title, :description, :briefing,
       :starts_at, :ends_at, :timezone,
       :location, :meetup_location, :location_id, :meetup_location_id,

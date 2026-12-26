@@ -66,6 +66,15 @@ Content-Type: application/json
   "code": "unauthorized",
   "message": "The access token is invalid"
 }`;
+
+const insufficientScopeExample = `HTTP/1.1 403 Forbidden
+Content-Type: application/json
+WWW-Authenticate: Bearer realm="FleetYards", error="insufficient_scope", error_description="Access to this resource requires scope fleet fleet:read."
+
+{
+  "code": "insufficient_scope",
+  "message": "Access to this resource requires scope \\"fleet fleet:read\\"."
+}`;
 </script>
 
 <template>
@@ -127,9 +136,10 @@ Content-Type: application/json
 
   <SectionHeading
     title="When a token is refused"
-    lead="A missing, expired or revoked token is answered with 401, and so is a token without a scope the endpoint accepts; the message names the scopes it needs. A token that is fine but whose user may not touch the record gets 403."
+    lead="A missing, expired or revoked token is answered with 401. A token without a scope the endpoint accepts gets 403 with the code insufficient_scope, and the message names the scopes it needs: refreshing will not add them, so ask the user to authorize again. A token that is fine but whose user may not touch the record also gets 403."
   />
   <CodeExample :code="unauthorizedExample" language="http" />
+  <CodeExample :code="insufficientScopeExample" language="http" />
 </template>
 
 <style lang="scss" scoped>

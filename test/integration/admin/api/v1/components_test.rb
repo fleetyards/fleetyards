@@ -228,6 +228,21 @@ class Admin::Api::V1::ComponentsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "GET /components lists the current build unless asked for every build" do
+    create(:component, name: "Still Here")
+    create(:component, name: "Dropped", version: "0.0.1-ptu.1")
+    create(:component, :without_build, name: "Hand Made", version: nil)
+    sign_in @user
+
+    assert_api_response :get, 200 do
+      assert_equal ["Still Here"], parsed_body["items"].map { |item| item["name"] }
+    end
+
+    assert_api_response :get, 200, params: {q: {"currentVersion" => false}} do
+      assert_equal ["Dropped", "Hand Made", "Still Here"], parsed_body["items"].map { |item| item["name"] }.sort
+    end
+  end
+
   test "GET /components filters by storeImageBlank" do
     create(:component, :with_store_image, name: "Bulldog")
     create(:component, name: "Salvo")

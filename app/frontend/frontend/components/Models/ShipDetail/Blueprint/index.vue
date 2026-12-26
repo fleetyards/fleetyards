@@ -22,6 +22,7 @@ import {
   type BlueprintViewKey,
   blueprintLayout,
   blueprintVariant,
+  scaleBarMetres,
 } from "./layout";
 import Loader from "@/shared/components/Loader/index.vue";
 import BlueprintView from "./View/index.vue";
@@ -226,10 +227,16 @@ const isDrawn = (
 
 const columns = computed(() => layout.value.arrangement);
 
-const tenMetres = computed(() => Math.round(10 * layout.value.pxPerMetre));
+const scaleMetres = computed(() =>
+  scaleBarMetres(layout.value.pxPerMetre, viewsWidth.value),
+);
+
+const scaleBarWidth = computed(() =>
+  Math.round(scaleMetres.value * layout.value.pxPerMetre),
+);
 
 const scaleLabel = computed(() =>
-  t("labels.shipDetail.scale", { distance: distance(10) }),
+  t("labels.shipDetail.scale", { distance: distance(scaleMetres.value) }),
 );
 
 // A ship can be drawn with pictures and the length and beam to scale them by;
@@ -275,7 +282,7 @@ const bandStyle = {
         </span>
         <span
           class="blueprint__scale-bar"
-          :style="{ width: `${tenMetres}px` }"
+          :style="{ width: `${scaleBarWidth}px` }"
           aria-hidden="true"
         />
         <span class="blueprint__caption">{{ scaleLabel }}</span>

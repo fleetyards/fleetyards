@@ -91,6 +91,26 @@ Rack::Attack.throttle("game-sync", limit: 120, period: 1.hour) do |req|
   end
 end
 
+# A squad code is six characters, so joining is what keeps codes from being
+# guessed. Counted per user, not per client: a second OAuth app or the browser
+# session must not add a second allowance.
+squad_user = lambda do |req|
+  account = account_bucket.call(req)
+  "user:#{account.split(":").last}" if account
+end
+
+Rack::Attack.throttle("squad-create", limit: 10, period: 1.hour) do |req|
+  if req.post? && req.path.match?(%r{^(/api)?/v\d+/squads/?$})
+    squad_user.call(req) || client_ip.call(req)
+  end
+end
+
+Rack::Attack.throttle("squad-join", limit: 30, period: 1.hour) do |req|
+  if req.post? && req.path.match?(%r{^(/api)?/v\d+/squads/[^/]+/members/?$})
+    squad_user.call(req) || client_ip.call(req)
+  end
+end
+
 # Ko-fi posts one request per payment, which at any plausible volume is a
 # handful a day. The endpoint is unauthenticated by nature -- the token is in
 # the body, so a wrong one still costs a JSON parse -- and this caps what that

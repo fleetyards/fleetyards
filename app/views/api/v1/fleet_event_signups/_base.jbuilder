@@ -45,9 +45,10 @@ if fleet_event_signup.vehicle.present?
       json.model nil
     end
     # Everyone on the event reads this, so only a loadout its owner shares.
-    active_loadout = fleet_event_signup.vehicle.vehicle_loadouts.find { |loadout| loadout.active? && loadout.public? }
+    active_loadout = fleet_event_signup.vehicle.active_loadout
+    active_loadout = nil unless active_loadout&.public?
     json.active_loadout do
-      json.partial! "api/v1/vehicle_loadouts/base", vehicle_loadout: active_loadout if active_loadout.present?
+      json.partial! "api/v1/vehicle_loadouts/base", vehicle_loadout: active_loadout, vehicle: fleet_event_signup.vehicle if active_loadout.present?
     end
   end
 else

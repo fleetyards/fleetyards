@@ -5,6 +5,7 @@
       "calendar": "日历",
       "cart": "购物车",
       "friends": "好友",
+      "squad": "小队",
       "locations": {
         "index": "地点",
         "places": "所有地点"
@@ -220,6 +221,7 @@
         }
       },
       "impressum": "版权声明",
+      "overlay": "星际公民悬浮窗",
       "enlist": "星际公民邀请码",
       "support": "支持",
       "share": "分享",

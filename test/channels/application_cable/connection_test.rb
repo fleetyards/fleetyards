@@ -87,4 +87,78 @@ class ApplicationCable::ConnectionTest < ActionCable::Connection::TestCase
       refute UserPresence.online?(@user.id)
     end
   end
+
+  def bearer(token)
+    {"Authorization" => "Bearer #{token.token}"}
+  end
+
+  def token_for(user, **attributes)
+    create(:oauth_access_token, resource_owner_id: user.id, scopes: "game:live", **attributes)
+  end
+
+  test "a valid bearer token identifies its user and keeps the token" do
+    token = token_for(@user)
+
+    connect headers: bearer(token)
+
+    assert_equal @user, connection.current_user
+    assert_equal token, connection.oauth_token
+  end
+
+  test "a token without game:live does not count as present" do
+    connect headers: bearer(token_for(@user, scopes: "public profile:read"))
+
+    assert_not UserPresence.online?(@user.id)
+    assert_equal 0, Presence::BroadcastTransitionJob.jobs.size
+  end
+
+  test "a game:live token connection counts as present" do
+    connect headers: bearer(token_for(@user))
+
+    assert UserPresence.online?(@user.id)
+  end
+
+  test "an expired token is refused" do
+    token = token_for(@user, created_at: 3.hours.ago, expires_in: 2.hours)
+
+    assert_reject_connection { connect headers: bearer(token) }
+  end
+
+  test "a revoked token is refused" do
+    token = token_for(@user, revoked_at: 1.minute.ago)
+
+    assert_reject_connection { connect headers: bearer(token) }
+  end
+
+  test "an unknown token is refused" do
+    assert_reject_connection { connect headers: {"Authorization" => "Bearer not-a-token"} }
+  end
+
+  test "a token beside a session makes a token connection" do
+    other = create(:user)
+    token = token_for(other)
+
+    connect headers: bearer(token), env: {"warden" => WardenDouble.new(user: @user)}
+
+    assert_equal other, connection.current_user
+    assert_equal token, connection.oauth_token
+  end
+
+  test "a bearer token does not stand in for an allowed origin" do
+    token = token_for(@user)
+    allowed = ActionCable.server.config.allowed_request_origins.first
+
+    {nil => false, "https://elsewhere.example" => false, allowed => true}.each do |origin, accepted|
+      env = Rack::MockRequest.env_for("/cable", "HTTP_AUTHORIZATION" => "Bearer #{token.token}", "HTTP_ORIGIN" => origin)
+      candidate = ApplicationCable::Connection.new(ActionCable.server, env)
+
+      assert_equal accepted, candidate.send(:allow_request_origin?), "origin #{origin.inspect}"
+    end
+  end
+
+  test "a session connection carries no token" do
+    connect_as(@user)
+
+    assert_nil connection.oauth_token
+  end
 end

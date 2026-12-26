@@ -5,6 +5,7 @@
     },
     "model": {
       "focus": "Enfoque",
+      "manufacturerPrefix": "de",
       "landingServices": "Servicios de aterrizaje",
       "servicingArea": "Zona de servicio %{index}",
       "landingService": {

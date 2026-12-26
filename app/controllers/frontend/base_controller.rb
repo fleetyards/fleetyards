@@ -48,6 +48,13 @@ module Frontend
       render_frontend
     end
 
+    def overlay
+      @title = I18n.t("title.frontend.overlay")
+      @description = I18n.t("meta.overlay.description")
+
+      render_frontend
+    end
+
     def model
       @model = model_record.first
       return if redirect_to_canonical_slug(@model)
@@ -196,7 +203,7 @@ module Frontend
     end
 
     def compare_models
-      slugs = (compare_params[:models] || []).map(&:downcase)
+      slugs = compared_model_slugs
       @models = Model.where(slug: slugs).or(Model.where(legacy_slug: slugs)).order(name: :asc).limit(8).all
       @title = I18n.t("title.frontend.compare_ships")
       @description = I18n.t("meta.compare_ships.description.default")
@@ -342,6 +349,11 @@ module Frontend
       @compare_params ||= params.permit(models: [])
     end
 
+    # A column can name a loadout of its ship, as `slug:loadout`.
+    private def compared_model_slugs
+      (compare_params[:models] || []).filter_map { |key| key.downcase.split(":").first }.uniq
+    end
+
     private def model_record(slug = params[:slug])
       slug = (slug || "").downcase
       Model.where(slug:).or(Model.where(legacy_slug: slug))
@@ -349,6 +361,8 @@ module Frontend
 
     private def redirect_to_canonical_slug(model)
       return false if model.blank?
+
+      model = ModularHull.successor(model) || model
       return false if model.slug == params[:slug]&.downcase
 
       redirect_to url_for(slug: model.slug), status: :moved_permanently

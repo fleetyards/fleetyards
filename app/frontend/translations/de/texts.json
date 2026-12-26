@@ -8,6 +8,30 @@
       "referral": {
         "hint": "Neu bei Star Citizen? Registriere dich mit diesem Code und erhalte 50.000 UEC zu deinem ersten Game Package:"
       },
+      "overlay": {
+        "lede": "Du spielst, und dein FleetYards-Hangar bleibt von selbst aktuell: Jeder Flug landet im Logbuch deines Schiffs, zusammen mit dem Ort, an dem du es abgestellt hast. Im Squad siehst du live, wie es allen geht.",
+        "beta": "Kostenlos und Open Source, für Windows 10 und 11 und für Linux. Das ist eine Beta: Es kann sich noch etwas ändern oder nicht funktionieren, und Feedback ist willkommen.",
+        "features": {
+          "sync": "Verbinde einmal dein FleetYards-Konto. Danach werden Flüge mit den Schiffen aus deinem Hangar von selbst erfasst: wann, von wo nach wo und wo jedes Schiff jetzt steht. Dafür muss dein RSI-Handle in deinem FleetYards-Profil stehen.",
+          "squads": "Erstelle einen Squad, gib den Code weiter und flieg los. Du siehst von allen Gesundheit, Schiff, Hülle und Schilde, wer am Boden liegt und wer beschossen wird, im Spiel und auf FleetYards. Ob dein Standort dabei ist, entscheidest du.",
+          "vitals": "Dein Squad und deine eigene Gesundheit, Sauerstoff, Hülle und Schilde direkt über dem Spiel. Blaue Balken, solange alles gut ist, orange oder rot, wenn etwas nicht stimmt.",
+          "search": "Drücke im Spiel eine Taste und schlage jedes Schiff und Item für LIVE und PTU nach oder vergleiche zwei direkt miteinander. Geht auch offline."
+        },
+        "notes": {
+          "window": "Starte Star Citizen im randlosen Fenstermodus, damit das Overlay darüber erscheinen kann.",
+          "telemetry": "Vitalwerte-HUD, Hangar-Sync und das Teilen im Squad nutzen den Telemetriedienst, der ab Version 5.0 in Star Citizen eingebaut ist. Schalte ihn in der Konsole des Spiels ein:",
+          "privacy": "Über dein Spiel wird nichts an FleetYards gesendet, bis du dein Konto verbindest. Dein aUEC-Guthaben und dein verfolgter Auftrag bleiben außen vor, solange du sie nicht einschaltest. Während du in einem Squad spielst, sehen dessen Mitglieder deinen Live-Status, solange du das nicht ausschaltest. Dein Standort ist nur dabei, wenn du ihn einschaltest.",
+          "unsigned": "Der Installer ist noch nicht signiert, daher warnt Windows eventuell vor einem unbekannten Herausgeber.",
+          "linux": "Mach das AppImage vor dem Start ausführbar: chmod +x Fleetyards-Overlay.AppImage. Es braucht glibc 2.35 oder neuer. Unter Wayland fragt dein Desktop eventuell nach einem Tastenkürzel für die Schnellsuche.",
+          "updates": "Das Overlay hält sich selbst aktuell. Neue Versionen werden installiert, sobald Star Citizen beendet ist. Die .deb- und .rpm-Pakete aktualisieren sich nicht selbst."
+        },
+        "images": {
+          "sync": "Die Sync-Seite des Overlays mit dem verbundenen Konto und dem, was synchronisiert wird",
+          "squad": "Die Squad-Seite des Overlays mit Gesundheit, Schiffen, Hülle und Schilden der Mitglieder",
+          "vitals": "Das Vitalwerte-HUD mit vier Squad-Mitgliedern sowie Schiff und Gesundheit des Spielers",
+          "compare": "Das Overlay vergleicht zwei Schiffswaffen"
+        }
+      },
       "enlist": {
         "lede": "Erstelle deinen Star Citizen Account mit einem Referral-Code und du erhältst 50.000 UEC für das Spiel, sobald du dein erstes Game Package kaufst. Jeder Code gibt denselben Bonus, und mit diesem wird FleetYards angerechnet, dich geworben zu haben.",
         "steps": {
@@ -59,6 +83,7 @@
       "invalidListRequest": "Dieser Filter oder diese Sortierung ist ungültig. Setze sie zurück, um die Liste wieder anzuzeigen.",
       "compare": {
         "ships": {
+          "loadoutMissing": "Das Loadout, das dieser Link für %{ship} nennt, kann nicht angezeigt werden. Verglichen werden die Standardteile. Es ist vielleicht privat oder existiert nicht mehr.",
           "info": "To start select at least two and not more than eight Ships you want to compare."
         },
         "components": {

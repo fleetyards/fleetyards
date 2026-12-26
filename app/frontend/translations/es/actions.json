@@ -54,6 +54,15 @@
       "sortBy": "Ordenar por",
       "back": "Atrás",
       "open": "Abrir",
+      "overlay": {
+        "download": {
+          "windows": "Descargar para Windows",
+          "linux": "Descargar para Linux"
+        },
+        "source": "Código fuente",
+        "report": "Informar de un error",
+        "releases": "Todas las versiones"
+      },
       "enlist": {
         "signUp": "Registrarse en RSI"
       },
@@ -236,6 +245,9 @@
         "patreon": "Patreon"
       },
       "compare": {
+        "addLoadout": "Añadir otro equipamiento",
+        "loadouts": "Comparar equipamientos",
+        "toStock": "Comparar con el de serie",
         "ships": "Comparar",
         "item": "Comparar"
       },
@@ -603,6 +615,8 @@
         "noManufacturer": "Este identificador no resuelve ningún fabricante",
         "alreadyExists": "%{name} ya está en el catálogo",
         "link": "Ya está en el catálogo",
+        "loadout": "Equipamiento de…",
+        "markAsLoadout": "Guardar equipamiento",
         "markAsPaintSelected": "Marcar la selección como pinturas",
         "ignoreSelected": "Ignorar la selección"
       },
@@ -687,6 +701,8 @@
         "removeModule": "Quitar módulo",
         "editLoadout": "Editar equipamiento",
         "newLoadout": "Nuevo equipamiento",
+        "tryLoadout": "Probar una configuración",
+        "signInToSave": "Inicia sesión para guardar",
         "saveLoadout": "Guardar equipamiento",
         "saveAsNewLoadout": "Guardar como nuevo equipamiento",
         "openLoadoutPage": "Abrir la página del loadout",
@@ -694,6 +710,8 @@
         "makePrivate": "Hacer privado",
         "linkInstead": "Enlazar una configuración",
         "createOnFleetyards": "Crear un loadout en Fleetyards",
+        "customize": "Personalizar",
+        "backToStock": "Volver a las piezas de serie",
         "viewLoadout": "Ver equipamiento",
         "hideServicingAreas": "Ocultar zonas de servicio",
         "hideFigures": "Ocultar cifras",

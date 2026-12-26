@@ -13,6 +13,7 @@ module Api
     include RejectsInvalidSignedIds
     include SquadronReadableConcern
     include FleetAwardsReadableConcern
+    include OauthErrorRendering
 
     helper_method :combined_fragment_cache_key
     helper_method :view_cache_dependencies
@@ -42,13 +43,6 @@ module Api
 
     def oauth_revoke_url(*)
       api_oauth_revoke_url(*)
-    end
-
-    rescue_from Doorkeeper::Errors::TokenUnknown,
-      Doorkeeper::Errors::TokenExpired,
-      Doorkeeper::Errors::TokenRevoked,
-      Doorkeeper::Errors::TokenForbidden do |exception|
-      render json: {code: "unauthorized", message: exception.message}, status: :unauthorized
     end
 
     rescue_from ActionPolicy::Unauthorized do |exception|
@@ -190,7 +184,7 @@ module Api
     private def extract_locale
       parsed_locale = params[:locale] || request.env["HTTP_ACCEPT_LANGUAGE"] || ""
 
-      AcceptLanguage.parse(parsed_locale).match(*I18n.available_locales)
+      AcceptLanguage.negotiate(parsed_locale, I18n.available_locales)
     end
   end
 end

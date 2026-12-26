@@ -30,4 +30,13 @@ class FrontendCompareRouteTest < ActionDispatch::IntegrationTest
 
     assert_equal "compare_builds", recognized[:action]
   end
+
+  test "a ship named with a loadout is looked up by its ship" do
+    controller = Frontend::BaseController.new
+    controller.params = ActionController::Parameters.new(
+      models: ["Aegs-Gladius", "aegs-gladius:7f0c", "drak-cutlass-black:1a2b", ""]
+    )
+
+    assert_equal %w[aegs-gladius drak-cutlass-black], controller.send(:compared_model_slugs)
+  end
 end

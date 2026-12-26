@@ -50,6 +50,7 @@ const editableList = ref<{
   finishEdit: () => void;
   finishCreate: () => void;
   resetSelected: () => void;
+  deselect: (id: string) => void;
 } | null>(null);
 
 const paintsQueryParams = computed(() => ({
@@ -153,6 +154,8 @@ const destroyMutation = useDestroyModelPaintMutation({
 
 const onDestroy = async (record: ModelPaint) => {
   await destroyMutation.mutateAsync({ id: record.id });
+
+  editableList.value?.deselect(record.id);
 };
 
 // Create
@@ -202,6 +205,15 @@ const openCopyModal = (paints: ModelPaint[]) => {
 
 const copyPaint = (item: ModelPaint) => {
   openCopyModal([item]);
+};
+
+const openViewsModal = (paint: ModelPaint) => {
+  comlink.emit("open-modal", {
+    component: () =>
+      import("@/admin/components/ModelPaints/ViewsModal/index.vue"),
+    props: { paint },
+    wide: true,
+  });
 };
 
 const bulkCopy = (selectedIds: string[]) => {
@@ -291,6 +303,13 @@ const bulkCopy = (selectedIds: string[]) => {
           :class="item.active ? 'text-success' : 'text-muted'"
         />
         <span v-if="mobile">{{ t("labels.modelPaint.active") }}</span>
+      </Btn>
+      <Btn
+        v-tooltip="!mobile && t('labels.modelPaint.views')"
+        @click="openViewsModal(item)"
+      >
+        <i class="fa-duotone fa-images" />
+        <span v-if="mobile">{{ t("labels.modelPaint.views") }}</span>
       </Btn>
       <Btn v-tooltip="!mobile && t('actions.copy')" @click="copyPaint(item)">
         <i class="fa-duotone fa-copy" />

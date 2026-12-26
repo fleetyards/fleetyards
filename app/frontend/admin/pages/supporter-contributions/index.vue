@@ -103,6 +103,10 @@ const onSelectedChange = (ids: string[]) => {
   selected.value = ids;
 };
 
+const deselect = (id: string) => {
+  selected.value = selected.value.filter((selectedId) => selectedId !== id);
+};
+
 const updateBulkMutation = useUpdateSupporterContributionsBulk();
 const destroyBulkMutation = useDestroySupporterContributionsBulk();
 
@@ -454,7 +458,10 @@ const syncFromPatreon = () => {
           <SourcePill :source="record.source" />
         </template>
         <template #actions="{ record }">
-          <SupporterContributionActions :supporter-contribution="record" />
+          <SupporterContributionActions
+            :supporter-contribution="record"
+            @destroyed="deselect"
+          />
         </template>
       </BaseTable>
     </template>

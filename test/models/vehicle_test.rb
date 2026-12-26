@@ -563,17 +563,17 @@ class VehicleDeleteWithDependentsTest < ActiveSupport::TestCase
     @user = create(:user)
   end
 
-  test "takes the loadouts and the rows hanging off the vehicle" do
+  test "takes the rows hanging off the vehicle and leaves the loadout it flew" do
     vehicle = create(:vehicle, user: @user)
     vehicle.model.update!(production_status: "flight-ready")
-    create(:vehicle_loadout, vehicle: vehicle)
+    loadout = create(:vehicle_loadout, :active, vehicle: vehicle)
     TaskForce.create!(vehicle: vehicle, hangar_group: create(:hangar_group, user: @user))
     FleetVehicle.create!(fleet: create(:fleet), vehicle: vehicle)
 
     Vehicle.delete_with_dependents([vehicle.id])
 
     assert_empty Vehicle.where(id: vehicle.id)
-    assert_empty VehicleLoadout.where(vehicle_id: vehicle.id)
+    assert VehicleLoadout.exists?(loadout.id)
     assert_empty TaskForce.where(vehicle_id: vehicle.id)
     assert_empty FleetVehicle.where(vehicle_id: vehicle.id)
     assert_empty PaperTrail::Version.where(item_type: "Vehicle", item_id: vehicle.id)

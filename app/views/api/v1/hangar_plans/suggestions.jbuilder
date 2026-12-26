@@ -7,8 +7,8 @@ json.redundancies @suggestions.redundancies do |redundancy|
       json.partial! "api/v1/hangar_plans/model", model: redundancy.model
     end
   end
-  json.classification_label redundancy.classification&.humanize
-  json.size_label redundancy.size&.humanize
+  json.classification_label Model.classification_label(redundancy.classification)
+  json.size_label Model.size_label(redundancy.size)
   json.focus_label(redundancy.focus && Model.focus_label(redundancy.focus))
   json.entries redundancy.entries do |entry|
     json.model do

@@ -7,6 +7,9 @@ export default {
 <script lang="ts" setup>
 import CompareLayout from "@/frontend/components/Compare/Layout/index.vue";
 import CompareForm from "@/frontend/components/Compare/Models/Form/index.vue";
+import CompareLoadoutPicker from "@/frontend/components/Compare/Models/LoadoutPicker/index.vue";
+import Alert from "@/shared/components/base/Alert/index.vue";
+import { AlertVariantsEnum } from "@/shared/components/base/Alert/types";
 import CompareActions from "@/frontend/components/Compare/Models/Actions/index.vue";
 import { useModelSections } from "@/frontend/components/Compare/sections/model";
 import { useLoadoutSections } from "@/frontend/components/Compare/sections/loadout";
@@ -16,15 +19,17 @@ import type {
 } from "@/frontend/components/Compare/types";
 import { useI18n } from "@/shared/composables/useI18n";
 import { useCompareModelFilters } from "@/frontend/composables/useCompareModelFilters";
-import { useCompareHardpoints } from "@/frontend/composables/useCompareHardpoints";
+import { useCompareShips } from "@/frontend/composables/useCompareShips";
 import { useCompareModels } from "@/frontend/composables/useCompareModels";
 import { useRememberedCompareSet } from "@/frontend/composables/useCompareSet";
+import { parseCompareShip } from "@/frontend/utils/compareShip";
+import { uniq as uniqArray } from "@/shared/utils/Array";
 
 const { t } = useI18n();
 
 const { filter, filters } = useCompareModelFilters();
 
-const items = computed(() => filters.value.models);
+const items = computed(() => filters.value.models.filter(uniqArray));
 
 useRememberedCompareSet("models", items, (next) => filter({ models: next }));
 
@@ -38,19 +43,26 @@ const {
   models,
   loading: modelsLoading,
   asyncStatus,
-} = useCompareModels(() => items.value);
-
-const { hardpointsFor, loading: hardpointsLoading } = useCompareHardpoints(
-  () => models.value,
+} = useCompareModels(() =>
+  items.value.map((key) => parseCompareShip(key).slug).filter(uniqArray),
 );
 
+const {
+  ships,
+  hardpointsFor,
+  loadoutOf,
+  choicesFor,
+  missing,
+  loading: hardpointsLoading,
+} = useCompareShips(items, models);
+
 const { views, base, crew, flight, cargo, fuel } = useModelSections(
-  () => models.value,
+  () => ships.value,
   hardpointsFor,
 );
 
 const { combat, defense, hull, salvage, mining, systems, utility } =
-  useLoadoutSections(() => models.value, hardpointsFor);
+  useLoadoutSections(() => ships.value, hardpointsFor);
 
 // Combat-forward, then what keeps you alive, then what you carry — the ship page's
 // emphasis. Sections that no compared ship has data for drop out on their own.
@@ -73,17 +85,29 @@ const sections = computed<CompareSection[]>(() =>
 );
 
 const columns = computed<CompareColumn[]>(() =>
-  models.value.map((model) => ({
-    key: model.slug,
-    name: model.name,
-    subtitle: model.manufacturer?.name,
-    image: model.media.storeImage,
-    to: { name: "ship", params: { slug: model.slug } },
+  ships.value.map((ship) => ({
+    key: ship.key,
+    name: ship.name,
+    subtitle: ship.manufacturer?.name,
+    image: ship.media.storeImage,
+    to: { name: "ship", params: { slug: ship.slug } },
   })),
 );
 
-const remove = (slug: string) => {
-  filter({ models: items.value.filter((entry) => entry !== slug) });
+const remove = (key: string) => {
+  filter({ models: items.value.filter((entry) => entry !== key) });
+};
+
+const pickLoadout = (from: string, to: string) => {
+  filter({ models: items.value.map((entry) => (entry === from ? to : entry)) });
+};
+
+const addColumn = (after: string, key: string) => {
+  filter({
+    models: items.value.flatMap((entry) =>
+      entry === after ? [entry, key] : [entry],
+    ),
+  });
 };
 </script>
 
@@ -97,7 +121,7 @@ const remove = (slug: string) => {
     :loading="hardpointsLoading || (modelsLoading && !!models.length)"
     :empty-title="t('headlines.compare.ships')"
     :empty-info="t('texts.compare.ships.info')"
-    :count-label="t('labels.compare.shipCount', { count: models.length })"
+    :count-label="t('labels.compare.shipCount', { count: ships.length })"
     :remove-label="t('labels.compare.removeModel')"
     @remove="remove"
   >
@@ -105,7 +129,28 @@ const remove = (slug: string) => {
       <CompareForm :compact="compact" />
     </template>
     <template #actions>
-      <CompareActions :models="models" />
+      <CompareActions :models="models" :columns="items" />
+    </template>
+    <template #notice>
+      <Alert
+        v-for="ship in missing"
+        :key="ship.key"
+        :variant="AlertVariantsEnum.WARNING"
+        data-test="compare-loadout-missing"
+      >
+        {{ t("texts.compare.ships.loadoutMissing", { ship: ship.name }) }}
+      </Alert>
+    </template>
+    <template #column="{ column }">
+      <CompareLoadoutPicker
+        :slug="parseCompareShip(column.key).slug"
+        :ship-name="column.name"
+        :loadout="loadoutOf(column.key)"
+        :choices="choicesFor(parseCompareShip(column.key).slug)"
+        :columns="items"
+        @pick="pickLoadout(column.key, $event)"
+        @add="addColumn(column.key, $event)"
+      />
     </template>
   </CompareLayout>
 </template>

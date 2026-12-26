@@ -52,7 +52,7 @@ module ScData
 
       # Start with models that have enough total capacity (own cargo + module cargo)
       query = Model.visible.active
-        .where("models.cargo + #{MODULE_CARGO_SQL} >= ?", total_cargo)
+        .where("#{Model.hull_cargo_sql} + #{MODULE_CARGO_SQL} >= ?", total_cargo)
         .joins("INNER JOIN cargo_holds ON (#{CARGO_HOLDS_FOR_MODEL_SQL})")
         .joins("INNER JOIN cargo_hold_container_capacities ON cargo_hold_container_capacities.cargo_hold_id = cargo_holds.id")
         .distinct

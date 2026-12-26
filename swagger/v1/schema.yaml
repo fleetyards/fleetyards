@@ -2262,6 +2262,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
   "/fleet-event-signups/{id}/assign":
@@ -2311,6 +2317,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
   "/fleet-event-slots":
     post:
       summary: Create event slot
@@ -2344,6 +2356,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
     parameters:
@@ -2373,6 +2391,12 @@ paths:
           description: successful
         '401':
           description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
           content:
             application/json:
               schema:
@@ -2421,6 +2445,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
     delete:
@@ -2441,6 +2471,12 @@ paths:
           description: successful
         '401':
           description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
           content:
             application/json:
               schema:
@@ -2487,6 +2523,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
     patch:
@@ -2521,6 +2563,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
     delete:
@@ -2541,6 +2589,12 @@ paths:
           description: successful
         '401':
           description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
           content:
             application/json:
               schema:
@@ -2621,6 +2675,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
     parameters:
@@ -2660,6 +2720,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
   "/fleets/invites":
@@ -2689,6 +2755,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
     parameters:
     - "$ref": "#/components/parameters/ScDataSourceParameter"
   "/fleets/my":
@@ -2714,6 +2786,12 @@ paths:
                 "$ref": "#/components/schemas/FleetsList"
         '401':
           description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
           content:
             application/json:
               schema:
@@ -3662,6 +3740,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
   "/fleets/{fleetSlug}/calendar/subscription":
@@ -3698,6 +3782,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
     delete:
@@ -3718,6 +3808,12 @@ paths:
           description: successful
         '401':
           description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
           content:
             application/json:
               schema:
@@ -3746,6 +3842,12 @@ paths:
                 "$ref": "#/components/schemas/CalendarSubscription"
         '401':
           description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
           content:
             application/json:
               schema:
@@ -3782,6 +3884,12 @@ paths:
                 "$ref": "#/components/schemas/CalendarSubscription"
         '401':
           description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
           content:
             application/json:
               schema:
@@ -5057,6 +5165,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
   "/fleets/{fleetSlug}/events/{fleetEventSlug}/payouts":
@@ -5191,6 +5305,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
   "/fleets/{fleetSlug}/events/{fleetEventSlug}/teams/sort":
@@ -5230,6 +5350,12 @@ paths:
           description: successful
         '401':
           description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
           content:
             application/json:
               schema:
@@ -5286,6 +5412,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
   "/fleets/{fleetSlug}/events/{fleetEventSlug}/teams/{fleetEventTeamId}/ships/sort":
@@ -5330,6 +5462,12 @@ paths:
           description: successful
         '401':
           description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
           content:
             application/json:
               schema:
@@ -5391,6 +5529,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
     delete:
@@ -5411,6 +5555,12 @@ paths:
           description: successful
         '401':
           description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
           content:
             application/json:
               schema:
@@ -5474,6 +5624,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
   "/fleets/{fleetSlug}/events/{fleetEventSlug}/teams/{id}":
@@ -5526,6 +5682,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
     delete:
@@ -5546,6 +5708,12 @@ paths:
           description: successful
         '401':
           description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
           content:
             application/json:
               schema:
@@ -5593,6 +5761,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
     get:
@@ -5635,6 +5809,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
     put:
@@ -5665,6 +5845,12 @@ paths:
                 "$ref": "#/components/schemas/FleetEventExtended"
         '401':
           description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
           content:
             application/json:
               schema:
@@ -5716,6 +5902,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
     get:
@@ -5740,6 +5932,12 @@ paths:
                 "$ref": "#/components/schemas/FleetEventAdminsList"
         '401':
           description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
           content:
             application/json:
               schema:
@@ -5786,6 +5984,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
   "/fleets/{fleetSlug}/events/{slug}/cancel":
@@ -5827,6 +6031,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
   "/fleets/{fleetSlug}/events/{slug}/complete":
@@ -5864,6 +6074,12 @@ paths:
                 "$ref": "#/components/schemas/FleetEventExtended"
         '401':
           description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
           content:
             application/json:
               schema:
@@ -5950,6 +6166,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
   "/fleets/{fleetSlug}/events/{slug}/publish":
@@ -5997,6 +6219,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
   "/fleets/{fleetSlug}/events/{slug}/signup":
     parameters:
     - name: fleetSlug
@@ -6038,6 +6266,12 @@ paths:
                 "$ref": "#/components/schemas/FleetEventSignup"
         '401':
           description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
           content:
             application/json:
               schema:
@@ -6177,6 +6411,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
   "/fleets/{fleetSlug}/events/{slug}/sync-to-discord":
@@ -6230,6 +6470,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
   "/fleets/{fleetSlug}/events/{slug}/unarchive":
@@ -6277,6 +6523,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
   "/fleets/{fleetSlug}/events/{slug}/unlock-signups":
     parameters:
     - name: fleetSlug
@@ -6312,6 +6564,12 @@ paths:
                 "$ref": "#/components/schemas/FleetEventExtended"
         '401':
           description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
           content:
             application/json:
               schema:
@@ -9438,6 +9696,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
   "/fleets/{fleetSlug}/missions/{missionSlug}/teams":
@@ -9481,6 +9745,12 @@ paths:
                 "$ref": "#/components/schemas/MissionTeam"
         '401':
           description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
           content:
             application/json:
               schema:
@@ -9532,6 +9802,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
   "/fleets/{fleetSlug}/missions/{missionSlug}/teams/{id}":
@@ -9574,6 +9850,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
     put:
@@ -9604,6 +9886,12 @@ paths:
                 "$ref": "#/components/schemas/MissionTeam"
         '401':
           description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
           content:
             application/json:
               schema:
@@ -9666,6 +9954,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
   "/fleets/{fleetSlug}/missions/{missionSlug}/teams/{missionTeamId}/ships/sort":
     parameters:
     - name: fleetSlug
@@ -9712,6 +10006,12 @@ paths:
                 "$ref": "#/components/schemas/SuccessResponse"
         '401':
           description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
           content:
             application/json:
               schema:
@@ -9763,6 +10063,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
     put:
@@ -9793,6 +10099,12 @@ paths:
                 "$ref": "#/components/schemas/MissionShip"
         '401':
           description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
           content:
             application/json:
               schema:
@@ -9891,6 +10203,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
     get:
@@ -9915,6 +10233,12 @@ paths:
                 "$ref": "#/components/schemas/MissionExtended"
         '401':
           description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
           content:
             application/json:
               schema:
@@ -9961,6 +10285,12 @@ paths:
                 "$ref": "#/components/schemas/ValidationError"
         '401':
           description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
           content:
             application/json:
               schema:
@@ -10094,6 +10424,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
     patch:
@@ -10124,6 +10460,12 @@ paths:
                 "$ref": "#/components/schemas/FleetNotificationSetting"
         '401':
           description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
           content:
             application/json:
               schema:
@@ -10160,6 +10502,12 @@ paths:
                 "$ref": "#/components/schemas/FleetNotificationDiscordStatus"
         '401':
           description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
           content:
             application/json:
               schema:
@@ -15241,6 +15589,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
     parameters:
@@ -15274,6 +15628,12 @@ paths:
                 "$ref": "#/components/schemas/BlueprintLogMatchList"
         '401':
           description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
           content:
             application/json:
               schema:
@@ -15811,6 +16171,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
     parameters:
     - "$ref": "#/components/parameters/ScDataSourceParameter"
   "/hangar/game-sync":
@@ -15843,6 +16209,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: insufficient scope
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
     delete:
@@ -15860,6 +16232,12 @@ paths:
           description: successful
         '401':
           description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: insufficient scope
           content:
             application/json:
               schema:
@@ -19411,6 +19789,293 @@ paths:
                 "$ref": "#/components/schemas/LandingServicesList"
     parameters:
     - "$ref": "#/components/parameters/ScDataSourceParameter"
+  "/loadouts":
+    post:
+      summary: Create Loadout
+      tags:
+      - Loadouts
+      operationId: createLoadout
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - hangar
+        - hangar:write
+      - OpenId:
+        - hangar
+        - hangar:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/LoadoutCreateInput"
+      responses:
+        '201':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/VehicleLoadout"
+        '400':
+          description: validation error
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+    get:
+      summary: List Loadouts
+      tags:
+      - Loadouts
+      operationId: loadouts
+      parameters:
+      - name: modelId
+        in: query
+        required: false
+        description: Only the loadouts for this model
+        schema:
+          type: string
+          format: uuid
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - hangar
+        - hangar:read
+      - OpenId:
+        - hangar
+        - hangar:read
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/VehicleLoadoutsList"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+    parameters:
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+  "/loadouts/{id}":
+    parameters:
+    - name: id
+      in: path
+      description: Loadout id
+      schema:
+        type: string
+        format: uuid
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    delete:
+      summary: Destroy Loadout
+      tags:
+      - Loadouts
+      operationId: destroyLoadout
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - hangar
+        - hangar:write
+      - OpenId:
+        - hangar
+        - hangar:write
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/VehicleLoadout"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+    get:
+      summary: Loadout
+      tags:
+      - Loadouts
+      operationId: loadout
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - hangar
+        - hangar:read
+      - OpenId:
+        - hangar
+        - hangar:read
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/VehicleLoadout"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+    put:
+      summary: Update Loadout
+      tags:
+      - Loadouts
+      operationId: updateLoadout
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - hangar
+        - hangar:write
+      - OpenId:
+        - hangar
+        - hangar:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/VehicleLoadoutInput"
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/VehicleLoadout"
+        '400':
+          description: validation error
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+  "/loadouts/{id}/problems":
+    parameters:
+    - name: id
+      in: path
+      description: Loadout id
+      schema:
+        type: string
+        format: uuid
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    get:
+      summary: Loadout Problems
+      tags:
+      - Loadouts
+      operationId: loadoutProblems
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - hangar
+        - hangar:read
+      - OpenId:
+        - hangar
+        - hangar:read
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/LoadoutItemProblemList"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+  "/loadouts/{id}/slots":
+    parameters:
+    - name: id
+      in: path
+      description: Loadout id
+      schema:
+        type: string
+        format: uuid
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    get:
+      summary: Loadout Slots
+      tags:
+      - Loadouts
+      operationId: loadoutSlots
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - hangar
+        - hangar:read
+      - OpenId:
+        - hangar
+        - hangar:read
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/LoadoutSlotList"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
   "/locations":
     get:
       summary: Locations list
@@ -19882,6 +20547,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
     delete:
       summary: Disable personal calendar subscription
       tags:
@@ -19900,6 +20571,12 @@ paths:
           description: successful
         '401':
           description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
           content:
             application/json:
               schema:
@@ -19930,6 +20607,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
     parameters:
     - "$ref": "#/components/parameters/ScDataSourceParameter"
   "/me/calendar/subscription/rotate":
@@ -19955,6 +20638,12 @@ paths:
                 "$ref": "#/components/schemas/CalendarSubscription"
         '401':
           description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
           content:
             application/json:
               schema:
@@ -20061,6 +20750,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
     delete:
       summary: Delete hangar share link
       tags:
@@ -20079,6 +20774,12 @@ paths:
           description: successful
         '401':
           description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
           content:
             application/json:
               schema:
@@ -20109,6 +20810,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
     parameters:
     - "$ref": "#/components/parameters/ScDataSourceParameter"
   "/me/hangar/share/rotate":
@@ -20134,6 +20841,12 @@ paths:
                 "$ref": "#/components/schemas/HangarShare"
         '401':
           description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
           content:
             application/json:
               schema:
@@ -20549,6 +21262,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
     parameters:
@@ -20582,6 +21301,12 @@ paths:
                 "$ref": "#/components/schemas/SuccessResponse"
         '401':
           description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
           content:
             application/json:
               schema:
@@ -20620,6 +21345,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
     put:
@@ -20650,6 +21381,12 @@ paths:
                 "$ref": "#/components/schemas/MissionSlot"
         '401':
           description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
           content:
             application/json:
               schema:
@@ -21534,6 +22271,109 @@ paths:
           description: successful
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
+  "/models/{slug}/system-loadouts":
+    parameters:
+    - name: slug
+      in: path
+      schema:
+        type: string
+      description: Model slug
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    get:
+      summary: Model System Loadouts
+      tags:
+      - Models
+      operationId: modelSystemLoadouts
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/VehicleLoadoutsList"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+  "/models/{slug}/system-loadouts/{id}/problems":
+    parameters:
+    - name: slug
+      in: path
+      schema:
+        type: string
+      description: Model slug
+      required: true
+    - name: id
+      in: path
+      description: Loadout id
+      schema:
+        type: string
+        format: uuid
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    get:
+      summary: Model System Loadout Problems
+      tags:
+      - Models
+      operationId: modelSystemLoadoutProblems
+      description: The parts a player's own copy could not keep, as only the game
+        fits them
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/LoadoutItemProblemList"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+  "/models/{slug}/system-loadouts/{id}/slots":
+    parameters:
+    - name: slug
+      in: path
+      schema:
+        type: string
+      description: Model slug
+      required: true
+    - name: id
+      in: path
+      description: Loadout id
+      schema:
+        type: string
+        format: uuid
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    get:
+      summary: Model System Loadout Slots
+      tags:
+      - Models
+      operationId: modelSystemLoadoutSlots
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/LoadoutSlotList"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
   "/models/{slug}/upgrades":
     parameters:
     - name: slug
@@ -21732,6 +22572,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
     parameters:
     - "$ref": "#/components/parameters/ScDataSourceParameter"
   "/notification-preferences/{id}":
@@ -21771,6 +22617,12 @@ paths:
           description: not found for invalid type
         '401':
           description: unauthorized with wrong scope token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
           content:
             application/json:
               schema:
@@ -26025,6 +26877,232 @@ paths:
           "$ref": "#/components/responses/SchemaValidationError"
     parameters:
     - "$ref": "#/components/parameters/ScDataSourceParameter"
+  "/squads":
+    post:
+      summary: Create a squad
+      tags:
+      - Squads
+      operationId: createSquad
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - game:live
+      - OpenId:
+        - game:live
+      responses:
+        '201':
+          description: created
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Squad"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: insufficient scope
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+    parameters:
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+  "/squads/current":
+    get:
+      summary: The squad the user is in
+      tags:
+      - Squads
+      operationId: currentSquad
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - game:live
+      - OpenId:
+        - game:live
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Squad"
+        '204':
+          description: not in a squad
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+    parameters:
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+  "/squads/events":
+    get:
+      summary: Events the user is confirmed for that are running or about to start
+      tags:
+      - Squads
+      operationId: squadEvents
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - game:live
+      - OpenId:
+        - game:live
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SquadEventsList"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: insufficient scope
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+    parameters:
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+  "/squads/events/{id}/members":
+    post:
+      summary: Join the squad of an event
+      tags:
+      - Squads
+      operationId: joinSquadEvent
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: string
+          format: uuid
+        required: true
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - game:live
+      - OpenId:
+        - game:live
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Squad"
+        '404':
+          description: not open, or the user is not confirmed for it
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+    parameters:
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+  "/squads/{code}":
+    get:
+      summary: A squad the user is in, with every member's latest status
+      tags:
+      - Squads
+      operationId: squad
+      parameters:
+      - name: code
+        in: path
+        schema:
+          type: string
+        required: true
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - game:live
+      - OpenId:
+        - game:live
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Squad"
+        '404':
+          description: not found, or not a member
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+    parameters:
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+  "/squads/{code}/members":
+    post:
+      summary: Join a squad by its code
+      tags:
+      - Squads
+      operationId: joinSquad
+      parameters:
+      - name: code
+        in: path
+        schema:
+          type: string
+        required: true
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - game:live
+      - OpenId:
+        - game:live
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Squad"
+        '404':
+          description: unknown or expired code
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+    parameters:
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+  "/squads/{code}/members/me":
+    delete:
+      summary: Leave a squad
+      tags:
+      - Squads
+      operationId: leaveSquad
+      parameters:
+      - name: code
+        in: path
+        schema:
+          type: string
+        required: true
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - game:live
+      - OpenId:
+        - game:live
+      responses:
+        '204':
+          description: successful
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+    parameters:
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
   "/stats/components-by-class":
     get:
       summary: Stats Components by Class
@@ -26373,6 +27451,12 @@ paths:
                 "$ref": "#/components/schemas/ValidationError"
         '401':
           description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
           content:
             application/json:
               schema:
@@ -27028,6 +28112,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
     parameters:
     - "$ref": "#/components/parameters/ScDataSourceParameter"
   "/user-features/{id}/disable":
@@ -27432,6 +28522,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
     put:
       summary: Update multiple vehicles
       tags:
@@ -27493,6 +28589,12 @@ paths:
                 "$ref": "#/components/schemas/Check"
         '401':
           description: unauthorized with wrong scope token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
           content:
             application/json:
               schema:
@@ -27726,6 +28828,12 @@ paths:
                 "$ref": "#/components/schemas/ValidationError"
         '401':
           description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
           content:
             application/json:
               schema:
@@ -28340,6 +29448,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
         '404':
           description: not found
           content:
@@ -28414,6 +29528,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
         '404':
           description: not found
           content:
@@ -28443,6 +29563,40 @@ paths:
       tags:
       - VehicleLoadouts
       operationId: activateVehicleLoadout
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - hangar
+        - hangar:write
+      - OpenId:
+        - hangar
+        - hangar:write
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/VehicleLoadout"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+    delete:
+      summary: Deactivate Vehicle Loadout
+      tags:
+      - VehicleLoadouts
+      operationId: deactivateVehicleLoadout
       security:
       - SessionCookie: []
       - Oauth2:
@@ -30452,6 +31606,7 @@ components:
       - NotificationsChannel
       - PayoutLedgerChannel
       - RafflesChannel
+      - SquadStatusChannel
       - UserNotificationsChannel
       - UserPresenceChannel
       - WishlistChannel
@@ -30478,6 +31633,7 @@ components:
       - NOTIFICATIONS_CHANNEL
       - PAYOUT_LEDGER_CHANNEL
       - RAFFLES_CHANNEL
+      - SQUAD_STATUS_CHANNEL
       - USER_NOTIFICATIONS_CHANNEL
       - USER_PRESENCE_CHANNEL
       - WISHLIST_CHANNEL
@@ -31228,6 +32384,7 @@ components:
           - "$ref": "#/components/schemas/ComponentEmp"
           - "$ref": "#/components/schemas/ComponentQuantumEnforcement"
           - "$ref": "#/components/schemas/ComponentLifeSupport"
+          - "$ref": "#/components/schemas/ComponentRelay"
         durability:
           "$ref": "#/components/schemas/ComponentDurability"
         temperature:
@@ -32322,6 +33479,29 @@ components:
       - sensitivityAddition
       - contactGroups
       title: ComponentRadarContactSensitivity
+    ComponentRelay:
+      type: object
+      properties:
+        fuses:
+          "$ref": "#/components/schemas/ComponentRelayFuses"
+      additionalProperties: false
+      required:
+      - fuses
+      title: ComponentRelay
+    ComponentRelayFuses:
+      type: object
+      properties:
+        slots:
+          type: integer
+          description: How many fuses the relay holds
+        health:
+          type: number
+          description: The health of the fuse it comes with, absent when it comes
+            empty
+      additionalProperties: false
+      required:
+      - slots
+      title: ComponentRelayFuses
     ComponentSalvageCarrier:
       type: object
       properties:
@@ -33307,6 +34487,11 @@ components:
           type: string
         slug:
           type: string
+        scRef:
+          type:
+          - string
+          - 'null'
+          description: The game's own GUID for the item
         description:
           type:
           - string
@@ -33380,8 +34565,8 @@ components:
           - 'null'
           description: The most damage per second across the weapon's fire modes
         stats:
-          description: What the gear does, from the game files; on the detail payload
-            only, and absent for gear the files give nothing for
+          description: What the gear does, from the game files; absent for gear the
+            files give nothing for
           anyOf:
           - "$ref": "#/components/schemas/EquipmentStats"
           - type: 'null'
@@ -36947,6 +38132,18 @@ components:
           format: date-time
         discordConfigured:
           type: boolean
+        discordPublishPing:
+          "$ref": "#/components/schemas/FleetEventDiscordPingEnum"
+        discordPublishPingRoleId:
+          type:
+          - string
+          - 'null'
+        discordReminderPing:
+          "$ref": "#/components/schemas/FleetEventDiscordPingEnum"
+        discordReminderPingRoleId:
+          type:
+          - string
+          - 'null'
         recurring:
           type: boolean
         recurrenceInterval:
@@ -37000,6 +38197,8 @@ components:
       - past
       - signupsOpen
       - discordConfigured
+      - discordPublishPing
+      - discordReminderPing
       - createdAt
       - updatedAt
       title: FleetEvent
@@ -37135,6 +38334,18 @@ components:
           - 'null'
         signupApproval:
           "$ref": "#/components/schemas/FleetEventSignupApprovalEnum"
+        discordPublishPing:
+          "$ref": "#/components/schemas/FleetEventDiscordPingEnum"
+        discordPublishPingRoleId:
+          type:
+          - string
+          - 'null'
+        discordReminderPing:
+          "$ref": "#/components/schemas/FleetEventDiscordPingEnum"
+        discordReminderPingRoleId:
+          type:
+          - string
+          - 'null'
         recurring:
           type: boolean
         recurrenceInterval:
@@ -37164,6 +38375,17 @@ components:
       - visibility
       additionalProperties: false
       title: FleetEventCreateInput
+    FleetEventDiscordPingEnum:
+      type: string
+      enum:
+      - fleet
+      - role
+      - 'off'
+      x-enumNames:
+      - FLEET
+      - ROLE
+      - 'OFF'
+      title: FleetEventDiscordPingEnum
     FleetEventExtended:
       allOf:
       - "$ref": "#/components/schemas/FleetEvent"
@@ -37984,6 +39206,18 @@ components:
           - 'null'
         signupApproval:
           "$ref": "#/components/schemas/FleetEventSignupApprovalEnum"
+        discordPublishPing:
+          "$ref": "#/components/schemas/FleetEventDiscordPingEnum"
+        discordPublishPingRoleId:
+          type:
+          - string
+          - 'null'
+        discordReminderPing:
+          "$ref": "#/components/schemas/FleetEventDiscordPingEnum"
+        discordReminderPingRoleId:
+          type:
+          - string
+          - 'null'
         recurring:
           type: boolean
         recurrenceInterval:
@@ -40083,6 +41317,8 @@ components:
           type: boolean
         updateEvents:
           type: boolean
+        setEventDiscordPings:
+          type: boolean
         readMissions:
           type: boolean
         readContracts:
@@ -40140,6 +41376,7 @@ components:
       - readEvents
       - createEvents
       - updateEvents
+      - setEventDiscordPings
       - readMissions
       - readContracts
       - createContracts
@@ -40274,6 +41511,12 @@ components:
           type: boolean
         joinRoleCode:
           type: string
+        pingOk:
+          type: boolean
+        pingCode:
+          type: string
+        pingDetail:
+          type: string
       title: FleetNotificationDiscordStatus
     FleetNotificationInAppEventEnum:
       type: string
@@ -40338,6 +41581,14 @@ components:
           type:
           - string
           - 'null'
+        discordPublishPingRoleId:
+          type:
+          - string
+          - 'null'
+        discordReminderPingRoleId:
+          type:
+          - string
+          - 'null'
         discordWebhookConfigured:
           type: boolean
       required:
@@ -40384,6 +41635,14 @@ components:
           - string
           - 'null'
         discordJoinRoleId:
+          type:
+          - string
+          - 'null'
+        discordPublishPingRoleId:
+          type:
+          - string
+          - 'null'
+        discordReminderPingRoleId:
           type:
           - string
           - 'null'
@@ -43291,6 +44550,25 @@ components:
       - id
       - slug
       title: GameMissionLink
+    GameMissionLoadout:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        modelName:
+          type: string
+        modelSlug:
+          type: string
+      additionalProperties: false
+      required:
+      - id
+      - name
+      - modelName
+      - modelSlug
+      title: GameMissionLoadout
     GameMissionLocation:
       type: object
       properties:
@@ -43564,6 +44842,10 @@ components:
           anyOf:
           - "$ref": "#/components/schemas/GameMissionCatalogueItem"
           - type: 'null'
+        systemLoadout:
+          anyOf:
+          - "$ref": "#/components/schemas/GameMissionLoadout"
+          - type: 'null'
         badge:
           type:
           - string
@@ -43741,9 +45023,63 @@ components:
         contract:
           "$ref": "#/components/schemas/GameSyncContractInput"
       additionalProperties: false
-      required:
-      - channel
       title: GameSyncInput
+    GameSyncNamedResult:
+      type: object
+      properties:
+        sessionId:
+          type: string
+          description: The session id the client sent
+        status:
+          "$ref": "#/components/schemas/GameSyncSessionStatusEnum"
+        vehicleId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: Where it was logged
+        logEntryId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        candidates:
+          type: array
+          description: The hangar ships to pick from, on an ambiguous result
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              name:
+                type: string
+            additionalProperties: false
+            required:
+            - id
+            - name
+        model:
+          type: object
+          description: The matched model; left out when logged or unmatched
+          properties:
+            id:
+              type: string
+              format: uuid
+            name:
+              type: string
+            slug:
+              type: string
+          additionalProperties: false
+          required:
+          - id
+          - name
+          - slug
+      additionalProperties: false
+      required:
+      - sessionId
+      - status
+      - candidates
+      title: GameSyncNamedResult
     GameSyncQuantumJumpInput:
       type: object
       properties:
@@ -43761,6 +45097,12 @@ components:
           type: array
           items:
             "$ref": "#/components/schemas/GameSyncSessionResult"
+        results:
+          type: array
+          items:
+            "$ref": "#/components/schemas/GameSyncNamedResult"
+          description: The same answers as `sessions`, with the names to show the
+            player
         unmatchedLocations:
           type: array
           items:
@@ -43772,6 +45114,7 @@ components:
       additionalProperties: false
       required:
       - sessions
+      - results
       - unmatchedLocations
       - walletStored
       - contractStored
@@ -43796,6 +45139,12 @@ components:
           - string
           - 'null'
           maxLength: 255
+        vehicleType:
+          type:
+          - string
+          - 'null'
+          maxLength: 50
+          description: Such as spaceship, ground or gravlev
         vehicleId:
           type:
           - string
@@ -43807,6 +45156,19 @@ components:
           - string
           - 'null'
           maxLength: 100
+        gameVersion:
+          type:
+          - string
+          - 'null'
+          maxLength: 50
+          description: Overrides the batch's
+        channel:
+          type:
+          - string
+          - 'null'
+          maxLength: 50
+          description: Overrides the batch's. A folder name other than live, ptu or
+            eptu counts as a test build
         startedAt:
           type: string
           format: date-time
@@ -43891,6 +45253,21 @@ components:
       - id
       - outcome
       title: GameSyncSessionResult
+    GameSyncSessionStatusEnum:
+      type: string
+      enum:
+      - logged
+      - ambiguous
+      - notInHangar
+      - unmatched
+      - invalid
+      x-enumNames:
+      - LOGGED
+      - AMBIGUOUS
+      - NOT_IN_HANGAR
+      - UNMATCHED
+      - INVALID
+      title: GameSyncSessionStatusEnum
     GameSyncWalletInput:
       type: object
       properties:
@@ -49153,6 +50530,7 @@ components:
           - "$ref": "#/components/schemas/ComponentEmp"
           - "$ref": "#/components/schemas/ComponentQuantumEnforcement"
           - "$ref": "#/components/schemas/ComponentLifeSupport"
+          - "$ref": "#/components/schemas/ComponentRelay"
         craftable:
           type: boolean
           description: A recipe in the build being served makes it
@@ -49172,6 +50550,51 @@ components:
       - id
       - name
       title: LoadoutComponentRef
+    LoadoutContract:
+      type: object
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+      additionalProperties: false
+      required:
+      - slug
+      - name
+      title: LoadoutContract
+    LoadoutCreateInput:
+      type: object
+      properties:
+        modelId:
+          type: string
+          format: uuid
+          description: The ship model the loadout is for
+        name:
+          type:
+          - string
+          - 'null'
+        kind:
+          "$ref": "#/components/schemas/VehicleLoadoutKindEnum"
+        url:
+          type:
+          - string
+          - 'null'
+        public:
+          type: boolean
+        items:
+          type: array
+          items:
+            "$ref": "#/components/schemas/VehicleLoadoutItemInput"
+        powerPresets:
+          type: array
+          items:
+            "$ref": "#/components/schemas/PowerPreset"
+          maxItems: 5
+          description: Replaces every saved preset
+      required:
+      - modelId
+      additionalProperties: false
+      title: LoadoutCreateInput
     LoadoutDockedVehicle:
       type: object
       properties:
@@ -51808,7 +53231,9 @@ components:
       - mining
       - refining
       - salvage
+      - cleaning
       - construction
+      - fabrication
       - science
       - data
       - medical
@@ -51848,7 +53273,9 @@ components:
       - MINING
       - REFINING
       - SALVAGE
+      - CLEANING
       - CONSTRUCTION
+      - FABRICATION
       - SCIENCE
       - DATA
       - MEDICAL
@@ -51881,6 +53308,10 @@ components:
           type: string
         health:
           type: number
+        detachRatio:
+          type: number
+          description: The share of its health in damage at which the part detaches,
+            as the game files state it. Absent for a part they give none.
         category:
           "$ref": "#/components/schemas/ModelHullPartCategoryEnum"
       required:
@@ -51904,6 +53335,25 @@ components:
       - SUBPART
       - COSMETIC
       title: ModelHullPartCategoryEnum
+    ModelInsurance:
+      type: object
+      description: What an insurance claim on the ship takes
+      properties:
+        claimMinutes:
+          type: number
+          description: Minutes until a claimed ship is delivered
+        expeditedClaimMinutes:
+          type: number
+          description: Minutes left to wait when the claim is expedited
+        expediteFee:
+          type: number
+          description: What expediting costs, in aUEC
+      additionalProperties: false
+      required:
+      - claimMinutes
+      - expeditedClaimMinutes
+      - expediteFee
+      title: ModelInsurance
     ModelLinks:
       type: object
       properties:
@@ -52595,6 +54045,10 @@ components:
           type: array
           items:
             "$ref": "#/components/schemas/ModelHullDoor"
+        insurance:
+          "$ref": "#/components/schemas/ModelInsurance"
+        penetrationMultipliers:
+          "$ref": "#/components/schemas/ModelPenetrationMultipliers"
         quantumFuelTankSize:
           type: number
         weaponPoolSize:
@@ -53219,8 +54673,6 @@ components:
     ModelPaintMedia:
       type: object
       properties:
-        angledView:
-          "$ref": "#/components/schemas/MediaFile"
         fleetchartImage:
           type: string
         holoTexture:
@@ -53247,11 +54699,103 @@ components:
           type:
           - string
           - 'null'
-        portView:
-          "$ref": "#/components/schemas/MediaFile"
         storeImage:
           "$ref": "#/components/schemas/MediaFile"
+        angledView:
+          "$ref": "#/components/schemas/MediaFile"
+        angledViewColored:
+          "$ref": "#/components/schemas/MediaFile"
+        extendedAngledView:
+          "$ref": "#/components/schemas/MediaFile"
+        extendedAngledViewColored:
+          "$ref": "#/components/schemas/MediaFile"
+        landedAngledView:
+          "$ref": "#/components/schemas/MediaFile"
+        landedAngledViewColored:
+          "$ref": "#/components/schemas/MediaFile"
+        angledRearView:
+          "$ref": "#/components/schemas/MediaFile"
+        angledRearViewColored:
+          "$ref": "#/components/schemas/MediaFile"
+        extendedAngledRearView:
+          "$ref": "#/components/schemas/MediaFile"
+        extendedAngledRearViewColored:
+          "$ref": "#/components/schemas/MediaFile"
+        landedAngledRearView:
+          "$ref": "#/components/schemas/MediaFile"
+        landedAngledRearViewColored:
+          "$ref": "#/components/schemas/MediaFile"
+        bottomView:
+          "$ref": "#/components/schemas/MediaFile"
+        bottomViewColored:
+          "$ref": "#/components/schemas/MediaFile"
+        extendedBottomView:
+          "$ref": "#/components/schemas/MediaFile"
+        extendedBottomViewColored:
+          "$ref": "#/components/schemas/MediaFile"
+        landedBottomView:
+          "$ref": "#/components/schemas/MediaFile"
+        landedBottomViewColored:
+          "$ref": "#/components/schemas/MediaFile"
+        frontView:
+          "$ref": "#/components/schemas/MediaFile"
+        frontViewColored:
+          "$ref": "#/components/schemas/MediaFile"
+        extendedFrontView:
+          "$ref": "#/components/schemas/MediaFile"
+        extendedFrontViewColored:
+          "$ref": "#/components/schemas/MediaFile"
+        landedFrontView:
+          "$ref": "#/components/schemas/MediaFile"
+        landedFrontViewColored:
+          "$ref": "#/components/schemas/MediaFile"
+        portView:
+          "$ref": "#/components/schemas/MediaFile"
+        portViewColored:
+          "$ref": "#/components/schemas/MediaFile"
+        extendedPortView:
+          "$ref": "#/components/schemas/MediaFile"
+        extendedPortViewColored:
+          "$ref": "#/components/schemas/MediaFile"
+        landedPortView:
+          "$ref": "#/components/schemas/MediaFile"
+        landedPortViewColored:
+          "$ref": "#/components/schemas/MediaFile"
+        rearView:
+          "$ref": "#/components/schemas/MediaFile"
+        rearViewColored:
+          "$ref": "#/components/schemas/MediaFile"
+        extendedRearView:
+          "$ref": "#/components/schemas/MediaFile"
+        extendedRearViewColored:
+          "$ref": "#/components/schemas/MediaFile"
+        landedRearView:
+          "$ref": "#/components/schemas/MediaFile"
+        landedRearViewColored:
+          "$ref": "#/components/schemas/MediaFile"
+        starboardView:
+          "$ref": "#/components/schemas/MediaFile"
+        starboardViewColored:
+          "$ref": "#/components/schemas/MediaFile"
+        extendedStarboardView:
+          "$ref": "#/components/schemas/MediaFile"
+        extendedStarboardViewColored:
+          "$ref": "#/components/schemas/MediaFile"
+        landedStarboardView:
+          "$ref": "#/components/schemas/MediaFile"
+        landedStarboardViewColored:
+          "$ref": "#/components/schemas/MediaFile"
         topView:
+          "$ref": "#/components/schemas/MediaFile"
+        topViewColored:
+          "$ref": "#/components/schemas/MediaFile"
+        extendedTopView:
+          "$ref": "#/components/schemas/MediaFile"
+        extendedTopViewColored:
+          "$ref": "#/components/schemas/MediaFile"
+        landedTopView:
+          "$ref": "#/components/schemas/MediaFile"
+        landedTopViewColored:
           "$ref": "#/components/schemas/MediaFile"
       additionalProperties: false
       title: ModelPaintMedia
@@ -53287,6 +54831,20 @@ components:
       items:
         "$ref": "#/components/schemas/ModelPaint"
       title: ModelPaintsList
+    ModelPenetrationMultipliers:
+      type: object
+      description: The ship's multipliers on the damage a penetrating shot does to
+        its fuses and components
+      properties:
+        fuse:
+          type: number
+        component:
+          type: number
+      additionalProperties: false
+      required:
+      - fuse
+      - component
+      title: ModelPenetrationMultipliers
     ModelPosition:
       type: object
       properties:
@@ -58767,6 +60325,231 @@ components:
       - sorting
       additionalProperties: false
       title: SortInput
+    Squad:
+      type: object
+      properties:
+        code:
+          type: string
+          pattern: "^[2-9A-HJKMNP-Z]{6}$"
+        createdById:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        createdAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        expiresAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        event:
+          anyOf:
+          - "$ref": "#/components/schemas/SquadEventRef"
+          - type: 'null'
+          description: The fleet event this squad was opened for
+        members:
+          type: array
+          items:
+            "$ref": "#/components/schemas/SquadMember"
+      additionalProperties: false
+      required:
+      - code
+      - members
+      title: Squad
+    SquadEvent:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        occurrenceDate:
+          type: string
+          format: date
+          description: Set on a recurring event
+        title:
+          type: string
+        fleet:
+          "$ref": "#/components/schemas/FleetRef"
+        opensAt:
+          type: string
+          format: date-time
+          description: From when the event's squad can be joined
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+          description: A default length after the start for an event without an end
+        left:
+          type: boolean
+          description: The user left this event's squad, so nothing should join it
+            for them
+      additionalProperties: false
+      required:
+      - id
+      - title
+      - fleet
+      - opensAt
+      - startsAt
+      - endsAt
+      - left
+      title: SquadEvent
+    SquadEventRef:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        occurrenceDate:
+          type: string
+          format: date
+        title:
+          type: string
+        endsAt:
+          type: string
+          format: date-time
+      additionalProperties: false
+      required:
+      - id
+      - title
+      - endsAt
+      title: SquadEventRef
+    SquadEventsList:
+      type: array
+      items:
+        "$ref": "#/components/schemas/SquadEvent"
+      title: SquadEventsList
+    SquadMember:
+      type: object
+      properties:
+        user:
+          "$ref": "#/components/schemas/UserRefWithAvatar"
+        status:
+          anyOf:
+          - "$ref": "#/components/schemas/SquadMemberStatus"
+          - type: 'null'
+          description: Null once the member has sent nothing for a while
+        at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+      additionalProperties: false
+      required:
+      - user
+      - status
+      - at
+      title: SquadMember
+    SquadMemberStatus:
+      type: object
+      properties:
+        condition:
+          type: string
+          enum:
+          - ok
+          - downed
+          - dead
+          - unknown
+        since:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: When the member went down or died; null while ok
+        health:
+          anyOf:
+          - type: object
+            properties:
+              current:
+                type: number
+                minimum: 0
+              max:
+                type: number
+                minimum: 0
+            additionalProperties: false
+            required:
+            - current
+            - max
+          - type: 'null'
+        oxygen:
+          anyOf:
+          - type: object
+            properties:
+              current:
+                type: number
+                minimum: 0
+              max:
+                type: number
+                minimum: 0
+            additionalProperties: false
+            required:
+            - current
+            - max
+          - type: 'null'
+        heartRate:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+        breathable:
+          type:
+          - boolean
+          - 'null'
+        ship:
+          anyOf:
+          - type: object
+            properties:
+              className:
+                type: string
+                description: The game's class name, matching a model's scKey
+              hull:
+                type:
+                - number
+                - 'null'
+                minimum: 0
+                maximum: 1
+              shields:
+                type:
+                - number
+                - 'null'
+                minimum: 0
+                maximum: 1
+              underFire:
+                type:
+                - boolean
+                - 'null'
+                description: Whether the ship was hit within the last few seconds;
+                  null when the sender cannot tell
+            additionalProperties: false
+            required:
+            - className
+          - type: 'null'
+          description: Null on foot
+        location:
+          anyOf:
+          - type: object
+            properties:
+              id:
+                type: string
+              displayName:
+                type:
+                - string
+                - 'null'
+            additionalProperties: false
+            required:
+            - id
+          - type: 'null'
+          description: The deepest entry of the game's location hierarchy, sent only
+            when the member shares it
+      additionalProperties: false
+      required:
+      - condition
+      title: SquadMemberStatus
     StandardError:
       type: object
       properties:
@@ -60564,12 +62347,21 @@ components:
           format: uuid
         name:
           type: string
+        modelId:
+          type: string
+          format: uuid
         active:
           type: boolean
+          description: Whether the ship it was read through flies it; read on its
+            own, whether any of the owner's ships does
         public:
           type: boolean
         kind:
           "$ref": "#/components/schemas/VehicleLoadoutKindEnum"
+        system:
+          type: boolean
+          description: A fitting the game ships on the model. Nobody owns it, and
+            nobody can change it
         url:
           type: string
         urlSource:
@@ -60582,6 +62374,12 @@ components:
           type: array
           items:
             "$ref": "#/components/schemas/PowerPreset"
+        contracts:
+          type: array
+          items:
+            "$ref": "#/components/schemas/LoadoutContract"
+          description: The contracts that reward a system loadout. Only given where
+            the loadouts the game ships on a model are listed
         createdAt:
           type: string
           format: date-time
@@ -60591,9 +62389,11 @@ components:
       additionalProperties: false
       required:
       - id
+      - modelId
       - active
       - public
       - kind
+      - system
       - items
       - powerPresets
       - createdAt
@@ -60745,12 +62545,21 @@ components:
           format: uuid
         name:
           type: string
+        modelId:
+          type: string
+          format: uuid
         active:
           type: boolean
+          description: Whether the ship it was read through flies it; read on its
+            own, whether any of the owner's ships does
         public:
           type: boolean
         kind:
           "$ref": "#/components/schemas/VehicleLoadoutKindEnum"
+        system:
+          type: boolean
+          description: A fitting the game ships on the model. Nobody owns it, and
+            nobody can change it
         url:
           type: string
         urlSource:
@@ -60773,9 +62582,11 @@ components:
       required:
       - id
       - name
+      - modelId
       - active
       - public
       - kind
+      - system
       - items
       - powerPresets
       - createdAt
@@ -61583,6 +63394,8 @@ components:
             game:write: Write game sessions and ship locations
             game:wallet: Read aUEC balance from the game
             game:contract: Read tracked contract from the game
+            game:live: Share your live in-game status with squads you join and with
+              the squads of fleet events you are confirmed for
             openid: Authenticate your account
     OpenId:
       type: openIdConnect

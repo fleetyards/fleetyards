@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { QueryClient } from "@tanstack/vue-query";
 import {
   type Import,
+  type ModelExtended,
+  type Models,
   ImportStatusEnum,
   ImportTypeEnum,
   getModelQueryKey,
@@ -23,8 +25,12 @@ const anImport = (type: ImportTypeEnum, status: ImportStatusEnum) =>
 const seeded = () => {
   const queryClient = new QueryClient();
 
-  queryClient.setQueryData(getModelQueryKey(MODEL_ID), { id: MODEL_ID });
-  queryClient.setQueryData(getModelsQueryKey({ page: "1" }), { items: [] });
+  queryClient.setQueryData(getModelQueryKey(MODEL_ID), {
+    id: MODEL_ID,
+  } as ModelExtended);
+  queryClient.setQueryData(getModelsQueryKey({ page: "1" }), {
+    items: [],
+  } as unknown as Models);
 
   const isStale = (key: readonly unknown[]) =>
     queryClient.getQueryState(key)?.isInvalidated;

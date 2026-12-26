@@ -28,6 +28,10 @@ class Api::V1::FleetsCalendarSubscriptionRotateTest < ActionDispatch::Integratio
       response(401, "unauthorized") do
         schema ::Shared::V1::Schemas::StandardError
       end
+
+      response(403, "forbidden") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
     end
   end
 
@@ -57,8 +61,8 @@ class Api::V1::FleetsCalendarSubscriptionRotateTest < ActionDispatch::Integratio
       headers: oauth_headers_for(@admin, scopes: ["fleet", "fleet:write"])
   end
 
-  test "POST /fleets/:slug/calendar/subscription/rotate returns 401 for OAuth token with wrong scope" do
-    assert_api_response :post, 401,
+  test "POST /fleets/:slug/calendar/subscription/rotate returns 403 for OAuth token with wrong scope" do
+    assert_api_response :post, 403,
       path_params: {fleetSlug: @fleet.slug},
       headers: oauth_headers_for(@admin, scopes: ["public"])
   end

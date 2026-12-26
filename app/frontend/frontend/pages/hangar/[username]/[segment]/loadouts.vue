@@ -5,7 +5,10 @@ export default {
 </script>
 
 <script lang="ts" setup>
+import LoadoutContracts from "@/frontend/components/Loadout/Contracts/index.vue";
 import Btn from "@/shared/components/base/Btn/index.vue";
+import BtnDropdown from "@/shared/components/base/BtnDropdown/index.vue";
+import BtnGroup from "@/shared/components/base/BtnGroup/index.vue";
 import FormInput from "@/shared/components/base/FormInput/index.vue";
 import Pill from "@/shared/components/base/Pill/index.vue";
 import InlineEditableList from "@/shared/components/InlineEditableList/index.vue";
@@ -14,6 +17,11 @@ import VehicleTabLayout from "@/frontend/components/Vehicles/TabLayout/index.vue
 import { useI18n } from "@/shared/composables/useI18n";
 import { useVehicleModals } from "@/frontend/composables/useVehicleModals";
 import { useVehicleRoute } from "@/frontend/composables/useVehicleRoute";
+import {
+  type SystemLoadout,
+  useSystemLoadouts,
+} from "@/frontend/composables/useSystemLoadouts";
+import { compareLoadoutsRoute } from "@/frontend/utils/compareShip";
 import { useLoadoutEditor } from "@/frontend/composables/useLoadoutEditor";
 import { useAppNotifications } from "@/shared/composables/useAppNotifications";
 import { firstErrorMessageFrom } from "@/shared/utils/ApiErrors";
@@ -27,10 +35,12 @@ import {
   useUpdateVehicleLoadout,
   useDestroyVehicleLoadout,
   useActivateVehicleLoadout,
+  useDeactivateVehicleLoadout,
   getVehicleLoadoutsQueryKey,
   VehicleLoadoutKindEnum,
   ModelProductionStatusEnum,
 } from "@/services/fyApi";
+import type { RouteLocationRaw } from "vue-router";
 import { useQueryClient } from "@tanstack/vue-query";
 import { PillVariantsEnum } from "@/shared/components/base/Pill/types";
 
@@ -54,6 +64,11 @@ const flightReady = computed(
 );
 
 const loadoutItems = computed(() => (loadouts.value as VehicleLoadout[]) || []);
+
+const { systemLoadouts } = useSystemLoadouts(
+  () => props.vehicle.model,
+  () => props.vehicle,
+);
 
 const editableList = ref<{
   editingId: string | null;
@@ -144,12 +159,15 @@ const kindOf = (record: VehicleLoadout) => {
     : "link";
 };
 
-const loadoutPage = (record: VehicleLoadout) =>
+const loadoutPage = (record: SystemLoadout) =>
   vehicleRoute("hangar-vehicle-loadout", props.vehicle, {
     loadout: record.id,
   });
 
-const viewFitting = (record: VehicleLoadout) => {
+const compareRoute = (record: SystemLoadout) =>
+  compareLoadoutsRoute(props.vehicle.model?.slug ?? "", [record.id]);
+
+const viewFitting = (record: SystemLoadout) => {
   openLoadoutView(props.vehicle, { editable: true, loadout: record });
 };
 
@@ -176,10 +194,37 @@ const updateCachedLoadouts = (
     (list) => list?.map(change),
   );
 
-// One switch-on at a time, so the loadout left active is the last one clicked.
-const activating = activateMutation.isPending;
+const deactivateMutation = useDeactivateVehicleLoadout({
+  mutation: { onSettled: invalidateLoadouts },
+});
 
-const onActivate = async (record: VehicleLoadout) => {
+// One switch at a time, so the loadout left active is the last one clicked.
+const activating = computed(
+  () => activateMutation.isPending.value || deactivateMutation.isPending.value,
+);
+
+// Nobody can delete a system loadout, so this is the way back to the stock
+// parts.
+const onBackToStock = async (record: SystemLoadout) => {
+  if (activating.value) return;
+
+  await deactivateMutation.mutateAsync({
+    vehicleId: props.vehicle.id,
+    id: record.id,
+  });
+};
+
+// A system loadout stays as the game ships it: changing it starts a loadout of
+// the player's own from its parts.
+const customize = (record: SystemLoadout) => {
+  openLoadoutModal(props.vehicle, {
+    editable: true,
+    basedOn: record,
+    tab: VehicleLoadoutTabsEnum.MODULES,
+  });
+};
+
+const onActivate = async (record: SystemLoadout) => {
   if (activating.value) return;
 
   await activateMutation.mutateAsync({
@@ -191,6 +236,58 @@ const onActivate = async (record: VehicleLoadout) => {
     active: loadout.id === record.id,
   }));
 };
+
+type RowAction = {
+  key: string;
+  label: string;
+  icon: string;
+  disabled: boolean;
+  to?: RouteLocationRaw;
+  run?: () => unknown;
+};
+
+const systemActions = (record: SystemLoadout): RowAction[] => [
+  {
+    key: "view-fitting",
+    label: t("actions.vehicleLoadout.viewLoadout"),
+    icon: "fa-duotone fa-up-right-and-down-left-from-center",
+    disabled: false,
+    run: () => viewFitting(record),
+  },
+  {
+    key: "compare",
+    label: t("actions.compare.toStock"),
+    icon: "fa-duotone fa-code-compare",
+    disabled: false,
+    to: compareRoute(record),
+  },
+  record.active
+    ? {
+        key: "back-to-stock",
+        label: t("actions.vehicleLoadout.backToStock"),
+        icon: "fa-duotone fa-rotate-left",
+        disabled: activating.value,
+        run: () => onBackToStock(record),
+      }
+    : {
+        key: "activate",
+        label: t("labels.loadout.activate"),
+        icon: "fa-duotone fa-circle-check",
+        disabled: activating.value,
+        run: () => onActivate(record),
+      },
+  ...(fittingEditable.value
+    ? [
+        {
+          key: "customize",
+          label: t("actions.vehicleLoadout.customize"),
+          icon: "fa-duotone fa-pencil",
+          disabled: false,
+          run: () => customize(record),
+        },
+      ]
+    : []),
+];
 
 // Visibility is set in the editor; where the editor is not available it is
 // switched here, or a loadout made public could not be hidden again.
@@ -318,6 +415,21 @@ const onToggleVisibility = async (record: VehicleLoadout) => {
             t("actions.vehicleLoadout.viewLoadout")
           }}</span>
         </Btn>
+        <!-- The parts of a build on another site are not known here. -->
+        <Btn
+          v-tooltip="t('actions.compare.toStock')"
+          :aria-label="t('actions.compare.toStock')"
+          :disabled="item.kind !== VehicleLoadoutKindEnum.FLEETYARDS"
+          :to="
+            item.kind === VehicleLoadoutKindEnum.FLEETYARDS
+              ? compareRoute(item)
+              : undefined
+          "
+          :data-test="`loadout-compare-${item.id}`"
+        >
+          <i class="fa-duotone fa-code-compare" />
+          <span v-if="mobile">{{ t("actions.compare.toStock") }}</span>
+        </Btn>
         <Btn
           v-tooltip="
             item.active
@@ -406,6 +518,63 @@ const onToggleVisibility = async (record: VehicleLoadout) => {
       </template>
     </InlineEditableList>
 
+    <section
+      v-if="systemLoadouts.length"
+      class="loadouts-page__system"
+      data-test="loadouts-system"
+    >
+      <h2 class="loadouts-page__system-title">
+        {{ t("labels.loadout.system") }}
+      </h2>
+      <InlineEditableList
+        empty-name="loadouts"
+        :items="systemLoadouts"
+        hide-edit
+        hide-destroy
+      >
+        <template #display="{ item }">
+          <div class="loadouts-page__item-display">
+            <router-link
+              :to="loadoutPage(item)"
+              class="loadouts-page__item-name"
+              :data-test="`loadout-page-${item.id}`"
+            >
+              {{ item.name }}
+            </router-link>
+            <div class="loadouts-page__item-badges">
+              <Pill
+                v-if="item.active"
+                :variant="PillVariantsEnum.SUCCESS"
+                uppercase
+                :data-test="`loadout-active-${item.id}`"
+              >
+                {{ t("labels.loadout.active") }}
+              </Pill>
+            </div>
+            <LoadoutContracts :loadout="item" />
+          </div>
+        </template>
+
+        <template #actions="{ item, mobile }">
+          <component :is="mobile ? BtnDropdown : BtnGroup">
+            <Btn
+              v-for="action in systemActions(item)"
+              :key="action.key"
+              v-tooltip="action.label"
+              :aria-label="action.label"
+              :disabled="action.disabled"
+              :to="action.to"
+              :data-test="`loadout-${action.key}-${item.id}`"
+              @click="action.run?.()"
+            >
+              <i :class="action.icon" />
+              <span v-if="mobile">{{ action.label }}</span>
+            </Btn>
+          </component>
+        </template>
+      </InlineEditableList>
+    </section>
+
     <template #side>
       <span
         v-tooltip="
@@ -424,6 +593,17 @@ const onToggleVisibility = async (record: VehicleLoadout) => {
           {{ t("actions.vehicleLoadout.newLoadout") }}
         </Btn>
       </span>
+      <p
+        v-if="vehicle.model"
+        class="loadouts-page__shared-hint"
+        data-test="loadouts-shared-hint"
+      >
+        {{
+          t("labels.vehicleLoadout.sharedByModel", {
+            model: vehicle.model.name,
+          })
+        }}
+      </p>
     </template>
   </VehicleTabLayout>
 </template>
@@ -443,8 +623,24 @@ const onToggleVisibility = async (record: VehicleLoadout) => {
     display: block;
   }
 
+  &__system {
+    margin-top: 28px;
+  }
+
+  &__system-title {
+    margin: 0 0 12px;
+    font-size: 1rem;
+  }
+
+  &__shared-hint {
+    margin: 12px 0 0;
+    color: var(--color-text-dim);
+    font-size: 0.85rem;
+  }
+
   &__item-display {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 10px;
     flex: 1;

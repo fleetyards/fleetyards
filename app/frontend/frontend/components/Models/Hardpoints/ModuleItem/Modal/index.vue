@@ -110,6 +110,7 @@ const clearModule = () => {
         :key="mod.id"
         :name="mod.name"
         :image="mod.media.storeImage?.smallUrl"
+        :render="mod.angledView?.smallUrl"
         :contents="summary(mod)"
         :badges="badges(mod)"
         :selected="isSelected(mod)"

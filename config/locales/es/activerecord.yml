@@ -595,6 +595,9 @@ es:
               not_its_destination: "no entrega en este inventario"
             holder_id:
               not_a_member: debe ser un miembro aceptado de esta flota
+        fleet_event:
+          not_a_discord_id: "debe ser el ID numérico que Discord copia con «Copiar ID», no un nombre"
+          everyone_role: "es @everyone, que tienen todos los miembros del servidor"
         fleet_notification_setting:
           not_a_discord_id: "debe ser el ID numérico que Discord copia con «Copiar ID», no un nombre"
           everyone_role: "es @everyone, que tienen todos los miembros del servidor"
@@ -748,6 +751,9 @@ es:
               taken: ya presente o tiene una invitación pendiente
         vehicle:
           serial_format: "debe tener el formato del registro que muestra el juego, por ejemplo L8-4261-HA"
+          attributes:
+            active_loadout:
+              not_this_ship: "debe ser tu configuración para el modelo de esta nave"
         user:
           route_name: "es el nombre de una página de Fleetyards y no puede ser un nombre de usuario"
           attributes:

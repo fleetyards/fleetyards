@@ -15,6 +15,7 @@ json.suggested_name entry.suggested_name
 json.comparison entry.comparison
 json.decision entry.decision
 json.decided_at entry.decided_at
+json.loadout_name entry.loadout_name
 
 json.first_seen_version entry.first_seen_version
 json.last_seen_version entry.last_seen_version

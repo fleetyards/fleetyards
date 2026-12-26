@@ -3432,7 +3432,7 @@ model_argo_mpuv_tractor:
   crew: 1
   model_paints_count: 0
   module_hardpoints_count: 0
-  name: MPUV Tractor
+  name: MPUV
   notified: false
   on_sale: false
   player_ownable: true
@@ -3451,17 +3451,17 @@ model_argo_mpuv_tractor:
   rsi_length: '9.0'
   rsi_mass: '12187.0'
   rsi_crew: 1
-  rsi_name: MPUV Tractor
+  rsi_name: MPUV
   rsi_pledge_slug: fe37o4euqlv9k
   rsi_pledge_value: 4000
   rsi_scm_speed: '115.0'
   rsi_size: snub
-  rsi_slug: mpuv-tractor
-  rsi_store_url: "/pledge/ships/argo/MPUV-Tractor"
+  rsi_slug: mpuv
+  rsi_store_url: "/pledge/ships/argo/MPUV"
   scm_speed: '115.0'
   size: snub
-  slug: argo-mpuv-tractor
-  store_url: "/pledge/ships/argo/MPUV-Tractor"
+  slug: argo-mpuv
+  store_url: "/pledge/ships/argo/MPUV"
   upgrade_kits_count: 0
   videos_count: 0
   manufacturer: mfr_argo

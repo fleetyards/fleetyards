@@ -7,12 +7,30 @@
         "blueprint": "Progetto",
         "scale": "%{distance} · tutte le viste in scala",
         "buyFor": "Acquista per: %{price}",
+        "loadouts": "Configurazioni",
         "figures": "Dati principali",
         "views": {
           "top": "Dall'alto",
           "side": "Laterale",
           "front": "Frontale",
           "rear": "Posteriore"
+        }
+      },
+      "overlay": {
+        "otherDownloads": "Altri download:",
+        "features": {
+          "sync": "I tuoi voli nel tuo hangar",
+          "squads": "La tua squadra, in diretta",
+          "vitals": "HUD dei parametri vitali",
+          "search": "Cerca e confronta"
+        },
+        "notes": {
+          "window": "Modalità finestra",
+          "telemetry": "Dati in tempo reale",
+          "privacy": "I tuoi dati",
+          "unsigned": "Avviso di Windows",
+          "linux": "Primo avvio su Linux",
+          "updates": "Aggiornamenti"
         }
       },
       "enlist": {
@@ -368,6 +386,7 @@
             "items": "Oggetti",
             "models": "Navi",
             "model_modules": "Moduli nave",
+            "system_loadouts": "Equipaggiamenti di sistema",
             "commodities": "Merci",
             "equipment": "Equipaggiamento",
             "blueprints": "Progetti",
@@ -769,6 +788,8 @@
       "selectFleet": "Seleziona una flotta",
       "findFleet": "Digita per trovare una flotta",
       "compare": {
+        "stockLoadout": "Equipaggiamento di serie",
+        "loadoutOf": "%{ship}: %{loadout}",
         "removeModel": "Rimuovi Nave",
         "addModel": {
           "nullablePrompt": "Aggiungi una Nave"
@@ -922,6 +943,16 @@
           "roleMappingHint": "Fleetyards assegna questi ruoli ai membri nel server e li toglie quando cambiano grado o lasciano la flotta. Aggiunge o toglie solo i ruoli scelti qui.",
           "memberRole": "Ruolo membro",
           "memberRoleHint": "Ogni membro della flotta riceve questo ruolo, qualunque sia il suo grado.",
+          "pings": "Ping",
+          "pingsHint": "Il bot menziona questi ruoli nei suoi annunci, così i loro membri ricevono una notifica. Ogni evento può scegliere un altro ruolo o non pingare nessuno. I ping partono solo dove pubblica il bot stesso, mai tramite il webhook.",
+          "publishPingRole": "Ruolo per i nuovi eventi",
+          "publishPingRoleHint": "Pingato quando un evento viene pubblicato.",
+          "reminderPingRole": "Ruolo per l’inizio",
+          "reminderPingRoleHint": "Pingato con il promemoria poco prima dell’inizio di un evento.",
+          "pingCodes": {
+            "unknown_role": "Un ruolo scelto per i ping non esiste più su Discord: %{names}.",
+            "not_mentionable": "Menzionare %{names} non notifica nessuno: il ruolo non è menzionabile e il bot non può menzionare tutti i ruoli. Consenti a chiunque di menzionare il ruolo, oppure dai al ruolo del bot «Menziona @everyone, @here e tutti i ruoli»."
+          },
           "rolesCodes": {
             "missing_manage_roles": "Il bot non può gestire i ruoli in questo server. Usa il link di installazione per autorizzarlo di nuovo.",
             "unknown_role": "Un ruolo scelto qui non esiste più su Discord: %{names}.",
@@ -1461,10 +1492,13 @@
       },
       "source": "Fonte",
       "loadout": {
+        "rewardOf": "Ricompensa del contratto",
         "marker": "Equipaggiamento «%{name}»",
         "fleetyards": "Configurazione Fleetyards",
         "namePlaceholder": "Nome configurazione...",
         "urlPlaceholder": "Incolla l'URL della configurazione di erkul.games o spviewer.eu...",
+        "system": "Forniti dal gioco",
+        "deactivateHint": "Clicca per tornare ai componenti di serie",
         "activateHint": "Clicca per renderlo il loadout attivo",
         "activeHint": "Questo è il loadout attivo",
         "kinds": {
@@ -2023,6 +2057,9 @@
         "size": "Dimensione"
       },
       "hull": {
+        "breaksOff": "Si stacca una volta distrutta",
+        "breaksOffAt": "Si stacca al %{percent}% di danno",
+        "breaksOffNote": "Queste parti si staccano dalla nave quando hanno subito abbastanza danni.",
         "category": {
           "vital": "Vitali",
           "secondary": "Secondarie",
@@ -2030,11 +2067,17 @@
           "subpart": "Sottoparti",
           "cosmetic": "Estetiche"
         },
+        "componentDamage": "Danni ai componenti",
+        "componentPenetration": "Penetrazione sui componenti",
         "composition": "Composizione dello scafo",
         "door": "Porta",
         "doors": "Porte",
         "doorsNote": "Le porte interne distruttibili sono un'area a sé — hanno una salute propria e non fanno parte degli HP dello scafo.",
         "doorsSub": "%{count} distruttibili",
+        "fuseDamage": "Danni ai fusibili",
+        "fusePenetration": "Penetrazione sui fusibili",
+        "fuseSlots": "Alloggiamenti fusibili",
+        "fuseSlotsValue": "%{slots} (relè: %{relays})",
         "hullHp": "HP scafo",
         "hullHpSub": "totale su tutte le parti",
         "integrity": "Integrità dello scafo",
@@ -2043,9 +2086,18 @@
         "partsNote": "Le parti sono ordinate per salute; le parti estetiche (porte, scale, portelli) non hanno una salute propria. I file di gioco non espongono alcun legame padre/figlio, quindi questo è un elenco piatto e non un albero strutturale.",
         "partsSub": "su %{count} categorie",
         "partsTree": "Parti · damageMax",
+        "penetratingShots": "Colpi penetranti",
         "showParts": "Mostra le parti dello scafo",
         "title": "Scafo",
         "totalHp": "HP scafo totali"
+      },
+      "insurance": {
+        "claimTime": "Tempo di attesa",
+        "expediteFee": "Costo accelerazione",
+        "expeditedTime": "Accelerato",
+        "time": "%{minutes}:%{seconds} min",
+        "timeWithHours": "%{hours} h %{minutes} min",
+        "title": "Assicurazione"
       },
       "manufacturer": {
         "shortName": "Nome breve",
@@ -2245,7 +2297,8 @@
         "productionNote": "Nota di produzione",
         "copyHint": "Seleziona la nave di destinazione su cui copiare questa verniciatura. I dati della verniciatura non vengono modificati durante la copia.",
         "bulkCopyHint": "Seleziona la nave di destinazione su cui copiare queste %{count} verniciature. I dati delle verniciature non vengono modificati durante la copia.",
-        "copySameModel": "La nave di destinazione deve essere diversa da quella di origine."
+        "copySameModel": "La nave di destinazione deve essere diversa da quella di origine.",
+        "views": "Viste"
       },
       "component": {
         "temperature": {
@@ -2542,7 +2595,10 @@
           "deflectPhysical": "Defl. fisico",
           "deflectEnergy": "Defl. energia",
           "selfPhysical": "Autores. fis.",
-          "selfEnergy": "Autores. energia"
+          "selfEnergy": "Autores. energia",
+          "signatureEm": "Firma EM",
+          "signatureIr": "Firma IR",
+          "signatureCs": "Sezione trasversale"
         },
         "fuelIntakes": {
           "pushRate": "Portata di spinta",
@@ -2934,6 +2990,9 @@
           "sellPriceGt": "Prezzo di vendita >=",
           "sellPriceLt": "Prezzo di vendita <=",
           "storeImageBlank": "Senza immagine negozio?",
+          "build": "Build",
+          "currentBuild": "Build attuale",
+          "allBuilds": "Tutte le build",
           "description": "Descrizione",
           "manufacturer": "Produttore",
           "category": "Categoria",
@@ -4557,6 +4616,18 @@
             "missing": "non ancora iscritto"
           },
           "taskForceOwnersAttend": "I proprietari delle navi delle Task Force devono partecipare",
+          "discordPingsHeading": "Ping di Discord",
+          "discordPingsHint": "Quale ruolo pinga il bot quando annuncia questo evento e quando sta per iniziare.",
+          "discordPublishPing": "Alla pubblicazione",
+          "discordPublishPingHint": "Un evento ricorrente viene annunciato una sola volta, per tutta la serie.",
+          "discordReminderPing": "All’inizio",
+          "discordReminderPingHint": "Inviato con il promemoria poco prima di ogni occorrenza.",
+          "discordPingRole": "Ruolo",
+          "discordPings": {
+            "fleet": "Predefinito della flotta",
+            "role": "Un altro ruolo",
+            "off": "Nessun ping"
+          },
           "taskForceOwnersAttendHint": "Una nave ha bisogno del proprietario online nel gioco per volare. Disattivalo quando i membri dell'org potranno pilotare le navi degli altri."
         },
         "contracts": {
@@ -4994,7 +5065,9 @@
         "deletesOn": "Eliminata il"
       },
       "unlistedModel": {
-        "linkHint": "Quale nave del catalogo è %{identifier}? Il suggerimento viene dall'export e può essere sbagliato."
+        "linkHint": "Quale nave del catalogo è %{identifier}? Il suggerimento viene dall'export e può essere sbagliato.",
+        "loadoutHint": "Di quale nave %{identifier} è un equipaggiamento, e come si chiama? Apparirà sulla nave quando le sue parti saranno caricate dai file di gioco live.",
+        "loadoutName": "Nome dell'equipaggiamento"
       },
       "slug": "Slug",
       "inventories": {
@@ -5440,6 +5513,10 @@
         "comingSoon": "Prossimamente",
         "ownedModules": "I tuoi moduli",
         "nothingFitted": "Niente montato",
+        "gameOnly": {
+          "title": "Solo il gioco può montare questi",
+          "kept": "La tua copia mantiene lì i componenti di serie della nave."
+        },
         "refused": {
           "title": "Non è più compatibile da un aggiornamento del gioco",
           "removedOnSave": "Salvando, questi vengono rimossi dal loadout.",
@@ -5467,6 +5544,7 @@
         "linkBuild": "Link a una build pianificata altrove",
         "stock": "Di serie",
         "notFlightReady": "Le configurazioni sono disponibili solo per le navi pronte al volo",
+        "sharedByModel": "Valida per ogni %{model} nel tuo hangar: ognuna sceglie la configurazione con cui vola.",
         "slots": {
           "default": "Slot modulo",
           "front": "Slot modulo anteriore",

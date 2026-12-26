@@ -31,6 +31,10 @@ class Api::V1::VehiclesCreateBulkTest < ActionDispatch::IntegrationTest
       response(401, "unauthorized") do
         schema ::Shared::V1::Schemas::StandardError
       end
+
+      response(403, "forbidden") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
     end
   end
 
@@ -112,10 +116,10 @@ class Api::V1::VehiclesCreateBulkTest < ActionDispatch::IntegrationTest
       body: {vehicles: [{modelId: model.id, wanted: true}]}
   end
 
-  test "POST /vehicles/bulk returns 401 for OAuth token without write scope" do
+  test "POST /vehicles/bulk returns 403 for OAuth token without write scope" do
     model = create(:model)
 
-    assert_api_response :post, 401,
+    assert_api_response :post, 403,
       headers: oauth_headers_for(@user, scopes: ["hangar:read"]),
       body: {vehicles: [{modelId: model.id, wanted: true}]}
   end

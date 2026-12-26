@@ -595,6 +595,9 @@ zh-TW:
               not_its_destination: "不交付到此庫存"
             holder_id:
               not_a_member: 必須是該艦隊的正式成員
+        fleet_event:
+          not_a_discord_id: "必須是 Discord 透過「複製 ID」複製的數字 ID，而非名稱"
+          everyone_role: "是 @everyone，伺服器的每位成員都擁有它"
         fleet_notification_setting:
           not_a_discord_id: "必須是 Discord 透過「複製 ID」複製的數字 ID，而非名稱"
           everyone_role: "是 @everyone，伺服器的每位成員都擁有它"
@@ -747,6 +750,9 @@ zh-TW:
               taken: 已存在或有待處理的邀請
         vehicle:
           serial_format: "必須符合遊戲中顯示的註冊編號格式，例如 L8-4261-HA"
+          attributes:
+            active_loadout:
+              not_this_ship: "必須是你為此艦船型號保存的配裝"
         user:
           route_name: "是 Fleetyards 上某個頁面的名稱，不能用作使用者名稱"
           attributes:

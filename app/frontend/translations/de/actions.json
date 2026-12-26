@@ -54,6 +54,15 @@
       "sortBy": "Sortieren nach",
       "back": "Zurück",
       "open": "Öffnen",
+      "overlay": {
+        "download": {
+          "windows": "Für Windows herunterladen",
+          "linux": "Für Linux herunterladen"
+        },
+        "source": "Quellcode",
+        "report": "Fehler melden",
+        "releases": "Alle Versionen"
+      },
       "enlist": {
         "signUp": "Bei RSI registrieren"
       },
@@ -236,6 +245,9 @@
         "patreon": "Patreon"
       },
       "compare": {
+        "addLoadout": "Weiteres Loadout hinzufügen",
+        "loadouts": "Loadouts vergleichen",
+        "toStock": "Mit Standard vergleichen",
         "ships": "Vergleichen",
         "item": "Vergleichen"
       },
@@ -603,6 +615,8 @@
         "noManufacturer": "Zu diesem Identifier lässt sich kein Hersteller auflösen",
         "alreadyExists": "%{name} ist bereits im Katalog",
         "link": "Schon im Katalog",
+        "loadout": "Loadout von…",
+        "markAsLoadout": "Loadout speichern",
         "markAsPaintSelected": "Auswahl als Lackierungen markieren",
         "ignoreSelected": "Auswahl ignorieren"
       },
@@ -687,6 +701,8 @@
         "removeModule": "Modul entfernen",
         "editLoadout": "Loadout bearbeiten",
         "newLoadout": "Neues Loadout",
+        "tryLoadout": "Loadout ausprobieren",
+        "signInToSave": "Zum Speichern anmelden",
         "saveLoadout": "Loadout speichern",
         "saveAsNewLoadout": "Als neues Loadout speichern",
         "openLoadoutPage": "Loadout-Seite öffnen",
@@ -694,6 +710,8 @@
         "makePrivate": "Privat machen",
         "linkInstead": "Stattdessen einen Build verlinken",
         "createOnFleetyards": "Loadout auf Fleetyards erstellen",
+        "customize": "Anpassen",
+        "backToStock": "Zurück zur Serienausstattung",
         "viewLoadout": "Loadout ansehen",
         "hideServicingAreas": "Servicebereiche ausblenden",
         "hideFigures": "Werte ausblenden",

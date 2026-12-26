@@ -1415,6 +1415,7 @@
         }
       },
       "vehicleLoadout": {
+        "savedForModel": "Unter deinen Loadouts für %{model} gespeichert.",
         "failure": "Das Loadout konnte nicht gespeichert werden."
       },
       "hangarPledgeItems": {

@@ -120,5 +120,21 @@ module Discord
 
       Sidekiq::Testing.inline! { ::Discord::EventReminder.new(event: @event).run }
     end
+
+    test "queues the event's own start role with the reminder" do
+      @setting.update!(discord_reminder_ping_role_id: "222222222222222222")
+      @event.update!(discord_reminder_ping: "role", discord_reminder_ping_role_id: "333333333333333333")
+      DeliverAnnouncementJob.expects(:perform_async).with(@fleet.id, "fleet", nil, anything, @event.id, false, nil, "333333333333333333")
+
+      ::Discord::EventReminder.new(event: @event).run
+    end
+
+    test "queues no role when the event pings nobody" do
+      @setting.update!(discord_reminder_ping_role_id: "222222222222222222")
+      @event.update!(discord_reminder_ping: "off")
+      DeliverAnnouncementJob.expects(:perform_async).with(@fleet.id, "fleet", nil, anything, @event.id, false, nil)
+
+      ::Discord::EventReminder.new(event: @event).run
+    end
   end
 end

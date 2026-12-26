@@ -64,9 +64,8 @@ json.image_uploaded vehicle.image.attached?
 json.picture_type vehicle.picture_type
 json.picture_id vehicle.picture_id
 
-active_loadout = vehicle.vehicle_loadouts.find(&:active?)
 json.active_loadout do
-  json.partial! "api/v1/vehicle_loadouts/base", vehicle_loadout: active_loadout if active_loadout.present?
+  json.partial! "api/v1/vehicle_loadouts/base", vehicle_loadout: vehicle.active_loadout, vehicle: vehicle if vehicle.active_loadout.present?
 end
 
 json.partial! "api/shared/dates", record: vehicle

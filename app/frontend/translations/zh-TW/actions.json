@@ -54,6 +54,15 @@
       "sortBy": "排序方式",
       "back": "返回",
       "open": "開啟",
+      "overlay": {
+        "download": {
+          "windows": "下載 Windows 版",
+          "linux": "下載 Linux 版"
+        },
+        "source": "原始碼",
+        "report": "回報問題",
+        "releases": "所有版本"
+      },
       "enlist": {
         "signUp": "在 RSI 註冊"
       },
@@ -236,6 +245,9 @@
         "patreon": "Patreon"
       },
       "compare": {
+        "addLoadout": "新增另一個裝配",
+        "loadouts": "比較裝配",
+        "toStock": "與原廠比較",
         "ships": "對比",
         "item": "比較"
       },
@@ -603,6 +615,8 @@
         "noManufacturer": "此識別碼無法解析出製造商",
         "alreadyExists": "%{name} 已在目錄中",
         "link": "已在目錄中",
+        "loadout": "屬於某飛船的裝配…",
+        "markAsLoadout": "儲存裝配",
         "markAsPaintSelected": "將所選標記為塗裝",
         "ignoreSelected": "忽略所選"
       },
@@ -687,6 +701,8 @@
         "removeModule": "移除模組",
         "editLoadout": "編輯配置",
         "newLoadout": "新增配置",
+        "tryLoadout": "試用裝配",
+        "signInToSave": "登入後儲存",
         "saveLoadout": "儲存配置",
         "saveAsNewLoadout": "另存為新配置",
         "openLoadoutPage": "開啟配置頁面",
@@ -694,6 +710,8 @@
         "makePrivate": "設為私密",
         "linkInstead": "改為連結配置",
         "createOnFleetyards": "在 Fleetyards 上建立配置",
+        "customize": "自訂",
+        "backToStock": "恢復原廠部件",
         "viewLoadout": "查看配置",
         "hideServicingAreas": "隱藏服務區域",
         "hideFigures": "隱藏數值",

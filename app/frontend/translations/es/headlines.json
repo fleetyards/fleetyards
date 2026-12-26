@@ -92,7 +92,8 @@
           "new": "Nueva pintura",
           "edit": "Editar pintura",
           "copy": "Copiar pintura a la nave",
-          "bulkCopy": "Copiar %{count} pinturas a la nave"
+          "bulkCopy": "Copiar %{count} pinturas a la nave",
+          "views": "Vistas de la pintura"
         },
         "modelModules": {
           "index": "Módulos",
@@ -107,7 +108,8 @@
         },
         "unlistedModels": {
           "index": "Naves en los archivos del juego sin modelo",
-          "link": "Vincular con una nave del catálogo"
+          "link": "Vincular con una nave del catálogo",
+          "loadout": "Guardar como equipamiento de una nave"
         },
         "manufacturers": {
           "index": "Fabricantes",
@@ -268,6 +270,7 @@
       "syncCcus": "Sincronizar CCUs",
       "editMyVehicle": "Edit my %{vehicle}",
       "vehicleLoadout": "Configuración para %{vehicle}",
+      "modelLoadout": "Configuración para %{model}",
       "nameMyVehicle": "Name my %{vehicle}",
       "editGroups": "Edit Groups",
       "newVehicles": "Add Ships",
@@ -463,6 +466,12 @@
         "paintBooth": "Taller de pintura"
       },
       "rsiVerification": "Verify your RSI-Account",
+      "overlay": {
+        "index": "Overlay para Star Citizen",
+        "features": "Qué hace",
+        "extra": "También incluye",
+        "notes": "Conviene saber"
+      },
       "enlist": "¿Nuevo en Star Citizen?",
       "support": "Support FleetYards.net",
       "supporters": "Gracias a nuestros patrocinadores",

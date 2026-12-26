@@ -42,5 +42,16 @@ json.rewards mission.facts&.rewards.to_a do |reward|
   json.weight reward.weight
   json.partial! "api/v1/game_missions/catalogue_item", entry: reward
 
+  if (loadout = reward.system_loadout)
+    json.system_loadout do
+      json.id loadout.id
+      json.name loadout.name
+      json.model_name loadout.model.name
+      json.model_slug loadout.model.slug
+    end
+  else
+    json.system_loadout nil
+  end
+
   json.badge reward.badge
 end

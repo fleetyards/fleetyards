@@ -44,6 +44,19 @@ class Api::V1::ModelPaintsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "GET /model-paints carries the flight pose's four views and no others" do
+    paint = @model_paints.first
+    paint.angled_view_colored.attach(io: StringIO.new("webp"), filename: "flight_angled_colored.webp")
+    paint.landed_rear_view_colored.attach(io: StringIO.new("webp"), filename: "landed_rear_colored.webp")
+
+    assert_api_response :get, 200 do
+      media = parsed_body.find { |entry| entry["id"] == paint.id }["media"]
+
+      assert_match(/flight_angled_colored\.webp/, media.dig("angledViewColored", "url"))
+      assert_not media.key?("landedRearViewColored")
+    end
+  end
+
   test "GET /model-paints paginates with perPage" do
     assert_api_response :get, 200, params: {perPage: 2} do
       assert_equal 2, parsed_body.count

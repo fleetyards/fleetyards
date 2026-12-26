@@ -31,7 +31,7 @@ class LoadoutStat < ApplicationRecord
   def self.refresh(source = ::ScData::Source.current.served)
     ::ScData::Source.with(source) do
       # Kept for the ships loadouts are fitted to, which reuse their stock tree.
-      fitted = VehicleLoadout.kind_fleetyards.joins(:vehicle).distinct.pluck("vehicles.model_id").to_set
+      fitted = VehicleLoadout.kind_fleetyards.distinct.pluck(:model_id).to_set
       trees = {}
       Model.includes(:build, :last_build).find_each do |model|
         tree = FittingTree.new(model)
@@ -40,7 +40,7 @@ class LoadoutStat < ApplicationRecord
       end
 
       fleetyards_loadouts.find_each do |loadout|
-        write_loadout(loadout, source, trees[loadout.vehicle.model_id])
+        write_loadout(loadout, source, trees[loadout.model_id])
       end
     end
   end
@@ -56,7 +56,7 @@ class LoadoutStat < ApplicationRecord
         tree = FittingTree.new(reloaded)
         write(reloaded, tree.stock, reloaded, source)
 
-        fleetyards_loadouts.where(vehicles: {model_id: model.id}).find_each do |loadout|
+        fleetyards_loadouts.where(model_id: model.id).find_each do |loadout|
           write_loadout(loadout, source, tree)
         end
       end
@@ -73,11 +73,11 @@ class LoadoutStat < ApplicationRecord
   end
 
   def self.fleetyards_loadouts
-    VehicleLoadout.kind_fleetyards.joins(:vehicle).includes(:items, vehicle: {model: %i[build last_build]})
+    VehicleLoadout.kind_fleetyards.includes(:items, model: %i[build last_build])
   end
 
   def self.write_loadout(loadout, source, tree = nil)
-    model = loadout.vehicle.model
+    model = loadout.model
     crafted = loadout.items.select(&:crafted?).index_by(&:slot_path)
     fitted = (tree || FittingTree.new(model)).fitted(loadout.slots, crafted)
 

@@ -7,12 +7,30 @@
         "blueprint": "Bauplan",
         "scale": "%{distance} · alle Ansichten maßstabsgetreu",
         "buyFor": "Kaufen für: %{price}",
+        "loadouts": "Loadouts",
         "figures": "Eckdaten",
         "views": {
           "top": "Oben",
           "side": "Seite",
           "front": "Vorne",
           "rear": "Hinten"
+        }
+      },
+      "overlay": {
+        "otherDownloads": "Weitere Downloads:",
+        "features": {
+          "sync": "Deine Flüge in deinem Hangar",
+          "squads": "Dein Squad, live",
+          "vitals": "Vitalwerte-HUD",
+          "search": "Suchen und vergleichen"
+        },
+        "notes": {
+          "window": "Fenstermodus",
+          "telemetry": "Live-Daten",
+          "privacy": "Deine Daten",
+          "unsigned": "Windows-Warnung",
+          "linux": "Erster Start unter Linux",
+          "updates": "Updates"
         }
       },
       "enlist": {
@@ -368,6 +386,7 @@
             "items": "Gegenstände",
             "models": "Schiffe",
             "model_modules": "Schiffsmodule",
+            "system_loadouts": "System-Loadouts",
             "commodities": "Waren",
             "equipment": "Ausrüstung",
             "blueprints": "Baupläne",
@@ -769,6 +788,8 @@
       "selectFleet": "Flotte auswählen",
       "findFleet": "Tippen, um eine Flotte zu suchen",
       "compare": {
+        "stockLoadout": "Standard-Loadout",
+        "loadoutOf": "%{ship}: %{loadout}",
         "removeModel": "Schiff entfernen",
         "addModel": {
           "nullablePrompt": "Schiff hinzufügen"
@@ -922,6 +943,16 @@
           "roleMappingHint": "Fleetyards vergibt diese Rollen im Server und nimmt sie wieder weg, wenn Mitglieder ihren Rang wechseln oder die Flotte verlassen. Es fügt nur die hier gewählten Rollen hinzu oder entfernt sie.",
           "memberRole": "Mitgliedsrolle",
           "memberRoleHint": "Jedes Mitglied der Flotte bekommt diese Rolle, unabhängig vom Rang.",
+          "pings": "Pings",
+          "pingsHint": "Der Bot erwähnt diese Rollen in seinen Ankündigungen, damit ihre Mitglieder benachrichtigt werden. Jedes Event kann eine andere Rolle wählen oder niemanden pingen. Pings gehen nur dort raus, wo der Bot selbst postet, nie über den Webhook.",
+          "publishPingRole": "Rolle für neue Events",
+          "publishPingRoleHint": "Wird gepingt, wenn ein Event veröffentlicht wird.",
+          "reminderPingRole": "Rolle für Eventstart",
+          "reminderPingRoleHint": "Wird mit der Erinnerung kurz vor Beginn eines Events gepingt.",
+          "pingCodes": {
+            "unknown_role": "Eine Rolle, die gepingt werden soll, existiert auf Discord nicht mehr: %{names}.",
+            "not_mentionable": "Eine Erwähnung von %{names} benachrichtigt niemanden: Die Rolle ist nicht erwähnbar und der Bot darf nicht jede Rolle erwähnen. Erlaube allen, die Rolle zu erwähnen, oder gib der Rolle des Bots „@everyone, @here und alle Rollen erwähnen“."
+          },
           "rolesCodes": {
             "missing_manage_roles": "Der Bot darf in diesem Server keine Rollen verwalten. Autorisiere ihn über den Installationslink neu.",
             "unknown_role": "Eine hier gewählte Rolle gibt es auf Discord nicht mehr: %{names}.",
@@ -1461,10 +1492,13 @@
       },
       "source": "Quelle",
       "loadout": {
+        "rewardOf": "Belohnung aus dem Auftrag",
         "marker": "Loadout „%{name}“",
         "fleetyards": "Fleetyards-Loadout",
         "namePlaceholder": "Loadout-Name...",
         "urlPlaceholder": "Loadout-URL von erkul.games oder spviewer.eu einfügen...",
+        "system": "Vom Spiel vorgegeben",
+        "deactivateHint": "Klicken, um zur Serienausstattung zurückzukehren",
         "activateHint": "Klicken, um dies zum aktiven Loadout zu machen",
         "activeHint": "Dies ist das aktive Loadout",
         "kinds": {
@@ -2023,6 +2057,9 @@
         "size": "Größe"
       },
       "hull": {
+        "breaksOff": "Bricht ab, sobald es zerstört ist",
+        "breaksOffAt": "Bricht bei %{percent} % Schaden ab",
+        "breaksOffNote": "Diese Teile brechen vom Schiff ab, sobald sie genug Schaden genommen haben.",
         "category": {
           "vital": "Lebenswichtig",
           "secondary": "Sekundär",
@@ -2030,11 +2067,17 @@
           "subpart": "Unterteile",
           "cosmetic": "Kosmetisch"
         },
+        "componentDamage": "Schaden an Komponenten",
+        "componentPenetration": "Durchschlag auf Komponenten",
         "composition": "Rumpfzusammensetzung",
         "door": "Tür",
         "doors": "Türen",
         "doorsNote": "Zerstörbare Innentüren sind ein eigener Bereich — sie haben ihre eigene Gesundheit und zählen nicht zu den Rumpf-HP.",
         "doorsSub": "%{count} zerstörbar",
+        "fuseDamage": "Schaden an Sicherungen",
+        "fusePenetration": "Durchschlag auf Sicherungen",
+        "fuseSlots": "Sicherungsplätze",
+        "fuseSlotsValue": "%{slots} (Relais: %{relays})",
         "hullHp": "Rumpf-HP",
         "hullHpSub": "gesamt über alle Teile",
         "integrity": "Rumpfintegrität",
@@ -2043,9 +2086,18 @@
         "partsNote": "Die Teile sind nach Gesundheit sortiert; kosmetische Teile (Türen, Leitern, Klappen) haben keine eigene Gesundheit. Die Spieldateien enthalten keine Eltern-Kind-Verknüpfungen, daher ist dies eine flache Liste und kein Strukturbaum.",
         "partsSub": "über %{count} Kategorien",
         "partsTree": "Teile · damageMax",
+        "penetratingShots": "Durchschlagende Treffer",
         "showParts": "Rumpfteile anzeigen",
         "title": "Rumpf",
         "totalHp": "Gesamte Rumpf-HP"
+      },
+      "insurance": {
+        "claimTime": "Wartezeit",
+        "expediteFee": "Expressgebühr",
+        "expeditedTime": "Beschleunigt",
+        "time": "%{minutes}:%{seconds} min",
+        "timeWithHours": "%{hours} h %{minutes} min",
+        "title": "Versicherung"
       },
       "manufacturer": {
         "shortName": "Kurzname",
@@ -2245,7 +2297,8 @@
         "productionNote": "Produktionshinweis",
         "copyHint": "Wähle das Zielschiff, auf das diese Lackierung kopiert werden soll. Die Lackierungsdaten werden beim Kopieren nicht verändert.",
         "bulkCopyHint": "Wähle das Zielschiff, auf das diese %{count} Lackierungen kopiert werden sollen. Die Lackierungsdaten werden beim Kopieren nicht verändert.",
-        "copySameModel": "Das Zielschiff muss sich vom Ausgangsschiff unterscheiden."
+        "copySameModel": "Das Zielschiff muss sich vom Ausgangsschiff unterscheiden.",
+        "views": "Ansichten"
       },
       "component": {
         "temperature": {
@@ -2542,7 +2595,10 @@
           "deflectPhysical": "Phys. Abl.",
           "deflectEnergy": "Energie-Abl.",
           "selfPhysical": "Eigen-Res. Phys.",
-          "selfEnergy": "Eigen-Res. Energie"
+          "selfEnergy": "Eigen-Res. Energie",
+          "signatureEm": "EM-Signatur",
+          "signatureIr": "IR-Signatur",
+          "signatureCs": "Querschnitt"
         },
         "fuelIntakes": {
           "pushRate": "Förderrate",
@@ -2934,6 +2990,9 @@
           "sellPriceGt": "Verkaufspreis >=",
           "sellPriceLt": "Verkaufspreis <=",
           "storeImageBlank": "Ohne Shop-Bild?",
+          "build": "Build",
+          "currentBuild": "Aktueller Build",
+          "allBuilds": "Alle Builds",
           "description": "Beschreibung",
           "manufacturer": "Hersteller",
           "category": "Kategorie",
@@ -4557,6 +4616,18 @@
             "missing": "noch nicht angemeldet"
           },
           "taskForceOwnersAttend": "Besitzer von Task-Force-Schiffen müssen teilnehmen",
+          "discordPingsHeading": "Discord-Pings",
+          "discordPingsHint": "Welche Rolle der Bot pingt, wenn er dieses Event ankündigt und wenn es gleich beginnt.",
+          "discordPublishPing": "Bei Veröffentlichung",
+          "discordPublishPingHint": "Ein wiederkehrendes Event wird einmal für die ganze Serie angekündigt.",
+          "discordReminderPing": "Beim Start",
+          "discordReminderPingHint": "Kommt mit der Erinnerung kurz vor jedem Termin.",
+          "discordPingRole": "Rolle",
+          "discordPings": {
+            "fleet": "Flottenstandard",
+            "role": "Andere Rolle",
+            "off": "Kein Ping"
+          },
           "taskForceOwnersAttendHint": "Ein Schiff braucht seinen Besitzer online im Spiel, um zu fliegen. Schalte das ab, sobald Org-Mitglieder die Schiffe der anderen fliegen können."
         },
         "contracts": {
@@ -4994,7 +5065,9 @@
         "deletesOn": "Gelöscht"
       },
       "unlistedModel": {
-        "linkHint": "Welches Schiff im Katalog ist %{identifier}? Der Vorschlag stammt aus dem Export und kann falsch sein."
+        "linkHint": "Welches Schiff im Katalog ist %{identifier}? Der Vorschlag stammt aus dem Export und kann falsch sein.",
+        "loadoutHint": "Zu welchem Schiff gehört %{identifier} als Loadout, und wie heißt es dort? Es erscheint beim Schiff, sobald seine Teile aus den Live-Spieldateien geladen sind.",
+        "loadoutName": "Name des Loadouts"
       },
       "slug": "Slug",
       "inventories": {
@@ -5440,6 +5513,10 @@
         "comingSoon": "Demnächst verfügbar",
         "ownedModules": "Deine Module",
         "nothingFitted": "Nichts ausgerüstet",
+        "gameOnly": {
+          "title": "Das kann nur das Spiel einbauen",
+          "kept": "Deine Kopie behält dort die Serienteile des Schiffs."
+        },
         "refused": {
           "title": "Passt seit einem Spielupdate nicht mehr",
           "removedOnSave": "Beim Speichern wird das aus dem Loadout entfernt.",
@@ -5467,6 +5544,7 @@
         "linkBuild": "Link zu einem anderswo geplanten Build",
         "stock": "Serienmäßig",
         "notFlightReady": "Loadouts gibt es nur für flugbereite Schiffe",
+        "sharedByModel": "Gilt für jedes Schiff vom Typ %{model} in deinem Hangar: jedes wählt das Loadout, das es fliegt.",
         "slots": {
           "default": "Modul-Slot",
           "front": "Vorderer Modul-Slot",

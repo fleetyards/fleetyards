@@ -8,6 +8,7 @@ import {
 import {
   collectLoadoutWeapons,
   computePenetrationCheck,
+  hasAlphaGuns,
   penetrationTargets,
 } from "./usePenetrationCheck";
 
@@ -304,5 +305,22 @@ describe("collectLoadoutWeapons", () => {
     );
 
     expect(results).toEqual([]);
+  });
+
+  it("leaves a distortion gun out of the deflection margin but keeps its damage", () => {
+    const [repeater] = collectLoadoutWeapons([
+      gun("repeater", { damagePerShot: { distortion: 25.7 }, fireRate: 600 }),
+    ]);
+
+    const { results } = computePenetrationCheck(
+      [repeater],
+      penetrationTargets([GLADIUS]),
+      0,
+      1,
+    );
+
+    expect(results).toEqual([]);
+    expect(hasAlphaGuns([repeater])).toBe(false);
+    expect(repeater.sustainedDps.distortion).toBeCloseTo(257);
   });
 });

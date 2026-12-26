@@ -33,6 +33,10 @@ class Api::V1::ToursCreateTest < ActionDispatch::IntegrationTest
       response(401, "unauthorized") do
         schema ::Shared::V1::Schemas::StandardError
       end
+
+      response(403, "forbidden") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
     end
   end
 
@@ -95,8 +99,8 @@ class Api::V1::ToursCreateTest < ActionDispatch::IntegrationTest
       headers: oauth_headers_for(@user, scopes: ["user:write"])
   end
 
-  test "POST /tours returns 401 for a token with the wrong scope" do
-    assert_api_response :post, 401,
+  test "POST /tours returns 403 for a token with the wrong scope" do
+    assert_api_response :post, 403,
       body: {title: "Jumptown Run"},
       headers: oauth_headers_for(@user, scopes: ["public"])
   end

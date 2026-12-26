@@ -282,6 +282,7 @@ class FleetMembership < ApplicationRecord
     read_events: ["fleet:manage", "fleet:events:manage", "fleet:events:read"],
     create_events: ["fleet:manage", "fleet:events:manage", "fleet:events:create"],
     update_events: ["fleet:manage", "fleet:events:manage", "fleet:events:update"],
+    set_event_discord_pings: ["fleet:manage", "fleet:events:manage", "fleet:notifications:manage"],
     read_missions: ["fleet:manage", "fleet:missions:manage", "fleet:missions:read"],
     read_contracts: ["fleet:manage", "fleet:contracts:manage", "fleet:contracts:read"],
     create_contracts: ["fleet:manage", "fleet:contracts:manage", "fleet:contracts:create"],

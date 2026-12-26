@@ -5,6 +5,7 @@
       "calendar": "Calendario",
       "cart": "Carrello",
       "friends": "Amici",
+      "squad": "Squadra",
       "locations": {
         "index": "Luoghi",
         "places": "Tutti i luoghi"
@@ -220,6 +221,7 @@
         }
       },
       "impressum": "Info legali",
+      "overlay": "Overlay per Star Citizen",
       "enlist": "Codice referral di Star Citizen",
       "support": "Sostieni",
       "share": "Condividi",

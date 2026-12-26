@@ -12,6 +12,7 @@ module Admin
             properties: {
               nameCont: {type: :string},
               storeImageBlank: {type: :boolean},
+              currentVersion: {type: :boolean, default: true},
               idIn: {type: :array, items: {type: :string, format: :uuid}},
               nameIn: {type: :array, items: {type: :string}},
               categoryIn: {type: :array, items: {type: :string}},

@@ -155,7 +155,7 @@ module ScData
         model.reload
 
         assign_command_module(model, model_data)
-        ::ModuleHardpoint.fill_missing_slots(model)
+        ::ModuleHardpoint.fill_missing_slots(model, source:)
 
         ModelPosition.generate_for_model!(model)
 
@@ -178,7 +178,9 @@ module ScData
         # environment by setting `sc_environment`, without `ScData::Source.with`
         # around it.
         hardpoints = model.hardpoints.in_build(source)
-        update_params = update_cargo_holds(hardpoints, update_params)
+        # Written even when empty, so a reload of the same build drops the holds
+        # an earlier load of it recorded.
+        update_params[:cargo_holds] = extract_cargo_holds(hardpoints).presence
         update_params = update_quantum_fuel_tanks(hardpoints, update_params)
         update_params = update_hydrogen_fuel_tanks(hardpoints, update_params)
         update_params = update_external_fuel_tanks(hardpoints, update_params)
@@ -208,7 +210,10 @@ module ScData
         # is an `attr_accessor` on Model for paper_trail's meta, not a column,
         # so it has nowhere to land on the build.
         build = ::Model.transaction do
-          apply_build(model, update_params.slice(*ModelBuild::FACTS)).tap do
+          build_params = update_params.slice(*ModelBuild::FACTS)
+            .merge(cargo: model.cargo_holds_capacity(update_params[:cargo_holds]))
+
+          apply_build(model, build_params).tap do
             apply(model, update_params.merge(update_reason: :sc_data_loader))
           end
         end
@@ -324,6 +329,8 @@ module ScData
         update_params[:landing_services] = model_data["landing_services"].presence
         update_params[:servicing_areas] = servicing_areas(model_data)
         update_params[:signature_cross_section] = model_data.dig("signature_cross_section")
+        update_params[:insurance] = insurance(model_data)
+        update_params[:penetration_multipliers] = model_data["penetration_multipliers"].presence
         update_params.merge!(dimensions(model, model_data))
         update_params[:ground] = model_data.dig("ground") || false
 
@@ -333,6 +340,21 @@ module ScData
         update_params[:crew] = crew if crew.positive?
 
         update_params
+      end
+
+      # Nothing unless the build states all three: a ship without insurance would
+      # otherwise read as one that is claimed at once and for free.
+      private def insurance(model_data)
+        stated = Hash(model_data["insurance"])
+          .slice("base_wait_time_minutes", "mandatory_wait_time_minutes", "base_expediting_fee")
+          .compact_blank
+        return unless stated.size == 3
+
+        {
+          claim_minutes: stated["base_wait_time_minutes"].to_f,
+          expedited_claim_minutes: stated["mandatory_wait_time_minutes"].to_f,
+          expedite_fee: stated["base_expediting_fee"].to_f
+        }
       end
 
       # Only the ship matrix fills these in, so a ship it does not list has none of

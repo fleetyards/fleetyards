@@ -215,6 +215,18 @@ class Api::V1::EquipmentTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "GET /equipment carries what identifies an item in the game files and what it does" do
+    stats = JSON.parse(file_fixture("equipment_stats.json").read)
+    create(:equipment, name: "Everything Rifle", sc_ref: "8789e2b0-6754-4fbf-8ad1-6554599bb197", stats:)
+
+    assert_api_response :get, 200 do
+      rifle = parsed_body["items"].find { |i| i["name"] == "Everything Rifle" }
+
+      assert_equal "8789e2b0-6754-4fbf-8ad1-6554599bb197", rifle["scRef"]
+      assert_equal 40, rifle.dig("stats", "magazine", "size")
+    end
+  end
+
   test "GET /equipment exposes the fields the picker needs" do
     assert_api_response :get, 200 do
       rifle = parsed_body["items"].find { |i| i["name"] == "P4-AR Rifle" }
