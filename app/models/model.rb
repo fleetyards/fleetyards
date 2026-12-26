@@ -1356,6 +1356,8 @@ class Model < ApplicationRecord
 
     thruster_components(source).each do |data|
       next unless thrust.key?(data["thruster_type"])
+      # Typed `Main` like the rest, but they lift the ship instead of pushing it.
+      next if data["thruster_class"].to_s == "vtol"
 
       thrust[data["thruster_type"]] += data["thrust_capacity"].to_f
     end
