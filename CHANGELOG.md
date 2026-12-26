@@ -2,6 +2,34 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.96.0](https://github.com/fleetyards/fleetyards/compare/v9.95.0...v9.96.0) (2026-12-26)
+
+
+### Features
+
+* **admin:** keep an unlisted ship as a loadout of a ship ([#6940](https://github.com/fleetyards/fleetyards/issues/6940)) ([c97c9e1](https://github.com/fleetyards/fleetyards/commit/c97c9e1176212ff7bdd3b76bbd63ee60db4be530))
+* **compare:** compare loadouts side by side ([#6941](https://github.com/fleetyards/fleetyards/issues/6941)) ([807f3b3](https://github.com/fleetyards/fleetyards/commit/807f3b3ae023562a44971896486ac6d7c3fb4a4f))
+* **loadouts:** a page with the loadouts players share ([#6944](https://github.com/fleetyards/fleetyards/issues/6944)) ([512b130](https://github.com/fleetyards/fleetyards/commit/512b13084f74e5d9ac847917dae3bd59783f7e38))
+* **loadouts:** link system loadouts to the contracts that reward them ([#6943](https://github.com/fleetyards/fleetyards/issues/6943)) ([795316b](https://github.com/fleetyards/fleetyards/commit/795316ba719b30851fb70c7c47151dd6933943ff))
+* **loadouts:** show system loadouts and let ships fly them ([#6935](https://github.com/fleetyards/fleetyards/issues/6935)) ([bd0300b](https://github.com/fleetyards/fleetyards/commit/bd0300b6150e2ded3a6c3d946fae9bfe65e0a5c0))
+* **models:** insurance, fuses, hull part detachment and penetration multipliers in the API ([#6937](https://github.com/fleetyards/fleetyards/issues/6937)) ([294e194](https://github.com/fleetyards/fleetyards/commit/294e19499764a0e9b229484c5166bfb9dc946bd3))
+* **sc-data:** load Wikelo, PYAM Exec and other game-made fittings as system loadouts ([#6932](https://github.com/fleetyards/fleetyards/issues/6932)) ([cb6b16c](https://github.com/fleetyards/fleetyards/commit/cb6b16cd4dab79d00a8222459f84122217d07442))
+* **ship-detail:** show insurance, fuses, penetration and parts that break off ([#6939](https://github.com/fleetyards/fleetyards/issues/6939)) ([513f12e](https://github.com/fleetyards/fleetyards/commit/513f12eaf3027f508af0fda80d600ba98175586e))
+* **ship-detail:** show the ship with a loadout ([#6945](https://github.com/fleetyards/fleetyards/issues/6945)) ([7950af2](https://github.com/fleetyards/fleetyards/commit/7950af29a2225c7e3a09b94236b2af2897164819))
+
+
+### Chores
+
+* **deps-dev:** bump @typescript-eslint/parser from 8.76.0 to 8.77.0 ([#6930](https://github.com/fleetyards/fleetyards/issues/6930)) ([3da0e96](https://github.com/fleetyards/fleetyards/commit/3da0e966e453b706b20e434bd4460e287484ae00))
+* **deps-dev:** bump debug from 1.13.2 to 1.13.3 ([#6926](https://github.com/fleetyards/fleetyards/issues/6926)) ([e44e6f7](https://github.com/fleetyards/fleetyards/commit/e44e6f701164785f26a9c5323f9f85a0dc67fabe))
+* **deps-dev:** bump eslint-plugin-vue from 10.13.0 to 10.14.0 ([#6924](https://github.com/fleetyards/fleetyards/issues/6924)) ([4e5cb3b](https://github.com/fleetyards/fleetyards/commit/4e5cb3bf0cf7f6680eb879f6db37db6ddc74e94a))
+* **deps-dev:** bump orval from 8.54.0 to 8.55.0 ([#6925](https://github.com/fleetyards/fleetyards/issues/6925)) ([263504c](https://github.com/fleetyards/fleetyards/commit/263504cb69f361b3cc76dcee2535619b8b0b4a8b))
+* **deps-dev:** bump oxfmt from 0.83.0 to 0.84.0 ([#6923](https://github.com/fleetyards/fleetyards/issues/6923)) ([864da4d](https://github.com/fleetyards/fleetyards/commit/864da4d798ad7d98745eb941357f7444d4e1f6bd))
+* **deps-dev:** bump oxlint from 1.98.0 to 1.99.0 ([#6927](https://github.com/fleetyards/fleetyards/issues/6927)) ([5fbc972](https://github.com/fleetyards/fleetyards/commit/5fbc972ef9c90a16ddcce72861c35a36afe6bab3))
+* **deps-dev:** bump vite from 8.4.4 to 8.4.5 ([#6928](https://github.com/fleetyards/fleetyards/issues/6928)) ([f458c52](https://github.com/fleetyards/fleetyards/commit/f458c52979a9043ed0173a8343fa5a1a6a43d95d))
+* **deps-dev:** bump webmock from 5.1.1 to 6.0.0 ([#6922](https://github.com/fleetyards/fleetyards/issues/6922)) ([1741411](https://github.com/fleetyards/fleetyards/commit/17414115c0b9a7663c2b565008647f701602c486))
+* **deps:** bump paper_trail from 17.0.0 to 17.0.1 ([#6929](https://github.com/fleetyards/fleetyards/issues/6929)) ([f791bb0](https://github.com/fleetyards/fleetyards/commit/f791bb0d209393ec4834e312fbb8d3bcca05c262))
+
 ## [9.95.0](https://github.com/fleetyards/fleetyards/compare/v9.94.0...v9.95.0) (2026-12-25)
 
 
