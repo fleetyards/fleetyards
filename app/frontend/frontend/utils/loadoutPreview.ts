@@ -27,7 +27,7 @@ export type PreviewSlot = {
   // The fitting's path to it, which a click on its part on the holo names.
   path?: string;
   part:
-    | (Pick<LoadoutComponentRef, "holoUrl" | "scKey"> &
+    | (Pick<LoadoutComponentRef, "holoUrl" | "holoTexturedUrl" | "scKey"> &
         Partial<
           Pick<
             LoadoutComponentRef,
@@ -299,9 +299,11 @@ export const loadoutHull = (
 export const loadoutMounts = (
   preview: ModelLoadoutPreview,
   slots?: PreviewSlot[],
+  // Drawn as they look, for a painted hull: only what shows on it.
+  textured = false,
 ): HoloMount[] => {
   const defaultHolos = new Map(
-    preview.items.map((item) => [item.scKey, item.holoUrl]),
+    preview.items.map((item) => [item.scKey.toLowerCase(), item]),
   );
   const hulls = moduleHullsByKey(preview);
 
@@ -335,7 +337,11 @@ export const loadoutMounts = (
       // nothing in the hull either, so what a loadout fits there is drawn too.
       const drawn = portDrawn(port);
 
-      let path: string | undefined;
+      // Neither the hull nor any holo has this part: it is inside the ship.
+      const inside =
+        textured && !port.stripped && !port.geometry && !!port.defaultItem;
+
+      let part: Pick<LoadoutComponentRef, "holoUrl" | "holoTexturedUrl"> = {};
 
       // A module with a hull of its own is drawn by it, and what sits on its
       // ports by the module's own export rather than the ship's.
@@ -343,17 +349,26 @@ export const loadoutMounts = (
         ? moduleHullFor(hulls, port, slot, parentRefitted)
         : undefined;
 
+      // A module's textured holo comes in one piece with its stock parts.
+      const wholeModule = textured && !!hull?.holoTexturedUrl;
+
       if (hull) {
-        path = hull.holoHullUrl;
-      } else if (drawn) {
+        part = {
+          holoUrl: hull.holoHullUrl,
+          holoTexturedUrl: hull.holoTexturedUrl,
+        };
+      } else if (drawn && !inside) {
         // Under a refitted part the ship file's ports are the stock part's;
         // only the loadout's own slots say what the new one holds.
         if (slot) {
-          path = slot.part?.holoUrl;
+          part = slot.part ?? {};
         } else if (!parentRefitted && port.defaultItem) {
-          path = defaultHolos.get(port.defaultItem);
+          part = defaultHolos.get(port.defaultItem.toLowerCase()) ?? {};
         }
       }
+
+      const texturedUrl = textured ? part.holoTexturedUrl : undefined;
+      const path = texturedUrl ?? part.holoUrl;
 
       // A gun in a turret is the turret's colour; a slot filed apart -- a
       // missile rack on a turret -- has its own.
@@ -365,7 +380,9 @@ export const loadoutMounts = (
       const vehicle = port.types.some(({ type }) => type === "NOITEM_Vehicle");
 
       let mounts: HoloMount[];
-      if (hull) {
+      if (wholeModule) {
+        mounts = [];
+      } else if (hull) {
         mounts = build(portTree(hull.ports), slot?.slots, false);
       } else if (vehicle) {
         mounts = build(node.children, levelSlots, parentRefitted, color);
@@ -380,10 +397,12 @@ export const loadoutMounts = (
           position: port.position as HoloMount["position"],
           rotation: port.rotation as HoloMount["rotation"],
           path,
+          textured: !!texturedUrl || undefined,
+          fallbackPath: texturedUrl && part.holoUrl,
           id: slot?.path,
           highlighted: !!slot?.active,
           color: hull ? undefined : color,
-          hull: !!hull,
+          hull: !!hull && !wholeModule,
           mounts,
         },
       ];

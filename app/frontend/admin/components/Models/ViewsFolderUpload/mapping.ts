@@ -67,6 +67,9 @@ export const HOLO_FIELDS = [
   "holoHull",
   "extendedHoloHull",
   "landedHoloHull",
+  "holoTexturedHull",
+  "extendedHoloTexturedHull",
+  "landedHoloTexturedHull",
   "holoUsdz",
   "extendedHoloUsdz",
   "landedHoloUsdz",
@@ -114,6 +117,7 @@ const STATE_HOLOS = [
   "holoTextured",
   "holoTexturedLite",
   "holoHull",
+  "holoTexturedHull",
   "holoUsdz",
 ] as const satisfies readonly HoloField[];
 
@@ -149,11 +153,11 @@ export type MappedFile = {
 const VIEW_NAME =
   /^((?:extended|landed|flight)[-_ ]?)?(top|side|port|front|angled[-_ ]?rear|angled|bottom|rear|starboard)([-_ ]?view)?([-_ ]?colored)?$/i;
 const HOLO_NAME =
-  /^((?:extended|landed|flight)[-_ ]?)?holo(?:[-_ ]?(lite|textured(?:[-_ ]?lite)?|hull))?$/i;
+  /^((?:extended|landed|flight)[-_ ]?)?holo(?:[-_ ]?(lite|textured(?:[-_ ]?(?:lite|hull))?|hull))?$/i;
 // The painted export is also named without "holo": flight_textured.glb,
-// landed_textured_lite.glb.
+// landed_textured_lite.glb, flight_textured_hull.glb.
 const TEXTURED_NAME =
-  /^((?:extended|landed|flight)[-_ ]?)?textured([-_ ]?lite)?$/i;
+  /^((?:extended|landed|flight)[-_ ]?)?textured(?:[-_ ]?(lite|hull))?$/i;
 
 const VIEWPOINTS: Record<string, string> = {
   top: "top",
@@ -208,7 +212,7 @@ export const fieldFor = (filename: string): FolderField | undefined => {
     const prefix = prefixFor(textured[1]);
     const base = prefix ? `${prefix}HoloTextured` : "holoTextured";
 
-    return (textured[2] ? `${base}Lite` : base) as HoloField;
+    return `${base}${capitalize(textured[2]?.toLowerCase() ?? "")}` as HoloField;
   }
 
   const holo = HOLO_NAME.exec(stem);
@@ -232,7 +236,10 @@ export const fieldFor = (filename: string): FolderField | undefined => {
 
     const variant = holo[2]
       ?.toLowerCase()
-      .replace(/^textured[-_ ]?lite$/, "texturedLite");
+      .replace(
+        /^textured[-_ ]?(lite|hull)$/,
+        (_, kind: string) => `textured${capitalize(kind)}`,
+      );
 
     const base = prefix ? `${prefix}Holo` : "holo";
 

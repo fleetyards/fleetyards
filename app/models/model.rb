@@ -683,8 +683,12 @@ class Model < ApplicationRecord
   # The holo of each pose without the components a player can swap. The loadout
   # preview mounts the picked ones on a pose's hull at that pose's
   # `hardpoint_transforms`, and is served that hull with those rather than in
-  # the media payload.
-  LOADOUT_PREVIEW_ATTACHMENT_NAMES = %i[holo_hull extended_holo_hull landed_holo_hull].freeze
+  # the media payload. The textured ones share the lite textured holo's atlas,
+  # so a paint's lite maps fit them.
+  LOADOUT_PREVIEW_ATTACHMENT_NAMES = %i[
+    holo_hull extended_holo_hull landed_holo_hull
+    holo_textured_hull extended_holo_textured_hull landed_holo_textured_hull
+  ].freeze
 
   LOADOUT_PREVIEW_ATTACHMENT_NAMES.each { |name| has_one_attached name }
 
@@ -749,6 +753,8 @@ class Model < ApplicationRecord
   end
 
   def loadout_hull(state) = public_send(:"#{loadout_prefix(state)}holo_hull")
+
+  def loadout_textured_hull(state) = public_send(:"#{loadout_prefix(state)}holo_textured_hull")
 
   def loadout_transforms(state) = public_send(:"#{loadout_prefix(state)}hardpoint_transforms")
 

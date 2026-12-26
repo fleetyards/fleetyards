@@ -19,12 +19,16 @@ vi.mock("@/frontend/composables/useFeatures", () => ({
   useFeatures: () => ({ isFeatureEnabled: () => true }),
 }));
 
-const { paintedHolo } = vi.hoisted(() => ({
+const { paintedHolo, paintedHull } = vi.hoisted(() => ({
   paintedHolo: { value: undefined as { value: unknown } | undefined },
+  paintedHull: { value: undefined as { value: boolean } | undefined },
 }));
 
 vi.mock("@/frontend/composables/usePaintedHolo", () => ({
-  usePaintedHolo: () => (paintedHolo.value = ref<unknown>()),
+  usePaintedHolo: () => ({
+    paintedHolo: (paintedHolo.value = ref<unknown>()),
+    paintedHull: (paintedHull.value = ref(false)),
+  }),
 }));
 
 vi.mock("@/services/fyApi", async (importOriginal) => ({
@@ -262,5 +266,12 @@ describe("LoadoutPreview", () => {
     ]);
     expect(wrapper.emitted("servicingAreas")?.at(-1)).toEqual([[]]);
     expect(wrapper.emitted("available")?.at(-1)).toEqual([true]);
+
+    paintedHull.value!.value = true;
+    await flushPromises();
+
+    expect(viewer.props("models")).toEqual([
+      { path: "/painted.glb", textured: true, mounts: [] },
+    ]);
   });
 });

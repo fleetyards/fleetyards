@@ -137,8 +137,12 @@ class Api::V1::ModelsModulesTest < ActionDispatch::IntegrationTest
     [cargo, bare].each { |model_module| create(:module_hardpoint, model:, model_module:, slot: "hardpoint_module") }
     part = create(:component, sc_key: "rsi_galaxy_module_cargo", category: "module", component_type: "Module")
     part.holo.attach(io: File.open(Rails.root.join("test/fixtures/holo/plain.glb")), filename: "holo.glb")
+    part.holo_textured.attach(io: File.open(Rails.root.join("test/fixtures/holo/plain.glb")), filename: "holo_textured.glb")
 
     assert_api_response :get, 200, path_params: {slug: model.slug} do
+      textured = parsed_body["items"].to_h { |item| [item["name"], item["holoTexturedUrl"]] }
+      assert_match(/holo_textured\.glb/, textured["Cargo Module"])
+      assert_nil textured["Med Bay Module"]
       holos = parsed_body["items"].to_h { |item| [item["name"], item["holoUrl"]] }
       assert_includes holos["Cargo Module"].to_s, "holo.glb", holos.inspect
       assert_nil holos["Med Bay Module"]

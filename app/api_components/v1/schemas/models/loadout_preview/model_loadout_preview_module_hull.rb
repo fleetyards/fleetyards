@@ -14,6 +14,7 @@ module V1
             properties: {
               scKey: {type: :string, description: "The module part's game-file key, lowercased"},
               holoHullUrl: {type: :string},
+              holoTexturedUrl: {type: :string, description: "The whole module in its own textures, its stock parts included"},
               ports: {type: :array, items: ModelLoadoutPreviewPort},
               cargoGrids: {type: :array, items: ModelLoadoutPreviewCargoGrid},
               doors: {type: :array, items: ModelLoadoutPreviewDoor}

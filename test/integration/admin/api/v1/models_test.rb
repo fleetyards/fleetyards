@@ -534,6 +534,16 @@ class Admin::Api::V1::ModelsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "PUT /models/:id attaches the textured hull holo" do
+    sign_in @user
+    model = create(:model)
+    hull = ActiveStorage::Blob.create_and_upload!(io: File.open(Rails.root.join("test/fixtures/holo/plain.glb")), filename: "flight_textured_hull.glb")
+
+    assert_api_response :put, 200, path_params: {id: model.id}, body: {holoTexturedHull: hull.signed_id} do
+      assert_equal "flight_textured_hull.glb", parsed_body.dig("media", "holoTexturedHull", "name")
+    end
+  end
+
   test "PUT /models/:id drops the USDZ built from the lite holo it replaces" do
     sign_in @user
     model = create(:model)

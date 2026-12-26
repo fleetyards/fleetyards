@@ -45,7 +45,8 @@ type Props = {
   // fitted into the rest.
   insets?: HoloFrameInsets;
   // The ship painted, where there is a textured holo for it, in place of the
-  // hologram: in the paint given, or in those it wears without one.
+  // hologram: in the paint given, or in those it wears without one. With the
+  // fitting's parts, where the textured hull comes without its own.
   painted?: boolean;
   paintId?: string;
   ownPaintIds?: string[];
@@ -210,10 +211,25 @@ const onPoint = (path: string | undefined) => {
   emit("point", path);
 };
 
-const paintedHolo = usePaintedHolo(() => props.modelSlug, {
-  wanted: () => enabled.value && props.painted,
-  paintId: () => props.paintId,
-  ownPaintIds: () => props.ownPaintIds,
+const { paintedHolo: paintedShip, paintedHull } = usePaintedHolo(
+  () => props.modelSlug,
+  {
+    wanted: () => enabled.value && props.painted,
+    paintId: () => props.paintId,
+    ownPaintIds: () => props.ownPaintIds,
+    hull: () => preview.value?.holoTexturedHull,
+  },
+);
+
+const paintedHolo = computed(() => {
+  if (!paintedShip.value || !paintedHull.value || !preview.value) {
+    return paintedShip.value;
+  }
+
+  return {
+    ...paintedShip.value,
+    mounts: loadoutMounts(preview.value, props.slots, true),
+  };
 });
 
 const hullHolo = computed(() => {
@@ -237,7 +253,8 @@ const hullHolo = computed(() => {
 
 const holoModel = computed(() => paintedHolo.value ?? hullHolo.value);
 
-// The painted ship comes in one piece, without the hull's parts and overlays.
+// The painted ship has no doors to open and no see-through hull for the
+// overlays inside it.
 const hullShown = computed(() => enabled.value && !paintedHolo.value);
 
 watch(

@@ -4502,6 +4502,10 @@ components:
           - 'null'
           description: The module's holo, with its origin on the slot it fits. Present
             when fetched via a model's modules endpoint.
+        holoTexturedUrl:
+          type: string
+          description: The same holo with the module's own textures. Present when
+            fetched via a model's modules endpoint.
         angledView:
           description: The render of the module's part in the game files, where it
             has one. Present when fetched via a model's modules endpoint.

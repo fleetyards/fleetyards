@@ -12,7 +12,8 @@ module V1
             type: :object,
             properties: {
               scKey: {type: :string},
-              holoUrl: {type: :string}
+              holoUrl: {type: :string},
+              holoTexturedUrl: {type: :string}
             },
             additionalProperties: false,
             required: %w[scKey holoUrl]

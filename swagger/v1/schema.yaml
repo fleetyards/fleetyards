@@ -50802,6 +50802,9 @@ components:
         holoUrl:
           type: string
           description: The part's holo, with its origin on the port it mounts on
+        holoTexturedUrl:
+          type: string
+          description: The same holo with the part's own textures
       additionalProperties: false
       required:
       - id
@@ -53662,6 +53665,8 @@ components:
           description: The poses that have a hull and ports of their own
         holoHull:
           "$ref": "#/components/schemas/MediaFile"
+        holoTexturedHull:
+          "$ref": "#/components/schemas/MediaFile"
         ports:
           type: array
           items:
@@ -53892,6 +53897,8 @@ components:
           type: string
         holoUrl:
           type: string
+        holoTexturedUrl:
+          type: string
       additionalProperties: false
       required:
       - scKey
@@ -53905,6 +53912,9 @@ components:
           description: The module part's game-file key, lowercased
         holoHullUrl:
           type: string
+        holoTexturedUrl:
+          type: string
+          description: The whole module in its own textures, its stock parts included
         ports:
           type: array
           items:
@@ -54402,6 +54412,10 @@ components:
           - 'null'
           description: The module's holo, with its origin on the slot it fits. Present
             when fetched via a model's modules endpoint.
+        holoTexturedUrl:
+          type: string
+          description: The same holo with the module's own textures. Present when
+            fetched via a model's modules endpoint.
         angledView:
           description: The render of the module's part in the game files, where it
             has one. Present when fetched via a model's modules endpoint.
