@@ -696,6 +696,8 @@
         "showPublic": "艦長日誌"
       },
       "vehicleLoadout": {
+        "saveAsLoadout": "儲存為配置",
+        "showStock": "原廠飛船",
         "browseListed": "玩家配置",
         "unlist": "從配置頁面移除",
         "craft": "製作",

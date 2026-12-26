@@ -40,6 +40,17 @@
   order: 1;
 }
 
+// The figures are teleported in beside the fitting, whichever came first.
+.ship-detail__performance {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ship-detail__fitting {
+  order: -1;
+  margin-bottom: 20px;
+}
+
 .ship-detail__performance:empty,
 .ship-detail__groups:empty {
   display: none;

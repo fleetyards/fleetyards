@@ -696,6 +696,8 @@
         "showPublic": "舰长日志"
       },
       "vehicleLoadout": {
+        "saveAsLoadout": "保存为配置",
+        "showStock": "原厂飞船",
         "browseListed": "玩家配置",
         "unlist": "从配置页面移除",
         "craft": "制作",

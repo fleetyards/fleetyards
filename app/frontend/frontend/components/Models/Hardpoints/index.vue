@@ -249,6 +249,14 @@ const modelHardpointsQueryParams = computed(() => {
   };
 });
 
+// A fitting put on a page showing the ship matrix's hardpoints.
+watch(
+  () => !!props.fitting,
+  (fitted) => {
+    if (fitted) source.value = HardpointSourceEnum.GAME_FILES;
+  },
+);
+
 const {
   isLoading,
   isFetching,

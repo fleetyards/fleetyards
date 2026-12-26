@@ -188,6 +188,18 @@ describe("Hardpoints with a loadout's fitting", () => {
     target.remove();
   });
 
+  it("shows the figures of a fitting put on the ship matrix's hardpoints", async () => {
+    const wrapper = await mountWithDefaults(Component, { props: { model } });
+
+    await wrapper.findAll(".hardpoints__source button").at(1)!.trigger("click");
+    expect(wrapper.find(".hardpoints__controls").exists()).toBe(false);
+
+    await wrapper.setProps({ fitting: [moduleSlot] });
+    await nextTick();
+
+    expect(wrapper.find(".hardpoints__controls").exists()).toBe(true);
+  });
+
   it("shows the fitting's figures whatever the model's in-game flag", async () => {
     const wrapper = await mountWithDefaults(Component, {
       props: {

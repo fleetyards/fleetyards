@@ -2,6 +2,8 @@
   "zh-CN": {
     "labels": {
       "shipDetail": {
+        "shownWithLoadout": "当前按此配置显示",
+        "shownWithModules": "当前按所选模块显示",
         "services": "服务",
         "inventory": "库存",
         "blueprint": "蓝图",

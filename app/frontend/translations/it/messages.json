@@ -582,6 +582,7 @@
       },
       "confirm": {
         "vehicleLoadout": {
+          "notLoaded": "Impossibile caricare questo equipaggiamento.",
           "notListed": "Questo equipaggiamento non è più in elenco.",
           "moduleContents": {
             "one": "Il componente montato in questo modulo viene rimosso con esso.",

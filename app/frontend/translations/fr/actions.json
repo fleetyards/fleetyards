@@ -696,6 +696,8 @@
         "showPublic": "Journal de bord"
       },
       "vehicleLoadout": {
+        "saveAsLoadout": "Enregistrer comme équipement",
+        "showStock": "Vaisseau d'origine",
         "browseListed": "Équipements des joueurs",
         "unlist": "Retirer de la page des équipements",
         "craft": "Fabriquer",

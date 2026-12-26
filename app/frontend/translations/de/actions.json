@@ -696,6 +696,8 @@
         "showPublic": "Logbuch"
       },
       "vehicleLoadout": {
+        "saveAsLoadout": "Als Loadout speichern",
+        "showStock": "Serienschiff",
         "browseListed": "Loadouts von Spielern",
         "unlist": "Von der Loadout-Seite nehmen",
         "craft": "Herstellen",

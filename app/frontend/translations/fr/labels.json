@@ -2,6 +2,8 @@
   "fr": {
     "labels": {
       "shipDetail": {
+        "shownWithLoadout": "Affiché avec cet équipement",
+        "shownWithModules": "Affiché avec les modules choisis",
         "services": "Services",
         "inventory": "Inventaire",
         "blueprint": "Plan",

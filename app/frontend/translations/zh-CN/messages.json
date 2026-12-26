@@ -576,6 +576,7 @@
       },
       "confirm": {
         "vehicleLoadout": {
+          "notLoaded": "无法加载此配置。",
           "notListed": "此配置已不再展示。",
           "moduleContents": {
             "one": "此模块中安装的部件将一并移除。",

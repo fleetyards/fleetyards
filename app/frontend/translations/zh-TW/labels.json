@@ -2,6 +2,8 @@
   "zh-TW": {
     "labels": {
       "shipDetail": {
+        "shownWithLoadout": "目前依此配置顯示",
+        "shownWithModules": "目前依所選模組顯示",
         "services": "服務",
         "inventory": "庫存",
         "blueprint": "藍圖",

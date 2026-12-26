@@ -17,17 +17,14 @@ import {
 } from "@/services/fyApi";
 import { useI18n } from "@/shared/composables/useI18n";
 import { useAppNotifications } from "@/shared/composables/useAppNotifications";
-import { useComlink } from "@/shared/composables/useComlink";
 import {
-  type SourceLoadout,
+  type SystemLoadout,
   useSystemLoadouts,
 } from "@/frontend/composables/useSystemLoadouts";
+import { useShipLoadoutEditor } from "@/frontend/composables/useShipLoadoutEditor";
 import { compareLoadoutsRoute } from "@/frontend/utils/compareShip";
 import { useSessionStore } from "@/frontend/stores/session";
-import {
-  type LoadoutDraft,
-  useLoadoutDraftStore,
-} from "@/frontend/stores/loadoutDraft";
+import { useLoadoutDraftStore } from "@/frontend/stores/loadoutDraft";
 
 type Props = {
   model: ModelExtended;
@@ -35,9 +32,10 @@ type Props = {
 
 const props = defineProps<Props>();
 
-const { t } = useI18n();
+// The loadout the page shows the ship with.
+const applied = defineModel<SystemLoadout>("applied");
 
-const comlink = useComlink();
+const { t } = useI18n();
 
 const { displayAlert } = useAppNotifications();
 
@@ -90,27 +88,18 @@ const compareRoute = computed(() =>
   ),
 );
 
-const openEditor = (
-  options: {
-    loadoutId?: string;
-    draft?: LoadoutDraft;
-    basedOn?: SourceLoadout;
-  } = {},
-) => {
-  comlink.emit("open-modal", {
-    component: () =>
-      import("@/frontend/components/Vehicles/LoadoutModal/index.vue"),
-    large: true,
-    props: {
-      model: props.model,
-      editable: true,
-      loadoutId: options.loadoutId,
-      newLoadout: !options.loadoutId,
-      draft: options.draft,
-      basedOn: options.basedOn,
-    },
-  });
-};
+const { openEditor } = useShipLoadoutEditor(() => props.model);
+
+// The page follows what the reader does to the loadout it shows: an edit, and
+// one that is gone.
+watch([ownLoadouts, systemLoadouts], () => {
+  const shown = applied.value;
+  if (!shown || loadoutsLoading.value || systemLoading.value) return;
+
+  applied.value = (
+    shown.system ? systemLoadouts.value : ownLoadouts.value
+  ).find((loadout) => loadout.id === shown.id);
+});
 
 const route = useRoute();
 const router = useRouter();
@@ -225,8 +214,9 @@ watch(
     <Btn
       v-for="loadout in ownLoadouts"
       :key="loadout.id"
+      :active="applied?.id === loadout.id"
       :data-test="`ship-detail-loadout-${loadout.id}`"
-      @click="openEditor({ loadoutId: loadout.id })"
+      @click="applied = loadout"
     >
       <i class="fa-light fa-screwdriver-wrench" />
       <span>{{ loadout.name }}</span>
@@ -247,8 +237,9 @@ watch(
       <Btn
         v-for="loadout in systemLoadouts"
         :key="loadout.id"
+        :active="applied?.id === loadout.id"
         :data-test="`ship-detail-system-loadout-${loadout.id}`"
-        @click="openEditor({ basedOn: loadout })"
+        @click="applied = loadout"
       >
         <i class="fa-light fa-award" />
         <span>{{ loadout.name }}</span>

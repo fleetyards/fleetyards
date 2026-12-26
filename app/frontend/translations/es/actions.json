@@ -696,6 +696,8 @@
         "showPublic": "Cuaderno de bitácora"
       },
       "vehicleLoadout": {
+        "saveAsLoadout": "Guardar como equipamiento",
+        "showStock": "Nave de serie",
         "browseListed": "Equipamientos de jugadores",
         "unlist": "Quitar de la página de equipamientos",
         "craft": "Fabricar",
