@@ -10,6 +10,11 @@ json.system vehicle_loadout.system?
 # Left out rather than null on a fleetyards loadout, which links nowhere.
 json.url vehicle_loadout.url if vehicle_loadout.url.present?
 json.url_source vehicle_loadout.url_source if vehicle_loadout.url_source.present?
+if vehicle_loadout.model_paint
+  json.paint do
+    json.partial! "api/v1/vehicle_loadouts/paint", model_paint: vehicle_loadout.model_paint
+  end
+end
 json.items vehicle_loadout.items do |item|
   json.slot_path item.slot_path
   json.item_type item.item_type

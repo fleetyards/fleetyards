@@ -89,7 +89,7 @@ const columns = computed<CompareColumn[]>(() =>
     key: ship.key,
     name: ship.name,
     subtitle: ship.manufacturer?.name,
-    image: ship.media.storeImage,
+    image: loadoutOf(ship.key)?.paint?.storeImage ?? ship.media.storeImage,
     to: { name: "ship", params: { slug: ship.slug } },
   })),
 );
@@ -151,6 +151,24 @@ const addColumn = (after: string, key: string) => {
         @pick="pickLoadout(column.key, $event)"
         @add="addColumn(column.key, $event)"
       />
+      <span
+        v-if="loadoutOf(column.key)?.paint"
+        class="compare-ships__paint"
+        data-test="compare-loadout-paint"
+      >
+        {{ loadoutOf(column.key)?.paint?.name }}
+      </span>
     </template>
   </CompareLayout>
 </template>
+
+<style lang="scss" scoped>
+.compare-ships__paint {
+  display: block;
+  margin-top: 6px;
+  color: var(--color-text-dim);
+  font-weight: normal;
+  font-size: 0.75rem;
+  text-align: end;
+}
+</style>

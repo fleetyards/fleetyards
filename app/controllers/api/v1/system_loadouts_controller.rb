@@ -12,7 +12,7 @@ module Api
       before_action :set_system_loadout, only: %i[slots problems]
 
       def index
-        @system_loadouts = system_loadouts.offered.includes(items: :blueprint).order(:name)
+        @system_loadouts = system_loadouts.offered.includes(VehicleLoadout::PAINT_PRELOAD, items: :blueprint).order(:name)
         @contracts = VehicleLoadout.contracts_for(@system_loadouts)
       end
 

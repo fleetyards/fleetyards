@@ -5566,7 +5566,12 @@
           "left": "Ranura de módulo izquierda",
           "right": "Ranura de módulo derecha"
         },
+        "paint": {
+          "own": "Pintura propia de la nave",
+          "hint": "La nave lleva esta pintura mientras usa la configuración. Después recupera la suya."
+        },
         "unavailable": {
+          "paints": "No hay pinturas para esta nave",
           "modules": "Esta nave no admite módulos",
           "upgrades": "No hay complementos para esta nave"
         },

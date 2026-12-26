@@ -26,9 +26,14 @@ class VehicleLoadout < ApplicationRecord
   # it. `sc_version` is the build it was last in, and blank once a build drops it.
   belongs_to :user, optional: true
   belongs_to :model
+  # The paint a ship wears while it flies the loadout, whatever paints it owns.
+  belongs_to :model_paint, optional: true
   has_many :flying_vehicles, class_name: "Vehicle", foreign_key: :active_loadout_id,
     inverse_of: :active_loadout, dependent: nil
   attr_readonly :user_id, :model_id
+
+  # What the API renders of a loadout's paint.
+  PAINT_PRELOAD = {model_paint: {store_image_attachment: :blob}}.freeze
 
   scope :system, -> { where.not(sc_key: nil) }
   # A build that drops one leaves its row for the ships flying it.
@@ -61,6 +66,7 @@ class VehicleLoadout < ApplicationRecord
   validate :item_list_fits, unless: -> { system? || item_list.nil? }
   validate :crafted_items_fit, unless: -> { item_list.nil? }
   validate :power_presets_fit
+  validate :paint_of_the_model, if: -> { model_paint_id? && (will_save_change_to_model_paint_id? || will_save_change_to_kind?) }
   # A linked build has no fitting here to look at or copy.
   validates :listed, absence: {message: :not_fleetyards}, unless: :kind_fleetyards?
 
@@ -356,6 +362,12 @@ class VehicleLoadout < ApplicationRecord
       override["port_path"].present? && override["pips"].is_a?(Integer) && override["pips"].between?(0, MAX_POWER_PRESET_PIPS)
     end
     errors.add(:power_presets, :pips_invalid) unless valid
+  end
+
+  private def paint_of_the_model
+    return errors.add(:model_paint, :not_fleetyards) unless kind_fleetyards?
+
+    errors.add(:model_paint, :not_this_ship) if model_paint.nil? || model_paint.model_id != model_id
   end
 
   private def saved_crafting?(item)

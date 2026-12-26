@@ -114,7 +114,15 @@ const {
   ModelStateEnum.FLIGHT,
 );
 
-useVehicleHoloPaint(() => props.vehicle.modelPaintIds, holoPaints, holoPaintId);
+useVehicleHoloPaint(
+  () => {
+    const worn = props.vehicle.activeLoadout?.paint;
+
+    return worn ? [worn.id] : props.vehicle.modelPaintIds;
+  },
+  holoPaints,
+  holoPaintId,
+);
 
 const { cargoLabel } = useVehicleCargo();
 

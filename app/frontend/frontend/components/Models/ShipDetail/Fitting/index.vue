@@ -9,6 +9,7 @@ import Btn from "@/shared/components/base/Btn/index.vue";
 import { BtnSizesEnum } from "@/shared/components/base/Btn/types";
 import Panel from "@/shared/components/base/Panel/index.vue";
 import PanelBody from "@/shared/components/base/Panel/Body/index.vue";
+import LoadoutPaint from "@/frontend/components/Loadout/Paint/index.vue";
 import LoadoutChanges from "@/frontend/components/Loadout/Changes/index.vue";
 import type { LoadoutMetric } from "@/frontend/composables/useLoadoutMetrics";
 import type { SystemLoadout } from "@/frontend/composables/useSystemLoadouts";
@@ -65,6 +66,11 @@ const editLabel = computed(() => {
             }}
           </span>
           <strong data-test="ship-detail-fitting-name">{{ name }}</strong>
+          <LoadoutPaint
+            v-if="loadout?.paint"
+            :paint="loadout.paint"
+            class="ship-detail-fitting__paint"
+          />
         </div>
         <div class="ship-detail-fitting__actions">
           <Btn
@@ -115,6 +121,10 @@ const editLabel = computed(() => {
 .ship-detail-fitting__label {
   color: var(--color-text-dim);
   font-size: 0.75rem;
+}
+
+.ship-detail-fitting__paint {
+  margin-top: 6px;
 }
 
 .ship-detail-fitting__actions {

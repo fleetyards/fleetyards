@@ -447,6 +447,9 @@ zh-TW:
               crafted_quality_out_of_range: "材料品質必須在 0 到 1000 之間"
             listed:
               not_fleetyards: "只能是 Fleetyards 配裝"
+            model_paint:
+              not_fleetyards: "只能用於 Fleetyards 配裝"
+              not_this_ship: "必須是這艘飛船的塗裝"
             power_presets:
               too_many: "最多只能有 %{count} 個"
               name_blank: "每個都需要名稱"

@@ -28,6 +28,14 @@ class ModelPaintMergerTest < ActiveSupport::TestCase
     assert_equal 1, @model.reload.model_paints_count
   end
 
+  test "moves loadouts to the kept paint, and names the ships flying them" do
+    vehicle = create(:vehicle, model: @model)
+    loadout = create(:vehicle_loadout, :fleetyards, :system, :active, vehicle:, model_paint: @duplicate)
+
+    assert_equal [vehicle.id], merge
+    assert_equal @kept, loadout.reload.model_paint
+  end
+
   test "keeps one link for a ship or pledge on both copies" do
     vehicle = create(:vehicle, model: @model)
     VehiclePaint.create!(vehicle:, model_paint: @duplicate)

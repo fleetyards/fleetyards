@@ -447,6 +447,9 @@ de:
               crafted_quality_out_of_range: "brauchen eine Materialqualität von 0 bis 1000"
             listed:
               not_fleetyards: "kann nur ein Fleetyards-Loadout sein"
+            model_paint:
+              not_fleetyards: "kann nur Teil eines Fleetyards-Loadouts sein"
+              not_this_ship: "muss eine Lackierung dieses Schiffs sein"
             power_presets:
               too_many: "können höchstens %{count} sein"
               name_blank: "brauchen jeweils einen Namen"

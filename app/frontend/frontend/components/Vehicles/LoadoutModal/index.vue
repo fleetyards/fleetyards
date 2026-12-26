@@ -39,6 +39,7 @@ import SocketBoard from "@/frontend/components/Loadout/SocketBoard/index.vue";
 import Picker from "@/frontend/components/Loadout/Picker/index.vue";
 import Comparison from "./Comparison/index.vue";
 import ComponentComparison from "./ComponentComparison/index.vue";
+import PaintTab from "./Paint/index.vue";
 import Crafter from "@/frontend/components/Blueprints/Crafter/index.vue";
 import type { CraftedPart } from "@/frontend/composables/craftedComponent";
 import { useCraftedRecipes } from "@/frontend/composables/useCraftedRecipes";
@@ -85,6 +86,7 @@ import {
   HardpointSourceEnum,
   useModelHardpoints,
   useModelLoadoutSlots,
+  useModelPaints,
   useModelSystemLoadoutProblems,
   useModelSystemLoadoutSlots,
   usePublicLoadoutProblems,
@@ -160,6 +162,8 @@ type LoadoutValues = {
   // How the crafted parts were crafted, by slot path -- a crafted stock part
   // included, which `fittedComponents` leaves out.
   craftedComponents: Record<string, CraftedPart>;
+  // The paint a ship wears while flying the loadout, or none for its own.
+  paintId: string;
 };
 
 const target = useLoadoutTarget(
@@ -273,6 +277,10 @@ const savedValues = (): LoadoutValues => {
     fittedModules: { ...stockModuleSlots.value, ...modules },
     fittedComponents: components,
     craftedComponents: crafted,
+    paintId:
+      (props.draft
+        ? props.draft.paintId
+        : (editedLoadout.value ?? props.basedOn)?.paint?.id) ?? "",
   };
 };
 
@@ -336,6 +344,8 @@ const [fittedModules] = defineField("fittedModules");
 const [fittedComponents] = defineField("fittedComponents");
 
 const [craftedComponents] = defineField("craftedComponents");
+
+const [paintId] = defineField("paintId");
 
 const [loadoutName] = defineField("loadoutName");
 
@@ -611,6 +621,7 @@ const tabs = computed(() => [
   ...systemTabs.value,
   { id: VehicleLoadoutTabsEnum.MODULES },
   ...propulsionWeaponTabs.value,
+  { id: VehicleLoadoutTabsEnum.PAINT },
 ]);
 
 const componentTabs = computed(() =>
@@ -630,12 +641,31 @@ const componentHint = (tab: { available: boolean }) => {
   return tab.available ? undefined : t("labels.vehicleLoadout.noSlots");
 };
 
+const { data: paints, isLoading: paintsLoading } = useModelPaints(modelSlug, {
+  query: { enabled: () => flightReady.value && !!model.value?.hasPaints },
+});
+
+const pickedPaint = computed(() =>
+  paints.value?.find((paint) => paint.id === paintId.value),
+);
+
+const paintHint = computed(() => {
+  if (!flightReady.value) return t("labels.vehicleLoadout.notFlightReady");
+
+  return model.value?.hasPaints
+    ? undefined
+    : t("labels.vehicleLoadout.unavailable.paints");
+});
+
 // The ship as a backdrop rather than a picture beside the controls: the
 // angled view, coloured where there is one.
 const backdrop = computed(() => {
   const media = model.value?.media;
   const file =
-    media?.angledViewColored || media?.angledView || media?.storeImage;
+    pickedPaint.value?.media.angledViewColored ||
+    media?.angledViewColored ||
+    media?.angledView ||
+    media?.storeImage;
 
   return file ? file.largeUrl || file.url : undefined;
 });
@@ -661,11 +691,19 @@ const modulesHint = computed(() => {
 // opened, else the first that can.
 const pickedTab = ref<string | undefined>(props.tab);
 
-const tabEnabled = (id: string) =>
-  flightReady.value &&
-  (id === VehicleLoadoutTabsEnum.MODULES
-    ? !!model.value?.hasModules
-    : !!componentTabs.value[id]?.available);
+// Held until the slots are known, so the editor does not open on the paints for
+// as long as the component tabs before them are still empty.
+const paintAvailable = computed(
+  () => !!model.value?.hasPaints && !hardpointsPending.value,
+);
+
+const tabEnabled = (id: string) => {
+  if (!flightReady.value) return false;
+  if (id === VehicleLoadoutTabsEnum.MODULES) return !!model.value?.hasModules;
+  if (id === VehicleLoadoutTabsEnum.PAINT) return paintAvailable.value;
+
+  return !!componentTabs.value[id]?.available;
+};
 
 const currentTab = computed(() =>
   pickedTab.value && tabEnabled(pickedTab.value)
@@ -1650,6 +1688,7 @@ const save = async (values: LoadoutValues, asNew: boolean) => {
         itemType: VehicleLoadoutItemTypeEnum.EMPTY,
       })),
   ].filter((item) => !refusedPaths.has(item.slotPath));
+  const modelPaintId = values.paintId || null;
   // A cleared name goes back to the default the server gives, and so does the
   // opened loadout's own name on a copy of it, which would clash.
   const typed = values.loadoutName.trim();
@@ -1665,6 +1704,7 @@ const save = async (values: LoadoutValues, asNew: boolean) => {
       await target.update(saved.id, {
         name,
         items,
+        modelPaintId,
       });
     } else {
       createdLoadout.value = await target.create({
@@ -1679,6 +1719,7 @@ const save = async (values: LoadoutValues, asNew: boolean) => {
           ? { powerPresets: listedSource.value.powerPresets }
           : {}),
         items,
+        modelPaintId,
       });
     }
 
@@ -1743,6 +1784,7 @@ const signInToSave = () => {
     fittedModules: { ...(fittedModules.value ?? {}) },
     fittedComponents: { ...(fittedComponents.value ?? {}) },
     craftedComponents: { ...(craftedComponents.value ?? {}) },
+    paintId: paintId.value,
     known: fitting.knowledge({
       ...(fittedModules.value ?? {}),
       ...(fittedComponents.value ?? {}),
@@ -1795,6 +1837,9 @@ const onSaveAsNew = handleSubmit((values) => save(values, true));
             interactive
             :pickable="editable"
             :insets="previewInsets"
+            :painted="currentTab === VehicleLoadoutTabsEnum.PAINT"
+            :paint-id="paintId"
+            :own-paint-ids="vehicle?.modelPaintIds"
             variant="backdrop"
             test-id="vehicle-loadout-preview"
             @available="previewShown = $event"
@@ -2122,6 +2167,22 @@ const onSaveAsNew = handleSubmit((values) => save(values, true));
                   </div>
                 </template>
               </AsyncData>
+            </FormTab>
+            <FormTab
+              v-else-if="tab.id === VehicleLoadoutTabsEnum.PAINT"
+              :id="VehicleLoadoutTabsEnum.PAINT"
+              :label="t('labels.vehicle.modelPaintSelect.label')"
+              icon="fa-duotone fa-paint-roller"
+              :fields="['paintId']"
+              :disabled="!flightReady || !paintAvailable"
+              :hint="paintHint"
+            >
+              <PaintTab
+                v-model="paintId"
+                :paints="paints ?? []"
+                :loading="paintsLoading"
+                :editable="editable"
+              />
             </FormTab>
             <FormTab
               v-else

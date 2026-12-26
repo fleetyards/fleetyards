@@ -3654,6 +3654,23 @@ components:
       - REARM
       - QUANTUM_REFUEL
       - HYDROGEN_REFUEL
+    LoadoutPaint:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        slug:
+          type: string
+        storeImage:
+          "$ref": "#/components/schemas/MediaFile"
+      additionalProperties: false
+      required:
+      - id
+      - name
+      - slug
     LocationKindEnum:
       type: string
       enum:
@@ -6296,6 +6313,8 @@ components:
           type: string
         urlSource:
           type: string
+        paint:
+          "$ref": "#/components/schemas/LoadoutPaint"
         items:
           type: array
           items:

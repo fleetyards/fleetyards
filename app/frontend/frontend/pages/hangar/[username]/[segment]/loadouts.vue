@@ -5,6 +5,7 @@ export default {
 </script>
 
 <script lang="ts" setup>
+import LoadoutPaint from "@/frontend/components/Loadout/Paint/index.vue";
 import LoadoutContracts from "@/frontend/components/Loadout/Contracts/index.vue";
 import Btn from "@/shared/components/base/Btn/index.vue";
 import BtnDropdown from "@/shared/components/base/BtnDropdown/index.vue";
@@ -363,6 +364,7 @@ const onToggleSwitch = async (
           <span v-else class="loadouts-page__item-name">
             {{ item.name }}
           </span>
+          <LoadoutPaint v-if="item.paint" :paint="item.paint" />
           <div class="loadouts-page__item-badges">
             <Pill
               v-if="item.active"
@@ -563,6 +565,7 @@ const onToggleSwitch = async (
             >
               {{ item.name }}
             </router-link>
+            <LoadoutPaint v-if="item.paint" :paint="item.paint" />
             <div class="loadouts-page__item-badges">
               <Pill
                 v-if="item.active"

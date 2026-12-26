@@ -41,7 +41,7 @@ module Api
 
         private def listed_loadouts
           VehicleLoadout.listed_publicly
-            .includes(:user, :loadout_stats, items: :blueprint, model: [:manufacturer, {store_image_attachment: :blob}])
+            .includes(:user, :loadout_stats, VehicleLoadout::PAINT_PRELOAD, items: :blueprint, model: [:manufacturer, {store_image_attachment: :blob}])
         end
 
         private def loadouts_query_params

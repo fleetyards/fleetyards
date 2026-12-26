@@ -5566,7 +5566,12 @@
           "left": "Linker Modul-Slot",
           "right": "Rechter Modul-Slot"
         },
+        "paint": {
+          "own": "Eigene Lackierung des Schiffs",
+          "hint": "Das Schiff trägt diese Lackierung, solange es das Loadout fliegt. Danach trägt es wieder seine eigene."
+        },
         "unavailable": {
+          "paints": "Für dieses Schiff gibt es keine Lackierungen",
           "modules": "Dieses Schiff nimmt keine Module auf",
           "upgrades": "Für dieses Schiff gibt es keine Add-ons"
         },

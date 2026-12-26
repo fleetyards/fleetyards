@@ -19,6 +19,7 @@ module V1
             system: {type: :boolean, description: "A fitting the game ships on the model. Nobody owns it, and nobody can change it"},
             url: {type: :string},
             urlSource: {type: :string},
+            paint: ::V1::Schemas::Loadouts::LoadoutPaint,
             items: {type: :array, items: ::V1::Schemas::Vehicles::VehicleLoadoutItem},
             powerPresets: {type: :array, items: ::V1::Schemas::Vehicles::PowerPreset},
             contracts: {

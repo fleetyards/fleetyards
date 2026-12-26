@@ -5566,7 +5566,12 @@
           "left": "Slot modulo sinistro",
           "right": "Slot modulo destro"
         },
+        "paint": {
+          "own": "Verniciatura della nave",
+          "hint": "La nave indossa questa verniciatura finché usa la configurazione. Poi torna alla propria."
+        },
         "unavailable": {
+          "paints": "Non ci sono verniciature per questa nave",
           "modules": "Questa nave non accetta moduli",
           "upgrades": "Non esistono componenti aggiuntivi per questa nave"
         },

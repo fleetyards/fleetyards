@@ -46,7 +46,7 @@ if vehicle.module_package.present?
   end
 end
 
-json.partial!("api/v1/vehicles/image", vehicle:)
+json.partial!("api/v1/vehicles/image", vehicle:, public_only: true)
 
 active_loadout = vehicle.active_loadout
 active_loadout = nil unless active_loadout&.public?

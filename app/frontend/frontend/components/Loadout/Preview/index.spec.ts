@@ -19,6 +19,14 @@ vi.mock("@/frontend/composables/useFeatures", () => ({
   useFeatures: () => ({ isFeatureEnabled: () => true }),
 }));
 
+const { paintedHolo } = vi.hoisted(() => ({
+  paintedHolo: { value: undefined as { value: unknown } | undefined },
+}));
+
+vi.mock("@/frontend/composables/usePaintedHolo", () => ({
+  usePaintedHolo: () => (paintedHolo.value = ref<unknown>()),
+}));
+
 vi.mock("@/services/fyApi", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   useModelLoadoutPreview: () => ({
@@ -229,5 +237,30 @@ describe("LoadoutPreview", () => {
 
     expect(model().layers.cargo).toBe(true);
     expect(model().openDoors).toEqual(["hardpoint_door_rear"]);
+  });
+
+  it("shows the painted ship in the hologram's place, without the hull's overlays", async () => {
+    const wrapper = mount(Component, {
+      props: { modelSlug: "polaris", variant: "backdrop", interactive: true },
+    });
+    await flushPromises();
+    const viewer = wrapper.findComponent({ name: "HoloViewer" });
+    viewer.vm.$emit("loaded");
+    await flushPromises();
+    expect(wrapper.emitted("overlays")?.at(-1)).toEqual([
+      { cargoGrids: true, doors: true },
+    ]);
+
+    paintedHolo.value!.value = { path: "/painted.glb", textured: true };
+    await flushPromises();
+
+    expect(viewer.props("models")).toEqual([
+      { path: "/painted.glb", textured: true },
+    ]);
+    expect(wrapper.emitted("overlays")?.at(-1)).toEqual([
+      { cargoGrids: false, doors: false },
+    ]);
+    expect(wrapper.emitted("servicingAreas")?.at(-1)).toEqual([[]]);
+    expect(wrapper.emitted("available")?.at(-1)).toEqual([true]);
   });
 });

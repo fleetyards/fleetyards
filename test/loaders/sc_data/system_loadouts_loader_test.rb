@@ -116,6 +116,38 @@ module ScData
         assert_equal({"hardpoint_bay" => stock_module, "hardpoint_cooler" => @special}, items_of(VehicleLoadout.system.sole))
       end
 
+      test "gives a loadout the paint its ship comes in" do
+        livery = create(:component, sc_key: "paint_gladius_special", name: "Gladius Night Special Livery",
+          component_type: "Paints", category: "paints")
+        create(:model_paint, model: @ship, name: "Special")
+        paint = create(:model_paint, model: @ship, name: "Night Special")
+        write_ship("aegs_gladius_collector_military", name: "Aegis Gladius Wikelo War Special",
+          ports: {"hardpoint_cooler" => "cool_special", "hardpoint_paint" => "paint_gladius_special"})
+
+        load_all
+        assert_equal paint, VehicleLoadout.system.sole.model_paint
+
+        linked = create(:model_paint, model: @ship, name: "Sold under another name", component: livery)
+        load_all
+        assert_equal linked, VehicleLoadout.system.sole.model_paint
+      end
+
+      test "keeps a ship set apart by its paint alone, once the catalogue has the paint" do
+        carrack = create(:model, name: "Carrack", sc_key: "anvl_carrack")
+        port("hardpoint_cooler", component: @stock, category: :cooler, types: ["Cooler"], parent: carrack)
+        write_ship("anvl_carrack_expedition", name: "Anvil Carrack Expedition")
+
+        load_all
+        assert_empty VehicleLoadout.system
+
+        paint = create(:model_paint, model: carrack, name: "Carrack Expedition")
+        load_all
+
+        loadout = VehicleLoadout.system.sole
+        assert_equal ["Expedition", carrack, paint], [loadout.name, loadout.model, loadout.model_paint]
+        assert_empty items_of(loadout)
+      end
+
       test "keeps a ship an admin called a loadout, under the ship and name they gave" do
         write_ship("xnaa_night", name: "Night", ports: {"hardpoint_cooler" => "cool_special"})
         entry = create(:sc_data_unlisted_model, identifier: "xnaa_night")

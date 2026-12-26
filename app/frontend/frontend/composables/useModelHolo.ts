@@ -21,7 +21,7 @@ type Options = {
 // The holo a ship is shown by in a state: the plain one, or the textured
 // export in the ship's own colours or one of its paints.
 export const useModelHolo = (
-  model: MaybeRefOrGetter<Model>,
+  model: MaybeRefOrGetter<Model | undefined>,
   state: MaybeRefOrGetter<ModelStateEnum>,
   options: Options = {},
 ) => {
@@ -35,13 +35,14 @@ export const useModelHolo = (
 
   // A state without a painted export of its own leaves the switch out rather
   // than offering a button that changes nothing.
-  const texturedHoloExport = computed(() =>
-    isFeatureEnabled(FeatureFlagName.HOLO_TEXTURED)
-      ? modelStateTexturedHolo(toValue(model), toValue(state), {
-          lite: preferLiteHolo,
-        })
-      : undefined,
-  );
+  const texturedHoloExport = computed(() => {
+    const current = toValue(model);
+    if (!current || !isFeatureEnabled(FeatureFlagName.HOLO_TEXTURED)) return;
+
+    return modelStateTexturedHolo(current, toValue(state), {
+      lite: preferLiteHolo,
+    });
+  });
 
   const texturedHoloAvailable = computed(() => !!texturedHoloExport.value);
 
@@ -51,7 +52,7 @@ export const useModelHolo = (
 
   // The paints the textured holo can be repainted in, beside the ship's own,
   // fetched once the switch is on: most visitors never turn it.
-  const { data: paints } = useModelPaints(() => toValue(model).slug, {
+  const { data: paints } = useModelPaints(() => toValue(model)?.slug ?? "", {
     query: {
       enabled: computed(
         () => texturedHoloAvailable.value && texturedHolo.value,
@@ -62,9 +63,11 @@ export const useModelHolo = (
   // The lite export a full one falls back to when it will not decode: the
   // same pose, smaller enough to fit the decoder.
   const texturedHoloFallback = computed(() => {
-    if (!texturedHoloExport.value || texturedHoloExport.value.lite) return;
+    const current = toValue(model);
+    if (!current || !texturedHoloExport.value || texturedHoloExport.value.lite)
+      return;
 
-    const lite = modelStateTexturedHolo(toValue(model), toValue(state), {
+    const lite = modelStateTexturedHolo(current, toValue(state), {
       lite: true,
     });
 
@@ -91,18 +94,18 @@ export const useModelHolo = (
   // A variant whose own colours are a livery of its base ship's wears it where
   // no paint is picked.
   const liveryMaps = (lite = texturedHoloExport.value?.lite) => {
-    const { media } = toValue(model);
+    const media = toValue(model)?.media;
 
     return lite
       ? {
-          base: media.holoTextureLite?.url,
-          orm: media.holoTextureOrmLite?.url,
-          stencil: media.holoTextureStencilLite?.url,
+          base: media?.holoTextureLite?.url,
+          orm: media?.holoTextureOrmLite?.url,
+          stencil: media?.holoTextureStencilLite?.url,
         }
       : {
-          base: media.holoTexture?.url,
-          orm: media.holoTextureOrm?.url,
-          stencil: media.holoTextureStencil?.url,
+          base: media?.holoTexture?.url,
+          orm: media?.holoTextureOrm?.url,
+          stencil: media?.holoTextureStencil?.url,
         };
   };
 
@@ -118,6 +121,8 @@ export const useModelHolo = (
 
   const holoModel = computed(() => {
     const current = toValue(model);
+    if (!current) return;
+
     const currentState = toValue(state);
     const textured = texturedHoloAvailable.value && texturedHolo.value;
     const holo = textured

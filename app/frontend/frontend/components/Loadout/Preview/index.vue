@@ -17,6 +17,7 @@ import {
   loadoutMounts,
   type PreviewSlot,
 } from "@/frontend/utils/loadoutPreview";
+import { usePaintedHolo } from "@/frontend/composables/usePaintedHolo";
 import { useHoloDoors } from "@/frontend/composables/useHoloDoors";
 import { useLoadoutHoloCard } from "@/frontend/composables/useLoadoutHoloCard";
 import LoadoutHoloCard from "@/frontend/components/Loadout/HoloCard/index.vue";
@@ -43,6 +44,11 @@ type Props = {
   // How far the controls laid over a backdrop reach into it: the ship is
   // fitted into the rest.
   insets?: HoloFrameInsets;
+  // The ship painted, where there is a textured holo for it, in place of the
+  // hologram: in the paint given, or in those it wears without one.
+  painted?: boolean;
+  paintId?: string;
+  ownPaintIds?: string[];
   // Draw the areas where the ship services the ships landed in it.
   servicingAreas?: boolean;
   // The area to pick out, by key.
@@ -61,6 +67,9 @@ const props = withDefaults(defineProps<Props>(), {
   zoomable: false,
   pickable: false,
   insets: undefined,
+  painted: false,
+  paintId: undefined,
+  ownPaintIds: undefined,
   servicingAreas: false,
   highlightedArea: undefined,
   cargoGrids: false,
@@ -201,7 +210,13 @@ const onPoint = (path: string | undefined) => {
   emit("point", path);
 };
 
-const holoModel = computed(() => {
+const paintedHolo = usePaintedHolo(() => props.modelSlug, {
+  wanted: () => enabled.value && props.painted,
+  paintId: () => props.paintId,
+  ownPaintIds: () => props.ownPaintIds,
+});
+
+const hullHolo = computed(() => {
   const hull = preview.value?.holoHull;
 
   if (!enabled.value || !preview.value || !hull?.url) return undefined;
@@ -220,18 +235,23 @@ const holoModel = computed(() => {
   };
 });
 
+const holoModel = computed(() => paintedHolo.value ?? hullHolo.value);
+
+// The painted ship comes in one piece, without the hull's parts and overlays.
+const hullShown = computed(() => enabled.value && !paintedHolo.value);
+
 watch(
   () => ({
-    cargoGrids: enabled.value && cargoGrids.value.length > 0,
+    cargoGrids: hullShown.value && cargoGrids.value.length > 0,
     doors:
-      enabled.value && doorAnimationEnabled.value && doors.value.length > 0,
+      hullShown.value && doorAnimationEnabled.value && doors.value.length > 0,
   }),
   (overlays) => emit("overlays", overlays),
   { immediate: true, deep: true },
 );
 
 watch(
-  () => (enabled.value ? servicingAreas.value : []),
+  () => (hullShown.value ? servicingAreas.value : []),
   (areas) => emit("servicingAreas", areas),
   { immediate: true },
 );
@@ -243,9 +263,17 @@ const unavailable = ref(false);
 const loaded = ref(false);
 
 watch(
-  () => holoModel.value?.path,
+  () => props.modelSlug,
   () => {
     loaded.value = false;
+  },
+);
+
+// Between the hull and the painted ship the viewer stays up, with its own
+// loading state.
+watch(
+  () => holoModel.value?.path,
+  () => {
     unavailable.value = false;
     resetCard();
   },
@@ -295,7 +323,7 @@ onBeforeUnmount(() => {
       :contain-any-angle="interactive"
       contain-align="end"
       contain
-      hologram
+      :hologram="!paintedHolo"
       render-on-demand
       :pickable="pickable"
       @unavailable="unavailable = true"
