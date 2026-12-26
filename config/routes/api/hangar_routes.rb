@@ -84,6 +84,7 @@ resource :hangar, only: %i[show destroy] do
 
   get "inventory-items", to: "hangar_all_inventory_items#index"
   get "inventory-stock", to: "hangar_all_inventory_stock#index"
+  get "owned-components", to: "hangar_owned_components#index"
 
   resources :hangar_inventories, path: "inventories", param: :slug, only: %i[index show create update destroy] do
     resources :hangar_inventory_items, path: "items", only: %i[index create update destroy] do
