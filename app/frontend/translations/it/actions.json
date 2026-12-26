@@ -696,6 +696,8 @@
         "showPublic": "Diario di bordo"
       },
       "vehicleLoadout": {
+        "saveAsLoadout": "Salva come equipaggiamento",
+        "showStock": "Nave di serie",
         "browseListed": "Equipaggiamenti dei giocatori",
         "unlist": "Togli dalla pagina degli equipaggiamenti",
         "craft": "Fabbrica",

@@ -576,6 +576,7 @@
       },
       "confirm": {
         "vehicleLoadout": {
+          "notLoaded": "No se ha podido cargar este equipamiento.",
           "notListed": "Este equipamiento ya no está en la lista.",
           "moduleContents": {
             "one": "La pieza montada en este módulo se va con él.",

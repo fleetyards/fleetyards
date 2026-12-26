@@ -580,6 +580,7 @@
       },
       "confirm": {
         "vehicleLoadout": {
+          "notLoaded": "Cet équipement n'a pas pu être chargé.",
           "notListed": "Cet équipement n'est plus listé.",
           "moduleContents": {
             "one": "La pièce montée dans ce module part avec lui.",

@@ -2,6 +2,8 @@
   "en": {
     "labels": {
       "shipDetail": {
+        "shownWithLoadout": "Shown with this loadout",
+        "shownWithModules": "Shown with the modules you picked",
         "services": "Services",
         "inventory": "Inventory",
         "blueprint": "Blueprint",

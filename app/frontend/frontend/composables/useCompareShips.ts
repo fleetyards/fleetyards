@@ -57,7 +57,7 @@ const speedsOf = (
  */
 export const shipUnderLoadout = (
   model: ModelExtended,
-  loadout: VehicleLoadout,
+  loadout: Pick<VehicleLoadout, "items">,
   tree: FittedSlot[],
   modules: ModelModule[],
 ): ModelExtended => {

@@ -111,7 +111,7 @@ afterEach(() => {
 });
 
 describe("ShipDetailLoadouts", () => {
-  it("opens the editor on the model, for a new loadout or a saved one", async () => {
+  it("opens the editor for a new loadout and shows the page with a saved one", async () => {
     const wrapper = await mountWithDefaults(Component, {
       props: { model: model() },
     });
@@ -126,7 +126,10 @@ describe("ShipDetailLoadouts", () => {
     });
 
     await clickItem("ship-detail-loadout-l1");
-    expect(openedProps()).toMatchObject({ loadoutId: "l1", newLoadout: false });
+    expect(comlinkEmit).toHaveBeenCalledTimes(1);
+    expect(wrapper.emitted("update:applied")?.at(-1)).toEqual([
+      expect.objectContaining({ id: "l1" }),
+    ]);
     await openMenu(wrapper);
 
     expect(menuItem("ship-detail-loadout-l2")?.getAttribute("href")).toBe(
@@ -181,24 +184,19 @@ describe("ShipDetailLoadouts", () => {
     wrapper.unmount();
   });
 
-  it("starts a loadout from one the game ships, signed in or not", async () => {
+  it("shows the page with a loadout the game ships, signed in or not", async () => {
     signedIn.value = false;
     const wrapper = await mountWithDefaults(Component, {
       props: { model: model() },
     });
     await openMenu(wrapper);
 
-    menuItem("ship-detail-system-loadout-s1")?.click();
+    await clickItem("ship-detail-system-loadout-s1");
 
-    expect(comlinkEmit).toHaveBeenLastCalledWith(
-      "open-modal",
-      expect.objectContaining({
-        props: expect.objectContaining({
-          loadoutId: undefined,
-          basedOn: expect.objectContaining({ id: "s1", system: true }),
-        }),
-      }),
-    );
+    expect(wrapper.emitted("update:applied")?.at(-1)).toEqual([
+      expect.objectContaining({ id: "s1", system: true }),
+    ]);
+    expect(comlinkEmit).not.toHaveBeenCalled();
     signedIn.value = true;
   });
 

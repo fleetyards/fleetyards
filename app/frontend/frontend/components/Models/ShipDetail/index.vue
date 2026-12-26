@@ -9,6 +9,7 @@ import {
   type CargoHold,
   FeatureFlagName,
   type ModelExtended,
+  type ModelModule,
 } from "@/services/fyApi";
 import Btn from "@/shared/components/base/Btn/index.vue";
 import BtnGroup from "@/shared/components/base/BtnGroup/index.vue";
@@ -23,8 +24,15 @@ import ModelHoloPaintMenu from "@/frontend/components/Models/HoloPaintMenu/index
 import ShipDetailHeader from "./Header/index.vue";
 import ShipDetailActions from "./Actions/index.vue";
 import ShipDetailLoadouts from "./Loadouts/index.vue";
+import ShipDetailFitting from "./Fitting/index.vue";
 import ShipDetailFigureStrip from "./FigureStrip/index.vue";
 import ShipDetailBlueprint from "./Blueprint/index.vue";
+import { VehicleLoadoutTabsEnum } from "@/frontend/components/Vehicles/LoadoutModal/types";
+import { useAppliedLoadout } from "@/frontend/composables/useAppliedLoadout";
+import { useShipLoadoutEditor } from "@/frontend/composables/useShipLoadoutEditor";
+import type { EquippedModules } from "@/frontend/composables/useEquippedHardpoints";
+import type { SystemLoadout } from "@/frontend/composables/useSystemLoadouts";
+import { useAppNotifications } from "@/shared/composables/useAppNotifications";
 import { useShipArrival } from "@/frontend/composables/useShipArrival";
 import { useFeatures } from "@/frontend/composables/useFeatures";
 import { useModelHolo } from "@/frontend/composables/useModelHolo";
@@ -89,6 +97,86 @@ const activeState = computed(() => resolveState(modelState.value));
 
 const setModelState = (state: ModelStateEnum) => {
   modelsStore.setModelState(state);
+};
+
+// The loadout the page shows the ship with, in place of the stock one.
+const appliedLoadout = ref<SystemLoadout>();
+
+const {
+  ship,
+  slots: appliedSlots,
+  fitting,
+  changed,
+  crafted,
+  changesFromStock,
+  loading: appliedLoading,
+  failed: appliedFailed,
+} = useAppliedLoadout(() => props.model, appliedLoadout);
+
+const shownCargoHolds = computed(() =>
+  fitting.value ? (ship.value.cargoHolds ?? []) : props.cargoHolds,
+);
+
+const equippedModules = inject<Ref<EquippedModules>>(
+  "equippedModules",
+  ref({}),
+);
+
+const setEquippedModule = inject<
+  (slotId: string, mod: ModelModule | null) => void
+>("setEquippedModule", () => {});
+
+const pickedModules = computed(() =>
+  Object.values(equippedModules.value).filter((mod) => mod !== null),
+);
+
+const clearPickedModules = () => {
+  Object.keys(equippedModules.value).forEach((slotId) =>
+    setEquippedModule(slotId, null),
+  );
+};
+
+const showStock = () => {
+  appliedLoadout.value = undefined;
+  clearPickedModules();
+};
+
+watch(appliedLoadout, (loadout) => {
+  if (loadout) clearPickedModules();
+});
+
+watch(() => props.model.slug, showStock);
+
+const { displayAlert } = useAppNotifications();
+
+watch(appliedFailed, (failed) => {
+  if (!failed) return;
+
+  appliedLoadout.value = undefined;
+  displayAlert({ text: t("messages.vehicleLoadout.notLoaded") });
+});
+
+const { openEditor } = useShipLoadoutEditor(() => props.model);
+
+const editFitting = () => {
+  const loadout = appliedLoadout.value;
+
+  if (loadout?.system) openEditor({ basedOn: loadout });
+  else if (loadout) openEditor({ loadoutId: loadout.id });
+  else {
+    openEditor({
+      tab: VehicleLoadoutTabsEnum.MODULES,
+      draft: {
+        fittedModules: Object.fromEntries(
+          pickedModules.value.flatMap((mod) =>
+            mod.slot ? [[mod.slot, mod.id]] : [],
+          ),
+        ),
+        fittedComponents: {},
+        craftedComponents: {},
+      },
+    });
+  }
 };
 
 const { isFeatureEnabled } = useFeatures();
@@ -325,6 +413,7 @@ useResizeObserver(
           v-if="holoOpen && loadoutHoloShown"
           ref="loadoutHoloViewer"
           :model-slug="model.slug"
+          :slots="appliedSlots"
           :state="activeState"
           :azimuth="STAGE_AZIMUTH"
           :framing-azimuth="STAGE_FRAMING_AZIMUTH"
@@ -465,7 +554,7 @@ useResizeObserver(
 
       <ShipDetailFigureStrip
         ref="figures"
-        :model="model"
+        :model="ship"
         :state="activeState"
         :summarized="summaryShown"
         class="ship-detail__figures"
@@ -489,7 +578,18 @@ useResizeObserver(
           :share-title="shareTitle"
           class="ship-detail__actions"
         />
-        <div :id="PERFORMANCE_TARGET" class="ship-detail__performance" />
+        <div :id="PERFORMANCE_TARGET" class="ship-detail__performance">
+          <ShipDetailFitting
+            v-if="appliedLoadout || pickedModules.length"
+            :loadout="appliedLoadout"
+            :modules="pickedModules"
+            :changes="changesFromStock"
+            :loading="appliedLoading"
+            class="ship-detail__fitting"
+            @edit="editFitting"
+            @reset="showStock"
+          />
+        </div>
         <OwnersList
           v-if="ownersVisible"
           :model="model"
@@ -501,8 +601,12 @@ useResizeObserver(
         />
       </div>
       <Hardpoints
-        :model="model"
-        :cargo-holds="cargoHolds"
+        :model="ship"
+        :cargo-holds="shownCargoHolds"
+        :fitting="fitting"
+        :changed="fitting && changed"
+        :crafted="fitting && crafted"
+        :loadout-id="fitting && appliedLoadout?.id"
         :summary-target="`#${PERFORMANCE_TARGET}`"
         :groups-target="`#${GROUPS_TARGET}`"
         crew-positions
@@ -512,7 +616,7 @@ useResizeObserver(
         class="ship-detail__hardpoints"
       >
         <template #toolbar>
-          <ShipDetailLoadouts :model="model" />
+          <ShipDetailLoadouts v-model:applied="appliedLoadout" :model="model" />
         </template>
       </Hardpoints>
     </div>
