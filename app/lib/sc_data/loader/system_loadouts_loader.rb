@@ -53,10 +53,14 @@ module ScData
       # Battaglia's rewards. "Alliance" alone is too common a word to match on.
       ALLIANCE = /_btala\z/
 
+      # One row serves every environment, so the one readers get by default
+      # writes it.
+      def applies?
+        default_environment?
+      end
+
       def all
-        # One row serves every environment, so the one readers get by default
-        # writes it.
-        return unless default_environment?
+        return unless applies?
 
         loaded = []
 

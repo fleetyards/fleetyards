@@ -48,10 +48,12 @@ module ScData
       # Returns what each loader did, so the job that ran it can keep the counts
       # on its import rather than leaving them only in the log.
       def self.all(progress: nil)
-        loaders.to_h do |loader_class|
+        loaders.filter_map { |loader_class|
           progress&.step(loader_class.name.demodulize.delete_suffix("Loader").underscore)
 
           loader = loader_class.new
+          next unless loader.applies?
+
           loader.progress = progress
 
           loader.all
@@ -59,7 +61,7 @@ module ScData
           Rails.logger.info("[sc_data] #{loader_class.name.demodulize}: #{loader.stats_summary}")
 
           [loader_class.name.demodulize, loader.stats]
-        end
+        }.to_h
       end
 
       def initialize(base_folder: DEFAULT_BASE_FOLDER)
@@ -68,6 +70,13 @@ module ScData
         self.base_folder = base_folder
         self.sc_version = source.version
         self.sc_environment = source.environment
+      end
+
+      # Whether this environment's load has anything for the loader to do. One
+      # that does not apply is left out of the report, where writing nothing
+      # reads as a catalogue that came back empty.
+      def applies?
+        true
       end
 
       # Read on every call rather than built in the constructor: callers set
