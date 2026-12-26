@@ -788,6 +788,8 @@
       "selectFleet": "選擇艦隊",
       "findFleet": "輸入以搜尋艦隊",
       "compare": {
+        "stockLoadout": "原廠裝配",
+        "loadoutOf": "%{ship}：%{loadout}",
         "removeModel": "移除飛船",
         "addModel": {
           "nullablePrompt": "新增飛船"

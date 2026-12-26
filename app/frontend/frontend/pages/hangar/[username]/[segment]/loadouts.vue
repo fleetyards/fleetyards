@@ -20,6 +20,7 @@ import {
   type SystemLoadout,
   useSystemLoadouts,
 } from "@/frontend/composables/useSystemLoadouts";
+import { compareLoadoutsRoute } from "@/frontend/utils/compareShip";
 import { useLoadoutEditor } from "@/frontend/composables/useLoadoutEditor";
 import { useAppNotifications } from "@/shared/composables/useAppNotifications";
 import { firstErrorMessageFrom } from "@/shared/utils/ApiErrors";
@@ -38,6 +39,7 @@ import {
   VehicleLoadoutKindEnum,
   ModelProductionStatusEnum,
 } from "@/services/fyApi";
+import type { RouteLocationRaw } from "vue-router";
 import { useQueryClient } from "@tanstack/vue-query";
 import { PillVariantsEnum } from "@/shared/components/base/Pill/types";
 
@@ -161,6 +163,9 @@ const loadoutPage = (record: SystemLoadout) =>
     loadout: record.id,
   });
 
+const compareRoute = (record: SystemLoadout) =>
+  compareLoadoutsRoute(props.vehicle.model?.slug ?? "", [record.id]);
+
 const viewFitting = (record: SystemLoadout) => {
   openLoadoutView(props.vehicle, { editable: true, loadout: record });
 };
@@ -231,13 +236,29 @@ const onActivate = async (record: SystemLoadout) => {
   }));
 };
 
-const systemActions = (record: SystemLoadout) => [
+type RowAction = {
+  key: string;
+  label: string;
+  icon: string;
+  disabled: boolean;
+  to?: RouteLocationRaw;
+  run?: () => unknown;
+};
+
+const systemActions = (record: SystemLoadout): RowAction[] => [
   {
     key: "view-fitting",
     label: t("actions.vehicleLoadout.viewLoadout"),
     icon: "fa-duotone fa-up-right-and-down-left-from-center",
     disabled: false,
     run: () => viewFitting(record),
+  },
+  {
+    key: "compare",
+    label: t("actions.compare.toStock"),
+    icon: "fa-duotone fa-code-compare",
+    disabled: false,
+    to: compareRoute(record),
   },
   record.active
     ? {
@@ -393,6 +414,21 @@ const onToggleVisibility = async (record: VehicleLoadout) => {
             t("actions.vehicleLoadout.viewLoadout")
           }}</span>
         </Btn>
+        <!-- The parts of a build on another site are not known here. -->
+        <Btn
+          v-tooltip="t('actions.compare.toStock')"
+          :aria-label="t('actions.compare.toStock')"
+          :disabled="item.kind !== VehicleLoadoutKindEnum.FLEETYARDS"
+          :to="
+            item.kind === VehicleLoadoutKindEnum.FLEETYARDS
+              ? compareRoute(item)
+              : undefined
+          "
+          :data-test="`loadout-compare-${item.id}`"
+        >
+          <i class="fa-duotone fa-code-compare" />
+          <span v-if="mobile">{{ t("actions.compare.toStock") }}</span>
+        </Btn>
         <Btn
           v-tooltip="
             item.active
@@ -525,8 +561,9 @@ const onToggleVisibility = async (record: VehicleLoadout) => {
               v-tooltip="action.label"
               :aria-label="action.label"
               :disabled="action.disabled"
+              :to="action.to"
               :data-test="`loadout-${action.key}-${item.id}`"
-              @click="action.run"
+              @click="action.run?.()"
             >
               <i :class="action.icon" />
               <span v-if="mobile">{{ action.label }}</span>

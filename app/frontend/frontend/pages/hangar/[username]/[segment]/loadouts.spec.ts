@@ -204,6 +204,19 @@ describe("HangarVehicleLoadoutsPage", () => {
     ).toBeUndefined();
   });
 
+  it("compares a loadout to the stock ship, but not a build on another site", async () => {
+    const wrapper = await mountWithDefaults(Component, { props: { vehicle } });
+
+    for (const id of ["l2", "s1"]) {
+      expect(
+        wrapper.get(`[data-test='loadout-compare-${id}']`).attributes("href"),
+      ).toContain(`models=scorpius&models=scorpius:${id}`);
+    }
+    expect(
+      wrapper.get("[data-test='loadout-compare-l3']").attributes("disabled"),
+    ).toBeDefined();
+  });
+
   it("switches visibility on the row where the editor is not available", async () => {
     updateLoadout.mockClear();
 

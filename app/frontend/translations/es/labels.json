@@ -788,6 +788,8 @@
       "selectFleet": "Seleccionar una flota",
       "findFleet": "Escriba para buscar una flota",
       "compare": {
+        "stockLoadout": "Equipamiento de serie",
+        "loadoutOf": "%{ship}: %{loadout}",
         "removeModel": "Eliminar nave",
         "addModel": {
           "nullablePrompt": "Agregar una nave"

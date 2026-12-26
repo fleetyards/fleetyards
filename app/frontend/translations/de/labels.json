@@ -788,6 +788,8 @@
       "selectFleet": "Flotte auswählen",
       "findFleet": "Tippen, um eine Flotte zu suchen",
       "compare": {
+        "stockLoadout": "Standard-Loadout",
+        "loadoutOf": "%{ship}: %{loadout}",
         "removeModel": "Schiff entfernen",
         "addModel": {
           "nullablePrompt": "Schiff hinzufügen"

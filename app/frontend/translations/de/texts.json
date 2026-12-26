@@ -83,6 +83,7 @@
       "invalidListRequest": "Dieser Filter oder diese Sortierung ist ungültig. Setze sie zurück, um die Liste wieder anzuzeigen.",
       "compare": {
         "ships": {
+          "loadoutMissing": "Das Loadout, das dieser Link für %{ship} nennt, kann nicht angezeigt werden. Verglichen werden die Standardteile. Es ist vielleicht privat oder existiert nicht mehr.",
           "info": "To start select at least two and not more than eight Ships you want to compare."
         },
         "components": {

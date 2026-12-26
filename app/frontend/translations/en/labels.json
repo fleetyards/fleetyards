@@ -788,6 +788,8 @@
       "selectFleet": "Select a Fleet",
       "findFleet": "Type to find a Fleet",
       "compare": {
+        "stockLoadout": "Stock loadout",
+        "loadoutOf": "%{ship}: %{loadout}",
         "removeModel": "Remove Ship",
         "addModel": {
           "nullablePrompt": "Add a Ship"

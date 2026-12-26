@@ -20,6 +20,7 @@ import {
   type SystemLoadout,
   useSystemLoadouts,
 } from "@/frontend/composables/useSystemLoadouts";
+import { compareLoadoutsRoute } from "@/frontend/utils/compareShip";
 import { useSessionStore } from "@/frontend/stores/session";
 import {
   type LoadoutDraft,
@@ -67,6 +68,18 @@ const linkedLoadouts = computed(() =>
 );
 
 const { systemLoadouts } = useSystemLoadouts(() => props.model);
+
+// Beside the ship as it comes, and few enough to read at a glance.
+const MAX_COMPARED = 3;
+
+const compareRoute = computed(() =>
+  compareLoadoutsRoute(
+    props.model.slug,
+    [...ownLoadouts.value, ...systemLoadouts.value]
+      .slice(0, MAX_COMPARED)
+      .map((loadout) => loadout.id),
+  ),
+);
 
 const openEditor = (
   options: {
@@ -123,6 +136,14 @@ watch(
           ? t("actions.vehicleLoadout.newLoadout")
           : t("actions.vehicleLoadout.tryLoadout")
       }}</span>
+    </Btn>
+    <Btn
+      v-if="ownLoadouts.length || systemLoadouts.length"
+      :to="compareRoute"
+      data-test="ship-detail-loadouts-compare"
+    >
+      <i class="fa-light fa-code-compare" />
+      <span>{{ t("actions.compare.loadouts") }}</span>
     </Btn>
     <Btn
       v-for="loadout in ownLoadouts"

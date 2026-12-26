@@ -83,6 +83,7 @@
       "invalidListRequest": "This filter or sort isn't valid. Reset it to show the list again.",
       "compare": {
         "ships": {
+          "loadoutMissing": "The loadout this link names for %{ship} cannot be shown, so its stock parts are compared. It may be private, or no longer exist.",
           "info": "To start select at least two and not more than eight Ships you want to compare."
         },
         "components": {

@@ -245,6 +245,9 @@
         "patreon": "Patreon"
       },
       "compare": {
+        "addLoadout": "Aggiungi un altro equipaggiamento",
+        "loadouts": "Confronta equipaggiamenti",
+        "toStock": "Confronta con quello di serie",
         "ships": "Compara",
         "item": "Confronta"
       },

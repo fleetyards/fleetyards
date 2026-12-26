@@ -83,6 +83,7 @@
       "invalidListRequest": "此过滤器或排序无效。请重置后重新显示列表。",
       "compare": {
         "ships": {
+          "loadoutMissing": "无法显示此链接为 %{ship} 指定的配装，因此比较的是其原厂部件。该配装可能是私密的，或已不存在。",
           "info": "To start select at least two and not more than eight Ships you want to compare."
         },
         "components": {

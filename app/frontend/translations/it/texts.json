@@ -83,6 +83,7 @@
       "invalidListRequest": "Questo filtro o ordinamento non è valido. Reimpostalo per visualizzare di nuovo l'elenco.",
       "compare": {
         "ships": {
+          "loadoutMissing": "L'equipaggiamento indicato da questo link per %{ship} non può essere mostrato, quindi si confrontano i pezzi di serie. Potrebbe essere privato o non esistere più.",
           "info": "Per iniziare a selezionare almeno due e non più di otto Navi che si desiderano confrontare."
         },
         "components": {
