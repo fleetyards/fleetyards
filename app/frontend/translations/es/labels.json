@@ -1492,6 +1492,7 @@
       },
       "source": "Fuente",
       "loadout": {
+        "rewardOf": "Recompensa del contrato",
         "marker": "Equipamiento «%{name}»",
         "fleetyards": "Configuración de Fleetyards",
         "namePlaceholder": "Nombre de la configuración...",

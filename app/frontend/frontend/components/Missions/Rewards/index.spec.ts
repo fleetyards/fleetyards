@@ -18,6 +18,11 @@ const routerWithFaction = () =>
         name: "faction",
         component: { template: "<div />" },
       },
+      {
+        path: "/ships/:slug",
+        name: "ship",
+        component: { template: "<div />" },
+      },
     ],
   });
 
@@ -70,6 +75,25 @@ describe("Missions/Rewards", () => {
     expect(gain).toBeTruthy();
     expect(loss).toBeTruthy();
     expect(gain).not.toEqual(loss);
+  });
+
+  it("links a ship award to its loadout on the ship page", async () => {
+    const wrapper = await mountRewards([
+      {
+        kind: GameMissionRewardKindEnum.ITEM,
+        entityName: "Aegis Idris-P Wikelo War Special",
+        systemLoadout: {
+          id: "s1",
+          name: "Wikelo War Special",
+          modelName: "Idris-P",
+          modelSlug: "aegs-idris-p",
+        },
+      },
+    ]);
+
+    const link = wrapper.get("[data-test='reward-loadout']");
+    expect(link.text()).toBe("Aegis Idris-P Wikelo War Special");
+    expect(link.attributes("href")).toContain("/ships/aegs-idris-p?loadout=s1");
   });
 
   it("shows an org with no faction page as plain text, and no outcome it does not know", async () => {

@@ -1492,6 +1492,7 @@
       },
       "source": "来源",
       "loadout": {
+        "rewardOf": "任务奖励：",
         "marker": "配置“%{name}”",
         "fleetyards": "Fleetyards 配装",
         "namePlaceholder": "配置名称...",

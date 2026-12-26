@@ -1492,6 +1492,7 @@
       },
       "source": "Quelle",
       "loadout": {
+        "rewardOf": "Belohnung aus dem Auftrag",
         "marker": "Loadout „%{name}“",
         "fleetyards": "Fleetyards-Loadout",
         "namePlaceholder": "Loadout-Name...",

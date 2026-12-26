@@ -116,13 +116,31 @@ const currencyAmount = (reward: GameMissionReward) => {
           <template v-else-if="reward.kind === 'item'">
             <span class="mission-rewards__value">
               {{ reward.amount ?? 1 }}&times;
+              <router-link
+                v-if="reward.systemLoadout"
+                :to="{
+                  name: 'ship',
+                  params: { slug: reward.systemLoadout.modelSlug },
+                  query: { loadout: reward.systemLoadout.id },
+                }"
+                data-test="reward-loadout"
+                >{{
+                  reward.entityName ||
+                  `${reward.systemLoadout.modelName} ${reward.systemLoadout.name}`
+                }}</router-link
+              >
               <MissionItemName
+                v-else
                 :name="reward.entityName"
                 :catalogue-item="reward.catalogueItem"
               />
             </span>
             <span
-              v-if="!reward.entityName && !reward.catalogueItem"
+              v-if="
+                !reward.entityName &&
+                !reward.catalogueItem &&
+                !reward.systemLoadout
+              "
               class="mission-rewards__note mission-rewards__note--ref"
               >{{ reward.entityClass }}</span
             >

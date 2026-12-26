@@ -5,6 +5,7 @@ export default {
 </script>
 
 <script lang="ts" setup>
+import LoadoutContracts from "@/frontend/components/Loadout/Contracts/index.vue";
 import Btn from "@/shared/components/base/Btn/index.vue";
 import BtnDropdown from "@/shared/components/base/BtnDropdown/index.vue";
 import BtnGroup from "@/shared/components/base/BtnGroup/index.vue";
@@ -550,6 +551,7 @@ const onToggleVisibility = async (record: VehicleLoadout) => {
                 {{ t("labels.loadout.active") }}
               </Pill>
             </div>
+            <LoadoutContracts :loadout="item" />
           </div>
         </template>
 
@@ -638,6 +640,7 @@ const onToggleVisibility = async (record: VehicleLoadout) => {
 
   &__item-display {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 10px;
     flex: 1;

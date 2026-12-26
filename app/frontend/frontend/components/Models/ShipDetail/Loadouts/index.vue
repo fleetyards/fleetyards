@@ -103,6 +103,27 @@ const openEditor = (
   });
 };
 
+const route = useRoute();
+const router = useRouter();
+
+// A contract links to the loadout it rewards: it opens once, and leaves the
+// address, so going back to the page does not open it again.
+watch(
+  [() => route.query.loadout, systemLoadouts],
+  ([wanted]) => {
+    const linked = systemLoadouts.value.find(
+      (loadout) => loadout.id === wanted,
+    );
+    if (!linked) return;
+
+    openEditor({ basedOn: linked });
+
+    const { loadout: _, ...query } = route.query;
+    void router.replace({ query, hash: route.hash });
+  },
+  { immediate: true },
+);
+
 // Back and signed in with a fitting kept for this ship: it opens again, ready
 // to save. Watched rather than read on mount, as a session restored after an
 // OAuth redirect signs in only after the page is up.

@@ -1492,6 +1492,7 @@
       },
       "source": "Source",
       "loadout": {
+        "rewardOf": "Reward from the contract",
         "marker": "Loadout \"%{name}\"",
         "fleetyards": "Fleetyards loadout",
         "namePlaceholder": "Loadout name...",
