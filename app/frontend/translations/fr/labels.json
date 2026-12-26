@@ -788,6 +788,8 @@
       "selectFleet": "Sélectionner une flotte",
       "findFleet": "Tapez pour trouver une flotte",
       "compare": {
+        "stockLoadout": "Équipement d'origine",
+        "loadoutOf": "%{ship} : %{loadout}",
         "removeModel": "Enlever un vaisseau",
         "addModel": {
           "nullablePrompt": "Ajouter un vaisseau"

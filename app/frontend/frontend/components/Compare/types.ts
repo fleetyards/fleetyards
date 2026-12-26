@@ -1,6 +1,6 @@
 import type { CompareDirection } from "@/frontend/components/Compare/highlights";
 import type { RouteLocationRaw } from "vue-router";
-import type { Hardpoint, MediaFile } from "@/services/fyApi";
+import type { Hardpoint, MediaFile, Model } from "@/services/fyApi";
 
 // Every section resolves to rows of already-computed cells, one per compared ship, so a
 // single table component can render all of them. The alternative — a component per
@@ -96,7 +96,11 @@ export type CompareTableRow =
       cells: { key: string; lines: CompareLine[] }[];
     };
 
-// One compared subject as its header shows it. `key` is the slug the compare set
+// A compared ship: its key tells apart two columns of one ship under different
+// loadouts.
+export type CompareShip = Model & { key: string };
+
+// One compared subject as its header shows it. `key` is what the compare set
 // carries, so a column, its cells and the URL all name it the same way.
 export type CompareColumn = {
   key: string;

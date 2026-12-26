@@ -245,6 +245,9 @@
         "patreon": "Patreon"
       },
       "compare": {
+        "addLoadout": "添加另一个配装",
+        "loadouts": "比较配装",
+        "toStock": "与原厂比较",
         "ships": "对比",
         "item": "比较"
       },

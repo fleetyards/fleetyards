@@ -308,6 +308,7 @@ const deltaLabel = (row: ValueRow, delta?: CompareDelta) => {
               <div class="compare-table__mfr">
                 {{ column.subtitle }}
               </div>
+              <slot name="column" :column="column" />
             </div>
           </th>
         </tr>

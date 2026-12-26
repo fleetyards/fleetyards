@@ -245,6 +245,9 @@
         "patreon": "Patreon"
       },
       "compare": {
+        "addLoadout": "Weiteres Loadout hinzufügen",
+        "loadouts": "Loadouts vergleichen",
+        "toStock": "Mit Standard vergleichen",
         "ships": "Vergleichen",
         "item": "Vergleichen"
       },

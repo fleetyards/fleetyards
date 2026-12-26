@@ -83,6 +83,7 @@
       "invalidListRequest": "Ce filtre ou ce tri n'est pas valide. Réinitialisez-le pour afficher à nouveau la liste.",
       "compare": {
         "ships": {
+          "loadoutMissing": "L'équipement que ce lien indique pour %{ship} ne peut pas être affiché : ses pièces d'origine sont comparées. Il est peut-être privé ou n'existe plus.",
           "info": "To start select at least two and not more than eight Ships you want to compare."
         },
         "components": {

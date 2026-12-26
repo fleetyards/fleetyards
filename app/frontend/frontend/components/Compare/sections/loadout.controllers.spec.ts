@@ -3,9 +3,11 @@ import {
   ComponentShieldFaceTypeEnum,
   HardpointCategoryEnum,
   type Hardpoint,
-  type Model,
 } from "@/services/fyApi";
-import type { CompareTableRow } from "@/frontend/components/Compare/types";
+import type {
+  CompareShip,
+  CompareTableRow,
+} from "@/frontend/components/Compare/types";
 import { useLoadoutSections } from "./loadout";
 
 vi.mock("@/shared/composables/useI18n", () => ({
@@ -32,8 +34,8 @@ function hardpoint(
   } as Hardpoint;
 }
 
-const model = (slug: string) =>
-  ({ slug, name: slug, metrics: {} }) as unknown as Model;
+const model = (key: string) =>
+  ({ key, name: key, metrics: {} }) as unknown as CompareShip;
 
 const cellsOf = (rows: CompareTableRow[] | undefined, key: string) => {
   const row = rows?.find((entry) => entry.key === key);
@@ -76,7 +78,7 @@ describe("useLoadoutSections controller rows", () => {
 
   const { combat, defense } = useLoadoutSections(
     [model("quadrant"), model("bubble")],
-    (entry) => hardpoints[entry.slug],
+    (entry) => hardpoints[entry.key],
   );
 
   it("compares armed-missile capacity and launch cooldown", () => {

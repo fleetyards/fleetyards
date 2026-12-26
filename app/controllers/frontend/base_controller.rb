@@ -203,7 +203,7 @@ module Frontend
     end
 
     def compare_models
-      slugs = (compare_params[:models] || []).map(&:downcase)
+      slugs = compared_model_slugs
       @models = Model.where(slug: slugs).or(Model.where(legacy_slug: slugs)).order(name: :asc).limit(8).all
       @title = I18n.t("title.frontend.compare_ships")
       @description = I18n.t("meta.compare_ships.description.default")
@@ -347,6 +347,11 @@ module Frontend
 
     private def compare_params
       @compare_params ||= params.permit(models: [])
+    end
+
+    # A column can name a loadout of its ship, as `slug:loadout`.
+    private def compared_model_slugs
+      (compare_params[:models] || []).filter_map { |key| key.downcase.split(":").first }.uniq
     end
 
     private def model_record(slug = params[:slug])

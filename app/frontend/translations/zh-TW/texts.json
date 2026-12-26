@@ -83,6 +83,7 @@
       "invalidListRequest": "此篩選器或排序無效。請重置後重新顯示列表。",
       "compare": {
         "ships": {
+          "loadoutMissing": "無法顯示此連結為 %{ship} 指定的裝配，因此比較的是其原廠部件。該裝配可能是私密的，或已不存在。",
           "info": "To start select at least two and not more than eight Ships you want to compare."
         },
         "components": {
