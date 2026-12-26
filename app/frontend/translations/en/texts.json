@@ -13,13 +13,14 @@
         "beta": "Free and open source, for Windows 10 and 11 and for Linux. This is a beta: things may change or break, and feedback is welcome.",
         "features": {
           "sync": "Connect your FleetYards account once. From then on, flights on the ships in your hangar are logged by themselves: when, from where to where, and where each ship is now. This needs your RSI handle in your FleetYards profile.",
-          "squads": "Create a squad, pass on its code and fly. You see everyone's health, ship, hull and shields, who is downed and who is under fire, in game and on FleetYards. Whether your location is included is up to you.",
+          "squads": "Create a squad, pass on its code and fly. You see everyone's health, ship, hull and shields, who is downed and who is under fire, in game and on FleetYards. Whether your location is included is up to you. In the overlay, everyone is listed by ship.",
           "vitals": "Your squad and your own health, oxygen, hull and shields on top of the game. The bars stay blue while all is well and turn orange or red when something isn't.",
+          "dashboard": "Your flight on another monitor: speed and altitude, hull and shields, fuel, quantum travel, your vitals and your contract, with a hologram and pictures of the ship you're in. Arrange the panels as you like and choose what each one shows.",
           "search": "Press a key in game and look up any ship or item for LIVE and PTU, or compare two side by side. Works offline too."
         },
         "notes": {
           "window": "Run Star Citizen in borderless windowed mode, so the overlay can appear on top.",
-          "telemetry": "The vitals HUD, the hangar sync and squad sharing use the telemetry service built into Star Citizen 5.0 and later. Turn it on in the game's console:",
+          "telemetry": "The dashboard, the vitals HUD, the hangar sync and squad sharing use the telemetry service built into Star Citizen 5.0 and later. Turn it on in the game's console:",
           "privacy": "Nothing is sent to FleetYards about your game until you connect your account. Your aUEC balance and your tracked contract stay out of it unless you switch them on. While you play in a squad, its members see your live status unless you switch that off. Your location is only included if you switch it on.",
           "unsigned": "The installer isn't signed yet, so Windows may warn about an unknown publisher.",
           "linux": "Make the AppImage executable before you start it: chmod +x Fleetyards-Overlay.AppImage. It needs glibc 2.35 or newer. On Wayland, your desktop may ask for a shortcut for the quick search.",
@@ -29,6 +30,7 @@
           "sync": "The overlay's sync page with the connected account and what is synced",
           "squad": "The overlay's squad page with the members' health, ships, hull and shields",
           "vitals": "The vitals HUD with four squad members and the player's own ship and health",
+          "dashboard": "The overlay's dashboard with a ship's hologram, its flight data and the player's vitals",
           "compare": "The overlay comparing two ship guns"
         }
       },

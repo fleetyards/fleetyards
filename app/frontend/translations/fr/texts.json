@@ -13,13 +13,14 @@
         "beta": "Gratuit et open source, pour Windows 10 et 11 et pour Linux. C'est une bêta : des choses peuvent changer ou ne pas fonctionner, et tes retours sont les bienvenus.",
         "features": {
           "sync": "Connecte ton compte FleetYards une seule fois. Ensuite, les vols avec les vaisseaux de ton hangar sont enregistrés automatiquement : quand, d'où à où, et où se trouve maintenant chaque vaisseau. Ton handle RSI doit pour cela figurer dans ton profil FleetYards.",
-          "squads": "Crée une escouade, transmets son code et décolle. Tu vois la santé, le vaisseau, la coque et les boucliers de chacun, qui est à terre et qui se fait tirer dessus, en jeu et sur FleetYards. C'est toi qui décides si ta position est incluse.",
+          "squads": "Crée une escouade, transmets son code et décolle. Tu vois la santé, le vaisseau, la coque et les boucliers de chacun, qui est à terre et qui se fait tirer dessus, en jeu et sur FleetYards. C'est toi qui décides si ta position est incluse. Dans l'overlay, tout le monde est regroupé par vaisseau.",
           "vitals": "Ton escouade et ta propre santé, ton oxygène, ta coque et tes boucliers par-dessus le jeu. Barres bleues tant que tout va bien, orange ou rouges quand quelque chose ne va pas.",
+          "dashboard": "Ton vol sur un autre écran : vitesse et altitude, coque et boucliers, carburant, voyage quantique, tes signes vitaux et ton contrat, avec un hologramme et des images du vaisseau où tu te trouves. Dispose les panneaux comme tu veux et choisis ce que chacun affiche.",
           "search": "Appuie sur une touche en jeu et consulte n'importe quel vaisseau ou objet de LIVE et PTU, ou compares-en deux. Fonctionne aussi hors ligne."
         },
         "notes": {
           "window": "Lance Star Citizen en mode fenêtré sans bordure pour que l'overlay puisse s'afficher par-dessus.",
-          "telemetry": "Le HUD, la synchronisation du hangar et le partage avec l'escouade utilisent le service de télémétrie intégré à Star Citizen 5.0 et versions ultérieures. Active-le dans la console du jeu :",
+          "telemetry": "Le tableau de bord, le HUD, la synchronisation du hangar et le partage avec l'escouade utilisent le service de télémétrie intégré à Star Citizen 5.0 et versions ultérieures. Active-le dans la console du jeu :",
           "privacy": "Rien sur ta partie n'est envoyé à FleetYards tant que tu n'as pas connecté ton compte. Ton solde d'aUEC et ton contrat suivi ne sont pas transmis, sauf si tu les actives. Quand tu joues dans une escouade, ses membres voient ton statut en direct, sauf si tu le désactives. Ta position n'est incluse que si tu l'actives.",
           "unsigned": "Le programme d'installation n'est pas encore signé, Windows peut donc signaler un éditeur inconnu.",
           "linux": "Rends l'AppImage exécutable avant de la lancer : chmod +x Fleetyards-Overlay.AppImage. Elle nécessite glibc 2.35 ou une version plus récente. Sous Wayland, ton bureau peut te demander un raccourci pour la recherche rapide.",
@@ -29,6 +30,7 @@
           "sync": "La page de synchronisation de l'overlay avec le compte connecté et ce qui est synchronisé",
           "squad": "La page escouade de l'overlay avec la santé, les vaisseaux, la coque et les boucliers des membres",
           "vitals": "Le HUD avec quatre membres de l'escouade ainsi que le vaisseau et la santé du joueur",
+          "dashboard": "Le tableau de bord de l'overlay avec l'hologramme d'un vaisseau, ses données de vol et les signes vitaux du joueur",
           "compare": "L'overlay comparant deux armes de vaisseau"
         }
       },

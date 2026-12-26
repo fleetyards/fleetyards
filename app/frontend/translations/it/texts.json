@@ -13,13 +13,14 @@
         "beta": "Gratuito e open source, per Windows 10 e 11 e per Linux. È una beta: qualcosa può cambiare o non funzionare, e i commenti sono benvenuti.",
         "features": {
           "sync": "Collega il tuo account FleetYards una sola volta. Da lì in poi i voli con le navi del tuo hangar vengono registrati da soli: quando, da dove a dove e dove si trova ora ogni nave. Per questo il tuo handle RSI deve essere nel tuo profilo FleetYards.",
-          "squads": "Crea una squadra, condividi il codice e vola. Vedi salute, nave, scafo e scudi di tutti, chi è a terra e chi è sotto tiro, nel gioco e su FleetYards. Decidi tu se includere la tua posizione.",
+          "squads": "Crea una squadra, condividi il codice e vola. Vedi salute, nave, scafo e scudi di tutti, chi è a terra e chi è sotto tiro, nel gioco e su FleetYards. Decidi tu se includere la tua posizione. Nell'overlay tutti sono raggruppati per nave.",
           "vitals": "La tua squadra e la tua salute, ossigeno, scafo e scudi sopra il gioco. Barre blu finché va tutto bene, arancioni o rosse quando qualcosa non va.",
+          "dashboard": "Il tuo volo su un altro monitor: velocità e altitudine, scafo e scudi, carburante, viaggio quantico, i tuoi parametri vitali e il tuo contratto, con un ologramma e immagini della nave in cui ti trovi. Disponi i pannelli come vuoi e scegli cosa mostra ciascuno.",
           "search": "Premi un tasto nel gioco e cerca qualsiasi nave o oggetto di LIVE e PTU, o confrontane due. Funziona anche offline."
         },
         "notes": {
           "window": "Avvia Star Citizen in finestra senza bordi, così l'overlay può comparire sopra il gioco.",
-          "telemetry": "L'HUD, la sincronizzazione dell'hangar e la condivisione con la squadra usano il servizio di telemetria integrato in Star Citizen 5.0 e versioni successive. Attivalo nella console del gioco:",
+          "telemetry": "La dashboard, l'HUD, la sincronizzazione dell'hangar e la condivisione con la squadra usano il servizio di telemetria integrato in Star Citizen 5.0 e versioni successive. Attivalo nella console del gioco:",
           "privacy": "Nulla sulla tua partita viene inviato a FleetYards finché non colleghi il tuo account. Il saldo aUEC e il contratto seguito restano esclusi, a meno che tu non li attivi. Mentre giochi in una squadra, i suoi membri vedono il tuo stato in diretta, a meno che tu non lo disattivi. La posizione è inclusa solo se la attivi.",
           "unsigned": "Il programma di installazione non è ancora firmato, quindi Windows può segnalare un autore sconosciuto.",
           "linux": "Rendi eseguibile l'AppImage prima di avviarla: chmod +x Fleetyards-Overlay.AppImage. Richiede glibc 2.35 o versioni successive. Su Wayland il desktop può chiederti una scorciatoia per la ricerca rapida.",
@@ -29,6 +30,7 @@
           "sync": "La pagina di sincronizzazione dell'overlay con l'account collegato e ciò che viene sincronizzato",
           "squad": "La pagina della squadra dell'overlay con salute, navi, scafo e scudi dei membri",
           "vitals": "L'HUD con quattro membri della squadra e la nave e la salute del giocatore",
+          "dashboard": "La dashboard dell'overlay con l'ologramma di una nave, i suoi dati di volo e i parametri vitali del giocatore",
           "compare": "L'overlay che confronta due armi per navi"
         }
       },
