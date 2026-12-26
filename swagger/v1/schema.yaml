@@ -25733,6 +25733,128 @@ paths:
                 "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
+  "/public/loadouts":
+    get:
+      summary: Public Loadouts
+      tags:
+      - PublicLoadouts
+      operationId: publicLoadouts
+      parameters:
+      - "$ref": "#/components/parameters/PageParameter"
+      - name: perPage
+        in: query
+        schema:
+          type: string
+          default: 25
+        required: false
+      - name: q
+        in: query
+        schema:
+          "$ref": "#/components/schemas/ListedLoadoutQuery"
+        style: deepObject
+        explode: true
+        required: false
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ListedLoadouts"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+    parameters:
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+  "/public/loadouts/{id}":
+    parameters:
+    - name: id
+      in: path
+      schema:
+        type: string
+        format: uuid
+      description: Loadout id
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    get:
+      summary: Public Loadout
+      tags:
+      - PublicLoadouts
+      operationId: publicLoadout
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ListedLoadout"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+  "/public/loadouts/{id}/problems":
+    parameters:
+    - name: id
+      in: path
+      schema:
+        type: string
+        format: uuid
+      description: Loadout id
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    get:
+      summary: Public Loadout Problems
+      tags:
+      - PublicLoadouts
+      operationId: publicLoadoutProblems
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/LoadoutItemProblemList"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+  "/public/loadouts/{id}/slots":
+    parameters:
+    - name: id
+      in: path
+      schema:
+        type: string
+        format: uuid
+      description: Loadout id
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    get:
+      summary: Public Loadout Slots
+      tags:
+      - PublicLoadouts
+      operationId: publicLoadoutSlots
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/LoadoutSlotList"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
   "/public/users/{username}":
     parameters:
     - name: username
@@ -50427,6 +50549,159 @@ components:
       - username
       additionalProperties: false
       title: LineupShipVehicle
+    ListedLoadout:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        modelId:
+          type: string
+          format: uuid
+        active:
+          type: boolean
+          description: Whether the ship it was read through flies it; read on its
+            own, whether any of the owner's ships does
+        public:
+          type: boolean
+        listed:
+          type: boolean
+          description: Listed on the public loadouts page, with the owner's name
+        kind:
+          "$ref": "#/components/schemas/VehicleLoadoutKindEnum"
+        system:
+          type: boolean
+          description: A fitting the game ships on the model. Nobody owns it, and
+            nobody can change it
+        url:
+          type: string
+        urlSource:
+          type: string
+        items:
+          type: array
+          items:
+            "$ref": "#/components/schemas/VehicleLoadoutItem"
+        powerPresets:
+          type: array
+          items:
+            "$ref": "#/components/schemas/PowerPreset"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        burstDps:
+          type:
+          - number
+          - 'null'
+          description: Null until it has been worked out
+        model:
+          "$ref": "#/components/schemas/ListedLoadoutModel"
+        owner:
+          "$ref": "#/components/schemas/ListedLoadoutOwner"
+      additionalProperties: false
+      required:
+      - id
+      - modelId
+      - active
+      - public
+      - listed
+      - kind
+      - system
+      - items
+      - powerPresets
+      - createdAt
+      - updatedAt
+      - burstDps
+      - model
+      - owner
+      title: ListedLoadout
+    ListedLoadoutModel:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        slug:
+          type: string
+        manufacturerName:
+          type:
+          - string
+          - 'null'
+        storeImage:
+          "$ref": "#/components/schemas/MediaFile"
+      additionalProperties: false
+      required:
+      - id
+      - name
+      - slug
+      - manufacturerName
+      title: ListedLoadoutModel
+    ListedLoadoutOwner:
+      type: object
+      properties:
+        username:
+          type: string
+        publicHangar:
+          type: boolean
+          description: Whether the owner's hangar can be opened
+      additionalProperties: false
+      required:
+      - username
+      - publicHangar
+      title: ListedLoadoutOwner
+    ListedLoadoutQuery:
+      type: object
+      properties:
+        nameCont:
+          type: string
+        modelSlugEq:
+          type: string
+        s:
+          "$ref": "#/components/schemas/ListedLoadoutSortingEnum"
+        sorts:
+          type: array
+          items:
+            "$ref": "#/components/schemas/ListedLoadoutSortingEnum"
+      additionalProperties: false
+      example: {}
+      title: ListedLoadoutQuery
+    ListedLoadoutSortingEnum:
+      type: string
+      enum:
+      - name asc
+      - name desc
+      - modelName asc
+      - modelName desc
+      - updatedAt asc
+      - updatedAt desc
+      x-enumNames:
+      - NAME_ASC
+      - NAME_DESC
+      - MODEL_NAME_ASC
+      - MODEL_NAME_DESC
+      - UPDATED_AT_ASC
+      - UPDATED_AT_DESC
+      title: ListedLoadoutSortingEnum
+    ListedLoadouts:
+      type: object
+      properties:
+        meta:
+          "$ref": "#/components/schemas/Meta"
+        items:
+          type: array
+          items:
+            "$ref": "#/components/schemas/ListedLoadout"
+      additionalProperties: false
+      required:
+      - meta
+      - items
+      title: ListedLoadouts
     LoadoutComponentRef:
       type: object
       properties:
@@ -50532,6 +50807,11 @@ components:
           - 'null'
         public:
           type: boolean
+          description: Shown on the ships that fly it in the owner's public hangar
+        listed:
+          type: boolean
+          description: Listed on the public loadouts page, with the owner's name.
+            Fleetyards loadouts only
         items:
           type: array
           items:
@@ -62307,6 +62587,9 @@ components:
             own, whether any of the owner's ships does
         public:
           type: boolean
+        listed:
+          type: boolean
+          description: Listed on the public loadouts page, with the owner's name
         kind:
           "$ref": "#/components/schemas/VehicleLoadoutKindEnum"
         system:
@@ -62343,6 +62626,7 @@ components:
       - modelId
       - active
       - public
+      - listed
       - kind
       - system
       - items
@@ -62365,6 +62649,11 @@ components:
           - 'null'
         public:
           type: boolean
+          description: Shown on the ships that fly it in the owner's public hangar
+        listed:
+          type: boolean
+          description: Listed on the public loadouts page, with the owner's name.
+            Fleetyards loadouts only
         items:
           type: array
           items:
