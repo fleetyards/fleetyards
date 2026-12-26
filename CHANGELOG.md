@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.97.0](https://github.com/fleetyards/fleetyards/compare/v9.96.0...v9.97.0) (2026-12-26)
+
+
+### Features
+
+* **loadouts:** give loadouts a paint the ship wears ([#6954](https://github.com/fleetyards/fleetyards/issues/6954)) ([8f90007](https://github.com/fleetyards/fleetyards/commit/8f90007f7a55e3d44ce3e679cd4c2e253065681d))
+* **loadouts:** offer the parts you own first in the loadout editor ([#6946](https://github.com/fleetyards/fleetyards/issues/6946)) ([1066c12](https://github.com/fleetyards/fleetyards/commit/1066c12061ac5dc4099d73b8eac623aeeb377da7))
+* **loadouts:** show the fitted parts on the painted holo ([#6956](https://github.com/fleetyards/fleetyards/issues/6956)) ([bca3e06](https://github.com/fleetyards/fleetyards/commit/bca3e06f1ff0e3068786bd55d8a4e6d29eb953f6))
+* **overlay:** show the dashboard on the download page ([#6953](https://github.com/fleetyards/fleetyards/issues/6953)) ([45000be](https://github.com/fleetyards/fleetyards/commit/45000bead03cdd659ccce3302c21d3f961e7ec1a))
+* **sc-data:** offer the Heartseeker Mk II as a system loadout ([#6949](https://github.com/fleetyards/fleetyards/issues/6949)) ([2cc0c80](https://github.com/fleetyards/fleetyards/commit/2cc0c8027ff9e702c5f4b5eff1d6fd4a48f64e84))
+* **squad:** share quantum travel with the squad ([#6958](https://github.com/fleetyards/fleetyards/issues/6958)) ([a44dc82](https://github.com/fleetyards/fleetyards/commit/a44dc82dcb25a4e505cb01410af6f90d17486bb8))
+
+
+### Bug Fixes
+
+* **sc-data:** correct ship loadouts, acceleration and armor ratings from the game files ([#6947](https://github.com/fleetyards/fleetyards/issues/6947)) ([0e3d41f](https://github.com/fleetyards/fleetyards/commit/0e3d41f0c5824e9b9268f85afa7a4760d1608f6f))
+* **sc-data:** show the door guns ships carry ([#6948](https://github.com/fleetyards/fleetyards/issues/6948)) ([ee13506](https://github.com/fleetyards/fleetyards/commit/ee13506012aee4219db3011797f189a934226bc4))
+
 ## [9.96.0](https://github.com/fleetyards/fleetyards/compare/v9.95.0...v9.96.0) (2026-12-26)
 
 
