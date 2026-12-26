@@ -5,6 +5,7 @@ export default {
 </script>
 
 <script lang="ts" setup>
+import LoadoutContracts from "@/frontend/components/Loadout/Contracts/index.vue";
 import BetaBadge from "@/shared/components/BetaBadge/index.vue";
 import { categoryIcon } from "@/frontend/components/Models/Hardpoints/categoryIcon";
 import type { LoadoutSocketSlot } from "@/frontend/components/Loadout/Socket/types";
@@ -1871,6 +1872,12 @@ const onSaveAsNew = handleSubmit((values) => save(values, true));
             </li>
           </ul>
         </Alert>
+
+        <LoadoutContracts
+          v-if="basedOn"
+          :loadout="basedOn"
+          class="vehicle-loadout__contracts"
+        />
 
         <FormTabs
           v-show="!linking"

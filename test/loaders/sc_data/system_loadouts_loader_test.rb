@@ -43,7 +43,7 @@ module ScData
         entries = ports.map do |port, part|
           part.to_s.start_with?("ref-") ? {"name" => port, "ref" => part} : {"name" => port, "key" => part}
         end
-        File.write(File.join(models_path, "#{identifier}.json"), JSON.dump("name" => name, "loadout" => entries))
+        File.write(File.join(models_path, "#{identifier}.json"), JSON.dump("ref" => "ref-#{identifier}", "name" => name, "loadout" => entries))
       end
 
       def load_all(environment: @source.environment)
@@ -66,7 +66,7 @@ module ScData
 
         loadout = VehicleLoadout.system.sole
         assert_equal ["Wikelo War Special", @ship, nil], [loadout.name, loadout.model, loadout.user]
-        assert_equal @source.version, loadout.sc_version
+        assert_equal [@source.version, "ref-aegs_gladius_collector_military"], [loadout.sc_version, loadout.sc_ref]
         assert_equal({"hardpoint_cooler" => @special}, items_of(loadout))
       end
 

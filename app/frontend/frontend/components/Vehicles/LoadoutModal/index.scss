@@ -178,7 +178,12 @@
   &--see-through &__category > *,
   &--see-through &__link,
   &--see-through &__hint,
-  &--see-through &__refused-alert {
+  &__contracts {
+    margin-bottom: 12px;
+  }
+
+  &--see-through &__refused-alert,
+  &--see-through &__contracts {
     pointer-events: auto;
   }
 

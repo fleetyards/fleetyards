@@ -20,6 +20,10 @@ module V1
             urlSource: {type: :string},
             items: {type: :array, items: ::V1::Schemas::Vehicles::VehicleLoadoutItem},
             powerPresets: {type: :array, items: ::V1::Schemas::Vehicles::PowerPreset},
+            contracts: {
+              type: :array, items: ::V1::Schemas::Loadouts::LoadoutContract,
+              description: "The contracts that reward a system loadout. Only given where the loadouts the game ships on a model are listed"
+            },
             createdAt: {type: :string, format: "date-time"},
             updatedAt: {type: :string, format: "date-time"}
           },

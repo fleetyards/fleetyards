@@ -1492,6 +1492,7 @@
       },
       "source": "來源",
       "loadout": {
+        "rewardOf": "任務獎勵：",
         "marker": "配置「%{name}」",
         "fleetyards": "Fleetyards 配裝",
         "namePlaceholder": "配置名稱...",

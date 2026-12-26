@@ -18801,6 +18801,25 @@ components:
       - id
       - slug
       title: GameMissionLink
+    GameMissionLoadout:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        modelName:
+          type: string
+        modelSlug:
+          type: string
+      additionalProperties: false
+      required:
+      - id
+      - name
+      - modelName
+      - modelSlug
+      title: GameMissionLoadout
     GameMissionLocation:
       type: object
       properties:
@@ -19058,6 +19077,10 @@ components:
         catalogueItem:
           anyOf:
           - "$ref": "#/components/schemas/GameMissionCatalogueItem"
+          - type: 'null'
+        systemLoadout:
+          anyOf:
+          - "$ref": "#/components/schemas/GameMissionLoadout"
           - type: 'null'
         badge:
           type:

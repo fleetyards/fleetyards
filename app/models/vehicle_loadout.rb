@@ -69,6 +69,22 @@ class VehicleLoadout < ApplicationRecord
 
   attr_reader :item_list
 
+  # The contracts of the build in force that hand out each of `loadouts`, by
+  # loadout id. A contract names a ship it awards by the game's own id of it.
+  def self.contracts_for(loadouts)
+    ids_by_ref = loadouts.select(&:sc_ref).to_h { |loadout| [loadout.sc_ref, loadout.id] }
+    source = ::GameMission.served_source
+    awards = ::GameMissionReward.of_kind("item").where(entity_class: ids_by_ref.keys)
+      .joins(:build).merge(::GameMissionBuild.current(source))
+      .distinct.pluck(:entity_class, "game_mission_builds.game_mission_id")
+    missions = ::GameMission.named(source).released(source).where(id: awards.map(&:last))
+      .includes(:build, :last_build).index_by(&:id)
+
+    awards.each_with_object(Hash.new { |hash, id| hash[id] = [] }) do |(ref, mission_id), contracts|
+      contracts[ids_by_ref[ref]] << missions[mission_id] if missions.key?(mission_id)
+    end
+  end
+
   def system?
     sc_key.present?
   end

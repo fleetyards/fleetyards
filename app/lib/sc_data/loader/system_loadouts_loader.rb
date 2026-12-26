@@ -97,12 +97,13 @@ module ScData
       end
 
       private def load_loadout(identifier, name, model)
-        items = fitting_items(model, load_item("models/#{identifier}"))
+        data = load_item("models/#{identifier}")
+        items = fitting_items(model, data)
         # Set apart by its paint alone, it is the ship as it comes.
         return if items == stock_module_items(model)
 
         loadout = loadout_for(identifier, model)
-        loadout.assign_attributes(name:, kind: "fleetyards", public: true)
+        loadout.assign_attributes(name:, kind: "fleetyards", public: true, sc_ref: data["ref"])
         loadout.item_list = items if items.to_set != saved_items(loadout).to_set
 
         # Saving touches every ship flying it, so a build that changes nothing

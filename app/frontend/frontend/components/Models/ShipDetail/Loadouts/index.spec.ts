@@ -2,6 +2,7 @@ import { flushPromises } from "@vue/test-utils";
 import { mountWithDefaults } from "@/shared/utils/TestUtils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
+import { createRouter, createWebHashHistory } from "vue-router";
 import type { ModelExtended } from "@/services/fyApi";
 import Component from "./index.vue";
 
@@ -182,5 +183,27 @@ describe("ShipDetailLoadouts", () => {
       }),
     );
     signedIn.value = true;
+  });
+
+  it("opens the loadout a contract links to, once", async () => {
+    const page = { template: "<div />" };
+    const router = createRouter({
+      history: createWebHashHistory(),
+      routes: [
+        { path: "/", name: "home", component: page },
+        { path: "/compare", name: "compare", component: page },
+      ],
+    });
+    await router.push({ path: "/", query: { loadout: "s1", tab: "x" } });
+
+    const wrapper = await mountWithDefaults(Component, {
+      props: { model: model() },
+      plugins: [router],
+    });
+
+    expect(openedProps()).toMatchObject({ basedOn: { id: "s1" } });
+    expect(comlinkEmit).toHaveBeenCalledTimes(1);
+    expect(router.currentRoute.value.query).toEqual({ tab: "x" });
+    wrapper.unmount();
   });
 });

@@ -44501,6 +44501,25 @@ components:
       - id
       - slug
       title: GameMissionLink
+    GameMissionLoadout:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        modelName:
+          type: string
+        modelSlug:
+          type: string
+      additionalProperties: false
+      required:
+      - id
+      - name
+      - modelName
+      - modelSlug
+      title: GameMissionLoadout
     GameMissionLocation:
       type: object
       properties:
@@ -44773,6 +44792,10 @@ components:
         catalogueItem:
           anyOf:
           - "$ref": "#/components/schemas/GameMissionCatalogueItem"
+          - type: 'null'
+        systemLoadout:
+          anyOf:
+          - "$ref": "#/components/schemas/GameMissionLoadout"
           - type: 'null'
         badge:
           type:
@@ -50478,6 +50501,18 @@ components:
       - id
       - name
       title: LoadoutComponentRef
+    LoadoutContract:
+      type: object
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+      additionalProperties: false
+      required:
+      - slug
+      - name
+      title: LoadoutContract
     LoadoutCreateInput:
       type: object
       properties:
@@ -62290,6 +62325,12 @@ components:
           type: array
           items:
             "$ref": "#/components/schemas/PowerPreset"
+        contracts:
+          type: array
+          items:
+            "$ref": "#/components/schemas/LoadoutContract"
+          description: The contracts that reward a system loadout. Only given where
+            the loadouts the game ships on a model are listed
         createdAt:
           type: string
           format: date-time
