@@ -53,6 +53,8 @@ module ScData
           save_items(items, folder: "items")
         end
 
+        save_items(door_guns, folder: "items")
+
         # Refuel booms: arms live under scitem/ships/dockingport, nozzles under
         # scitem/ships/fuelnozzle -- and at entities/ root up to 4.9.0, which is still
         # where a PTU branch behind that move keeps them. Both are referenced by ships'
@@ -68,6 +70,37 @@ module ScData
           parse_item(key, data.values.first, "refuel_boom")
         end
         save_items(refuel_items, folder: "items")
+      end
+
+      DOOR_GUN_MOUNT_NAME = "Gun Mount"
+
+      # The guns a crew member fires out of a ship's doors, and their mounts.
+      # Only the mounts made for a ship: the folder also holds generic ones the
+      # game places on the ground.
+      private def door_guns
+        mounts = load_data("entities/scitem/weaponmounts").filter_map do |item|
+          mount = parse_item(item[:key], item[:values], "turret")
+          next if mount.nil? || mount[:type] != "WeaponMount" || mount[:required_tags].blank?
+
+          door_gun_mount(mount)
+        end
+
+        fitted = mounts.flat_map { |mount| mount[:default_loadout].pluck(:key) }.compact.map(&:downcase)
+        guns = load_data("entities/scitem/weapons/weapon_mounted").filter_map do |item|
+          parse_item(item[:key], item[:values], "weapons") if fitted.include?(item[:key].downcase)
+        end
+
+        mounts + guns
+      end
+
+      # Its other ports hold the ammo box and a controller.
+      private def door_gun_mount(mount)
+        mount.merge(
+          name: mount[:name] || DOOR_GUN_MOUNT_NAME,
+          loadout: Array(mount[:loadout]).select { |port| port[:name] == "weapon" },
+          default_loadout: Array(mount[:default_loadout]).select { |entry| entry[:name] == "weapon" },
+          type_data: {control: "manned"}
+        )
       end
 
       # A paint names no artwork of its own. What it points at through

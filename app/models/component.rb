@@ -122,6 +122,12 @@ class Component < ApplicationRecord
   # controllers stay internals.
   CATALOGUED_CONTROLLER_TYPES = %w[FlightController].freeze
 
+  # A gun a crew member fires by hand out of a door, and the mount that holds
+  # it. Both are fixed to the ship, and the gun carries the name of the one a
+  # player does buy.
+  DOOR_GUN_MOUNT_TYPE = "WeaponMount"
+  DOOR_GUN_KEY = /_mounted_s\d/
+
   # Who aims a turret or gimbal, as the parser reads it off the mount. A mount
   # carrying none of these is aimed by whoever aims what it sits on -- the
   # pilot, for a gimbal on the hull.
@@ -148,8 +154,19 @@ class Component < ApplicationRecord
 
     named.where(
       category.not_in(CATALOGUE_EXCLUDED_CATEGORIES).or(category.eq(nil)).or(flight_blade)
-    )
+    ).without_door_guns
   }
+
+  scope :without_door_guns, -> {
+    type = fact_sql(:component_type)
+
+    where(type.not_eq(DOOR_GUN_MOUNT_TYPE).or(type.eq(nil)))
+      .where("components.sc_key IS NULL OR components.sc_key !~ ?", DOOR_GUN_KEY.source)
+  }
+
+  def self.door_gun?(sc_key, component_type)
+    component_type == DOOR_GUN_MOUNT_TYPE || DOOR_GUN_KEY.match?(sc_key.to_s)
+  end
 
   # The build a filter resolves against, joined as `component_facts`. Two shapes
   # behind one alias, so a ransacker stays a single static expression either way.
@@ -210,7 +227,7 @@ class Component < ApplicationRecord
   # Derived from the same constant rather than restated, so the list and the
   # links cannot drift apart.
   def catalogued?
-    return false if name.blank?
+    return false if name.blank? || self.class.door_gun?(sc_key, component_type)
     return CATALOGUED_CONTROLLER_TYPES.include?(component_type) if category == "controller"
 
     CATALOGUE_EXCLUDED_CATEGORIES.exclude?(category)
