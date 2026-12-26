@@ -2600,6 +2600,15 @@ describe("VehicleLoadoutModal component tabs", () => {
         .exists(),
     ).toBe(false);
 
+    // Pointing at a part weighs it against what the whole stack holds.
+    await wrapper
+      .findAll("[data-test='loadout-picker-option']")
+      .find((option) => option.text().includes("FR-66"))!
+      .trigger("mouseenter");
+    expect(
+      wrapper.get("[data-test='vehicle-loadout-comparison-swap']").text(),
+    ).toContain("FR-66");
+
     await wrapper
       .findAll("[data-test='loadout-picker-option']")
       .find((option) => option.text().includes("FR-66"))!

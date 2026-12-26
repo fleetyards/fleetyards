@@ -1347,7 +1347,9 @@ const componentComparison = computed(() => {
   if (!entry) return undefined;
 
   const hoveredId =
-    hovered.value?.slot === entry.path ? hovered.value.moduleId : undefined;
+    hovered.value?.slot === activeSlot.value
+      ? hovered.value?.moduleId
+      : undefined;
   const to =
     hoveredId === undefined
       ? entry.content
