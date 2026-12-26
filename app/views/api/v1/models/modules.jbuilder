@@ -17,6 +17,7 @@ json.items do
     json.stock @stock_module_ids.include?(model_module.id)
     part = @module_parts[model_module.sc_key&.downcase]
     json.holo_url part&.holo&.attached? ? rails_blob_url(part.holo) : nil
+    json.holo_textured_url rails_blob_url(part.holo_textured) if part&.holo_textured&.attached?
     # Drawn where the module has no store image of its own.
     if part&.angled_view&.attached?
       json.angled_view do

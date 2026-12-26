@@ -29,7 +29,8 @@ module V1
             craftable: {type: :boolean, description: "A recipe in the build being served makes it"},
             imageUrl: {type: :string, description: "The store image, or the angled render where there is none, small"},
             scKey: {type: [:string, :null]},
-            holoUrl: {type: :string, description: "The part's holo, with its origin on the port it mounts on"}
+            holoUrl: {type: :string, description: "The part's holo, with its origin on the port it mounts on"},
+            holoTexturedUrl: {type: :string, description: "The same holo with the part's own textures"}
           },
           additionalProperties: false,
           required: %w[id name]
