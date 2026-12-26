@@ -12,7 +12,8 @@ module V1
             name: {type: [:string, :null]},
             kind: ::V1::Schemas::Enums::VehicleLoadoutKindEnum,
             url: {type: [:string, :null]},
-            public: {type: :boolean},
+            public: {type: :boolean, description: "Shown on the ships that fly it in the owner's public hangar"},
+            listed: {type: :boolean, description: "Listed on the public loadouts page, with the owner's name. Fleetyards loadouts only"},
             items: {type: :array, items: ::V1::Schemas::Inputs::VehicleLoadoutItemInput},
             powerPresets: {
               type: :array,

@@ -445,6 +445,8 @@ es:
               crafted_slot_unknown: "solo pueden nombrar ranuras que tenga el plano"
               crafted_slot_repeated: "solo pueden nombrar cada ranura del plano una vez"
               crafted_quality_out_of_range: "deben usar una calidad de material de 0 a 1000"
+            listed:
+              not_fleetyards: "solo puede ser una configuración de Fleetyards"
             power_presets:
               too_many: "pueden ser como máximo %{count}"
               name_blank: "necesitan un nombre cada uno"
