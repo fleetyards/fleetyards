@@ -13,6 +13,19 @@ module ScData
         @loader = ::ScData::Loader::BaseLoader.new
       end
 
+      test ".all reports no loader the environment has nothing for" do
+        Rails.configuration.stubs(:sc_data).returns({sources: {live: "1.0.0", ptu: "1.1.0"}, default: "live"})
+        loaders = [::ScData::Loader::SystemLoadoutsLoader, ::ScData::Loader::EquipmentLoader]
+        ::ScData::Loader::BaseLoader.stubs(:loaders).returns(loaders)
+        loaders.each { |loader| loader.any_instance.stubs(:all) }
+
+        reported = %w[live ptu].index_with do |environment|
+          ::ScData::Source.with(::ScData::Source.find(environment)) { ::ScData::Loader::BaseLoader.all.keys }
+        end
+
+        assert_equal({"live" => %w[SystemLoadoutsLoader EquipmentLoader], "ptu" => %w[EquipmentLoader]}, reported)
+      end
+
       test "#apply saves a new record and counts it as created" do
         commodity = @loader.apply(Commodity.new, {sc_key: "agricium"})
 
