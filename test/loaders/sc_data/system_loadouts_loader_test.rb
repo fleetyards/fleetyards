@@ -70,6 +70,18 @@ module ScData
         assert_equal({"hardpoint_cooler" => @special}, items_of(loadout))
       end
 
+      test "keeps the Heartseeker as a loadout of the Super Hornet Mk II" do
+        hornet = create(:model, name: "F7C-M Super Hornet Mk II", sc_key: "anvl_hornet_f7cm_mk2", production_status: "flight-ready")
+        port("hardpoint_cooler", component: @stock, category: :cooler, types: ["Cooler"], parent: hornet)
+        write_ship("anvl_hornet_f7cm_mk2_heartseeker", name: "Anvil F7C-M Hornet Heartseeker Mk II",
+          ports: {"hardpoint_cooler" => "cool_special"})
+
+        load_all
+
+        loadout = VehicleLoadout.system.sole
+        assert_equal ["Heartseeker", hornet], [loadout.name, loadout.model]
+      end
+
       test "keeps a part the editor would refuse a player" do
         special_gun = component("gun_special", "WeaponGun", "weapons")
         write_ship("aegs_gladius_collector_military", name: "Aegis Gladius Wikelo War Special",
