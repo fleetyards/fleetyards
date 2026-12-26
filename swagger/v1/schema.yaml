@@ -25745,7 +25745,7 @@ paths:
         in: query
         schema:
           type: string
-          default: 25
+          default: 24
         required: false
       - name: q
         in: query
