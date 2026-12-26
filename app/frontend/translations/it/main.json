@@ -29,6 +29,9 @@
         "one": "%{count} letto",
         "other": "%{count} letti"
       },
+      "medicalBeds": "Letti medici",
+      "medicalBedsViaModule": "tramite modulo",
+      "medicalBedsViaModuleTiers": "tramite modulo: %{beds}",
       "crew": "Equipaggio",
       "speed": "Velocità",
       "scmSpeed": "Velocità SCM",

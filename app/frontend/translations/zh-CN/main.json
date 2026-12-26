@@ -29,6 +29,9 @@
         "one": "%{count} 个床位",
         "other": "%{count} 个床位"
       },
+      "medicalBeds": "医疗床",
+      "medicalBedsViaModule": "通过模块",
+      "medicalBedsViaModuleTiers": "通过模块：%{beds}",
       "crew": "船员",
       "speed": "速度",
       "scmSpeed": "SCM速度",
