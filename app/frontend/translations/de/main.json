@@ -29,6 +29,9 @@
         "one": "%{count} Bett",
         "other": "%{count} Betten"
       },
+      "medicalBeds": "Medizinische Betten",
+      "medicalBedsViaModule": "per Modul",
+      "medicalBedsViaModuleTiers": "per Modul: %{beds}",
       "crew": "Besatzung",
       "speed": "Geschwindigkeit",
       "scmSpeed": "SCM-Geschwindigkeit",
