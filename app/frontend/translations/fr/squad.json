@@ -92,7 +92,8 @@
         "ship": "Vaisseau",
         "onFoot": "À pied",
         "underFire": "Sous le feu",
-        "location": "Position"
+        "location": "Position",
+        "quantumTravel": "Voyage quantique"
       },
       "messages": {
         "createFailed": "L'escouade n'a pas pu être créée.",

@@ -92,7 +92,8 @@
         "ship": "Ship",
         "onFoot": "On foot",
         "underFire": "Under fire",
-        "location": "Location"
+        "location": "Location",
+        "quantumTravel": "Quantum travel"
       },
       "messages": {
         "createFailed": "The squad could not be created.",

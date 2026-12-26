@@ -60832,6 +60832,35 @@ components:
           - type: 'null'
           description: The deepest entry of the game's location hierarchy, sent only
             when the member shares it
+        quantumTravel:
+          anyOf:
+          - type: object
+            properties:
+              etaSeconds:
+                type:
+                - number
+                - 'null'
+                minimum: 0
+                description: Seconds left when the status was sent; null when the
+                  game does not say
+              destination:
+                anyOf:
+                - type: object
+                  properties:
+                    id:
+                      type: string
+                    displayName:
+                      type:
+                      - string
+                      - 'null'
+                  additionalProperties: false
+                  required:
+                  - id
+                - type: 'null'
+                description: Sent only when the member shares their location
+            additionalProperties: false
+          - type: 'null'
+          description: Null unless the member is in a quantum jump
       additionalProperties: false
       required:
       - condition

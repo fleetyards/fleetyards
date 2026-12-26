@@ -11,6 +11,7 @@ module SquadStatus
   IDENTIFIER = /\A[A-Za-z0-9_]{1,128}\z/
   CLASS_NAME = /\A[A-Za-z0-9_]{1,64}\z/
   MAX_DISPLAY_NAME = 128
+  MAX_ETA = 86_400
 
   module_function
 
@@ -25,7 +26,8 @@ module SquadStatus
       "heartRate" => number(raw["heartRate"], MAX_HEART_RATE)&.round,
       "breathable" => boolean(raw["breathable"]),
       "ship" => ship(raw["ship"]),
-      "location" => location(raw["location"])
+      "location" => location(raw["location"]),
+      "quantumTravel" => quantum_travel(raw["quantumTravel"])
     }
   end
 
@@ -53,6 +55,15 @@ module SquadStatus
 
     name = raw["displayName"].is_a?(String) ? raw["displayName"].gsub(/[[:cntrl:]]/, "").strip.first(MAX_DISPLAY_NAME) : nil
     {"id" => raw["id"], "displayName" => name.presence}
+  end
+
+  def quantum_travel(raw)
+    return unless raw.is_a?(Hash)
+
+    {
+      "etaSeconds" => number(raw["etaSeconds"], MAX_ETA),
+      "destination" => location(raw["destination"])
+    }
   end
 
   def boolean(raw)
