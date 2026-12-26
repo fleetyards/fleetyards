@@ -15,9 +15,11 @@ module ScData
     # Runs after the modules load: a module slot is fitted with a `ModelModule`,
     # and those are linked to their slots there.
     class SystemLoadoutsLoader < ::ScData::Loader::BaseLoader
-      # Ships named after no vendor that are still handed out as a fitting.
+      # Ships named after no vendor that are still handed out or sold as a
+      # fitting.
       NAMES = {
-        "aegs_gladius_dunlevy" => "Dunlevy"
+        "aegs_gladius_dunlevy" => "Dunlevy",
+        "anvl_hornet_f7cm_mk2_heartseeker" => "Heartseeker"
       }.freeze
 
       # Whose identifier does not extend the ship it is built on.
