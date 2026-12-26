@@ -236,6 +236,10 @@
   text-overflow: ellipsis;
 }
 
+.loadout-picker__meta--crafted {
+  color: var(--color-primary-tint, #92bce0);
+}
+
 .loadout-picker__badges {
   display: flex;
   flex: none;
