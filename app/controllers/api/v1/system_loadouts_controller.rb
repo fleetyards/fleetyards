@@ -13,6 +13,7 @@ module Api
 
       def index
         @system_loadouts = system_loadouts.offered.includes(items: :blueprint).order(:name)
+        @contracts = VehicleLoadout.contracts_for(@system_loadouts)
       end
 
       def slots
