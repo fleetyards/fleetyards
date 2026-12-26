@@ -6,7 +6,7 @@ module ScData
     # what Wikelo's Emporium, PYAM and Recco Battaglia hand out, what Teach's
     # Ship Shop in Levski sells, and the referral Gladius. The export describes
     # each as a ship of its own; what sets it apart from the ship it extends is
-    # the parts it comes with, so it is kept as a loadout of that ship which
+    # the parts and the paint it comes with, so it is kept as a loadout of that ship which
     # nobody owns.
     #
     # An admin can say the same of any other unlisted ship, and that choice wins
@@ -19,8 +19,23 @@ module ScData
       # fitting.
       NAMES = {
         "aegs_gladius_dunlevy" => "Dunlevy",
-        "anvl_hornet_f7cm_mk2_heartseeker" => "Heartseeker"
+        "anvl_carrack_expedition" => "Expedition",
+        "anvl_hornet_f7cm_mk2_heartseeker" => "Heartseeker",
+        "cnou_mustang_alpha_citizencon2018" => "CitizenCon 2948",
+        "drak_caterpillar_pirate" => "Pirate",
+        "krig_p72_archimedes_emerald" => "Emerald"
       }.freeze
+
+      # The paint of a ship sold in a livery of its own, whose export leaves the
+      # paint slot empty.
+      PAINTS = {
+        "anvl_carrack_expedition" => "Carrack Expedition",
+        "cnou_mustang_alpha_citizencon2018" => "Mustang Alpha Vindicator",
+        "drak_caterpillar_pirate" => "Pirate Edition",
+        "krig_p72_archimedes_emerald" => "P-72 Archimedes Emerald"
+      }.freeze
+
+      PAINT_SLOT = /\Ahardpoint_paint/i
 
       # Whose identifier does not extend the ship it is built on.
       BASE_SHIPS = {
@@ -101,11 +116,12 @@ module ScData
       private def load_loadout(identifier, name, model)
         data = load_item("models/#{identifier}")
         items = fitting_items(model, data)
-        # Set apart by its paint alone, it is the ship as it comes.
-        return if items == stock_module_items(model)
+        paint = paint_for(identifier, model, data)
+        # With neither parts nor a paint of its own, it is the ship as it comes.
+        return if paint.nil? && items == stock_module_items(model)
 
         loadout = loadout_for(identifier, model)
-        loadout.assign_attributes(name:, kind: "fleetyards", public: true, sc_ref: data["ref"])
+        loadout.assign_attributes(name:, kind: "fleetyards", public: true, sc_ref: data["ref"], model_paint: paint)
         loadout.item_list = items if items.to_set != saved_items(loadout).to_set
 
         # Saving touches every ship flying it, so a build that changes nothing
@@ -118,6 +134,22 @@ module ScData
         end
 
         loadout
+      end
+
+      private def paint_for(identifier, model, data)
+        return model.paints.find_by(name: PAINTS[identifier]) if PAINTS.key?(identifier)
+
+        slot = Array(data["loadout"]).find { |entry| entry["name"].to_s.match?(PAINT_SLOT) }
+        component = resolve_component(slot) if slot
+        return if component.nil?
+
+        # One livery is a paint on every variant of the hull and is linked to
+        # one of them, so on the others only its name tells.
+        livery = ::PaintComponentMatcher.normalize(component.name.to_s.sub(::PaintComponentMatcher::LIVERY_SUFFIX, ""))
+        paints = model.paints.to_a
+        paints.find { |paint| paint.component_id == component.id } ||
+          paints.select { |paint| livery.end_with?(::PaintComponentMatcher.normalize(paint.name)) }
+            .max_by { |paint| paint.name.length }
       end
 
       # A catalogue that gained the ship this one is really built on moves it
