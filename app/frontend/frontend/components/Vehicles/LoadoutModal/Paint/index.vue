@@ -87,7 +87,14 @@ const shown = computed(() =>
 
 .loadout-paint-tab__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
   gap: 10px;
+  // Leaves the ship beside it clear.
+  max-width: 460px;
+
+  // The editor lets the pointer through its panel to the holo behind it.
+  > * {
+    pointer-events: auto;
+  }
 }
 </style>
