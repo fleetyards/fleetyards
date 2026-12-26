@@ -11,6 +11,7 @@ import { useI18n } from "@/shared/composables/useI18n";
 import { useComlink } from "@/shared/composables/useComlink";
 import LandingServiceIcons from "@/shared/components/LandingServiceIcons/index.vue";
 import { useLandingServiceIcons } from "@/frontend/composables/useLandingServiceIcons";
+import { medicalBedsFigure } from "@/frontend/utils/medicalBeds";
 import {
   servicingAreaLabel,
   servicingAreaSize,
@@ -70,6 +71,8 @@ const additionalStorage = computed(() =>
     }))
     .filter((storage) => storage.capacity > 0),
 );
+
+const medicalBeds = computed(() => medicalBedsFigure(props.model.metrics, t));
 
 const { iconsFor } = useLandingServiceIcons();
 
@@ -205,6 +208,21 @@ const openAvailability = () => {
           <span class="metrics-card__tile__unit">SCU</span>
         </div>
       </div>
+      <div
+        v-if="medicalBeds"
+        class="metrics-card__tile"
+        data-test="model-medical-beds"
+      >
+        <div class="metrics-card__tile__label">
+          {{ t("model.medicalBeds") }}
+        </div>
+        <div class="metrics-card__tile__value">
+          {{ medicalBeds.value }}
+          <span v-if="medicalBeds.viaModule" class="metrics-card__tile__unit">
+            {{ medicalBeds.viaModule }}
+          </span>
+        </div>
+      </div>
     </div>
 
     <template v-if="landingServices.length">
@@ -292,9 +310,9 @@ const openAvailability = () => {
     --landing-service-icon-size: 24px;
   }
 
-  // Three dimensions, then mass and crew, then cargo and the ship's own
-  // inventory: six tracks so the first row splits in three and the others in
-  // two. Inventory is the one tile a ship may lack, and cargo then takes its row.
+  // Three dimensions, then pairs: six tracks so the first row splits in three
+  // and the others in two. A ship may lack its own inventory or medical beds,
+  // and a tile left without a pair takes its row.
   &__hero {
     display: grid;
     grid-template-columns: repeat(6, 1fr);
@@ -307,7 +325,7 @@ const openAvailability = () => {
         grid-column: span 2;
       }
 
-      &:last-child:nth-child(6) {
+      &:last-child:nth-child(even) {
         grid-column: span 6;
       }
     }

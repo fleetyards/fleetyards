@@ -3,10 +3,6 @@ module ScData
     class ItemsParser < ScData::Parser::BaseParser
       include ScData::Parser::MiningModifiers
 
-      # The game's medical bed tiers, best first: a Hospital bed treats and
-      # respawns where an Ambulance bed only stabilises.
-      MEDICAL_BED_TIERS = {"Hospital" => 1, "Clinic" => 2, "Ambulance" => 3}.freeze
-
       AMMO_DAMAGE_TYPES = {
         physical: "DamagePhysical",
         energy: "DamageEnergy",
@@ -155,22 +151,9 @@ module ScData
         File.basename(path.tr("\\", "/"), ".*").downcase if path.present?
       end
 
-      # The medical beds in the rooms a module brings, by tier, and how many of
-      # them a player can respawn at. Keyed by the module's record name.
+      # Keyed by the module's record name.
       private def module_medical_beds(key)
-        rooms = ship_room_items[key.to_s.downcase]
-        return if rooms.blank?
-
-        tiers = Hash.new(0)
-        rooms.each { |room| room["medbedTiers"]&.each { |name, beds| tiers[name] += beds.to_i } }
-        respawn_beds = rooms.sum { |room| room["medbedRespawn"].to_i }
-        return if tiers.empty? && respawn_beds.zero?
-
-        {
-          tiers: tiers.map { |name, beds| {tier: MEDICAL_BED_TIERS[name], name:, beds:} }
-            .sort_by { |tier| tier[:tier] || MEDICAL_BED_TIERS.size + 1 },
-          respawn_beds:
-        }
+        ::ScData::Parser::ShipInteriors.medical_beds(ship_room_items[key.to_s.downcase])
       end
 
       private def ship_room_items
