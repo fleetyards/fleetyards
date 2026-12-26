@@ -624,7 +624,7 @@ module ScData
           if tractor.present?
             item[:type_data] = extract_tractor_beam_data(tractor)
           elsif beam.present?
-            item[:type_data] = extract_beam_weapon_data(beam)
+            item[:type_data] = extract_beam_weapon_data(beam).merge({heat: extract_weapon_heat(weapon_data)}.compact)
 
             mining = extract_mining_laser_data(values, weapon_data)
             item[:type_data][:mining] = mining if mining.present?
@@ -668,15 +668,7 @@ module ScData
               }.compact
             end
 
-            heat = weapon_data.dig("connectionParams", "simplifiedHeatParams", "SWeaponSimplifiedHeatParams")
-            if heat.present?
-              type_data[:heat] = {
-                overheat_temperature: heat["overheatTemperature"]&.to_f,
-                cooling_per_second: heat["coolingPerSecond"]&.to_f,
-                time_till_cooling_starts: heat["timeTillCoolingStarts"]&.to_f,
-                overheat_fix_time: heat["overheatFixTime"]&.to_f
-              }.compact
-            end
+            type_data[:heat] = extract_weapon_heat(weapon_data)
 
             # Steady-state Power draw (resource units/s), used to size the ship's
             # shared weapon-power pool for sustained-DPS throttling.
@@ -1351,6 +1343,18 @@ module ScData
           max_thickness:,
           base_distance:
         }.compact.presence
+      end
+
+      private def extract_weapon_heat(weapon_data)
+        heat = weapon_data.dig("connectionParams", "simplifiedHeatParams", "SWeaponSimplifiedHeatParams")
+        return if heat.blank?
+
+        {
+          overheat_temperature: heat["overheatTemperature"]&.to_f,
+          cooling_per_second: heat["coolingPerSecond"]&.to_f,
+          time_till_cooling_starts: heat["timeTillCoolingStarts"]&.to_f,
+          overheat_fix_time: heat["overheatFixTime"]&.to_f
+        }.compact
       end
 
       private def extract_beam_weapon_data(beam)

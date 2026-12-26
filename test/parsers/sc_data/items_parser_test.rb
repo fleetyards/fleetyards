@@ -982,6 +982,29 @@ module ScData
         assert_in_delta 43.65, parsed_item("plain_probe")["type_data"]["damage_per_shot"]["energy"]
       end
 
+      test "reads when a beam weapon overheats and how it cools" do
+        write_item("beam_probe", name: "@item_Namebeam_probe", category: "weapons", type: "WeaponGun", sub_type: "Gun", components: <<~XML)
+          <SCItemWeaponComponentParams>
+            <connectionParams>
+              <simplifiedHeatParams>
+                <SWeaponSimplifiedHeatParams overheatTemperature="100" coolingPerSecond="5.5" timeTillCoolingStarts="0.7" overheatFixTime="3.5" />
+              </simplifiedHeatParams>
+            </connectionParams>
+            <fireActions>
+              <SWeaponActionFireBeamParams heatPerSecond="7" fullDamageRange="1000" zeroDamageRange="2500" />
+            </fireActions>
+          </SCItemWeaponComponentParams>
+        XML
+
+        beam = parsed_item("beam_probe")["type_data"]
+
+        assert_in_delta 7.0, beam["heat_per_second"]
+        assert_equal(
+          {"overheat_temperature" => 100.0, "cooling_per_second" => 5.5, "time_till_cooling_starts" => 0.7, "overheat_fix_time" => 3.5},
+          beam["heat"]
+        )
+      end
+
       private def write_ammo(key, impact:, blast: nil, explode_on_impact: "1")
         ref = Digest::UUID.uuid_v5(Digest::UUID::OID_NAMESPACE, key)
         folder = "#{@raw_path}/#{::ScData::Parser::BaseParser::FOUNDRY_PATH}/ammoparams/vehicle"
