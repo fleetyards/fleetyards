@@ -92,7 +92,8 @@
         "ship": "Nave",
         "onFoot": "A pie",
         "underFire": "Bajo fuego",
-        "location": "Ubicación"
+        "location": "Ubicación",
+        "quantumTravel": "Viaje cuántico"
       },
       "messages": {
         "createFailed": "No se pudo crear la escuadra.",

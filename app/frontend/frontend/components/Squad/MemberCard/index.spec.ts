@@ -74,6 +74,37 @@ describe("SquadMemberCard", () => {
     expect(quiet.find(mark).exists()).toBe(false);
   });
 
+  it("counts down a quantum jump while the member has a signal", async () => {
+    const row = '[data-test="squad-member-quantum-travel"]';
+    const travelling = (destination: string | null, at = NOW - 1_000) =>
+      member({
+        at: new Date(at),
+        status: {
+          condition: "ok",
+          quantumTravel: {
+            etaSeconds: 83.4,
+            destination: destination
+              ? { id: "x", displayName: destination }
+              : null,
+          },
+        },
+      });
+
+    const shared = await mount({ member: travelling("Baijini Point") });
+    expect(shared.find(row).text()).toContain("Baijini Point · 1:23");
+
+    const unnamed = await mount({ member: travelling(null) });
+    expect(unnamed.find("dd[title='1:23']").exists()).toBe(true);
+
+    const quiet = await mount({
+      member: travelling("Baijini Point", NOW - 24_000),
+    });
+    expect(quiet.find(row).exists()).toBe(false);
+
+    const landed = await mount({ member: member() });
+    expect(landed.find(row).exists()).toBe(false);
+  });
+
   it("keeps the last status of a member who went quiet", async () => {
     const wrapper = await mount({
       member: member({ at: new Date(NOW - 24_000) }),
