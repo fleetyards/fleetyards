@@ -86,7 +86,11 @@
       "landed_holo_textured_lite.glb": "landedHoloTexturedLite",
       "extended_textured_lite.glb": "extendedHoloTexturedLite",
       "extended_holo_textured_lite.glb": "extendedHoloTexturedLite",
-      "extended_textured_hull.glb": null,
+      "flight_textured_hull.glb": "holoTexturedHull",
+      "landed_textured_hull.glb": "landedHoloTexturedHull",
+      "extended_textured_hull.glb": "extendedHoloTexturedHull",
+      "extended_holo_textured_hull.glb": "extendedHoloTexturedHull",
+      "flight_textured_hull.usdz": null,
       "flight_textured_lite.json": null,
       "flight_textured_lite_golem-black-red-black.webp": null
     }

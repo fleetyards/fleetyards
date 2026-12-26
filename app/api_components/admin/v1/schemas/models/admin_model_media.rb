@@ -17,6 +17,9 @@ module Admin
               holoHull: ::Shared::V1::Schemas::MediaFile,
               extendedHoloHull: ::Shared::V1::Schemas::MediaFile,
               landedHoloHull: ::Shared::V1::Schemas::MediaFile,
+              holoTexturedHull: ::Shared::V1::Schemas::MediaFile,
+              extendedHoloTexturedHull: ::Shared::V1::Schemas::MediaFile,
+              landedHoloTexturedHull: ::Shared::V1::Schemas::MediaFile,
               rsiStoreImage: ::Shared::V1::Schemas::MediaFile
             }
           })
