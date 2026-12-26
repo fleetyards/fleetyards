@@ -1,7 +1,7 @@
 module ScData
   module Parser
-    # The furniture a vehicle's rooms hold: where its crew sleeps, what its
-    # weapon racks take and how many armour lockers it carries.
+    # The furniture a vehicle's rooms hold: where its crew sleeps and is
+    # treated, what its weapon racks take and how many armour lockers it carries.
     #
     # The export's `derived/shiprooms.json` lists, per vehicle record, every
     # room the ship brings and the usable entities placed in it by class name.
@@ -28,6 +28,27 @@ module ScData
       # record is missing.
       KINDS = %w[bed weapon_rack locker].freeze
       KIND_PREFIXES = {"bed_" => "bed", "weapon_rack" => "weapon_rack", "locker_" => "locker"}.freeze
+
+      # The game's medical bed tiers, best first: a Hospital bed treats and
+      # respawns where an Ambulance bed only stabilises.
+      MEDICAL_BED_TIERS = {"Hospital" => 1, "Clinic" => 2, "Ambulance" => 3}.freeze
+
+      # The medical beds in the rooms of a ship or module, by tier, and how many
+      # of them a player can respawn at.
+      def self.medical_beds(rooms)
+        return if rooms.blank?
+
+        tiers = Hash.new(0)
+        rooms.each { |room| room["medbedTiers"]&.each { |name, beds| tiers[name] += beds.to_i } }
+        respawn_beds = rooms.sum { |room| room["medbedRespawn"].to_i }
+        return if tiers.empty? && respawn_beds.zero?
+
+        {
+          tiers: tiers.map { |name, beds| {tier: MEDICAL_BED_TIERS[name], name:, beds:} }
+            .sort_by { |tier| tier[:tier] || MEDICAL_BED_TIERS.size + 1 },
+          respawn_beds:
+        }
+      end
 
       def self.read_rooms(base_path, section)
         file = "#{base_path}/#{ROOMS_FILE}"
@@ -56,6 +77,7 @@ module ScData
 
         {
           beds: beds.positive? ? beds : nil,
+          medical_beds: self.class.medical_beds(rooms),
           weapon_racks: weapon_racks.sort_by { |rack| rack[:key] }.presence,
           lockers: lockers.positive? ? lockers : nil
         }.compact

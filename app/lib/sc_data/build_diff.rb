@@ -108,8 +108,7 @@ module ScData
         ::ComponentBuildChange.metrics(row)
           .transform_keys { |key| "#{::ComponentBuildChange::METRIC_PREFIX}#{key}" }
           .merge(::ComponentBuild.durability_figures(row.durability))
-      when "models" then {"cargo" => cargo(row)}
-      when "modules" then {"cargo" => cargo(row), "medical_beds" => medical_beds(row)}
+      when "models", "modules" then {"cargo" => cargo(row), "medical_beds" => medical_beds(row)}
       else {}
       end
     end
@@ -254,9 +253,7 @@ module ScData
       case catalogue
       when "components"
         ::ComponentBuildChange.changed_metrics(old, new).merge(::ComponentBuild.durability_changes(old.durability, new.durability))
-      when "models"
-        difference("cargo" => [cargo(old), cargo(new)])
-      when "modules"
+      when "models", "modules"
         difference("cargo" => [cargo(old), cargo(new)], "medical_beds" => [medical_beds(old), medical_beds(new)])
       else
         {}

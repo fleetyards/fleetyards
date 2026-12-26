@@ -29,6 +29,9 @@
         "one": "%{count} cama",
         "other": "%{count} camas"
       },
+      "medicalBeds": "Camas médicas",
+      "medicalBedsViaModule": "mediante módulo",
+      "medicalBedsViaModuleTiers": "mediante módulo: %{beds}",
       "crew": "Tripulación",
       "speed": "Velocidad",
       "scmSpeed": "SCM Speed",

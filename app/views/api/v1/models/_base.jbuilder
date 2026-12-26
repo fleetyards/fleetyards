@@ -186,6 +186,16 @@ json.metrics do
   json.personal_inventory model.personal_inventory.to_f
   json.personal_inventory_label model.personal_inventory_label
   json.beds model.beds
+  if model.medical_beds.present?
+    json.medical_beds do
+      json.partial! "api/v1/shared/medical_beds", medical_beds: model.medical_beds
+    end
+  end
+  if model.module_medical_beds.any?
+    json.module_medical_beds do
+      json.array! model.module_medical_beds, partial: "api/v1/shared/medical_bed_tier", as: :medical_bed_tier
+    end
+  end
   json.fleetchart_offset_length (model.fleetchart_offset_length || model.length).to_f
   json.fleetchart_offset_beam (model.fleetchart_offset_beam || model.beam).to_f
   json.extended_length model.extended_length&.to_f
