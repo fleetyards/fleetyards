@@ -24,6 +24,7 @@ const route = useRoute();
 
 const image = computed(
   () =>
+    props.loadout.paint?.storeImage?.smallUrl ||
     props.loadout.model.storeImage?.smallUrl ||
     props.loadout.model.storeImage?.url,
 );
@@ -77,6 +78,9 @@ const badges = computed<RowListItemBadge[]>(() =>
         {{ loadout.model.name }}
       </router-link>
       <LoadoutOwner :owner="loadout.owner" />
+      <span v-if="loadout.paint" data-test="listed-loadout-paint">{{
+        loadout.paint.name
+      }}</span>
     </template>
   </RowListItem>
 </template>

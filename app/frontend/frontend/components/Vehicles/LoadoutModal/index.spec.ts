@@ -27,10 +27,20 @@ const modules = ref<{ items: ModelModule[] }>({
 
 const loadouts = ref<unknown[]>([]);
 
+const paints = ref<unknown[]>([]);
+
 // The tab strip scrolls its active tab into view after a render, which jsdom
 // cannot; on Element, so a spec that stubs and restores HTMLElement's own does
 // not take it away from a scroll still pending.
 Element.prototype.scrollTo = vi.fn();
+
+// The paint cards load their pictures as they come into view.
+vi.stubGlobal(
+  "IntersectionObserver",
+  vi.fn(function () {
+    return { observe: vi.fn(), unobserve: vi.fn(), disconnect: vi.fn() };
+  }),
+);
 
 const hullSlots = ref<unknown[]>([]);
 const savedSlots = ref<unknown[]>([]);
@@ -132,6 +142,7 @@ let ownedEnabled: (() => boolean) | undefined;
 vi.mock("@/services/fyApi", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   useModelModules: () => ({ data: modules, ...resolved() }),
+  useModelPaints: () => ({ data: paints, ...resolved() }),
   useVehicleLoadouts: () => ({ data: loadouts, ...resolved() }),
   useLoadouts: (params: unknown) => {
     loadoutsParams(params);
@@ -422,6 +433,92 @@ describe("VehicleLoadoutModal", () => {
     expect(cargoRow().exists()).toBe(false);
   });
 
+  describe("paint", () => {
+    const paintable = () => {
+      const ship = vehicle();
+      ship.model.hasPaints = true;
+      return ship;
+    };
+
+    beforeEach(() => {
+      paints.value = [
+        { id: "p1", name: "Nightbreak", media: {} },
+        { id: "p2", name: "Polar", media: {} },
+      ];
+    });
+
+    afterEach(() => {
+      paints.value = [];
+      loadouts.value = [];
+    });
+
+    it("saves the paint picked for the loadout", async () => {
+      const wrapper = await mountClosed(paintable(), {
+        newLoadout: true,
+        tab: "paint",
+      });
+
+      await wrapper
+        .get("[data-test='vehicle-loadout-paint-p2'] button")
+        .trigger("click");
+      await wrapper.get("[data-test='vehicle-loadout-form']").trigger("submit");
+      await flushPromises();
+
+      expect(createVehicleLoadout).toHaveBeenCalledWith(
+        "v1",
+        expect.objectContaining({ modelPaintId: "p2" }),
+      );
+    });
+
+    it("takes the paint out of a saved loadout again", async () => {
+      loadouts.value = [
+        {
+          id: "l1",
+          name: "Night",
+          kind: "fleetyards",
+          items: [],
+          paint: { id: "p1", name: "Nightbreak", slug: "nightbreak" },
+        },
+      ];
+      const wrapper = await mountClosed(paintable(), {
+        loadoutId: "l1",
+        tab: "paint",
+      });
+
+      await wrapper
+        .get("[data-test='vehicle-loadout-paint-own'] button")
+        .trigger("click");
+      await wrapper.get("[data-test='vehicle-loadout-form']").trigger("submit");
+      await flushPromises();
+
+      expect(updateVehicleLoadout).toHaveBeenCalledWith(
+        "v1",
+        "l1",
+        expect.objectContaining({ modelPaintId: null }),
+      );
+    });
+
+    it("starts a copy with the paint of the loadout it is based on", async () => {
+      const wrapper = await mountClosed(paintable(), {
+        basedOn: {
+          id: "s1",
+          name: "Expedition",
+          system: true,
+          items: [],
+          paint: { id: "p1", name: "Nightbreak", slug: "nightbreak" },
+        },
+      });
+
+      await wrapper.get("[data-test='vehicle-loadout-form']").trigger("submit");
+      await flushPromises();
+
+      expect(createVehicleLoadout).toHaveBeenCalledWith(
+        "v1",
+        expect.objectContaining({ modelPaintId: "p1" }),
+      );
+    });
+  });
+
   it("compares against what is picked, not what was last saved", async () => {
     const wrapper = await mountModal(
       vehicle(["m1", "m2"], { fitted: { hardpoint_module: "m2" } }),
@@ -497,6 +594,7 @@ describe("VehicleLoadoutModal", () => {
       items: [
         { slotPath: "hardpoint_module", itemType: "ModelModule", itemId: "m1" },
       ],
+      modelPaintId: null,
     });
     expect(activateVehicleLoadout).toHaveBeenCalledWith("v1", "new");
   });
@@ -599,6 +697,7 @@ describe("VehicleLoadoutModal", () => {
           itemId: "c1",
         },
       ],
+      modelPaintId: null,
     });
   });
 
@@ -616,6 +715,7 @@ describe("VehicleLoadoutModal", () => {
       items: [
         { slotPath: "hardpoint_module", itemType: "ModelModule", itemId: "m2" },
       ],
+      modelPaintId: null,
     });
   });
 
@@ -681,6 +781,7 @@ describe("VehicleLoadoutModal", () => {
       items: [
         { slotPath: "hardpoint_module", itemType: "ModelModule", itemId: "m2" },
       ],
+      modelPaintId: null,
     });
   });
 
@@ -1072,6 +1173,7 @@ describe("VehicleLoadoutModal", () => {
       items: [
         { slotPath: "hardpoint_module", itemType: "ModelModule", itemId: "m2" },
       ],
+      modelPaintId: null,
     });
     expect(activateVehicleLoadout).not.toHaveBeenCalled();
   });
@@ -1165,6 +1267,7 @@ it("orders systems before propulsion and weapons", async () => {
     "missiles",
     "weapons",
     "auxiliary",
+    "paint",
   ]);
   for (const [id, category] of [
     ["radar", "radar"],

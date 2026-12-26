@@ -206,6 +206,14 @@ const {
     typeof route.query.paint === "string" ? route.query.paint : undefined,
 });
 
+// The holo follows the loadout's paint, and keeps one the reader picked since.
+watch(
+  () => appliedLoadout.value?.paint?.id,
+  (paintId, previous) => {
+    if (paintId || holoPaintId.value === previous) holoPaintId.value = paintId;
+  },
+);
+
 const {
   loadoutHolo,
   loadoutHoloAvailable,

@@ -449,7 +449,7 @@ it:
               not_fleetyards: "può essere solo una configurazione Fleetyards"
             model_paint:
               not_fleetyards: "può far parte solo di una configurazione Fleetyards"
-              not_this_ship: "deve essere una livrea di questa nave"
+              not_this_ship: "deve essere una verniciatura di questa nave"
             power_presets:
               too_many: "possono essere al massimo %{count}"
               name_blank: "hanno bisogno ciascuno di un nome"

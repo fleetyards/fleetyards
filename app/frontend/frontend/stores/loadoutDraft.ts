@@ -11,6 +11,7 @@ export type LoadoutDraft = {
   fittedModules: Record<string, string>;
   fittedComponents: Record<string, string>;
   craftedComponents: Record<string, CraftedPart>;
+  paintId?: string;
   known?: FittingKnowledge;
 };
 

@@ -62,6 +62,10 @@ const source = (loadout: SystemLoadout) => {
   );
 };
 
+const contents = (loadout: SystemLoadout) =>
+  [source(loadout), loadout.paint?.name].filter(Boolean).join(" · ") ||
+  undefined;
+
 const icon = (loadout: SystemLoadout) => {
   if (loadout.system) return "fa-duotone fa-award";
 
@@ -160,7 +164,7 @@ const loadoutsRoute = computed(() =>
           v-tooltip="hint(loadout)"
           :name="name(loadout)"
           :icon="icon(loadout)"
-          :contents="source(loadout)"
+          :contents="contents(loadout)"
           :badges="badges(loadout)"
           :selected="loadout.active"
           :test-id="`vehicle-overview-loadout-${loadout.id}`"

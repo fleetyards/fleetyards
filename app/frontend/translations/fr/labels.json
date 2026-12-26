@@ -5565,7 +5565,12 @@
           "left": "Emplacement de module gauche",
           "right": "Emplacement de module droit"
         },
+        "paint": {
+          "own": "Peinture du vaisseau",
+          "hint": "Le vaisseau porte cette peinture tant qu'il vole avec cette configuration. Il retrouve ensuite la sienne."
+        },
         "unavailable": {
+          "paints": "Il n'y a pas de peinture pour ce vaisseau",
           "modules": "Ce vaisseau n'accepte aucun module",
           "upgrades": "Aucune extension n'existe pour ce vaisseau"
         },

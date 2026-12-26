@@ -298,6 +298,23 @@ const summarySections = computed(() =>
         })),
       ),
     })),
+    {
+      key: "paint",
+      label: t("labels.vehicle.modelPaintSelect.label"),
+      items: grouped(
+        props.loadout?.paint
+          ? [
+              {
+                key: "paint",
+                label: props.loadout.paint.name,
+                slot: t("labels.vehicle.modelPaintSelect.label"),
+                changed: true,
+                testId: "vehicle-loadout-view-paint-name",
+              },
+            ]
+          : [],
+      ),
+    },
   ]
     .filter((section) => section.items.length)
     .map((section) => ({
@@ -323,6 +340,8 @@ const title = computed(
 
 const previewImage = computed(
   () =>
+    props.loadout?.paint?.storeImage?.mediumUrl ||
+    props.loadout?.paint?.storeImage?.url ||
     props.vehicle.image?.mediumUrl ||
     props.vehicle.image?.url ||
     model.value?.media.storeImage?.mediumUrl ||

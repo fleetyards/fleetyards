@@ -5579,7 +5579,12 @@
           "left": "Left module slot",
           "right": "Right module slot"
         },
+        "paint": {
+          "own": "Ship's own paint",
+          "hint": "The ship wears this paint while it flies the loadout. Its own paint comes back afterwards."
+        },
         "unavailable": {
+          "paints": "There are no paints for this ship",
           "modules": "This ship takes no modules",
           "upgrades": "There are no add-ons for this ship"
         },
