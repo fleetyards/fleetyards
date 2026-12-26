@@ -7,6 +7,9 @@
 .loadout-picker {
   display: flex;
   flex-direction: column;
+  // Its rows fold by the room it has: beside the sockets on a laptop it is as
+  // narrow as on a phone.
+  container-type: inline-size;
   min-width: 0;
   max-height: min(72dvh, 760px);
   background: rgba($gray-darker, 0.96);
@@ -292,7 +295,9 @@
 // Pinned under the list: a long list gives up rows to it rather than the
 // picker growing past its frame.
 .loadout-picker__comparison {
-  flex: none;
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
   padding: 10px 14px 12px;
   border-top: 1px solid var(--color-edge-soft);
 }
@@ -310,7 +315,9 @@
   .loadout-picker:not(.loadout-picker--sheet) .loadout-picker__options {
     max-height: 60dvh;
   }
+}
 
+@container (max-width: 480px) {
   // Too narrow for the figure beside the name: it gets a line of its own
   // under the description, which may take two. The badge and check span both
   // lines, centred on the row.
@@ -460,9 +467,10 @@
 .loadout-picker__list {
   position: relative;
   display: flex;
-  flex: 1 1 auto;
+  // Gives up its height before the comparison does, down to two rows.
+  flex: 1 1000 auto;
   flex-direction: column;
-  min-height: 0;
+  min-height: 200px;
 }
 
 .loadout-picker__list > .loadout-picker__count {
