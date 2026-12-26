@@ -10,6 +10,10 @@ module ScData
       # inventory would be fitted again on every load.
       TEST_ITEM_PARTS = %w[test dummy].freeze
 
+      # Fills a port the game needs taken and does nothing: the ROC-DS's second
+      # radar, next to its real one.
+      PLACEHOLDER_ITEMS = %w[radr_s00_fake].freeze
+
       attr_accessor :sc_version, :sc_environment, :base_folder
 
       attr_writer :progress
@@ -434,6 +438,7 @@ module ScData
         default_loadout = loadout["default_loadout"]&.find { |dl| dl["name"] == item["name"] }
 
         return [] if loadout_name_blacklisted?(item["name"], default_loadout)
+        return [] if PLACEHOLDER_ITEMS.include?(item["key"].to_s.downcase)
 
         item = adopt_default_loadout(item, default_loadout)
         item = derive_module_key(item, model)
@@ -450,7 +455,7 @@ module ScData
           Slot.new(
             name: item["name"].downcase,
             component:,
-            children: children || nested_slots(item, component),
+            children: without_itself(children || nested_slots(item, component), component),
             min_size: item["min_size"],
             max_size: item["max_size"],
             types: item["types"],
@@ -460,6 +465,13 @@ module ScData
             flags: item["flags"]
           )
         ]
+      end
+
+      # The ROC's loadout names its mining laser a second time below itself.
+      private def without_itself(children, component)
+        return children if component.nil?
+
+        children.reject { |child| child.component == component }
       end
 
       # A hidden component is a container the game files ship as an item -- a
@@ -534,10 +546,23 @@ module ScData
         return if test_item_key?(item["key"])
 
         if item["key"].present?
-          Component.find_by(sc_key: item["key"]&.downcase)
+          named = Component.find_by(sc_key: item["key"].downcase)
+          replacement_for(named, item["ref"]) || named
         elsif item["ref"].present?
           Component.find_by(sc_ref: item["ref"])
         end
+      end
+
+      # Some entries name one part by key and another by ref. The key is the
+      # better one where both are the same kind of part: a Razor EX's names its
+      # own thrusters, the ref the base Razor's. Where the kinds differ the key
+      # is a leftover: the Firebird's wing guns became gimbal mounts, the Titan
+      # Renegade's missiles became cannons, and only the ref followed.
+      private def replacement_for(named, ref)
+        return if named.nil? || ref.blank? || named.sc_ref == ref
+
+        referenced = Component.find_by(sc_ref: ref)
+        referenced if referenced && referenced.component_type != named.component_type
       end
 
       private def test_item_key?(key)
