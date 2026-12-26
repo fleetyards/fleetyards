@@ -41,6 +41,7 @@ module ScData
 
           {
             key:,
+            ref: value_or_nil(values["__ref"]),
             ground: false,
             movement_class: values.dig("Components", "VehicleComponentParams", "movementClass"),
             gravlev: values.dig("Components", "VehicleComponentParams", "isGravlevVehicle"),
@@ -136,6 +137,7 @@ module ScData
 
           {
             key:,
+            ref: value_or_nil(values["__ref"]),
             ground: true,
             movement_class: values.dig("Components", "VehicleComponentParams", "movementClass"),
             gravlev: values.dig("Components", "VehicleComponentParams", "isGravlevVehicle"),
@@ -197,6 +199,7 @@ module ScData
 
           {
             key:,
+            ref: value_or_nil(values["__ref"]),
             ground: true,
             movement_class: nil,
             gravlev: nil,

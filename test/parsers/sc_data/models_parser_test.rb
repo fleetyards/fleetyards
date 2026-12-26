@@ -39,6 +39,14 @@ module ScData
         parsed["loadout"].index_by { |entry| entry["name"] }
       end
 
+      test "carries the ship's own id, which a contract awards it by" do
+        @parser.all
+
+        parsed = JSON.parse(File.read("#{@base_folder}/parsed/test/models/test_bomber.json"))
+
+        assert_equal "00000000-0000-0000-0000-00000000b0b0", parsed["ref"]
+      end
+
       # The port that motivated all of this: an ordnance bay holding an S9
       # torpedo rack, which the files say takes anything from S3 up and is as
       # happy with a bomb rack as with the rack in it.
