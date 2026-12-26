@@ -20955,6 +20955,37 @@ components:
       - size
       - url
       title: MediaFile
+    MedicalBedTier:
+      type: object
+      properties:
+        tier:
+          type:
+          - integer
+          - 'null'
+        name:
+          type: string
+        beds:
+          type: integer
+      additionalProperties: false
+      required:
+      - tier
+      - name
+      - beds
+      title: MedicalBedTier
+    MedicalBeds:
+      type: object
+      properties:
+        tiers:
+          type: array
+          items:
+            "$ref": "#/components/schemas/MedicalBedTier"
+        respawnBeds:
+          type: integer
+      additionalProperties: false
+      required:
+      - tiers
+      - respawnBeds
+      title: MedicalBeds
     MessageResponse:
       type: object
       properties:
@@ -21944,6 +21975,12 @@ components:
           - 'null'
         beds:
           type: integer
+        medicalBeds:
+          "$ref": "#/components/schemas/MedicalBeds"
+        moduleMedicalBeds:
+          type: array
+          items:
+            "$ref": "#/components/schemas/MedicalBedTier"
         fleetchartOffsetLength:
           type: number
         fleetchartOffsetBeam:
@@ -22192,41 +22229,13 @@ components:
             them
       additionalProperties: false
       title: ModelModuleInput
-    ModelModuleMedicalBeds:
-      type: object
-      properties:
-        tiers:
-          type: array
-          items:
-            type: object
-            properties:
-              tier:
-                type:
-                - integer
-                - 'null'
-              name:
-                type: string
-              beds:
-                type: integer
-            additionalProperties: false
-            required:
-            - tier
-            - name
-            - beds
-        respawnBeds:
-          type: integer
-      additionalProperties: false
-      required:
-      - tiers
-      - respawnBeds
-      title: ModelModuleMedicalBeds
     ModelModuleMetrics:
       type: object
       properties:
         cargo:
           type: number
         medicalBeds:
-          "$ref": "#/components/schemas/ModelModuleMedicalBeds"
+          "$ref": "#/components/schemas/MedicalBeds"
       additionalProperties: false
       title: ModelModuleMetrics
     ModelModulePackage:

@@ -71,6 +71,23 @@ class Api::V1::ModelsShowTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "GET /models/:slug serves its medical beds beside what its modules can bring" do
+    stock = {"tiers" => [{"tier" => 3, "name" => "Ambulance", "beds" => 3}], "respawn_beds" => 3}
+    other = {"tiers" => [{"tier" => 1, "name" => "Hospital", "beds" => 1}], "respawn_beds" => 1}
+    model = create(:model, medical_beds: stock)
+    [stock, other].each do |medical_beds|
+      create(:module_hardpoint, model:, model_module: create(:model_module, medical_beds:), slot: "hardpoint_module")
+    end
+
+    assert_api_response :get, 200, path_params: {slug: model.slug} do
+      assert_equal({"tiers" => [{"tier" => 3, "name" => "Ambulance", "beds" => 3}], "respawnBeds" => 3}, parsed_body.dig("metrics", "medicalBeds"))
+      assert_equal [
+        {"tier" => 1, "name" => "Hospital", "beds" => 1},
+        {"tier" => 3, "name" => "Ambulance", "beds" => 3}
+      ], parsed_body.dig("metrics", "moduleMedicalBeds")
+    end
+  end
+
   test "GET /models/:slug serves nothing for an interior that places no furniture" do
     model = create(:model)
 
