@@ -3,7 +3,7 @@
 module Api
   module V1
     class ComponentsController < ::Api::PublicBaseController
-      skip_verify_authorized only: %i[index show weapons changes]
+      skip_verify_authorized only: %i[index show weapons ports changes]
 
       after_action -> { pagination_header(:components) }, only: [:index]
 
@@ -17,6 +17,8 @@ module Api
         "_turret", "automatedturret",
         "_idris", "_javelin", "_bengal", "_vng_"
       ].join("|").freeze
+
+      PORTS_MAX_KEYS = 100
 
       # Slim, unpaginated list of every ship gun in the current game version,
       # carrying only what the deflection check needs. The full component
@@ -34,6 +36,20 @@ module Api
           .where.not(Component.fact_sql(:type_data).eq(nil))
           .where("components.sc_key IS NULL OR components.sc_key !~ ?", WEAPON_VARIANT_KEYS)
           .order(Component.fact_sql(:name).asc)
+      end
+
+      # The ports of the asked-for parts that carry some -- turrets, gimbals,
+      # racks, modules -- each in the part's own frame. A ship's export lists the
+      # ports of the parts it comes with only, so what a loadout fits on a part
+      # it swaps in is placed by these.
+      def ports
+        keys = Array(params[:sc_keys]).map { |key| key.to_s.downcase }.uniq.first(PORTS_MAX_KEYS)
+
+        @components = Component
+          .where("LOWER(sc_key) IN (?)", keys)
+          .joins(:hardpoint_transforms_record)
+          .where("jsonb_array_length(COALESCE(component_hardpoint_transforms.data->'ports', '[]'::jsonb)) > 0")
+          .includes(:hardpoint_transforms_record)
       end
 
       # One component, with the parts a list leaves out. Resolved by slug, which

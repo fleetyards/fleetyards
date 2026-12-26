@@ -191,6 +191,20 @@ module ScData
       assert_equal doors, @component.holo_doors
     end
 
+    test "takes in the ports of a part that has no hull holo, as a turret" do
+      turret = create(:component, sc_key: "aegs_hammerhead_gs_scitem_turret_rear")
+      ports = {"ports" => [{"name" => "turret_left", "parent" => nil, "position" => [0.5, 0.0, 0.2], "rotation" => [0, 0, 0, 1], "defaultItem" => ""}]}
+      publish(turret.sc_key, {"holo.gltf" => HOLO, "hardpoints.json" => ports.to_json})
+
+      perform
+
+      turret.reload
+
+      assert turret.holo.attached?
+      assert_not turret.holo_hull.attached?
+      assert_equal ports, turret.hardpoint_transforms
+    end
+
     test "leaves a hull export alone on equipment, which has no hull" do
       publish(@equipment.sc_key, {"front.png" => PNG, "holo_hull.gltf" => HOLO, "hardpoints.json" => {"ports" => []}.to_json})
 
