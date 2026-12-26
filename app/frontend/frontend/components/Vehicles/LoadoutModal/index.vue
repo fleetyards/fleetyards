@@ -1837,6 +1837,9 @@ const onSaveAsNew = handleSubmit((values) => save(values, true));
             interactive
             :pickable="editable"
             :insets="previewInsets"
+            :painted="currentTab === VehicleLoadoutTabsEnum.PAINT"
+            :paint-id="paintId"
+            :own-paint-ids="vehicle?.modelPaintIds"
             variant="backdrop"
             test-id="vehicle-loadout-preview"
             @available="previewShown = $event"

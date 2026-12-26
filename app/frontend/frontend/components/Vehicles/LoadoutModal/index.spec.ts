@@ -219,6 +219,9 @@ vi.mock("@/frontend/components/Loadout/Preview/index.vue", () => ({
       "highlightedArea",
       "cargoGrids",
       "doorsOpen",
+      "painted",
+      "paintId",
+      "ownPaintIds",
       "testId",
     ],
     emits: [
@@ -468,6 +471,31 @@ describe("VehicleLoadoutModal", () => {
         "v1",
         expect.objectContaining({ modelPaintId: "p2" }),
       );
+    });
+
+    it("paints the holo on the paint tab only", async () => {
+      const ship = paintable();
+      ship.modelPaintIds = ["p1"];
+      const wrapper = await mountClosed(ship, {
+        newLoadout: true,
+        tab: "paint",
+      });
+      const preview = wrapper.findComponent({ name: "LoadoutPreview" });
+
+      await wrapper
+        .get("[data-test='vehicle-loadout-paint-p2'] button")
+        .trigger("click");
+      expect(preview.props()).toMatchObject({
+        painted: true,
+        paintId: "p2",
+        ownPaintIds: ["p1"],
+      });
+
+      wrapper
+        .findComponent({ name: "FormTabs" })
+        .vm.$emit("update:activeTab", "modules");
+      await flushPromises();
+      expect(preview.props("painted")).toBe(false);
     });
 
     it("takes the paint out of a saved loadout again", async () => {
