@@ -163,9 +163,9 @@ module HangarPledgeItems
       def initialize
         @entries = Component.current_version.named.where(hidden: false)
           .order(:name, :id)
-          .pluck(:id, :name, :size, :category, :component_type)
-          .select { |_id, _name, _size, category, type| catalogued?(category, type) }
-          .map { |id, name, size, _category, _type| {id:, name:, size: size.to_s, words: self.class.words(name)} }
+          .pluck(:id, :name, :size, :category, :component_type, :sc_key)
+          .select { |_id, _name, _size, category, type, key| catalogued?(category, type) && !Component.door_gun?(key, type) }
+          .map { |id, name, size, *| {id:, name:, size: size.to_s, words: self.class.words(name)} }
       end
 
       def find(name)

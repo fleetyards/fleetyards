@@ -33,6 +33,7 @@ module Api
           .where(Component.fact_sql(:component_sub_type).eq("Gun"))
           .where.not(Component.fact_sql(:type_data).eq(nil))
           .where("components.sc_key IS NULL OR components.sc_key !~ ?", WEAPON_VARIANT_KEYS)
+          .without_door_guns
           .order(Component.fact_sql(:name).asc)
       end
 
