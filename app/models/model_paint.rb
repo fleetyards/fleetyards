@@ -36,6 +36,8 @@ class ModelPaint < ApplicationRecord
   # Destroyed one by one, so each ship is touched and its cached payload with it.
   has_many :vehicle_paints, dependent: :destroy
   has_many :vehicles, through: :vehicle_paints
+  has_many :vehicle_loadouts, dependent: nil
+  before_destroy :strip_from_loadouts
   has_many :picture_vehicles, class_name: "Vehicle", as: :picture, dependent: nil
   before_destroy :drop_as_vehicle_picture
   has_many :item_prices, as: :item, dependent: :destroy
@@ -124,6 +126,15 @@ class ModelPaint < ApplicationRecord
   private def update_slugs
     super
     self.rsi_slug = generate_slug(rsi_name)
+  end
+
+  # The foreign key clears the reference too, but without touching the loadouts
+  # and the ships flying them.
+  private def strip_from_loadouts
+    vehicle_loadouts.find_each do |loadout|
+      loadout.update_columns(model_paint_id: nil)
+      loadout.touch
+    end
   end
 
   # A polymorphic reference has no foreign key to clear it, and the ships'

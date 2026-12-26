@@ -448,6 +448,9 @@ en:
               crafted_quality_out_of_range: "must use a material quality from 0 to 1000"
             listed:
               not_fleetyards: "can only be a fleetyards loadout"
+            model_paint:
+              not_fleetyards: "can only be part of a fleetyards loadout"
+              not_this_ship: "must be a paint of this ship"
             power_presets:
               too_many: "must be %{count} or fewer"
               name_blank: "each need a name"

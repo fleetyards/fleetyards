@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-# A paint the ship owns. Which one it wears is the loadout's to say once the
-# loadout editor takes paints; until then a vehicle records ownership only.
+# A paint the ship owns. A loadout can name the one the ship wears while flying
+# it, owned or not.
 class VehiclePaint < ApplicationRecord
   belongs_to :vehicle, touch: true
   belongs_to :model_paint

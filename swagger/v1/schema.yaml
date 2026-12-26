@@ -50608,6 +50608,8 @@ components:
           type: string
         urlSource:
           type: string
+        paint:
+          "$ref": "#/components/schemas/LoadoutPaint"
         items:
           type: array
           items:
@@ -50841,6 +50843,13 @@ components:
           type: boolean
           description: Listed on the public loadouts page, with the owner's name.
             Fleetyards loadouts only
+        modelPaintId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: A paint of the ship, worn while it flies the loadout. Fleetyards
+            loadouts only
         items:
           type: array
           items:
@@ -50911,6 +50920,24 @@ components:
       items:
         "$ref": "#/components/schemas/LoadoutOption"
       title: LoadoutOptionList
+    LoadoutPaint:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        slug:
+          type: string
+        storeImage:
+          "$ref": "#/components/schemas/MediaFile"
+      additionalProperties: false
+      required:
+      - id
+      - name
+      - slug
+      title: LoadoutPaint
     LoadoutSlot:
       type: object
       properties:
@@ -62655,6 +62682,8 @@ components:
           type: string
         urlSource:
           type: string
+        paint:
+          "$ref": "#/components/schemas/LoadoutPaint"
         items:
           type: array
           items:
@@ -62709,6 +62738,13 @@ components:
           type: boolean
           description: Listed on the public loadouts page, with the owner's name.
             Fleetyards loadouts only
+        modelPaintId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: A paint of the ship, worn while it flies the loadout. Fleetyards
+            loadouts only
         items:
           type: array
           items:
@@ -62859,6 +62895,8 @@ components:
           type: string
         urlSource:
           type: string
+        paint:
+          "$ref": "#/components/schemas/LoadoutPaint"
         items:
           type: array
           items:

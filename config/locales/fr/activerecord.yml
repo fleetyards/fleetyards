@@ -447,6 +447,9 @@ fr:
               crafted_quality_out_of_range: "doivent utiliser une qualité de matériau de 0 à 1000"
             listed:
               not_fleetyards: "ne peut être qu'une configuration Fleetyards"
+            model_paint:
+              not_fleetyards: "ne peut faire partie que d'une configuration Fleetyards"
+              not_this_ship: "doit être une peinture de ce vaisseau"
             power_presets:
               too_many: "ne peuvent pas dépasser %{count}"
               name_blank: "ont chacun besoin d'un nom"

@@ -22,7 +22,7 @@ module Api
       def index
         authorize! with: VehicleLoadoutPolicy
 
-        flown, others = @vehicle.loadouts.includes(items: :blueprint).order(name: :asc)
+        flown, others = @vehicle.loadouts.includes(VehicleLoadout::PAINT_PRELOAD, items: :blueprint).order(name: :asc)
           .partition { |loadout| loadout.id == @vehicle.active_loadout_id }
         @vehicle_loadouts = flown + others
       end

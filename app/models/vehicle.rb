@@ -186,10 +186,14 @@ class Vehicle < ApplicationRecord
   # `model_modules` is named rather than `vehicle_modules`, because that is what
   # `model_module_ids` reads: preloading the join alone still leaves one query
   # per vehicle, which is invisible until the queries are counted.
-  # The picked picture with whichever attachment its type has. Preloaded, never
+  # The picked picture with whichever attachment its type has, and the paint of
+  # the loadout flown. Preloaded, never
   # `includes`d: a polymorphic association cannot be joined, and a `pluck` or a
   # condition on an `includes` scope turns it into a join.
-  PICTURE_PRELOADS = {picture: [{file_attachment: :blob}, {store_image_attachment: :blob}]}.freeze
+  PICTURE_PRELOADS = {
+    picture: [{file_attachment: :blob}, {store_image_attachment: :blob}],
+    active_loadout: VehicleLoadout::PAINT_PRELOAD
+  }.freeze
 
   # What `#fitted_cargo` and `#fitted_loadout_stat` read: the loadout flown with
   # what it fits and carries, and what the ship carries as it comes.
@@ -1055,9 +1059,6 @@ class Vehicle < ApplicationRecord
     end
   end
 
-  # The ship's picture: an upload, else the picked picture while it still has a
-  # file to show. Without either the ship shows its stock render, which is the
-  # client's to pick.
   def fitted_loadout(public_only: false)
     loadout = active_loadout
     loadout if loadout&.kind_fleetyards? && (!public_only || loadout.public?)
@@ -1123,8 +1124,16 @@ class Vehicle < ApplicationRecord
     max_cargo if max_cargo > fitted_cargo(public_only:)
   end
 
-  def display_image
-    image.attached? ? image : picture_file
+  # The ship's picture: an upload or a gallery image its owner chose, else the
+  # paint of the loadout it flies, else the paint picked for it. Without any the
+  # ship shows its stock render, which is the client's to pick.
+  def display_image(public_only: false)
+    return image if image.attached?
+    return picture_file if picture.is_a?(Image) && picture_file
+
+    worn = fitted_loadout(public_only:)&.model_paint&.store_image
+
+    worn&.attached? ? worn : picture_file
   end
 
   # A gallery image disabled since, or a paint whose store image went, has

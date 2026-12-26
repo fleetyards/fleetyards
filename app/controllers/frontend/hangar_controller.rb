@@ -88,9 +88,7 @@ module Frontend
     # The picture the public hangar shows for the ship: the owner's own or picked
     # one, else the model's.
     private def vehicle_picture(vehicle)
-      return vehicle.display_image if vehicle.display_image.present?
-
-      vehicle.model.display_image
+      vehicle.display_image(public_only: true).presence || vehicle.model.display_image
     end
 
     # The name the public hangar shows: the owner's own, and its serial, only
