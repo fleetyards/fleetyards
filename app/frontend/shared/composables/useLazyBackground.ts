@@ -16,11 +16,24 @@ export const useLazyBackground = (
 
   const loadImage = (el: HTMLElement, url: string) => {
     const img = new Image();
+    // The source can change while this one is still loading, and the newer
+    // picture is the one to end up with.
+    const superseded = () => {
+      const current = toValue(src);
+      if (!current || current === url) return false;
+
+      loadImage(el, current);
+      return true;
+    };
     img.onload = () => {
+      if (superseded()) return;
+
       el.style.backgroundImage = `url(${url})`;
       isLoaded.value = true;
     };
     img.onerror = () => {
+      if (superseded()) return;
+
       isLoaded.value = true;
     };
     img.src = url;
