@@ -30,7 +30,7 @@ class Model < ApplicationRecord
     ground_acceleration ground_deceleration pitch yaw roll price
     store_url hydrogen_fuel_tank_size quantum_fuel_tank_size cargo_holds hydrogen_fuel_tanks
     quantum_fuel_tanks external_fuel_tanks refuel_boom storage_containers sales_page_url
-    beds weapon_racks lockers landing_services servicing_areas servicing_area_names
+    beds medical_beds weapon_racks lockers landing_services servicing_areas servicing_area_names
   ], meta: {
     author_id: :author_id,
     reason: :update_reason,
@@ -446,6 +446,12 @@ class Model < ApplicationRecord
     class_name: "ModuleHardpoint",
     inverse_of: false
 
+  # The slots a module with medical beds can fill, a subquery for the same reason.
+  has_many :medical_module_hardpoints,
+    -> { where(model_module_id: ModelModule.carrying_medical_beds.select(:id)) },
+    class_name: "ModuleHardpoint",
+    inverse_of: false
+
   has_many :module_packages,
     class_name: "ModelModulePackage",
     dependent: :destroy
@@ -524,6 +530,7 @@ class Model < ApplicationRecord
       :build, :last_build, :loadout_stats,
       {item_prices: ItemPrice::SHOP_LINK}, :loaners, :cargo_holds_db, :cargo_grid_export,
       {cargo_module_hardpoints: :model_module},
+      {medical_module_hardpoints: {model_module: :build}},
       {manufacturer: Manufacturer.attachment_preloads},
       {model_loaners: :loaner_model}
     ] + list_attachment_preloads
@@ -561,6 +568,7 @@ class Model < ApplicationRecord
   serialize :refuel_boom, coder: YAML
   serialize :storage_containers, coder: YAML
   serialize :weapon_racks, coder: YAML
+  serialize :medical_beds, coder: YAML
 
   accepts_nested_attributes_for :videos, allow_destroy: true
   accepts_nested_attributes_for :docks, allow_destroy: true
@@ -1552,7 +1560,7 @@ class Model < ApplicationRecord
   end
 
   def reload(*)
-    @cargo_modules_by_slot = @stock_cargo_modules = nil
+    @cargo_modules_by_slot = @stock_cargo_modules = @module_medical_beds = nil
 
     super
   end
@@ -1572,6 +1580,23 @@ class Model < ApplicationRecord
 
   def max_cargo_label
     scu_label(max_cargo)
+  end
+
+  # The most medical beds of each tier the ship's modules bring, best tier
+  # first: for every slot the module with the most of that tier. Read off the
+  # target for the same reason as the cargo modules.
+  def module_medical_beds
+    @module_medical_beds ||= association(:medical_module_hardpoints).load_target.group_by(&:slot).values
+      .flat_map { |hardpoints| most_medical_beds(hardpoints.map(&:model_module)) }
+      .group_by { |tier| tier[:name] }
+      .map { |_name, tiers| tiers.first.merge(beds: tiers.sum { |tier| tier[:beds] }) }
+      .sort_by { |tier| tier[:tier] || Float::INFINITY }
+  end
+
+  private def most_medical_beds(modules)
+    modules.flat_map { |model_module| model_module.medical_beds.to_h.with_indifferent_access[:tiers].to_a }
+      .group_by { |tier| tier[:name] }
+      .map { |_name, tiers| tiers.max_by { |tier| tier[:beds] } }
   end
 
   # The cargo modules the ship comes with, by slot. Only asked of the game

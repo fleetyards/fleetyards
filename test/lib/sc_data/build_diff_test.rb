@@ -90,6 +90,17 @@ module ScData
       assert_equal ["medical_beds", 1, 3], [field.field, field.from, field.to]
     end
 
+    test "#call counts a ship's medical beds" do
+      ship = create(:model, name: "Cutlass Red")
+      beds = ->(count) { {"tiers" => [{"tier" => 3, "beds" => count}], "respawn_beds" => count} }
+      build_for(:model_build, OLD, model: ship, medical_beds: beds.call(1))
+      build_for(:model_build, NEW, model: ship, medical_beds: beds.call(2))
+
+      field = diff("models").entries.sole.fields.sole
+
+      assert_equal ["medical_beds", 1, 2], [field.field, field.from, field.to]
+    end
+
     test "#call groups a ship's slots under the ship and names what they hold" do
       model = create(:model, name: "Ballista")
       [OLD, NEW].each { |source| build_for(:model_build, source, model:) }
