@@ -100,6 +100,26 @@ class SquadStatusChannelBehaviourTest < ActionCable::Channel::TestCase
     end
   end
 
+  test "publish keeps a quantum jump, clamped and without anything else" do
+    connect_with
+    subscribe code: @squad.code
+    destination = {"id" => "BaijiniPoint", "displayName" => "Baijini Point"}
+
+    {
+      {"etaSeconds" => 83.4, "destination" => destination} => {"etaSeconds" => 83.4, "destination" => destination},
+      {"etaSeconds" => 999_999, "destination" => {"id" => "no spaces"}, "speed" => 1} => {"etaSeconds" => 86_400, "destination" => nil},
+      {} => {"etaSeconds" => nil, "destination" => nil},
+      "yes" => nil,
+      nil => nil
+    }.each do |sent, kept|
+      perform :publish, status: status(quantumTravel: sent)
+
+      stored = @squad.statuses[@user.id]["status"]
+      assert stored.key?("quantumTravel")
+      kept.nil? ? assert_nil(stored["quantumTravel"]) : assert_equal(kept, stored["quantumTravel"])
+    end
+  end
+
   test "publishing keeps the squad findable for a member who only watches" do
     watcher = create(:user)
     Squad.join(@squad.code, watcher)

@@ -316,6 +316,22 @@ module ScData
       assert_empty MeasureHoloJob.jobs
     end
 
+    test "attaches the textured hull of every state" do
+      publish({
+        "flight_textured_hull.glb" => GLB,
+        "extended_textured_hull.glb" => GLB,
+        "landed_textured_hull.glb" => GLB
+      })
+
+      perform
+
+      assert_equal "flight_textured_hull.glb", @model.holo_textured_hull.filename.to_s
+      assert_equal "extended_textured_hull.glb", @model.extended_holo_textured_hull.filename.to_s
+      assert_equal "landed_textured_hull.glb", @model.landed_holo_textured_hull.filename.to_s
+      assert_not @model.holo_textured.attached?
+      assert_not @model.holo_hull.attached?
+    end
+
     test "attaches each pose's USDZ under the type AR Quick Look opens" do
       publish({"flight_holo.usdz" => USDZ, "landed_holo.usdz" => USDZ, "extended_holo.usdz" => USDZ})
 
@@ -750,6 +766,7 @@ module ScData
           "flight_holo_hull.glb" => GLB,
           "extended_holo_hull.glb" => GLB,
           "landed_holo_hull.glb" => GLB,
+          "flight_textured_hull.glb" => GLB,
           "flight_hardpoints.json" => HARDPOINTS,
           "flight_doors.json" => DOORS,
           "flight_textured_gladiusvaliant.webp" => PNG,
@@ -767,6 +784,8 @@ module ScData
       assert_equal @model.holo_hull.blob, variant.holo_hull.blob
       assert_equal @model.extended_holo_hull.blob, variant.extended_holo_hull.blob
       assert_equal @model.landed_holo_hull.blob, variant.landed_holo_hull.blob
+      assert variant.holo_textured_hull.attached?
+      assert_equal @model.holo_textured_hull.blob, variant.holo_textured_hull.blob
       assert_equal JSON.parse(HARDPOINTS), variant.hardpoint_transforms
       assert_equal JSON.parse(DOORS), variant.holo_doors
       assert_equal "flight_textured_gladiusvaliant.webp", variant.holo_texture.filename.to_s

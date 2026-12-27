@@ -6,13 +6,10 @@ import {
   type CompareLine,
   type CompareLinePart,
   type CompareTableRow,
+  type CompareShip,
 } from "@/frontend/components/Compare/types";
 import { useI18n } from "@/shared/composables/useI18n";
-import {
-  HardpointCategoryEnum,
-  type Hardpoint,
-  type Model,
-} from "@/services/fyApi";
+import { HardpointCategoryEnum, type Hardpoint } from "@/services/fyApi";
 
 // What sits inside a part and rides along on its line instead of a line of its
 // own: a scraper on a salvage head, a module in a mining laser.
@@ -46,8 +43,8 @@ const contents = (hardpoint: Hardpoint): Hardpoint[] =>
 // deep the ship nests it: a Moth's salvage head sits three levels down a manned
 // turret, and the ship page's card for it runs a screen tall.
 export const useLoadoutLines = (
-  models: MaybeRefOrGetter<Model[]>,
-  hardpointsFor: (model: Model) => Hardpoint[],
+  models: MaybeRefOrGetter<CompareShip[]>,
+  hardpointsFor: (model: CompareShip) => Hardpoint[],
 ) => {
   const { t, toNumber } = useI18n();
   const statsFor = useHardpointStatsFor();
@@ -165,7 +162,7 @@ export const useLoadoutLines = (
     key,
     label,
     cells: toValue(models).map((model) => ({
-      key: model.slug,
+      key: model.key,
       lines: linesFor(hardpointsFor(model), categories),
     })),
   });

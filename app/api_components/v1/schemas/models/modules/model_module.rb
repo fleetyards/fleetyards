@@ -33,6 +33,7 @@ module V1
               slot: {type: :string, description: "Module slot identifier (hardpoint sc_name). Present when fetched via a model's modules endpoint."},
               stock: {type: :boolean, description: "Whether the hull comes with this module from the factory. Present when fetched via a model's modules endpoint."},
               holoUrl: {type: [:string, :null], description: "The module's holo, with its origin on the slot it fits. Present when fetched via a model's modules endpoint."},
+              holoTexturedUrl: {type: :string, description: "The same holo with the module's own textures. Present when fetched via a model's modules endpoint."},
 
               angledView: {
                 description: "The render of the module's part in the game files, where it has one. Present when fetched via a model's modules endpoint.",

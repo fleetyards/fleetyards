@@ -50,6 +50,7 @@ const editableList = ref<{
   finishEdit: () => void;
   finishCreate: () => void;
   resetSelected: () => void;
+  deselect: (id: string) => void;
 } | null>(null);
 
 const paintsQueryParams = computed(() => ({
@@ -153,6 +154,8 @@ const destroyMutation = useDestroyModelPaintMutation({
 
 const onDestroy = async (record: ModelPaint) => {
   await destroyMutation.mutateAsync({ id: record.id });
+
+  editableList.value?.deselect(record.id);
 };
 
 // Create

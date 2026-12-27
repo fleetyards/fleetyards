@@ -210,6 +210,17 @@ class ComponentTest < ActiveSupport::TestCase
     assert_not_predicate shield, :catalogued?
   end
 
+  test "the catalogue leaves out door guns and their mounts" do
+    bought = create(:component, name: "YellowJacket", category: "weapons", sc_key: "gats_ballisticgatling_s1")
+    door_gun = create(:component, name: "YellowJacket", category: "weapons", sc_key: "gats_ballisticgatling_mounted_s1_drak_cutlass_steel")
+    mount = create(:component, name: "Gun Mount", category: "turret", component_type: "WeaponMount")
+
+    assert_equal [bought.id], Component.with_facts(false).catalogued.where(id: [bought, door_gun, mount]).pluck(:id)
+    assert_predicate bought, :catalogued?
+    assert_not_predicate door_gun, :catalogued?
+    assert_not_predicate mount, :catalogued?
+  end
+
   test "sorting orders by the name the build carries" do
     first = create(:component, :without_build, name: "Zulu Column")
     second = create(:component, :without_build, name: "Alpha Column")

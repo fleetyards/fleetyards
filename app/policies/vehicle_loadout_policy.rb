@@ -2,9 +2,14 @@
 
 class VehicleLoadoutPolicy < ApplicationPolicy
   alias_rule :index?, :create?, to: :access?
+  alias_rule :show?, :slots?, :problems?, :activate?, :deactivate?, to: :use?
 
   def access?
     user.present?
+  end
+
+  def use?
+    user.present? && (record.system? || manage?)
   end
 
   def manage?

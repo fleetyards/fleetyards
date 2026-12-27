@@ -17,6 +17,8 @@ module V1
               state: ::V1::Schemas::Enums::ModelLoadoutStateEnum,
               states: {type: :array, items: ::V1::Schemas::Enums::ModelLoadoutStateEnum, description: "The poses that have a hull and ports of their own"},
               holoHull: ::Shared::V1::Schemas::MediaFile,
+              # Painted with a paint's lite maps, whose atlas it shares.
+              holoTexturedHull: ::Shared::V1::Schemas::MediaFile,
               ports: {type: :array, items: ModelLoadoutPreviewPort},
               items: {type: :array, items: ModelLoadoutPreviewItem, description: "The holos of the parts the hull leaves out that its ports mount by default"},
               moduleHulls: {type: :array, items: ModelLoadoutPreviewModuleHull, description: "The hulls of the modules this ship's slots take"},

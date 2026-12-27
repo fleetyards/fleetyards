@@ -16,7 +16,6 @@ module Admin
             sellPrice: {type: [:number, :null]},
 
             scKey: {type: [:string, :null]},
-            scRef: {type: [:string, :null]},
             version: {type: [:string, :null]}
           },
           required: %w[hidden]

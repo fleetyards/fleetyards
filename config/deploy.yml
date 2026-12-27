@@ -131,7 +131,7 @@ accessories:
       -c max_wal_size=4GB
       -c wal_compression=lz4
       -c effective_io_concurrency=200
-    port: "5432:5432"
+    port: "0.0.0.0:5432:5432"
     env:
       clear:
         POSTGRES_DB: fleetyards_production
@@ -145,7 +145,7 @@ accessories:
 
   redis:
     image: public.ecr.aws/docker/library/redis:8.2.9
-    port: "6379:6379"
+    port: "0.0.0.0:6379:6379"
     # `maxmemory-policy` applies to the whole instance, not per database, so the
     # policy the cache needs is also the policy Sidekiq's queues get. `volatile-lru`
     # only ever evicts keys that carry a TTL: the cache, the API usage counters,

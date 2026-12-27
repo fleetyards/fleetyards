@@ -766,3 +766,86 @@ describe("module hulls", () => {
     expect(loadoutHull(galaxy, emptied).cargoGrids).toEqual([]);
   });
 });
+
+describe("loadoutMounts on a painted hull", () => {
+  const painted = (scKey: string) =>
+    `https://example.com/${scKey}/holo_textured.glb`;
+
+  it("draws a part in its own textures, and plain where it has none", () => {
+    const [nose] = loadoutMounts(
+      {
+        ...preview,
+        items: preview.items.map((item) =>
+          item.scKey === "mount_gimbal_s3"
+            ? { ...item, holoTexturedUrl: painted(item.scKey) }
+            : item,
+        ),
+      },
+      undefined,
+      true,
+    );
+
+    expect(nose).toMatchObject({
+      path: painted("mount_gimbal_s3"),
+      fallbackPath: holo("mount_gimbal_s3"),
+      textured: true,
+    });
+    expect(nose.mounts[0].path).toBe(holo("gats_ballisticgatling_s3"));
+    expect(nose.mounts[0].textured).toBeFalsy();
+  });
+
+  it("leaves out the parts inside the ship", () => {
+    const inside = {
+      ...preview,
+      ports: [
+        port("hardpoint_shield", {
+          defaultItem: "mount_gimbal_s3",
+          geometry: false,
+        }),
+      ],
+    };
+
+    expect(loadoutMounts(inside)).toHaveLength(1);
+    expect(loadoutMounts(inside, undefined, true)).toEqual([]);
+  });
+
+  it("draws a module in one piece rather than its hull and parts", () => {
+    const [mount] = loadoutMounts(
+      {
+        ...preview,
+        ports: [
+          port("hardpoint_module", {
+            defaultItem: "module_cargo",
+            stripped: true,
+            geometry: false,
+          }),
+        ],
+        items: [],
+        moduleHulls: [
+          {
+            scKey: "module_cargo",
+            holoHullUrl: "https://example.com/module_cargo/holo_hull.glb",
+            holoTexturedUrl: painted("module_cargo"),
+            ports: [
+              port("hardpoint_turret", {
+                defaultItem: "mount_gimbal_s3",
+                stripped: true,
+              }),
+            ],
+            cargoGrids: [],
+            doors: [],
+          },
+        ],
+      },
+      undefined,
+      true,
+    );
+
+    expect(mount).toMatchObject({
+      path: painted("module_cargo"),
+      textured: true,
+      hull: false,
+      mounts: [],
+    });
+  });
+});

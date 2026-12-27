@@ -2,6 +2,8 @@
   "zh-CN": {
     "labels": {
       "shipDetail": {
+        "shownWithLoadout": "当前按此配置显示",
+        "shownWithModules": "当前按所选模块显示",
         "services": "服务",
         "inventory": "库存",
         "blueprint": "蓝图",
@@ -22,6 +24,7 @@
           "sync": "飞行自动记入机库",
           "squads": "小队实时状态",
           "vitals": "生命体征 HUD",
+          "dashboard": "第二屏幕仪表盘",
           "search": "搜索与比较"
         },
         "notes": {
@@ -386,6 +389,7 @@
             "items": "物品",
             "models": "舰船",
             "model_modules": "舰船模块",
+            "system_loadouts": "系统配装",
             "commodities": "商品",
             "equipment": "装备",
             "blueprints": "蓝图",
@@ -787,6 +791,8 @@
       "selectFleet": "选择舰队",
       "findFleet": "输入以搜索舰队",
       "compare": {
+        "stockLoadout": "原厂配装",
+        "loadoutOf": "%{ship}：%{loadout}",
         "removeModel": "移除飞船",
         "addModel": {
           "nullablePrompt": "添加飞船"
@@ -1489,10 +1495,20 @@
       },
       "source": "来源",
       "loadout": {
+        "by": "作者：",
+        "listed": "在配置页面展示",
+        "listedHint": "所有人都能在那里看到它，并显示你的名字",
+        "listedShort": "已展示",
+        "listedIntro": "玩家分享的配置。打开查看，或保存一份作为自己的配置。",
+        "burstDps": "爆发 DPS",
+        "lastChanged": "最近更改",
+        "rewardOf": "任务奖励：",
         "marker": "配置“%{name}”",
         "fleetyards": "Fleetyards 配装",
         "namePlaceholder": "配置名称...",
         "urlPlaceholder": "粘贴 erkul.games 或 spviewer.eu 的配置链接...",
+        "system": "游戏自带",
+        "deactivateHint": "点击恢复原厂部件",
         "activateHint": "点击将其设为当前配置",
         "activeHint": "这是当前配置",
         "kinds": {
@@ -1664,6 +1680,9 @@
         "holoHull": "船体全息图",
         "extendedHoloHull": "展开船体全息图",
         "landedHoloHull": "着陆船体全息图",
+        "holoTexturedHull": "纹理船体全息图",
+        "extendedHoloTexturedHull": "展开纹理船体全息图",
+        "landedHoloTexturedHull": "着陆纹理船体全息图",
         "holoUsdz": "AR 全息图 (USDZ)",
         "extendedHoloUsdz": "展开 AR 全息图 (USDZ)",
         "landedHoloUsdz": "着陆 AR 全息图 (USDZ)",
@@ -2051,6 +2070,9 @@
         "size": "尺寸"
       },
       "hull": {
+        "breaksOff": "被摧毁后脱落",
+        "breaksOffAt": "受到 %{percent}% 伤害时脱落",
+        "breaksOffNote": "这些部件受到足够伤害后会从飞船上脱落。",
         "category": {
           "vital": "关键",
           "secondary": "次要",
@@ -2058,11 +2080,17 @@
           "subpart": "子部件",
           "cosmetic": "装饰"
         },
+        "componentDamage": "对组件的伤害",
+        "componentPenetration": "对组件的穿透伤害",
         "composition": "船体构成",
         "door": "舱门",
         "doors": "舱门",
         "doorsNote": "可破坏的内部舱门属于独立区域 — 它们有各自的耐久度，不计入船体 HP。",
         "doorsSub": "%{count} 个可破坏",
+        "fuseDamage": "对保险丝的伤害",
+        "fusePenetration": "对保险丝的穿透伤害",
+        "fuseSlots": "保险丝插槽",
+        "fuseSlotsValue": "%{slots}（继电器：%{relays}）",
         "hullHp": "船体 HP",
         "hullHpSub": "所有部件合计",
         "integrity": "船体完整度",
@@ -2071,9 +2099,18 @@
         "partsNote": "部件按耐久度排序；装饰性部件（舱门、梯子、襟翼）本身没有耐久度。游戏文件未提供父子层级关系，因此这里是平铺列表而非结构树。",
         "partsSub": "分布于 %{count} 个类别",
         "partsTree": "部件 · damageMax",
+        "penetratingShots": "穿透射击",
         "showParts": "显示船体部件",
         "title": "船体",
         "totalHp": "船体总 HP"
+      },
+      "insurance": {
+        "claimTime": "理赔时间",
+        "expediteFee": "加急费用",
+        "expeditedTime": "加急",
+        "time": "%{minutes}:%{seconds} 分",
+        "timeWithHours": "%{hours} 小时 %{minutes} 分",
+        "title": "保险"
       },
       "manufacturer": {
         "shortName": "简称",
@@ -2950,6 +2987,10 @@
         }
       },
       "filters": {
+        "loadouts": {
+          "name": "名称",
+          "ship": "飞船"
+        },
         "locations": {
           "name": "搜索地点",
           "system": "星系",
@@ -5038,7 +5079,9 @@
         "deletesOn": "删除"
       },
       "unlistedModel": {
-        "linkHint": "%{identifier} 对应目录中的哪艘飞船？建议来自导出数据，可能有误。"
+        "linkHint": "%{identifier} 对应目录中的哪艘飞船？建议来自导出数据，可能有误。",
+        "loadoutHint": "%{identifier} 是哪艘飞船的配装？名称是什么？从正式服游戏文件载入其部件后，它会显示在该飞船上。",
+        "loadoutName": "配装名称"
       },
       "slug": "Slug",
       "inventories": {
@@ -5484,6 +5527,10 @@
         "comingSoon": "即将推出",
         "ownedModules": "你拥有的模块",
         "nothingFitted": "未装配",
+        "gameOnly": {
+          "title": "仅游戏本身可安装",
+          "kept": "你的副本在这些位置保留飞船的原厂部件。"
+        },
         "refused": {
           "title": "游戏更新后已不再适配",
           "removedOnSave": "保存时会将这些从配置中移除。",
@@ -5519,7 +5566,12 @@
           "left": "左侧模块槽位",
           "right": "右侧模块槽位"
         },
+        "paint": {
+          "own": "舰船自己的涂装",
+          "hint": "舰船使用此配装时显示该涂装，之后恢复自己的涂装。"
+        },
         "unavailable": {
+          "paints": "该舰船没有可用的涂装",
           "modules": "该舰船不支持模块",
           "upgrades": "该舰船没有可用的附加组件"
         },
@@ -5529,6 +5581,7 @@
         "emptySocket": "空",
         "search": "搜索",
         "owned": "已拥有",
+        "rsiHangar": "RSI 机库",
         "stock": "原厂",
         "manufacturer": "制造商",
         "sortName": "名称",

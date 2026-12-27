@@ -245,6 +245,9 @@
         "patreon": "Patreon"
       },
       "compare": {
+        "addLoadout": "Add another loadout",
+        "loadouts": "Compare loadouts",
+        "toStock": "Compare to stock",
         "ships": "Compare",
         "item": "Compare"
       },
@@ -612,6 +615,8 @@
         "noManufacturer": "No manufacturer resolves from this identifier",
         "alreadyExists": "%{name} is already in the catalogue",
         "link": "Already in the catalogue",
+        "loadout": "Loadout of…",
+        "markAsLoadout": "Save loadout",
         "markAsPaintSelected": "Mark selected as paints",
         "ignoreSelected": "Ignore selected"
       },
@@ -691,6 +696,10 @@
         "showPublic": "Captain's Log"
       },
       "vehicleLoadout": {
+        "saveAsLoadout": "Save as loadout",
+        "showStock": "Stock ship",
+        "browseListed": "Players' loadouts",
+        "unlist": "Take off the loadouts page",
         "craft": "Craft",
         "swapModule": "Swap module",
         "removeModule": "Remove module",
@@ -705,6 +714,8 @@
         "makePrivate": "Make private",
         "linkInstead": "Link a build instead",
         "createOnFleetyards": "Create a loadout on Fleetyards",
+        "customize": "Customize",
+        "backToStock": "Go back to stock parts",
         "viewLoadout": "View loadout",
         "hideServicingAreas": "Hide service areas",
         "hideFigures": "Hide figures",

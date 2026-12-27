@@ -621,6 +621,16 @@ class ModelTest < ActiveSupport::TestCase
     assert_equal 50.0, model.reload.accelerations_from_hardpoints[:main_acceleration]
   end
 
+  test "leaves vertical thrusters out of its forward acceleration" do
+    model = create(:model, mass: 1_000.0)
+    main = create(:component, category: "thrusters", type_data: {"thruster_type" => "Main", "thruster_class" => "main", "thrust_capacity" => 25_000.0})
+    vtol = create(:component, category: "thrusters", type_data: {"thruster_type" => "Main", "thruster_class" => "vtol", "thrust_capacity" => 10_000.0})
+    create(:hardpoint, parent: model, component: main)
+    create(:hardpoint, parent: model, component: vtol)
+
+    assert_equal 25.0, model.reload.accelerations_from_hardpoints[:main_acceleration]
+  end
+
   # Manoeuvring thrusters turn the ship rather than move it along, so neither
   # figure counts them -- and a ship with nothing but those has nothing to say,
   # not a zero. A stored zero would claim it cannot move.

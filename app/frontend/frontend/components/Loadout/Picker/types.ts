@@ -8,7 +8,12 @@ export interface LoadoutPickerOption {
   image?: string;
   manufacturer?: string;
   description?: string;
+  // How it was crafted, where it is no part off the shelf.
+  crafted?: string;
   owned?: boolean;
+  // How many are owned, and where; a caller that cannot tell leaves both out.
+  ownedCount?: number;
+  places?: { name: string; count: number }[];
   stock?: boolean;
   // What the option brings, already formatted.
   figure?: string;

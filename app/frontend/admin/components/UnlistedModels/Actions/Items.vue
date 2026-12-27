@@ -94,6 +94,14 @@ const openLinkModal = () => {
   });
 };
 
+const openLoadoutModal = () => {
+  comlink.emit("open-modal", {
+    component: () =>
+      import("@/admin/components/UnlistedModels/LoadoutModal/index.vue"),
+    props: { unlistedModel: props.unlistedModel },
+  });
+};
+
 const ignore = async () => {
   await ignoreMutation.mutateAsync({ id: props.unlistedModel.id });
 };
@@ -117,6 +125,13 @@ const ignore = async () => {
   >
     <i class="fa-duotone fa-link" />
     <span v-if="withLabels">{{ t("actions.unlistedModel.link") }}</span>
+  </Btn>
+  <Btn
+    v-tooltip="!withLabels && t('actions.unlistedModel.loadout')"
+    @click="openLoadoutModal"
+  >
+    <i class="fa-duotone fa-award" />
+    <span v-if="withLabels">{{ t("actions.unlistedModel.loadout") }}</span>
   </Btn>
   <Btn
     v-tooltip="!withLabels && t('actions.unlistedModel.markAsPaint')"

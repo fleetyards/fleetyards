@@ -27,14 +27,25 @@ const modules = ref<{ items: ModelModule[] }>({
 
 const loadouts = ref<unknown[]>([]);
 
+const paints = ref<unknown[]>([]);
+
 // The tab strip scrolls its active tab into view after a render, which jsdom
 // cannot; on Element, so a spec that stubs and restores HTMLElement's own does
 // not take it away from a scroll still pending.
 Element.prototype.scrollTo = vi.fn();
 
+// The paint cards load their pictures as they come into view.
+vi.stubGlobal(
+  "IntersectionObserver",
+  vi.fn(function () {
+    return { observe: vi.fn(), unobserve: vi.fn(), disconnect: vi.fn() };
+  }),
+);
+
 const hullSlots = ref<unknown[]>([]);
 const savedSlots = ref<unknown[]>([]);
 const loadoutProblems = ref<unknown[]>([]);
+const gameOnlyProblems = ref<unknown[]>([]);
 const componentOptions = ref<unknown[]>([]);
 const optionsStale = ref(false);
 let optionsParams: () => Record<string, unknown> = () => ({});
@@ -125,9 +136,13 @@ vi.mock("vue-router", async (importOriginal) => ({
 }));
 
 // Partial: the row and the contents summary reach for real enums from here.
+const ownedComponents = ref<unknown[]>([]);
+let ownedEnabled: (() => boolean) | undefined;
+
 vi.mock("@/services/fyApi", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   useModelModules: () => ({ data: modules, ...resolved() }),
+  useModelPaints: () => ({ data: paints, ...resolved() }),
   useVehicleLoadouts: () => ({ data: loadouts, ...resolved() }),
   useLoadouts: (params: unknown) => {
     loadoutsParams(params);
@@ -139,6 +154,16 @@ vi.mock("@/services/fyApi", async (importOriginal) => ({
   useModelLoadoutSlots: () => ({ data: hullSlots, ...resolved() }),
   useVehicleLoadoutSlots: () => ({ data: savedSlots, ...resolved() }),
   useVehicleLoadoutProblems: () => ({ data: loadoutProblems, ...resolved() }),
+  usePublicLoadoutSlots: () => ({ data: ref([]), ...resolved() }),
+  usePublicLoadoutProblems: () => ({
+    data: ref([{ slotPath: "hardpoint_gone", code: "slot_unknown" }]),
+    ...resolved(),
+  }),
+  useModelSystemLoadoutSlots: () => ({ data: ref([]), ...resolved() }),
+  useModelSystemLoadoutProblems: () => ({
+    data: gameOnlyProblems,
+    ...resolved(),
+  }),
   useModelHardpoints: () => ({
     data: modelHardpoints,
     ...resolved(),
@@ -155,6 +180,13 @@ vi.mock("@/services/fyApi", async (importOriginal) => ({
       ...resolved(),
       isPlaceholderData: optionsStale,
     };
+  },
+  useHangarOwnedComponents: (options: {
+    query: { enabled: () => boolean };
+  }) => {
+    ownedEnabled = options.query.enabled;
+
+    return { data: ownedComponents, ...resolved() };
   },
   useBlueprints: () => ({ data: recipes, ...resolved() }),
   useBlueprint: () => ({ data: ref(RECIPE), ...resolved() }),
@@ -187,6 +219,9 @@ vi.mock("@/frontend/components/Loadout/Preview/index.vue", () => ({
       "highlightedArea",
       "cargoGrids",
       "doorsOpen",
+      "painted",
+      "paintId",
+      "ownPaintIds",
       "testId",
     ],
     emits: [
@@ -337,6 +372,7 @@ beforeEach(() => {
   hullSlots.value = [];
   savedSlots.value = [];
   loadoutProblems.value = [];
+  gameOnlyProblems.value = [];
   componentOptions.value = [];
   optionsStale.value = false;
   modelHardpoints.value = [];
@@ -398,6 +434,117 @@ describe("VehicleLoadoutModal", () => {
       .trigger("mouseleave");
 
     expect(cargoRow().exists()).toBe(false);
+  });
+
+  describe("paint", () => {
+    const paintable = () => {
+      const ship = vehicle();
+      ship.model.hasPaints = true;
+      return ship;
+    };
+
+    beforeEach(() => {
+      paints.value = [
+        { id: "p1", name: "Nightbreak", media: {} },
+        { id: "p2", name: "Polar", media: {} },
+      ];
+    });
+
+    afterEach(() => {
+      paints.value = [];
+      loadouts.value = [];
+    });
+
+    it("saves the paint picked for the loadout", async () => {
+      const wrapper = await mountClosed(paintable(), {
+        newLoadout: true,
+        tab: "paint",
+      });
+
+      await wrapper
+        .get("[data-test='vehicle-loadout-paint-p2'] button")
+        .trigger("click");
+      await wrapper.get("[data-test='vehicle-loadout-form']").trigger("submit");
+      await flushPromises();
+
+      expect(createVehicleLoadout).toHaveBeenCalledWith(
+        "v1",
+        expect.objectContaining({ modelPaintId: "p2" }),
+      );
+    });
+
+    it("paints the holo on the paint tab only", async () => {
+      const ship = paintable();
+      ship.modelPaintIds = ["p1"];
+      const wrapper = await mountClosed(ship, {
+        newLoadout: true,
+        tab: "paint",
+      });
+      const preview = wrapper.findComponent({ name: "LoadoutPreview" });
+
+      await wrapper
+        .get("[data-test='vehicle-loadout-paint-p2'] button")
+        .trigger("click");
+      expect(preview.props()).toMatchObject({
+        painted: true,
+        paintId: "p2",
+        ownPaintIds: ["p1"],
+      });
+
+      wrapper
+        .findComponent({ name: "FormTabs" })
+        .vm.$emit("update:activeTab", "modules");
+      await flushPromises();
+      expect(preview.props("painted")).toBe(false);
+    });
+
+    it("takes the paint out of a saved loadout again", async () => {
+      loadouts.value = [
+        {
+          id: "l1",
+          name: "Night",
+          kind: "fleetyards",
+          items: [],
+          paint: { id: "p1", name: "Nightbreak", slug: "nightbreak" },
+        },
+      ];
+      const wrapper = await mountClosed(paintable(), {
+        loadoutId: "l1",
+        tab: "paint",
+      });
+
+      await wrapper
+        .get("[data-test='vehicle-loadout-paint-own'] button")
+        .trigger("click");
+      await wrapper.get("[data-test='vehicle-loadout-form']").trigger("submit");
+      await flushPromises();
+
+      expect(updateVehicleLoadout).toHaveBeenCalledWith(
+        "v1",
+        "l1",
+        expect.objectContaining({ modelPaintId: null }),
+      );
+    });
+
+    it("starts a copy with the paint of the loadout it is based on", async () => {
+      const wrapper = await mountClosed(paintable(), {
+        basedOn: {
+          id: "s1",
+          name: "Expedition",
+          system: true,
+          items: [],
+          paint: { id: "p1", name: "Nightbreak", slug: "nightbreak" },
+        },
+      });
+
+      await wrapper.get("[data-test='vehicle-loadout-form']").trigger("submit");
+      await flushPromises();
+
+      expect(createVehicleLoadout).toHaveBeenCalledWith(
+        "v1",
+        expect.objectContaining({ modelPaintId: "p1" }),
+      );
+    });
   });
 
   it("compares against what is picked, not what was last saved", async () => {
@@ -471,9 +618,11 @@ describe("VehicleLoadoutModal", () => {
       kind: "fleetyards",
       name: "",
       public: false,
+      listed: false,
       items: [
         { slotPath: "hardpoint_module", itemType: "ModelModule", itemId: "m1" },
       ],
+      modelPaintId: null,
     });
     expect(activateVehicleLoadout).toHaveBeenCalledWith("v1", "new");
   });
@@ -576,6 +725,7 @@ describe("VehicleLoadoutModal", () => {
           itemId: "c1",
         },
       ],
+      modelPaintId: null,
     });
   });
 
@@ -593,6 +743,7 @@ describe("VehicleLoadoutModal", () => {
       items: [
         { slotPath: "hardpoint_module", itemType: "ModelModule", itemId: "m2" },
       ],
+      modelPaintId: null,
     });
   });
 
@@ -658,6 +809,7 @@ describe("VehicleLoadoutModal", () => {
       items: [
         { slotPath: "hardpoint_module", itemType: "ModelModule", itemId: "m2" },
       ],
+      modelPaintId: null,
     });
   });
 
@@ -752,6 +904,34 @@ describe("VehicleLoadoutModal", () => {
       ["l1", false],
       ["l2", true],
     ]);
+  });
+
+  it("lists a saved loadout at once, apart from its visibility", async () => {
+    loadouts.value = [
+      {
+        id: "l1",
+        name: "Medical run",
+        public: true,
+        listed: false,
+        kind: "fleetyards",
+        active: false,
+        updatedAt: "2026-10-01T00:00:00Z",
+        items: [],
+      },
+    ];
+    const wrapper = await mountModal(vehicle(["m1"]), { loadoutId: "l1" });
+    await flushPromises();
+
+    const listed = wrapper.get("[data-test='toggle-loadoutListed']");
+    expect((listed.element as HTMLInputElement).checked).toBe(false);
+
+    (listed.element as HTMLInputElement).checked = true;
+    await listed.trigger("change");
+    await flushPromises();
+
+    expect(updateVehicleLoadout).toHaveBeenCalledExactlyOnceWith("v1", "l1", {
+      listed: true,
+    });
   });
 
   it("saves a new loadout with the visibility and active state picked for it", async () => {
@@ -1021,6 +1201,7 @@ describe("VehicleLoadoutModal", () => {
       items: [
         { slotPath: "hardpoint_module", itemType: "ModelModule", itemId: "m2" },
       ],
+      modelPaintId: null,
     });
     expect(activateVehicleLoadout).not.toHaveBeenCalled();
   });
@@ -1114,6 +1295,7 @@ it("orders systems before propulsion and weapons", async () => {
     "missiles",
     "weapons",
     "auxiliary",
+    "paint",
   ]);
   for (const [id, category] of [
     ["radar", "radar"],
@@ -1511,6 +1693,118 @@ describe("VehicleLoadoutModal component tabs", () => {
       await flushPromises();
     };
 
+    describe("with parts the reader owns", () => {
+      const lot = (quality?: number, attributes = {}) => ({
+        componentId: "gun1",
+        quantity: 2,
+        inventory: { name: "Workshop", slug: "workshop" },
+        ...(quality && {
+          crafted: {
+            blueprintId: "bp",
+            blueprintSlug: "bp-gun",
+            qualities: [{ position: 0, quality }],
+          },
+        }),
+        ...attributes,
+      });
+
+      afterEach(() => {
+        ownedComponents.value = [];
+      });
+
+      const openGun = async () => {
+        const wrapper = await mountClosed(vehicle(), { tab: "weapons" });
+        await flushPromises();
+        await socket(wrapper, GUN).trigger("click");
+        await flushPromises();
+
+        return wrapper;
+      };
+
+      const rows = (wrapper: Wrapper) =>
+        wrapper.findAll("[data-test='loadout-picker-option']");
+
+      const row = (wrapper: Wrapper, text: string) =>
+        rows(wrapper).find((entry) => entry.text().includes(text))!;
+
+      it("offers each crafted grade once, ahead of the catalogue, with where it is", async () => {
+        ownedComponents.value = [
+          lot(750),
+          lot(750, { quantity: 1, inventory: undefined }),
+          lot(900),
+        ];
+        const wrapper = await openGun();
+
+        expect(rows(wrapper)).toHaveLength(4);
+        const places = rows(wrapper).map((entry) =>
+          entry.find("[data-test='loadout-picker-places']").exists(),
+        );
+        expect(places).toEqual([true, true, false, false]);
+        expect(
+          rows(wrapper)
+            .map((entry) => entry.text())
+            .filter((text) =>
+              text.includes(
+                "Workshop × 2 · labels.loadoutPicker.rsiHangar × 1",
+              ),
+            ),
+        ).toHaveLength(1);
+      });
+
+      it("fits a crafted batch crafted, and saves its recipe and grades", async () => {
+        ownedComponents.value = [lot(750)];
+        const wrapper = await openGun();
+
+        await row(wrapper, "Workshop").trigger("click");
+        await flushPromises();
+
+        expect(socket(wrapper, GUN).text()).toContain(
+          "labels.vehicleLoadout.crafted",
+        );
+
+        await save(wrapper);
+        expect(savedItems()).toEqual([
+          {
+            slotPath: GUN,
+            itemType: "Component",
+            itemId: "gun1",
+            crafted: {
+              blueprintId: "bp",
+              qualities: [{ position: 0, quality: 750 }],
+            },
+          },
+        ]);
+      });
+
+      it("shows the batch a slot holds as picked, and takes its crafting off with the plain part", async () => {
+        ownedComponents.value = [lot(750)];
+        const wrapper = await openGun();
+        await row(wrapper, "Workshop").trigger("click");
+        await flushPromises();
+        await socket(wrapper, GUN).trigger("click");
+        await flushPromises();
+
+        expect(
+          rows(wrapper).map((entry) => entry.attributes("aria-pressed")),
+        ).toEqual(["true", "false", "false"]);
+
+        await row(wrapper, "labels.loadoutPicker.stock").trigger("click");
+        await flushPromises();
+        expect(socket(wrapper, GUN).text()).not.toContain(
+          "labels.vehicleLoadout.crafted",
+        );
+      });
+
+      it("asks for them only where somebody is signed in", async () => {
+        await openGun();
+        expect(ownedEnabled?.()).toBe(true);
+
+        signedIn.value = false;
+        expect(ownedEnabled?.()).toBe(false);
+        signedIn.value = true;
+      });
+    });
+
     it("offers crafting on a socket only for a part a recipe makes", async () => {
       const wrapper = await mountClosed(vehicle(), { tab: "weapons" });
       await flushPromises();
@@ -1757,6 +2051,131 @@ describe("VehicleLoadoutModal component tabs", () => {
     await flushPromises();
 
     expect(optionsParams().ancestorIds).toEqual(["hull-nose"]);
+  });
+
+  describe("based on a loadout the game ships", () => {
+    const gun = "hardpoint_gun_nose/hardpoint_class_2";
+
+    const special = {
+      id: "s1",
+      name: "Wikelo War Special",
+      kind: "fleetyards",
+      system: true,
+      active: true,
+      public: true,
+      items: [
+        { slotPath: gun, itemType: "Component", itemId: "gun2" },
+        { slotPath: "hardpoint_locked", itemType: "Component", itemId: "x1" },
+      ],
+    };
+
+    it("saves a copy of the reader's own, without what only the game fits", async () => {
+      gameOnlyProblems.value = [
+        {
+          slotPath: "hardpoint_locked",
+          itemType: "Component",
+          itemId: "x1",
+          itemName: "Locked Part",
+          code: "slot_not_editable",
+        },
+      ];
+      const wrapper = await mountClosed(vehicle(), {
+        tab: "weapons",
+        basedOn: special,
+      });
+      await flushPromises();
+
+      expect(
+        wrapper.get("[data-test='vehicle-loadout-game-only']").text(),
+      ).toContain("Locked Part");
+
+      await save(wrapper);
+
+      expect(updateVehicleLoadout).not.toHaveBeenCalled();
+      expect(createVehicleLoadout).toHaveBeenCalledWith(
+        "v1",
+        expect.objectContaining({ name: "Wikelo War Special", public: false }),
+      );
+      expect(savedItems()).toEqual([
+        expect.objectContaining({ slotPath: gun, itemId: "gun2" }),
+      ]);
+    });
+
+    it("saves a copy of one another player listed, unlisted and with their power presets", async () => {
+      const powerPresets = [{ name: "Stealth", scm: [], nav: [] }];
+      const wrapper = await mountClosed(vehicle(), {
+        tab: "weapons",
+        basedOn: {
+          ...special,
+          id: "p1",
+          name: "Bounty fit",
+          system: false,
+          listed: true,
+          powerPresets,
+          items: [
+            { slotPath: gun, itemType: "Component", itemId: "gun2" },
+            { slotPath: "hardpoint_gone", itemType: "Component", itemId: "x" },
+          ],
+          owner: { username: "ada", publicHangar: false },
+        },
+      });
+      await flushPromises();
+
+      expect(wrapper.get("[data-test='loadout-owner']").text()).toContain(
+        "ada",
+      );
+
+      await save(wrapper);
+
+      expect(createVehicleLoadout).toHaveBeenCalledWith(
+        "v1",
+        expect.objectContaining({
+          name: "Bounty fit",
+          public: false,
+          listed: false,
+          powerPresets,
+        }),
+      );
+      expect(savedItems()).toEqual([
+        expect.objectContaining({ slotPath: gun, itemId: "gun2" }),
+      ]);
+    });
+
+    it("leaves them out too when they are known only after opening", async () => {
+      const wrapper = await mountClosed(vehicle(), {
+        tab: "weapons",
+        basedOn: special,
+      });
+      await flushPromises();
+
+      gameOnlyProblems.value = [
+        {
+          slotPath: gun,
+          itemType: "Component",
+          itemId: "gun2",
+          itemName: "Locked Part",
+          code: "slot_not_editable",
+        },
+      ];
+      await flushPromises();
+      await save(wrapper);
+
+      expect(savedItems()).not.toContainEqual(
+        expect.objectContaining({ itemId: "gun2" }),
+      );
+    });
+
+    it("never opens the one the ship flies for editing", async () => {
+      const wrapper = await mountClosed(
+        vehicle([], { activeLoadout: special }),
+        { tab: "weapons" },
+      );
+      await flushPromises();
+      await save(wrapper);
+
+      expect(updateVehicleLoadout).not.toHaveBeenCalled();
+      expect(createVehicleLoadout).toHaveBeenCalled();
+    });
   });
 
   describe("with items a new build refuses", () => {
@@ -2311,6 +2730,15 @@ describe("VehicleLoadoutModal component tabs", () => {
         .find("[data-test='loadout-socket-hardpoint_shield_generator_left']")
         .exists(),
     ).toBe(false);
+
+    // Pointing at a part weighs it against what the whole stack holds.
+    await wrapper
+      .findAll("[data-test='loadout-picker-option']")
+      .find((option) => option.text().includes("FR-66"))!
+      .trigger("mouseenter");
+    expect(
+      wrapper.get("[data-test='vehicle-loadout-comparison-swap']").text(),
+    ).toContain("FR-66");
 
     await wrapper
       .findAll("[data-test='loadout-picker-option']")

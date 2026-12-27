@@ -169,6 +169,7 @@ module Api
         @states = @model.loadout_states
         @state = @states.include?(params[:state]) ? params[:state] : "flight"
         @hull = @model.loadout_hull(@state)
+        @textured_hull = @model.loadout_textured_hull(@state)
         transforms = @model.loadout_transforms(@state)
 
         @ports = transforms&.fetch("ports", nil) || []
@@ -183,7 +184,7 @@ module Api
           .select { |port| (port["stripped"] || port["geometry"] == false) && !port["inParentHolo"] && port["helper"] != false }
           .filter_map { |port| port["defaultItem"] }
           .uniq
-        @item_holos = Component.where(sc_key: default_items).joins(:holo_attachment).with_attached_holo
+        @item_holos = Component.where(sc_key: default_items).joins(:holo_attachment).with_attached_holo.with_attached_holo_textured
 
         @module_hulls = module_hulls(@model, @ports)
 
@@ -281,7 +282,7 @@ module Api
         # that part's.
         module_keys = @model_modules.filter_map { |model_module| model_module.sc_key&.downcase }
         @module_parts = Component.where("LOWER(sc_key) IN (?)", module_keys.presence || [""])
-          .with_attached_holo.with_attached_angled_view
+          .with_attached_holo.with_attached_holo_textured.with_attached_angled_view
           .index_by { |component| component.sc_key.downcase }
         @craftable_module_component_ids = module_component_ids(@model_modules) & craftable_component_ids
       end
@@ -436,7 +437,7 @@ module Api
         return [] if keys.empty?
 
         Component.where("LOWER(sc_key) IN (?)", keys)
-          .joins(:holo_hull_attachment).with_attached_holo_hull
+          .joins(:holo_hull_attachment).with_attached_holo_hull.with_attached_holo_textured
           .includes(:hardpoint_transforms_record)
           .to_a
       end

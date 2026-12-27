@@ -186,6 +186,16 @@ json.metrics do
   json.personal_inventory model.personal_inventory.to_f
   json.personal_inventory_label model.personal_inventory_label
   json.beds model.beds
+  if model.medical_beds.present?
+    json.medical_beds do
+      json.partial! "api/v1/shared/medical_beds", medical_beds: model.medical_beds
+    end
+  end
+  if model.module_medical_beds.any?
+    json.module_medical_beds do
+      json.array! model.module_medical_beds, partial: "api/v1/shared/medical_bed_tier", as: :medical_bed_tier
+    end
+  end
   json.fleetchart_offset_length (model.fleetchart_offset_length || model.length).to_f
   json.fleetchart_offset_beam (model.fleetchart_offset_beam || model.beam).to_f
   json.extended_length model.extended_length&.to_f
@@ -214,10 +224,25 @@ json.metrics do
   json.mass_label model.mass.to_f.to_s
   json.hull_health model.hull_health.to_f if model.hull_health.present?
   if model.hull_parts.present?
-    json.hull_parts model.hull_parts.map { |part| {name: part["name"], health: part["health"].to_f, category: part["category"]} }
+    json.hull_parts model.hull_parts.map { |part|
+      {name: part["name"], health: part["health"].to_f, category: part["category"], detach_ratio: part["detach_ratio"]&.to_f}.compact
+    }
   end
   if model.hull_doors.present?
     json.hull_doors model.hull_doors.map { |door| {name: door["name"], health: door["health"].to_f} }
+  end
+  if model.insurance.present?
+    json.insurance do
+      json.claim_minutes model.insurance["claim_minutes"].to_f
+      json.expedited_claim_minutes model.insurance["expedited_claim_minutes"].to_f
+      json.expedite_fee model.insurance["expedite_fee"].to_f
+    end
+  end
+  if model.penetration_multipliers.present?
+    json.penetration_multipliers do
+      json.fuse model.penetration_multipliers["fuse"].to_f
+      json.component model.penetration_multipliers["component"].to_f
+    end
   end
   json.quantum_fuel_tank_size model.quantum_fuel_tank_size&.to_f
   json.weapon_pool_size model.weapon_pool_size if model.weapon_pool_size.present?

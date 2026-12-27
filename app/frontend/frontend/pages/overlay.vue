@@ -23,6 +23,7 @@ import {
   overlaySystem,
 } from "@/frontend/utils/overlayDownload";
 import compareImage from "@/images/overlay/compare.webp";
+import dashboardImage from "@/images/overlay/dashboard.webp";
 import squadImage from "@/images/overlay/squad.webp";
 import syncImage from "@/images/overlay/sync.webp";
 import vitalsImage from "@/images/overlay/vitals.webp";
@@ -140,8 +141,28 @@ const TELEMETRY_COMMAND = "server.game.telemetry.enabled 1";
             :src="vitalsImage"
             :alt="t('texts.overlay.images.vitals')"
             width="280"
-            height="361"
+            height="334"
             class="overlay-page__vitals"
+            loading="lazy"
+          />
+        </section>
+
+        <section
+          class="overlay-page__feature"
+          data-test="overlay-feature-dashboard"
+        >
+          <div class="overlay-page__copy">
+            <Heading :level="HeadingLevelEnum.H3" size="lg">
+              {{ t("labels.overlay.features.dashboard") }}
+            </Heading>
+            <p>{{ t("texts.overlay.features.dashboard") }}</p>
+          </div>
+          <img
+            :src="dashboardImage"
+            :alt="t('texts.overlay.images.dashboard')"
+            width="1200"
+            height="875"
+            class="overlay-page__shot"
             loading="lazy"
           />
         </section>

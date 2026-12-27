@@ -12,19 +12,25 @@ import {
 import Btn from "@/shared/components/base/Btn/index.vue";
 import ShareBtn from "@/frontend/components/ShareBtn/index.vue";
 import { useCompareShareUrl } from "@/frontend/composables/useCompareShareUrl";
+import { parseCompareShip } from "@/frontend/utils/compareShip";
 import { useI18n } from "@/shared/composables/useI18n";
 import type { Model } from "@/services/fyApi";
 
 type Props = {
   models: Model[];
+  columns: string[];
 };
 
 const props = defineProps<Props>();
 
 const { t } = useI18n();
 
+// A short link names ships alone, so a comparison of loadouts is shared by the
+// page's own address.
 const shareUrl = useCompareShareUrl("models", () =>
-  props.models.map((model) => model.slug),
+  props.columns.some((key) => parseCompareShip(key).loadoutId)
+    ? []
+    : props.columns,
 );
 
 const shareTitle = computed(() => t("headlines.compare.ships"));

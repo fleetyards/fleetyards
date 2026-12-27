@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "hstore"
   enable_extension "pg_catalog.plpgsql"
@@ -2742,6 +2742,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_180000) do
     t.jsonb "landing_services"
     t.jsonb "servicing_areas"
     t.decimal "cargo", precision: 15, scale: 2
+    t.jsonb "insurance"
+    t.jsonb "penetration_multipliers"
+    t.string "medical_beds"
     t.index ["environment", "version"], name: "index_model_builds_on_environment_and_version"
     t.index ["model_id", "environment", "version"], name: "index_model_builds_on_model_and_build", unique: true
   end
@@ -3030,6 +3033,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_180000) do
     t.jsonb "servicing_area_names", default: {}, null: false
     t.integer "rsi_standalone_sku_id"
     t.integer "rsi_upgrade_sku_id"
+    t.jsonb "insurance"
+    t.jsonb "penetration_multipliers"
+    t.string "medical_beds"
     t.index ["base_model_id"], name: "index_models_on_base_model_id"
     t.index ["classification"], name: "index_models_on_classification"
     t.index ["command_module_id"], name: "index_models_on_command_module_id"
@@ -3394,6 +3400,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_180000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "claimed_sc_key", default: false, null: false
+    t.string "loadout_name"
     t.index ["base_model_id"], name: "index_sc_data_unlisted_models_on_base_model_id"
     t.index ["decision"], name: "index_sc_data_unlisted_models_on_decision"
     t.index ["identifier"], name: "index_sc_data_unlisted_models_on_identifier", unique: true
@@ -3716,7 +3723,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_180000) do
     t.jsonb "power_presets", default: [], null: false
     t.uuid "user_id"
     t.uuid "model_id"
+    t.string "sc_key"
+    t.string "sc_version"
+    t.string "sc_ref"
+    t.boolean "listed", default: false, null: false
+    t.uuid "model_paint_id"
     t.index ["model_id"], name: "index_vehicle_loadouts_on_model_id"
+    t.index ["model_id"], name: "index_vehicle_loadouts_on_model_id_when_listed", where: "listed"
+    t.index ["model_paint_id"], name: "index_vehicle_loadouts_on_model_paint_id"
+    t.index ["sc_key"], name: "index_vehicle_loadouts_on_sc_key", unique: true
+    t.index ["sc_ref"], name: "index_vehicle_loadouts_on_sc_ref"
     t.index ["user_id", "model_id", "name"], name: "index_vehicle_loadouts_on_user_id_and_model_id_and_name", unique: true
   end
 
@@ -4173,6 +4189,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_180000) do
   add_foreign_key "users", "outfits", column: "default_outfit_id", on_delete: :nullify
   add_foreign_key "vehicle_loadout_items", "blueprints", on_delete: :nullify
   add_foreign_key "vehicle_loadout_items", "vehicle_loadouts", on_delete: :cascade
+  add_foreign_key "vehicle_loadouts", "model_paints", on_delete: :nullify
   add_foreign_key "vehicle_loadouts", "models"
   add_foreign_key "vehicle_loadouts", "users"
   add_foreign_key "vehicle_log_entries", "vehicles", on_delete: :cascade

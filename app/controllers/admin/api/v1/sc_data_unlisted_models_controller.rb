@@ -8,7 +8,7 @@ module Admin
       # The rows are written by the sc_data load, never by hand, so there is no
       # create, update or destroy here -- only listing them and deciding.
       class ScDataUnlistedModelsController < ::Admin::Api::BaseController
-        before_action :set_entry, only: %i[ignore create_model mark_as_paint link reset]
+        before_action :set_entry, only: %i[ignore create_model mark_as_paint mark_as_loadout link reset]
         before_action :set_entries, only: %i[ignore_bulk mark_as_paint_bulk reset_bulk]
 
         def index
@@ -42,6 +42,19 @@ module Admin
         # an admin supplies, which is what the paints import already handles.
         def mark_as_paint
           @sc_data_unlisted_model.mark_as_paint!
+        end
+
+        # A ship the catalogue has, with other parts fitted. The load writes the
+        # loadout, so it is run again for the choice to show.
+        def mark_as_loadout
+          @sc_data_unlisted_model.mark_as_loadout!(Model.find(params[:model_id]), params[:name])
+          Loaders::ScData::SystemLoadoutsJob.perform_async
+        rescue ArgumentError => e
+          @sc_data_unlisted_model.errors.add(:base, e.message)
+
+          render_loadout_error
+        rescue ActiveRecord::RecordInvalid
+          render_loadout_error
         end
 
         # Already in the catalogue, under an identifier the game files spell
@@ -80,8 +93,10 @@ module Admin
         # stays: deleting a ship is its own action, and a hangar entry may
         # already point at it.
         def reset
+          loadout = @sc_data_unlisted_model.decision == "loadout"
           released = @sc_data_unlisted_model.reset!
           Loaders::ScData::ModelJob.perform_async(released.id) if released
+          Loaders::ScData::SystemLoadoutsJob.perform_async if loadout
         end
 
         # A patch's entries are mostly one decision repeated -- the marker filter
@@ -98,12 +113,20 @@ module Admin
         end
 
         def reset_bulk
+          loadouts = @sc_data_unlisted_models.loadouts.exists?
           released = ScDataUnlistedModel.transaction do
             @sc_data_unlisted_models.find_each.filter_map(&:reset!)
           end
           released.each { |model| Loaders::ScData::ModelJob.perform_async(model.id) }
+          Loaders::ScData::SystemLoadoutsJob.perform_async if loadouts
 
           head :no_content
+        end
+
+        private def render_loadout_error
+          render json: ValidationError.new(
+            "sc_data_unlisted_model.mark_as_loadout", errors: @sc_data_unlisted_model.errors
+          ), status: :bad_request
         end
 
         private def decide_selection(decision)

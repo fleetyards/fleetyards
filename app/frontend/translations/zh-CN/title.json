@@ -198,6 +198,7 @@
           "backupCodes": "生成双因素备份代码"
         }
       },
+      "loadouts": "配置",
       "compare": {
         "ships": "比较舰船",
         "components": "比较组件",

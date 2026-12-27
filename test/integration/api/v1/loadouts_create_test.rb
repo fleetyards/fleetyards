@@ -59,6 +59,22 @@ class Api::V1::LoadoutsCreateTest < ActionDispatch::IntegrationTest
     assert_equal [@user.id, @model.id], VehicleLoadout.find(parsed_body["id"]).then { |loadout| [loadout.user_id, loadout.model_id] }
   end
 
+  test "POST /loadouts keeps a paint of the model with the loadout" do
+    paint = create(:model_paint, :with_store_image, model: @model, name: "Nightbreak")
+    sign_in @user
+
+    assert_api_response :post, 201, body: {modelId: @model.id, kind: "fleetyards", modelPaintId: paint.id} do
+      assert_equal [paint.id, "Nightbreak"], parsed_body["paint"].values_at("id", "name")
+      assert parsed_body.dig("paint", "storeImage", "url").present?
+    end
+  end
+
+  test "POST /loadouts refuses a paint of another model" do
+    sign_in @user
+
+    assert_api_response :post, 400, body: {modelId: @model.id, kind: "fleetyards", modelPaintId: create(:model_paint).id}
+  end
+
   test "POST /loadouts refuses a model that is not flight-ready" do
     @model.update!(production_status: "in-concept")
     sign_in @user

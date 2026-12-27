@@ -3,6 +3,7 @@
 json.id equipment.id
 json.name equipment.name
 json.slug equipment.slug
+json.sc_ref equipment.sc_ref
 json.description equipment.description
 
 json.equipment_type equipment.equipment_type
@@ -68,7 +69,7 @@ json.media do
   json.partial! "api/v1/shared/item_media", record: equipment, extended:, fallback: true, views: %i[angled_view], store_image: extended
 end
 
+json.stats equipment.stats
 json.attach_points equipment.attach_points if extended
-json.stats equipment.stats if extended
 
 json.partial! "api/shared/dates", record: equipment

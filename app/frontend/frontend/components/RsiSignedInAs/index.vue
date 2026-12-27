@@ -36,7 +36,6 @@ const parts = computed(() =>
       target="_blank"
       rel="noopener"
       data-test="rsi-signed-in-as-handle"
-      >{{ props.handle }}</a
-    >{{ parts[1] }}
+      >{{ props.handle }}</a>{{ parts[1] }}
   </span>
 </template>

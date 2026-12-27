@@ -13,6 +13,7 @@
       "ships": {
         "index": "Vaisseaux"
       },
+      "loadouts": "Équipements",
       "compare": {
         "index": "Comparer",
         "ships": "Vaisseaux",

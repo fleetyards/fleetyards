@@ -245,6 +245,9 @@
         "patreon": "Patreon"
       },
       "compare": {
+        "addLoadout": "Weiteres Loadout hinzufügen",
+        "loadouts": "Loadouts vergleichen",
+        "toStock": "Mit Standard vergleichen",
         "ships": "Vergleichen",
         "item": "Vergleichen"
       },
@@ -612,6 +615,8 @@
         "noManufacturer": "Zu diesem Identifier lässt sich kein Hersteller auflösen",
         "alreadyExists": "%{name} ist bereits im Katalog",
         "link": "Schon im Katalog",
+        "loadout": "Loadout von…",
+        "markAsLoadout": "Loadout speichern",
         "markAsPaintSelected": "Auswahl als Lackierungen markieren",
         "ignoreSelected": "Auswahl ignorieren"
       },
@@ -691,6 +696,10 @@
         "showPublic": "Logbuch"
       },
       "vehicleLoadout": {
+        "saveAsLoadout": "Als Loadout speichern",
+        "showStock": "Serienschiff",
+        "browseListed": "Loadouts von Spielern",
+        "unlist": "Von der Loadout-Seite nehmen",
         "craft": "Herstellen",
         "swapModule": "Modul tauschen",
         "removeModule": "Modul entfernen",
@@ -705,6 +714,8 @@
         "makePrivate": "Privat machen",
         "linkInstead": "Stattdessen einen Build verlinken",
         "createOnFleetyards": "Loadout auf Fleetyards erstellen",
+        "customize": "Anpassen",
+        "backToStock": "Zurück zur Serienausstattung",
         "viewLoadout": "Loadout ansehen",
         "hideServicingAreas": "Servicebereiche ausblenden",
         "hideFigures": "Werte ausblenden",

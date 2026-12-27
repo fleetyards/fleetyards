@@ -28,7 +28,7 @@ class GameMissionBuild < ApplicationRecord
     foreign_key: :game_mission_build_id, dependent: :destroy
 
   # What a detail response renders, catalogue links included.
-  DETAIL_INCLUDES = {rewards: :catalogue_item, hand_ins: :catalogue_item, prerequisites: []}.freeze
+  DETAIL_INCLUDES = {rewards: [:catalogue_item, {system_loadout: :model}], hand_ins: :catalogue_item, prerequisites: []}.freeze
 
   # A recipe is handed out through a reward pool rather than as a contract
   # result, so it is not a `GameMissionReward` row -- but it is something the

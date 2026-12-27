@@ -184,7 +184,7 @@ module Api
     private def extract_locale
       parsed_locale = params[:locale] || request.env["HTTP_ACCEPT_LANGUAGE"] || ""
 
-      AcceptLanguage.parse(parsed_locale).match(*I18n.available_locales)
+      AcceptLanguage.negotiate(parsed_locale, I18n.available_locales)
     end
   end
 end

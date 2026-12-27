@@ -18,6 +18,7 @@ import LandingServiceIcons from "@/shared/components/LandingServiceIcons/index.v
 import { useLandingServiceIcons } from "@/frontend/composables/useLandingServiceIcons";
 import { servicingAreaSize } from "@/shared/utils/LandingServices";
 import { crewPositionsTooltip } from "@/frontend/utils/crewPositions";
+import { medicalBedsFigure } from "@/frontend/utils/medicalBeds";
 
 interface Props {
   model: Model;
@@ -109,6 +110,17 @@ const figures = computed<Figure[]>(() => {
         : undefined,
     },
   ];
+
+  const medicalBeds = medicalBedsFigure(metrics, t);
+
+  if (medicalBeds) {
+    list.push({
+      key: "medical-beds",
+      label: t("model.medicalBeds"),
+      value: medicalBeds.value,
+      unit: medicalBeds.viaModule,
+    });
+  }
 
   if (props.summarized) return list;
 

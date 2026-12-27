@@ -7,6 +7,7 @@ import {
   type CompareMetric,
   type CompareSection,
   type CompareTableRow,
+  type CompareShip,
 } from "@/frontend/components/Compare/types";
 import {
   computeLoadoutStats,
@@ -29,6 +30,7 @@ import {
   computeHullPartGroups,
   HULL_CATEGORY_COLORS,
 } from "@/frontend/composables/useHullParts";
+import { summarizeFuses } from "@/frontend/utils/fuses";
 import { useLoadoutLines } from "@/frontend/components/Compare/sections/lines";
 import { salvageSummary } from "@/frontend/components/Compare/sections/salvageSummary";
 import { useI18n } from "@/shared/composables/useI18n";
@@ -38,7 +40,6 @@ import {
   StorageContainerKindEnum,
   type ComponentSalvageModifier,
   type Hardpoint,
-  type Model,
 } from "@/services/fyApi";
 
 const DAMAGE_TYPES: {
@@ -57,8 +58,8 @@ const DAMAGE_TYPES: {
 ];
 
 export const useLoadoutSections = (
-  models: MaybeRefOrGetter<Model[]>,
-  hardpointsFor: (model: Model) => Hardpoint[],
+  models: MaybeRefOrGetter<CompareShip[]>,
+  hardpointsFor: (model: CompareShip) => Hardpoint[],
 ) => {
   const { t } = useI18n();
   const { number, rounded, percent } = useCompareFormat();
@@ -84,7 +85,7 @@ export const useLoadoutSections = (
     () =>
       new Map<string, LoadoutStats>(
         toValue(models).map((model) => [
-          model.slug,
+          model.key,
           computeLoadoutStats(
             hardpointsFor(model),
             model.metrics.weaponPoolSize,
@@ -105,7 +106,7 @@ export const useLoadoutSections = (
           const hardpoints = hardpointsFor(model);
 
           return [
-            model.slug,
+            model.key,
             {
               shield: computeShieldStats(hardpoints),
               armor: computeArmorStats(hardpoints),
@@ -120,8 +121,8 @@ export const useLoadoutSections = (
   const combat = computed<CompareSection | undefined>(() => {
     const list = toValue(models);
     const subjects = list.map((model) => ({
-      key: model.slug,
-      subject: combatStats.value.get(model.slug)!,
+      key: model.key,
+      subject: combatStats.value.get(model.key)!,
     }));
 
     const metrics: CompareMetric<LoadoutStats>[] = [
@@ -202,10 +203,10 @@ export const useLoadoutSections = (
         color,
       })),
       cells: list.map((model) => {
-        const stats = combatStats.value.get(model.slug)!;
+        const stats = combatStats.value.get(model.key)!;
 
         return {
-          key: model.slug,
+          key: model.key,
           segments: DAMAGE_TYPES.map(({ key, label, color }) => ({
             key,
             label: t(label),
@@ -241,8 +242,8 @@ export const useLoadoutSections = (
   const defense = computed<CompareSection | undefined>(() => {
     const list = toValue(models);
     const subjects = list.map((model) => ({
-      key: model.slug,
-      subject: defenseStats.value.get(model.slug)!,
+      key: model.key,
+      subject: defenseStats.value.get(model.key)!,
     }));
 
     type Defense = {
@@ -318,8 +319,8 @@ export const useLoadoutSections = (
       key,
       label,
       cells: list.map((model) => ({
-        key: model.slug,
-        chips: chipsFor(defenseStats.value.get(model.slug)!),
+        key: model.key,
+        chips: chipsFor(defenseStats.value.get(model.key)!),
       })),
     });
 
@@ -396,17 +397,17 @@ export const useLoadoutSections = (
   // ── Hull ────────────────────────────────────────────────────────────────────
   const hull = computed<CompareSection | undefined>(() => {
     const list = toValue(models);
-    const subjects = list.map((model) => ({ key: model.slug, subject: model }));
+    const subjects = list.map((model) => ({ key: model.key, subject: model }));
 
-    const parts = (model: Model) => model.metrics.hullParts || [];
-    const doors = (model: Model) => model.metrics.hullDoors || [];
+    const parts = (model: CompareShip) => model.metrics.hullParts || [];
+    const doors = (model: CompareShip) => model.metrics.hullDoors || [];
 
     // Doors are their own damage area, deliberately outside hull HP — shooting one does
     // not damage the hull.
-    const doorHealth = (model: Model) =>
+    const doorHealth = (model: CompareShip) =>
       doors(model).reduce((sum, door) => sum + door.health, 0);
 
-    const compositionFor = (model: Model) =>
+    const compositionFor = (model: CompareShip) =>
       computeHullPartGroups(parts(model))
         .filter((group) => group.total > 0)
         .map((group) => ({
@@ -416,7 +417,26 @@ export const useLoadoutSections = (
           color: HULL_CATEGORY_COLORS[group.category],
         }));
 
-    const metrics: CompareMetric<Model>[] = [
+    const penetration = (
+      part: "component" | "fuse",
+      label: string,
+    ): CompareMetric<CompareShip> => ({
+      key: `${part}-damage`,
+      label,
+      direction: "lower",
+      raw: (m) => m.metrics.penetrationMultipliers?.[part],
+      value: (m) => percent(m.metrics.penetrationMultipliers?.[part]),
+      visible: (all) =>
+        all.some((m) => m.metrics.penetrationMultipliers?.[part] !== undefined),
+    });
+
+    const fuseSlots = (model: CompareShip) => {
+      const { slots } = summarizeFuses(hardpointsFor(model));
+
+      return slots ? String(slots) : undefined;
+    };
+
+    const metrics: CompareMetric<CompareShip>[] = [
       {
         key: "hull-hp",
         label: t("labels.hull.hullHp"),
@@ -444,6 +464,14 @@ export const useLoadoutSections = (
           doorHealth(m) ? rounded(doorHealth(m), "integer") : undefined,
         visible: (all) => all.some((m) => doors(m).length > 0),
       },
+      penetration("component", t("labels.hull.componentPenetration")),
+      penetration("fuse", t("labels.hull.fusePenetration")),
+      {
+        key: "fuse-slots",
+        label: t("labels.hull.fuseSlots"),
+        value: (m) => fuseSlots(m) || undefined,
+        visible: (all) => all.some((m) => !!fuseSlots(m)),
+      },
     ];
 
     // Only the categories actually present, so the shared legend never lists a colour
@@ -467,7 +495,7 @@ export const useLoadoutSections = (
         color: HULL_CATEGORY_COLORS[key],
       })),
       cells: list.map((model) => ({
-        key: model.slug,
+        key: model.key,
         segments: compositionFor(model),
       })),
     };
@@ -496,7 +524,7 @@ export const useLoadoutSections = (
       ),
     ]);
 
-  const storageOf = (model: Model, kind: StorageContainerKindEnum) =>
+  const storageOf = (model: CompareShip, kind: StorageContainerKindEnum) =>
     (model.storageContainers || [])
       .filter((container) => container.kind === kind)
       .reduce((sum, container) => sum + (container.capacity || 0), 0);
@@ -526,7 +554,7 @@ export const useLoadoutSections = (
         .filter((speed): speed is number => typeof speed === "number");
 
       return {
-        key: model.slug,
+        key: model.key,
         subject: {
           heads: partsIn(hardpoints, HardpointCategoryEnum.SALVAGE_HEADS)
             .length,
@@ -612,7 +640,7 @@ export const useLoadoutSections = (
     type Mining = { lasers: number; ore: number };
 
     const subjects = list.map((model) => ({
-      key: model.slug,
+      key: model.key,
       subject: {
         lasers: partsIn(
           hardpointsFor(model),

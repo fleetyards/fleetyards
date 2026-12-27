@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Folds a duplicate paint into the one kept for its ship: owners, pictures,
-# plan candidates, pledge links, prices and whatever images or store data only
+# loadouts, plan candidates, pledge links, prices and whatever images or store data only
 # the duplicate has move over, then the duplicate goes.
 class ModelPaintMerger
   # Filled in on the kept paint only where it has none of its own.
@@ -27,6 +27,7 @@ class ModelPaintMerger
     ModelPaint.transaction do
       move_owners
       @duplicate.picture_vehicles.update_all(picture_id: @kept.id)
+      VehicleLoadout.where(model_paint_id: @duplicate.id).update_all(model_paint_id: @kept.id, updated_at: Time.current)
       HangarPlanCandidate.where(model_paint_id: @duplicate.id).update_all(model_paint_id: @kept.id)
       move_pledge_links
       ItemPrice.where(item: @duplicate).update_all(item_id: @kept.id)
@@ -47,6 +48,7 @@ class ModelPaintMerger
   private def affected_vehicle_ids
     Vehicle.where(id: VehiclePaint.where(model_paint_id: @duplicate.id).select(:vehicle_id))
       .or(Vehicle.where(picture_type: "ModelPaint", picture_id: @duplicate.id))
+      .or(Vehicle.where(active_loadout_id: VehicleLoadout.where(model_paint_id: @duplicate.id).select(:id)))
       .ids
   end
 

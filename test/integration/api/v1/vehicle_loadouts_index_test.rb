@@ -77,4 +77,15 @@ class Api::V1::VehicleLoadoutsIndexTest < ActionDispatch::IntegrationTest
       path_params: {vehicle_id: @vehicle.id},
       headers: oauth_headers_for(@user, scopes: ["hangar", "hangar:read"])
   end
+
+  test "GET /vehicles/:vehicle_id/loadouts lists no system loadouts, which are nobody's own" do
+    user = create(:user)
+    vehicle = create(:vehicle, user:, model: create(:model, production_status: "flight-ready"))
+    create(:vehicle_loadout, :system, model: vehicle.model)
+    sign_in user
+
+    assert_api_response :get, 200, path_params: {vehicle_id: vehicle.id} do
+      assert_empty parsed_body
+    end
+  end
 end

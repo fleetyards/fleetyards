@@ -6,6 +6,7 @@ import {
   type VehiclePublic,
   VehicleLoadoutKindEnum,
 } from "@/services/fyApi";
+import type { SystemLoadout } from "@/frontend/composables/useSystemLoadouts";
 import type { VehicleEditTabsEnum } from "@/frontend/components/Vehicles/EditModal/types";
 import type { VehicleLoadoutTabsEnum } from "@/frontend/components/Vehicles/LoadoutModal/types";
 
@@ -47,6 +48,7 @@ export const useVehicleModals = () => {
       editable?: boolean;
       loadoutId?: string;
       newLoadout?: boolean;
+      basedOn?: SystemLoadout;
     } = {},
   ) => {
     comlink.emit("open-modal", {
@@ -61,6 +63,7 @@ export const useVehicleModals = () => {
         tab: options.tab,
         loadoutId: options.loadoutId,
         newLoadout: options.newLoadout ?? false,
+        basedOn: options.basedOn,
       },
     });
   };

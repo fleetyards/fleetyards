@@ -84,4 +84,21 @@ class Api::V1::LoadoutsUpdateTest < ActionDispatch::IntegrationTest
   test "PUT /loadouts/:id returns 401 when not signed in" do
     assert_api_response :put, 401, path_params: {id: @loadout.id}, body: {name: "Mine now"}
   end
+
+  test "PUT /loadouts/:id lists a fleetyards loadout, apart from its visibility" do
+    loadout = create(:vehicle_loadout, :fleetyards, user: @user, model: @loadout.model)
+    sign_in @user
+
+    assert_api_response :put, 200, path_params: {id: loadout.id}, body: {listed: true} do
+      assert_equal [true, false], parsed_body.values_at("listed", "public")
+    end
+    assert_predicate loadout.reload, :listed?
+  end
+
+  test "PUT /loadouts/:id refuses to list a linked build" do
+    sign_in @user
+
+    assert_api_response :put, 400, path_params: {id: @loadout.id}, body: {listed: true}
+    assert_not_predicate @loadout.reload, :listed?
+  end
 end

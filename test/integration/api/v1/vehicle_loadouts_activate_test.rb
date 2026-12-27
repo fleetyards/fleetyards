@@ -99,4 +99,23 @@ class Api::V1::VehicleLoadoutsActivateTest < ActionDispatch::IntegrationTest
       headers: oauth_headers_for(@user, scopes: ["hangar", "hangar:write"]),
       body: {}
   end
+
+  test "PUT /vehicles/:vehicle_id/loadouts/:id/activate flies a system loadout as it is" do
+    loadout = create(:vehicle_loadout, :system, model: @vehicle.model)
+    sign_in @user
+
+    assert_no_difference -> { VehicleLoadout.count } do
+      assert_api_response :put, 200, path_params: {vehicle_id: @vehicle.id, id: loadout.id}, body: {} do
+        assert_equal [true, true], parsed_body.values_at("active", "system")
+      end
+    end
+    assert_equal loadout, @vehicle.reload.active_loadout
+  end
+
+  test "PUT /vehicles/:vehicle_id/loadouts/:id/activate returns 404 for a system loadout the game dropped" do
+    loadout = create(:vehicle_loadout, :system, model: @vehicle.model, sc_version: nil)
+    sign_in @user
+
+    assert_api_response :put, 404, path_params: {vehicle_id: @vehicle.id, id: loadout.id}, body: {}
+  end
 end

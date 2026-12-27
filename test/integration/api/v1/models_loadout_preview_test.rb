@@ -81,6 +81,19 @@ class Api::V1::ModelsLoadoutPreviewTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "GET /models/:slug/loadout-preview returns the textured hull and parts beside the plain ones" do
+    @model.holo_textured_hull.attach(io: File.open(Rails.root.join("test/fixtures/holo/plain.glb")), filename: "flight_textured_hull.glb")
+    @gimbal.holo_textured.attach(io: File.open(Rails.root.join("test/fixtures/holo/plain.glb")), filename: "holo_textured.glb")
+
+    assert_api_response :get, 200, path_params: {slug: @model.slug} do
+      assert_equal "flight_textured_hull.glb", parsed_body.dig("holoTexturedHull", "name")
+
+      items = parsed_body["items"].index_by { |item| item["scKey"] }
+      assert_match(/holo_textured\.glb/, items["mount_gimbal_s3"]["holoTexturedUrl"])
+      assert_not items["shld_godi_s01_securehyde_scitem"].key?("holoTexturedUrl")
+    end
+  end
+
   test "GET /models/:slug/loadout-preview returns a pose's own hull and ports" do
     @model.update!(
       landed_hardpoint_transforms: {"ports" => [{"name" => "hardpoint_gun_nose", "parent" => nil,
@@ -218,6 +231,7 @@ class Api::V1::ModelsLoadoutPreviewTest < ActionDispatch::IntegrationTest
     }]}.each do |sc_key, ports|
       part = create(:component, sc_key:, category: "module", component_type: "Module")
       part.holo_hull.attach(io: File.open(Rails.root.join("test/fixtures/holo/plain.glb")), filename: "holo_hull.glb")
+      part.holo_textured.attach(io: File.open(Rails.root.join("test/fixtures/holo/plain.glb")), filename: "holo_textured.glb")
       part.update!(
         hardpoint_transforms: {"ports" => ports, "cargo_grids" => [{"name" => "grid_#{sc_key}", "port" => nil, "parentPort" => nil,
                                                                     "position" => [-10.1, -0.5, 4.5], "rotation" => [0, 0, 0, 1], "size" => [5, 5, 20], "scu" => 256}]},
@@ -234,6 +248,7 @@ class Api::V1::ModelsLoadoutPreviewTest < ActionDispatch::IntegrationTest
       assert_equal %w[rsi_galaxy_module_base rsi_galaxy_module_cargo], hulls.keys.sort
       cargo_hull = hulls["rsi_galaxy_module_cargo"]
       assert_match(/holo_hull\.glb/, cargo_hull["holoHullUrl"])
+      assert_match(/holo_textured\.glb/, cargo_hull["holoTexturedUrl"])
       assert_equal "Cargo Tractor Turret", cargo_hull["ports"].first["defaultItemName"]
       assert_equal 256, cargo_hull["cargoGrids"].first["capacity"]
       assert_equal "door_close", cargo_hull["doors"].first["id"]

@@ -198,6 +198,7 @@
           "backupCodes": "Genera Codici Di Backup Autenticazione a Due Fattori"
         }
       },
+      "loadouts": "Equipaggiamenti",
       "compare": {
         "ships": "Confronta Navi",
         "components": "Confronta componenti",

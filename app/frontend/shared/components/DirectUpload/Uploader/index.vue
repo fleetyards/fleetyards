@@ -58,6 +58,8 @@ const { t } = useI18n();
 const { displayAlert } = useAppNotifications();
 
 const files = ref<FileUpload[]>([]);
+// Finished files stay in `files`, so each run tracks the ones it is sending.
+const batchKeys = ref<string[]>([]);
 const input = ref<HTMLInputElement | undefined>();
 const dropzone = ref<HTMLDivElement | undefined>();
 const isDragging = ref<boolean>(false);
@@ -196,23 +198,30 @@ const chooseFile = () => {
 
 const { uploadFile } = useDirectUpload();
 
+const batch = computed(() =>
+  files.value.filter((file) => batchKeys.value.includes(file.key)),
+);
+
 const overallProgress = computed(() => {
-  if (!files.value.length) {
+  if (!batch.value.length) {
     return 0;
   }
 
-  const total = files.value.reduce((acc, file) => acc + file.progress, 0);
-  return Math.round(total / files.value.length);
+  const total = batch.value.reduce((acc, file) => acc + file.progress, 0);
+  return Math.round(total / batch.value.length);
 });
 
 const upload = async () => {
-  emit("upload:start", files.value);
+  const pending = files.value.filter((file) => file.status === "pending");
+  batchKeys.value = pending.map((file) => file.key);
 
-  if (!files.value.length) {
+  emit("upload:start", pending);
+
+  if (!pending.length) {
     return;
   }
 
-  if (files.value?.length > 1 && !props.multiple) {
+  if (pending.length > 1 && !props.multiple) {
     displayAlert({
       text: t("errors.upload.oneFile"),
     });
@@ -222,12 +231,13 @@ const upload = async () => {
   const failed: FileUpload[] = [];
 
   await Promise.all(
-    files.value.map(async (file) => {
+    pending.map(async (file) => {
+      file.status = "uploading";
+
       try {
         const blob = await uploadFile(file.file, {
           progressHandler: (progress_1) => {
             file.progress = progress_1;
-            file.status = "uploading";
             emit("upload:progress", overallProgress.value);
           },
         });
@@ -265,7 +275,7 @@ const upload = async () => {
       return;
     }
 
-    emit("upload:done", files.value);
+    emit("upload:done", batch.value);
   });
 };
 

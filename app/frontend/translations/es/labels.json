@@ -2,6 +2,8 @@
   "es": {
     "labels": {
       "shipDetail": {
+        "shownWithLoadout": "Se muestra con este equipamiento",
+        "shownWithModules": "Se muestra con los módulos elegidos",
         "services": "Servicios",
         "inventory": "Inventario",
         "blueprint": "Plano",
@@ -22,6 +24,7 @@
           "sync": "Tus vuelos en tu hangar",
           "squads": "Tu escuadra, en directo",
           "vitals": "HUD de constantes vitales",
+          "dashboard": "Un panel de control para tu segunda pantalla",
           "search": "Buscar y comparar"
         },
         "notes": {
@@ -386,6 +389,7 @@
             "items": "Objetos",
             "models": "Naves",
             "model_modules": "Módulos de nave",
+            "system_loadouts": "Configuraciones del sistema",
             "commodities": "Mercancías",
             "equipment": "Equipamiento",
             "blueprints": "Planos",
@@ -787,6 +791,8 @@
       "selectFleet": "Seleccionar una flota",
       "findFleet": "Escriba para buscar una flota",
       "compare": {
+        "stockLoadout": "Equipamiento de serie",
+        "loadoutOf": "%{ship}: %{loadout}",
         "removeModel": "Eliminar nave",
         "addModel": {
           "nullablePrompt": "Agregar una nave"
@@ -1489,10 +1495,20 @@
       },
       "source": "Fuente",
       "loadout": {
+        "by": "de",
+        "listed": "Mostrar en la página de equipamientos",
+        "listedHint": "Cualquiera puede encontrarlo allí, con tu nombre",
+        "listedShort": "En la lista",
+        "listedIntro": "Equipamientos que comparten los jugadores. Abre uno para verlo o guarda una copia como tuya.",
+        "burstDps": "DPS en ráfaga",
+        "lastChanged": "Último cambio",
+        "rewardOf": "Recompensa del contrato",
         "marker": "Equipamiento «%{name}»",
         "fleetyards": "Configuración de Fleetyards",
         "namePlaceholder": "Nombre de la configuración...",
         "urlPlaceholder": "Pega la URL de una configuración de erkul.games o spviewer.eu...",
+        "system": "Incluidos en el juego",
+        "deactivateHint": "Haz clic para volver a las piezas de serie",
         "activateHint": "Haz clic para convertirlo en el loadout activo",
         "activeHint": "Este es el loadout activo",
         "kinds": {
@@ -1664,6 +1680,9 @@
         "holoHull": "Holo del casco",
         "extendedHoloHull": "Holo del casco extendido",
         "landedHoloHull": "Holo del casco aterrizado",
+        "holoTexturedHull": "Holo texturizado del casco",
+        "extendedHoloTexturedHull": "Holo texturizado del casco extendido",
+        "landedHoloTexturedHull": "Holo texturizado del casco aterrizado",
         "holoUsdz": "Holo AR (USDZ)",
         "extendedHoloUsdz": "Holo AR extendido (USDZ)",
         "landedHoloUsdz": "Holo AR aterrizado (USDZ)",
@@ -2051,6 +2070,9 @@
         "size": "Tamaño"
       },
       "hull": {
+        "breaksOff": "Se desprende al ser destruida",
+        "breaksOffAt": "Se desprende con un %{percent} % de daño",
+        "breaksOffNote": "Estas piezas se desprenden de la nave cuando han recibido suficiente daño.",
         "category": {
           "vital": "Vitales",
           "secondary": "Secundarias",
@@ -2058,11 +2080,17 @@
           "subpart": "Subpiezas",
           "cosmetic": "Cosméticas"
         },
+        "componentDamage": "Daño a componentes",
+        "componentPenetration": "Penetración en componentes",
         "composition": "Composición del casco",
         "door": "Puerta",
         "doors": "Puertas",
         "doorsNote": "Las puertas interiores rompibles son un apartado aparte: tienen su propia salud y no forman parte de los HP del casco.",
         "doorsSub": "%{count} rompibles",
+        "fuseDamage": "Daño a fusibles",
+        "fusePenetration": "Penetración en fusibles",
+        "fuseSlots": "Ranuras de fusibles",
+        "fuseSlotsValue": "%{slots} (relés: %{relays})",
         "hullHp": "HP del casco",
         "hullHpSub": "total de todas las piezas",
         "integrity": "Integridad del casco",
@@ -2071,9 +2099,18 @@
         "partsNote": "Las piezas se ordenan por salud; las piezas cosméticas (puertas, escaleras, aletas) no tienen salud propia. Los archivos del juego no exponen vínculos padre/hijo, así que esto es una lista plana y no un árbol estructural.",
         "partsSub": "en %{count} categorías",
         "partsTree": "Piezas · damageMax",
+        "penetratingShots": "Disparos penetrantes",
         "showParts": "Mostrar piezas del casco",
         "title": "Casco",
         "totalHp": "HP total del casco"
+      },
+      "insurance": {
+        "claimTime": "Tiempo de espera",
+        "expediteFee": "Tarifa exprés",
+        "expeditedTime": "Acelerado",
+        "time": "%{minutes}:%{seconds} min",
+        "timeWithHours": "%{hours} h %{minutes} min",
+        "title": "Seguro"
       },
       "manufacturer": {
         "shortName": "Nombre corto",
@@ -2950,6 +2987,10 @@
         }
       },
       "filters": {
+        "loadouts": {
+          "name": "Nombre",
+          "ship": "Nave"
+        },
         "locations": {
           "name": "Buscar ubicaciones",
           "system": "Sistema",
@@ -5041,7 +5082,9 @@
         "deletesOn": "Se elimina"
       },
       "unlistedModel": {
-        "linkHint": "¿Qué nave del catálogo es %{identifier}? La sugerencia viene del export y puede estar equivocada."
+        "linkHint": "¿Qué nave del catálogo es %{identifier}? La sugerencia viene del export y puede estar equivocada.",
+        "loadoutHint": "¿De qué nave es %{identifier} un equipamiento y cómo se llama? Aparecerá en la nave cuando sus piezas se carguen de los archivos del juego en vivo.",
+        "loadoutName": "Nombre del equipamiento"
       },
       "slug": "Slug",
       "inventories": {
@@ -5487,6 +5530,10 @@
         "comingSoon": "Próximamente",
         "ownedModules": "Tus módulos",
         "nothingFitted": "Nada equipado",
+        "gameOnly": {
+          "title": "Solo el juego puede montar esto",
+          "kept": "Tu copia conserva ahí las piezas de serie de la nave."
+        },
         "refused": {
           "title": "Ya no encaja desde una actualización del juego",
           "removedOnSave": "Al guardar se quitan del loadout.",
@@ -5522,7 +5569,12 @@
           "left": "Ranura de módulo izquierda",
           "right": "Ranura de módulo derecha"
         },
+        "paint": {
+          "own": "Pintura propia de la nave",
+          "hint": "La nave lleva esta pintura mientras usa la configuración. Después recupera la suya."
+        },
         "unavailable": {
+          "paints": "No hay pinturas para esta nave",
           "modules": "Esta nave no admite módulos",
           "upgrades": "No hay complementos para esta nave"
         },
@@ -5532,6 +5584,7 @@
         "emptySocket": "Vacío",
         "search": "Buscar",
         "owned": "En propiedad",
+        "rsiHangar": "Hangar de RSI",
         "stock": "De serie",
         "manufacturer": "Fabricante",
         "sortName": "Nombre",

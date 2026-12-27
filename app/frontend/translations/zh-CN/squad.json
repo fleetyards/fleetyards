@@ -92,7 +92,8 @@
         "ship": "舰船",
         "onFoot": "步行",
         "underFire": "遭受攻击",
-        "location": "位置"
+        "location": "位置",
+        "quantumTravel": "量子航行"
       },
       "messages": {
         "createFailed": "无法创建小队。",

@@ -13,6 +13,12 @@ class GameMissionReward < ApplicationRecord
   # catalogue carries one.
   belongs_to :catalogue_item, polymorphic: true, optional: true
 
+  # A ship award that is a fitting of a ship the catalogue has, and is kept as
+  # that ship's loadout.
+  belongs_to :system_loadout, -> { offered.joins(:model).merge(::Model.visible.active) },
+    class_name: "VehicleLoadout", foreign_key: :entity_class, primary_key: :sc_ref,
+    optional: true, inverse_of: false
+
   CATALOGUE_ITEM_TYPES = %w[Component Equipment Commodity].freeze
 
   # Reputation and items are most of it; a badge is a cosmetic the game tracks;

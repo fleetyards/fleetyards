@@ -93,6 +93,14 @@ const resetSelected = () => {
   internalSelected.value = [];
 };
 
+// Selection survives `items` changing so it can span pages, which leaves the
+// owner of the records to say when one is gone for good.
+const deselect = (id: string) => {
+  internalSelected.value = internalSelected.value.filter(
+    (selectedId) => selectedId !== id,
+  );
+};
+
 const startEdit = (item: T) => {
   editingId.value = item.id;
   emit("start-edit", item);
@@ -191,6 +199,7 @@ defineExpose({
   finishEdit,
   finishCreate,
   resetSelected,
+  deselect,
 });
 </script>
 

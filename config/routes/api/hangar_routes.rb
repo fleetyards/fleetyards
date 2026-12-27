@@ -84,6 +84,7 @@ resource :hangar, only: %i[show destroy] do
 
   get "inventory-items", to: "hangar_all_inventory_items#index"
   get "inventory-stock", to: "hangar_all_inventory_stock#index"
+  get "owned-components", to: "hangar_owned_components#index"
 
   resources :hangar_inventories, path: "inventories", param: :slug, only: %i[index show create update destroy] do
     resources :hangar_inventory_items, path: "items", only: %i[index create update destroy] do
@@ -123,6 +124,13 @@ namespace :public do
   end
 
   resources :wishlists, param: :username, only: %i[show]
+
+  resources :loadouts, only: %i[index show] do
+    member do
+      get :slots
+      get :problems
+    end
+  end
 
   resources :fleetchart_layouts, path: "fleetchart-layouts", param: :token, only: %i[show]
 

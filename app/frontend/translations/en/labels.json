@@ -2,6 +2,8 @@
   "en": {
     "labels": {
       "shipDetail": {
+        "shownWithLoadout": "Shown with this loadout",
+        "shownWithModules": "Shown with the modules you picked",
         "services": "Services",
         "inventory": "Inventory",
         "blueprint": "Blueprint",
@@ -22,6 +24,7 @@
           "sync": "Your flights in your hangar",
           "squads": "Your squad, live",
           "vitals": "Vitals HUD",
+          "dashboard": "A dashboard for your second screen",
           "search": "Search and compare"
         },
         "notes": {
@@ -386,6 +389,7 @@
             "items": "Items",
             "models": "Ships",
             "model_modules": "Ship modules",
+            "system_loadouts": "System loadouts",
             "commodities": "Commodities",
             "equipment": "Equipment",
             "blueprints": "Blueprints",
@@ -787,6 +791,8 @@
       "selectFleet": "Select a Fleet",
       "findFleet": "Type to find a Fleet",
       "compare": {
+        "stockLoadout": "Stock loadout",
+        "loadoutOf": "%{ship}: %{loadout}",
         "removeModel": "Remove Ship",
         "addModel": {
           "nullablePrompt": "Add a Ship"
@@ -1489,10 +1495,20 @@
       },
       "source": "Source",
       "loadout": {
+        "by": "by",
+        "listed": "List on the loadouts page",
+        "listedHint": "Anyone can find it there, with your name on it",
+        "listedShort": "Listed",
+        "listedIntro": "Loadouts players share. Open one to look at it, or save a copy as your own.",
+        "burstDps": "Burst DPS",
+        "lastChanged": "Last changed",
+        "rewardOf": "Reward from the contract",
         "marker": "Loadout \"%{name}\"",
         "fleetyards": "Fleetyards loadout",
         "namePlaceholder": "Loadout name...",
         "urlPlaceholder": "Paste erkul.games or spviewer.eu loadout URL...",
+        "system": "Provided by the game",
+        "deactivateHint": "Click to go back to the stock parts",
         "activateHint": "Click to make this the active loadout",
         "activeHint": "This is the active loadout",
         "kinds": {
@@ -1664,6 +1680,9 @@
         "holoHull": "Hull Holo",
         "extendedHoloHull": "Extended Hull Holo",
         "landedHoloHull": "Landed Hull Holo",
+        "holoTexturedHull": "Textured Hull Holo",
+        "extendedHoloTexturedHull": "Extended Textured Hull Holo",
+        "landedHoloTexturedHull": "Landed Textured Hull Holo",
         "holoUsdz": "AR Holo (USDZ)",
         "extendedHoloUsdz": "Extended AR Holo (USDZ)",
         "landedHoloUsdz": "Landed AR Holo (USDZ)",
@@ -2051,6 +2070,9 @@
         "size": "Size"
       },
       "hull": {
+        "breaksOff": "Breaks off once destroyed",
+        "breaksOffAt": "Breaks off at %{percent}% damage",
+        "breaksOffNote": "These parts break off the ship once they have taken enough damage.",
         "category": {
           "vital": "Vital",
           "secondary": "Secondary",
@@ -2058,11 +2080,17 @@
           "subpart": "Subparts",
           "cosmetic": "Cosmetic"
         },
+        "componentDamage": "Damage to components",
+        "componentPenetration": "Penetration to components",
         "composition": "Hull Composition",
         "door": "Door",
         "doors": "Doors",
         "doorsNote": "Breakable interior doors are a separate area — they carry their own health and are not part of hull HP.",
         "doorsSub": "%{count} breakable",
+        "fuseDamage": "Damage to fuses",
+        "fusePenetration": "Penetration to fuses",
+        "fuseSlots": "Fuse slots",
+        "fuseSlotsValue": "%{slots} (relays: %{relays})",
         "hullHp": "Hull HP",
         "hullHpSub": "total across all parts",
         "integrity": "Hull Integrity",
@@ -2071,9 +2099,18 @@
         "partsNote": "Parts are ranked by health; cosmetic parts (doors, ladders, flaps) carry no health of their own. The game files expose no parent/child links, so this is a flat list rather than a structural tree.",
         "partsSub": "across %{count} categories",
         "partsTree": "Parts · damageMax",
+        "penetratingShots": "Penetrating shots",
         "showParts": "Show hull parts",
         "title": "Hull",
         "totalHp": "Total Hull HP"
+      },
+      "insurance": {
+        "claimTime": "Claim time",
+        "expediteFee": "Expedite fee",
+        "expeditedTime": "Expedited",
+        "time": "%{minutes}:%{seconds} min",
+        "timeWithHours": "%{hours} h %{minutes} min",
+        "title": "Insurance"
       },
       "manufacturer": {
         "shortName": "Short name",
@@ -2950,6 +2987,10 @@
         }
       },
       "filters": {
+        "loadouts": {
+          "name": "Name",
+          "ship": "Ship"
+        },
         "locations": {
           "name": "Search locations",
           "system": "System",
@@ -5055,7 +5096,9 @@
         "deletesOn": "Deleted"
       },
       "unlistedModel": {
-        "linkHint": "Which ship in the catalogue is %{identifier}? The suggestion comes from the export and may be wrong."
+        "linkHint": "Which ship in the catalogue is %{identifier}? The suggestion comes from the export and may be wrong.",
+        "loadoutHint": "Which ship is %{identifier} a loadout of, and what is it called there? It appears on the ship once its parts are loaded from the live game files.",
+        "loadoutName": "Name of the loadout"
       },
       "slug": "Slug",
       "inventories": {
@@ -5501,6 +5544,10 @@
         "comingSoon": "Coming soon",
         "ownedModules": "Modules you own",
         "nothingFitted": "Nothing fitted",
+        "gameOnly": {
+          "title": "Only the game can fit these",
+          "kept": "Your copy keeps the ship's own parts there."
+        },
         "refused": {
           "title": "No longer fits since a game update",
           "removedOnSave": "Saving takes these out of the loadout.",
@@ -5536,7 +5583,12 @@
           "left": "Left module slot",
           "right": "Right module slot"
         },
+        "paint": {
+          "own": "Ship's own paint",
+          "hint": "The ship wears this paint while it flies the loadout. Its own paint comes back afterwards."
+        },
         "unavailable": {
+          "paints": "There are no paints for this ship",
           "modules": "This ship takes no modules",
           "upgrades": "There are no add-ons for this ship"
         },
@@ -5546,6 +5598,7 @@
         "emptySocket": "Empty",
         "search": "Search",
         "owned": "Owned",
+        "rsiHangar": "RSI hangar",
         "stock": "Stock",
         "manufacturer": "Manufacturer",
         "sortName": "Name",

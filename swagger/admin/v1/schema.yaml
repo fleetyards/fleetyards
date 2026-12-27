@@ -9794,6 +9794,57 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+  "/unlisted-models/{id}/mark-as-loadout":
+    parameters:
+    - name: id
+      in: path
+      description: Unlisted model id
+      schema:
+        type: string
+        format: uuid
+      required: true
+    post:
+      summary: Keep as a loadout of a model
+      tags:
+      - ScDataUnlistedModels
+      operationId: scDataUnlistedModelMarkAsLoadout
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ScDataUnlistedModelLoadoutInput"
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ScDataUnlistedModel"
+        '400':
+          description: bad request
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
   "/unlisted-models/{id}/mark-as-paint":
     parameters:
     - name: id
@@ -11722,6 +11773,12 @@ components:
         extendedHoloHull:
           "$ref": "#/components/schemas/MediaFile"
         landedHoloHull:
+          "$ref": "#/components/schemas/MediaFile"
+        holoTexturedHull:
+          "$ref": "#/components/schemas/MediaFile"
+        extendedHoloTexturedHull:
+          "$ref": "#/components/schemas/MediaFile"
+        landedHoloTexturedHull:
           "$ref": "#/components/schemas/MediaFile"
         rsiStoreImage:
           "$ref": "#/components/schemas/MediaFile"
@@ -13666,6 +13723,7 @@ components:
           - "$ref": "#/components/schemas/ComponentEmp"
           - "$ref": "#/components/schemas/ComponentQuantumEnforcement"
           - "$ref": "#/components/schemas/ComponentLifeSupport"
+          - "$ref": "#/components/schemas/ComponentRelay"
         durability:
           "$ref": "#/components/schemas/ComponentDurability"
         temperature:
@@ -14678,6 +14736,29 @@ components:
       - sensitivityAddition
       - contactGroups
       title: ComponentRadarContactSensitivity
+    ComponentRelay:
+      type: object
+      properties:
+        fuses:
+          "$ref": "#/components/schemas/ComponentRelayFuses"
+      additionalProperties: false
+      required:
+      - fuses
+      title: ComponentRelay
+    ComponentRelayFuses:
+      type: object
+      properties:
+        slots:
+          type: integer
+          description: How many fuses the relay holds
+        health:
+          type: number
+          description: The health of the fuse it comes with, absent when it comes
+            empty
+      additionalProperties: false
+      required:
+      - slots
+      title: ComponentRelayFuses
     ComponentSalvageCarrier:
       type: object
       properties:
@@ -16044,6 +16125,11 @@ components:
           type: string
         slug:
           type: string
+        scRef:
+          type:
+          - string
+          - 'null'
+          description: The game's own GUID for the item
         description:
           type:
           - string
@@ -16117,8 +16203,8 @@ components:
           - 'null'
           description: The most damage per second across the weapon's fire modes
         stats:
-          description: What the gear does, from the game files; on the detail payload
-            only, and absent for gear the files give nothing for
+          description: What the gear does, from the game files; absent for gear the
+            files give nothing for
           anyOf:
           - "$ref": "#/components/schemas/EquipmentStats"
           - type: 'null'
@@ -16227,10 +16313,6 @@ components:
           - number
           - 'null'
         scKey:
-          type:
-          - string
-          - 'null'
-        scRef:
           type:
           - string
           - 'null'
@@ -18725,6 +18807,25 @@ components:
       - id
       - slug
       title: GameMissionLink
+    GameMissionLoadout:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        modelName:
+          type: string
+        modelSlug:
+          type: string
+      additionalProperties: false
+      required:
+      - id
+      - name
+      - modelName
+      - modelSlug
+      title: GameMissionLoadout
     GameMissionLocation:
       type: object
       properties:
@@ -18982,6 +19083,10 @@ components:
         catalogueItem:
           anyOf:
           - "$ref": "#/components/schemas/GameMissionCatalogueItem"
+          - type: 'null'
+        systemLoadout:
+          anyOf:
+          - "$ref": "#/components/schemas/GameMissionLoadout"
           - type: 'null'
         badge:
           type:
@@ -19663,6 +19768,7 @@ components:
       - items
       - models
       - model_modules
+      - system_loadouts
       - commodities
       - equipment
       - blueprints
@@ -19681,6 +19787,7 @@ components:
       - ITEMS
       - MODELS
       - MODEL_MODULES
+      - SYSTEM_LOADOUTS
       - COMMODITIES
       - EQUIPMENT
       - BLUEPRINTS
@@ -20848,6 +20955,37 @@ components:
       - size
       - url
       title: MediaFile
+    MedicalBedTier:
+      type: object
+      properties:
+        tier:
+          type:
+          - integer
+          - 'null'
+        name:
+          type: string
+        beds:
+          type: integer
+      additionalProperties: false
+      required:
+      - tier
+      - name
+      - beds
+      title: MedicalBedTier
+    MedicalBeds:
+      type: object
+      properties:
+        tiers:
+          type: array
+          items:
+            "$ref": "#/components/schemas/MedicalBedTier"
+        respawnBeds:
+          type: integer
+      additionalProperties: false
+      required:
+      - tiers
+      - respawnBeds
+      title: MedicalBeds
     MessageResponse:
       type: object
       properties:
@@ -21654,6 +21792,10 @@ components:
           type: string
         health:
           type: number
+        detachRatio:
+          type: number
+          description: The share of its health in damage at which the part detaches,
+            as the game files state it. Absent for a part they give none.
         category:
           "$ref": "#/components/schemas/ModelHullPartCategoryEnum"
       required:
@@ -21677,6 +21819,25 @@ components:
       - SUBPART
       - COSMETIC
       title: ModelHullPartCategoryEnum
+    ModelInsurance:
+      type: object
+      description: What an insurance claim on the ship takes
+      properties:
+        claimMinutes:
+          type: number
+          description: Minutes until a claimed ship is delivered
+        expeditedClaimMinutes:
+          type: number
+          description: Minutes left to wait when the claim is expedited
+        expediteFee:
+          type: number
+          description: What expediting costs, in aUEC
+      additionalProperties: false
+      required:
+      - claimMinutes
+      - expeditedClaimMinutes
+      - expediteFee
+      title: ModelInsurance
     ModelLinkInput:
       type: object
       properties:
@@ -21814,6 +21975,12 @@ components:
           - 'null'
         beds:
           type: integer
+        medicalBeds:
+          "$ref": "#/components/schemas/MedicalBeds"
+        moduleMedicalBeds:
+          type: array
+          items:
+            "$ref": "#/components/schemas/MedicalBedTier"
         fleetchartOffsetLength:
           type: number
         fleetchartOffsetBeam:
@@ -21876,6 +22043,10 @@ components:
           type: array
           items:
             "$ref": "#/components/schemas/ModelHullDoor"
+        insurance:
+          "$ref": "#/components/schemas/ModelInsurance"
+        penetrationMultipliers:
+          "$ref": "#/components/schemas/ModelPenetrationMultipliers"
         quantumFuelTankSize:
           type: number
         weaponPoolSize:
@@ -21942,6 +22113,10 @@ components:
           - 'null'
           description: The module's holo, with its origin on the slot it fits. Present
             when fetched via a model's modules endpoint.
+        holoTexturedUrl:
+          type: string
+          description: The same holo with the module's own textures. Present when
+            fetched via a model's modules endpoint.
         angledView:
           description: The render of the module's part in the game files, where it
             has one. Present when fetched via a model's modules endpoint.
@@ -22054,41 +22229,13 @@ components:
             them
       additionalProperties: false
       title: ModelModuleInput
-    ModelModuleMedicalBeds:
-      type: object
-      properties:
-        tiers:
-          type: array
-          items:
-            type: object
-            properties:
-              tier:
-                type:
-                - integer
-                - 'null'
-              name:
-                type: string
-              beds:
-                type: integer
-            additionalProperties: false
-            required:
-            - tier
-            - name
-            - beds
-        respawnBeds:
-          type: integer
-      additionalProperties: false
-      required:
-      - tiers
-      - respawnBeds
-      title: ModelModuleMedicalBeds
     ModelModuleMetrics:
       type: object
       properties:
         cargo:
           type: number
         medicalBeds:
-          "$ref": "#/components/schemas/ModelModuleMedicalBeds"
+          "$ref": "#/components/schemas/MedicalBeds"
       additionalProperties: false
       title: ModelModuleMetrics
     ModelModulePackage:
@@ -22862,6 +23009,20 @@ components:
       - meta
       - items
       title: ModelPaints
+    ModelPenetrationMultipliers:
+      type: object
+      description: The ship's multipliers on the damage a penetrating shot does to
+        its fuses and components
+      properties:
+        fuse:
+          type: number
+        component:
+          type: number
+      additionalProperties: false
+      required:
+      - fuse
+      - component
+      title: ModelPenetrationMultipliers
     ModelPosition:
       type: object
       properties:
@@ -23755,6 +23916,18 @@ components:
           - string
           - 'null'
         landedHoloHull:
+          type:
+          - string
+          - 'null'
+        holoTexturedHull:
+          type:
+          - string
+          - 'null'
+        extendedHoloTexturedHull:
+          type:
+          - string
+          - 'null'
+        landedHoloTexturedHull:
           type:
           - string
           - 'null'
@@ -24799,6 +24972,10 @@ components:
           - string
           - 'null'
           format: date-time
+        loadoutName:
+          type:
+          - string
+          - 'null'
         firstSeenVersion:
           type: string
         lastSeenVersion:
@@ -24868,6 +25045,19 @@ components:
       required:
       - modelId
       title: ScDataUnlistedModelLinkInput
+    ScDataUnlistedModelLoadoutInput:
+      type: object
+      properties:
+        modelId:
+          type: string
+          format: uuid
+        name:
+          type: string
+      additionalProperties: false
+      required:
+      - modelId
+      - name
+      title: ScDataUnlistedModelLoadoutInput
     ScDataUnlistedModelQuery:
       type: object
       properties:
@@ -25522,6 +25712,7 @@ components:
       - ignored
       - model
       - paint
+      - loadout
       -
       title: UnlistedModelDecisionEnum
     User:
@@ -26429,7 +26620,8 @@ components:
             game:write: Write game sessions and ship locations
             game:wallet: Read aUEC balance from the game
             game:contract: Read tracked contract from the game
-            game:live: Share your live in-game status with squads you join
+            game:live: Share your live in-game status with squads you join and with
+              the squads of fleet events you are confirmed for
             openid: Authenticate your account
     OpenId:
       type: openIdConnect

@@ -17644,6 +17644,35 @@ paths:
                 "$ref": "#/components/schemas/StandardError"
     parameters:
     - "$ref": "#/components/parameters/ScDataSourceParameter"
+  "/hangar/owned-components":
+    get:
+      summary: Hangar Owned Components
+      tags:
+      - Hangar
+      operationId: hangarOwnedComponents
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - hangar
+        - hangar:read
+      - OpenId:
+        - hangar
+        - hangar:read
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/OwnedComponentsList"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+    parameters:
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
   "/hangar/paints":
     get:
       summary: The paints you own
@@ -22242,6 +22271,109 @@ paths:
           description: successful
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
+  "/models/{slug}/system-loadouts":
+    parameters:
+    - name: slug
+      in: path
+      schema:
+        type: string
+      description: Model slug
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    get:
+      summary: Model System Loadouts
+      tags:
+      - Models
+      operationId: modelSystemLoadouts
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/VehicleLoadoutsList"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+  "/models/{slug}/system-loadouts/{id}/problems":
+    parameters:
+    - name: slug
+      in: path
+      schema:
+        type: string
+      description: Model slug
+      required: true
+    - name: id
+      in: path
+      description: Loadout id
+      schema:
+        type: string
+        format: uuid
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    get:
+      summary: Model System Loadout Problems
+      tags:
+      - Models
+      operationId: modelSystemLoadoutProblems
+      description: The parts a player's own copy could not keep, as only the game
+        fits them
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/LoadoutItemProblemList"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+  "/models/{slug}/system-loadouts/{id}/slots":
+    parameters:
+    - name: slug
+      in: path
+      schema:
+        type: string
+      description: Model slug
+      required: true
+    - name: id
+      in: path
+      description: Loadout id
+      schema:
+        type: string
+        format: uuid
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    get:
+      summary: Model System Loadout Slots
+      tags:
+      - Models
+      operationId: modelSystemLoadoutSlots
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/LoadoutSlotList"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
   "/models/{slug}/upgrades":
     parameters:
     - name: slug
@@ -25630,6 +25762,128 @@ paths:
                 "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
+  "/public/loadouts":
+    get:
+      summary: Public Loadouts
+      tags:
+      - PublicLoadouts
+      operationId: publicLoadouts
+      parameters:
+      - "$ref": "#/components/parameters/PageParameter"
+      - name: perPage
+        in: query
+        schema:
+          type: string
+          default: 24
+        required: false
+      - name: q
+        in: query
+        schema:
+          "$ref": "#/components/schemas/ListedLoadoutQuery"
+        style: deepObject
+        explode: true
+        required: false
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ListedLoadouts"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+    parameters:
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+  "/public/loadouts/{id}":
+    parameters:
+    - name: id
+      in: path
+      schema:
+        type: string
+        format: uuid
+      description: Loadout id
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    get:
+      summary: Public Loadout
+      tags:
+      - PublicLoadouts
+      operationId: publicLoadout
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ListedLoadout"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+  "/public/loadouts/{id}/problems":
+    parameters:
+    - name: id
+      in: path
+      schema:
+        type: string
+        format: uuid
+      description: Loadout id
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    get:
+      summary: Public Loadout Problems
+      tags:
+      - PublicLoadouts
+      operationId: publicLoadoutProblems
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/LoadoutItemProblemList"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+  "/public/loadouts/{id}/slots":
+    parameters:
+    - name: id
+      in: path
+      schema:
+        type: string
+        format: uuid
+      description: Loadout id
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    get:
+      summary: Public Loadout Slots
+      tags:
+      - PublicLoadouts
+      operationId: publicLoadoutSlots
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/LoadoutSlotList"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
   "/public/users/{username}":
     parameters:
     - name: username
@@ -26805,6 +27059,75 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+    parameters:
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+  "/squads/events":
+    get:
+      summary: Events the user is confirmed for that are running or about to start
+      tags:
+      - Squads
+      operationId: squadEvents
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - game:live
+      - OpenId:
+        - game:live
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SquadEventsList"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: insufficient scope
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+    parameters:
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+  "/squads/events/{id}/members":
+    post:
+      summary: Join the squad of an event
+      tags:
+      - Squads
+      operationId: joinSquadEvent
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: string
+          format: uuid
+        required: true
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - game:live
+      - OpenId:
+        - game:live
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Squad"
+        '404':
+          description: not open, or the user is not confirmed for it
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
     parameters:
     - "$ref": "#/components/parameters/ScDataSourceParameter"
   "/squads/{code}":
@@ -29247,6 +29570,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
         '404':
           description: not found
           content:
@@ -29321,6 +29650,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
         '404':
           description: not found
           content:
@@ -29350,6 +29685,40 @@ paths:
       tags:
       - VehicleLoadouts
       operationId: activateVehicleLoadout
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - hangar
+        - hangar:write
+      - OpenId:
+        - hangar
+        - hangar:write
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/VehicleLoadout"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '404':
+          description: not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+    delete:
+      summary: Deactivate Vehicle Loadout
+      tags:
+      - VehicleLoadouts
+      operationId: deactivateVehicleLoadout
       security:
       - SessionCookie: []
       - Oauth2:
@@ -32137,6 +32506,7 @@ components:
           - "$ref": "#/components/schemas/ComponentEmp"
           - "$ref": "#/components/schemas/ComponentQuantumEnforcement"
           - "$ref": "#/components/schemas/ComponentLifeSupport"
+          - "$ref": "#/components/schemas/ComponentRelay"
         durability:
           "$ref": "#/components/schemas/ComponentDurability"
         temperature:
@@ -33211,6 +33581,29 @@ components:
       - sensitivityAddition
       - contactGroups
       title: ComponentRadarContactSensitivity
+    ComponentRelay:
+      type: object
+      properties:
+        fuses:
+          "$ref": "#/components/schemas/ComponentRelayFuses"
+      additionalProperties: false
+      required:
+      - fuses
+      title: ComponentRelay
+    ComponentRelayFuses:
+      type: object
+      properties:
+        slots:
+          type: integer
+          description: How many fuses the relay holds
+        health:
+          type: number
+          description: The health of the fuse it comes with, absent when it comes
+            empty
+      additionalProperties: false
+      required:
+      - slots
+      title: ComponentRelayFuses
     ComponentSalvageCarrier:
       type: object
       properties:
@@ -34196,6 +34589,11 @@ components:
           type: string
         slug:
           type: string
+        scRef:
+          type:
+          - string
+          - 'null'
+          description: The game's own GUID for the item
         description:
           type:
           - string
@@ -34269,8 +34667,8 @@ components:
           - 'null'
           description: The most damage per second across the weapon's fire modes
         stats:
-          description: What the gear does, from the game files; on the detail payload
-            only, and absent for gear the files give nothing for
+          description: What the gear does, from the game files; absent for gear the
+            files give nothing for
           anyOf:
           - "$ref": "#/components/schemas/EquipmentStats"
           - type: 'null'
@@ -44254,6 +44652,25 @@ components:
       - id
       - slug
       title: GameMissionLink
+    GameMissionLoadout:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        modelName:
+          type: string
+        modelSlug:
+          type: string
+      additionalProperties: false
+      required:
+      - id
+      - name
+      - modelName
+      - modelSlug
+      title: GameMissionLoadout
     GameMissionLocation:
       type: object
       properties:
@@ -44526,6 +44943,10 @@ components:
         catalogueItem:
           anyOf:
           - "$ref": "#/components/schemas/GameMissionCatalogueItem"
+          - type: 'null'
+        systemLoadout:
+          anyOf:
+          - "$ref": "#/components/schemas/GameMissionLoadout"
           - type: 'null'
         badge:
           type:
@@ -50157,6 +50578,161 @@ components:
       - username
       additionalProperties: false
       title: LineupShipVehicle
+    ListedLoadout:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        modelId:
+          type: string
+          format: uuid
+        active:
+          type: boolean
+          description: Whether the ship it was read through flies it; read on its
+            own, whether any of the owner's ships does
+        public:
+          type: boolean
+        listed:
+          type: boolean
+          description: Listed on the public loadouts page, with the owner's name
+        kind:
+          "$ref": "#/components/schemas/VehicleLoadoutKindEnum"
+        system:
+          type: boolean
+          description: A fitting the game ships on the model. Nobody owns it, and
+            nobody can change it
+        url:
+          type: string
+        urlSource:
+          type: string
+        paint:
+          "$ref": "#/components/schemas/LoadoutPaint"
+        items:
+          type: array
+          items:
+            "$ref": "#/components/schemas/VehicleLoadoutItem"
+        powerPresets:
+          type: array
+          items:
+            "$ref": "#/components/schemas/PowerPreset"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        burstDps:
+          type:
+          - number
+          - 'null'
+          description: Null until it has been worked out
+        model:
+          "$ref": "#/components/schemas/ListedLoadoutModel"
+        owner:
+          "$ref": "#/components/schemas/ListedLoadoutOwner"
+      additionalProperties: false
+      required:
+      - id
+      - modelId
+      - active
+      - public
+      - listed
+      - kind
+      - system
+      - items
+      - powerPresets
+      - createdAt
+      - updatedAt
+      - burstDps
+      - model
+      - owner
+      title: ListedLoadout
+    ListedLoadoutModel:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        slug:
+          type: string
+        manufacturerName:
+          type:
+          - string
+          - 'null'
+        storeImage:
+          "$ref": "#/components/schemas/MediaFile"
+      additionalProperties: false
+      required:
+      - id
+      - name
+      - slug
+      - manufacturerName
+      title: ListedLoadoutModel
+    ListedLoadoutOwner:
+      type: object
+      properties:
+        username:
+          type: string
+        publicHangar:
+          type: boolean
+          description: Whether the owner's hangar can be opened
+      additionalProperties: false
+      required:
+      - username
+      - publicHangar
+      title: ListedLoadoutOwner
+    ListedLoadoutQuery:
+      type: object
+      properties:
+        nameCont:
+          type: string
+        modelSlugEq:
+          type: string
+        s:
+          "$ref": "#/components/schemas/ListedLoadoutSortingEnum"
+        sorts:
+          type: array
+          items:
+            "$ref": "#/components/schemas/ListedLoadoutSortingEnum"
+      additionalProperties: false
+      example: {}
+      title: ListedLoadoutQuery
+    ListedLoadoutSortingEnum:
+      type: string
+      enum:
+      - name asc
+      - name desc
+      - modelName asc
+      - modelName desc
+      - updatedAt asc
+      - updatedAt desc
+      x-enumNames:
+      - NAME_ASC
+      - NAME_DESC
+      - MODEL_NAME_ASC
+      - MODEL_NAME_DESC
+      - UPDATED_AT_ASC
+      - UPDATED_AT_DESC
+      title: ListedLoadoutSortingEnum
+    ListedLoadouts:
+      type: object
+      properties:
+        meta:
+          "$ref": "#/components/schemas/Meta"
+        items:
+          type: array
+          items:
+            "$ref": "#/components/schemas/ListedLoadout"
+      additionalProperties: false
+      required:
+      - meta
+      - items
+      title: ListedLoadouts
     LoadoutComponentRef:
       type: object
       properties:
@@ -50211,6 +50787,7 @@ components:
           - "$ref": "#/components/schemas/ComponentEmp"
           - "$ref": "#/components/schemas/ComponentQuantumEnforcement"
           - "$ref": "#/components/schemas/ComponentLifeSupport"
+          - "$ref": "#/components/schemas/ComponentRelay"
         craftable:
           type: boolean
           description: A recipe in the build being served makes it
@@ -50225,11 +50802,26 @@ components:
         holoUrl:
           type: string
           description: The part's holo, with its origin on the port it mounts on
+        holoTexturedUrl:
+          type: string
+          description: The same holo with the part's own textures
       additionalProperties: false
       required:
       - id
       - name
       title: LoadoutComponentRef
+    LoadoutContract:
+      type: object
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+      additionalProperties: false
+      required:
+      - slug
+      - name
+      title: LoadoutContract
     LoadoutCreateInput:
       type: object
       properties:
@@ -50249,6 +50841,18 @@ components:
           - 'null'
         public:
           type: boolean
+          description: Shown on the ships that fly it in the owner's public hangar
+        listed:
+          type: boolean
+          description: Listed on the public loadouts page, with the owner's name.
+            Fleetyards loadouts only
+        modelPaintId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: A paint of the ship, worn while it flies the loadout. Fleetyards
+            loadouts only
         items:
           type: array
           items:
@@ -50319,6 +50923,24 @@ components:
       items:
         "$ref": "#/components/schemas/LoadoutOption"
       title: LoadoutOptionList
+    LoadoutPaint:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        slug:
+          type: string
+        storeImage:
+          "$ref": "#/components/schemas/MediaFile"
+      additionalProperties: false
+      required:
+      - id
+      - name
+      - slug
+      title: LoadoutPaint
     LoadoutSlot:
       type: object
       properties:
@@ -51535,6 +52157,37 @@ components:
       - size
       - url
       title: MediaFile
+    MedicalBedTier:
+      type: object
+      properties:
+        tier:
+          type:
+          - integer
+          - 'null'
+        name:
+          type: string
+        beds:
+          type: integer
+      additionalProperties: false
+      required:
+      - tier
+      - name
+      - beds
+      title: MedicalBedTier
+    MedicalBeds:
+      type: object
+      properties:
+        tiers:
+          type: array
+          items:
+            "$ref": "#/components/schemas/MedicalBedTier"
+        respawnBeds:
+          type: integer
+      additionalProperties: false
+      required:
+      - tiers
+      - respawnBeds
+      title: MedicalBeds
     Meta:
       type: object
       properties:
@@ -52976,6 +53629,10 @@ components:
           type: string
         health:
           type: number
+        detachRatio:
+          type: number
+          description: The share of its health in damage at which the part detaches,
+            as the game files state it. Absent for a part they give none.
         category:
           "$ref": "#/components/schemas/ModelHullPartCategoryEnum"
       required:
@@ -52999,6 +53656,25 @@ components:
       - SUBPART
       - COSMETIC
       title: ModelHullPartCategoryEnum
+    ModelInsurance:
+      type: object
+      description: What an insurance claim on the ship takes
+      properties:
+        claimMinutes:
+          type: number
+          description: Minutes until a claimed ship is delivered
+        expeditedClaimMinutes:
+          type: number
+          description: Minutes left to wait when the claim is expedited
+        expediteFee:
+          type: number
+          description: What expediting costs, in aUEC
+      additionalProperties: false
+      required:
+      - claimMinutes
+      - expeditedClaimMinutes
+      - expediteFee
+      title: ModelInsurance
     ModelLinks:
       type: object
       properties:
@@ -53019,6 +53695,8 @@ components:
             "$ref": "#/components/schemas/ModelLoadoutStateEnum"
           description: The poses that have a hull and ports of their own
         holoHull:
+          "$ref": "#/components/schemas/MediaFile"
+        holoTexturedHull:
           "$ref": "#/components/schemas/MediaFile"
         ports:
           type: array
@@ -53250,6 +53928,8 @@ components:
           type: string
         holoUrl:
           type: string
+        holoTexturedUrl:
+          type: string
       additionalProperties: false
       required:
       - scKey
@@ -53263,6 +53943,9 @@ components:
           description: The module part's game-file key, lowercased
         holoHullUrl:
           type: string
+        holoTexturedUrl:
+          type: string
+          description: The whole module in its own textures, its stock parts included
         ports:
           type: array
           items:
@@ -53628,6 +54311,12 @@ components:
           - 'null'
         beds:
           type: integer
+        medicalBeds:
+          "$ref": "#/components/schemas/MedicalBeds"
+        moduleMedicalBeds:
+          type: array
+          items:
+            "$ref": "#/components/schemas/MedicalBedTier"
         fleetchartOffsetLength:
           type: number
         fleetchartOffsetBeam:
@@ -53690,6 +54379,10 @@ components:
           type: array
           items:
             "$ref": "#/components/schemas/ModelHullDoor"
+        insurance:
+          "$ref": "#/components/schemas/ModelInsurance"
+        penetrationMultipliers:
+          "$ref": "#/components/schemas/ModelPenetrationMultipliers"
         quantumFuelTankSize:
           type: number
         weaponPoolSize:
@@ -53756,6 +54449,10 @@ components:
           - 'null'
           description: The module's holo, with its origin on the slot it fits. Present
             when fetched via a model's modules endpoint.
+        holoTexturedUrl:
+          type: string
+          description: The same holo with the module's own textures. Present when
+            fetched via a model's modules endpoint.
         angledView:
           description: The render of the module's part in the game files, where it
             has one. Present when fetched via a model's modules endpoint.
@@ -53781,41 +54478,13 @@ components:
       - createdAt
       - updatedAt
       title: ModelModule
-    ModelModuleMedicalBeds:
-      type: object
-      properties:
-        tiers:
-          type: array
-          items:
-            type: object
-            properties:
-              tier:
-                type:
-                - integer
-                - 'null'
-              name:
-                type: string
-              beds:
-                type: integer
-            additionalProperties: false
-            required:
-            - tier
-            - name
-            - beds
-        respawnBeds:
-          type: integer
-      additionalProperties: false
-      required:
-      - tiers
-      - respawnBeds
-      title: ModelModuleMedicalBeds
     ModelModuleMetrics:
       type: object
       properties:
         cargo:
           type: number
         medicalBeds:
-          "$ref": "#/components/schemas/ModelModuleMedicalBeds"
+          "$ref": "#/components/schemas/MedicalBeds"
       additionalProperties: false
       title: ModelModuleMetrics
     ModelModulePackage:
@@ -54472,6 +55141,20 @@ components:
       items:
         "$ref": "#/components/schemas/ModelPaint"
       title: ModelPaintsList
+    ModelPenetrationMultipliers:
+      type: object
+      description: The ship's multipliers on the damage a penetrating shot does to
+        its fuses and components
+      properties:
+        fuse:
+          type: number
+        component:
+          type: number
+      additionalProperties: false
+      required:
+      - fuse
+      - component
+      title: ModelPenetrationMultipliers
     ModelPosition:
       type: object
       properties:
@@ -57335,6 +58018,32 @@ components:
       items:
         "$ref": "#/components/schemas/Outfit"
       title: OutfitsList
+    OwnedComponent:
+      type: object
+      properties:
+        componentId:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+          minimum: 1
+        inventory:
+          allOf:
+          - "$ref": "#/components/schemas/InventoryRef"
+          description: Where it is kept. Left out for a component synced from the
+            RSI hangar
+        crafted:
+          "$ref": "#/components/schemas/VehicleLoadoutItemCrafted"
+      additionalProperties: false
+      required:
+      - componentId
+      - quantity
+      title: OwnedComponent
+    OwnedComponentsList:
+      type: array
+      items:
+        "$ref": "#/components/schemas/OwnedComponent"
+      title: OwnedComponentsList
     Pagination:
       type: object
       properties:
@@ -59973,6 +60682,11 @@ components:
           - string
           - 'null'
           format: date-time
+        event:
+          anyOf:
+          - "$ref": "#/components/schemas/SquadEventRef"
+          - type: 'null'
+          description: The fleet event this squad was opened for
         members:
           type: array
           items:
@@ -59982,6 +60696,70 @@ components:
       - code
       - members
       title: Squad
+    SquadEvent:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        occurrenceDate:
+          type: string
+          format: date
+          description: Set on a recurring event
+        title:
+          type: string
+        fleet:
+          "$ref": "#/components/schemas/FleetRef"
+        opensAt:
+          type: string
+          format: date-time
+          description: From when the event's squad can be joined
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+          description: A default length after the start for an event without an end
+        left:
+          type: boolean
+          description: The user left this event's squad, so nothing should join it
+            for them
+      additionalProperties: false
+      required:
+      - id
+      - title
+      - fleet
+      - opensAt
+      - startsAt
+      - endsAt
+      - left
+      title: SquadEvent
+    SquadEventRef:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        occurrenceDate:
+          type: string
+          format: date
+        title:
+          type: string
+        endsAt:
+          type: string
+          format: date-time
+      additionalProperties: false
+      required:
+      - id
+      - title
+      - endsAt
+      title: SquadEventRef
+    SquadEventsList:
+      type: array
+      items:
+        "$ref": "#/components/schemas/SquadEvent"
+      title: SquadEventsList
     SquadMember:
       type: object
       properties:
@@ -60104,6 +60882,35 @@ components:
           - type: 'null'
           description: The deepest entry of the game's location hierarchy, sent only
             when the member shares it
+        quantumTravel:
+          anyOf:
+          - type: object
+            properties:
+              etaSeconds:
+                type:
+                - number
+                - 'null'
+                minimum: 0
+                description: Seconds left when the status was sent; null when the
+                  game does not say
+              destination:
+                anyOf:
+                - type: object
+                  properties:
+                    id:
+                      type: string
+                    displayName:
+                      type:
+                      - string
+                      - 'null'
+                  additionalProperties: false
+                  required:
+                  - id
+                - type: 'null'
+                description: Sent only when the member shares their location
+            additionalProperties: false
+          - type: 'null'
+          description: Null unless the member is in a quantum jump
       additionalProperties: false
       required:
       - condition
@@ -61914,12 +62721,21 @@ components:
             own, whether any of the owner's ships does
         public:
           type: boolean
+        listed:
+          type: boolean
+          description: Listed on the public loadouts page, with the owner's name
         kind:
           "$ref": "#/components/schemas/VehicleLoadoutKindEnum"
+        system:
+          type: boolean
+          description: A fitting the game ships on the model. Nobody owns it, and
+            nobody can change it
         url:
           type: string
         urlSource:
           type: string
+        paint:
+          "$ref": "#/components/schemas/LoadoutPaint"
         items:
           type: array
           items:
@@ -61928,6 +62744,12 @@ components:
           type: array
           items:
             "$ref": "#/components/schemas/PowerPreset"
+        contracts:
+          type: array
+          items:
+            "$ref": "#/components/schemas/LoadoutContract"
+          description: The contracts that reward a system loadout. Only given where
+            the loadouts the game ships on a model are listed
         createdAt:
           type: string
           format: date-time
@@ -61940,7 +62762,9 @@ components:
       - modelId
       - active
       - public
+      - listed
       - kind
+      - system
       - items
       - powerPresets
       - createdAt
@@ -61961,6 +62785,18 @@ components:
           - 'null'
         public:
           type: boolean
+          description: Shown on the ships that fly it in the owner's public hangar
+        listed:
+          type: boolean
+          description: Listed on the public loadouts page, with the owner's name.
+            Fleetyards loadouts only
+        modelPaintId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: A paint of the ship, worn while it flies the loadout. Fleetyards
+            loadouts only
         items:
           type: array
           items:
@@ -62103,10 +62939,16 @@ components:
           type: boolean
         kind:
           "$ref": "#/components/schemas/VehicleLoadoutKindEnum"
+        system:
+          type: boolean
+          description: A fitting the game ships on the model. Nobody owns it, and
+            nobody can change it
         url:
           type: string
         urlSource:
           type: string
+        paint:
+          "$ref": "#/components/schemas/LoadoutPaint"
         items:
           type: array
           items:
@@ -62129,6 +62971,7 @@ components:
       - active
       - public
       - kind
+      - system
       - items
       - powerPresets
       - createdAt
@@ -62936,7 +63779,8 @@ components:
             game:write: Write game sessions and ship locations
             game:wallet: Read aUEC balance from the game
             game:contract: Read tracked contract from the game
-            game:live: Share your live in-game status with squads you join
+            game:live: Share your live in-game status with squads you join and with
+              the squads of fleet events you are confirmed for
             openid: Authenticate your account
     OpenId:
       type: openIdConnect

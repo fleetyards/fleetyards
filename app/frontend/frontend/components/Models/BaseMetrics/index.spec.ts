@@ -143,6 +143,31 @@ describe("the cannot-land chip", () => {
   });
 });
 
+describe("the medical beds the card shows", () => {
+  const clinic = [{ tier: 2, name: "Clinic", beds: 4 }];
+
+  it("shows the ship's own beside what a module brings", () => {
+    const tile = mountCard(ModelStateEnum.FLIGHT, {
+      medicalBeds: {
+        tiers: [{ tier: 3, name: "Ambulance", beds: 6 }],
+        respawnBeds: 6,
+      },
+      moduleMedicalBeds: clinic,
+    }).find('[data-test="model-medical-beds"]');
+
+    expect(tile.text()).toContain("6\u00a0×\u00a0T3");
+    expect(tile.text()).toContain("model.medicalBedsViaModuleTiers");
+  });
+
+  it("has no tile for a ship without any", () => {
+    expect(
+      mountCard(ModelStateEnum.FLIGHT)
+        .find('[data-test="model-medical-beds"]')
+        .exists(),
+    ).toBe(false);
+  });
+});
+
 describe("the beds the card shows", () => {
   it("names the berths behind the crew, in the crew's own figure", () => {
     const wrapper = mountCard(ModelStateEnum.FLIGHT, { beds: 4 });

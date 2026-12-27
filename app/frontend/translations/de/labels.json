@@ -2,6 +2,8 @@
   "de": {
     "labels": {
       "shipDetail": {
+        "shownWithLoadout": "Gezeigt mit diesem Loadout",
+        "shownWithModules": "Gezeigt mit den gewählten Modulen",
         "services": "Services",
         "inventory": "Inventar",
         "blueprint": "Bauplan",
@@ -22,6 +24,7 @@
           "sync": "Deine Flüge in deinem Hangar",
           "squads": "Dein Squad, live",
           "vitals": "Vitalwerte-HUD",
+          "dashboard": "Ein Dashboard für deinen zweiten Bildschirm",
           "search": "Suchen und vergleichen"
         },
         "notes": {
@@ -386,6 +389,7 @@
             "items": "Gegenstände",
             "models": "Schiffe",
             "model_modules": "Schiffsmodule",
+            "system_loadouts": "System-Loadouts",
             "commodities": "Waren",
             "equipment": "Ausrüstung",
             "blueprints": "Baupläne",
@@ -787,6 +791,8 @@
       "selectFleet": "Flotte auswählen",
       "findFleet": "Tippen, um eine Flotte zu suchen",
       "compare": {
+        "stockLoadout": "Standard-Loadout",
+        "loadoutOf": "%{ship}: %{loadout}",
         "removeModel": "Schiff entfernen",
         "addModel": {
           "nullablePrompt": "Schiff hinzufügen"
@@ -1489,10 +1495,20 @@
       },
       "source": "Quelle",
       "loadout": {
+        "by": "von",
+        "listed": "Auf der Loadout-Seite zeigen",
+        "listedHint": "Dort kann es jeder finden, mit deinem Namen",
+        "listedShort": "Gelistet",
+        "listedIntro": "Loadouts, die Spieler teilen. Öffne eins, um es anzusehen, oder speichere eine Kopie als dein eigenes.",
+        "burstDps": "Burst-DPS",
+        "lastChanged": "Zuletzt geändert",
+        "rewardOf": "Belohnung aus dem Auftrag",
         "marker": "Loadout „%{name}“",
         "fleetyards": "Fleetyards-Loadout",
         "namePlaceholder": "Loadout-Name...",
         "urlPlaceholder": "Loadout-URL von erkul.games oder spviewer.eu einfügen...",
+        "system": "Vom Spiel vorgegeben",
+        "deactivateHint": "Klicken, um zur Serienausstattung zurückzukehren",
         "activateHint": "Klicken, um dies zum aktiven Loadout zu machen",
         "activeHint": "Dies ist das aktive Loadout",
         "kinds": {
@@ -1664,6 +1680,9 @@
         "holoHull": "Rumpf-Holo",
         "extendedHoloHull": "Ausgefahrenes Rumpf-Holo",
         "landedHoloHull": "Gelandetes Rumpf-Holo",
+        "holoTexturedHull": "Texturiertes Rumpf-Holo",
+        "extendedHoloTexturedHull": "Ausgefahrenes texturiertes Rumpf-Holo",
+        "landedHoloTexturedHull": "Gelandetes texturiertes Rumpf-Holo",
         "holoUsdz": "AR-Holo (USDZ)",
         "extendedHoloUsdz": "Ausgefahrenes AR-Holo (USDZ)",
         "landedHoloUsdz": "Gelandetes AR-Holo (USDZ)",
@@ -2051,6 +2070,9 @@
         "size": "Größe"
       },
       "hull": {
+        "breaksOff": "Bricht ab, sobald es zerstört ist",
+        "breaksOffAt": "Bricht bei %{percent} % Schaden ab",
+        "breaksOffNote": "Diese Teile brechen vom Schiff ab, sobald sie genug Schaden genommen haben.",
         "category": {
           "vital": "Lebenswichtig",
           "secondary": "Sekundär",
@@ -2058,11 +2080,17 @@
           "subpart": "Unterteile",
           "cosmetic": "Kosmetisch"
         },
+        "componentDamage": "Schaden an Komponenten",
+        "componentPenetration": "Durchschlag auf Komponenten",
         "composition": "Rumpfzusammensetzung",
         "door": "Tür",
         "doors": "Türen",
         "doorsNote": "Zerstörbare Innentüren sind ein eigener Bereich — sie haben ihre eigene Gesundheit und zählen nicht zu den Rumpf-HP.",
         "doorsSub": "%{count} zerstörbar",
+        "fuseDamage": "Schaden an Sicherungen",
+        "fusePenetration": "Durchschlag auf Sicherungen",
+        "fuseSlots": "Sicherungsplätze",
+        "fuseSlotsValue": "%{slots} (Relais: %{relays})",
         "hullHp": "Rumpf-HP",
         "hullHpSub": "gesamt über alle Teile",
         "integrity": "Rumpfintegrität",
@@ -2071,9 +2099,18 @@
         "partsNote": "Die Teile sind nach Gesundheit sortiert; kosmetische Teile (Türen, Leitern, Klappen) haben keine eigene Gesundheit. Die Spieldateien enthalten keine Eltern-Kind-Verknüpfungen, daher ist dies eine flache Liste und kein Strukturbaum.",
         "partsSub": "über %{count} Kategorien",
         "partsTree": "Teile · damageMax",
+        "penetratingShots": "Durchschlagende Treffer",
         "showParts": "Rumpfteile anzeigen",
         "title": "Rumpf",
         "totalHp": "Gesamte Rumpf-HP"
+      },
+      "insurance": {
+        "claimTime": "Wartezeit",
+        "expediteFee": "Expressgebühr",
+        "expeditedTime": "Beschleunigt",
+        "time": "%{minutes}:%{seconds} min",
+        "timeWithHours": "%{hours} h %{minutes} min",
+        "title": "Versicherung"
       },
       "manufacturer": {
         "shortName": "Kurzname",
@@ -2950,6 +2987,10 @@
         }
       },
       "filters": {
+        "loadouts": {
+          "name": "Name",
+          "ship": "Schiff"
+        },
         "locations": {
           "name": "Orte durchsuchen",
           "system": "System",
@@ -5041,7 +5082,9 @@
         "deletesOn": "Gelöscht"
       },
       "unlistedModel": {
-        "linkHint": "Welches Schiff im Katalog ist %{identifier}? Der Vorschlag stammt aus dem Export und kann falsch sein."
+        "linkHint": "Welches Schiff im Katalog ist %{identifier}? Der Vorschlag stammt aus dem Export und kann falsch sein.",
+        "loadoutHint": "Zu welchem Schiff gehört %{identifier} als Loadout, und wie heißt es dort? Es erscheint beim Schiff, sobald seine Teile aus den Live-Spieldateien geladen sind.",
+        "loadoutName": "Name des Loadouts"
       },
       "slug": "Slug",
       "inventories": {
@@ -5487,6 +5530,10 @@
         "comingSoon": "Demnächst verfügbar",
         "ownedModules": "Deine Module",
         "nothingFitted": "Nichts ausgerüstet",
+        "gameOnly": {
+          "title": "Das kann nur das Spiel einbauen",
+          "kept": "Deine Kopie behält dort die Serienteile des Schiffs."
+        },
         "refused": {
           "title": "Passt seit einem Spielupdate nicht mehr",
           "removedOnSave": "Beim Speichern wird das aus dem Loadout entfernt.",
@@ -5522,7 +5569,12 @@
           "left": "Linker Modul-Slot",
           "right": "Rechter Modul-Slot"
         },
+        "paint": {
+          "own": "Eigene Lackierung des Schiffs",
+          "hint": "Das Schiff trägt diese Lackierung, solange es das Loadout fliegt. Danach trägt es wieder seine eigene."
+        },
         "unavailable": {
+          "paints": "Für dieses Schiff gibt es keine Lackierungen",
           "modules": "Dieses Schiff nimmt keine Module auf",
           "upgrades": "Für dieses Schiff gibt es keine Add-ons"
         },
@@ -5532,6 +5584,7 @@
         "emptySocket": "Leer",
         "search": "Suchen",
         "owned": "Im Besitz",
+        "rsiHangar": "RSI-Hangar",
         "stock": "Serienmäßig",
         "manufacturer": "Hersteller",
         "sortName": "Name",

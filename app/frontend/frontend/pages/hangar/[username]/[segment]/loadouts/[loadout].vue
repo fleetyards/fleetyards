@@ -14,6 +14,7 @@ import Heading from "@/shared/components/base/Heading/index.vue";
 import Btn from "@/shared/components/base/Btn/index.vue";
 import { BtnSizesEnum } from "@/shared/components/base/Btn/types";
 import Hardpoints from "@/frontend/components/Models/Hardpoints/index.vue";
+import LoadoutPaint from "@/frontend/components/Loadout/Paint/index.vue";
 import LoadoutChanges from "@/frontend/components/Loadout/Changes/index.vue";
 import CartAddLoadout from "@/frontend/components/Cart/AddLoadout/index.vue";
 import { nonStockCartItems } from "@/frontend/utils/loadoutCartItems";
@@ -163,7 +164,7 @@ const savePowerPresets = async (powerPresets: PowerPreset[]) => {
 
 providePowerPresets({
   presets: () => loadout.value?.powerPresets,
-  editable: isOwner,
+  editable: () => isOwner.value && !loadout.value?.system,
   saving: () => presetsMutation.isPending.value,
   save: savePowerPresets,
 });
@@ -216,7 +217,10 @@ const preview = ref<InstanceType<typeof LoadoutPreview>>();
 
 const angledImage = computed(() => {
   const media = model.value?.media;
-  const file = media?.angledViewColored || media?.angledView;
+  const file =
+    loadout.value?.paint?.storeImage ||
+    media?.angledViewColored ||
+    media?.angledView;
 
   return file ? file.mediumUrl || file.url : undefined;
 });
@@ -315,7 +319,9 @@ const edit = () => {
 
   openLoadoutModal(ownVehicle.value, {
     editable: true,
-    loadoutId: loadoutId.value,
+    ...(loadout.value?.system
+      ? { basedOn: loadout.value }
+      : { loadoutId: loadoutId.value }),
     tab: VehicleLoadoutTabsEnum.MODULES,
   });
 };
@@ -336,6 +342,11 @@ const edit = () => {
                 </template>
                 <template #subHeading>
                   {{ vehicleName }}
+                  <LoadoutPaint
+                    v-if="loadout.paint"
+                    :paint="loadout.paint"
+                    class="loadout-page__paint"
+                  />
                 </template>
               </Heading>
 
@@ -389,7 +400,11 @@ const edit = () => {
                 @click="edit"
               >
                 <i class="fa-duotone fa-screwdriver-wrench" />
-                {{ t("actions.vehicleLoadout.editLoadout") }}
+                {{
+                  loadout.system
+                    ? t("actions.vehicleLoadout.customize")
+                    : t("actions.vehicleLoadout.editLoadout")
+                }}
               </Btn>
             </Teleport>
 
@@ -443,6 +458,10 @@ const edit = () => {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 24px;
+}
+
+.loadout-page__paint {
+  margin-inline-start: 12px;
 }
 
 .loadout-page__visual {

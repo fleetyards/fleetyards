@@ -5,6 +5,8 @@ export default {
 </script>
 
 <script lang="ts" setup>
+import LoadoutOwner from "@/frontend/components/Loadout/Owner/index.vue";
+import LoadoutContracts from "@/frontend/components/Loadout/Contracts/index.vue";
 import BetaBadge from "@/shared/components/BetaBadge/index.vue";
 import { categoryIcon } from "@/frontend/components/Models/Hardpoints/categoryIcon";
 import type { LoadoutSocketSlot } from "@/frontend/components/Loadout/Socket/types";
@@ -37,9 +39,12 @@ import SocketBoard from "@/frontend/components/Loadout/SocketBoard/index.vue";
 import Picker from "@/frontend/components/Loadout/Picker/index.vue";
 import Comparison from "./Comparison/index.vue";
 import ComponentComparison from "./ComponentComparison/index.vue";
+import PaintTab from "./Paint/index.vue";
 import Crafter from "@/frontend/components/Blueprints/Crafter/index.vue";
 import type { CraftedPart } from "@/frontend/composables/craftedComponent";
 import { useCraftedRecipes } from "@/frontend/composables/useCraftedRecipes";
+import { loadoutCandidates } from "@/frontend/composables/ownedComponents";
+import { useSessionStore } from "@/frontend/stores/session";
 import LoadoutMetrics from "./Metrics/index.vue";
 import LoadoutChanges from "@/frontend/components/Loadout/Changes/index.vue";
 import LoadoutPreview from "@/frontend/components/Loadout/Preview/index.vue";
@@ -58,6 +63,7 @@ import { useModuleSockets } from "@/frontend/composables/useModuleSockets";
 import {
   COMPONENT_TABS,
   type ComponentTab,
+  craftingKey,
   EMPTIED,
   loadoutValues,
   slotName,
@@ -75,10 +81,16 @@ import {
   ModelProductionStatusEnum,
   VehicleLoadoutItemTypeEnum,
   VehicleLoadoutKindEnum,
+  useHangarOwnedComponents,
   useHardpointLoadoutOptions,
   HardpointSourceEnum,
   useModelHardpoints,
   useModelLoadoutSlots,
+  useModelPaints,
+  useModelSystemLoadoutProblems,
+  useModelSystemLoadoutSlots,
+  usePublicLoadoutProblems,
+  usePublicLoadoutSlots,
   useModelModules as useModelModulesQuery,
   type ModelLoadoutPreviewServicingArea,
 } from "@/services/fyApi";
@@ -90,6 +102,10 @@ import {
   type LoadoutDraft,
   useLoadoutDraftStore,
 } from "@/frontend/stores/loadoutDraft";
+import {
+  type SourceLoadout,
+  isListedLoadout,
+} from "@/frontend/composables/useSystemLoadouts";
 import { useRedirectBackStore } from "@/shared/stores/redirectBack";
 
 type Props = {
@@ -105,6 +121,9 @@ type Props = {
   // active fleetyards loadout, or a new one.
   loadoutId?: string;
   newLoadout?: boolean;
+  // A fitting the game ships or another player listed, to start a loadout of
+  // the reader's own from.
+  basedOn?: SourceLoadout;
 };
 
 const props = withDefaults(defineProps<Props>(), {
@@ -115,6 +134,7 @@ const props = withDefaults(defineProps<Props>(), {
   tab: undefined,
   loadoutId: undefined,
   newLoadout: false,
+  basedOn: undefined,
 });
 
 const { t } = useI18n();
@@ -130,6 +150,7 @@ type LoadoutValues = {
   // the fitting; on a new one they go with its first save. Fields either way,
   // which the change detection leaves out.
   loadoutPublic: boolean;
+  loadoutListed: boolean;
   loadoutActive: boolean;
   // A build planned on another site, which a new loadout can be instead of a
   // fitting of its own.
@@ -141,6 +162,8 @@ type LoadoutValues = {
   // How the crafted parts were crafted, by slot path -- a crafted stock part
   // included, which `fittedComponents` leaves out.
   craftedComponents: Record<string, CraftedPart>;
+  // The paint a ship wears while flying the loadout, or none for its own.
+  paintId: string;
 };
 
 const target = useLoadoutTarget(
@@ -153,7 +176,7 @@ const loadoutsData = target.loadouts;
 const loadoutsPending = target.loadoutsPending;
 
 const editedLoadout = computed(() => {
-  if (props.newLoadout) {
+  if (props.newLoadout || props.basedOn) {
     return undefined;
   }
 
@@ -164,8 +187,11 @@ const editedLoadout = computed(() => {
   }
 
   const active = target.activeLoadout.value;
-  if (active?.kind === VehicleLoadoutKindEnum.FLEETYARDS) {
-    return active;
+  if (active?.kind === VehicleLoadoutKindEnum.FLEETYARDS && !active.system) {
+    // The ship carries a shorter one, without the switches only its owner sees.
+    return (
+      loadoutsData.value?.find((loadout) => loadout.id === active.id) ?? active
+    );
   }
 
   // A linked build is active: the ship's own loadout is still the one to
@@ -177,12 +203,53 @@ const editedLoadout = computed(() => {
 
 // Until the list is in, a save could not tell an edit from a new loadout.
 const loadoutPending = computed(
-  () => props.editable && !props.newLoadout && loadoutsPending.value,
+  () =>
+    props.editable &&
+    !props.newLoadout &&
+    !props.basedOn &&
+    loadoutsPending.value,
 );
 
 // The modules the ship comes with, by slot, once its module list is in: a
 // slot the loadout fits nothing in holds its stock module, as the ship does.
 const stockModuleSlots = ref<Record<string, string>>({});
+
+const listedSource = computed(() =>
+  isListedLoadout(props.basedOn) ? props.basedOn : undefined,
+);
+
+const systemSource = computed(() =>
+  listedSource.value ? undefined : props.basedOn,
+);
+
+// What a player cannot fit is left out of a copy from the start, so the copy on
+// screen is the one a save writes: parts only the game fits, or parts of
+// another player's loadout that a new build no longer takes.
+const { data: gameOnlyProblems, isLoading: gameOnlyLoading } =
+  useModelSystemLoadoutProblems(
+    () => target.model.value?.slug ?? "",
+    () => systemSource.value?.id ?? "",
+    { query: { enabled: () => !!systemSource.value && !!target.model.value } },
+  );
+
+const { data: listedProblems, isLoading: listedProblemsLoading } =
+  usePublicLoadoutProblems(() => listedSource.value?.id ?? "", {
+    query: { enabled: () => !!listedSource.value },
+  });
+
+const leftOutParts = computed(
+  () =>
+    (listedSource.value ? listedProblems.value : gameOnlyProblems.value) ?? [],
+);
+
+const copiedItems = () => {
+  const left = new Set(leftOutParts.value.map((part) => part.slotPath));
+
+  return props.basedOn?.items.filter((item) => !left.has(item.slotPath));
+};
+
+const isListed = (loadout?: object) =>
+  !!loadout && "listed" in loadout && loadout.listed === true;
 
 const savedValues = (): LoadoutValues => {
   const { modules, components, crafted } = props.draft
@@ -191,13 +258,18 @@ const savedValues = (): LoadoutValues => {
         components: props.draft.fittedComponents,
         crafted: props.draft.craftedComponents,
       }
-    : loadoutValues(editedLoadout.value?.items);
+    : loadoutValues(editedLoadout.value?.items ?? copiedItems());
 
   return {
-    loadoutName: editedLoadout.value?.name ?? "",
+    loadoutName:
+      editedLoadout.value?.name ??
+      props.draft?.name ??
+      props.basedOn?.name ??
+      "",
     // A new loadout starts private, as the server makes it, and the ship's
     // default when it has none yet.
     loadoutPublic: editedLoadout.value?.public ?? false,
+    loadoutListed: isListed(editedLoadout.value),
     loadoutActive:
       editedLoadout.value?.active ??
       (target.onShip.value && !target.activeLoadout.value),
@@ -205,6 +277,10 @@ const savedValues = (): LoadoutValues => {
     fittedModules: { ...stockModuleSlots.value, ...modules },
     fittedComponents: components,
     craftedComponents: crafted,
+    paintId:
+      (props.draft
+        ? props.draft.paintId
+        : (editedLoadout.value ?? props.basedOn)?.paint?.id) ?? "",
   };
 };
 
@@ -225,6 +301,7 @@ const {
 // save, and count until then.
 const INSTANT_FIELDS: (keyof LoadoutValues)[] = [
   "loadoutPublic",
+  "loadoutListed",
   "loadoutActive",
 ];
 
@@ -241,19 +318,24 @@ const changed = computed(() =>
  *
  * A pending choice wins over the refresh, or a background refetch of the hangar
  * would discard what you had just picked and not yet saved.
+ *
+ * Forced, because a plain reset merges: a slot the new values no longer hold
+ * would keep its old part, and a save would send it.
  */
 watch(
   [
     () => props.vehicle,
     () => props.model,
     () => editedLoadout.value?.updatedAt,
+    () => isListed(editedLoadout.value),
+    leftOutParts,
   ],
   () => {
     if (changed.value) {
       return;
     }
 
-    resetForm({ values: savedValues() });
+    resetForm({ values: savedValues() }, { force: true });
   },
 );
 
@@ -263,7 +345,13 @@ const [fittedComponents] = defineField("fittedComponents");
 
 const [craftedComponents] = defineField("craftedComponents");
 
+const [paintId] = defineField("paintId");
+
+const [loadoutName] = defineField("loadoutName");
+
 const [loadoutPublic] = defineField("loadoutPublic");
+
+const [loadoutListed] = defineField("loadoutListed");
 
 const [loadoutActive] = defineField("loadoutActive");
 
@@ -320,7 +408,7 @@ watch(
   modules,
   (list) => {
     stockModuleSlots.value = stockModuleValues(list);
-    if (!changed.value) resetForm({ values: savedValues() });
+    if (!changed.value) resetForm({ values: savedValues() }, { force: true });
   },
   { immediate: true },
 );
@@ -352,6 +440,19 @@ const savedSlots = target.savedSlots(() => editedLoadout.value?.id);
 
 watch(hullSlots, (slots) => fitting.learn(slots), { immediate: true });
 watch(savedSlots, (slots) => fitting.learn(slots), { immediate: true });
+
+const { data: basedOnSlots, isLoading: basedOnLoading } =
+  useModelSystemLoadoutSlots(modelSlug, () => systemSource.value?.id ?? "", {
+    query: { enabled: () => !!systemSource.value && !!modelSlug.value },
+  });
+
+const { data: listedSlots, isLoading: listedSlotsLoading } =
+  usePublicLoadoutSlots(() => listedSource.value?.id ?? "", {
+    query: { enabled: () => !!listedSource.value },
+  });
+
+watch(basedOnSlots, (slots) => fitting.learn(slots), { immediate: true });
+watch(listedSlots, (slots) => fitting.learn(slots), { immediate: true });
 watch(
   modulesData,
   (data) =>
@@ -364,6 +465,10 @@ watch(
 const initialising = computed(
   () =>
     loadoutPending.value ||
+    basedOnLoading.value ||
+    gameOnlyLoading.value ||
+    listedSlotsLoading.value ||
+    listedProblemsLoading.value ||
     (flightReady.value &&
       (hullSlotsAsyncStatus.isPending.value ||
         modulesAsyncStatus.isPending.value)),
@@ -516,6 +621,7 @@ const tabs = computed(() => [
   ...systemTabs.value,
   { id: VehicleLoadoutTabsEnum.MODULES },
   ...propulsionWeaponTabs.value,
+  { id: VehicleLoadoutTabsEnum.PAINT },
 ]);
 
 const componentTabs = computed(() =>
@@ -535,12 +641,31 @@ const componentHint = (tab: { available: boolean }) => {
   return tab.available ? undefined : t("labels.vehicleLoadout.noSlots");
 };
 
+const { data: paints, isLoading: paintsLoading } = useModelPaints(modelSlug, {
+  query: { enabled: () => flightReady.value && !!model.value?.hasPaints },
+});
+
+const pickedPaint = computed(() =>
+  paints.value?.find((paint) => paint.id === paintId.value),
+);
+
+const paintHint = computed(() => {
+  if (!flightReady.value) return t("labels.vehicleLoadout.notFlightReady");
+
+  return model.value?.hasPaints
+    ? undefined
+    : t("labels.vehicleLoadout.unavailable.paints");
+});
+
 // The ship as a backdrop rather than a picture beside the controls: the
 // angled view, coloured where there is one.
 const backdrop = computed(() => {
   const media = model.value?.media;
   const file =
-    media?.angledViewColored || media?.angledView || media?.storeImage;
+    pickedPaint.value?.media.angledViewColored ||
+    media?.angledViewColored ||
+    media?.angledView ||
+    media?.storeImage;
 
   return file ? file.largeUrl || file.url : undefined;
 });
@@ -566,11 +691,19 @@ const modulesHint = computed(() => {
 // opened, else the first that can.
 const pickedTab = ref<string | undefined>(props.tab);
 
-const tabEnabled = (id: string) =>
-  flightReady.value &&
-  (id === VehicleLoadoutTabsEnum.MODULES
-    ? !!model.value?.hasModules
-    : !!componentTabs.value[id]?.available);
+// Held until the slots are known, so the editor does not open on the paints for
+// as long as the component tabs before them are still empty.
+const paintAvailable = computed(
+  () => !!model.value?.hasPaints && !hardpointsPending.value,
+);
+
+const tabEnabled = (id: string) => {
+  if (!flightReady.value) return false;
+  if (id === VehicleLoadoutTabsEnum.MODULES) return !!model.value?.hasModules;
+  if (id === VehicleLoadoutTabsEnum.PAINT) return paintAvailable.value;
+
+  return !!componentTabs.value[id]?.available;
+};
 
 const currentTab = computed(() =>
   pickedTab.value && tabEnabled(pickedTab.value)
@@ -953,12 +1086,49 @@ const {
   },
 );
 
+const sessionStore = useSessionStore();
+
+const { data: ownedComponents } = useHangarOwnedComponents({
+  query: {
+    enabled: () => props.editable && sessionStore.isAuthenticated,
+  },
+});
+
+const componentCandidates = computed(() =>
+  loadoutCandidates(
+    componentOptions.value ?? [],
+    ownedComponents.value ?? [],
+    craftingKey,
+  ),
+);
+
+// The crafted batches on offer show their crafted figures before one is picked.
+useCraftedRecipes(fitting, () =>
+  componentCandidates.value.flatMap(({ crafted }) => crafted ?? []),
+);
+
+// What the open slot holds: the batch crafted alike, else the part itself.
+const selectedCandidateId = computed(() => {
+  const entry = activeComponentSlot.value;
+  const key = craftingKey(entry?.crafted);
+
+  return (
+    componentCandidates.value.find(
+      ({ component, crafted }) =>
+        !!crafted &&
+        component.id === entry?.content?.id &&
+        craftingKey(crafted) === key,
+    )?.id ?? entry?.content?.id
+  );
+});
+
 const pickerOptions = computed(() => {
   if (activeComponentSlot.value) {
     return fitting.options(
-      componentOptions.value ?? [],
+      componentCandidates.value,
       activeComponentSlot.value.slot,
       activeComponentSlot.value.content,
+      selectedCandidateId.value,
     );
   }
 
@@ -989,7 +1159,7 @@ const pickerBindings = computed(() => {
     return {
       title: slotName(component.slot.name),
       options: pickerOptions.value,
-      selectedId: component.content?.id,
+      selectedId: selectedCandidateId.value,
       sorts: pickerSorts.value,
       clearable: true,
       // The previous slot's list stays in the query until this one's lands.
@@ -1032,16 +1202,22 @@ const onPick = (itemId: string | null) => {
 
   const component = activeComponentSlot.value;
   if (component) {
+    // What the slot already holds: nothing changes, its crafting included.
+    if ((itemId ?? undefined) === selectedCandidateId.value) {
+      void closePicker();
+      return;
+    }
+
+    const candidate = componentCandidates.value.find(({ id }) => id === itemId);
+    const partId = candidate?.component.id;
     const option = componentOptions.value?.find(
-      (entry) => entry.component.id === itemId,
+      (entry) => entry.component.id === partId,
     );
 
     // Another part is not the crafted one, and what sat inside the old part
     // went with it.
     const swapped = activeMembers.value.filter(
-      (path) =>
-        (itemId ?? undefined) !==
-        fitting.find(componentTree.value, path)?.content?.id,
+      (path) => partId !== fitting.find(componentTree.value, path)?.content?.id,
     );
     if (swapped.length) {
       craftedComponents.value = withoutCrafting(swapped);
@@ -1053,8 +1229,10 @@ const onPick = (itemId: string | null) => {
       if (!entry) return next;
       if (option) fitting.learnOption(path, option);
 
-      return fitting.pick(next, entry, itemId);
+      return fitting.pick(next, entry, partId ?? null);
     }, fittedComponents.value || {});
+
+    onCrafted(candidate?.crafted);
 
     void closePicker();
     return;
@@ -1190,6 +1368,16 @@ const pickerListeners = {
   close: closePicker,
 };
 
+const hoveredComponent = (candidateId: string) => {
+  const candidate = componentCandidates.value.find(
+    ({ id }) => id === candidateId,
+  );
+
+  return candidate
+    ? fitting.craft(candidate.component, candidate.crafted)
+    : activeComponentSlot.value?.content;
+};
+
 // Against what the slot holds now, picked but not yet saved included, as the
 // module comparison reads it.
 const componentComparison = computed(() => {
@@ -1197,14 +1385,14 @@ const componentComparison = computed(() => {
   if (!entry) return undefined;
 
   const hoveredId =
-    hovered.value?.slot === entry.path ? hovered.value.moduleId : undefined;
+    hovered.value?.slot === activeSlot.value
+      ? hovered.value?.moduleId
+      : undefined;
   const to =
     hoveredId === undefined
       ? entry.content
       : hoveredId
-        ? (componentOptions.value?.find(
-            (option) => option.component.id === hoveredId,
-          )?.component ?? entry.content)
+        ? hoveredComponent(hoveredId)
         : undefined;
 
   return {
@@ -1246,39 +1434,52 @@ const updateCachedLoadouts = target.updateCachedLoadouts;
 
 // One write at a time, the switch held while it runs, so an earlier answer can
 // never land over a later choice; "saved" shows only once the server agrees.
-const savingPublic = ref(false);
+const savingSwitch = ref(false);
 
 const publicSaved = ref<InstanceType<typeof SavedIndicator>>();
 
-const onTogglePublic = async (value: boolean) => {
+const listedSaved = ref<InstanceType<typeof SavedIndicator>>();
+
+const saveSwitch = async (
+  key: "public" | "listed",
+  value: boolean,
+  saved?: InstanceType<typeof SavedIndicator>,
+) => {
+  const field = key === "public" ? "loadoutPublic" : "loadoutListed";
   const loadout = editedLoadout.value;
   if (!loadout) {
-    setFieldValue("loadoutPublic", value);
+    setFieldValue(field, value);
     return;
   }
-  if (savingPublic.value) return;
+  if (savingSwitch.value) return;
 
-  savingPublic.value = true;
+  savingSwitch.value = true;
 
   try {
-    await target.update(loadout.id, { public: value });
-    resetField("loadoutPublic", { value });
+    await target.update(loadout.id, { [key]: value });
+    resetField(field, { value });
     updateCachedLoadouts((entry) =>
-      entry.id === loadout.id ? { ...entry, public: value } : entry,
+      entry.id === loadout.id ? { ...entry, [key]: value } : entry,
     );
-    publicSaved.value?.show();
+    saved?.show();
     await target.invalidate();
   } catch (error) {
-    resetField("loadoutPublic", { value: !value });
+    resetField(field, { value: !value });
     displayAlert({
       text: [t("messages.vehicleLoadout.failure"), firstErrorMessageFrom(error)]
         .filter(Boolean)
         .join(": "),
     });
   } finally {
-    savingPublic.value = false;
+    savingSwitch.value = false;
   }
 };
+
+const onTogglePublic = (value: boolean) =>
+  saveSwitch("public", value, publicSaved.value);
+
+const onToggleListed = (value: boolean) =>
+  saveSwitch("listed", value, listedSaved.value);
 
 // Switched on as asked, apart from the fitting, like the visibility: the
 // active loadout is the one the ship's figures and plaque show. There is no
@@ -1487,6 +1688,7 @@ const save = async (values: LoadoutValues, asNew: boolean) => {
         itemType: VehicleLoadoutItemTypeEnum.EMPTY,
       })),
   ].filter((item) => !refusedPaths.has(item.slotPath));
+  const modelPaintId = values.paintId || null;
   // A cleared name goes back to the default the server gives, and so does the
   // opened loadout's own name on a copy of it, which would clash.
   const typed = values.loadoutName.trim();
@@ -1502,6 +1704,7 @@ const save = async (values: LoadoutValues, asNew: boolean) => {
       await target.update(saved.id, {
         name,
         items,
+        modelPaintId,
       });
     } else {
       createdLoadout.value = await target.create({
@@ -1509,8 +1712,14 @@ const save = async (values: LoadoutValues, asNew: boolean) => {
         name,
         // A copy takes the server's default, not the switches of the loadout
         // it was copied from.
-        ...(asNew ? {} : { public: values.loadoutPublic }),
+        ...(asNew
+          ? {}
+          : { public: values.loadoutPublic, listed: values.loadoutListed }),
+        ...(listedSource.value?.powerPresets.length
+          ? { powerPresets: listedSource.value.powerPresets }
+          : {}),
         items,
+        modelPaintId,
       });
     }
 
@@ -1571,9 +1780,11 @@ const signInToSave = () => {
   if (!model.value) return;
 
   loadoutDraftStore.keep(model.value.slug, {
+    name: loadoutName.value,
     fittedModules: { ...(fittedModules.value ?? {}) },
     fittedComponents: { ...(fittedComponents.value ?? {}) },
     craftedComponents: { ...(craftedComponents.value ?? {}) },
+    paintId: paintId.value,
     known: fitting.knowledge({
       ...(fittedModules.value ?? {}),
       ...(fittedComponents.value ?? {}),
@@ -1626,6 +1837,9 @@ const onSaveAsNew = handleSubmit((values) => save(values, true));
             interactive
             :pickable="editable"
             :insets="previewInsets"
+            :painted="currentTab === VehicleLoadoutTabsEnum.PAINT"
+            :paint-id="paintId"
+            :own-paint-ids="vehicle?.modelPaintIds"
             variant="backdrop"
             test-id="vehicle-loadout-preview"
             @available="previewShown = $event"
@@ -1809,6 +2023,38 @@ const onSaveAsNew = handleSubmit((values) => save(values, true));
           </ul>
         </Alert>
 
+        <Alert
+          v-if="leftOutParts.length"
+          class="vehicle-loadout__refused-alert"
+          :variant="AlertVariantsEnum.INFO"
+          :size="AlertSizesEnum.COMPACT"
+          :title="
+            listedSource
+              ? t('labels.vehicleLoadout.refused.title')
+              : t('labels.vehicleLoadout.gameOnly.title')
+          "
+          data-test="vehicle-loadout-game-only"
+        >
+          <p>{{ t("labels.vehicleLoadout.gameOnly.kept") }}</p>
+          <ul class="vehicle-loadout__refused">
+            <li v-for="part in leftOutParts" :key="part.slotPath">
+              {{ loadoutProblems.place(part) }}
+            </li>
+          </ul>
+        </Alert>
+
+        <LoadoutContracts
+          v-if="systemSource"
+          :loadout="systemSource"
+          class="vehicle-loadout__contracts"
+        />
+
+        <div v-if="listedSource" class="vehicle-loadout__owner">
+          <strong>{{ listedSource.name }}</strong>
+          {{ " " }}
+          <LoadoutOwner :owner="listedSource.owner" />
+        </div>
+
         <FormTabs
           v-show="!linking"
           :default-tab="tab"
@@ -1921,6 +2167,22 @@ const onSaveAsNew = handleSubmit((values) => save(values, true));
                   </div>
                 </template>
               </AsyncData>
+            </FormTab>
+            <FormTab
+              v-else-if="tab.id === VehicleLoadoutTabsEnum.PAINT"
+              :id="VehicleLoadoutTabsEnum.PAINT"
+              :label="t('labels.vehicle.modelPaintSelect.label')"
+              icon="fa-duotone fa-paint-roller"
+              :fields="['paintId']"
+              :disabled="!flightReady || !paintAvailable"
+              :hint="paintHint"
+            >
+              <PaintTab
+                v-model="paintId"
+                :paints="paints ?? []"
+                :loading="paintsLoading"
+                :editable="editable"
+              />
             </FormTab>
             <FormTab
               v-else
@@ -2051,13 +2313,27 @@ const onSaveAsNew = handleSubmit((values) => save(values, true));
           :model-value="loadoutPublic"
           name="loadoutPublic"
           :label="t('labels.loadout.public')"
-          :disabled="savingPublic"
+          :disabled="savingSwitch"
           no-placeholder
           class="vehicle-loadout__switch"
           data-test="vehicle-loadout-public"
           @update:model-value="onTogglePublic"
         />
         <SavedIndicator v-if="editedLoadout" ref="publicSaved" />
+        <!-- A build on another site has no fitting here to show. -->
+        <FormToggle
+          v-if="!linking"
+          v-tooltip="t('labels.loadout.listedHint')"
+          :model-value="loadoutListed"
+          name="loadoutListed"
+          :label="t('labels.loadout.listed')"
+          :disabled="savingSwitch"
+          no-placeholder
+          class="vehicle-loadout__switch"
+          data-test="vehicle-loadout-listed"
+          @update:model-value="onToggleListed"
+        />
+        <SavedIndicator v-if="editedLoadout && !linking" ref="listedSaved" />
         <FormToggle
           v-if="onShip"
           :model-value="loadoutActive"
@@ -2087,7 +2363,7 @@ const onSaveAsNew = handleSubmit((values) => save(values, true));
     <template v-else-if="editable" #footer>
       <CartAddLoadout v-if="!linking" :items="cartItems" in-modal />
       <Btn
-        v-if="flightReady && !editedLoadout && !createdLoadout"
+        v-if="flightReady && !editedLoadout && !createdLoadout && !basedOn"
         :variant="BtnVariantsEnum.GHOST"
         class="vehicle-loadout__mode"
         data-test="vehicle-loadout-mode"

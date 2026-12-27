@@ -951,7 +951,90 @@ module ScData
         assert_nil parsed_item("no_spread")["type_data"]["spread"]
       end
 
-      private def write_gun(key, spread: "")
+      test "reads the damage a distortion gun's round sets off on impact" do
+        ref = write_ammo("distortion_probe", impact: {energy: 0.000245}, blast: {energy: 0.0001, distortion: 25.7})
+        write_gun("distortion_probe", ammo_ref: ref)
+
+        damage = parsed_item("distortion_probe")["type_data"]["damage_per_shot"]
+
+        assert_in_delta 25.7, damage["distortion"]
+        assert_equal 0.0, damage["energy"]
+      end
+
+      test "leaves out the blast of a round that deals real damage on impact" do
+        ref = write_ammo("cannon_probe", impact: {physical: 39_960}, blast: {physical: 13_500})
+        write_gun("cannon_probe", ammo_ref: ref)
+
+        assert_in_delta 39_960.0, parsed_item("cannon_probe")["type_data"]["damage_per_shot"]["physical"]
+      end
+
+      test "leaves out a blast the round does not set off on impact" do
+        ref = write_ammo("airburst_probe", impact: {physical: 0.5}, blast: {physical: 500}, explode_on_impact: "0")
+        write_gun("airburst_probe", ammo_ref: ref)
+
+        assert_in_delta 0.5, parsed_item("airburst_probe")["type_data"]["damage_per_shot"]["physical"]
+      end
+
+      test "reads a round that carries no blast" do
+        ref = write_ammo("plain_probe", impact: {energy: 43.65})
+        write_gun("plain_probe", ammo_ref: ref)
+
+        assert_in_delta 43.65, parsed_item("plain_probe")["type_data"]["damage_per_shot"]["energy"]
+      end
+
+      test "reads when a beam weapon overheats and how it cools" do
+        write_item("beam_probe", name: "@item_Namebeam_probe", category: "weapons", type: "WeaponGun", sub_type: "Gun", components: <<~XML)
+          <SCItemWeaponComponentParams>
+            <connectionParams>
+              <simplifiedHeatParams>
+                <SWeaponSimplifiedHeatParams overheatTemperature="100" coolingPerSecond="5.5" timeTillCoolingStarts="0.7" overheatFixTime="3.5" />
+              </simplifiedHeatParams>
+            </connectionParams>
+            <fireActions>
+              <SWeaponActionFireBeamParams heatPerSecond="7" fullDamageRange="1000" zeroDamageRange="2500" />
+            </fireActions>
+          </SCItemWeaponComponentParams>
+        XML
+
+        beam = parsed_item("beam_probe")["type_data"]
+
+        assert_in_delta 7.0, beam["heat_per_second"]
+        assert_equal(
+          {"overheat_temperature" => 100.0, "cooling_per_second" => 5.5, "time_till_cooling_starts" => 0.7, "overheat_fix_time" => 3.5},
+          beam["heat"]
+        )
+      end
+
+      private def write_ammo(key, impact:, blast: nil, explode_on_impact: "1")
+        ref = Digest::UUID.uuid_v5(Digest::UUID::OID_NAMESPACE, key)
+        folder = "#{@raw_path}/#{::ScData::Parser::BaseParser::FOUNDRY_PATH}/ammoparams/vehicle"
+        FileUtils.mkdir_p(folder)
+
+        detonation = blast && <<~XML
+          <ProjectileDetonationParams explodeOnImpact="#{explode_on_impact}">
+            <explosionParams minRadius="15" maxRadius="25"><damage>#{damage_info(**blast)}</damage></explosionParams>
+          </ProjectileDetonationParams>
+        XML
+
+        File.write("#{folder}/#{key}_ammo.xml", <<~XML)
+          <AmmoParams.#{key} lifetime="1" speed="1000" __ref="#{ref}">
+            <projectileParams>
+              <BulletProjectileParams>
+                <detonationParams>#{detonation}</detonationParams>
+                <damage>#{damage_info(**impact)}</damage>
+              </BulletProjectileParams>
+            </projectileParams>
+          </AmmoParams.#{key}>
+        XML
+
+        ref
+      end
+
+      private def damage_info(physical: 0, energy: 0, distortion: 0)
+        %(<DamageInfo DamagePhysical="#{physical}" DamageEnergy="#{energy}" DamageDistortion="#{distortion}" DamageThermal="0" DamageBiochemical="0" DamageStun="0" />)
+      end
+
+      private def write_gun(key, spread: "", ammo_ref: nil)
         write_item(key, name: "@item_Name#{key}", category: "weapons", type: "WeaponGun", sub_type: "Gun", components: <<~XML)
           <SCItemWeaponComponentParams>
             <fireActions>
@@ -964,6 +1047,7 @@ module ScData
               </SWeaponActionFireSingleParams>
             </fireActions>
           </SCItemWeaponComponentParams>
+          #{%(<SAmmoContainerComponentParams maxAmmoCount="0" ammoParamsRecord="#{ammo_ref}" />) if ammo_ref}
         XML
       end
 
@@ -1176,8 +1260,91 @@ module ScData
         XML
       end
 
-      private def write_item(key, name:, short_name: "@LOC_EMPTY", description: "@LOC_EMPTY", tags: nil, required_tags: nil, category: "armor", type: "Armor", sub_type: "UNDEFINED", components: "", attach_extra: "", static: "")
-        folder = "#{@raw_path}/#{::ScData::Parser::BaseParser::FOUNDRY_PATH}/entities/scitem/ships/#{category}"
+      test "carries how many fuses a relay holds and the health of the ones it comes with" do
+        write_fuse(health: 150)
+        write_relay("relay_2slot", fuses: 2, fitted: true)
+        write_relay("relay_empty", fuses: 1, fitted: false)
+        write_relay("relay_bare", fuses: 0, fitted: false)
+
+        @parser.all
+
+        assert_equal({"fuses" => {"slots" => 2, "health" => 150.0}}, parsed_item("relay_2slot")["type_data"])
+        assert_equal({"fuses" => {"slots" => 1}}, parsed_item("relay_empty")["type_data"])
+        assert_nil parsed_item("relay_bare")["type_data"]
+      end
+
+      FUSE_REF = "00000000-0000-0000-0000-00000000f05e"
+
+      private def write_fuse(health:)
+        folder = "#{@raw_path}/#{::ScData::Parser::BaseParser::FOUNDRY_PATH}/entities/scitem/ships/subitem/fuses"
+        FileUtils.mkdir_p(folder)
+
+        File.write("#{folder}/fuse_standard.xml", <<~XML)
+          <EntityClassDefinition.fuse_standard __ref="#{FUSE_REF}">
+            <Components><SHealthComponentParams Health="#{health}" /></Components>
+          </EntityClassDefinition.fuse_standard>
+        XML
+      end
+
+      private def write_relay(key, fuses:, fitted:)
+        ports = (1..fuses).map { |slot| <<~XML }.join
+          <SItemPortDef Name="$slot_fuse_0#{slot}" MinSize="0" MaxSize="1">
+            <Types><SItemPortDefTypes Type="Misc"><SubTypes><Enum value="Fuse" /></SubTypes></SItemPortDefTypes></Types>
+          </SItemPortDef>
+        XML
+        entries = (1..(fitted ? fuses : 0)).map { |slot|
+          %(<SItemPortLoadoutEntryParams itemPortName="$slot_fuse_0#{slot}" entityClassReference="#{FUSE_REF}" />)
+        }.join
+
+        write_item(key, name: "@item_Name#{key}", category: "relay", type: "Relay", components: <<~XML)
+          <SItemPortContainerComponentParams><Ports>#{ports}</Ports></SItemPortContainerComponentParams>
+          <SEntityComponentDefaultLoadoutParams>
+            <loadout><SItemPortLoadoutManualParams><entries>#{entries}</entries></SItemPortLoadoutManualParams></loadout>
+          </SEntityComponentDefaultLoadoutParams>
+        XML
+      end
+
+      test "reads the door guns a ship carries and leaves the generic mounts out" do
+        write_gun_mount("weaponmount_gun_s1_probe_ship", gun: "probe_gatling_mounted_s1_ship", required_tags: "Probe_Ship")
+        write_gun_mount("weaponmount_gun_s1_probe_ground", gun: "probe_gatling_mounted_s1")
+        %w[probe_gatling_mounted_s1_ship probe_gatling_mounted_s1].each do |key|
+          write_item(key, name: "@item_Name_probe", path: "weapons/weapon_mounted", type: "WeaponGun", sub_type: "Gun")
+        end
+
+        mount = parsed_item("weaponmount_gun_s1_probe_ship")
+
+        assert_equal "Gun Mount", mount["name"]
+        assert_equal "turret", mount["category"]
+        assert_equal({"control" => "manned"}, mount["type_data"])
+        assert_equal ["weapon"], mount["loadout"].pluck("name")
+        assert_equal ["probe_gatling_mounted_s1_ship"], mount["default_loadout"].pluck("key")
+        assert_equal %w[probe_gatling_mounted_s1_ship weaponmount_gun_s1_probe_ship],
+          Dir.glob("#{@base_folder}/parsed/test/items/*probe*.json").map { |file| File.basename(file, ".json") }.sort
+      end
+
+      private def write_gun_mount(key, gun:, required_tags: nil)
+        write_item(key, name: "@LOC_EMPTY", path: "weaponmounts", type: "WeaponMount", sub_type: "WeaponControl", required_tags:, components: <<~XML)
+          <SItemPortContainerComponentParams>
+            <Ports>
+              <SItemPortDef Name="weapon" MinSize="1" MaxSize="1" Flags="uneditable" />
+              <SItemPortDef Name="ammo_slot" MinSize="1" MaxSize="1" />
+            </Ports>
+          </SItemPortContainerComponentParams>
+          <SEntityComponentDefaultLoadoutParams>
+            <loadout>
+              <SItemPortLoadoutManualParams>
+                <entries>
+                  <SItemPortLoadoutEntryParams itemPortName="weapon" entityClassName="#{gun}" />
+                  <SItemPortLoadoutEntryParams itemPortName="ammo_slot" entityClassName="AmmoBox" />
+                </entries>
+              </SItemPortLoadoutManualParams>
+            </loadout>
+          </SEntityComponentDefaultLoadoutParams>
+        XML
+      end
+
+      private def write_item(key, name:, short_name: "@LOC_EMPTY", description: "@LOC_EMPTY", tags: nil, required_tags: nil, category: "armor", path: "ships/#{category}", type: "Armor", sub_type: "UNDEFINED", components: "", attach_extra: "", static: "")
+        folder = "#{@raw_path}/#{::ScData::Parser::BaseParser::FOUNDRY_PATH}/entities/scitem/#{path}"
 
         FileUtils.mkdir_p(folder)
 

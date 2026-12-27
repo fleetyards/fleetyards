@@ -23,11 +23,24 @@ export const useLazyLoad = (
     state.value = "loading";
 
     const img = new Image();
+    // The source can change while this one is still loading, and the newer
+    // picture is the one to end up with.
+    const superseded = () => {
+      const current = toValue(src);
+      if (!current || current === url) return false;
+
+      loadImage(current);
+      return true;
+    };
     img.onload = () => {
+      if (superseded()) return;
+
       loadedSrc.value = url;
       state.value = "loaded";
     };
     img.onerror = () => {
+      if (superseded()) return;
+
       state.value = "error";
     };
     img.src = url;
@@ -66,7 +79,7 @@ export const useLazyLoad = (
   });
 
   watch(src, (newSrc) => {
-    if (newSrc && state.value === "loaded") {
+    if (newSrc && (isLoaded.value || hasError.value)) {
       loadImage(newSrc);
     }
   });

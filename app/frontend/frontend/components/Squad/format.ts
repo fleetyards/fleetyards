@@ -41,6 +41,9 @@ export const memberState = (
 export const needsHelp = (state: SquadMemberState) =>
   state === "downed" || state === "dead";
 
+const minutes = (seconds: number) =>
+  `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+
 // m:ss, for how long somebody has been down.
 export const clock = (since: string | null | undefined, now: number) => {
   if (!since) return undefined;
@@ -50,7 +53,23 @@ export const clock = (since: string | null | undefined, now: number) => {
     Math.floor((now - new Date(since).getTime()) / 1_000),
   );
 
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  return minutes(seconds);
+};
+
+// m:ss until a jump ends. The time left was right when the status arrived.
+export const countdown = (
+  etaSeconds: number | null | undefined,
+  at: Date | null,
+  now: number,
+) => {
+  if (etaSeconds === null || etaSeconds === undefined || !at) return undefined;
+
+  const seconds = Math.max(
+    0,
+    Math.ceil((at.getTime() - now) / 1_000 + etaSeconds),
+  );
+
+  return minutes(seconds);
 };
 
 export const secondsAgo = (at: Date | null, now: number) =>

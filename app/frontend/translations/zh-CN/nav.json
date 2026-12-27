@@ -13,6 +13,7 @@
       "ships": {
         "index": "飞船"
       },
+      "loadouts": "配置",
       "compare": {
         "index": "比较",
         "ships": "飞船",

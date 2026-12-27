@@ -71,6 +71,40 @@ class Admin::Api::V1::ScDataUnlistedModelsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  api_path "/unlisted-models/{id}/mark-as-loadout" do
+    parameter name: "id", in: :path, description: "Unlisted model id",
+      schema: {type: :string, format: :uuid}, required: true
+
+    post("Keep as a loadout of a model") do
+      operationId "scDataUnlistedModelMarkAsLoadout"
+      tags "ScDataUnlistedModels"
+      consumes "application/json"
+      produces "application/json"
+
+      request_body required: true, schema: ::Admin::V1::Schemas::Inputs::ScDataUnlistedModelLoadoutInput
+
+      response(200, "successful") do
+        schema ::Admin::V1::Schemas::ScDataUnlistedModel
+      end
+
+      response(400, "bad request") do
+        schema ::Shared::V1::Schemas::ValidationError
+      end
+
+      response(404, "not found") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
+
+      response(403, "forbidden") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
+
+      response(401, "unauthorized") do
+        schema ::Shared::V1::Schemas::StandardError
+      end
+    end
+  end
+
   {
     "bulk-ignore" => "Ignore a selection",
     "bulk-mark-as-paint" => "Mark a selection as paints",
@@ -423,6 +457,52 @@ class Admin::Api::V1::ScDataUnlistedModelsTest < ActionDispatch::IntegrationTest
     assert_api_response :post, 404,
       path_params: {id: @entry.id}, api_path: "/unlisted-models/{id}/link",
       body: {modelId: SecureRandom.uuid}
+  end
+
+  test "POST mark-as-loadout records the ship and the name, and loads the loadouts" do
+    ship = create(:model, name: "S-65 Stingray")
+    Sidekiq::Job.clear_all
+
+    sign_in @user
+
+    assert_api_response :post, 200,
+      path_params: {id: @entry.id}, api_path: "/unlisted-models/{id}/mark-as-loadout",
+      body: {modelId: ship.id, name: " Night Special "} do
+      assert_equal ["loadout", "Night Special"], parsed_body.values_at("decision", "loadoutName")
+      assert_equal "S-65 Stingray", parsed_body.dig("model", "name")
+    end
+
+    assert_empty ScDataUnlistedModel.undecided
+    assert_equal 1, Loaders::ScData::SystemLoadoutsJob.jobs.size
+  end
+
+  test "POST mark-as-loadout refuses a blank name and a second decision" do
+    ship = create(:model)
+    Sidekiq::Job.clear_all
+    sign_in @user
+
+    assert_api_response :post, 400,
+      path_params: {id: @entry.id}, api_path: "/unlisted-models/{id}/mark-as-loadout",
+      body: {modelId: ship.id, name: " "}
+    assert_nil @entry.reload.decision
+
+    @entry.decide!("ignored")
+    assert_api_response :post, 400,
+      path_params: {id: @entry.id}, api_path: "/unlisted-models/{id}/mark-as-loadout",
+      body: {modelId: ship.id, name: "Night Special"}
+    assert_equal "ignored", @entry.reload.decision
+    assert_empty Loaders::ScData::SystemLoadoutsJob.jobs
+  end
+
+  test "POST reset takes a loadout decision back and loads the loadouts" do
+    @entry.mark_as_loadout!(create(:model), "Night Special")
+    Sidekiq::Job.clear_all
+    sign_in @user
+
+    assert_api_response :post, 200, path_params: {id: @entry.id}, api_path: "/unlisted-models/{id}/reset"
+
+    assert_equal [nil, nil, nil], @entry.reload.values_at(:decision, :model_id, :loadout_name)
+    assert_equal 1, Loaders::ScData::SystemLoadoutsJob.jobs.size
   end
 
   # A patch's list is mostly one decision repeated, so the working list is

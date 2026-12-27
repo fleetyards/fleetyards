@@ -138,4 +138,13 @@ class Api::V1::PublicHangarsVehicleLoadoutsTest < ActionDispatch::IntegrationTes
 
     assert_api_response :get, 404, api_path: SLOTS, path_params: path
   end
+
+  test "GET /public/hangars/:username/vehicles/:vehicle_id/loadouts/:id shows a system loadout the ship flies" do
+    loadout = create(:vehicle_loadout, :system, model: @vehicle.model)
+    @vehicle.update!(active_loadout: loadout)
+
+    assert_api_response :get, 200, api_path: SHOW, path_params: path(loadout:) do
+      assert_equal true, parsed_body["system"]
+    end
+  end
 end

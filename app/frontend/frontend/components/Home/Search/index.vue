@@ -373,6 +373,7 @@ const popoverStyle = computed(() => {
     ref="form"
     role="search"
     class="home-search"
+    :class="{ 'home-search--compact': compact }"
     @submit.prevent="submit"
     @keydown="onKeydown"
     @focusin="open = true"
@@ -889,6 +890,26 @@ const popoverStyle = computed(() => {
 @media (max-width: $desktop-breakpoint) {
   .home-search__popover--tabbed {
     right: 42px;
+  }
+
+  // The page header's other buttons squeeze the field, and the overlay must not
+  // narrow with it: it spans the header instead, whose padding is the 15px. Its
+  // `top: auto` keeps it under the field, even with a second row of actions.
+  .home-search--compact {
+    .home-search__field {
+      position: static;
+    }
+
+    .home-search__popover {
+      top: auto;
+      right: 15px;
+      left: 15px;
+      margin-top: 6px;
+    }
+
+    .home-search__popover--tabbed {
+      right: 57px;
+    }
   }
 }
 

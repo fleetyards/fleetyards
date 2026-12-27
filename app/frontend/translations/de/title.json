@@ -198,6 +198,7 @@
           "backupCodes": "Zwei-Faktor-Backup-Codes generieren"
         }
       },
+      "loadouts": "Loadouts",
       "compare": {
         "ships": "Schiffe vergleichen",
         "components": "Komponenten vergleichen",

@@ -648,6 +648,41 @@ module ScData
         assert_equal "20.0", record["damage_reduction"]
       end
 
+      test "rates armor by its record where the description is out of date" do
+        @parser.translations = {
+          "item_Name_hdh_boots_01_01_13" => "ADP Legs",
+          "item_Desc_adp" => 'Item Type: Heavy Armor\nTemp. Rating: -77 / 107 °C\nRadiation Protection: 52800 REM\nRadiation Scrub Rate: 251.1 REM/s\n\nLegs.'
+        }
+        write_equipment("hdh_boots_01_01_13", name: "@item_Name_hdh_boots_01_01_13", description: "@item_Desc_adp",
+          components_extra: protection(-70, 100, 26_800, 145.8))
+
+        record = parsed.fetch("hdh_boots_01_01_13")
+
+        assert_equal "-70 / 100 °C", record["temperature_rating"]
+        assert_equal "26800.0", record["radiation_protection"]
+        assert_equal "145.8", record["radiation_scrub_rate"]
+      end
+
+      test "leaves a garment whose description states no rating unrated" do
+        @parser.translations = {"item_Name_hdh_boots_01_01_13" => "Venture Boots"}
+        write_equipment("hdh_boots_01_01_13", name: "@item_Name_hdh_boots_01_01_13",
+          components_extra: protection(3, 34, 50, 5))
+
+        record = parsed.fetch("hdh_boots_01_01_13")
+
+        assert_nil record["temperature_rating"]
+        assert_nil record["radiation_protection"]
+      end
+
+      private def protection(min, max, capacity, dissipation)
+        <<~XML
+          <SCItemClothingParams>
+            <TemperatureResistance MinResistance="#{min}" MaxResistance="#{max}" />
+            <RadiationResistance MaximumRadiationCapacity="#{capacity}" RadiationDissipationRate="#{dissipation}" />
+          </SCItemClothingParams>
+        XML
+      end
+
       # Memoized: a second `all` on the same parser writes over a folder
       # `clear_once` has already swept, which the parser reports as a duplicate.
       private def parsed

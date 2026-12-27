@@ -303,6 +303,7 @@ const broughtShip = computed<FleetEventShip>(() =>
                 modelId: "model-1",
                 active: true,
                 public: true,
+                system: false,
                 kind: VehicleLoadoutKindEnum.FLEETYARDS,
                 items: [],
                 powerPresets: [],

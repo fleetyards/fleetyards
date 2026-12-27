@@ -23,6 +23,21 @@ module V1
           ]
         }.freeze
 
+        PLACE = {
+          anyOf: [
+            {
+              type: :object,
+              properties: {
+                id: {type: :string},
+                displayName: {type: [:string, :null]}
+              },
+              additionalProperties: false,
+              required: %w[id]
+            },
+            {type: :null}
+          ]
+        }.freeze
+
         schema({
           type: :object,
           properties: {
@@ -49,20 +64,22 @@ module V1
               ],
               description: "Null on foot"
             },
-            location: {
+            location: PLACE.merge(
+              description: "The deepest entry of the game's location hierarchy, sent only when the member shares it"
+            ),
+            quantumTravel: {
               anyOf: [
                 {
                   type: :object,
                   properties: {
-                    id: {type: :string},
-                    displayName: {type: [:string, :null]}
+                    etaSeconds: {type: [:number, :null], minimum: 0, description: "Seconds left when the status was sent; null when the game does not say"},
+                    destination: PLACE.merge(description: "Sent only when the member shares their location")
                   },
-                  additionalProperties: false,
-                  required: %w[id]
+                  additionalProperties: false
                 },
                 {type: :null}
               ],
-              description: "The deepest entry of the game's location hierarchy, sent only when the member shares it"
+              description: "Null unless the member is in a quantum jump"
             }
           },
           additionalProperties: false,

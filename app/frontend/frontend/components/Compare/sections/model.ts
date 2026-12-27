@@ -6,6 +6,7 @@ import {
   type CompareMetric,
   type CompareSection,
   type CompareTableRow,
+  type CompareShip,
 } from "@/frontend/components/Compare/types";
 import {
   containersOfSize,
@@ -16,17 +17,13 @@ import { useLoadoutLines } from "@/frontend/components/Compare/sections/lines";
 import { useI18n } from "@/shared/composables/useI18n";
 import { findQuantumDrive } from "@/frontend/utils/quantumDrive";
 import { fociText } from "@/shared/utils/Foci";
-import {
-  HardpointCategoryEnum,
-  type Hardpoint,
-  type Model,
-} from "@/services/fyApi";
+import { HardpointCategoryEnum, type Hardpoint } from "@/services/fyApi";
 
 // Sections whose subject is the model itself. Combat, Defense, Hull and the loadout
 // compare derived stats instead — see ./loadout.
 export const useModelSections = (
-  models: MaybeRefOrGetter<Model[]>,
-  hardpointsFor: (model: Model) => Hardpoint[],
+  models: MaybeRefOrGetter<CompareShip[]>,
+  hardpointsFor: (model: CompareShip) => Hardpoint[],
 ) => {
   const { t } = useI18n();
   const { number, rounded, uec, dollar, text } = useCompareFormat();
@@ -42,7 +39,7 @@ export const useModelSections = (
     );
 
   const subjects = () =>
-    toValue(models).map((model) => ({ key: model.slug, subject: model }));
+    toValue(models).map((model) => ({ key: model.key, subject: model }));
 
   const section = (
     id: string,
@@ -57,7 +54,7 @@ export const useModelSections = (
   const viewRow = (
     key: string,
     label: string,
-    src: (model: Model) => string | undefined,
+    src: (model: CompareShip) => string | undefined,
   ): CompareTableRow => {
     const list = toValue(models);
     const longest = Math.max(
@@ -70,7 +67,7 @@ export const useModelSections = (
       key,
       label,
       cells: list.map((model) => ({
-        key: model.slug,
+        key: model.key,
         src: src(model),
         alt: `${model.name} — ${label}`,
         widthPercent:
@@ -100,7 +97,7 @@ export const useModelSections = (
   // Dimensions and mass carry no direction on purpose — a longer or heavier ship is
   // neither better nor worse, and a winner marker there would be an opinion the data
   // does not support.
-  const baseMetrics: CompareMetric<Model>[] = [
+  const baseMetrics: CompareMetric<CompareShip>[] = [
     {
       key: "manufacturer",
       label: t("model.manufacturer"),
@@ -184,7 +181,7 @@ export const useModelSections = (
 
   // ── Crew ────────────────────────────────────────────────────────────────────
   // No direction: a bigger crew is neither better nor worse.
-  const crewMetrics: CompareMetric<Model>[] = [
+  const crewMetrics: CompareMetric<CompareShip>[] = [
     {
       key: "crew",
       label: t("model.crew"),
@@ -203,18 +200,18 @@ export const useModelSections = (
   );
 
   // ── Flight ──────────────────────────────────────────────────────────────────
-  const anyGround = (list: Model[]) =>
+  const anyGround = (list: CompareShip[]) =>
     list.some((model) => model.metrics.isGroundVehicle);
 
-  const anyFlight = (list: Model[]) =>
+  const anyFlight = (list: CompareShip[]) =>
     list.some((model) => !model.metrics.isGroundVehicle);
 
   const speed = (
     key: string,
     label: string,
-    pick: (model: Model) => number | undefined,
-    visible?: (list: Model[]) => boolean,
-  ): CompareMetric<Model> => ({
+    pick: (model: CompareShip) => number | undefined,
+    visible?: (list: CompareShip[]) => boolean,
+  ): CompareMetric<CompareShip> => ({
     key,
     label,
     direction: "higher",
@@ -226,8 +223,8 @@ export const useModelSections = (
   const rotation = (
     key: string,
     label: string,
-    pick: (model: Model) => number | undefined,
-  ): CompareMetric<Model> => ({
+    pick: (model: CompareShip) => number | undefined,
+  ): CompareMetric<CompareShip> => ({
     key,
     label,
     direction: "higher",
@@ -236,7 +233,7 @@ export const useModelSections = (
     visible: anyFlight,
   });
 
-  const flightMetrics: CompareMetric<Model>[] = [
+  const flightMetrics: CompareMetric<CompareShip>[] = [
     speed("scm", t("model.scmSpeed"), (m) => m.speeds.scmSpeed, anyFlight),
     speed(
       "scm-boosted",
@@ -287,11 +284,11 @@ export const useModelSections = (
   );
 
   // ── Cargo ───────────────────────────────────────────────────────────────────
-  const holdsFor = (model: Model) => model.cargoHolds || [];
+  const holdsFor = (model: CompareShip) => model.cargoHolds || [];
 
   // Prefer the holds we can actually see over the ship-matrix total, the same way the
   // ship page's cargo card does.
-  const totalCargo = (model: Model) => {
+  const totalCargo = (model: CompareShip) => {
     const holds = holdsFor(model);
 
     if (!holds.length) {
@@ -303,7 +300,7 @@ export const useModelSections = (
     return sum || model.metrics.cargo;
   };
 
-  const cargoMetrics: CompareMetric<Model>[] = [
+  const cargoMetrics: CompareMetric<CompareShip>[] = [
     {
       key: "cargo-total",
       label: t("model.cargo"),
@@ -324,7 +321,7 @@ export const useModelSections = (
         return size ? `${size} SCU` : undefined;
       },
     },
-    ...CONTAINER_DEFS.map<CompareMetric<Model>>((def) => ({
+    ...CONTAINER_DEFS.map<CompareMetric<CompareShip>>((def) => ({
       key: `cargo-container-${def.size}`,
       label: t("labels.compare.containersOfSize", { size: def.size }),
       direction: "higher",
@@ -356,7 +353,7 @@ export const useModelSections = (
   // ── Fuel & quantum ──────────────────────────────────────────────────────────
   // Max jump range on a full tank: quantum fuel (SCU) × 1000 / the drive's per-Gm
   // consumption (mSCU/Gm). Matches erkul.games and spviewer.eu.
-  const quantumRange = (model: Model) => {
+  const quantumRange = (model: CompareShip) => {
     const tank = model.metrics.quantumFuelTankSize;
     const consumption = findQuantumDrive(
       hardpointsFor(model),
@@ -369,10 +366,10 @@ export const useModelSections = (
     return (tank * 1000) / consumption;
   };
 
-  const crossSection = (model: Model, axis: "x" | "y" | "z") =>
+  const crossSection = (model: CompareShip, axis: "x" | "y" | "z") =>
     model.metrics.signatureCrossSection?.[axis];
 
-  const axisMetric = (axis: "x" | "y" | "z"): CompareMetric<Model> => ({
+  const axisMetric = (axis: "x" | "y" | "z"): CompareMetric<CompareShip> => ({
     key: `cross-section-${axis}`,
     label: t(`labels.compare.crossSection.${axis}`),
     // A smaller radar cross-section is harder to detect and harder to hit.
@@ -382,7 +379,7 @@ export const useModelSections = (
     visible: (list) => list.some((model) => !!crossSection(model, axis)),
   });
 
-  const fuelMetrics: CompareMetric<Model>[] = [
+  const fuelMetrics: CompareMetric<CompareShip>[] = [
     {
       key: "hydrogen-fuel",
       label: t("model.hydrogenFuelTankSize"),

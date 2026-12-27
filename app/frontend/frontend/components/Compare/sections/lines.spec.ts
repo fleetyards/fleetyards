@@ -1,10 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import {
-  HardpointCategoryEnum,
-  type Hardpoint,
-  type Model,
-} from "@/services/fyApi";
-import type { CompareTableRow } from "@/frontend/components/Compare/types";
+import { HardpointCategoryEnum, type Hardpoint } from "@/services/fyApi";
+import type {
+  CompareShip,
+  CompareTableRow,
+} from "@/frontend/components/Compare/types";
 import { useLoadoutLines } from "./lines";
 
 vi.mock("@/shared/composables/useI18n", () => ({
@@ -56,7 +55,7 @@ const linesOf = (rows: CompareTableRow[]) => {
 
 describe("useLoadoutLines", () => {
   it("folds a part nested in a turret into one counted line with what it carries", () => {
-    const moth = { slug: "argo-moth" } as Model;
+    const moth = { key: "argo-moth" } as CompareShip;
     const { lineRows } = useLoadoutLines([moth], () => [
       turret(),
       turret(),
@@ -108,7 +107,7 @@ describe("useLoadoutLines", () => {
         ],
       );
     const { lineRows } = useLoadoutLines(
-      [{ slug: "rsi-salvation" } as Model],
+      [{ key: "rsi-salvation" } as CompareShip],
       () => [arm("left"), arm("right")],
     );
 
@@ -136,7 +135,7 @@ describe("useLoadoutLines", () => {
         component: { id, size: "3", typeData: {} },
         hardpoints: [],
       }) as unknown as Hardpoint;
-    const { lineRows } = useLoadoutLines([{ slug: "a" } as Model], () => [
+    const { lineRows } = useLoadoutLines([{ key: "a" } as CompareShip], () => [
       thruster("one"),
       thruster("two"),
       thruster("one"),
@@ -156,7 +155,10 @@ describe("useLoadoutLines", () => {
   });
 
   it("drops a row no compared ship fits anything in", () => {
-    const { lineRows } = useLoadoutLines([{ slug: "a" } as Model], () => []);
+    const { lineRows } = useLoadoutLines(
+      [{ key: "a" } as CompareShip],
+      () => [],
+    );
 
     expect(
       lineRows([

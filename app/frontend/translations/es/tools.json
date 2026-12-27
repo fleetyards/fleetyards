@@ -18,6 +18,7 @@
         "spviewer": "Ship performance analysis tool with detailed flight characteristics, speed comparisons, and maneuverability data",
         "citizenId": "Servicio de verificación de identidad y autenticación OAuth de Star Citizen para herramientas comunitarias",
         "hauler": "Planificador de rutas de transporte de carga y calculadora de ganancias para comerciantes de Star Citizen",
+        "scCargoDeck": "Planificador de rutas comerciales y contratos de transporte con precios de UEX en vivo, cuadrículas de carga en 3D y beneficio neto por hora en Stanton, Pyro y Nyx",
         "renegadesReborn": "Sitio de fans de la organización hispanohablante Renegades Reborn con herramientas y guías de Star Citizen en español e inglés"
       },
       "categories": {

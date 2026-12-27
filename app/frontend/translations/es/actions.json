@@ -245,6 +245,9 @@
         "patreon": "Patreon"
       },
       "compare": {
+        "addLoadout": "Añadir otro equipamiento",
+        "loadouts": "Comparar equipamientos",
+        "toStock": "Comparar con el de serie",
         "ships": "Comparar",
         "item": "Comparar"
       },
@@ -612,6 +615,8 @@
         "noManufacturer": "Este identificador no resuelve ningún fabricante",
         "alreadyExists": "%{name} ya está en el catálogo",
         "link": "Ya está en el catálogo",
+        "loadout": "Equipamiento de…",
+        "markAsLoadout": "Guardar equipamiento",
         "markAsPaintSelected": "Marcar la selección como pinturas",
         "ignoreSelected": "Ignorar la selección"
       },
@@ -691,6 +696,10 @@
         "showPublic": "Cuaderno de bitácora"
       },
       "vehicleLoadout": {
+        "saveAsLoadout": "Guardar como equipamiento",
+        "showStock": "Nave de serie",
+        "browseListed": "Equipamientos de jugadores",
+        "unlist": "Quitar de la página de equipamientos",
         "craft": "Fabricar",
         "swapModule": "Cambiar módulo",
         "removeModule": "Quitar módulo",
@@ -705,6 +714,8 @@
         "makePrivate": "Hacer privado",
         "linkInstead": "Enlazar una configuración",
         "createOnFleetyards": "Crear un loadout en Fleetyards",
+        "customize": "Personalizar",
+        "backToStock": "Volver a las piezas de serie",
         "viewLoadout": "Ver equipamiento",
         "hideServicingAreas": "Ocultar zonas de servicio",
         "hideFigures": "Ocultar cifras",

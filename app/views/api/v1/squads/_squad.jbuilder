@@ -7,6 +7,16 @@ json.code squad.code
 json.created_by_id squad.created_by_id
 json.created_at squad.created_at
 json.expires_at squad.expires_at
+if (event = squad.event)
+  json.event do
+    json.id event["id"]
+    json.occurrence_date event["occurrence_date"]
+    json.title event["title"]
+    json.ends_at event["ends_at"]
+  end
+else
+  json.event nil
+end
 json.members users do |user|
   entry = statuses[user.id]
   json.user do

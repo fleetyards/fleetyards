@@ -21,6 +21,12 @@ module Shared
             # Berths, so a bunk counts twice. Absent rather than 0 for an interior
             # from before its ship's rework, which places no beds at all.
             beds: {type: :integer},
+            # As delivered, so the beds of the stock modules are in it already.
+            # Absent for a ship without any.
+            medicalBeds: ::Shared::V1::Schemas::MedicalBeds,
+            # The most beds of each tier the ship's modules can bring. A slot
+            # takes one module, so the tiers are alternatives, not a sum.
+            moduleMedicalBeds: {type: :array, items: ::Shared::V1::Schemas::MedicalBedTier},
             fleetchartOffsetLength: {type: :number},
             fleetchartOffsetBeam: {type: :number},
             extendedLength: {type: :number},
@@ -60,6 +66,8 @@ module Shared
               type: :array,
               items: Shared::V1::Schemas::ModelHullDoor
             },
+            insurance: Shared::V1::Schemas::ModelInsurance,
+            penetrationMultipliers: Shared::V1::Schemas::ModelPenetrationMultipliers,
             quantumFuelTankSize: {type: :number},
             weaponPoolSize: {type: :number},
             weaponRegenModifier: Shared::V1::Schemas::ModelWeaponRegenModifier,

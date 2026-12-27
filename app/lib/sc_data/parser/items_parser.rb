@@ -3,9 +3,20 @@ module ScData
     class ItemsParser < ScData::Parser::BaseParser
       include ScData::Parser::MiningModifiers
 
-      # The game's medical bed tiers, best first: a Hospital bed treats and
-      # respawns where an Ambulance bed only stabilises.
-      MEDICAL_BED_TIERS = {"Hospital" => 1, "Clinic" => 2, "Ambulance" => 3}.freeze
+      AMMO_DAMAGE_TYPES = {
+        physical: "DamagePhysical",
+        energy: "DamageEnergy",
+        distortion: "DamageDistortion",
+        thermal: "DamageThermal",
+        biochemical: "DamageBiochemical",
+        stun: "DamageStun"
+      }.freeze
+
+      # Distortion guns and rocket pods deal their damage through the blast and
+      # give the impact none, or a trace like 0.000245. Where the impact is real,
+      # the blast stays out: armor deflects each on its own, so their sum would
+      # pierce where neither does.
+      TOKEN_DAMAGE = 1
 
       def all
         load_weapon_records
@@ -38,6 +49,8 @@ module ScData
           save_items(items, folder: "items")
         end
 
+        save_items(door_guns, folder: "items")
+
         # Refuel booms: arms live under scitem/ships/dockingport, nozzles under
         # scitem/ships/fuelnozzle -- and at entities/ root up to 4.9.0, which is still
         # where a PTU branch behind that move keeps them. Both are referenced by ships'
@@ -55,6 +68,37 @@ module ScData
         save_items(refuel_items, folder: "items")
       end
 
+      DOOR_GUN_MOUNT_NAME = "Gun Mount"
+
+      # The guns a crew member fires out of a ship's doors, and their mounts.
+      # Only the mounts made for a ship: the folder also holds generic ones the
+      # game places on the ground.
+      private def door_guns
+        mounts = load_data("entities/scitem/weaponmounts").filter_map do |item|
+          mount = parse_item(item[:key], item[:values], "turret")
+          next if mount.nil? || mount[:type] != "WeaponMount" || mount[:required_tags].blank?
+
+          door_gun_mount(mount)
+        end
+
+        fitted = mounts.flat_map { |mount| mount[:default_loadout].pluck(:key) }.compact.map(&:downcase)
+        guns = load_data("entities/scitem/weapons/weapon_mounted").filter_map do |item|
+          parse_item(item[:key], item[:values], "weapons") if fitted.include?(item[:key].downcase)
+        end
+
+        mounts + guns
+      end
+
+      # Its other ports hold the ammo box and a controller.
+      private def door_gun_mount(mount)
+        mount.merge(
+          name: mount[:name] || DOOR_GUN_MOUNT_NAME,
+          loadout: Array(mount[:loadout]).select { |port| port[:name] == "weapon" },
+          default_loadout: Array(mount[:default_loadout]).select { |entry| entry[:name] == "weapon" },
+          type_data: {control: "manned"}
+        )
+      end
+
       # A paint names no artwork of its own. What it points at through
       # `manufacturer_ref` is usually not a manufacturer but a record under
       # scitemmanufacturer/paintcolorlogos whose only job is to name the colour
@@ -69,6 +113,25 @@ module ScData
         return unless item[:category] == "paints"
 
         paint_logos[item[:manufacturer_ref]]
+      end
+
+      # How many fuses a relay holds, and the health of the one it comes with.
+      private def extract_relay_fuses(item)
+        slots = Array(item[:loadout]).count { |port| port[:sub_types].to_h.values.flatten.include?("Fuse") }
+        return if slots.zero?
+
+        health = Array(item[:default_loadout]).filter_map { |entry| fuse_health[entry[:ref]] }.first
+
+        {slots:, health:}.compact
+      end
+
+      private def fuse_health
+        @fuse_health ||= Dir.glob("#{import_path}/entities/scitem/ships/subitem/fuses/*.xml").filter_map { |file|
+          values = Hash.from_xml(File.read(file)).values.first
+          health = values.dig("Components", "SHealthComponentParams", "Health")
+
+          [values["__ref"], health.to_f] if health.present?
+        }.to_h
       end
 
       # The box an item is held in when it is put on a cargo grid, in metres.
@@ -88,22 +151,9 @@ module ScData
         File.basename(path.tr("\\", "/"), ".*").downcase if path.present?
       end
 
-      # The medical beds in the rooms a module brings, by tier, and how many of
-      # them a player can respawn at. Keyed by the module's record name.
+      # Keyed by the module's record name.
       private def module_medical_beds(key)
-        rooms = ship_room_items[key.to_s.downcase]
-        return if rooms.blank?
-
-        tiers = Hash.new(0)
-        rooms.each { |room| room["medbedTiers"]&.each { |name, beds| tiers[name] += beds.to_i } }
-        respawn_beds = rooms.sum { |room| room["medbedRespawn"].to_i }
-        return if tiers.empty? && respawn_beds.zero?
-
-        {
-          tiers: tiers.map { |name, beds| {tier: MEDICAL_BED_TIERS[name], name:, beds:} }
-            .sort_by { |tier| tier[:tier] || MEDICAL_BED_TIERS.size + 1 },
-          respawn_beds:
-        }
+        ::ScData::Parser::ShipInteriors.medical_beds(ship_room_items[key.to_s.downcase])
       end
 
       private def ship_room_items
@@ -329,6 +379,11 @@ module ScData
           if cooling_rate
             item[:type_data] = {cooling_rate: cooling_rate}
           end
+        end
+
+        if category == "relay"
+          fuses = extract_relay_fuses(item)
+          item[:type_data] = {fuses:} if fuses
         end
 
         if category == "powerplant"
@@ -585,7 +640,7 @@ module ScData
           if tractor.present?
             item[:type_data] = extract_tractor_beam_data(tractor)
           elsif beam.present?
-            item[:type_data] = extract_beam_weapon_data(beam)
+            item[:type_data] = extract_beam_weapon_data(beam).merge({heat: extract_weapon_heat(weapon_data)}.compact)
 
             mining = extract_mining_laser_data(values, weapon_data)
             item[:type_data][:mining] = mining if mining.present?
@@ -629,15 +684,7 @@ module ScData
               }.compact
             end
 
-            heat = weapon_data.dig("connectionParams", "simplifiedHeatParams", "SWeaponSimplifiedHeatParams")
-            if heat.present?
-              type_data[:heat] = {
-                overheat_temperature: heat["overheatTemperature"]&.to_f,
-                cooling_per_second: heat["coolingPerSecond"]&.to_f,
-                time_till_cooling_starts: heat["timeTillCoolingStarts"]&.to_f,
-                overheat_fix_time: heat["overheatFixTime"]&.to_f
-              }.compact
-            end
+            type_data[:heat] = extract_weapon_heat(weapon_data)
 
             # Steady-state Power draw (resource units/s), used to size the ship's
             # shared weapon-power pool for sustained-DPS throttling.
@@ -1275,17 +1322,28 @@ module ScData
       private def extract_ammo_damage(ammo)
         return if ammo.blank?
 
-        damage_info = ammo.dig("projectileParams", "BulletProjectileParams", "damage", "DamageInfo")
-        return if damage_info.blank?
+        bullet = ammo.dig("projectileParams", "BulletProjectileParams")
+        return unless bullet.is_a?(Hash)
 
-        {
-          physical: damage_info["DamagePhysical"]&.to_f,
-          energy: damage_info["DamageEnergy"]&.to_f,
-          distortion: damage_info["DamageDistortion"]&.to_f,
-          thermal: damage_info["DamageThermal"]&.to_f,
-          biochemical: damage_info["DamageBiochemical"]&.to_f,
-          stun: damage_info["DamageStun"]&.to_f
-        }.compact.presence
+        impact = damage_amounts(bullet.dig("damage", "DamageInfo"))
+        return impact if impact && impact.values.sum >= TOKEN_DAMAGE
+
+        impact_blast(bullet) || impact
+      end
+
+      # What a round sets off when it hits. Every pellet is a round of its own.
+      private def impact_blast(bullet)
+        detonation = bullet.dig("detonationParams", "ProjectileDetonationParams")
+        return unless detonation.is_a?(Hash) && detonation["explodeOnImpact"] == "1"
+
+        # Rounded because two distortion guns carry a trace of energy here too.
+        damage_amounts(detonation.dig("explosionParams", "damage", "DamageInfo"))&.transform_values { |amount| amount.round(3) }
+      end
+
+      private def damage_amounts(info)
+        return unless info.is_a?(Hash)
+
+        AMMO_DAMAGE_TYPES.transform_values { |attribute| info[attribute]&.to_f }.compact.presence
       end
 
       private def extract_ammo_penetration(ammo)
@@ -1301,6 +1359,18 @@ module ScData
           max_thickness:,
           base_distance:
         }.compact.presence
+      end
+
+      private def extract_weapon_heat(weapon_data)
+        heat = weapon_data.dig("connectionParams", "simplifiedHeatParams", "SWeaponSimplifiedHeatParams")
+        return if heat.blank?
+
+        {
+          overheat_temperature: heat["overheatTemperature"]&.to_f,
+          cooling_per_second: heat["coolingPerSecond"]&.to_f,
+          time_till_cooling_starts: heat["timeTillCoolingStarts"]&.to_f,
+          overheat_fix_time: heat["overheatFixTime"]&.to_f
+        }.compact
       end
 
       private def extract_beam_weapon_data(beam)

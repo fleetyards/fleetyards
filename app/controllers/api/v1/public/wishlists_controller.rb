@@ -28,6 +28,7 @@ module Api
           )
             .order(@q.result.order_values)
             .includes({model: :manufacturer}, *Vehicle::LOADOUT_PRELOADS, :launch_port_location, :user)
+            .preload({image_attachment: :blob}, Vehicle::PICTURE_PRELOADS)
             .joins(model: :manufacturer)
 
           @vehicles = result_with_pagination(result, per_page(Vehicle))

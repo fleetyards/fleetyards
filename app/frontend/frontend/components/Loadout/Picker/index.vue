@@ -194,6 +194,9 @@ const matchesFacets = (option: LoadoutPickerOption) =>
   );
 
 const compare = (a: LoadoutPickerOption, b: LoadoutPickerOption) => {
+  // What is owned leads whichever way the list is sorted.
+  if (!!a.owned !== !!b.owned) return a.owned ? -1 : 1;
+
   const [key, direction] = (sort.value || defaultSort.value).split(" ");
   const sign = direction === "desc" ? -1 : 1;
 
@@ -325,11 +328,21 @@ const focus = () => {
 
 defineExpose({ focus, focusSearch, resetFilters });
 
+const ownedLabel = (option: LoadoutPickerOption) =>
+  option.ownedCount
+    ? `${t("labels.loadoutPicker.owned")} × ${option.ownedCount}`
+    : t("labels.loadoutPicker.owned");
+
+const placesLabel = (option: LoadoutPickerOption) =>
+  option.places?.map((place) => `${place.name} × ${place.count}`).join(" · ");
+
 const accessibleName = (option: LoadoutPickerOption) =>
   [
     option.name,
     option.manufacturer,
-    option.owned ? t("labels.loadoutPicker.owned") : undefined,
+    option.crafted,
+    option.owned ? ownedLabel(option) : undefined,
+    placesLabel(option),
     option.stock ? t("labels.loadoutPicker.stock") : undefined,
     option.unavailable,
     option.figure,
@@ -568,6 +581,22 @@ const accessibleName = (option: LoadoutPickerOption) =>
                     .join(" · ")
                 }}
               </span>
+              <span
+                v-if="option.crafted"
+                class="loadout-picker__meta loadout-picker__meta--crafted"
+                data-test="loadout-picker-crafted"
+              >
+                <i class="fa-solid fa-hammer" aria-hidden="true" />
+                {{ option.crafted }}
+              </span>
+              <span
+                v-if="option.places?.length"
+                class="loadout-picker__meta"
+                data-test="loadout-picker-places"
+              >
+                <i class="fa-light fa-warehouse" aria-hidden="true" />
+                {{ placesLabel(option) }}
+              </span>
             </span>
             <span class="loadout-picker__badges">
               <Pill
@@ -581,7 +610,7 @@ const accessibleName = (option: LoadoutPickerOption) =>
                 v-else-if="option.owned"
                 :variant="PillVariantsEnum.SUCCESS"
               >
-                {{ t("labels.loadoutPicker.owned") }}
+                {{ ownedLabel(option) }}
               </Pill>
               <Pill
                 v-else-if="option.stock"

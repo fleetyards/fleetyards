@@ -14,6 +14,7 @@ import { useI18n } from "@/shared/composables/useI18n";
 import type { SquadMemberLive } from "@/frontend/composables/useSquadLive";
 import {
   clock,
+  countdown,
   fractionPercent,
   gaugePercent,
   memberState,
@@ -96,6 +97,17 @@ const ship = computed(() => status.value?.ship);
 const underFire = computed(
   () => state.value !== "noSignal" && ship.value?.underFire === true,
 );
+
+const jump = computed(() => {
+  const travel = status.value?.quantumTravel;
+  if (state.value === "noSignal" || !travel) return undefined;
+
+  const left = countdown(travel.etaSeconds, props.member.at, props.now);
+
+  return (
+    [travel.destination?.displayName, left].filter(Boolean).join(" · ") || dash
+  );
+});
 
 const seen = computed(() => {
   const seconds = secondsAgo(props.member.at, props.now);
@@ -203,6 +215,10 @@ const seen = computed(() => {
           <dd :title="status?.location?.displayName ?? undefined">
             {{ status?.location?.displayName || dash }}
           </dd>
+        </div>
+        <div v-if="jump" data-test="squad-member-quantum-travel">
+          <dt>{{ t("squad.member.quantumTravel") }}</dt>
+          <dd :title="jump">{{ jump }}</dd>
         </div>
       </dl>
     </PanelBody>

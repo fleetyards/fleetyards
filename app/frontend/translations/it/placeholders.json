@@ -275,6 +275,9 @@
         "destroyedFleets": {
           "nameOrFid": "Nome o FID"
         },
+        "loadouts": {
+          "name": "Cargo, cacciatore di taglie..."
+        },
         "commodities": {
           "name": "Agricium, Laranite, Quantainium...",
           "description": "ore, ammunition, material...",

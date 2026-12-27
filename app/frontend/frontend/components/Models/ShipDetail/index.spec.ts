@@ -50,6 +50,37 @@ vi.mock("@/shared/composables/useI18n", () => ({
 }));
 
 import { useComlink } from "@/shared/composables/useComlink";
+const appliedState = vi.hoisted(() => ({
+  failed: undefined as unknown as { value: boolean },
+}));
+
+vi.mock("@/frontend/composables/useAppliedLoadout", () => {
+  appliedState.failed = ref(false);
+
+  return {
+    useAppliedLoadout: (
+      shipModel: () => ModelExtended,
+      loadout: { value?: { id: string } },
+    ) => ({
+      ship: computed(() =>
+        loadout.value
+          ? {
+              ...toValue(shipModel),
+              cargoHolds: [{ name: "module", capacity: 8 }],
+            }
+          : toValue(shipModel),
+      ),
+      slots: computed(() => undefined),
+      fitting: computed(() => (loadout.value ? [{ id: "fitted" }] : undefined)),
+      changed: computed(() => new Set(["fitted"])),
+      crafted: computed(() => new Set()),
+      changesFromStock: computed(() => []),
+      loading: computed(() => false),
+      failed: appliedState.failed,
+    }),
+  };
+});
+
 import ShipDetail from "./index.vue";
 
 const model = {
@@ -65,7 +96,27 @@ const model = {
   manufacturer: { id: "m", name: "RSI", slug: "rsi" },
 } as unknown as ModelExtended;
 
-const mountDetail = async (props: Partial<{ model: ModelExtended }> = {}) => {
+// Holds the loadouts menu in its toolbar.
+const hardpointsStub = {
+  name: "Hardpoints",
+  props: {
+    model: Object,
+    cargoHolds: Array,
+    fitting: Array,
+    loadoutId: String,
+    summaryTarget: String,
+    crewPositions: Boolean,
+    inventory: Boolean,
+    landingServices: Boolean,
+  },
+  emits: ["update:summaryShown"],
+  template: "<div><slot name='toolbar' /></div>",
+};
+
+const mountDetail = async (
+  props: Partial<{ model: ModelExtended }> = {},
+  provide: Record<string, unknown> = {},
+) => {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
@@ -90,7 +141,8 @@ const mountDetail = async (props: Partial<{ model: ModelExtended }> = {}) => {
     global: {
       plugins: [createTestingPinia(), VueQueryPlugin, router],
       directives: { Tooltip: {} },
-      stubs: { HoloViewer: holoViewerStub },
+      stubs: { HoloViewer: holoViewerStub, Hardpoints: hardpointsStub },
+      provide,
     },
   });
   await flushPromises();
@@ -308,5 +360,117 @@ describe("ShipDetail", () => {
     await flushPromises();
 
     expect(strip().props("summarized")).toBe(true);
+  });
+
+  const part = (
+    wrapper: Awaited<ReturnType<typeof mountDetail>>,
+    name: string,
+  ) => wrapper.findComponent({ name });
+
+  const slotted = async (provide?: Record<string, unknown>) => {
+    const wrapper = await mountDetail({}, provide);
+    const apply = async (loadout?: Record<string, unknown>) => {
+      part(wrapper, "ShipDetailLoadouts").vm.$emit("update:applied", loadout);
+      await flushPromises();
+    };
+
+    return { wrapper, apply };
+  };
+
+  it("shows the hardpoints and figures with a loadout, and the stock ship again", async () => {
+    const { wrapper, apply } = await slotted();
+    expect(part(wrapper, "Hardpoints").props("fitting")).toBeUndefined();
+    expect(part(wrapper, "ShipDetailFitting").exists()).toBe(false);
+
+    await apply({ id: "l1", name: "Hauler", system: false });
+
+    expect(part(wrapper, "Hardpoints").props()).toMatchObject({
+      fitting: [{ id: "fitted" }],
+      cargoHolds: [{ name: "module", capacity: 8 }],
+      loadoutId: "l1",
+    });
+    expect(part(wrapper, "ShipDetailFitting").props("loadout")).toMatchObject({
+      id: "l1",
+    });
+
+    part(wrapper, "ShipDetailFitting").vm.$emit("reset");
+    await flushPromises();
+
+    expect(part(wrapper, "Hardpoints").props("fitting")).toBeUndefined();
+    expect(part(wrapper, "ShipDetailFitting").exists()).toBe(false);
+  });
+
+  it("edits the reader's own loadout and copies one the game ships", async () => {
+    const emit = vi.spyOn(useComlink(), "emit");
+    const { wrapper, apply } = await slotted();
+    const edit = () => part(wrapper, "ShipDetailFitting").vm.$emit("edit");
+
+    await apply({ id: "l1", name: "Hauler", system: false });
+    edit();
+    expect(emit).toHaveBeenLastCalledWith(
+      "open-modal",
+      expect.objectContaining({
+        props: expect.objectContaining({ loadoutId: "l1", newLoadout: false }),
+      }),
+    );
+
+    await apply({ id: "s1", name: "Teach's", system: true });
+    edit();
+    expect(emit).toHaveBeenLastCalledWith(
+      "open-modal",
+      expect.objectContaining({
+        props: expect.objectContaining({
+          loadoutId: undefined,
+          basedOn: expect.objectContaining({ id: "s1" }),
+        }),
+      }),
+    );
+  });
+
+  it("goes back to the stock ship when a loadout cannot be loaded", async () => {
+    const { wrapper, apply } = await slotted();
+    await apply({ id: "l1", name: "Hauler", system: false });
+
+    appliedState.failed.value = true;
+    await flushPromises();
+    appliedState.failed.value = false;
+
+    expect(part(wrapper, "Hardpoints").props("fitting")).toBeUndefined();
+  });
+
+  it("offers the modules picked on the page as a loadout", async () => {
+    const emit = vi.spyOn(useComlink(), "emit");
+    const equippedModules = ref<Record<string, unknown>>({
+      front: { id: "m1", name: "Torpedo Bay", slot: "hardpoint_front_module" },
+      rear: null,
+    });
+    const setEquippedModule = (slotId: string, mod: unknown) => {
+      equippedModules.value = { ...equippedModules.value, [slotId]: mod };
+    };
+    const { wrapper, apply } = await slotted({
+      equippedModules,
+      setEquippedModule,
+    });
+
+    const fitting = part(wrapper, "ShipDetailFitting");
+    expect(fitting.props("modules")).toMatchObject([{ id: "m1" }]);
+    fitting.vm.$emit("edit");
+    expect(emit).toHaveBeenLastCalledWith(
+      "open-modal",
+      expect.objectContaining({
+        props: expect.objectContaining({
+          newLoadout: true,
+          tab: "modules",
+          draft: {
+            fittedModules: { hardpoint_front_module: "m1" },
+            fittedComponents: {},
+            craftedComponents: {},
+          },
+        }),
+      }),
+    );
+
+    await apply({ id: "l1", name: "Hauler", system: false });
+    expect(equippedModules.value.front).toBeNull();
   });
 });

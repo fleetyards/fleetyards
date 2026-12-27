@@ -159,6 +159,22 @@ class Api::V1::GameMissionsShowTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "GET /missions/{slug} links a ship award to the loadout it is kept as, while the game ships it" do
+    loadout = create(:vehicle_loadout, :system, name: "Wikelo War Special", sc_ref: "ship-ref")
+    create(:game_mission_reward, :item, build: @mission.build, entity_class: "ship-ref", position: 2)
+
+    assert_api_response :get, 200, params: {slug: @mission.slug} do
+      assert_equal({"id" => loadout.id, "name" => "Wikelo War Special", "modelName" => loadout.model.name, "modelSlug" => loadout.model.slug},
+        parsed_body["rewards"].last["systemLoadout"])
+    end
+
+    loadout.update_columns(sc_version: nil)
+
+    assert_api_response :get, 200, params: {slug: @mission.slug} do
+      assert_nil parsed_body["rewards"].last["systemLoadout"]
+    end
+  end
+
   test "GET /missions/{slug} states the buy-in, the time it takes and how it comes round again" do
     @mission.build.update!(buy_in: 1000, time_to_complete: 7.8, max_instances_per_player: 1, respawn_time: 5)
 

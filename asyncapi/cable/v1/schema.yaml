@@ -603,6 +603,7 @@ components:
           - "$ref": "#/components/schemas/ComponentEmp"
           - "$ref": "#/components/schemas/ComponentQuantumEnforcement"
           - "$ref": "#/components/schemas/ComponentLifeSupport"
+          - "$ref": "#/components/schemas/ComponentRelay"
         durability:
           "$ref": "#/components/schemas/ComponentDurability"
         temperature:
@@ -1435,6 +1436,27 @@ components:
       required:
       - sensitivityAddition
       - contactGroups
+    ComponentRelay:
+      type: object
+      properties:
+        fuses:
+          "$ref": "#/components/schemas/ComponentRelayFuses"
+      additionalProperties: false
+      required:
+      - fuses
+    ComponentRelayFuses:
+      type: object
+      properties:
+        slots:
+          type: integer
+          description: How many fuses the relay holds
+        health:
+          type: number
+          description: The health of the fuse it comes with, absent when it comes
+            empty
+      additionalProperties: false
+      required:
+      - slots
     ComponentSalvageCarrier:
       type: object
       properties:
@@ -3632,6 +3654,23 @@ components:
       - REARM
       - QUANTUM_REFUEL
       - HYDROGEN_REFUEL
+    LoadoutPaint:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        slug:
+          type: string
+        storeImage:
+          "$ref": "#/components/schemas/MediaFile"
+      additionalProperties: false
+      required:
+      - id
+      - name
+      - slug
     LocationKindEnum:
       type: string
       enum:
@@ -3771,6 +3810,35 @@ components:
       - contentType
       - size
       - url
+    MedicalBedTier:
+      type: object
+      properties:
+        tier:
+          type:
+          - integer
+          - 'null'
+        name:
+          type: string
+        beds:
+          type: integer
+      additionalProperties: false
+      required:
+      - tier
+      - name
+      - beds
+    MedicalBeds:
+      type: object
+      properties:
+        tiers:
+          type: array
+          items:
+            "$ref": "#/components/schemas/MedicalBedTier"
+        respawnBeds:
+          type: integer
+      additionalProperties: false
+      required:
+      - tiers
+      - respawnBeds
     Model:
       type: object
       properties:
@@ -4099,6 +4167,10 @@ components:
           type: string
         health:
           type: number
+        detachRatio:
+          type: number
+          description: The share of its health in damage at which the part detaches,
+            as the game files state it. Absent for a part they give none.
         category:
           "$ref": "#/components/schemas/ModelHullPartCategoryEnum"
       required:
@@ -4120,6 +4192,24 @@ components:
       - BREAKABLE
       - SUBPART
       - COSMETIC
+    ModelInsurance:
+      type: object
+      description: What an insurance claim on the ship takes
+      properties:
+        claimMinutes:
+          type: number
+          description: Minutes until a claimed ship is delivered
+        expeditedClaimMinutes:
+          type: number
+          description: Minutes left to wait when the claim is expedited
+        expediteFee:
+          type: number
+          description: What expediting costs, in aUEC
+      additionalProperties: false
+      required:
+      - claimMinutes
+      - expeditedClaimMinutes
+      - expediteFee
     ModelLinks:
       type: object
       properties:
@@ -4310,6 +4400,12 @@ components:
           - 'null'
         beds:
           type: integer
+        medicalBeds:
+          "$ref": "#/components/schemas/MedicalBeds"
+        moduleMedicalBeds:
+          type: array
+          items:
+            "$ref": "#/components/schemas/MedicalBedTier"
         fleetchartOffsetLength:
           type: number
         fleetchartOffsetBeam:
@@ -4372,6 +4468,10 @@ components:
           type: array
           items:
             "$ref": "#/components/schemas/ModelHullDoor"
+        insurance:
+          "$ref": "#/components/schemas/ModelInsurance"
+        penetrationMultipliers:
+          "$ref": "#/components/schemas/ModelPenetrationMultipliers"
         quantumFuelTankSize:
           type: number
         weaponPoolSize:
@@ -4437,6 +4537,10 @@ components:
           - 'null'
           description: The module's holo, with its origin on the slot it fits. Present
             when fetched via a model's modules endpoint.
+        holoTexturedUrl:
+          type: string
+          description: The same holo with the module's own textures. Present when
+            fetched via a model's modules endpoint.
         angledView:
           description: The render of the module's part in the game files, where it
             has one. Present when fetched via a model's modules endpoint.
@@ -4461,40 +4565,13 @@ components:
       - media
       - createdAt
       - updatedAt
-    ModelModuleMedicalBeds:
-      type: object
-      properties:
-        tiers:
-          type: array
-          items:
-            type: object
-            properties:
-              tier:
-                type:
-                - integer
-                - 'null'
-              name:
-                type: string
-              beds:
-                type: integer
-            additionalProperties: false
-            required:
-            - tier
-            - name
-            - beds
-        respawnBeds:
-          type: integer
-      additionalProperties: false
-      required:
-      - tiers
-      - respawnBeds
     ModelModuleMetrics:
       type: object
       properties:
         cargo:
           type: number
         medicalBeds:
-          "$ref": "#/components/schemas/ModelModuleMedicalBeds"
+          "$ref": "#/components/schemas/MedicalBeds"
       additionalProperties: false
     ModelModulePackage:
       type: object
@@ -4625,6 +4702,19 @@ components:
         topView:
           "$ref": "#/components/schemas/MediaFile"
       additionalProperties: false
+    ModelPenetrationMultipliers:
+      type: object
+      description: The ship's multipliers on the damage a penetrating shot does to
+        its fuses and components
+      properties:
+        fuse:
+          type: number
+        component:
+          type: number
+      additionalProperties: false
+      required:
+      - fuse
+      - component
     ModelProductionStatusEnum:
       type: string
       enum:
@@ -5793,6 +5883,35 @@ components:
           - type: 'null'
           description: The deepest entry of the game's location hierarchy, sent only
             when the member shares it
+        quantumTravel:
+          anyOf:
+          - type: object
+            properties:
+              etaSeconds:
+                type:
+                - number
+                - 'null'
+                minimum: 0
+                description: Seconds left when the status was sent; null when the
+                  game does not say
+              destination:
+                anyOf:
+                - type: object
+                  properties:
+                    id:
+                      type: string
+                    displayName:
+                      type:
+                      - string
+                      - 'null'
+                  additionalProperties: false
+                  required:
+                  - id
+                - type: 'null'
+                description: Sent only when the member shares their location
+            additionalProperties: false
+          - type: 'null'
+          description: Null unless the member is in a quantum jump
       additionalProperties: false
       required:
       - condition
@@ -6227,10 +6346,16 @@ components:
           type: boolean
         kind:
           "$ref": "#/components/schemas/VehicleLoadoutKindEnum"
+        system:
+          type: boolean
+          description: A fitting the game ships on the model. Nobody owns it, and
+            nobody can change it
         url:
           type: string
         urlSource:
           type: string
+        paint:
+          "$ref": "#/components/schemas/LoadoutPaint"
         items:
           type: array
           items:
@@ -6253,6 +6378,7 @@ components:
       - active
       - public
       - kind
+      - system
       - items
       - powerPresets
       - createdAt

@@ -146,7 +146,7 @@ describe("LoadoutPicker", () => {
     await wrapper
       .get("[data-test='loadout-picker-stock'] button")
       .trigger("click");
-    expect(names(wrapper)).toEqual(["Gun 00", "Gun 07", "Gun 30", "Gun 60"]);
+    expect(names(wrapper)).toEqual(["Gun 00", "Gun 30", "Gun 60", "Gun 07"]);
   });
 
   it("offers ownership filters only where an option has that ownership", async () => {
@@ -247,6 +247,39 @@ describe("LoadoutPicker", () => {
     expect(names(wrapper)).toEqual(["Charlie", "Bravo", "Alpha"]);
   });
 
+  it("keeps owned options ahead whichever way the list is sorted", async () => {
+    const options: LoadoutPickerOption[] = [
+      { id: "a", name: "Alpha", sortValues: { dps: 30 } },
+      {
+        id: "b",
+        name: "Bravo",
+        owned: true,
+        ownedCount: 3,
+        places: [
+          { name: "Workshop", count: 2 },
+          { name: "Old Faithful", count: 1 },
+        ],
+        crafted: "Crafted 750",
+        sortValues: { dps: 10 },
+      },
+      { id: "c", name: "Charlie", sortValues: { dps: 20 } },
+    ];
+    const wrapper = await mount({ options, sorts: SORTS });
+
+    expect(names(wrapper)).toEqual(["Bravo", "Alpha", "Charlie"]);
+    await sortChip(wrapper, "Name")?.trigger("click");
+    expect(names(wrapper)[0]).toBe("Bravo");
+
+    const owned = wrapper.findAll("[data-test='loadout-picker-option']")[0];
+    expect(owned.get("[data-test='loadout-picker-places']").text()).toBe(
+      "Workshop × 2 · Old Faithful × 1",
+    );
+    expect(owned.get("[data-test='loadout-picker-crafted']").text()).toBe(
+      "Crafted 750",
+    );
+    expect(owned.attributes("aria-label")).toContain("Owned × 3");
+  });
+
   it("sorts by name alone where the caller has no figure to sort by", async () => {
     const wrapper = await mount();
 
@@ -257,20 +290,26 @@ describe("LoadoutPicker", () => {
     ).toEqual(["Name"]);
 
     await sortChip(wrapper, "Name")?.trigger("click");
-    expect(names(wrapper)[0]).toBe("Gun 89");
+    // The three owned ones lead.
+    expect(names(wrapper).slice(0, 4)).toEqual([
+      "Gun 60",
+      "Gun 30",
+      "Gun 00",
+      "Gun 89",
+    ]);
   });
 
   it("marks what the socket holds and picks another", async () => {
-    const wrapper = await mount({ selectedId: "gun-3" });
+    const wrapper = await mount({ selectedId: "gun-4" });
 
     const selected = wrapper.findAll(".loadout-picker__option--selected");
     expect(selected).toHaveLength(1);
-    expect(selected[0].text()).toContain("Gun 03");
+    expect(selected[0].text()).toContain("Gun 04");
 
     await wrapper
       .findAll("[data-test='loadout-picker-option']")[5]
       .trigger("click");
-    expect(wrapper.emitted("pick")).toEqual([["gun-5"]]);
+    expect(wrapper.emitted("pick")).toEqual([["gun-3"]]);
   });
 
   it("empties the socket from its own choice, unless the caller forbids it", async () => {
@@ -298,7 +337,7 @@ describe("LoadoutPicker", () => {
       .get("[data-test='loadout-picker-options']")
       .trigger("mouseleave");
 
-    expect(wrapper.emitted("preview")).toEqual([["gun-2"], [null]]);
+    expect(wrapper.emitted("preview")).toEqual([["gun-60"], [null]]);
     expect(wrapper.emitted("previewEnd")).toHaveLength(1);
   });
 

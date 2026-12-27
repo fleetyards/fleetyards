@@ -9,10 +9,10 @@ module ScData
   # rule added on one side fails the other until it is ported.
   module ShipViewFields
     VIEW_NAME = /\A((?:extended|landed|flight)[-_ ]?)?(top|side|port|front|angled[-_ ]?rear|angled|bottom|rear|starboard)([-_ ]?view)?([-_ ]?colored)?\z/i
-    HOLO_NAME = /\A((?:extended|landed|flight)[-_ ]?)?holo(?:[-_ ]?(lite|textured(?:[-_ ]?lite)?|hull))?\z/i
+    HOLO_NAME = /\A((?:extended|landed|flight)[-_ ]?)?holo(?:[-_ ]?(lite|textured(?:[-_ ]?(?:lite|hull))?|hull))?\z/i
     # The painted export is also named without "holo": flight_textured.glb,
-    # landed_textured_lite.glb.
-    TEXTURED_NAME = /\A((?:extended|landed|flight)[-_ ]?)?textured([-_ ]?lite)?\z/i
+    # landed_textured_lite.glb, flight_textured_hull.glb.
+    TEXTURED_NAME = /\A((?:extended|landed|flight)[-_ ]?)?textured(?:[-_ ]?(lite|hull))?\z/i
 
     VIEWPOINTS = {
       "top" => "top",
@@ -44,7 +44,7 @@ module ScData
       if (textured = TEXTURED_NAME.match(stem))
         return unless HOLO_EXTENSIONS.include?(extension)
 
-        return [prefix_for(textured[1]), "holo_textured", ("lite" if textured[2])].compact.join("_")
+        return [prefix_for(textured[1]), "holo_textured", textured[2]&.downcase].compact.join("_")
       end
 
       if (holo = HOLO_NAME.match(stem))
@@ -58,7 +58,7 @@ module ScData
 
         return unless HOLO_EXTENSIONS.include?(extension)
 
-        variant = holo[2]&.downcase&.sub(/\Atextured[-_ ]?lite\z/, "textured_lite")
+        variant = holo[2]&.downcase&.sub(/\Atextured[-_ ]?(lite|hull)\z/, "textured_\\1")
 
         return [prefix, "holo", variant].compact.join("_")
       end

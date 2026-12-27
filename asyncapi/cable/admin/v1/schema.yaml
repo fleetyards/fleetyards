@@ -593,6 +593,7 @@ components:
       - items
       - models
       - model_modules
+      - system_loadouts
       - commodities
       - equipment
       - blueprints
@@ -611,6 +612,7 @@ components:
       - ITEMS
       - MODELS
       - MODEL_MODULES
+      - SYSTEM_LOADOUTS
       - COMMODITIES
       - EQUIPMENT
       - BLUEPRINTS

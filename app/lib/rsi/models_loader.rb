@@ -1,12 +1,17 @@
 module Rsi
   class ModelsLoader < ::Rsi::BaseLoader
     REFRENCE_MODEL_PRICE = 60
+    OWN_SIZES = [::Model::VEHICLE_SIZE, "snub"].freeze
 
     attr_accessor :hardpoints_loader, :manufacturers_loader, :pledge_store_loader
+
+    # Matrix name to validation message, for the ships the full run left out.
+    attr_reader :skipped_ships
 
     def initialize(options = {})
       super
 
+      @skipped_ships = {}
       self.manufacturers_loader = ::Rsi::ManufacturersLoader.new
       self.hardpoints_loader = ::Rsi::HardpointsLoader.new
       self.pledge_store_loader = ::Rsi::PledgeStoreLoader.new
@@ -19,6 +24,11 @@ module Rsi
         next if blocked(data["id"])
 
         sync_model(data)
+      rescue ActiveRecord::RecordInvalid => e
+        # Only a record we refuse is that ship's own problem. Anything else,
+        # such as RSI being unreachable, would fail every ship after it too.
+        Rails.logger.error("Rsi::ModelsLoader: #{data["name"]} was skipped: #{e.message}")
+        skipped_ships[data["name"]] = e.message
       end
 
       cleanup_variants
@@ -88,6 +98,16 @@ module Rsi
     private def matrix_foci?(model)
       model.foci.empty? ||
         model.foci == ::Model.normalize_value_for(:foci, ::Models::FocusMapping.call(model.rsi_focus).foci)
+    end
+
+    # Whether the live size is the matrix's to change. One that differs from its
+    # last wording was picked by hand. Vehicles and snubs are never its to change:
+    # it rates both on the ship scale, so its "Medium" for one is not our medium.
+    private def matrix_size?(model)
+      return true if model.size.blank?
+      return false if OWN_SIZES.include?(model.size)
+
+      model.size == ::Model.normalize_value_for(:size, model.rsi_size)
     end
 
     private def existing_model_for(data)
@@ -215,8 +235,11 @@ module Rsi
       # ones 20260920110000 fills in. Copying that absence over would undo the
       # backfill on the next run -- or fail the whole update, since a vehicle
       # placed on the ladder may not stop being a vehicle.
+      #
+      # Like the focus, the size follows whether or not RSI moved
+      # `time_modified`: it resizes ships without it.
       updates["rsi_size"] = data["size"]
-      if (model_updated(model, data) && data["size"] != model.rsi_size) || model.rsi_size.blank?
+      if data["size"] != model.rsi_size && matrix_size?(model)
         size = data["size"].to_s.strip.downcase.presence
 
         if ::Model::SIZES.include?(size)

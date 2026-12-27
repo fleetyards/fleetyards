@@ -164,7 +164,7 @@ const FALLBACK = {
 export const equipmentVocabulary = (equipmentType?: string | null) =>
   VOCABULARY[equipmentType ?? ""] ?? FALLBACK;
 
-// The figures read off the detail payload's `stats` rather than a column.
+// The figures read off `stats` rather than a column.
 const STATS_KEYS: EquipmentStatKey[] = [
   "blastDamage",
   "blastRadius",
@@ -190,8 +190,8 @@ const STATS_KEYS: EquipmentStatKey[] = [
   "soundRadiusChange",
 ];
 
-// Whether an item's card shows anything only the detail payload carries --
-// armour and clothing read their columns alone, so a list row is complete.
+// Whether an item's card shows anything read off `stats` -- armour and
+// clothing read their columns alone, so a row without it is complete.
 export const equipmentCardReadsStats = (equipmentType?: string | null) => {
   const vocabulary = equipmentVocabulary(equipmentType);
 
@@ -211,8 +211,8 @@ type Figure = {
 
 type Label = { label: (item: Equipment) => string | null | undefined };
 
-// The figures below the flat columns, read off the detail payload's `stats`.
-// A list record carries no `stats`, so these stay empty there.
+// The figures below the flat columns, read off `stats`. They stay empty for a
+// record without it.
 const best = (
   item: Equipment,
   kind: EquipmentToolActionKindEnum,

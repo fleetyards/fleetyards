@@ -10,6 +10,10 @@ module ScData
       # inventory would be fitted again on every load.
       TEST_ITEM_PARTS = %w[test dummy].freeze
 
+      # Fills a port the game needs taken and does nothing: the ROC-DS's second
+      # radar, next to its real one.
+      PLACEHOLDER_ITEMS = %w[radr_s00_fake].freeze
+
       attr_accessor :sc_version, :sc_environment, :base_folder
 
       attr_writer :progress
@@ -19,7 +23,8 @@ module ScData
       # body is still being evaluated would be a circular load.
       #
       # Order matters -- items resolve their manufacturer, models resolve the
-      # components a loadout names, modules hang off models, and a blueprint
+      # components a loadout names, modules hang off models, a system
+      # loadout fits both to a ship, and a blueprint
       # resolves against all three of the catalogues a recipe can make or
       # consume. Missions link to the places they take place at, so locations
       # load before them.
@@ -29,6 +34,7 @@ module ScData
           ::ScData::Loader::ItemsLoader,
           ::ScData::Loader::ModelsLoader,
           ::ScData::Loader::ModelModulesLoader,
+          ::ScData::Loader::SystemLoadoutsLoader,
           ::ScData::Loader::CommoditiesLoader,
           ::ScData::Loader::EquipmentLoader,
           ::ScData::Loader::BlueprintsLoader,
@@ -42,10 +48,12 @@ module ScData
       # Returns what each loader did, so the job that ran it can keep the counts
       # on its import rather than leaving them only in the log.
       def self.all(progress: nil)
-        loaders.to_h do |loader_class|
+        loaders.filter_map { |loader_class|
           progress&.step(loader_class.name.demodulize.delete_suffix("Loader").underscore)
 
           loader = loader_class.new
+          next unless loader.applies?
+
           loader.progress = progress
 
           loader.all
@@ -53,7 +61,7 @@ module ScData
           Rails.logger.info("[sc_data] #{loader_class.name.demodulize}: #{loader.stats_summary}")
 
           [loader_class.name.demodulize, loader.stats]
-        end
+        }.to_h
       end
 
       def initialize(base_folder: DEFAULT_BASE_FOLDER)
@@ -62,6 +70,13 @@ module ScData
         self.base_folder = base_folder
         self.sc_version = source.version
         self.sc_environment = source.environment
+      end
+
+      # Whether this environment's load has anything for the loader to do. One
+      # that does not apply is left out of the report, where writing nothing
+      # reads as a catalogue that came back empty.
+      def applies?
+        true
       end
 
       # Read on every call rather than built in the constructor: callers set
@@ -432,6 +447,7 @@ module ScData
         default_loadout = loadout["default_loadout"]&.find { |dl| dl["name"] == item["name"] }
 
         return [] if loadout_name_blacklisted?(item["name"], default_loadout)
+        return [] if PLACEHOLDER_ITEMS.include?(item["key"].to_s.downcase)
 
         item = adopt_default_loadout(item, default_loadout)
         item = derive_module_key(item, model)
@@ -448,7 +464,7 @@ module ScData
           Slot.new(
             name: item["name"].downcase,
             component:,
-            children: children || nested_slots(item, component),
+            children: without_itself(children || nested_slots(item, component), component),
             min_size: item["min_size"],
             max_size: item["max_size"],
             types: item["types"],
@@ -458,6 +474,13 @@ module ScData
             flags: item["flags"]
           )
         ]
+      end
+
+      # The ROC's loadout names its mining laser a second time below itself.
+      private def without_itself(children, component)
+        return children if component.nil?
+
+        children.reject { |child| child.component == component }
       end
 
       # A hidden component is a container the game files ship as an item -- a
@@ -532,10 +555,23 @@ module ScData
         return if test_item_key?(item["key"])
 
         if item["key"].present?
-          Component.find_by(sc_key: item["key"]&.downcase)
+          named = Component.find_by(sc_key: item["key"].downcase)
+          replacement_for(named, item["ref"]) || named
         elsif item["ref"].present?
           Component.find_by(sc_ref: item["ref"])
         end
+      end
+
+      # Some entries name one part by key and another by ref. The key is the
+      # better one where both are the same kind of part: a Razor EX's names its
+      # own thrusters, the ref the base Razor's. Where the kinds differ the key
+      # is a leftover: the Firebird's wing guns became gimbal mounts, the Titan
+      # Renegade's missiles became cannons, and only the ref followed.
+      private def replacement_for(named, ref)
+        return if named.nil? || ref.blank? || named.sc_ref == ref
+
+        referenced = Component.find_by(sc_ref: ref)
+        referenced if referenced && referenced.component_type != named.component_type
       end
 
       private def test_item_key?(key)
@@ -597,9 +633,12 @@ module ScData
       end
 
       private def persist_loadout(parent, slots, cleanup: true)
-        hardpoint_ids = slots.filter_map { |slot| persist_slot(parent, slot) }
+        persisted = slots.map { |slot| [slot, persist_slot(parent, slot)] }
+        hardpoint_ids = persisted.filter_map(&:last)
+        holding = persisted.filter_map { |slot, id| id if slot.retain_only || slot.children.present? }
 
         retire_absent_slots(parent, hardpoint_ids) if cleanup
+        retire_slots_below(hardpoint_ids - holding)
 
         hardpoint_ids
       end
@@ -622,6 +661,14 @@ module ScData
         absent = parent.hardpoints.where(source: :game_files).where.not(id: hardpoint_ids)
 
         HardpointBuild.current(source).where(hardpoint_id: absent.select(:id)).delete_all
+      end
+
+      # A slot that names nothing below it any more. Its old ones are still in
+      # this build when the build they were written for is loaded again.
+      private def retire_slots_below(hardpoint_ids)
+        below = Hardpoint.where(parent_type: "Hardpoint", parent_id: hardpoint_ids, source: :game_files)
+
+        HardpointBuild.current(source).where(hardpoint_id: below.select(:id)).delete_all
       end
 
       private def persist_slot(parent, slot)

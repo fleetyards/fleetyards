@@ -61,6 +61,13 @@ class HangarPledgeItems::SyncTest < ActiveSupport::TestCase
     assert_equal small.id, catalogue.find("M9A Cannon (S12)")
   end
 
+  test "matches a gun by name to the one a player owns, not a ship's door gun" do
+    create(:component, name: "YellowJacket GT-210 Gatling", size: "1", category: "weapons", sc_key: "gats_ballisticgatling_mounted_s1_drak_cutlass_steel")
+    bought = create(:component, name: "YellowJacket GT-210 Gatling", size: "1", category: "weapons", sc_key: "gats_ballisticgatling_s1")
+
+    assert_equal [bought.id], HangarPledgeItems::Sync::ComponentCatalogue.new.instance_variable_get(:@entries).pluck(:id)
+  end
+
   test "matches a flight blade, but no ship internal" do
     blade = create(:component, name: "Agility Blade", category: "controller", component_type: "FlightController")
     create(:component, name: "Cargo Door", category: "doors")

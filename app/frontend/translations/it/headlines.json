@@ -108,7 +108,8 @@
         },
         "unlistedModels": {
           "index": "Navi nei file di gioco senza modello",
-          "link": "Collega a una nave del catalogo"
+          "link": "Collega a una nave del catalogo",
+          "loadout": "Conserva come equipaggiamento di una nave"
         },
         "manufacturers": {
           "index": "Produttori",
@@ -416,6 +417,7 @@
         "create": "Crea Gruppo",
         "edit": "Modifica Gruppo"
       },
+      "loadouts": "Equipaggiamenti",
       "compare": {
         "ships": "Confronta Navi",
         "components": "Confronta componenti",

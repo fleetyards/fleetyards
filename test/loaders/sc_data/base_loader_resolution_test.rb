@@ -50,6 +50,44 @@ module ScData
         assert_nil slots.sole.component
       end
 
+      test "takes the ref's part where the key names another kind of part" do
+        create(:component, sc_key: "gun_s3", component_type: "WeaponGun")
+        gimbal = create(:component, sc_key: "gimbal_s3", sc_ref: "gimbal-ref", component_type: "Turret")
+
+        slots = resolve({"loadout" => [{"name" => "hardpoint_wing", "key" => "gun_s3", "ref" => "gimbal-ref"}]})
+
+        assert_equal gimbal, slots.sole.component
+      end
+
+      test "keeps the key's part where the ref names the same kind of part" do
+        own = create(:component, sc_key: "razor_ex_thruster", component_type: "MainThruster")
+        create(:component, sc_key: "razor_thruster", sc_ref: "razor-ref", component_type: "MainThruster")
+
+        slots = resolve({"loadout" => [{"name" => "hardpoint_engine", "key" => "razor_ex_thruster", "ref" => "razor-ref"}]})
+
+        assert_equal own, slots.sole.component
+      end
+
+      test "leaves out a part named below itself" do
+        create(:component, sc_key: "arbor", sc_ref: "arbor-ref")
+
+        slots = resolve({
+          "loadout" => [{
+            "name" => "hardpoint_mining_laser",
+            "ref" => "arbor-ref",
+            "loadout" => [{"name" => "hardpoint_mining_laser", "ref" => "arbor-ref"}]
+          }]
+        })
+
+        assert_empty slots.sole.children
+      end
+
+      test "omits a port held by a placeholder" do
+        create(:component, sc_key: "radr_s00_fake")
+
+        assert_empty resolve({"loadout" => [{"name" => "hardpoint_radar_turret", "key" => "RADR_S00_Fake"}]})
+      end
+
       test "carries a nested loadout as the slot's children" do
         create(:component, sc_key: "turret_s4")
         gun = create(:component, sc_key: "gun_s2")

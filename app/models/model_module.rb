@@ -86,6 +86,13 @@ class ModelModule < ApplicationRecord
 
   scope :carrying_cargo, -> { where(carrying_cargo_sql) }
 
+  # Any build's beds will do here: `#medical_beds` has the served build's.
+  scope :carrying_medical_beds, -> {
+    visible.active.in_build.merge(
+      where.not(medical_beds: nil).or(where(id: ModelModuleBuild.where.not(medical_beds: nil).select(:model_module_id)))
+    )
+  }
+
   # Read through the build, falling back to the column. The column still answers
   # for a module no load has given a build -- an RSI-store module the game files
   # do not name, or one an admin filled in by hand.

@@ -39,6 +39,17 @@ module ScData
         assert_equal 1, interiors.for("TEST_Ship")[:beds]
       end
 
+      test "reads medical beds by tier, the best first, and the ones to respawn at" do
+        write_rooms({"TEST_Ship" => {"Bed_Medical_Test" => 5}}, medbedTiers: {"Ambulance" => 4, "Clinic" => 1}, medbedRespawn: 5)
+
+        assert_equal({
+          medical_beds: {
+            tiers: [{tier: 2, name: "Clinic", beds: 1}, {tier: 3, name: "Ambulance", beds: 4}],
+            respawn_beds: 5
+          }
+        }, interiors.for("TEST_Ship"))
+      end
+
       test "counts a bed without a record as one berth" do
         write_rooms({"TEST_Ship" => {"Bed_Unknown_Test" => 2}})
 
@@ -105,12 +116,12 @@ module ScData
         ::ScData::Parser::ShipInteriors.new(base_path: @base_path, import_path: @import_path)
       end
 
-      private def write_rooms(vehicles)
+      private def write_rooms(vehicles, **medical)
         FileUtils.mkdir_p("#{@base_path}/derived")
 
         File.write("#{@base_path}/#{::ScData::Parser::ShipInteriors::ROOMS_FILE}", JSON.generate({
           vehicles: vehicles.transform_values do |classes|
-            {rooms: [{container: "objectcontainers/ships/test/test_int.socpak", classes:}]}
+            {rooms: [{container: "objectcontainers/ships/test/test_int.socpak", classes:, **medical}]}
           end
         }))
       end

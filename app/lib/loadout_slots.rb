@@ -240,7 +240,7 @@ class LoadoutSlots
 
   # What a rendered part reads: its facts, its picture and the holo a loadout
   # preview mounts.
-  COMPONENT_PRELOAD = [:build, :last_build, ItemViews::DISPLAY_IMAGE_PRELOAD, {holo_attachment: :blob}].freeze
+  COMPONENT_PRELOAD = [:build, :last_build, ItemViews::DISPLAY_IMAGE_PRELOAD, {holo_attachment: :blob, holo_textured_attachment: :blob}].freeze
 
   # What a rendered slot reads besides: the stock part.
   PRELOAD = {

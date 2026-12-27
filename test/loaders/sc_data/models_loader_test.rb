@@ -104,6 +104,31 @@ module ScData
         assert_equal cross_section, model.reload.signature_cross_section
       end
 
+      test "#load_model stores what an insurance claim takes and the penetration multipliers" do
+        loader = ::ScData::Loader::ModelsLoader.new
+        model = create(:model, :in_game)
+
+        loader.stubs(:load_model_data).returns({
+          "loadout" => [],
+          "insurance" => {"base_wait_time_minutes" => "5.83", "mandatory_wait_time_minutes" => "1.94", "base_expediting_fee" => "2335"},
+          "penetration_multipliers" => {"fuse" => 0.7, "component" => 0.4}
+        })
+        loader.load_model(model)
+
+        assert_equal({"claim_minutes" => 5.83, "expedited_claim_minutes" => 1.94, "expedite_fee" => 2335.0}, model.reload.insurance)
+        assert_equal({"fuse" => 0.7, "component" => 0.4}, model.penetration_multipliers)
+      end
+
+      test "#load_model stores no insurance for a ship the build states none for" do
+        loader = ::ScData::Loader::ModelsLoader.new
+        model = create(:model, :in_game)
+
+        loader.stubs(:load_model_data).returns({"loadout" => [], "insurance" => {"base_wait_time_minutes" => nil}})
+        loader.load_model(model)
+
+        assert_nil model.reload.insurance
+      end
+
       # A ship made from the game files has no mass until this load writes one,
       # and its accelerations are worked out before that.
       test "#load_model derives the accelerations from the mass it is loading" do
@@ -390,15 +415,16 @@ module ScData
       test "#load_model takes the furniture the ship's rooms hold" do
         loader = ::ScData::Loader::ModelsLoader.new
         model = create(:model, name: "Interior Test")
+        medical_beds = {"tiers" => [{"tier" => 3, "name" => "Ambulance", "beds" => 2}], "respawn_beds" => 2}
         racks = [{"key" => "Weapon_Rack_Test", "count" => 2, "slots" => [{"min_size" => 1, "max_size" => 1, "types" => [{"type" => "WeaponPersonal", "sub_types" => ["Gadget"]}]}]}]
 
         loader.stubs(:update_loadout)
-        loader.stubs(:load_model_data).returns({"mass" => 1000.0, "loadout" => [], "interior" => {"beds" => 4, "weapon_racks" => racks, "lockers" => 2}})
+        loader.stubs(:load_model_data).returns({"mass" => 1000.0, "loadout" => [], "interior" => {"beds" => 4, "medical_beds" => medical_beds, "weapon_racks" => racks, "lockers" => 2}})
 
         build = loader.load_model(model)
 
-        assert_equal [4, racks, 2], build.values_at(:beds, :weapon_racks, :lockers)
-        assert_equal [4, racks, 2], model.reload.values_at(:beds, :weapon_racks, :lockers)
+        assert_equal [4, medical_beds, racks, 2], build.values_at(:beds, :medical_beds, :weapon_racks, :lockers)
+        assert_equal [4, medical_beds, racks, 2], model.reload.values_at(:beds, :medical_beds, :weapon_racks, :lockers)
       end
 
       # The earlier import's payload is cached before the load, the way a page

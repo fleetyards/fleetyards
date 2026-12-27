@@ -36,9 +36,9 @@ const model = {
   landingServices: [],
 } as unknown as Model;
 
-const mountStrip = (summarized: boolean) =>
+const mountStrip = (summarized: boolean, ship = model) =>
   mount(FigureStrip, {
-    props: { model, summarized },
+    props: { model: ship, summarized },
     global: {
       plugins: [createTestingPinia(), VueQueryPlugin],
       directives: { Tooltip: {} },
@@ -75,5 +75,26 @@ describe("ShipDetailFigureStrip", () => {
       "crew",
       "crew-positions",
     ]);
+  });
+
+  it("shows the medical beds of a ship that has any, summary or not", () => {
+    const medical = {
+      ...model,
+      metrics: {
+        ...model.metrics,
+        medicalBeds: {
+          tiers: [{ tier: 2, name: "Clinic", beds: 1 }],
+          respawnBeds: 1,
+        },
+      },
+    } as Model;
+
+    for (const summarized of [true, false]) {
+      expect(
+        mountStrip(summarized, medical)
+          .find("[data-test='ship-detail-figure-medical-beds'] dd")
+          .text(),
+      ).toBe("1\u00a0×\u00a0T2");
+    }
   });
 });

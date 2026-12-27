@@ -13,6 +13,7 @@
       "ships": {
         "index": "Naves"
       },
+      "loadouts": "Equipamientos",
       "compare": {
         "index": "Comparar",
         "ships": "Naves",

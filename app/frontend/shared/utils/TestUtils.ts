@@ -25,6 +25,16 @@ const router = createRouter({
       name: "home",
       component: () => import("@/frontend/pages/index.vue"),
     },
+    {
+      path: "/compare/",
+      name: "compare",
+      component: () => import("@/frontend/pages/compare/ships.vue"),
+    },
+    {
+      path: "/loadouts/",
+      name: "loadouts",
+      component: () => import("@/frontend/pages/loadouts.vue"),
+    },
   ],
 });
 

@@ -26,7 +26,7 @@ module Api
         # page.
         private def set_vehicle_loadout
           @vehicle = @user.vehicles.purchased.public.at_address(params[:vehicle_id]).first!
-          @vehicle_loadout = @vehicle.loadouts.kind_fleetyards.public_loadouts.find(params[:id])
+          @vehicle_loadout = @vehicle.flyable_loadouts.kind_fleetyards.public_loadouts.find(params[:id])
         end
       end
     end

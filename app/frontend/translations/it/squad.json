@@ -92,7 +92,8 @@
         "ship": "Nave",
         "onFoot": "A piedi",
         "underFire": "Sotto attacco",
-        "location": "Posizione"
+        "location": "Posizione",
+        "quantumTravel": "Viaggio quantistico"
       },
       "messages": {
         "createFailed": "Impossibile creare la squadra.",

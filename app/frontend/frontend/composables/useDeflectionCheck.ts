@@ -98,7 +98,8 @@ export function deflectionAtHealth(
 }
 
 // How one weapon fares against one ship's shields and armor. Null when the
-// weapon has nothing to test: a beam, or no damage per shot at all.
+// weapon has nothing to test: a beam, no damage per shot at all, or distortion
+// alone, which stops at the shields and never damages armor.
 // Alpha is compared per pellet, and `damagePerShot` already is one pellet's
 // damage: it is read off the ammo, and `pelletsPerShot` says how many fly.
 export function pelletDamage(weapon: WeaponIndexItem, key: string): number {
@@ -121,6 +122,8 @@ export function evaluateWeapon(
   const types: DeflectionTypeResult[] = [];
 
   for (const { key, label } of DEFLECTION_DAMAGE_TYPES) {
+    if (key === "distortion") continue;
+
     const raw = pelletDamage(weapon, key);
     if (raw <= 0) continue;
 

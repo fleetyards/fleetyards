@@ -30,6 +30,12 @@ module GameSync
       assert_equal other, ModelMatcher.new.match("DRAK_Newhull_Special")
     end
 
+    test "follows a loadout decision on an unlisted game key to the ship it is flown on" do
+      create(:sc_data_unlisted_model, identifier: "xnaa_night_ballista", decision: "loadout", model: @ballista, loadout_name: "Night")
+
+      assert_equal @ballista, ModelMatcher.new.match("XNAA_Night_Ballista")
+    end
+
     test "answers nil for a class name no model is known for" do
       assert_nil ModelMatcher.new.match("XNAA_SanTokYai")
       assert_nil ModelMatcher.new.match("")

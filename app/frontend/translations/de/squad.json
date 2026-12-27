@@ -92,7 +92,8 @@
         "ship": "Schiff",
         "onFoot": "Zu Fuß",
         "underFire": "Unter Beschuss",
-        "location": "Standort"
+        "location": "Standort",
+        "quantumTravel": "Quantenreise"
       },
       "messages": {
         "createFailed": "Der Squad konnte nicht erstellt werden.",

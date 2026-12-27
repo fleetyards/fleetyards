@@ -2,6 +2,8 @@
   "fr": {
     "labels": {
       "shipDetail": {
+        "shownWithLoadout": "Affiché avec cet équipement",
+        "shownWithModules": "Affiché avec les modules choisis",
         "services": "Services",
         "inventory": "Inventaire",
         "blueprint": "Plan",
@@ -22,6 +24,7 @@
           "sync": "Tes vols dans ton hangar",
           "squads": "Ton escouade, en direct",
           "vitals": "HUD des signes vitaux",
+          "dashboard": "Un tableau de bord pour ton deuxième écran",
           "search": "Rechercher et comparer"
         },
         "notes": {
@@ -386,6 +389,7 @@
             "items": "Objets",
             "models": "Vaisseaux",
             "model_modules": "Modules de vaisseau",
+            "system_loadouts": "Équipements système",
             "commodities": "Marchandises",
             "equipment": "Équipement",
             "blueprints": "Plans",
@@ -787,6 +791,8 @@
       "selectFleet": "Sélectionner une flotte",
       "findFleet": "Tapez pour trouver une flotte",
       "compare": {
+        "stockLoadout": "Équipement d'origine",
+        "loadoutOf": "%{ship} : %{loadout}",
         "removeModel": "Enlever un vaisseau",
         "addModel": {
           "nullablePrompt": "Ajouter un vaisseau"
@@ -1489,10 +1495,20 @@
       },
       "source": "Source",
       "loadout": {
+        "by": "par",
+        "listed": "Afficher sur la page des équipements",
+        "listedHint": "Tout le monde peut l'y trouver, avec votre nom",
+        "listedShort": "Listé",
+        "listedIntro": "Des équipements partagés par les joueurs. Ouvrez-en un pour le regarder, ou enregistrez-en une copie.",
+        "burstDps": "DPS en rafale",
+        "lastChanged": "Dernière modification",
+        "rewardOf": "Récompense du contrat",
         "marker": "Équipement « %{name} »",
         "fleetyards": "Configuration Fleetyards",
         "namePlaceholder": "Nom de la configuration...",
         "urlPlaceholder": "Coller l'URL de configuration erkul.games ou spviewer.eu...",
+        "system": "Fournis par le jeu",
+        "deactivateHint": "Cliquer pour revenir aux pièces d'origine",
         "activateHint": "Cliquer pour en faire le loadout actif",
         "activeHint": "C'est le loadout actif",
         "kinds": {
@@ -1664,6 +1680,9 @@
         "holoHull": "Holo de la coque",
         "extendedHoloHull": "Holo étendu de la coque",
         "landedHoloHull": "Holo posé de la coque",
+        "holoTexturedHull": "Holo texturé de la coque",
+        "extendedHoloTexturedHull": "Holo texturé étendu de la coque",
+        "landedHoloTexturedHull": "Holo texturé posé de la coque",
         "holoUsdz": "Holo AR (USDZ)",
         "extendedHoloUsdz": "Holo AR étendu (USDZ)",
         "landedHoloUsdz": "Holo AR posé (USDZ)",
@@ -2051,6 +2070,9 @@
         "size": "Taille"
       },
       "hull": {
+        "breaksOff": "Se détache une fois détruite",
+        "breaksOffAt": "Se détache à %{percent} % de dégâts",
+        "breaksOffNote": "Ces pièces se détachent du vaisseau lorsqu'elles ont subi assez de dégâts.",
         "category": {
           "vital": "Vital",
           "secondary": "Secondaire",
@@ -2058,11 +2080,17 @@
           "subpart": "Sous-pièces",
           "cosmetic": "Cosmétique"
         },
+        "componentDamage": "Dégâts aux composants",
+        "componentPenetration": "Pénétration des composants",
         "composition": "Composition de la coque",
         "door": "Porte",
         "doors": "Portes",
         "doorsNote": "Les portes intérieures destructibles forment une zone à part — elles disposent de leur propre santé et ne comptent pas dans les HP de la coque.",
         "doorsSub": "%{count} destructibles",
+        "fuseDamage": "Dégâts aux fusibles",
+        "fusePenetration": "Pénétration des fusibles",
+        "fuseSlots": "Emplacements de fusibles",
+        "fuseSlotsValue": "%{slots} (relais : %{relays})",
         "hullHp": "HP de la coque",
         "hullHpSub": "total sur toutes les pièces",
         "integrity": "Intégrité de la coque",
@@ -2071,9 +2099,18 @@
         "partsNote": "Les pièces sont classées par santé ; les pièces cosmétiques (portes, échelles, volets) n'ont pas de santé propre. Les fichiers du jeu n'exposent aucun lien parent/enfant, il s'agit donc d'une liste à plat plutôt que d'un arbre structurel.",
         "partsSub": "réparties sur %{count} catégories",
         "partsTree": "Pièces · damageMax",
+        "penetratingShots": "Tirs perforants",
         "showParts": "Afficher les pièces de la coque",
         "title": "Coque",
         "totalHp": "HP totaux de la coque"
+      },
+      "insurance": {
+        "claimTime": "Délai de livraison",
+        "expediteFee": "Frais d'accélération",
+        "expeditedTime": "Accéléré",
+        "time": "%{minutes}:%{seconds} min",
+        "timeWithHours": "%{hours} h %{minutes} min",
+        "title": "Assurance"
       },
       "manufacturer": {
         "shortName": "Nom court",
@@ -2950,6 +2987,10 @@
         }
       },
       "filters": {
+        "loadouts": {
+          "name": "Nom",
+          "ship": "Vaisseau"
+        },
         "locations": {
           "name": "Rechercher des lieux",
           "system": "Système",
@@ -5041,7 +5082,9 @@
         "deletesOn": "Supprimée"
       },
       "unlistedModel": {
-        "linkHint": "Quel vaisseau du catalogue est %{identifier} ? La suggestion vient de l'export et peut être fausse."
+        "linkHint": "Quel vaisseau du catalogue est %{identifier} ? La suggestion vient de l'export et peut être fausse.",
+        "loadoutHint": "De quel vaisseau %{identifier} est-il un équipement, et comment s'appelle-t-il ? Il apparaîtra sur le vaisseau une fois ses pièces chargées depuis les fichiers du jeu live.",
+        "loadoutName": "Nom de l'équipement"
       },
       "slug": "Slug",
       "inventories": {
@@ -5487,6 +5530,10 @@
         "comingSoon": "Bientôt disponible",
         "ownedModules": "Vos modules",
         "nothingFitted": "Rien d'équipé",
+        "gameOnly": {
+          "title": "Seul le jeu peut monter ceci",
+          "kept": "Votre copie y conserve les pièces d'origine du vaisseau."
+        },
         "refused": {
           "title": "Ne convient plus depuis une mise à jour du jeu",
           "removedOnSave": "L'enregistrement retire ces éléments du loadout.",
@@ -5522,7 +5569,12 @@
           "left": "Emplacement de module gauche",
           "right": "Emplacement de module droit"
         },
+        "paint": {
+          "own": "Peinture du vaisseau",
+          "hint": "Le vaisseau porte cette peinture tant qu'il vole avec cette configuration. Il retrouve ensuite la sienne."
+        },
         "unavailable": {
+          "paints": "Il n'y a pas de peinture pour ce vaisseau",
           "modules": "Ce vaisseau n'accepte aucun module",
           "upgrades": "Aucune extension n'existe pour ce vaisseau"
         },
@@ -5532,6 +5584,7 @@
         "emptySocket": "Vide",
         "search": "Rechercher",
         "owned": "Possédé",
+        "rsiHangar": "Hangar RSI",
         "stock": "D'origine",
         "manufacturer": "Fabricant",
         "sortName": "Nom",

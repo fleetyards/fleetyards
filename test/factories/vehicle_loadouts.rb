@@ -9,7 +9,7 @@ FactoryBot.define do
       active { false }
     end
 
-    name { Faker::Lorem.word }
+    sequence(:name) { |n| "#{Faker::Lorem.word} #{n}" }
     url { "https://erkul.games/loadout/#{SecureRandom.hex(8)}" }
     user { vehicle&.user || association(:user) }
     model { vehicle&.model || association(:model, production_status: "flight-ready") }
@@ -25,6 +25,15 @@ FactoryBot.define do
     trait :fleetyards do
       kind { "fleetyards" }
       url { nil }
+    end
+
+    # A fitting the game ships, which nobody owns.
+    trait :system do
+      fleetyards
+      user { nil }
+      public { true }
+      sequence(:sc_key) { |n| "test_ship_collector_#{n}" }
+      sc_version { ::ScData::Source.version }
     end
   end
 end

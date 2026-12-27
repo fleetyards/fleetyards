@@ -18,6 +18,11 @@ import {
   type CraftedPart,
   craftedComponent,
 } from "@/frontend/composables/craftedComponent";
+import {
+  toCraftedPart,
+  type LoadoutCandidate,
+} from "@/frontend/composables/ownedComponents";
+import { craftedGrades } from "@/frontend/components/Logistics/crafted";
 import { NEUTRAL_QUALITY } from "@/frontend/composables/useQualityRamp";
 import {
   type BlueprintCostSlot,
@@ -28,6 +33,7 @@ import {
   type LoadoutComponentRef,
   type LoadoutOption,
   type LoadoutSlot,
+  type OwnedComponent,
   type VehicleLoadoutItem,
   VehicleLoadoutItemTypeEnum,
 } from "@/services/fyApi";
@@ -150,6 +156,23 @@ const fittedParts = (entries: FittedSlot[]): CarriedPart[] =>
 export const fittedCategory = (entry: FittedSlot) =>
   categoryCarrying(entry.slot.category, fittedParts(entry.children));
 
+const GUN_PORT_CATEGORIES = new Set<string | undefined>([
+  HardpointCategoryEnum.WEAPONS,
+  HardpointCategoryEnum.WEAPON_MOUNTS,
+]);
+
+// A gun port takes a gimbal or a bare gun, and only what sits in it tells
+// whether it is a gun or carries one.
+const gunPortCategory = ({ slot, content }: FittedSlot) => {
+  if (!GUN_PORT_CATEGORIES.has(slot.category)) return undefined;
+  if (content?.category === HardpointCategoryEnum.WEAPON_MOUNTS)
+    return HardpointCategoryEnum.WEAPON_MOUNTS;
+
+  return content?.type === "WeaponGun"
+    ? HardpointCategoryEnum.WEAPONS
+    : undefined;
+};
+
 export const componentTabOf = (category?: string) =>
   COMPONENT_TABS.find((tab) =>
     tab.categories.includes(category as HardpointCategoryEnum),
@@ -210,23 +233,7 @@ export const loadoutValues = (items: ItemValue[] = []) => {
     },
     crafted: Object.fromEntries(
       items.flatMap((item): [string, CraftedPart][] =>
-        item.crafted
-          ? [
-              [
-                item.slotPath,
-                {
-                  blueprintId: item.crafted.blueprintId,
-                  blueprintSlug: item.crafted.blueprintSlug,
-                  qualities: Object.fromEntries(
-                    item.crafted.qualities.map((entry) => [
-                      entry.position,
-                      entry.quality,
-                    ]),
-                  ),
-                },
-              ],
-            ]
-          : [],
+        item.crafted ? [[item.slotPath, toCraftedPart(item.crafted)]] : [],
       ),
     ),
   };
@@ -594,6 +601,7 @@ export const useComponentFitting = () => {
         name: mod.name,
         category: HardpointCategoryEnum.MODULE,
         holoUrl: mod.holoUrl ?? undefined,
+        holoTexturedUrl: mod.holoTexturedUrl,
         scKey: mod.scKey,
       });
       if (mod.slot)
@@ -1039,11 +1047,12 @@ export const useComponentFitting = () => {
         // does, and failing that the part in it, which is what the figures
         // read a gun or a shield by.
         category:
-          entry.slot.category &&
+          gunPortCategory(entry) ??
+          (entry.slot.category &&
           entry.slot.category !== HardpointCategoryEnum.UNKNOWN
             ? entry.slot.category
             : (original?.category ??
-              (entry.content?.category as HardpointCategoryEnum | undefined)),
+              (entry.content?.category as HardpointCategoryEnum | undefined))),
         minSize: entry.slot.minSize,
         maxSize: entry.slot.maxSize,
         component: entry.content as Component | undefined,
@@ -1066,27 +1075,46 @@ export const useComponentFitting = () => {
     });
   };
 
+  const placeOf = (lot: OwnedComponent) =>
+    lot.inventory
+      ? (lot.inventory.vehicleName ?? lot.inventory.name ?? "")
+      : t("labels.loadoutPicker.rsiHangar");
+
   // The parts a slot takes, each with its headline figure and how far that
   // moves from what the slot holds now.
   const options = (
-    candidates: LoadoutOption[],
+    candidates: LoadoutCandidate[],
     slot: LoadoutSlot,
     fitted?: LoadoutComponentRef,
+    selectedId = fitted?.id,
   ): LoadoutPickerOption[] =>
-    candidates.map(({ component }) => {
+    candidates.map((candidate) => {
+      const { id, crafted, owned } = candidate;
+      const component = craft(candidate.component, crafted);
       const primary = compare(fitted, component, slot.category)[0];
 
       return {
-        id: component.id,
+        id,
         name: component.name,
         image: component.imageUrl,
         description: [typeName(component), componentFigure(component)]
           .filter(Boolean)
           .join(" · "),
-        stock: component.id === slot.stock?.id,
+        crafted:
+          crafted &&
+          t("labels.logistics.crafted.summary", {
+            grades: craftedGrades(crafted.qualities).join(" / "),
+          }),
+        owned: owned.length > 0,
+        ownedCount: owned.reduce((sum, lot) => sum + lot.quantity, 0),
+        places: owned.map((lot) => ({
+          name: placeOf(lot),
+          count: lot.quantity,
+        })),
+        stock: !crafted && component.id === slot.stock?.id,
         figure: headline(component, slot.category),
         delta:
-          component.id !== fitted?.id && primary?.deltaLabel && primary.tone
+          id !== selectedId && primary?.deltaLabel && primary.tone
             ? { label: primary.deltaLabel, tone: primary.tone }
             : undefined,
         sortValues: sortValues(component, slot.category),
@@ -1207,6 +1235,7 @@ export const useComponentFitting = () => {
     );
 
   return {
+    craft,
     learn,
     learnModules,
     knowledge,

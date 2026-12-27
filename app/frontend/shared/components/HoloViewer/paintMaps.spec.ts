@@ -38,6 +38,24 @@ describe("partMaterials", () => {
 
     expect(partMaterials(scene, BODY_SUFFIX)).toEqual([first, second]);
   });
+
+  it("finds the body of a hull without its parts", () => {
+    const scene = new Group();
+    const body = new MeshStandardMaterial();
+    scene.add(part("AEGS_Gladius_body_hull", body));
+
+    expect(partMaterials(scene, BODY_SUFFIX)).toEqual([body]);
+  });
+
+  it("leaves the parts mounted on the holo out", () => {
+    const { scene, body } = holo();
+    const mounts = new Group();
+    mounts.userData.mountGroups = [];
+    mounts.add(part("ANVL_Turret_body", new MeshStandardMaterial()));
+    scene.add(mounts);
+
+    expect(partMaterials(scene, BODY_SUFFIX)).toEqual([body]);
+  });
 });
 
 describe("applyStencilMap", () => {

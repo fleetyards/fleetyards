@@ -9,6 +9,12 @@ if @hull.attached?
   end
 end
 
+if @textured_hull.attached?
+  json.holo_textured_hull do
+    json.partial! "api/v1/shared/file", record: @model, attr: @textured_hull.name
+  end
+end
+
 json.ports(@ports) do |port|
   json.partial! "api/v1/models/loadout_preview/port", port:, built_in_items: @built_in_items
 end
@@ -16,6 +22,7 @@ end
 json.items(@item_holos) do |component|
   json.sc_key component.sc_key
   json.holo_url rails_blob_url(component.holo)
+  json.holo_textured_url rails_blob_url(component.holo_textured) if component.holo_textured.attached?
 end
 
 # The modules that fit this ship's slots, drawn by their own hull: the parts on
@@ -25,6 +32,7 @@ json.module_hulls(@module_hulls) do |component|
 
   json.sc_key component.sc_key.downcase
   json.holo_hull_url rails_blob_url(component.holo_hull)
+  json.holo_textured_url rails_blob_url(component.holo_textured) if component.holo_textured.attached?
   json.ports(export["ports"] || []) do |port|
     json.partial! "api/v1/models/loadout_preview/port", port:, built_in_items: @built_in_items
   end

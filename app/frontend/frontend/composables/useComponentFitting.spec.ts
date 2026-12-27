@@ -95,6 +95,43 @@ describe("graft", () => {
     expect(nose.hardpoints?.[0].hardpoints).toEqual([]);
   });
 
+  it("files a gun port by what sits in it, a gimbal or a bare gun", () => {
+    const fitting = useComponentFitting();
+    const gimbal = {
+      id: "gimbal",
+      name: "Gimbal",
+      type: "Turret",
+      category: "weapon_mounts",
+    };
+    const gun = {
+      id: "gun",
+      name: "Gun",
+      type: "WeaponGun",
+      category: "weapons",
+    };
+    const hull = [
+      port("turret_gun", {
+        category: "weapons",
+        stock: gimbal,
+      } as Partial<LoadoutSlot>),
+      port("wing_gun", {
+        category: "weapon_mounts",
+        stock: gun,
+      } as Partial<LoadoutSlot>),
+    ];
+    fitting.learn(hull);
+
+    const grafted = fitting.graft(
+      hull.map(({ name }) => ({ id: name, name }) as Hardpoint),
+      fitting.resolve(hull, {}),
+    );
+
+    expect(grafted.map((hp) => hp.category)).toEqual([
+      "weapon_mounts",
+      "weapons",
+    ]);
+  });
+
   it("fills a module slot with the module the loadout fits", () => {
     const fitting = useComponentFitting();
     const hull = port("hardpoint_rear_module", { category: "module" });

@@ -53,6 +53,7 @@ import ModelPanelMetrics from "@/frontend/components/Models/PanelMetrics/index.v
 import ModelCombatMetrics from "@/frontend/components/Models/CombatMetrics/index.vue";
 import ModelDefenseMetrics from "@/frontend/components/Models/DefenseMetrics/index.vue";
 import ModelHullMetrics from "@/frontend/components/Models/HullMetrics/index.vue";
+import ModelInsuranceMetrics from "@/frontend/components/Models/InsuranceMetrics/index.vue";
 import ModelWeaponRacks from "@/frontend/components/Models/WeaponRacks/index.vue";
 import { HeadingLevelEnum } from "@/shared/components/base/Heading/types";
 import {
@@ -410,6 +411,31 @@ const sampleMetrics = [
         :hull-health="model.metrics.hullHealth"
         :hull-parts="model.metrics.hullParts"
         :hull-doors="model.metrics.hullDoors"
+        :penetration-multipliers="model.metrics.penetrationMultipliers"
+        :hardpoints="hardpoints"
+      />
+    </div>
+  </div>
+
+  <Heading :level="HeadingLevelEnum.H2">Model Metrics | Insurance</Heading>
+  <p>What a claim takes, for a small ship and for one that waits for hours.</p>
+  <div class="row" data-test="visual-insurance">
+    <div class="col-12 col-lg-4">
+      <ModelInsuranceMetrics
+        :insurance="{
+          claimMinutes: 5.83,
+          expeditedClaimMinutes: 1.94,
+          expediteFee: 2335,
+        }"
+      />
+    </div>
+    <div class="col-12 col-lg-4">
+      <ModelInsuranceMetrics
+        :insurance="{
+          claimMinutes: 253,
+          expeditedClaimMinutes: 63.25,
+          expediteFee: 150990,
+        }"
       />
     </div>
   </div>

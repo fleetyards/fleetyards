@@ -25,11 +25,14 @@ module Loaders
       AdminReport.deliver(
         task_type: "ship_matrix_import",
         title: "Ship Matrix Import Results",
-        body: results_body(started_at, loader.store_changes, loader.without_standalone),
+        body: results_body(started_at, loader.store_changes, loader.without_standalone, loader.skipped_ships),
         # A run that changes nothing is the normal case for a matrix that moves
         # a few times a month, so it never opens an issue. A run that breaks
-        # raises, and the import's own notification carries that.
-        actionable: false,
+        # raises, and the import's own notification carries that. Skipped ships
+        # only raise the severity: the counts in the body move every run, so an
+        # issue would be opened again each night.
+        actionable: loader.skipped_ships.any?,
+        github_issue: false,
         link: "/models",
         record: import
       )
@@ -59,7 +62,7 @@ module Loaders
     # either side of it. Both sides of the change are named, because a matrix
     # that moves a few times a month makes "1 model updated" a question rather
     # than a report.
-    private def results_body(started_at, store_changes, without_standalone)
+    private def results_body(started_at, store_changes, without_standalone, skipped_ships)
       added = Model.where(created_at: started_at..).order(:name)
       updated = Model.where(updated_at: started_at..).where(created_at: ...started_at).order(:name)
 
@@ -70,6 +73,10 @@ module Loaders
         "- **Models updated**: #{updated.count}",
         "- **Models in total**: #{Model.count}"
       ]
+
+      if skipped_ships.any?
+        lines += ["", "### Skipped", "", *skipped_ships.sort.map { |name, message| "- **#{name}**: #{message}" }]
+      end
 
       lines += ["", "### Added", "", *added.map { |model| "- **#{model.name}**" }] if added.any?
 

@@ -12,13 +12,13 @@ module GameSync
     end
 
     # An admin already said what an unlisted game key is: a model of its own,
-    # or a livery of the ship it extends.
+    # a livery of the ship it extends, or a loadout of a ship.
     private def decided(identifier)
       entry = decisions[identifier]
       return if entry.nil?
 
       case entry.decision
-      when "model" then entry.model
+      when "model", "loadout" then entry.model
       when "paint" then entry.base_model
       end
     end
@@ -37,7 +37,7 @@ module GameSync
     end
 
     private def decisions
-      @decisions ||= ScDataUnlistedModel.where(decision: %w[model paint])
+      @decisions ||= ScDataUnlistedModel.where(decision: %w[model paint loadout])
         .includes(:model, :base_model)
         .index_by { |entry| entry.identifier.downcase }
     end

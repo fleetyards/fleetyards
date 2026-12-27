@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class VehicleLoadout < ApplicationRecord
+  paginates_per 24
+
   # `name` is whatever the owner typed and `url` is their build, and the
   # loadouts go with the account.
   include ErasableVersionsConcern
@@ -14,15 +16,28 @@ class VehicleLoadout < ApplicationRecord
   # documents -- `touch: true` below makes this that trap in miniature -- and
   # `:destroy` for the reason `Vehicle` leaves it out: the concern above erases
   # the row in the same transaction paper_trail writes it.
-  has_paper_trail on: %i[create update]
+  has_paper_trail on: %i[create update], unless: ->(loadout) { loadout.system? }
 
   # A loadout is a plan for a model, kept by its owner whether or not a ship of
   # that model is in their hangar; the ships flying it point at it.
-  belongs_to :user
+  #
+  # A system loadout is a fitting the game ships on a hull, named by `sc_key`:
+  # nobody owns it, a game data load writes it, and any ship of the model can fly
+  # it. `sc_version` is the build it was last in, and blank once a build drops it.
+  belongs_to :user, optional: true
   belongs_to :model
+  # The paint a ship wears while it flies the loadout, whatever paints it owns.
+  belongs_to :model_paint, optional: true
   has_many :flying_vehicles, class_name: "Vehicle", foreign_key: :active_loadout_id,
     inverse_of: :active_loadout, dependent: nil
   attr_readonly :user_id, :model_id
+
+  # What the API renders of a loadout's paint.
+  PAINT_PRELOAD = {model_paint: {store_image_attachment: :blob}}.freeze
+
+  scope :system, -> { where.not(sc_key: nil) }
+  # A build that drops one leaves its row for the ships flying it.
+  scope :offered, -> { system.where.not(sc_version: nil) }
 
   # A link points at a build kept on another site; a fleetyards loadout keeps
   # its own record of what is fitted, slot by slot. Never both.
@@ -40,13 +55,20 @@ class VehicleLoadout < ApplicationRecord
 
   before_validation :set_default_name, if: -> { name.blank? }
 
+  validates :user, presence: true, unless: :system?
+  validates :user, absence: true, if: :system?
   validates :url, presence: true, if: :kind_link?
   validates :url, absence: true, if: :kind_fleetyards?
-  validates :name, uniqueness: {scope: %i[user_id model_id]}, allow_nil: true
-  validate :ship_is_flight_ready, on: :create
-  validate :item_list_fits, unless: -> { item_list.nil? }
+  # The game may ship a fitting under a new key and the name of one it dropped.
+  validates :name, uniqueness: {scope: %i[user_id model_id]}, allow_nil: true, unless: :system?
+  validate :ship_is_flight_ready, on: :create, unless: :system?
+  # The game fits parts a player could not: what it ships is right by definition.
+  validate :item_list_fits, unless: -> { system? || item_list.nil? }
   validate :crafted_items_fit, unless: -> { item_list.nil? }
   validate :power_presets_fit
+  validate :paint_of_the_model, if: -> { model_paint_id? && (will_save_change_to_model_paint_id? || will_save_change_to_kind?) }
+  # A linked build has no fitting here to look at or copy.
+  validates :listed, absence: {message: :not_fleetyards}, unless: :kind_fleetyards?
 
   after_save :write_item_list, unless: -> { item_list.nil? }
   after_save :note_fitting_change, if: -> { previously_new_record? || saved_change_to_kind? }
@@ -56,6 +78,34 @@ class VehicleLoadout < ApplicationRecord
   before_destroy :ground_flying_vehicles
 
   attr_reader :item_list
+
+  # The contracts of the build in force that hand out each of `loadouts`, by
+  # loadout id. A contract names a ship it awards by the game's own id of it.
+  def self.contracts_for(loadouts)
+    ids_by_ref = loadouts.select(&:sc_ref).to_h { |loadout| [loadout.sc_ref, loadout.id] }
+    source = ::GameMission.served_source
+    awards = ::GameMissionReward.of_kind("item").where(entity_class: ids_by_ref.keys)
+      .joins(:build).merge(::GameMissionBuild.current(source))
+      .distinct.pluck(:entity_class, "game_mission_builds.game_mission_id")
+    missions = ::GameMission.named(source).released(source).where(id: awards.map(&:last))
+      .includes(:build, :last_build).index_by(&:id)
+
+    awards.each_with_object(Hash.new { |hash, id| hash[id] = [] }) do |(ref, mission_id), contracts|
+      contracts[ids_by_ref[ref]] << missions[mission_id] if missions.key?(mission_id)
+    end
+  end
+
+  def system?
+    sc_key.present?
+  end
+
+  # Whether `vehicle` flies it; without one, whether any of its owner's ships
+  # does. Who flies a system loadout is nobody else's business.
+  def flown?(vehicle = nil)
+    return vehicle.active_loadout_id == id if vehicle
+
+    !system? && flying_vehicles.any?
+  end
 
   # The whole fitting at once: a list of `{slot_path:, item_type:, item_id:}`
   # that replaces whatever was fitted before, written after the loadout
@@ -99,6 +149,24 @@ class VehicleLoadout < ApplicationRecord
   # What a visitor of a public hangar may see: the loadout's page, and the
   # active one on the ship's plaque.
   scope :public_loadouts, -> { where(public: true) }
+
+  # What the public loadouts page shows, under its owner's name: only what the
+  # owner put there. `public` says nothing about it.
+  scope :listed_publicly, -> {
+    kind_fleetyards.where(listed: true).where.not(user_id: nil)
+      .where(model_id: Model.visible.active.select(:id))
+  }
+
+  DEFAULT_SORTING_PARAMS = ["updated_at desc"]
+  ALLOWED_SORTING_PARAMS = ["name asc", "name desc", "modelName asc", "modelName desc", "updatedAt asc", "updatedAt desc"]
+
+  def self.ransackable_attributes(_auth_object = nil)
+    %w[name updated_at]
+  end
+
+  def self.ransackable_associations(_auth_object = nil)
+    %w[model]
+  end
 
   # The saved fitting's slots, the stock parts it left in place included.
   def slots
@@ -152,6 +220,14 @@ class VehicleLoadout < ApplicationRecord
       list = list.reject { |item| paths.include?(item[:slot_path]) }
     end
     problems.sort_by { |problem| problem[:slot_path] }.map { |problem| problem.except(:codes) }
+  end
+
+  # The names of the parts a list of problems is about, by id.
+  def self.item_names(problems)
+    ids = problems.pluck(:item_id).compact
+
+    Component.where(id: ids).pluck(:id, :name).to_h
+      .merge(ModelModule.where(id: ids).pluck(:id, :name).to_h)
   end
 
   private def item_list_fits
@@ -286,6 +362,12 @@ class VehicleLoadout < ApplicationRecord
       override["port_path"].present? && override["pips"].is_a?(Integer) && override["pips"].between?(0, MAX_POWER_PRESET_PIPS)
     end
     errors.add(:power_presets, :pips_invalid) unless valid
+  end
+
+  private def paint_of_the_model
+    return errors.add(:model_paint, :not_fleetyards) unless kind_fleetyards?
+
+    errors.add(:model_paint, :not_this_ship) if model_paint.nil? || model_paint.model_id != model_id
   end
 
   private def saved_crafting?(item)

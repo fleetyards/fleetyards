@@ -12,7 +12,7 @@ module Shared
           type: :object,
           properties: {
             cargo: {type: :number},
-            medicalBeds: ::Shared::V1::Schemas::ModelModuleMedicalBeds
+            medicalBeds: ::Shared::V1::Schemas::MedicalBeds
           },
           additionalProperties: false
         })

@@ -424,6 +424,29 @@ module ScData
         name.gsub(QUOTED_NAME, " ").gsub(/[[:space:]]+/, " ").strip.downcase
       end
 
+      # The description says which garments are rated, the record what the rating
+      # is: a tenth of the written figures are left over from an earlier build.
+      private def worn_protection(values, described)
+        clothing = values.dig("Components", "SCItemClothingParams")
+        return {} unless clothing.is_a?(Hash)
+
+        temperature = clothing["TemperatureResistance"]
+        radiation = clothing["RadiationResistance"]
+        protection = {}
+
+        if described[:temperature_rating] && temperature.present?
+          protection[:temperature_rating] = "#{temperature["MinResistance"]} / #{temperature["MaxResistance"]} °C"
+        end
+        if described[:radiation_protection] && radiation.present?
+          protection[:radiation_protection] = numeric(radiation["MaximumRadiationCapacity"])
+        end
+        if described[:radiation_scrub_rate] && radiation.present?
+          protection[:radiation_scrub_rate] = numeric(radiation["RadiationDissipationRate"])
+        end
+
+        protection
+      end
+
       private def worn_family_key(item)
         item[:key].split("_")[0..-2].join("_")
       end
@@ -453,6 +476,7 @@ module ScData
         key = item[:key]
         segments = key.split("_")
         described = describe(translate(attach_def.dig("Localization", "Description")))
+        described.merge!(worn_protection(values, described))
         worn_type, slot = CHAR_TYPES[attach_def["Type"]]
         carried_type, carried_item_type = consumable_types(attach_def, key)
 

@@ -3,26 +3,38 @@ import {
   type Group,
   type Mesh,
   type MeshStandardMaterial,
+  type Object3D,
   SRGBColorSpace,
   type Texture,
 } from "three";
 
 export const BODY_SUFFIX = "_body";
 const STENCIL_SUFFIX = "_stencil";
+// Ends the names of a hull without its parts: `AEGS_Gladius_body_hull`.
+const HULL_SUFFIX = "_hull";
 
 // A part with several materials loads as a group of meshes under its node, so
-// the name marks the node and its meshes are looked for below it.
+// the name marks the node and its meshes are looked for below it. The parts
+// mounted on the holo name theirs alike, and keep their own materials.
 export const partMaterials = (scene: Group, suffix: string) => {
   const materials = new Set<MeshStandardMaterial>();
 
-  scene.traverse((node) => {
-    if (!node.name.endsWith(suffix)) return;
+  const visit = (node: Object3D) => {
+    if (node.userData.mountGroups) return;
 
-    node.traverse((child) => {
-      const mesh = child as Mesh;
-      if (mesh.isMesh) materials.add(mesh.material as MeshStandardMaterial);
-    });
-  });
+    if (
+      [suffix, `${suffix}${HULL_SUFFIX}`].some((end) => node.name.endsWith(end))
+    ) {
+      node.traverse((child) => {
+        const mesh = child as Mesh;
+        if (mesh.isMesh) materials.add(mesh.material as MeshStandardMaterial);
+      });
+    }
+
+    node.children.forEach(visit);
+  };
+
+  visit(scene);
 
   return [...materials];
 };
