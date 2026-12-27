@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.99.0](https://github.com/fleetyards/fleetyards/compare/v9.98.0...v9.99.0) (2026-12-27)
+
+
+### Features
+
+* **tools:** add Renegades Reborn to the tools page ([#6892](https://github.com/fleetyards/fleetyards/issues/6892)) ([607d38b](https://github.com/fleetyards/fleetyards/commit/607d38baf520f6291525d95024e3a72a29cc2f8a))
+
+
+### Bug Fixes
+
+* **sc-data:** fire a charged gun no faster than it charges ([#6968](https://github.com/fleetyards/fleetyards/issues/6968)) ([d1ca90a](https://github.com/fleetyards/fleetyards/commit/d1ca90a4bc3c042c7179a722ace310630cb08c80))
+* **sc-data:** refresh a ship's cached loadout when a nested part is dropped ([#6969](https://github.com/fleetyards/fleetyards/issues/6969)) ([3247878](https://github.com/fleetyards/fleetyards/commit/3247878aa2406f0394156749800cf774c24de356))
+
 ## [9.98.0](https://github.com/fleetyards/fleetyards/compare/v9.97.0...v9.98.0) (2026-12-27)
 
 
