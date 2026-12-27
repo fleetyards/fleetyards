@@ -765,6 +765,30 @@ module ScData
         XML
       end
 
+      test "fires a gun no faster than it charges" do
+        write_charged_gun("slow_charge_probe", charge_time: "2.5")
+        write_charged_gun("quick_charge_probe", charge_time: "0.5")
+        write_charged_gun("early_release_probe", charge_time: "2.5", full_charge_only: "0")
+
+        assert_in_delta 24.0, parsed_item("slow_charge_probe")["type_data"]["fire_rate"]
+        assert_in_delta 90.0, parsed_item("quick_charge_probe")["type_data"]["fire_rate"]
+        assert_in_delta 90.0, parsed_item("early_release_probe")["type_data"]["fire_rate"]
+      end
+
+      private def write_charged_gun(key, charge_time:, full_charge_only: "1")
+        write_item(key, name: "@item_Name#{key}", category: "weapons", type: "WeaponGun", sub_type: "Gun", components: <<~XML)
+          <SCItemWeaponComponentParams>
+            <fireActions>
+              <SWeaponActionFireChargedParams chargeTime="#{charge_time}" overchargeTime="0" fireOnlyOnFullCharge="#{full_charge_only}">
+                <weaponAction>
+                  <SWeaponActionFireSingleParams fireRate="90" heatPerShot="0" />
+                </weaponAction>
+              </SWeaponActionFireChargedParams>
+            </fireActions>
+          </SCItemWeaponComponentParams>
+        XML
+      end
+
       test "reads whether a shield controller runs one bubble or four faces" do
         write_item("controller_shield_quad", name: "@item_Namecontroller_shield_quad", category: "controller", type: "ShieldController", components: <<~XML)
           <SCItemShieldEmitterParams FaceType="Quadrant" MaxReallocation="1" ReconfigurationCooldown="2.5" />
