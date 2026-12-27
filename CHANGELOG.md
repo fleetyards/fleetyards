@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.98.0](https://github.com/fleetyards/fleetyards/compare/v9.97.0...v9.98.0) (2026-12-27)
+
+
+### Features
+
+* **ships:** show the medical beds of whole ships ([#6960](https://github.com/fleetyards/fleetyards/issues/6960)) ([3f7fd16](https://github.com/fleetyards/fleetyards/commit/3f7fd1604997f9273669d80cd17981f3c8f7044a))
+
+
+### Bug Fixes
+
+* **ci:** give tsc the same heap limit as vue-tsc ([#6965](https://github.com/fleetyards/fleetyards/issues/6965)) ([a003fce](https://github.com/fleetyards/fleetyards/commit/a003fcecb670055d59db399a76e55a62a6dfd8b7))
+* **sc-data:** clear what sat below a slot that no longer holds anything ([#6964](https://github.com/fleetyards/fleetyards/issues/6964)) ([02f8092](https://github.com/fleetyards/fleetyards/commit/02f8092290facbb9f37d53249251cfb3d51931f5))
+* **sc-data:** stop warning about system loadouts on every PTU load ([#6962](https://github.com/fleetyards/fleetyards/issues/6962)) ([6a0a318](https://github.com/fleetyards/fleetyards/commit/6a0a3188c272211d58bb3eea843617dfb7d19b3e))
+
 ## [9.97.0](https://github.com/fleetyards/fleetyards/compare/v9.96.0...v9.97.0) (2026-12-26)
 
 
