@@ -660,7 +660,9 @@ module ScData
       private def retire_absent_slots(parent, hardpoint_ids)
         absent = parent.hardpoints.where(source: :game_files).where.not(id: hardpoint_ids)
 
-        HardpointBuild.current(source).where(hardpoint_id: absent.select(:id)).delete_all
+        retired = HardpointBuild.current(source).where(hardpoint_id: absent.select(:id)).delete_all
+        # A slot is cached with everything below it.
+        parent.touch if retired.positive? && parent.is_a?(Hardpoint)
       end
 
       # A slot that names nothing below it any more. Its old ones are still in
@@ -668,7 +670,8 @@ module ScData
       private def retire_slots_below(hardpoint_ids)
         below = Hardpoint.where(parent_type: "Hardpoint", parent_id: hardpoint_ids, source: :game_files)
 
-        HardpointBuild.current(source).where(hardpoint_id: below.select(:id)).delete_all
+        retired = HardpointBuild.current(source).where(hardpoint_id: below.select(:id)).delete_all
+        Hardpoint.where(id: hardpoint_ids).find_each(&:touch) if retired.positive?
       end
 
       private def persist_slot(parent, slot)

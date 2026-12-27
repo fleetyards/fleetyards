@@ -445,6 +445,23 @@ module ScData
         assert Hardpoint.exists?(laser.id), "the row stays, only this build's say goes"
       end
 
+      # A slot is cached with everything below it, under its own `updated_at`.
+      test "touches the slots above one it retires" do
+        %w[roc_arm arbor hofstede].each { |sc_key| create(:component, sc_key:) }
+        arm = {"name" => "hardpoint_arm", "key" => "roc_arm"}
+        lasers = %w[arbor hofstede].map { |key| {"name" => "hardpoint_#{key}", "key" => key} }
+        update_loadout(@model, {"loadout" => [arm.merge("loadout" => lasers)]})
+        slot = game_files_hardpoints(@model).sole
+
+        [[lasers.first], nil].each do |left|
+          slot.update_columns(updated_at: 1.day.ago)
+
+          update_loadout(@model, {"loadout" => [arm.merge({"loadout" => left}.compact)]})
+
+          assert_operator slot.reload.updated_at, :>, 1.hour.ago
+        end
+      end
+
       # Ship-matrix hardpoints are the curated ones. A game-files load must not
       # reach them, or every load would wipe hand-entered data.
       test "leaves ship_matrix hardpoints alone" do
