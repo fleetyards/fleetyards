@@ -654,7 +654,7 @@ module ScData
             max_ammo = values.dig("Components", "SAmmoContainerComponentParams", "maxAmmoCount")&.to_i
 
             type_data = {
-              fire_rate: fire_actions&.dig("fireRate")&.to_f,
+              fire_rate: charge_limited_fire_rate(fire_actions, charged),
               heat_per_shot: fire_actions&.dig("heatPerShot")&.to_f,
               damage_per_shot: extract_ammo_damage(ammo),
               penetration: extract_ammo_penetration(ammo),
@@ -1779,6 +1779,17 @@ module ScData
           attack: spread["attack"]&.to_f,
           decay: spread["decay"]&.to_f
         }.compact.presence
+      end
+
+      # The rate of the shot a charge releases, which no gun reaches when it has
+      # to charge in full for longer than that shot takes: a Singe Cannon (S3)
+      # names 90 a minute and charges for 2.5 seconds.
+      private def charge_limited_fire_rate(fire_actions, charged)
+        fire_rate = fire_actions&.dig("fireRate")&.to_f
+        charge_time = charged&.dig("chargeTime").to_f
+        return fire_rate if fire_rate.nil? || !charge_time.positive? || charged["fireOnlyOnFullCharge"] != "1"
+
+        [fire_rate, (60 / charge_time).round(1)].min
       end
 
       FIRE_ACTION_TYPES = %w[
