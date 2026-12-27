@@ -219,7 +219,10 @@ defineExpose({ focus: () => select.value?.focus() });
           :class="notification.icon || 'fa-duotone fa-bell'"
         />
         <span class="notification-item__content">
-          <span class="notification-item__title">
+          <span
+            class="notification-item__title"
+            data-test="notification-item-title"
+          >
             {{ notification.title }}
             <slot name="title" :notification="notification" />
           </span>
