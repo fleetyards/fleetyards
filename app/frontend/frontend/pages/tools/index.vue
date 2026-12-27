@@ -29,6 +29,7 @@ import citizenIdImage from "@/images/tools/citizen-id.webp";
 import haulerImage from "@/images/tools/hauler.webp";
 import verseintelImage from "@/images/tools/verseintel.webp";
 import scCargoDeckImage from "@/images/tools/sc-cargodeck.webp";
+import renegadesRebornImage from "@/images/tools/renegades-reborn.webp";
 
 const { t } = useI18n();
 const route = useRoute();
@@ -51,6 +52,7 @@ const toolImages: Record<string, string> = {
   hauler: haulerImage,
   verseintel: verseintelImage,
   scCargoDeck: scCargoDeckImage,
+  renegadesReborn: renegadesRebornImage,
 };
 
 type ToolEntry = Tool & { key: string; category?: string };
@@ -151,6 +153,12 @@ const tools: Array<ToolEntry> = [
     url: "https://sccargodeck.com/",
     name: "SC CargoDeck",
     description: t("tools.descriptions.scCargoDeck"),
+  },
+  {
+    key: "renegadesReborn",
+    url: "https://screnegadesreborn.com/",
+    name: "Renegades Reborn",
+    description: t("tools.descriptions.renegadesReborn"),
   },
 ];
 
