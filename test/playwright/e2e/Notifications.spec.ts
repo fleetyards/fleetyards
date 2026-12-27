@@ -1,8 +1,12 @@
 import { app, appScenario } from "../support/on-rails";
 import { test, expect } from "../support/commands";
 
+// By title alone: every row also names its type, and "Your hangar is up to
+// date" is of the type "Hangar sync finished".
 const row = (page: import("@playwright/test").Page, title: string) =>
-  page.getByTestId("notification-item").filter({ hasText: title });
+  page.getByTestId("notification-item").filter({
+    has: page.getByTestId("notification-item-title").filter({ hasText: title }),
+  });
 
 test.describe("Notifications", () => {
   test.beforeEach(async ({ page }) => {
