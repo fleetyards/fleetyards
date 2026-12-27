@@ -633,9 +633,12 @@ module ScData
       end
 
       private def persist_loadout(parent, slots, cleanup: true)
-        hardpoint_ids = slots.filter_map { |slot| persist_slot(parent, slot) }
+        persisted = slots.map { |slot| [slot, persist_slot(parent, slot)] }
+        hardpoint_ids = persisted.filter_map(&:last)
+        holding = persisted.filter_map { |slot, id| id if slot.retain_only || slot.children.present? }
 
         retire_absent_slots(parent, hardpoint_ids) if cleanup
+        retire_slots_below(hardpoint_ids - holding)
 
         hardpoint_ids
       end
@@ -658,6 +661,14 @@ module ScData
         absent = parent.hardpoints.where(source: :game_files).where.not(id: hardpoint_ids)
 
         HardpointBuild.current(source).where(hardpoint_id: absent.select(:id)).delete_all
+      end
+
+      # A slot that names nothing below it any more. Its old ones are still in
+      # this build when the build they were written for is loaded again.
+      private def retire_slots_below(hardpoint_ids)
+        below = Hardpoint.where(parent_type: "Hardpoint", parent_id: hardpoint_ids, source: :game_files)
+
+        HardpointBuild.current(source).where(hardpoint_id: below.select(:id)).delete_all
       end
 
       private def persist_slot(parent, slot)

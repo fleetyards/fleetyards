@@ -430,6 +430,21 @@ module ScData
         assert_predicate existing.reload, :retired?
       end
 
+      test "retires what sat below a slot that names nothing any more" do
+        create(:component, sc_key: "roc_arm")
+        create(:component, sc_key: "arbor")
+        arm = {"name" => "hardpoint_arm", "key" => "roc_arm"}
+        update_loadout(@model, {"loadout" => [arm.merge("loadout" => [{"name" => "hardpoint_laser", "key" => "arbor"}])]})
+        slot = game_files_hardpoints(@model).sole
+        laser = game_files_hardpoints(slot).sole
+
+        update_loadout(@model, {"loadout" => [arm]})
+
+        assert_equal [slot], @model.hardpoints.in_build.to_a
+        assert_empty slot.hardpoints.in_build
+        assert Hardpoint.exists?(laser.id), "the row stays, only this build's say goes"
+      end
+
       # Ship-matrix hardpoints are the curated ones. A game-files load must not
       # reach them, or every load would wipe hand-entered data.
       test "leaves ship_matrix hardpoints alone" do
