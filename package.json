@@ -25,7 +25,7 @@
     "format": "oxfmt --check app/frontend",
     "format:fix": "oxfmt app/frontend",
     "vue-tsc": "NODE_OPTIONS=--max-old-space-size=8192 vue-tsc --noEmit --pretty",
-    "tsc": "tsc --noEmit --pretty",
+    "tsc": "NODE_OPTIONS=--max-old-space-size=8192 tsc --noEmit --pretty",
     "preinstall": "npx only-allow pnpm",
     "postinstall": "bin/generate-clients",
     "generate-clients": "bin/generate-clients",
