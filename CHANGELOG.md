@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.99.1](https://github.com/fleetyards/fleetyards/compare/v9.99.0...v9.99.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **hangar-planner:** stop plan edits from slowing down the next click ([#6970](https://github.com/fleetyards/fleetyards/issues/6970)) ([7c90888](https://github.com/fleetyards/fleetyards/commit/7c908888357807051fb5f58b7d9e8b2dce81024e))
+
 ## [9.99.0](https://github.com/fleetyards/fleetyards/compare/v9.98.0...v9.99.0) (2026-12-27)
 
 
