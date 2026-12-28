@@ -186,6 +186,7 @@ json.metrics do
   json.personal_inventory model.personal_inventory.to_f
   json.personal_inventory_label model.personal_inventory_label
   json.beds model.beds
+  json.ejection_seats model.ejection_seats
   if model.medical_beds.present?
     json.medical_beds do
       json.partial! "api/v1/shared/medical_beds", medical_beds: model.medical_beds

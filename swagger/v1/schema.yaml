@@ -54317,6 +54317,8 @@ components:
           type: array
           items:
             "$ref": "#/components/schemas/MedicalBedTier"
+        ejectionSeats:
+          type: integer
         fleetchartOffsetLength:
           type: number
         fleetchartOffsetBeam:
