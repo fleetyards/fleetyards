@@ -20,7 +20,7 @@ class ModelBuild < ApplicationRecord
     mass hull_health hull_parts hull_doors weapon_pool_size signature_cross_section ground crew
     personal_inventory fuel_consumption main_acceleration retro_acceleration
     cargo_holds quantum_fuel_tanks hydrogen_fuel_tanks external_fuel_tanks refuel_boom storage_containers
-    beds medical_beds weapon_racks lockers weapon_regen_modifier landing_services servicing_areas
+    beds medical_beds weapon_racks lockers ejection_seats weapon_regen_modifier landing_services servicing_areas
     insurance penetration_multipliers
     scm_speed scm_speed_boosted reverse_speed_boosted max_speed
     pitch pitch_boosted yaw yaw_boosted roll roll_boosted
@@ -62,7 +62,7 @@ class ModelBuild < ApplicationRecord
   # skips a side without one rather than report the fact appearing on every
   # model at once. Telling those builds apart by timestamp does not work: any
   # later write to the row, an admin correction included, bumps `updated_at`.
-  LATE_FACTS = %i[crew beds lockers weapon_regen_modifier].freeze
+  LATE_FACTS = %i[crew beds lockers ejection_seats weapon_regen_modifier].freeze
 
   # What a ship's rooms hold. An interior from before its ship's rework places
   # none of it, so a build's nil here says "none", not "not recorded".
