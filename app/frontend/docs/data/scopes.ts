@@ -78,6 +78,12 @@ export const OAUTH_SCOPES: OauthScope[] = [
       "Join squads, list the fleet events that have one, and send live vitals over the SquadStatusChannel.",
   },
   {
+    name: "game:enemies",
+    label: "Read and change your kill-on-sight list",
+    description:
+      "Read, add, annotate and remove the players on the user's private list.",
+  },
+  {
     name: "openid",
     label: "Authenticate your account",
     description: "Sign in with FleetYards.net: an ID token and /userinfo.",

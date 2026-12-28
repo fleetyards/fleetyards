@@ -333,6 +333,10 @@ fr:
           attributes:
             base:
               layout_limit_reached: "peut contenir au plus %{count} dispositions"
+        enemy:
+          attributes:
+            base:
+              enemy_limit_reached: "peut contenir au plus %{count} joueurs"
         saved_filter:
           attributes:
             base:

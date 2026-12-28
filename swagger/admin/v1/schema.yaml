@@ -26630,6 +26630,7 @@ components:
             game:contract: Read tracked contract from the game
             game:live: Share your live in-game status with squads you join and with
               the squads of fleet events you are confirmed for
+            game:enemies: Read and change your kill-on-sight list
             openid: Authenticate your account
     OpenId:
       type: openIdConnect

@@ -1,0 +1,17 @@
+# frozen_string_literal: true
+
+class EnemyPolicy < ApplicationPolicy
+  alias_rule :update?, :destroy?, to: :show?
+
+  def index?
+    user.present?
+  end
+
+  def show?
+    user.present? && record.user_id == user.id
+  end
+
+  relation_scope do |relation|
+    relation.where(user_id: user.id)
+  end
+end
