@@ -304,6 +304,26 @@ class Api::V1::HangarPlanReportsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "GET resources renders a ship once however often it is listed" do
+    create_list(:vehicle, 2, user: @user, model: @carrack)
+    create(:buyback_pledge, user: @user, name: "Standalone Ship - Carrack")
+    rendered = Hash.new(0)
+    count = ->(event) { rendered[File.basename(event.payload[:identifier])] += 1 }
+
+    ActiveSupport::Notifications.subscribed(count, "render_partial.action_view") do
+      assert_api_response :get, 200, api_path: "/hangar/plans/{id}/resources", path_params: {id: @plan.id} do
+        carracks = parsed_body["vehicles"].pluck("model").select { |model| model["name"] == "Carrack" }
+
+        assert_equal 2, carracks.size
+        assert_equal 1, carracks.uniq.size
+        assert_equal @carrack.id, parsed_body.dig("buybacks", 0, "models", 0, "id")
+      end
+    end
+
+    assert_equal 4, rendered["_model.jbuilder"]
+    assert_equal 2, rendered["_model_payload.jbuilder"]
+  end
+
   test "GET resources lists the other ships of a pledge the plan buys back, and which start takes each" do
     pledge = create(:buyback_pledge, user: @user, kind: "package", name: "Package - Duo", ship_names: ["Carrack", "Cutlass Black"])
     pledge_start = @plan.acquisitions.create!(candidate: @free_carrack_candidate, start_kind: "buyback", buyback_pledge: pledge,
