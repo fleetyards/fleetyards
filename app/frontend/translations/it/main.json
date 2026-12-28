@@ -32,6 +32,7 @@
       "medicalBeds": "Letti medici",
       "medicalBedsViaModule": "tramite modulo",
       "medicalBedsViaModuleTiers": "tramite modulo: %{beds}",
+      "ejectionSeats": "Sedili eiettabili",
       "crew": "Equipaggio",
       "speed": "Velocità",
       "scmSpeed": "Velocità SCM",

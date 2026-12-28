@@ -27,6 +27,8 @@ module Shared
             # The most beds of each tier the ship's modules can bring. A slot
             # takes one module, so the tiers are alternatives, not a sum.
             moduleMedicalBeds: {type: :array, items: ::Shared::V1::Schemas::MedicalBedTier},
+            # Absent for a ship without any.
+            ejectionSeats: {type: :integer},
             fleetchartOffsetLength: {type: :number},
             fleetchartOffsetBeam: {type: :number},
             extendedLength: {type: :number},

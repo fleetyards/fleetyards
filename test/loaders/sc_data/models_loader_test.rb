@@ -427,6 +427,20 @@ module ScData
         assert_equal [4, medical_beds, racks, 2], model.reload.values_at(:beds, :medical_beds, :weapon_racks, :lockers)
       end
 
+      test "#load_model takes the ejection seats and clears them once a build has none" do
+        loader = ::ScData::Loader::ModelsLoader.new
+        model = create(:model, name: "Ejection Test")
+        loader.stubs(:update_loadout)
+
+        [2, nil].each do |seats|
+          loader.stubs(:load_model_data).returns({"mass" => 1000.0, "loadout" => [], "ejection_seats" => seats})
+
+          build = loader.load_model(model)
+
+          assert_equal [seats, seats], [build.ejection_seats, Model.find(model.id).ejection_seats]
+        end
+      end
+
       # The earlier import's payload is cached before the load, the way a page
       # view leaves it: what comes after must not be served from it.
       test "#load_model serves the furniture the build now places, not the payload cached before it" do

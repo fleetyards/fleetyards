@@ -32,6 +32,7 @@
       "medicalBeds": "Medical beds",
       "medicalBedsViaModule": "via module",
       "medicalBedsViaModuleTiers": "via module: %{beds}",
+      "ejectionSeats": "Ejection seats",
       "crew": "Crew",
       "speed": "Speed",
       "scmSpeed": "SCM Speed",

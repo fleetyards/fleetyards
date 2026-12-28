@@ -211,6 +211,33 @@ module ScData
 
       # The XML states no speed the game honours on a wheeled vehicle, so the
       # exporter derives one from the tyre and engine and the parser reads it.
+      test "counts every seat that ejects, the second under the pilot's canopy too" do
+        write_seat("TEST_Seat_Pilot", ref: "00000000-0000-0000-0000-0000000005ea", ejects: true)
+        write_seat("TEST_Seat_Gunner", ejects: true)
+        write_seat("TEST_Seat_Engineer", ejects: false)
+        write_ship(ports: canopy_port, entries: <<~XML)
+          <SItemPortLoadoutEntryParams itemPortName="hardpoint_seat_pilot" entityClassReference="00000000-0000-0000-0000-0000000005ea" />
+          <SItemPortLoadoutEntryParams itemPortName="hardpoint_seat_gunner" entityClassName="Test_Seat_Gunner" />
+          <SItemPortLoadoutEntryParams itemPortName="hardpoint_seat_engineer" entityClassName="TEST_Seat_Engineer" />
+        XML
+
+        assert_equal 2, parsed_ship["ejection_seats"]
+      end
+
+      test "counts no seat that ejects in a ship without a canopy to blow" do
+        write_seat("TEST_Seat_Pilot", ejects: true)
+        write_ship(entries: '<SItemPortLoadoutEntryParams itemPortName="hardpoint_seat_pilot" entityClassName="TEST_Seat_Pilot" />')
+
+        assert_nil parsed_ship["ejection_seats"]
+      end
+
+      test "counts no seat under a canopy that blows while the seat stays put" do
+        write_seat("TEST_Seat_Pilot", ejects: false)
+        write_ship(ports: canopy_port, entries: '<SItemPortLoadoutEntryParams itemPortName="hardpoint_seat_pilot" entityClassName="TEST_Seat_Pilot" />')
+
+        assert_nil parsed_ship["ejection_seats"]
+      end
+
       test "carries a ground vehicle's speed from the exporter's derived file" do
         write_ground_vehicle
         write_ground_vehicle_speeds({entity: "test_rover", maxSpeed: 35.96, reverseSpeed: nil, acceleration: nil, deceleration: nil})
@@ -415,6 +442,25 @@ module ScData
             </SItemPortLoadoutEntryParams>
           XML
         )
+      end
+
+      private def canopy_port
+        '<SItemPortDef Name="hardpoint_seat_pilot" MinSize="1" MaxSize="1" Flags="$uneditable EjectCanopy" />'
+      end
+
+      private def write_seat(name, ejects:, ref: SecureRandom.uuid)
+        folder = "#{@raw_path}/#{::ScData::Parser::BaseParser::FOUNDRY_PATH}/entities/scitem/ships/seat"
+        FileUtils.mkdir_p(folder)
+
+        File.write("#{folder}/#{name.downcase}.xml", <<~XML)
+          <EntityClassDefinition.#{name} __ref="#{ref}">
+            <Components>
+              <SCItemSeatParams>
+                <ejection>#{'<SCItemSeatEjectParams ejectionLoopTime="1" />' if ejects}</ejection>
+              </SCItemSeatParams>
+            </Components>
+          </EntityClassDefinition.#{name}>
+        XML
       end
 
       private def parsed_vehicle

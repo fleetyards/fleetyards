@@ -3,6 +3,10 @@ module ScData
     class ModelsParser < ::ScData::Parser::BaseParser
       COMMAND_MODULE_PORT_TAG = "Dock_Command_Module"
 
+      # Followed by the seat it belongs to where a ship has several canopies.
+      EJECT_CANOPY_FLAG = "EjectCanopy"
+      EJECT_SETTINGS = "SCItemSeatEjectParams"
+
       # An AreaServices record names each service by its definition's class.
       LANDING_SERVICES = {
         /\ARepair/ => "repair",
@@ -69,6 +73,7 @@ module ScData
               z: values.dig("Components", "VehicleComponentParams", "maxBoundingBoxSize", "z").to_f
             },
             interior: ship_interiors.for(key).presence,
+            ejection_seats: count_ejection_seats(loadout),
             landing_services: extract_landing_services(values, areas),
             servicing_areas: areas.presence,
             command_module: docked_command_module(loadout, keys_by_ref),
@@ -163,6 +168,7 @@ module ScData
               z: values.dig("Components", "VehicleComponentParams", "maxBoundingBoxSize", "z").to_f
             },
             interior: ship_interiors.for(key).presence,
+            ejection_seats: count_ejection_seats(loadout),
             loadout:
           }
         end
@@ -230,6 +236,28 @@ module ScData
         ref = Array(port&.dig(:loadout)).find { |entry| entry[:name] == "itemport_vehicle_attach" }&.dig(:ref)
 
         keys_by_ref[ref] if ref.present?
+      end
+
+      # Neither side is enough alone: some seats carry eject settings in a ship
+      # without a canopy to blow, like the Nox's, and some canopies are flagged
+      # over a seat that stays put, like the RAFT's. The flag is asked of the ship
+      # because a second seat may share the pilot's canopy, as in the Gladiator.
+      private def count_ejection_seats(loadout)
+        return unless loadout.any? { |entry| Array(entry[:flags]).any? { |flag| flag.start_with?(EJECT_CANOPY_FLAG) } }
+
+        loadout.count { |entry| ejecting_seats.intersect?([entry[:ref], entry[:key]&.downcase].compact.to_set) }.nonzero?
+      end
+
+      # By ref and by lowercase key, since a loadout names a seat by either.
+      private def ejecting_seats
+        @ejecting_seats ||= Dir.glob("#{import_path}/entities/scitem/ships/**/*.xml").each_with_object(Set.new) do |file, seats|
+          xml = File.read(file)
+          next unless xml.include?(EJECT_SETTINGS)
+
+          key, values = Hash.from_xml(xml).first
+          seats << key.split(".").last.downcase
+          seats << values["__ref"] if values["__ref"].present?
+        end
       end
 
       # A port declares what may sit in it -- the item types it accepts and the

@@ -32,6 +32,7 @@
       "medicalBeds": "Medizinische Betten",
       "medicalBedsViaModule": "per Modul",
       "medicalBedsViaModuleTiers": "per Modul: %{beds}",
+      "ejectionSeats": "Schleudersitze",
       "crew": "Besatzung",
       "speed": "Geschwindigkeit",
       "scmSpeed": "SCM-Geschwindigkeit",

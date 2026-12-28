@@ -71,6 +71,16 @@ class Api::V1::ModelsShowTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "GET /models/:slug serves its ejection seats, and nothing for a ship without any" do
+    assert_api_response :get, 200, path_params: {slug: create(:model, ejection_seats: 2).slug} do
+      assert_equal 2, parsed_body.dig("metrics", "ejectionSeats")
+    end
+
+    assert_api_response :get, 200, path_params: {slug: create(:model).slug} do
+      assert_not parsed_body["metrics"].key?("ejectionSeats")
+    end
+  end
+
   test "GET /models/:slug serves its medical beds beside what its modules can bring" do
     stock = {"tiers" => [{"tier" => 3, "name" => "Ambulance", "beds" => 3}], "respawn_beds" => 3}
     other = {"tiers" => [{"tier" => 1, "name" => "Hospital", "beds" => 1}], "respawn_beds" => 1}

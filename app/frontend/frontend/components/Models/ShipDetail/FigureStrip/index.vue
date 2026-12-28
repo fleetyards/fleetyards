@@ -122,6 +122,14 @@ const figures = computed<Figure[]>(() => {
     });
   }
 
+  if (metrics.ejectionSeats) {
+    list.push({
+      key: "ejection-seats",
+      label: t("model.ejectionSeats"),
+      value: metrics.ejectionSeats,
+    });
+  }
+
   if (props.summarized) return list;
 
   if (metrics.personalInventory) {

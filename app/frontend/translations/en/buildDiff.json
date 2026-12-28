@@ -79,6 +79,7 @@
           "groundAcceleration": "Ground acceleration",
           "groundDeceleration": "Ground deceleration",
           "medicalBeds": "Medical beds",
+          "ejectionSeats": "Ejection seats",
           "health": "Health",
           "componentType": "Type",
           "componentSubType": "Subtype",

@@ -97,4 +97,19 @@ describe("ShipDetailFigureStrip", () => {
       ).toBe("1\u00a0×\u00a0T2");
     }
   });
+
+  it("shows the ejection seats of a ship that has any, summary or not", () => {
+    const ejecting = {
+      ...model,
+      metrics: { ...model.metrics, ejectionSeats: 2 },
+    } as Model;
+
+    for (const summarized of [true, false]) {
+      expect(
+        mountStrip(summarized, ejecting)
+          .find("[data-test='ship-detail-figure-ejection-seats'] dd")
+          .text(),
+      ).toBe("2");
+    }
+  });
 });
