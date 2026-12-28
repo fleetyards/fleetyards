@@ -17,7 +17,9 @@ import {
   countdown,
   fractionPercent,
   gaugePercent,
+  locationPath,
   memberState,
+  sameServer,
   secondsAgo,
   shipLabel,
 } from "@/frontend/components/Squad/format";
@@ -26,10 +28,13 @@ type Props = {
   member: SquadMemberLive;
   now: number;
   self?: boolean;
+  // The game server the viewer plays on, from their own status.
+  ownShard?: string | null;
 };
 
 const props = withDefaults(defineProps<Props>(), {
   self: false,
+  ownShard: null,
 });
 
 const { t } = useI18n();
@@ -107,6 +112,17 @@ const jump = computed(() => {
   return (
     [travel.destination?.displayName, left].filter(Boolean).join(" · ") || dash
   );
+});
+
+const path = computed(() => locationPath(status.value?.location));
+
+const server = computed(() => {
+  if (props.self || state.value === "noSignal") return undefined;
+
+  const same = sameServer(status.value, props.ownShard);
+  if (same === undefined) return undefined;
+
+  return same ? t("squad.member.sameServer") : t("squad.member.otherServer");
 });
 
 const seen = computed(() => {
@@ -212,9 +228,13 @@ const seen = computed(() => {
         </div>
         <div>
           <dt>{{ t("squad.member.location") }}</dt>
-          <dd :title="status?.location?.displayName ?? undefined">
+          <dd :title="path" data-test="squad-member-location">
             {{ status?.location?.displayName || dash }}
           </dd>
+        </div>
+        <div v-if="server" data-test="squad-member-server">
+          <dt>{{ t("squad.member.server") }}</dt>
+          <dd>{{ server }}</dd>
         </div>
         <div v-if="jump" data-test="squad-member-quantum-travel">
           <dt>{{ t("squad.member.quantumTravel") }}</dt>

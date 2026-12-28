@@ -93,7 +93,10 @@
         "onFoot": "A pie",
         "underFire": "Bajo fuego",
         "location": "Ubicación",
-        "quantumTravel": "Viaje cuántico"
+        "quantumTravel": "Viaje cuántico",
+        "server": "Servidor",
+        "sameServer": "El tuyo",
+        "otherServer": "Otro"
       },
       "messages": {
         "createFailed": "No se pudo crear la escuadra.",

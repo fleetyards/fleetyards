@@ -93,7 +93,10 @@
         "onFoot": "步行",
         "underFire": "遭受攻击",
         "location": "位置",
-        "quantumTravel": "量子航行"
+        "quantumTravel": "量子航行",
+        "server": "服务器",
+        "sameServer": "你的",
+        "otherServer": "另一个"
       },
       "messages": {
         "createFailed": "无法创建小队。",

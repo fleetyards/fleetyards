@@ -41,8 +41,9 @@ class SquadStatusChannelTest < AsyncapiTestCase
       "heartRate" => 142,
       "breathable" => true,
       "ship" => {"className" => "ANVL_Carrack", "hull" => 0.55, "shields" => 0.9, "underFire" => true},
-      "location" => {"id" => "Nyx1", "displayName" => "Nyx I"},
-      "quantumTravel" => {"etaSeconds" => 83.4, "destination" => {"id" => "BaijiniPoint", "displayName" => "Baijini Point"}}
+      "location" => {"id" => "Nyx1", "displayName" => "Nyx I", "hierarchy" => [{"id" => "NyxSolarSystem", "displayName" => "Nyx System"}, {"id" => "Nyx1", "displayName" => "Nyx I"}]},
+      "quantumTravel" => {"etaSeconds" => 83.4, "destination" => {"id" => "BaijiniPoint", "displayName" => "Baijini Point"}},
+      "shard" => "pub_euw1b_13459838_110"
     })
 
     payloads = assert_asyncapi_broadcast(params: {code: @squad.code}) do

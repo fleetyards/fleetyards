@@ -75,5 +75,22 @@ export const countdown = (
 export const secondsAgo = (at: Date | null, now: number) =>
   at ? Math.max(0, Math.floor((now - at.getTime()) / 1_000)) : undefined;
 
+// System › planet › place. Overlays before the path send only the place.
+export const locationPath = (location: SquadMemberStatus["location"]) => {
+  if (!location) return undefined;
+
+  const steps = location.hierarchy?.length ? location.hierarchy : [location];
+  const names = steps.map((step) => step.displayName).filter(Boolean);
+
+  return names.length ? names.join(" › ") : undefined;
+};
+
+// Whether a member plays on the same game server as the viewer: undefined
+// while either server is unknown.
+export const sameServer = (
+  status: SquadMemberStatus | null | undefined,
+  ownShard: string | null | undefined,
+) => (ownShard && status?.shard ? status.shard === ownShard : undefined);
+
 export const healthOf = (status: SquadMemberStatus | null) =>
   gaugePercent(status?.health);

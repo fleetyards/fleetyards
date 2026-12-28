@@ -61034,6 +61034,22 @@ components:
                 type:
                 - string
                 - 'null'
+              hierarchy:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    displayName:
+                      type:
+                      - string
+                      - 'null'
+                  additionalProperties: false
+                  required:
+                  - id
+                maxItems: 8
+                description: The path from the system, this place last
             additionalProperties: false
             required:
             - id
@@ -61069,6 +61085,11 @@ components:
             additionalProperties: false
           - type: 'null'
           description: Null unless the member is in a quantum jump
+        shard:
+          type:
+          - string
+          - 'null'
+          description: The game server the member plays on
       additionalProperties: false
       required:
       - condition

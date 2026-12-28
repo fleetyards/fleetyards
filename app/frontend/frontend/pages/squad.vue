@@ -137,6 +137,13 @@ const copyCode = () => {
   );
 };
 
+// The viewer's own server, while their overlay shares a status.
+const ownShard = computed(() => {
+  const own = members.value.find((member) => member.user.id === selfId());
+
+  return own?.status?.shard;
+});
+
 const incidents = computed(() =>
   members.value
     .map((member) => ({ member, state: memberState(member, now.value) }))
@@ -240,6 +247,7 @@ const incidents = computed(() =>
           :member="member"
           :now="now"
           :self="member.user.id === selfId()"
+          :own-shard="ownShard"
         />
       </div>
 

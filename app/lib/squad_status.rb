@@ -12,6 +12,8 @@ module SquadStatus
   CLASS_NAME = /\A[A-Za-z0-9_]{1,64}\z/
   MAX_DISPLAY_NAME = 128
   MAX_ETA = 86_400
+  # Steps of a location's path from the system down; deeper ones are kept.
+  MAX_PATH = 8
 
   module_function
 
@@ -27,7 +29,8 @@ module SquadStatus
       "breathable" => boolean(raw["breathable"]),
       "ship" => ship(raw["ship"]),
       "location" => location(raw["location"]),
-      "quantumTravel" => quantum_travel(raw["quantumTravel"])
+      "quantumTravel" => quantum_travel(raw["quantumTravel"]),
+      "shard" => identifier(raw["shard"])
     }
   end
 
@@ -50,11 +53,26 @@ module SquadStatus
     }
   end
 
+  # The member's place, with the path to it from the system.
   def location(raw)
-    return unless raw.is_a?(Hash) && raw["id"].is_a?(String) && raw["id"].match?(IDENTIFIER)
+    place(raw)&.merge("hierarchy" => path(raw["hierarchy"]))
+  end
+
+  def place(raw)
+    return unless raw.is_a?(Hash) && identifier(raw["id"])
 
     name = raw["displayName"].is_a?(String) ? raw["displayName"].gsub(/[[:cntrl:]]/, "").strip.first(MAX_DISPLAY_NAME) : nil
     {"id" => raw["id"], "displayName" => name.presence}
+  end
+
+  def path(raw)
+    return [] unless raw.is_a?(Array)
+
+    raw.last(MAX_PATH).filter_map { |step| place(step) }
+  end
+
+  def identifier(raw)
+    raw if raw.is_a?(String) && raw.match?(IDENTIFIER)
   end
 
   def quantum_travel(raw)
@@ -62,7 +80,7 @@ module SquadStatus
 
     {
       "etaSeconds" => number(raw["etaSeconds"], MAX_ETA),
-      "destination" => location(raw["destination"])
+      "destination" => place(raw["destination"])
     }
   end
 

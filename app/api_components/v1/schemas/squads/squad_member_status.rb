@@ -38,6 +38,27 @@ module V1
           ]
         }.freeze
 
+        LOCATION = {
+          anyOf: [
+            {
+              type: :object,
+              properties: {
+                id: {type: :string},
+                displayName: {type: [:string, :null]},
+                hierarchy: {
+                  type: :array,
+                  items: PLACE[:anyOf].first,
+                  maxItems: SquadStatus::MAX_PATH,
+                  description: "The path from the system, this place last"
+                }
+              },
+              additionalProperties: false,
+              required: %w[id]
+            },
+            {type: :null}
+          ]
+        }.freeze
+
         schema({
           type: :object,
           properties: {
@@ -64,7 +85,7 @@ module V1
               ],
               description: "Null on foot"
             },
-            location: PLACE.merge(
+            location: LOCATION.merge(
               description: "The deepest entry of the game's location hierarchy, sent only when the member shares it"
             ),
             quantumTravel: {
@@ -80,7 +101,8 @@ module V1
                 {type: :null}
               ],
               description: "Null unless the member is in a quantum jump"
-            }
+            },
+            shard: {type: [:string, :null], description: "The game server the member plays on"}
           },
           additionalProperties: false,
           required: %w[condition]
