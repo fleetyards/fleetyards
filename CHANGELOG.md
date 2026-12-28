@@ -2,6 +2,41 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.100.0](https://github.com/fleetyards/fleetyards/compare/v9.99.1...v9.100.0) (2026-12-28)
+
+
+### Features
+
+* **api:** offer images at 750 px as mediumSmallUrl ([#6991](https://github.com/fleetyards/fleetyards/issues/6991)) ([2790bf9](https://github.com/fleetyards/fleetyards/commit/2790bf9d53e06116025a5d3117471c45ce1809a7))
+* **enemies:** keep a kill-on-sight list in the user's account ([#6994](https://github.com/fleetyards/fleetyards/issues/6994)) ([8161df4](https://github.com/fleetyards/fleetyards/commit/8161df44316b311468f08267c2cd9375401d8af7))
+* **ships:** show a ship's ejection seats ([#6973](https://github.com/fleetyards/fleetyards/issues/6973)) ([e03d22a](https://github.com/fleetyards/fleetyards/commit/e03d22acf4eb4e558b6e6153ec240b7e04732818))
+* **squad:** share the game server and the full path of a location ([#6996](https://github.com/fleetyards/fleetyards/issues/6996)) ([950b96e](https://github.com/fleetyards/fleetyards/commit/950b96e2c0dbc51bc2af16fd12bf454872525250))
+* **squad:** show the star system a member is in ([#6997](https://github.com/fleetyards/fleetyards/issues/6997)) ([76ff95c](https://github.com/fleetyards/fleetyards/commit/76ff95c439c17dd3f7fde82f59a07b7ba3b3e538))
+
+
+### Bug Fixes
+
+* **ships:** lay out a ship's figures without cut-offs or missing lines ([#6990](https://github.com/fleetyards/fleetyards/issues/6990)) ([cdca328](https://github.com/fleetyards/fleetyards/commit/cdca3288d99f4fb79b7fe2b408642e2cb5f03021))
+
+
+### Chores
+
+* **deps-dev:** bump @typescript-eslint/eslint-plugin ([#6982](https://github.com/fleetyards/fleetyards/issues/6982)) ([db74012](https://github.com/fleetyards/fleetyards/commit/db740120b8a54610ea6a1bee5b354a221a40a23a))
+* **deps-dev:** bump i18n-tasks from 1.2.1 to 1.3.0 ([#6976](https://github.com/fleetyards/fleetyards/issues/6976)) ([38e1ba4](https://github.com/fleetyards/fleetyards/commit/38e1ba49ecec72aa4248c0e54bde056d80788f61))
+* **deps-dev:** bump knip from 6.57.0 to 6.58.0 ([#6975](https://github.com/fleetyards/fleetyards/issues/6975)) ([12886df](https://github.com/fleetyards/fleetyards/commit/12886df95c13ff741695b58b9d25529f2493da49))
+* **deps-dev:** bump mocha from 3.1.0 to 4.0.0 ([#6987](https://github.com/fleetyards/fleetyards/issues/6987)) ([0308d34](https://github.com/fleetyards/fleetyards/commit/0308d34ebdaae736a574362324c424e809907342))
+* **deps-dev:** bump simplecov from 1.3.2 to 1.3.3 ([#6983](https://github.com/fleetyards/fleetyards/issues/6983)) ([10cbb31](https://github.com/fleetyards/fleetyards/commit/10cbb313e4b04ccbac1883a099c3036a69b91ee4))
+* **deps-dev:** bump vite from 8.4.5 to 8.4.6 ([#6978](https://github.com/fleetyards/fleetyards/issues/6978)) ([261a065](https://github.com/fleetyards/fleetyards/commit/261a0658bbc54379428cacf2126fb0897591ee7a))
+* **deps:** bump appsignal from 5.0.8 to 5.0.9 ([#6974](https://github.com/fleetyards/fleetyards/issues/6974)) ([a0d2d5f](https://github.com/fleetyards/fleetyards/commit/a0d2d5f0e984613cc9288688f9303442f137e081))
+* **deps:** bump aws-sdk-s3 from 1.249.0 to 1.250.0 ([#6988](https://github.com/fleetyards/fleetyards/issues/6988)) ([1fe77a4](https://github.com/fleetyards/fleetyards/commit/1fe77a450624ce0af87796b50c9f4c5888b064be))
+* **deps:** bump axios from 1.22.0 to 1.23.0 ([#6980](https://github.com/fleetyards/fleetyards/issues/6980)) ([5182f62](https://github.com/fleetyards/fleetyards/commit/5182f62d6c1c61bc9c495853f70e99edb33ae646))
+* **deps:** bump bootsnap from 1.27.0 to 1.27.1 ([#6984](https://github.com/fleetyards/fleetyards/issues/6984)) ([9c57d26](https://github.com/fleetyards/fleetyards/commit/9c57d26f4504bb0fd3c6f4e8f4b6203298a1ea3d))
+* **deps:** bump data_migrate from 11.3.1 to 11.5.0 ([#6981](https://github.com/fleetyards/fleetyards/issues/6981)) ([c887bf2](https://github.com/fleetyards/fleetyards/commit/c887bf2ae95aff5083f56f39db5e4caaf0719a9c))
+* **deps:** bump nokogiri from 1.19.7 to 1.19.8 ([#6985](https://github.com/fleetyards/fleetyards/issues/6985)) ([89e7ce2](https://github.com/fleetyards/fleetyards/commit/89e7ce2e2166a0b783e60257e3a97087651493bb))
+* **deps:** bump puma from 8.2.0 to 8.2.1 ([#6986](https://github.com/fleetyards/fleetyards/issues/6986)) ([aeb2479](https://github.com/fleetyards/fleetyards/commit/aeb247913fb8f4fce9224d50c28bd10f67a18c96))
+* **deps:** bump rdoc from 8.1.0 to 8.2.0 ([#6979](https://github.com/fleetyards/fleetyards/issues/6979)) ([68fad00](https://github.com/fleetyards/fleetyards/commit/68fad00e09b5374aeb37e3b5b71df522ed6b1fe2))
+* **deps:** bump vue-router from 5.7.6 to 5.7.7 ([#6977](https://github.com/fleetyards/fleetyards/issues/6977)) ([511bc96](https://github.com/fleetyards/fleetyards/commit/511bc96f0e0fd02b23e41a07704ed88860178b67))
+
 ## [9.99.1](https://github.com/fleetyards/fleetyards/compare/v9.99.0...v9.99.1) (2026-12-28)
 
 
