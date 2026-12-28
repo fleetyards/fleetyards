@@ -79,6 +79,7 @@
           "groundAcceleration": "Accélération au sol",
           "groundDeceleration": "Décélération au sol",
           "medicalBeds": "Lits médicaux",
+          "ejectionSeats": "Sièges éjectables",
           "health": "Santé",
           "componentType": "Type",
           "componentSubType": "Sous-type",

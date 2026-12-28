@@ -223,6 +223,18 @@ const openAvailability = () => {
           </span>
         </div>
       </div>
+      <div
+        v-if="model.metrics.ejectionSeats"
+        class="metrics-card__tile"
+        data-test="model-ejection-seats"
+      >
+        <div class="metrics-card__tile__label">
+          {{ t("model.ejectionSeats") }}
+        </div>
+        <div class="metrics-card__tile__value">
+          {{ model.metrics.ejectionSeats }}
+        </div>
+      </div>
     </div>
 
     <template v-if="landingServices.length">
@@ -311,8 +323,8 @@ const openAvailability = () => {
   }
 
   // Three dimensions, then pairs: six tracks so the first row splits in three
-  // and the others in two. A ship may lack its own inventory or medical beds,
-  // and a tile left without a pair takes its row.
+  // and the others in two. A ship may lack its own inventory, medical
+  // beds or ejection seats, and a tile left without a pair takes its row.
   &__hero {
     display: grid;
     grid-template-columns: repeat(6, 1fr);

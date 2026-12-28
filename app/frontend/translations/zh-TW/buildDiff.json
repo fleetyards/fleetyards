@@ -79,6 +79,7 @@
           "groundAcceleration": "地面加速度",
           "groundDeceleration": "地面減速度",
           "medicalBeds": "醫療床",
+          "ejectionSeats": "彈射座椅",
           "health": "生命值",
           "componentType": "類型",
           "componentSubType": "子類型",

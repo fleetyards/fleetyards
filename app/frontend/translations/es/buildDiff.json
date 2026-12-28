@@ -79,6 +79,7 @@
           "groundAcceleration": "Aceleración en tierra",
           "groundDeceleration": "Desaceleración en tierra",
           "medicalBeds": "Camas médicas",
+          "ejectionSeats": "Asientos eyectables",
           "health": "Salud",
           "componentType": "Tipo",
           "componentSubType": "Subtipo",

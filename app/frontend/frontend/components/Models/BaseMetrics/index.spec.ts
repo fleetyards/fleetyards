@@ -168,6 +168,21 @@ describe("the medical beds the card shows", () => {
   });
 });
 
+describe("the ejection seats the card shows", () => {
+  const tile = (metrics = {}) =>
+    mountCard(ModelStateEnum.FLIGHT, metrics).find(
+      '[data-test="model-ejection-seats"]',
+    );
+
+  it("counts them", () => {
+    expect(tile({ ejectionSeats: 2 }).text()).toContain("2");
+  });
+
+  it("has no tile for a ship without any", () => {
+    expect(tile().exists()).toBe(false);
+  });
+});
+
 describe("the beds the card shows", () => {
   it("names the berths behind the crew, in the crew's own figure", () => {
     const wrapper = mountCard(ModelStateEnum.FLIGHT, { beds: 4 });

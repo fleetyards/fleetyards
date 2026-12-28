@@ -32,6 +32,7 @@
       "medicalBeds": "醫療床",
       "medicalBedsViaModule": "透過模組",
       "medicalBedsViaModuleTiers": "透過模組：%{beds}",
+      "ejectionSeats": "彈射座椅",
       "crew": "船員",
       "speed": "速度",
       "scmSpeed": "SCM速度",

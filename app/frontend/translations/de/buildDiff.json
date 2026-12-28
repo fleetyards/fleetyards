@@ -79,6 +79,7 @@
           "groundAcceleration": "Bodenbeschleunigung",
           "groundDeceleration": "Bodenverzögerung",
           "medicalBeds": "Medizinische Betten",
+          "ejectionSeats": "Schleudersitze",
           "health": "Haltbarkeit",
           "componentType": "Typ",
           "componentSubType": "Untertyp",
