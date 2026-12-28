@@ -12,6 +12,7 @@ module ActiveStorageVariants
 
   REPRESENTATION_SIZES = {
     small: {format: :webp, resize_to_limit: [500, 500], saver: {quality: 80}},
+    medium_small: {format: :webp, resize_to_limit: [750, 750], saver: {quality: 82}},
     medium: {format: :webp, resize_to_limit: [1000, 1000], saver: {quality: 82}},
     large: {format: :webp, resize_to_limit: [2000, 2000], saver: {quality: 82}},
     xlarge: {format: :webp, resize_to_limit: [3000, 3000], saver: {quality: 82}}

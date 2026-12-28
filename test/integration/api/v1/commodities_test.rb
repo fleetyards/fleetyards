@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "openapi_helper"
+require "vips"
 
 class Api::V1::CommoditiesTest < ActionDispatch::IntegrationTest
   include OpenapiRuby::Adapters::Minitest::DSL
@@ -132,10 +133,33 @@ class Api::V1::CommoditiesTest < ActionDispatch::IntegrationTest
 
       assert_equal "image/svg+xml", image["contentType"]
       assert_equal(
-        [image["url"]] * 4,
-        image.values_at("smallUrl", "mediumUrl", "largeUrl", "xlargeUrl")
+        [image["url"]] * 5,
+        image.values_at("smallUrl", "mediumSmallUrl", "mediumUrl", "largeUrl", "xlargeUrl")
       )
     end
+  end
+
+  test "GET /commodities links a medium small image that is built when it is first requested" do
+    commodity = create(:commodity, name: "Aluminium")
+    commodity.store_image.attach(
+      io: StringIO.new(Vips::Image.black(1600, 900).write_to_buffer(".png")),
+      filename: "store.png",
+      content_type: "image/png"
+    )
+    url = nil
+
+    assert_api_response :get, 200 do
+      url = parsed_body["items"].find { |item| item["name"] == "Aluminium" }.dig("storeImage", "mediumSmallUrl")
+    end
+
+    assert_empty commodity.store_image.blob.variant_records
+
+    get url
+
+    assert_response :redirect
+
+    variant = Vips::Image.new_from_buffer(commodity.store_image.blob.variant_records.reload.sole.image.download, "")
+    assert_equal [750, 422], [variant.width, variant.height]
   end
 
   # The two figures a row states, so it does not have to reduce the price arrays

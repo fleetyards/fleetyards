@@ -9,7 +9,7 @@ json.images raffle.ordered_images do |image|
   json.url rails_blob_url(image)
   json.signed_id image.blob.signed_id
   if image.representable?
-    ActiveStorageVariants::REPRESENTATION_SIZES.slice(:small, :medium, :large, :xlarge).each do |size, transformations|
+    ActiveStorageVariants::REPRESENTATION_SIZES.slice(:small, :medium_small, :medium, :large, :xlarge).each do |size, transformations|
       json.set! "#{size}_url", rails_representation_url(image.representation(transformations))
     end
   end
