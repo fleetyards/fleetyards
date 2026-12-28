@@ -93,7 +93,10 @@
         "onFoot": "On foot",
         "underFire": "Under fire",
         "location": "Location",
-        "quantumTravel": "Quantum travel"
+        "quantumTravel": "Quantum travel",
+        "server": "Server",
+        "sameServer": "Yours",
+        "otherServer": "Another one"
       },
       "messages": {
         "createFailed": "The squad could not be created.",

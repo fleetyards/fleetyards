@@ -21,8 +21,12 @@ const member = (overrides: Partial<SquadMemberLive> = {}): SquadMemberLive => ({
   ...overrides,
 });
 
-const mount = (props: { member: SquadMemberLive; now?: number }) =>
-  mountWithDefaults(SquadMemberCard, { props: { now: NOW, ...props } });
+const mount = (props: {
+  member: SquadMemberLive;
+  now?: number;
+  self?: boolean;
+  ownShard?: string | null;
+}) => mountWithDefaults(SquadMemberCard, { props: { now: NOW, ...props } });
 
 describe("SquadMemberCard", () => {
   it("shows a downed member with how long they have been down", async () => {
@@ -103,6 +107,55 @@ describe("SquadMemberCard", () => {
 
     const landed = await mount({ member: member() });
     expect(landed.find(row).exists()).toBe(false);
+  });
+
+  it("shows the path to the location when the overlay sends one", async () => {
+    const location = '[data-test="squad-member-location"]';
+    const withPath = await mount({
+      member: member({
+        status: {
+          condition: "ok",
+          location: {
+            id: "Lorville",
+            displayName: "Lorville",
+            hierarchy: [
+              { id: "Stanton", displayName: "Stanton" },
+              { id: "Hurston", displayName: "Hurston" },
+              { id: "Lorville", displayName: "Lorville" },
+            ],
+          },
+        },
+      }),
+    });
+    expect(withPath.find(location).text()).toBe("Lorville");
+    expect(withPath.find(location).attributes("title")).toBe(
+      "Stanton › Hurston › Lorville",
+    );
+
+    const placeOnly = await mount({ member: member() });
+    expect(placeOnly.find(location).attributes("title")).toBe(
+      "People's Service Station Delta",
+    );
+  });
+
+  it("says whether a member plays on the viewer's server", async () => {
+    const row = '[data-test="squad-member-server"]';
+    const on = (shard: string | null) =>
+      member({ status: { condition: "ok", shard } });
+
+    const mine = "pub_euw1b_1_110";
+
+    const same = await mount({ member: on(mine), ownShard: mine });
+    expect(same.find(row).text()).toContain("Yours");
+
+    const other = await mount({ member: on("pub_use1b_1_20"), ownShard: mine });
+    expect(other.find(row).text()).toContain("Another one");
+
+    const unknown = await mount({ member: on(mine) });
+    expect(unknown.find(row).exists()).toBe(false);
+
+    const self = await mount({ member: on(mine), ownShard: mine, self: true });
+    expect(self.find(row).exists()).toBe(false);
   });
 
   it("keeps the last status of a member who went quiet", async () => {

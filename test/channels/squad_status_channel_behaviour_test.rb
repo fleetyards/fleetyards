@@ -120,6 +120,38 @@ class SquadStatusChannelBehaviourTest < ActionCable::Channel::TestCase
     end
   end
 
+  test "publish keeps the game server, and nothing that is not an identifier" do
+    connect_with
+    subscribe code: @squad.code
+
+    {"pub_euw1b_13459838_110" => "pub_euw1b_13459838_110", "no spaces" => nil, 42 => nil, nil => nil}.each do |sent, kept|
+      perform :publish, status: status(shard: sent)
+
+      stored = @squad.statuses[@user.id]["status"]
+      assert stored.key?("shard")
+      kept.nil? ? assert_nil(stored["shard"]) : assert_equal(kept, stored["shard"])
+    end
+  end
+
+  test "publish keeps the location's path, its deepest steps and only places" do
+    connect_with
+    subscribe code: @squad.code
+    stanton = {"id" => "Stanton", "displayName" => "Stanton"}
+    lorville = {"id" => "Lorville", "displayName" => "Lorville"}
+    deep = (1..10).map { |i| {"id" => "Step#{i}"} }
+
+    {
+      [stanton, {"id" => "no spaces"}, "Hurston", lorville] => [stanton, lorville],
+      deep => deep.last(SquadStatus::MAX_PATH).map { |step| step.merge("displayName" => nil) },
+      "Stanton" => [],
+      nil => []
+    }.each do |sent, kept|
+      perform :publish, status: status(location: lorville.merge("hierarchy" => sent))
+
+      assert_equal lorville.merge("hierarchy" => kept), @squad.statuses[@user.id]["status"]["location"]
+    end
+  end
+
   test "publishing keeps the squad findable for a member who only watches" do
     watcher = create(:user)
     Squad.join(@squad.code, watcher)

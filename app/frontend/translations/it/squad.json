@@ -93,7 +93,10 @@
         "onFoot": "A piedi",
         "underFire": "Sotto attacco",
         "location": "Posizione",
-        "quantumTravel": "Viaggio quantistico"
+        "quantumTravel": "Viaggio quantistico",
+        "server": "Server",
+        "sameServer": "Il tuo",
+        "otherServer": "Un altro"
       },
       "messages": {
         "createFailed": "Impossibile creare la squadra.",

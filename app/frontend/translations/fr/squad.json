@@ -93,7 +93,10 @@
         "onFoot": "À pied",
         "underFire": "Sous le feu",
         "location": "Position",
-        "quantumTravel": "Voyage quantique"
+        "quantumTravel": "Voyage quantique",
+        "server": "Serveur",
+        "sameServer": "Le vôtre",
+        "otherServer": "Un autre"
       },
       "messages": {
         "createFailed": "L'escouade n'a pas pu être créée.",
