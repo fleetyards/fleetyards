@@ -39,10 +39,13 @@ export const useHangarPlanDecisions = (
 
   const deciding = ref(false);
 
-  const save = async (request: () => Promise<HangarPlan>) => {
+  const save = async (
+    request: () => Promise<HangarPlan>,
+    options?: { marksOnly?: boolean },
+  ) => {
     deciding.value = true;
     try {
-      updatePlan(await request());
+      updatePlan(await request(), options);
       return true;
     } catch {
       displayAlert({ text: t("hangarPlanner.messages.saveFailed") });
@@ -53,11 +56,13 @@ export const useHangarPlanDecisions = (
   };
 
   const keep = (vehicleIds: string[]) =>
-    save(() =>
-      keepMutation.mutateAsync({
-        hangarPlanId: toValue(planId),
-        data: { vehicleIds },
-      }),
+    save(
+      () =>
+        keepMutation.mutateAsync({
+          hangarPlanId: toValue(planId),
+          data: { vehicleIds },
+        }),
+      { marksOnly: true },
     );
 
   const mark = (vehicleId: string, value: HangarPlanVehicleMarkEnum) => {
@@ -65,17 +70,19 @@ export const useHangarPlanDecisions = (
       (entry) => entry.vehicleId === vehicleId,
     );
 
-    return save(() =>
-      existing
-        ? updateMark.mutateAsync({
-            hangarPlanId: toValue(planId),
-            id: existing.id,
-            data: { mark: value },
-          })
-        : createMark.mutateAsync({
-            hangarPlanId: toValue(planId),
-            data: { vehicleId, mark: value },
-          }),
+    return save(
+      () =>
+        existing
+          ? updateMark.mutateAsync({
+              hangarPlanId: toValue(planId),
+              id: existing.id,
+              data: { mark: value },
+            })
+          : createMark.mutateAsync({
+              hangarPlanId: toValue(planId),
+              data: { vehicleId, mark: value },
+            }),
+      { marksOnly: true },
     );
   };
 
