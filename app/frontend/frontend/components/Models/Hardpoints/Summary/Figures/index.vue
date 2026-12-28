@@ -174,8 +174,9 @@ const figures = computed<Figure[]>(() => {
   return list;
 });
 
-// Two even rows between a phone and room for them all on one line, however many
-// figures the ship has: a fixed share left a lone tile stretched across a row.
+// Two even rows between a narrow panel and room for them all on one line,
+// however many figures the ship has: a fixed share left a lone tile stretched
+// across a row.
 const figuresPerRow = computed(() => {
   const count = figures.value.length;
 
@@ -228,6 +229,9 @@ const figuresPerRow = computed(() => {
 @import "@/shared/components/metricsCard";
 
 .summary-figures {
+  // The panel spans the page on a tablet and sits in a narrow column on a
+  // desktop, so its rows go by its own width rather than the window's.
+  container-type: inline-size;
   margin-bottom: 20px;
 
   &__icons {
@@ -241,7 +245,7 @@ const figuresPerRow = computed(() => {
     margin-bottom: 0;
   }
 
-  @media (min-width: 640px) and (max-width: 1359.98px) {
+  @container (min-width: 600px) and (max-width: 1259.98px) {
     .metrics-card__tile {
       flex: 1 1 calc(100% / var(--summary-figures-per-row) - 1px);
     }

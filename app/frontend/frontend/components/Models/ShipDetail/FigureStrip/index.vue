@@ -220,12 +220,14 @@ const figures = computed<Figure[]>(() => {
   }
 }
 
+// The lines right of and below each figure, so a last row with room left still
+// has its line above; the strip clips those at its own edge.
 .figure-strip__figure {
   min-width: 0;
   padding: 12px 16px;
-  border-top: 1px solid var(--color-edge-faint);
-  border-left: 1px solid var(--color-edge-faint);
-  margin: -1px 0 0 -1px;
+  border-right: 1px solid var(--color-edge-faint);
+  border-bottom: 1px solid var(--color-edge-faint);
+  margin: 0 -1px -1px 0;
 }
 
 .figure-strip__label {
