@@ -192,6 +192,8 @@ it:
     fleetchart_layouts:
       create: "Impossibile salvare la disposizione"
       update: "Impossibile aggiornare la disposizione"
+    enemies:
+      update: "Impossibile salvare il giocatore"
     saved_filters:
       create: "Impossibile salvare il filtro"
       update: "Impossibile aggiornare il filtro"

@@ -1166,6 +1166,122 @@ paths:
                 "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
+  "/enemies":
+    get:
+      summary: The user's own kill-on-sight list
+      tags:
+      - Enemies
+      operationId: enemies
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - game:enemies
+      - OpenId:
+        - game:enemies
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/EnemiesList"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: insufficient scope
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+    parameters:
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+  "/enemies/{name}":
+    parameters:
+    - name: name
+      in: path
+      schema:
+        type: string
+      required: true
+      description: The player's RSI handle, in any case
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    put:
+      summary: Put a player on the kill-on-sight list, or change the note
+      tags:
+      - Enemies
+      operationId: updateEnemy
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - game:enemies
+      - OpenId:
+        - game:enemies
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/EnemyInput"
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Enemy"
+        '400':
+          description: validation error
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: insufficient scope
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+    delete:
+      summary: Take a player off the kill-on-sight list
+      tags:
+      - Enemies
+      operationId: destroyEnemy
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - game:enemies
+      - OpenId:
+        - game:enemies
+      responses:
+        '200':
+          description: successful, also if the player was not on it
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SuccessResponse"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: insufficient scope
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
   "/equipment":
     get:
       summary: Equipment list
@@ -34579,6 +34695,40 @@ components:
       - typeLabel
       - label
       title: DockCount
+    EnemiesList:
+      type: array
+      items:
+        "$ref": "#/components/schemas/Enemy"
+      title: EnemiesList
+    Enemy:
+      type: object
+      properties:
+        name:
+          type: string
+          description: The player's RSI handle
+        note:
+          type: string
+        addedAt:
+          type: string
+          format: date-time
+      required:
+      - name
+      - note
+      - addedAt
+      title: Enemy
+    EnemyInput:
+      type: object
+      properties:
+        note:
+          type: string
+          maxLength: 200
+          description: 'Left out: a stored note stays as it is'
+        addedAt:
+          type: string
+          format: date-time
+          description: Only used when the player is new on the list
+      additionalProperties: false
+      title: EnemyInput
     Equipment:
       type: object
       properties:
@@ -63783,6 +63933,7 @@ components:
             game:contract: Read tracked contract from the game
             game:live: Share your live in-game status with squads you join and with
               the squads of fleet events you are confirmed for
+            game:enemies: Read and change your kill-on-sight list
             openid: Authenticate your account
     OpenId:
       type: openIdConnect

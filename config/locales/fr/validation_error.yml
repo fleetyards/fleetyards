@@ -192,6 +192,8 @@ fr:
     fleetchart_layouts:
       create: "Impossible d'enregistrer la disposition"
       update: "Impossible de mettre à jour la disposition"
+    enemies:
+      update: "Impossible d'enregistrer le joueur"
     saved_filters:
       create: "Impossible d'enregistrer le filtre"
       update: "Impossible de mettre à jour le filtre"

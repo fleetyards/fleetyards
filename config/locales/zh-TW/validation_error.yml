@@ -191,6 +191,8 @@ zh-TW:
     fleetchart_layouts:
       create: "無法儲存版面配置"
       update: "無法更新版面配置"
+    enemies:
+      update: "無法儲存該玩家"
     saved_filters:
       create: "無法儲存篩選條件"
       update: "無法更新篩選條件"
