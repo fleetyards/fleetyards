@@ -3785,6 +3785,9 @@ components:
         smallUrl:
           type: string
           format: uri
+        mediumSmallUrl:
+          type: string
+          format: uri
         mediumUrl:
           type: string
           format: uri
