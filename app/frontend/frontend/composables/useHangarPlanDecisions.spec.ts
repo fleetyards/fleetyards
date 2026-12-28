@@ -12,6 +12,7 @@ const mutation = (name: string) => ({
 });
 
 const comlinkEmit = vi.hoisted(() => vi.fn());
+const updatePlan = vi.hoisted(() => vi.fn());
 
 vi.mock("@/services/fyApi", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
@@ -23,7 +24,7 @@ vi.mock("@/services/fyApi", async (importOriginal) => ({
 }));
 
 vi.mock("@/frontend/composables/useHangarPlanCache", () => ({
-  useHangarPlanCache: () => ({ updatePlan: vi.fn() }),
+  useHangarPlanCache: () => ({ updatePlan }),
 }));
 
 vi.mock("@/shared/composables/useI18n", () => ({
@@ -67,6 +68,32 @@ describe("useHangarPlanDecisions", () => {
   beforeEach(() => {
     calls.length = 0;
     comlinkEmit.mockClear();
+    updatePlan.mockClear();
+  });
+
+  it.each(["keep", "change"] as const)(
+    "refreshes a %s as an edit of marks alone",
+    async (decision) => {
+      const { decide } = useHangarPlanDecisions("plan", plan(), comparison);
+
+      decide("vehicle-carrack", decision);
+      await flushPromises();
+
+      expect(updatePlan.mock.calls).toEqual([[{}, { marksOnly: true }]]);
+    },
+  );
+
+  it("refreshes everything once a melt is taken back", async () => {
+    const { decide } = useHangarPlanDecisions("plan", plan(), comparison);
+
+    decide("vehicle-ironclad", "pending");
+    confirmed().onConfirm();
+    await flushPromises();
+
+    expect(updatePlan.mock.calls).toEqual([
+      [{}, undefined],
+      [{}, { marksOnly: true }],
+    ]);
   });
 
   it("asks before taking a melt back", async () => {
