@@ -26,8 +26,7 @@ const mount = (props: {
   now?: number;
   self?: boolean;
   ownShard?: string | null;
-}) =>
-  mountWithDefaults(SquadMemberCard, { props: { now: NOW, ...props } });
+}) => mountWithDefaults(SquadMemberCard, { props: { now: NOW, ...props } });
 
 describe("SquadMemberCard", () => {
   it("shows a downed member with how long they have been down", async () => {
