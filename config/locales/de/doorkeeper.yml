@@ -15,3 +15,4 @@ de:
       game:wallet: aUEC-Kontostand aus dem Spiel lesen
       game:contract: Verfolgten Auftrag aus dem Spiel lesen
       game:live: Deinen Live-Status im Spiel mit Squads teilen, denen du beitrittst, und mit den Squads von Flotten-Events, für die du bestätigt bist
+      game:enemies: "Deine Kill-on-Sight-Liste lesen und ändern"

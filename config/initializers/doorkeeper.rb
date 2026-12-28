@@ -223,7 +223,7 @@ Doorkeeper.configure do
   #
   default_scopes "public", "profile:read"
   optional_scopes "profile:write", "hangar", "hangar:read", "hangar:write", "fleet", "fleet:read", "fleet:write",
-    "game:write", "game:wallet", "game:contract", "game:live", "openid"
+    "game:write", "game:wallet", "game:contract", "game:live", "game:enemies", "openid"
 
   # Allows to restrict only certain scopes for grant_type.
   # By default, all the scopes will be available for all the grant types.

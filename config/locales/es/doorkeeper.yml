@@ -15,3 +15,4 @@ es:
       game:wallet: Leer el saldo de aUEC del juego
       game:contract: Leer el contrato seguido del juego
       game:live: Compartir tu estado en vivo del juego con los escuadrones a los que te unes
+      game:enemies: "Leer y modificar tu lista de enemigos (kill on sight)"

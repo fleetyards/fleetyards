@@ -15,3 +15,4 @@ fr:
       game:wallet: Lire le solde aUEC depuis le jeu
       game:contract: Lire le contrat suivi depuis le jeu
       game:live: Partager ton statut en jeu en direct avec les escouades que tu rejoins
+      game:enemies: "Lire et modifier ta liste d'ennemis (kill on sight)"
