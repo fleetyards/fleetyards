@@ -333,6 +333,10 @@ de:
           attributes:
             base:
               layout_limit_reached: "kann höchstens %{count} Layouts enthalten"
+        enemy:
+          attributes:
+            base:
+              enemy_limit_reached: "kann höchstens %{count} Spieler enthalten"
         saved_filter:
           attributes:
             base:

@@ -333,6 +333,10 @@ zh-TW:
           attributes:
             base:
               layout_limit_reached: "最多可儲存 %{count} 個版面配置"
+        enemy:
+          attributes:
+            base:
+              enemy_limit_reached: "最多可包含 %{count} 名玩家"
         saved_filter:
           attributes:
             base:

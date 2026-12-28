@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_020000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "hstore"
   enable_extension "pg_catalog.plpgsql"
@@ -729,6 +729,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_020000) do
     t.string "email"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "enemies", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "name", null: false
+    t.string "note", default: "", null: false
+    t.datetime "added_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "user_id, lower((name)::text)", name: "index_enemies_on_user_id_and_lower_name", unique: true
   end
 
   create_table "equipment", id: :uuid, default: -> { "public.gen_random_uuid()" }, force: :cascade do |t|
@@ -3917,6 +3927,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_020000) do
   add_foreign_key "dock_additions", "docks", on_delete: :cascade
   add_foreign_key "dock_additions", "models", on_delete: :cascade
   add_foreign_key "dock_capacities", "docks"
+  add_foreign_key "enemies", "users"
   add_foreign_key "equipment_attachments", "equipment", column: "attachment_id", on_delete: :cascade
   add_foreign_key "equipment_attachments", "equipment_builds", on_delete: :cascade
   add_foreign_key "equipment_builds", "equipment", on_delete: :cascade

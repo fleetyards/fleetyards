@@ -334,6 +334,10 @@ en:
           attributes:
             base:
               layout_limit_reached: "can hold at most %{count} layouts"
+        enemy:
+          attributes:
+            base:
+              enemy_limit_reached: "can hold at most %{count} players"
         saved_filter:
           attributes:
             base:
