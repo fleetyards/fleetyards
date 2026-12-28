@@ -131,11 +131,14 @@ describe("SquadMemberCard", () => {
     expect(withPath.find(location).attributes("title")).toBe(
       "Stanton › Hurston › Lorville",
     );
+    const system = '[data-test="squad-member-system"]';
+    expect(withPath.find(system).find("dd").text()).toBe("Stanton");
 
     const placeOnly = await mount({ member: member() });
     expect(placeOnly.find(location).attributes("title")).toBe(
       "People's Service Station Delta",
     );
+    expect(placeOnly.find(system).exists()).toBe(false);
   });
 
   it("says whether a member plays on the viewer's server", async () => {

@@ -93,6 +93,7 @@
         "onFoot": "On foot",
         "underFire": "Under fire",
         "location": "Location",
+        "system": "Star system",
         "quantumTravel": "Quantum travel",
         "server": "Server",
         "sameServer": "Yours",
