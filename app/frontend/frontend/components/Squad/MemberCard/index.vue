@@ -18,6 +18,7 @@ import {
   fractionPercent,
   gaugePercent,
   locationPath,
+  locationSystem,
   memberState,
   sameServer,
   secondsAgo,
@@ -115,6 +116,8 @@ const jump = computed(() => {
 });
 
 const path = computed(() => locationPath(status.value?.location));
+
+const system = computed(() => locationSystem(status.value?.location));
 
 const server = computed(() => {
   if (props.self || state.value === "noSignal") return undefined;
@@ -231,6 +234,10 @@ const seen = computed(() => {
           <dd :title="path" data-test="squad-member-location">
             {{ status?.location?.displayName || dash }}
           </dd>
+        </div>
+        <div v-if="system" data-test="squad-member-system">
+          <dt>{{ t("squad.member.system") }}</dt>
+          <dd :title="system">{{ system }}</dd>
         </div>
         <div v-if="server" data-test="squad-member-server">
           <dt>{{ t("squad.member.server") }}</dt>

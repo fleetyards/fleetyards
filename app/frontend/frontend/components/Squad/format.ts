@@ -85,6 +85,10 @@ export const locationPath = (location: SquadMemberStatus["location"]) => {
   return names.length ? names.join(" › ") : undefined;
 };
 
+// The path starts at the system. A lone place says nothing about its own.
+export const locationSystem = (location: SquadMemberStatus["location"]) =>
+  location?.hierarchy?.[0]?.displayName || undefined;
+
 // Whether a member plays on the same game server as the viewer: undefined
 // while either server is unknown.
 export const sameServer = (

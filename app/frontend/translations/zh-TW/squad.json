@@ -93,6 +93,7 @@
         "onFoot": "步行",
         "underFire": "遭受攻擊",
         "location": "位置",
+        "system": "星系",
         "quantumTravel": "量子航行",
         "server": "伺服器",
         "sameServer": "你的",
