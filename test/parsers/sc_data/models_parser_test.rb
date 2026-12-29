@@ -403,6 +403,16 @@ module ScData
         assert_nil ship["hull_health"]
       end
 
+      test "adds up the mass of every part" do
+        write_variant_definition
+
+        assert_in_delta 1_500.5, parsed_ship["mass"]
+      end
+
+      test "carries no mass for a definition whose parts state none" do
+        assert_nil parsed_ship["mass"]
+      end
+
       test "sets a variant's own values on the parts its modification names" do
         write_ship(params: %(modification="Heavy"))
         write_variant_definition
@@ -410,7 +420,7 @@ module ScData
         ship = parsed_ship
 
         assert_in_delta 2_700.0, ship["hull_health"]
-        assert_in_delta 1_200.0, ship["mass"]
+        assert_in_delta 1_700.5, ship["mass"]
       end
 
       test "carries the port size a variant sets, whatever case it spells it in" do
@@ -449,7 +459,7 @@ module ScData
         ship = parsed_ship
 
         assert_in_delta 1_200.0, ship["hull_health"]
-        assert_in_delta 800.0, ship["mass"]
+        assert_in_delta 1_300.5, ship["mass"]
       end
 
       private def write_variant_definition
@@ -459,7 +469,7 @@ module ScData
               <Part name="TEST_Bomber" class="Animated" mass="1000" id="modName">
                 <Parts>
                   <Part name="nose" class="AnimatedJoint" damageMax="1000" id="modNose" />
-                  <Part name="wing" class="AnimatedJoint" damageMax="200" />
+                  <Part name="wing" class="AnimatedJoint" damageMax="200" mass="500.5" />
                   <Part name="hardpoint_gun" class="ItemPort">
                     <ItemPort minSize="1" maxSize="1" id="modGun" />
                   </Part>

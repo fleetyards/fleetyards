@@ -467,8 +467,24 @@ module ScData
         data
       end
 
+      # The game weighs a ship by every part that states a mass, not by the
+      # outermost one alone: the Guardian's landing gear housings weigh as much
+      # as its body, and a rover's wheels and mass box outweigh its frame.
       private def extract_mass(component_params)
-        vehicle_definition(component_params)&.dig("Vehicle", "Parts", "Part", "mass")&.to_f
+        masses = part_masses(vehicle_definition(component_params)&.dig("Vehicle", "Parts", "Part"))
+
+        masses.sum.round(2).to_f if masses.any?
+      end
+
+      private def part_masses(node)
+        case node
+        when Array
+          node.flat_map { |value| part_masses(value) }
+        when Hash
+          [node["mass"].presence&.to_d, *part_masses(node.dig("Parts", "Part"))].compact
+        else
+          []
+        end
       end
 
       # Hull health comes from the vehicle implementation XML's part tree. Each
