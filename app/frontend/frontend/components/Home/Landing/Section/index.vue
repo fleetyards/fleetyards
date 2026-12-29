@@ -40,10 +40,16 @@ const { prefersReducedMotion } = useReducedMotion();
 
 const revealed = ref(props.hero);
 
-const next = ref<Element | null>(null);
+const hasNext = ref(false);
+
+// Looked up on every use: a section can come and go while the page is open.
+const findNext = () => {
+  const sibling = section.value?.nextElementSibling;
+  return sibling?.classList.contains("landing-section") ? sibling : null;
+};
 
 const scrollToNext = () => {
-  next.value?.scrollIntoView({
+  findNext()?.scrollIntoView({
     behavior: prefersReducedMotion.value ? "auto" : "smooth",
     block: "start",
   });
@@ -52,8 +58,7 @@ const scrollToNext = () => {
 let observer: IntersectionObserver | undefined;
 
 onMounted(() => {
-  const sibling = section.value?.nextElementSibling;
-  next.value = sibling?.classList.contains("landing-section") ? sibling : null;
+  hasNext.value = !!findNext();
 
   if (revealed.value || prefersReducedMotion.value) {
     revealed.value = true;
@@ -101,7 +106,7 @@ onBeforeUnmount(() => {
       <slot />
     </div>
     <button
-      v-if="next"
+      v-if="hasNext"
       type="button"
       class="landing-section__next"
       :aria-label="t('home.landing.scrollDown')"
