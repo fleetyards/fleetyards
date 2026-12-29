@@ -187,6 +187,7 @@ json.metrics do
   json.personal_inventory_label model.personal_inventory_label
   json.beds model.beds
   json.ejection_seats model.ejection_seats
+  json.suit_lockers model.lockers
   if model.fabricator.present?
     json.fabricator do
       json.name model.fabricator["name"]

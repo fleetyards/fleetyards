@@ -22021,6 +22021,8 @@ components:
             "$ref": "#/components/schemas/MedicalBedTier"
         ejectionSeats:
           type: integer
+        suitLockers:
+          type: integer
         fabricator:
           "$ref": "#/components/schemas/ModelFabricator"
         fleetchartOffsetLength:
