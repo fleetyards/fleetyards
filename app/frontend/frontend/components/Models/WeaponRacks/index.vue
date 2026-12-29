@@ -11,6 +11,7 @@ import { useI18n } from "@/shared/composables/useI18n";
 import {
   type RackSlotGroup,
   groupRackSlots,
+  rackSlotCount,
 } from "@/frontend/composables/useWeaponRackSlots";
 
 const { t } = useI18n();
@@ -29,9 +30,7 @@ const rackCount = computed(() =>
 
 const groups = computed(() => groupRackSlots(racks.value));
 
-const slotCount = computed(() =>
-  groups.value.reduce((sum, group) => sum + group.count, 0),
-);
+const slotCount = computed(() => rackSlotCount(racks.value));
 
 const groupName = (group: RackSlotGroup) =>
   group.categories
