@@ -17,12 +17,16 @@ type Props = {
   // A busy picture, a loading screen full of headlines, stays behind the
   // content rather than competing with it.
   quietArt?: boolean;
+  // The picture is the point: shown at full strength and standing still, with
+  // the content along its foot.
+  showcase?: boolean;
 };
 
 const props = withDefaults(defineProps<Props>(), {
   image: undefined,
   hero: false,
   quietArt: false,
+  showcase: false,
 });
 
 const { t } = useI18n();
@@ -84,6 +88,7 @@ onBeforeUnmount(() => {
       'landing-section--with-art': image,
       'landing-section--revealed': revealed,
       'landing-section--quiet-art': quietArt,
+      'landing-section--showcase': showcase,
     }"
   >
     <div v-if="image" class="landing-section__art-frame" aria-hidden="true">
@@ -138,6 +143,10 @@ $bleed: $grid-gutter-width * 0.5;
   &--with-art {
     background: #000;
   }
+
+  &--showcase {
+    justify-content: flex-end;
+  }
 }
 
 // Fades the picture into black at the section's top and bottom, so one
@@ -156,6 +165,18 @@ $bleed: $grid-gutter-width * 0.5;
     #000 75%,
     transparent 100%
   );
+
+  // Holds on to the picture for longer, and darkens only where the content is.
+  .landing-section--showcase & {
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      #000 14%,
+      #000 56%,
+      rgb(0 0 0 / 0.2) 80%,
+      transparent 100%
+    );
+  }
 }
 
 // Taller than its section, so the parallax shift never shows an edge, and as
@@ -175,6 +196,16 @@ $bleed: $grid-gutter-width * 0.5;
   .landing-section--quiet-art & {
     opacity: 0.22;
     filter: blur(3px);
+  }
+
+  // Without the overhang the parallax needs, so the whole picture is in frame.
+  .landing-section--showcase & {
+    top: 0;
+    bottom: 0;
+    background-position: var(--landing-art-position, center);
+    opacity: 1;
+    filter: brightness(1.25);
+    transform: none;
   }
 }
 
@@ -227,6 +258,18 @@ $bleed: $grid-gutter-width * 0.5;
   }
 }
 
+// The phone and tablet navigation lies over the page's foot, where a showcase
+// has its content.
+@media (max-width: 991px) {
+  .landing-section--showcase {
+    padding-bottom: 152px;
+
+    .landing-section__next {
+      bottom: 88px;
+    }
+  }
+}
+
 @media (max-width: 767px) {
   .landing-section {
     min-height: 0;
@@ -237,6 +280,22 @@ $bleed: $grid-gutter-width * 0.5;
       min-height: calc(100svh - 96px);
       padding-top: 16px;
     }
+
+    &--showcase {
+      min-height: 100svh;
+      padding-bottom: 152px;
+    }
+  }
+
+  .landing-section--showcase .landing-section__art-frame {
+    bottom: 56%;
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      #000 14%,
+      #000 65%,
+      transparent 100%
+    );
   }
 }
 </style>
