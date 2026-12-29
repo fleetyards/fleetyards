@@ -10,6 +10,7 @@ import SupportBtn from "@/frontend/components/SupportBtn/index.vue";
 import { BtnSizesEnum } from "@/shared/components/base/Btn/types";
 import DashboardHero from "@/frontend/components/Home/Dashboard/Hero/index.vue";
 import PatchTiles from "@/frontend/components/Home/Dashboard/PatchTiles/index.vue";
+import Squadron42Tile from "@/frontend/components/Home/Dashboard/Squadron42Tile/index.vue";
 import InvitesAlert from "@/frontend/components/Home/Dashboard/InvitesAlert/index.vue";
 import ComingUpPanel from "@/frontend/components/Home/Dashboard/ComingUpPanel/index.vue";
 import ContractsPanel from "@/frontend/components/Home/Dashboard/ContractsPanel/index.vue";
@@ -46,6 +47,7 @@ const { isFeatureEnabled } = useFeatures();
       <NewShipsPanel class="home-dashboard__new-ships" />
     </div>
     <aside class="home-dashboard__side">
+      <Squadron42Tile class="home-dashboard__squadron-42" />
       <PatchTiles class="home-dashboard__patch" />
       <FleetPanel class="home-dashboard__fleet" />
       <RaffleDashboardPanel class="home-dashboard__raffle" />
@@ -61,7 +63,8 @@ const { isFeatureEnabled } = useFeatures();
 </template>
 
 <style lang="scss" scoped>
-.home-dashboard__patch {
+.home-dashboard__patch,
+.home-dashboard__squadron-42 {
   margin-bottom: 16px;
 }
 
@@ -74,6 +77,10 @@ const { isFeatureEnabled } = useFeatures();
 .home-dashboard__main,
 .home-dashboard__side {
   display: contents;
+}
+
+.home-dashboard__squadron-42 {
+  order: -1;
 }
 
 .home-dashboard__invites {
