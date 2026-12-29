@@ -219,7 +219,7 @@ const openAvailability = () => {
           v-for="item in onBoard"
           :key="item.key"
           v-tooltip="item.hint"
-          class="metrics-card__row"
+          class="metrics-card__row metrics-card__row--wrap"
           :data-test="`model-${item.key}`"
         >
           <span class="metrics-card__row__label">{{ item.label }}</span>
