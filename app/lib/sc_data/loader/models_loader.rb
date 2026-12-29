@@ -169,6 +169,7 @@ module ScData
         update_params = update_personal_inventory(model_data, update_params)
         update_params = update_interior(model_data, update_params)
         update_params[:ejection_seats] = model_data["ejection_seats"]
+        update_params[:fabricator] = model_data["fabricator"]
         # This build's slots, not every game-file slot the model has ever had.
         # Before the cleanup stopped destroying, those were the same set; now a
         # port a build dropped keeps its row, and six derived facts below --

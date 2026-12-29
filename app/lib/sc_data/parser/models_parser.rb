@@ -74,6 +74,7 @@ module ScData
             },
             interior: ship_interiors.for(key).presence,
             ejection_seats: count_ejection_seats(loadout),
+            fabricator: extract_fabricator(loadout),
             landing_services: extract_landing_services(values, areas),
             servicing_areas: areas.presence,
             command_module: docked_command_module(loadout, keys_by_ref),
@@ -107,6 +108,17 @@ module ScData
 
       private def ship_interiors
         @ship_interiors ||= ::ScData::Parser::ShipInteriors.new(base_path:, import_path:)
+      end
+
+      private def fabricators
+        @fabricators ||= ::ScData::Parser::Fabricators.new(import_path:)
+      end
+
+      private def extract_fabricator(loadout)
+        fabricator = fabricators.for(loadout)
+        name = localize(fabricator&.dig(:name))
+
+        fabricator.merge(name:) if name.present?
       end
 
       # The ship's own item size, 1 to 6, which is what the game sizes a hull by.
@@ -169,6 +181,7 @@ module ScData
             },
             interior: ship_interiors.for(key).presence,
             ejection_seats: count_ejection_seats(loadout),
+            fabricator: extract_fabricator(loadout),
             loadout:
           }
         end

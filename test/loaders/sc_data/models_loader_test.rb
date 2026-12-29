@@ -427,6 +427,20 @@ module ScData
         assert_equal [4, medical_beds, racks, 2], model.reload.values_at(:beds, :medical_beds, :weapon_racks, :lockers)
       end
 
+      test "#load_model takes the fabricator and clears it once a build has none" do
+        loader = ::ScData::Loader::ModelsLoader.new
+        model = create(:model, name: "Fabricator Test")
+        loader.stubs(:update_loadout)
+
+        [{"name" => "RediMake", "bonus" => {"category" => "armor", "time_multiplier" => 0.7}}, nil].each do |fabricator|
+          loader.stubs(:load_model_data).returns({"mass" => 1000.0, "loadout" => [], "fabricator" => fabricator})
+
+          build = loader.load_model(model)
+
+          assert_equal [fabricator, fabricator], [build.fabricator, Model.find(model.id).fabricator]
+        end
+      end
+
       test "#load_model takes the ejection seats and clears them once a build has none" do
         loader = ::ScData::Loader::ModelsLoader.new
         model = create(:model, name: "Ejection Test")
