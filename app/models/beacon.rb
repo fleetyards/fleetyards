@@ -49,15 +49,16 @@ class Beacon < ApplicationRecord
 
     # After the user has joined or left a squad or fleet: who may see their open
     # beacon has changed, though the beacon has not, and so may have which ones
-    # they can still come to. It must not undo or fail what caused it, which is
-    # saved already.
+    # they can still come to, and who is told their name there. It must not fail
+    # what caused it, which is saved already.
     def audience_changed(user_id)
-      own = active.find_by(user_id:)
-      own&.announce
-      answered = active.where(id: BeaconResponse.where(user_id:, state: "coming").select(:beacon_id))
-      [own, *answered].compact.each(&:release_helpers)
-    rescue ActiveRecord::ActiveRecordError, Redis::BaseError => e
-      Appsignal.report_error(e)
+      answered = BeaconResponse.where(user_id:, state: "coming").select(:beacon_id)
+      active.where(user_id:).or(active.where(id: answered)).each do |beacon|
+        beacon.release_helpers
+        beacon.announce
+      rescue ActiveRecord::ActiveRecordError, Redis::BaseError => e
+        Appsignal.report_error(e)
+      end
     end
 
     # After two users have become friends, or stopped being it. Whoever lost a
@@ -172,8 +173,11 @@ class Beacon < ApplicationRecord
     helpers.map(&:user).reject { |helper| Beacon.for(helper).exists?(id) }.each { |helper| withdraw(helper) }
   end
 
+  # Clients that miss it are late, but what they would have heard of is saved.
   def announce
     BeaconsChannel.announce(self)
+  rescue Redis::BaseError => e
+    Appsignal.report_error(e)
   end
 
   def told_fleet_ids

@@ -34,6 +34,32 @@ class BeaconTest < ActiveSupport::TestCase
     assert friendship.reload.accepted?
   end
 
+  test "a helper who stops being a friend makes room even if nobody can be told" do
+    friendship = create(:friendship, :accepted)
+    beacon = create(:beacon, user: friendship.requester, friends: true)
+    beacon.respond(friendship.addressee)
+    ActionCable.server.stubs(:broadcast).raises(Redis::TimeoutError)
+    Appsignal.stubs(:report_error)
+
+    friendship.destroy!
+
+    assert_empty beacon.reload.helpers
+  end
+
+  test "tells of a beacon whose helper has left a fleet but still comes" do
+    helper = create(:user)
+    membership = create(:fleet_membership, :accepted, fleet: create(:fleet), user: helper)
+    create(:fleet_membership, :accepted, fleet: @fleet, user: helper)
+    caller = create(:fleet_membership, :accepted, fleet: @fleet, user: create(:user)).user
+    beacon = create(:beacon, user: caller, to: [@fleet])
+    beacon.respond(helper)
+
+    BeaconsChannel.expects(:announce).with(beacon).at_least_once
+    membership.destroy!
+
+    assert beacon.reload.helper?(helper)
+  end
+
   test "sends away a helper who has just stepped back" do
     beacon = create(:beacon, to: [@fleet])
     helper = create(:user)

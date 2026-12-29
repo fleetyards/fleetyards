@@ -198,7 +198,7 @@ class Api::V1::BeaconsTest < ActionDispatch::IntegrationTest
     assert_empty beacon.reload.helpers
   end
 
-  test "GET names helpers only to the caller, the helpers and whoever knows them" do
+  test "GET names helpers only to the caller and whoever knows them" do
     friend, mate, helper = create_list(:user, 3)
     create(:friendship, :accepted, requester: friend, addressee: @caller)
     [mate, helper].each { |user| create(:fleet_membership, :accepted, fleet: @fleet, user:) }
@@ -209,10 +209,13 @@ class Api::V1::BeaconsTest < ActionDispatch::IntegrationTest
     seen = board["beacons"].sole
     assert_equal [[mate.id], 2], [seen["helpers"].pluck("id"), seen["helperCount"]]
     assert_equal [friend.id, mate.id], board(@caller)["own"]["helpers"].pluck("id")
-    assert_equal [friend.id, mate.id], board(friend)["beacons"].sole["helpers"].pluck("id")
+    assert_equal [friend.id], board(friend)["beacons"].sole["helpers"].pluck("id")
+
+    post "/api/v1/beacons/#{beacon.id}/response", headers: headers
+    assert_equal [mate.id, @user.id], response.parsed_body["helpers"].pluck("id"), "answering tells no names either"
 
     create(:friendship, :accepted, requester: @user, addressee: friend)
-    assert_equal [friend.id, mate.id], board["beacons"].sole["helpers"].pluck("id")
+    assert_equal [friend.id, mate.id, @user.id], board["beacons"].sole["helpers"].pluck("id")
   end
 
   test "a friend doesn't see a beacon that wasn't sent to friends" do
