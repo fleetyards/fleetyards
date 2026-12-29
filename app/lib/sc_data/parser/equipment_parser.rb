@@ -427,12 +427,15 @@ module ScData
       # The description says which garments are rated, the record what the rating
       # is: a tenth of the written figures are left over from an earlier build.
       private def worn_protection(values, described)
+        protection = {}
+        reduction = armor_damage_reduction(values) if described[:damage_reduction]
+        protection[:damage_reduction] = reduction if reduction
+
         clothing = values.dig("Components", "SCItemClothingParams")
-        return {} unless clothing.is_a?(Hash)
+        return protection unless clothing.is_a?(Hash)
 
         temperature = clothing["TemperatureResistance"]
         radiation = clothing["RadiationResistance"]
-        protection = {}
 
         if described[:temperature_rating] && temperature.present?
           protection[:temperature_rating] = "#{temperature["MinResistance"]} / #{temperature["MaxResistance"]} °C"
@@ -445,6 +448,22 @@ module ScData
         end
 
         protection
+      end
+
+      # The record states the share of the damage that gets through. Every suit
+      # lets the same share of physical and energy damage in, which is the one
+      # figure its description gives.
+      private def armor_damage_reduction(values)
+        armor = values.dig("Components", "SCItemSuitArmorParams")
+        multiplier = armor_damage_multipliers[armor["damageResistance"]] if armor.is_a?(Hash)
+
+        (1 - multiplier.to_d) * 100 if multiplier.present?
+      end
+
+      private def armor_damage_multipliers
+        @armor_damage_multipliers ||= load_data("damage").to_h do |record|
+          [record[:values]["__ref"], record[:values].dig("damageResistance", "PhysicalResistance", "Multiplier")]
+        end
       end
 
       private def worn_family_key(item)
