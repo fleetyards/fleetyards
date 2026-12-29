@@ -33,6 +33,16 @@
       "medicalBedsViaModule": "per Modul",
       "medicalBedsViaModuleTiers": "per Modul: %{beds}",
       "ejectionSeats": "Schleudersitze",
+      "fabricator": "Fabrikator",
+      "fabricatorBonus": {
+        "armor": "Rüstung",
+        "weapons": "Waffen"
+      },
+      "fabricatorFaster": "%{percent} % schneller",
+      "fabricatorBonusHint": {
+        "armor": "%{percent} % weniger Herstellungszeit für persönliche Rüstung",
+        "weapons": "%{percent} % weniger Herstellungszeit für persönliche Waffen, Aufsätze und Munition"
+      },
       "crew": "Besatzung",
       "speed": "Geschwindigkeit",
       "scmSpeed": "SCM-Geschwindigkeit",

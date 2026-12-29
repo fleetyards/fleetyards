@@ -11,6 +11,7 @@ import { useI18n } from "@/shared/composables/useI18n";
 import { useComlink } from "@/shared/composables/useComlink";
 import LandingServiceIcons from "@/shared/components/LandingServiceIcons/index.vue";
 import { useLandingServiceIcons } from "@/frontend/composables/useLandingServiceIcons";
+import { fabricatorFigure } from "@/frontend/utils/fabricator";
 import { medicalBedsFigure } from "@/frontend/utils/medicalBeds";
 import {
   servicingAreaLabel,
@@ -73,6 +74,10 @@ const additionalStorage = computed(() =>
 );
 
 const medicalBeds = computed(() => medicalBedsFigure(props.model.metrics, t));
+
+const fabricator = computed(() =>
+  fabricatorFigure(props.model.metrics.fabricator, t),
+);
 
 const { iconsFor } = useLandingServiceIcons();
 
@@ -233,6 +238,22 @@ const openAvailability = () => {
         </div>
         <div class="metrics-card__tile__value">
           {{ model.metrics.ejectionSeats }}
+        </div>
+      </div>
+      <div
+        v-if="fabricator"
+        v-tooltip="fabricator.hint"
+        class="metrics-card__tile"
+        data-test="model-fabricator"
+      >
+        <div class="metrics-card__tile__label">
+          {{ t("model.fabricator") }}
+        </div>
+        <div class="metrics-card__tile__value">
+          {{ fabricator.value }}
+          <span v-if="fabricator.unit" class="metrics-card__tile__unit">
+            {{ fabricator.unit }}
+          </span>
         </div>
       </div>
     </div>

@@ -18,6 +18,7 @@ import LandingServiceIcons from "@/shared/components/LandingServiceIcons/index.v
 import { useLandingServiceIcons } from "@/frontend/composables/useLandingServiceIcons";
 import { servicingAreaSize } from "@/shared/utils/LandingServices";
 import { crewPositionsTooltip } from "@/frontend/utils/crewPositions";
+import { fabricatorFigure } from "@/frontend/utils/fabricator";
 import { medicalBedsFigure } from "@/frontend/utils/medicalBeds";
 
 interface Props {
@@ -75,6 +76,7 @@ interface Figure {
   label: string;
   value: string | number;
   unit?: string;
+  hint?: string;
 }
 
 // The figures a reader checks first, one per fact, for the state shown.
@@ -130,6 +132,16 @@ const figures = computed<Figure[]>(() => {
     });
   }
 
+  const fabricator = fabricatorFigure(metrics.fabricator, t);
+
+  if (fabricator) {
+    list.push({
+      key: "fabricator",
+      label: t("model.fabricator"),
+      ...fabricator,
+    });
+  }
+
   if (props.summarized) return list;
 
   if (metrics.personalInventory) {
@@ -163,6 +175,7 @@ const figures = computed<Figure[]>(() => {
     <div
       v-for="figure in figures"
       :key="figure.key"
+      v-tooltip="figure.hint"
       class="figure-strip__figure"
       :data-test="`ship-detail-figure-${figure.key}`"
     >

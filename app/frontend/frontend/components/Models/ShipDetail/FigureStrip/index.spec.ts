@@ -98,6 +98,28 @@ describe("ShipDetailFigureStrip", () => {
     }
   });
 
+  it("shows the fabricator of a ship that has one, summary or not", () => {
+    const crafting = {
+      ...model,
+      metrics: {
+        ...model.metrics,
+        fabricator: {
+          name: "RediMake",
+          bonus: { category: "armor", timeMultiplier: 0.7 },
+        },
+      },
+    } as Model;
+
+    for (const summarized of [true, false]) {
+      const figure = mountStrip(summarized, crafting).find(
+        "[data-test='ship-detail-figure-fabricator'] dd",
+      );
+
+      expect(figure.text()).toContain("model.fabricatorBonus.armor");
+      expect(figure.text()).toContain("model.fabricatorFaster");
+    }
+  });
+
   it("shows the ejection seats of a ship that has any, summary or not", () => {
     const ejecting = {
       ...model,
