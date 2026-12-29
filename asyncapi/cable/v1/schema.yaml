@@ -2248,6 +2248,14 @@ components:
       additionalProperties: false
       required:
       - capacity
+    FabricatorBonusCategoryEnum:
+      type: string
+      enum:
+      - armor
+      - weapons
+      x-enumNames:
+      - ARMOR
+      - WEAPONS
     Feedback:
       type: object
       properties:
@@ -4066,6 +4074,27 @@ components:
         label:
           type: string
       additionalProperties: false
+    ModelFabricator:
+      type: object
+      properties:
+        name:
+          type: string
+        bonus:
+          "$ref": "#/components/schemas/ModelFabricatorBonus"
+      additionalProperties: false
+      required:
+      - name
+    ModelFabricatorBonus:
+      type: object
+      properties:
+        category:
+          "$ref": "#/components/schemas/FabricatorBonusCategoryEnum"
+        timeMultiplier:
+          type: number
+      additionalProperties: false
+      required:
+      - category
+      - timeMultiplier
     ModelFocusEnum:
       type: string
       enum:
@@ -4411,6 +4440,8 @@ components:
             "$ref": "#/components/schemas/MedicalBedTier"
         ejectionSeats:
           type: integer
+        fabricator:
+          "$ref": "#/components/schemas/ModelFabricator"
         fleetchartOffsetLength:
           type: number
         fleetchartOffsetBeam:

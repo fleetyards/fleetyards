@@ -11,7 +11,7 @@ import { useI18n } from "@/shared/composables/useI18n";
 import { useComlink } from "@/shared/composables/useComlink";
 import LandingServiceIcons from "@/shared/components/LandingServiceIcons/index.vue";
 import { useLandingServiceIcons } from "@/frontend/composables/useLandingServiceIcons";
-import { medicalBedsFigure } from "@/frontend/utils/medicalBeds";
+import { onBoardFigures } from "@/frontend/utils/onBoardFigures";
 import {
   servicingAreaLabel,
   servicingAreaSize,
@@ -72,7 +72,7 @@ const additionalStorage = computed(() =>
     .filter((storage) => storage.capacity > 0),
 );
 
-const medicalBeds = computed(() => medicalBedsFigure(props.model.metrics, t));
+const onBoard = computed(() => onBoardFigures(props.model, t));
 
 const { iconsFor } = useLandingServiceIcons();
 
@@ -208,34 +208,30 @@ const openAvailability = () => {
           <span class="metrics-card__tile__unit">SCU</span>
         </div>
       </div>
-      <div
-        v-if="medicalBeds"
-        class="metrics-card__tile"
-        data-test="model-medical-beds"
-      >
-        <div class="metrics-card__tile__label">
-          {{ t("model.medicalBeds") }}
-        </div>
-        <div class="metrics-card__tile__value">
-          {{ medicalBeds.value }}
-          <span v-if="medicalBeds.viaModule" class="metrics-card__tile__unit">
-            {{ medicalBeds.viaModule }}
+    </div>
+
+    <template v-if="onBoard.length">
+      <div class="metrics-card__section-label">
+        {{ t("labels.shipDetail.onBoard") }}
+      </div>
+      <div class="metrics-card__rows" data-test="model-on-board">
+        <div
+          v-for="item in onBoard"
+          :key="item.key"
+          v-tooltip="item.hint"
+          class="metrics-card__row"
+          :data-test="`model-${item.key}`"
+        >
+          <span class="metrics-card__row__label">{{ item.label }}</span>
+          <span class="metrics-card__row__value">
+            {{ item.value }}
+            <span v-if="item.unit" class="metrics-card__tile__unit">
+              {{ item.unit }}
+            </span>
           </span>
         </div>
       </div>
-      <div
-        v-if="model.metrics.ejectionSeats"
-        class="metrics-card__tile"
-        data-test="model-ejection-seats"
-      >
-        <div class="metrics-card__tile__label">
-          {{ t("model.ejectionSeats") }}
-        </div>
-        <div class="metrics-card__tile__value">
-          {{ model.metrics.ejectionSeats }}
-        </div>
-      </div>
-    </div>
+    </template>
 
     <template v-if="landingServices.length">
       <div class="metrics-card__section-label">

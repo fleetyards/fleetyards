@@ -168,6 +168,29 @@ describe("the medical beds the card shows", () => {
   });
 });
 
+describe("the fabricator the card shows", () => {
+  const tile = (metrics: Partial<ModelMetrics> = {}) =>
+    mountCard(ModelStateEnum.FLIGHT, metrics).find(
+      '[data-test="model-fabricator"]',
+    );
+
+  it("shows what it crafts faster", () => {
+    const text = tile({
+      fabricator: {
+        name: "RediMake",
+        bonus: { category: "weapons", timeMultiplier: 0.7 },
+      },
+    }).text();
+
+    expect(text).toContain("model.fabricatorBonus.weapons");
+    expect(text).toContain("30%");
+  });
+
+  it("has no tile for a ship without one", () => {
+    expect(tile().exists()).toBe(false);
+  });
+});
+
 describe("the ejection seats the card shows", () => {
   const tile = (metrics = {}) =>
     mountCard(ModelStateEnum.FLIGHT, metrics).find(

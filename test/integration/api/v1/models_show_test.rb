@@ -81,6 +81,21 @@ class Api::V1::ModelsShowTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "GET /models/:slug serves its fabricator, and nothing for a ship without one" do
+    fabricator = {"name" => "RediMake", "bonus" => {"category" => "armor", "time_multiplier" => 0.7}}
+
+    assert_api_response :get, 200, path_params: {slug: create(:model, fabricator:).slug} do
+      assert_equal(
+        {"name" => "RediMake", "bonus" => {"category" => "armor", "timeMultiplier" => 0.7}},
+        parsed_body.dig("metrics", "fabricator")
+      )
+    end
+
+    assert_api_response :get, 200, path_params: {slug: create(:model).slug} do
+      assert_not parsed_body["metrics"].key?("fabricator")
+    end
+  end
+
   test "GET /models/:slug serves its medical beds beside what its modules can bring" do
     stock = {"tiers" => [{"tier" => 3, "name" => "Ambulance", "beds" => 3}], "respawn_beds" => 3}
     other = {"tiers" => [{"tier" => 1, "name" => "Hospital", "beds" => 1}], "respawn_beds" => 1}

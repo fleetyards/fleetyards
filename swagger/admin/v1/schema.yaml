@@ -17286,6 +17286,15 @@ components:
       required:
       - capacity
       title: ExternalFuelTank
+    FabricatorBonusCategoryEnum:
+      type: string
+      enum:
+      - armor
+      - weapons
+      x-enumNames:
+      - ARMOR
+      - WEAPONS
+      title: FabricatorBonusCategoryEnum
     Feature:
       type: object
       properties:
@@ -21692,6 +21701,29 @@ components:
           format: uri
       additionalProperties: false
       title: ModelExtendedLinks
+    ModelFabricator:
+      type: object
+      properties:
+        name:
+          type: string
+        bonus:
+          "$ref": "#/components/schemas/ModelFabricatorBonus"
+      additionalProperties: false
+      required:
+      - name
+      title: ModelFabricator
+    ModelFabricatorBonus:
+      type: object
+      properties:
+        category:
+          "$ref": "#/components/schemas/FabricatorBonusCategoryEnum"
+        timeMultiplier:
+          type: number
+      additionalProperties: false
+      required:
+      - category
+      - timeMultiplier
+      title: ModelFabricatorBonus
     ModelFocusEnum:
       type: string
       enum:
@@ -21989,6 +22021,8 @@ components:
             "$ref": "#/components/schemas/MedicalBedTier"
         ejectionSeats:
           type: integer
+        fabricator:
+          "$ref": "#/components/schemas/ModelFabricator"
         fleetchartOffsetLength:
           type: number
         fleetchartOffsetBeam:

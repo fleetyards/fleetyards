@@ -2,6 +2,7 @@
   "fr": {
     "labels": {
       "shipDetail": {
+        "onBoard": "À bord",
         "shownWithLoadout": "Affiché avec cet équipement",
         "shownWithModules": "Affiché avec les modules choisis",
         "services": "Services",

@@ -33,6 +33,15 @@
       "medicalBedsViaModule": "通过模块",
       "medicalBedsViaModuleTiers": "通过模块：%{beds}",
       "ejectionSeats": "弹射座椅",
+      "fabricator": "制造机",
+      "fabricatorBonus": {
+        "armor": "护甲制造提速",
+        "weapons": "武器制造提速"
+      },
+      "fabricatorBonusHint": {
+        "armor": "个人护甲的制造时间减少 %{percent}%",
+        "weapons": "个人武器、配件和弹药的制造时间减少 %{percent}%"
+      },
       "crew": "船员",
       "speed": "速度",
       "scmSpeed": "SCM速度",

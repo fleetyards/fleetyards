@@ -30,7 +30,7 @@ class Model < ApplicationRecord
     ground_acceleration ground_deceleration pitch yaw roll price
     store_url hydrogen_fuel_tank_size quantum_fuel_tank_size cargo_holds hydrogen_fuel_tanks
     quantum_fuel_tanks external_fuel_tanks refuel_boom storage_containers sales_page_url
-    beds medical_beds weapon_racks lockers ejection_seats landing_services servicing_areas servicing_area_names
+    beds medical_beds weapon_racks lockers ejection_seats fabricator landing_services servicing_areas servicing_area_names
   ], meta: {
     author_id: :author_id,
     reason: :update_reason,
@@ -369,6 +369,11 @@ class Model < ApplicationRecord
   # Final the same way: only a build's own seats eject.
   def ejection_seats
     facts ? facts.ejection_seats : super
+  end
+
+  # Final the same way: a build that drops the fabricator has none.
+  def fabricator
+    facts ? facts.fabricator : super
   end
 
   # Final the same way: a build without holds must not show another

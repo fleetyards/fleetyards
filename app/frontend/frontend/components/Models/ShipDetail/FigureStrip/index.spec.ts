@@ -77,6 +77,12 @@ describe("ShipDetailFigureStrip", () => {
     ]);
   });
 
+  it("has no on-board group for a ship that carries nothing", () => {
+    expect(
+      mountStrip(true).find("[data-test='ship-detail-on-board']").exists(),
+    ).toBe(false);
+  });
+
   it("shows the medical beds of a ship that has any, summary or not", () => {
     const medical = {
       ...model,
@@ -95,6 +101,28 @@ describe("ShipDetailFigureStrip", () => {
           .find("[data-test='ship-detail-figure-medical-beds'] dd")
           .text(),
       ).toBe("1\u00a0×\u00a0T2");
+    }
+  });
+
+  it("shows the fabricator of a ship that has one, summary or not", () => {
+    const crafting = {
+      ...model,
+      metrics: {
+        ...model.metrics,
+        fabricator: {
+          name: "RediMake",
+          bonus: { category: "armor", timeMultiplier: 0.7 },
+        },
+      },
+    } as Model;
+
+    for (const summarized of [true, false]) {
+      const figure = mountStrip(summarized, crafting).find(
+        "[data-test='ship-detail-figure-fabricator'] dd",
+      );
+
+      expect(figure.text()).toContain("model.fabricatorBonus.armor");
+      expect(figure.text()).toContain("30%");
     }
   });
 

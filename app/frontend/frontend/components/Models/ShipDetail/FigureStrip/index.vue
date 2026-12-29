@@ -18,7 +18,7 @@ import LandingServiceIcons from "@/shared/components/LandingServiceIcons/index.v
 import { useLandingServiceIcons } from "@/frontend/composables/useLandingServiceIcons";
 import { servicingAreaSize } from "@/shared/utils/LandingServices";
 import { crewPositionsTooltip } from "@/frontend/utils/crewPositions";
-import { medicalBedsFigure } from "@/frontend/utils/medicalBeds";
+import { onBoardFigures } from "@/frontend/utils/onBoardFigures";
 
 interface Props {
   model: Model;
@@ -111,25 +111,6 @@ const figures = computed<Figure[]>(() => {
     },
   ];
 
-  const medicalBeds = medicalBedsFigure(metrics, t);
-
-  if (medicalBeds) {
-    list.push({
-      key: "medical-beds",
-      label: t("model.medicalBeds"),
-      value: medicalBeds.value,
-      unit: medicalBeds.viaModule,
-    });
-  }
-
-  if (metrics.ejectionSeats) {
-    list.push({
-      key: "ejection-seats",
-      label: t("model.ejectionSeats"),
-      value: metrics.ejectionSeats,
-    });
-  }
-
   if (props.summarized) return list;
 
   if (metrics.personalInventory) {
@@ -152,64 +133,99 @@ const figures = computed<Figure[]>(() => {
 
   return list;
 });
+const onBoard = computed(() => onBoardFigures(props.model, t));
 </script>
 
 <template>
-  <dl
-    class="figure-strip"
-    :aria-label="t('labels.shipDetail.figures')"
-    data-test="ship-detail-figures"
-  >
-    <div
-      v-for="figure in figures"
-      :key="figure.key"
-      class="figure-strip__figure"
-      :data-test="`ship-detail-figure-${figure.key}`"
+  <div class="figure-strip">
+    <dl
+      class="figure-strip__figures"
+      :aria-label="t('labels.shipDetail.figures')"
+      data-test="ship-detail-figures"
     >
-      <dt class="figure-strip__label">{{ figure.label }}</dt>
-      <dd class="figure-strip__value">
-        {{ figure.value }}
-        <small v-if="figure.unit" class="figure-strip__unit">
-          {{ figure.unit }}
-        </small>
-      </dd>
+      <div
+        v-for="figure in figures"
+        :key="figure.key"
+        class="figure-strip__figure"
+        :data-test="`ship-detail-figure-${figure.key}`"
+      >
+        <dt class="figure-strip__label">{{ figure.label }}</dt>
+        <dd class="figure-strip__value">
+          {{ figure.value }}
+          <small v-if="figure.unit" class="figure-strip__unit">
+            {{ figure.unit }}
+          </small>
+        </dd>
+      </div>
+      <div
+        v-if="crewPositionCount"
+        v-tooltip="{ content: crewPositionsList, html: true }"
+        class="figure-strip__figure"
+        data-test="ship-detail-figure-crew-positions"
+      >
+        <dt class="figure-strip__label">
+          {{ t("labels.model.crewPositions") }}
+        </dt>
+        <dd class="figure-strip__value">{{ crewPositionCount }}</dd>
+      </div>
+      <div
+        v-if="landingServices.length"
+        v-tooltip="servicingArea"
+        class="figure-strip__figure"
+        data-test="ship-detail-figure-services"
+      >
+        <dt class="figure-strip__label">
+          {{ t("labels.shipDetail.services") }}
+        </dt>
+        <dd class="figure-strip__value figure-strip__value--icons">
+          <LandingServiceIcons :services="landingServices" />
+        </dd>
+      </div>
+    </dl>
+    <div v-if="onBoard.length" class="figure-strip__on-board">
+      <span id="ship-detail-on-board" class="figure-strip__label">
+        {{ t("labels.shipDetail.onBoard") }}
+      </span>
+      <dl
+        class="figure-strip__items"
+        aria-labelledby="ship-detail-on-board"
+        data-test="ship-detail-on-board"
+      >
+        <div
+          v-for="item in onBoard"
+          :key="item.key"
+          v-tooltip="item.hint"
+          class="figure-strip__item"
+          :data-test="`ship-detail-figure-${item.key}`"
+        >
+          <dt class="figure-strip__item-label">{{ item.label }}</dt>
+          <dd class="figure-strip__item-value">
+            {{ item.value }}
+            <small v-if="item.unit" class="figure-strip__unit">
+              {{ item.unit }}
+            </small>
+          </dd>
+        </div>
+      </dl>
     </div>
-    <div
-      v-if="crewPositionCount"
-      v-tooltip="{ content: crewPositionsList, html: true }"
-      class="figure-strip__figure"
-      data-test="ship-detail-figure-crew-positions"
-    >
-      <dt class="figure-strip__label">
-        {{ t("labels.model.crewPositions") }}
-      </dt>
-      <dd class="figure-strip__value">{{ crewPositionCount }}</dd>
-    </div>
-    <div
-      v-if="landingServices.length"
-      v-tooltip="servicingArea"
-      class="figure-strip__figure"
-      data-test="ship-detail-figure-services"
-    >
-      <dt class="figure-strip__label">{{ t("labels.shipDetail.services") }}</dt>
-      <dd class="figure-strip__value figure-strip__value--icons">
-        <LandingServiceIcons :services="landingServices" />
-      </dd>
-    </div>
-  </dl>
+  </div>
 </template>
 
 <style lang="scss" scoped>
 // Three to a row on a phone, four on a tablet, all in one row from a desktop
 // up.
 .figure-strip {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: 0;
   overflow: hidden;
   border: 1px solid var(--color-edge-soft);
   border-radius: 12px;
   background: rgba(18, 20, 23, 0.82);
+}
+
+.figure-strip__figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  overflow: hidden;
 
   @media (min-width: 576px) {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -264,5 +280,44 @@ const figures = computed<Figure[]>(() => {
   font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--color-text-dim);
+}
+
+.figure-strip__on-board {
+  padding: 12px 16px;
+  border-top: 1px solid var(--color-edge-soft);
+}
+
+// One line per item on a phone, side by side from a tablet up.
+.figure-strip__items {
+  display: grid;
+  gap: 4px 24px;
+  margin: 6px 0 0;
+
+  @media (min-width: 576px) {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
+
+.figure-strip__item {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.figure-strip__item-label {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--color-text-dim);
+}
+
+.figure-strip__item-value {
+  margin: 0;
+  font-family: "Orbitron", tahoma, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: right;
+  color: var(--color-lifted);
 }
 </style>

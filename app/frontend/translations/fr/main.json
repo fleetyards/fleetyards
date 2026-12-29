@@ -33,6 +33,15 @@
       "medicalBedsViaModule": "via module",
       "medicalBedsViaModuleTiers": "via module : %{beds}",
       "ejectionSeats": "Sièges éjectables",
+      "fabricator": "Fabricateur",
+      "fabricatorBonus": {
+        "armor": "plus rapide pour les armures",
+        "weapons": "plus rapide pour les armes"
+      },
+      "fabricatorBonusHint": {
+        "armor": "%{percent} % de temps de fabrication en moins pour les armures personnelles",
+        "weapons": "%{percent} % de temps de fabrication en moins pour les armes personnelles, accessoires et munitions"
+      },
       "crew": "Équipage",
       "speed": "Vitesse",
       "scmSpeed": "Vitesse SCM",

@@ -187,6 +187,17 @@ json.metrics do
   json.personal_inventory_label model.personal_inventory_label
   json.beds model.beds
   json.ejection_seats model.ejection_seats
+  if model.fabricator.present?
+    json.fabricator do
+      json.name model.fabricator["name"]
+      if model.fabricator["bonus"].present?
+        json.bonus do
+          json.category model.fabricator["bonus"]["category"]
+          json.time_multiplier model.fabricator["bonus"]["time_multiplier"].to_f
+        end
+      end
+    end
+  end
   if model.medical_beds.present?
     json.medical_beds do
       json.partial! "api/v1/shared/medical_beds", medical_beds: model.medical_beds

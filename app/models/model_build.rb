@@ -20,7 +20,7 @@ class ModelBuild < ApplicationRecord
     mass hull_health hull_parts hull_doors weapon_pool_size signature_cross_section ground crew
     personal_inventory fuel_consumption main_acceleration retro_acceleration
     cargo_holds quantum_fuel_tanks hydrogen_fuel_tanks external_fuel_tanks refuel_boom storage_containers
-    beds medical_beds weapon_racks lockers ejection_seats weapon_regen_modifier landing_services servicing_areas
+    beds medical_beds weapon_racks lockers ejection_seats fabricator weapon_regen_modifier landing_services servicing_areas
     insurance penetration_multipliers
     scm_speed scm_speed_boosted reverse_speed_boosted max_speed
     pitch pitch_boosted yaw yaw_boosted roll roll_boosted
@@ -48,7 +48,7 @@ class ModelBuild < ApplicationRecord
   STRUCTURED_FACTS = %i[
     hull_parts hull_doors signature_cross_section
     cargo_holds quantum_fuel_tanks hydrogen_fuel_tanks external_fuel_tanks refuel_boom storage_containers
-    medical_beds weapon_racks weapon_regen_modifier landing_services servicing_areas
+    medical_beds weapon_racks fabricator weapon_regen_modifier landing_services servicing_areas
     insurance penetration_multipliers
   ].freeze
 
