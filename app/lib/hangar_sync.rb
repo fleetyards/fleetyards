@@ -397,7 +397,8 @@ class HangarSync < HangarImporter
             rsi_pledge_id: item[:id],
             rsi_pledge_synced_at: Time.current,
             name: item[:custom_name]&.strip.presence || vehicle.name,
-            wanted: false
+            wanted: false,
+            **first_paint_picture(vehicle, model_paint)
           )
           record_owned_paint(vehicle, model_paint, item)
           vehicle_ids << vehicle.id
@@ -406,8 +407,7 @@ class HangarSync < HangarImporter
         end
 
         # A new ship looks the way its pledge showed it.
-        picture = model_paint if model_paint.store_image.attached?
-        vehicle = vehicle_scope.create!(params.merge(model_id: model_paint.model_id, picture:))
+        vehicle = vehicle_scope.create!(params.merge(model_id: model_paint.model_id, picture: paint_picture(model_paint)))
         record_owned_paint(vehicle, model_paint, item)
         vehicle_ids << vehicle.id
         imported_vehicles << vehicle.id
@@ -880,6 +880,19 @@ class HangarSync < HangarImporter
     return false unless @import&.cancel_requested?
 
     @cancelled = true
+  end
+
+  private def paint_picture(model_paint)
+    model_paint if model_paint.store_image.attached?
+  end
+
+  # A ship without a picture takes the paint's, but only when the paint is new to
+  # it: later syncs would undo an owner's choice to clear the picture.
+  private def first_paint_picture(vehicle, model_paint)
+    return {} if vehicle.picture_id? || vehicle.image.attached?
+    return {} if vehicle.vehicle_paints.exists?(model_paint:)
+
+    {picture: paint_picture(model_paint)}
   end
 
   private def record_owned_paint(vehicle, model_paint, item)
