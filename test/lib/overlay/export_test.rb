@@ -58,6 +58,12 @@ module Overlay
       assert_empty armor["stats"].keys.grep(/Label\z/)
     end
 
+    test "an equipment piece carries the game's class name" do
+      @armor.update!(sc_key: "kap_combat_light_helmet_02_03_01")
+
+      assert_equal "kap_combat_light_helmet_02_03_01", item("equipment", @armor.slug)["scKey"]
+    end
+
     test "a ship carries metrics, speeds and crew as stats" do
       ship = item("model", @ship.slug)
 
