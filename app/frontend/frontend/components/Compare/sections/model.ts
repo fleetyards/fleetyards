@@ -14,6 +14,11 @@ import {
 } from "@/frontend/components/CargoGridViewer/capacity";
 import { CONTAINER_DEFS } from "@/frontend/components/CargoGridViewer/constants";
 import { useLoadoutLines } from "@/frontend/components/Compare/sections/lines";
+import {
+  type RackSlotGroup,
+  groupRackSlots,
+  rackSlotCount,
+} from "@/frontend/composables/useWeaponRackSlots";
 import { useI18n } from "@/shared/composables/useI18n";
 import { findQuantumDrive } from "@/frontend/utils/quantumDrive";
 import { fociText } from "@/shared/utils/Foci";
@@ -350,6 +355,69 @@ export const useModelSections = (
     ]),
   );
 
+  // ── Weapon racks ────────────────────────────────────────────────────────────
+  const racksFor = (model: CompareShip) => model.weaponRacks || [];
+
+  const rackSlots = (
+    key: string,
+    label: string,
+    pick: (model: CompareShip) => number,
+  ): CompareMetric<CompareShip> => ({
+    key,
+    label,
+    direction: "higher",
+    counts: {},
+    // A ship without racks in the game files has an interior that predates them,
+    // which is no zero to rank.
+    raw: (model) => pick(model) || undefined,
+    value: (model) => number(pick(model) || undefined),
+  });
+
+  // By the largest item a slot takes, so a slot for S2 to S4 and one for S0 to
+  // S4 share a row: exact ranges rarely line up between ships.
+  const rackKind = (group: RackSlotGroup) =>
+    `${group.categories.join("+")}-s${group.maxSize}`;
+
+  const rackKindMetrics = () => {
+    const kinds = new Map(
+      groupRackSlots(toValue(models).flatMap(racksFor)).map((group) => [
+        rackKind(group),
+        group,
+      ]),
+    );
+
+    return [...kinds].map(([kind, { categories, maxSize }]) => {
+      const names = categories
+        .map((category) => t(`labels.weaponRacks.categories.${category}`))
+        .join(" / ");
+      const size = t("labels.weaponRacks.size", { size: maxSize });
+
+      return rackSlots(`weapon-rack-${kind}`, `${names} ${size}`, (model) =>
+        groupRackSlots(racksFor(model))
+          .filter((group) => rackKind(group) === kind)
+          .reduce((sum, group) => sum + group.count, 0),
+      );
+    });
+  };
+
+  const weaponRacks = computed(() =>
+    section(
+      "weapon-racks",
+      t("labels.model.weaponRacks"),
+      valueRows(
+        [
+          rackSlots(
+            "weapon-rack-slots",
+            t("labels.weaponRacks.slots"),
+            (model) => rackSlotCount(racksFor(model)),
+          ),
+          ...rackKindMetrics(),
+        ],
+        subjects(),
+      ),
+    ),
+  );
+
   // ── Fuel & quantum ──────────────────────────────────────────────────────────
   // Max jump range on a full tank: quantum fuel (SCU) × 1000 / the drive's per-Gm
   // consumption (mSCU/Gm). Matches erkul.games and spviewer.eu.
@@ -426,5 +494,5 @@ export const useModelSections = (
     ]),
   );
 
-  return { views, base, crew, flight, cargo, fuel };
+  return { views, base, crew, flight, cargo, weaponRacks, fuel };
 };
