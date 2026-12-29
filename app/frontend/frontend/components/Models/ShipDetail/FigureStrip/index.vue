@@ -285,17 +285,17 @@ const onBoard = computed(() => onBoardFigures(props.model, t));
 .figure-strip__on-board {
   padding: 12px 16px;
   border-top: 1px solid var(--color-edge-soft);
+  container-type: inline-size;
 }
 
-// One line per item on a phone, side by side from a tablet up.
+// Two columns where the strip has room for the longest item in each.
 .figure-strip__items {
   display: grid;
-  gap: 4px 24px;
+  gap: 4px 40px;
   margin: 6px 0 0;
 
-  @media (min-width: 576px) {
-    display: flex;
-    flex-wrap: wrap;
+  @container (min-width: 600px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

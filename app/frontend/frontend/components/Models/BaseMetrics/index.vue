@@ -214,12 +214,15 @@ const openAvailability = () => {
       <div class="metrics-card__section-label">
         {{ t("labels.shipDetail.onBoard") }}
       </div>
-      <div class="metrics-card__rows" data-test="model-on-board">
+      <div
+        class="metrics-card__rows metrics-card__rows--split"
+        data-test="model-on-board"
+      >
         <div
           v-for="item in onBoard"
           :key="item.key"
           v-tooltip="item.hint"
-          class="metrics-card__row metrics-card__row--wrap"
+          class="metrics-card__row"
           :data-test="`model-${item.key}`"
         >
           <span class="metrics-card__row__label">{{ item.label }}</span>
