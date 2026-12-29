@@ -30907,7 +30907,13 @@ components:
           type: array
           items:
             "$ref": "#/components/schemas/UserRefWithAvatar"
-          description: Who is on the way, first come first
+          description: Who is on the way, first come first. All of them for the caller
+            and the helpers, otherwise those the user shares a squad or fleet with,
+            or is friends with
+        helperCount:
+          type: integer
+          minimum: 0
+          description: How many are on the way
         helping:
           type: boolean
           description: The user is on the way
@@ -30935,6 +30941,7 @@ components:
       - shard
       - helpersWanted
       - helpers
+      - helperCount
       - helping
       - declined
       - createdAt

@@ -20,7 +20,9 @@ json.place beacon.place
 json.position((mine || helping) ? beacon.position : nil)
 json.shard beacon.shard
 json.helpers_wanted beacon.helpers_wanted
-json.helpers beacon.helpers.sort_by(&:updated_at) do |response|
+json.helper_count beacon.helpers.size
+# Whoever isn't part of it only learns of those they know anyway.
+json.helpers beacon.helpers.select { |response| mine || helping || known_ids.include?(response.user_id) }.sort_by(&:updated_at) do |response|
   json.partial! "api/v1/squads/user", user: response.user
 end
 json.helping helping

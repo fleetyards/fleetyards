@@ -23,6 +23,17 @@ class BeaconTest < ActiveSupport::TestCase
     assert_empty BeaconFleet.all
   end
 
+  test "a friendship is saved even if nobody can be told" do
+    friendship = create(:friendship)
+    create(:beacon, user: friendship.requester, to: [@fleet])
+
+    ActionCable.server.stubs(:broadcast).raises(Redis::TimeoutError)
+    Appsignal.expects(:report_error).at_least_once
+
+    friendship.accept!
+    assert friendship.reload.accepted?
+  end
+
   test "sends away a helper who has just stepped back" do
     beacon = create(:beacon, to: [@fleet])
     helper = create(:user)

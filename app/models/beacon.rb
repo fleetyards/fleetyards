@@ -49,12 +49,15 @@ class Beacon < ApplicationRecord
 
     # After the user has joined or left a squad or fleet: who may see their open
     # beacon has changed, though the beacon has not, and so may have which ones
-    # they can still come to.
+    # they can still come to. It must not undo or fail what caused it, which is
+    # saved already.
     def audience_changed(user_id)
       own = active.find_by(user_id:)
       own&.announce
       answered = active.where(id: BeaconResponse.where(user_id:, state: "coming").select(:beacon_id))
       [own, *answered].compact.each(&:release_helpers)
+    rescue ActiveRecord::ActiveRecordError, Redis::BaseError => e
+      Appsignal.report_error(e)
     end
 
     # After two users have become friends, or stopped being it. Whoever lost a
@@ -62,6 +65,19 @@ class Beacon < ApplicationRecord
     def friendship_changed(user_ids)
       user_ids.each { |user_id| audience_changed(user_id) }
       BeaconsChannel.tell(user_ids)
+    rescue Redis::BaseError => e
+      Appsignal.report_error(e)
+    end
+
+    # Which of these users the player shares a squad or fleet with, or is friends
+    # with. The names of others who help would tell who the caller's friends are.
+    def known_to(user, user_ids)
+      return [] if user_ids.empty?
+
+      squad = Squad.find(Squad.current_code(user.id))
+      squad_ids = squad&.member?(user.id) ? squad.member_ids : []
+      fleet_mates = FleetMembership.kept.accepted.where(user_id: user_ids, fleet_id: fleets_of(user).select(:id)).distinct.pluck(:user_id)
+      user_ids & [*squad_ids, *user.friends.ids, *fleet_mates]
     end
 
     # The fleets a user can send to, and sees beacons of.

@@ -17,6 +17,7 @@ module Api
         @beacons = authorized_scope(Beacon.all, with: BeaconPolicy).includes(PRELOADS)
         @fleets = own_fleets.order(:name)
         @friend_ids = current_resource_owner.friends.ids
+        @known_ids = Beacon.known_to(current_resource_owner, @beacons.flat_map { |beacon| beacon.helpers.map(&:user_id) }.uniq)
       end
 
       def create

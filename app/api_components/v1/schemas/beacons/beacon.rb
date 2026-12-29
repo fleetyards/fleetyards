@@ -21,14 +21,15 @@ module V1
             position: {anyOf: [BeaconPosition, {type: :null}], description: "Only for the caller and whoever is on the way"},
             shard: {type: [:string, :null], description: "The game server the caller plays on"},
             helpersWanted: {type: :integer, minimum: 1},
-            helpers: {type: :array, items: ::V1::Schemas::UserRefWithAvatar, description: "Who is on the way, first come first"},
+            helpers: {type: :array, items: ::V1::Schemas::UserRefWithAvatar, description: "Who is on the way, first come first. All of them for the caller and the helpers, otherwise those the user shares a squad or fleet with, or is friends with"},
+            helperCount: {type: :integer, minimum: 0, description: "How many are on the way"},
             helping: {type: :boolean, description: "The user is on the way"},
             declined: {type: :boolean, description: "The caller sent the user away, who cannot answer again"},
             createdAt: {type: :string, format: "date-time"},
             expiresAt: {type: :string, format: "date-time"}
           },
           additionalProperties: false,
-          required: %w[id kind note reward user squad friends fleets place position shard helpersWanted helpers helping declined createdAt expiresAt]
+          required: %w[id kind note reward user squad friends fleets place position shard helpersWanted helpers helperCount helping declined createdAt expiresAt]
         })
       end
     end
