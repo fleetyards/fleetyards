@@ -18,8 +18,6 @@ module Admin
               scBeam: {type: :number},
               scHeight: {type: :number},
               dimensionsMeasuredAt: {type: :string, format: :"date-time"},
-              # Read from the game files but not shown publicly: lockers cannot be
-              # used in game yet.
               lockers: {type: :integer},
               # What the sources called the focus, for an admin choosing the
               # keys. Not shown publicly, where only the keys are.

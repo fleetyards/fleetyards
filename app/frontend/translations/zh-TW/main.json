@@ -33,6 +33,7 @@
       "medicalBedsViaModule": "透過模組",
       "medicalBedsViaModuleTiers": "透過模組：%{beds}",
       "ejectionSeats": "彈射座椅",
+      "suitLockers": "裝甲櫃",
       "fabricator": "製造機",
       "fabricatorBonus": {
         "armor": "護甲製造提速",

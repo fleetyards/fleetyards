@@ -29,6 +29,8 @@ module Shared
             moduleMedicalBeds: {type: :array, items: ::Shared::V1::Schemas::MedicalBedTier},
             # Absent for a ship without any.
             ejectionSeats: {type: :integer},
+            # Each holds one full suit. Absent for a ship without any.
+            suitLockers: {type: :integer},
             # Absent for a ship without one.
             fabricator: ::Shared::V1::Schemas::ModelFabricator,
             fleetchartOffsetLength: {type: :number},

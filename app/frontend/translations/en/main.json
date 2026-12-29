@@ -33,6 +33,7 @@
       "medicalBedsViaModule": "via module",
       "medicalBedsViaModuleTiers": "via module: %{beds}",
       "ejectionSeats": "Ejection seats",
+      "suitLockers": "Suit lockers",
       "fabricator": "Fabricator",
       "fabricatorBonus": {
         "armor": "faster armor crafting",

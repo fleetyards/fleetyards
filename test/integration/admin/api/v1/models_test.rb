@@ -388,7 +388,7 @@ class Admin::Api::V1::ModelsTest < ActionDispatch::IntegrationTest
     assert_api_response :get, 200, path_params: {id: model.id}
   end
 
-  test "GET /models/:id serves the lockers the public API leaves out" do
+  test "GET /models/:id serves the beds and lockers its rooms hold" do
     model = create(:model, beds: 4, lockers: 2)
     sign_in @user
 

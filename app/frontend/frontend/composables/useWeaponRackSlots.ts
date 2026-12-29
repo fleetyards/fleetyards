@@ -127,3 +127,35 @@ export const groupRackSlots = (racks: WeaponRack[]): RackSlotGroup[] => {
         b.count - a.count,
     );
 };
+
+type Translate = (key: string, options?: Record<string, unknown>) => string;
+
+/**
+ * The slots in one figure, with how many take each size behind it. A slot goes
+ * by the largest item it takes: ships mix up to seven size ranges, which are
+ * too many to read beside a figure.
+ */
+export const rackSlotsFigure = (racks: WeaponRack[], t: Translate) => {
+  const count = rackSlotCount(racks);
+
+  if (!count) return undefined;
+
+  const bySize = new Map<number, number>();
+
+  groupRackSlots(racks).forEach((group) => {
+    bySize.set(group.maxSize, (bySize.get(group.maxSize) ?? 0) + group.count);
+  });
+
+  const sizes = [...bySize]
+    .sort(([a], [b]) => b - a)
+    .map(
+      ([size, slots]) =>
+        `${slots}\u00a0×\u00a0${t("labels.weaponRacks.size", { size })}`,
+    )
+    .join(", ");
+
+  return {
+    value: count,
+    unit: `${t("labels.weaponRacks.slotUnit", { count })} · ${sizes}`,
+  };
+};

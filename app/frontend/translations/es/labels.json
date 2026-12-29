@@ -1836,6 +1836,10 @@
       },
       "weaponRacks": {
         "slots": "Ranuras",
+        "slotUnit": {
+          "one": "ranura",
+          "other": "ranuras"
+        },
         "racks": "Armeros",
         "categories": {
           "weapon": "Arma",

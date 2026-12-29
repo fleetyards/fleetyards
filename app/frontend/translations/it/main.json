@@ -33,6 +33,7 @@
       "medicalBedsViaModule": "tramite modulo",
       "medicalBedsViaModuleTiers": "tramite modulo: %{beds}",
       "ejectionSeats": "Sedili eiettabili",
+      "suitLockers": "Armadietti per tute",
       "fabricator": "Fabbricatore",
       "fabricatorBonus": {
         "armor": "più veloce per le armature",

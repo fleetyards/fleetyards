@@ -33,6 +33,7 @@
       "medicalBedsViaModule": "mediante módulo",
       "medicalBedsViaModuleTiers": "mediante módulo: %{beds}",
       "ejectionSeats": "Asientos eyectables",
+      "suitLockers": "Taquillas para trajes",
       "fabricator": "Fabricador",
       "fabricatorBonus": {
         "armor": "más rápido en armaduras",

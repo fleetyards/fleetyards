@@ -1836,6 +1836,10 @@
       },
       "weaponRacks": {
         "slots": "Slots",
+        "slotUnit": {
+          "one": "slot",
+          "other": "slots"
+        },
         "racks": "Racks",
         "categories": {
           "weapon": "Weapon",

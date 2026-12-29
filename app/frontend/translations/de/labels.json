@@ -1836,6 +1836,10 @@
       },
       "weaponRacks": {
         "slots": "Plätze",
+        "slotUnit": {
+          "one": "Platz",
+          "other": "Plätze"
+        },
         "racks": "Ständer",
         "categories": {
           "weapon": "Waffe",

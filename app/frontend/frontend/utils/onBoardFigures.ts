@@ -1,8 +1,9 @@
 import type { Model } from "@/services/fyApi";
 import { fabricatorFigure } from "@/frontend/utils/fabricator";
 import { medicalBedsFigure } from "@/frontend/utils/medicalBeds";
+import { rackSlotsFigure } from "@/frontend/composables/useWeaponRackSlots";
 
-type Translate = (key: string, params?: Record<string, string>) => string;
+type Translate = (key: string, params?: Record<string, unknown>) => string;
 
 export interface OnBoardFigure {
   key: string;
@@ -14,7 +15,7 @@ export interface OnBoardFigure {
 
 // What a ship carries for its crew beyond the figures every ship has.
 export const onBoardFigures = (
-  { metrics }: Pick<Model, "metrics">,
+  { metrics, weaponRacks }: Pick<Model, "metrics" | "weaponRacks">,
   t: Translate,
 ): OnBoardFigure[] => {
   const list: OnBoardFigure[] = [];
@@ -45,6 +46,24 @@ export const onBoardFigures = (
       key: "ejection-seats",
       label: t("model.ejectionSeats"),
       value: metrics.ejectionSeats,
+    });
+  }
+
+  const rackSlots = rackSlotsFigure(weaponRacks || [], t);
+
+  if (rackSlots) {
+    list.push({
+      key: "weapon-racks",
+      label: t("labels.model.weaponRacks"),
+      ...rackSlots,
+    });
+  }
+
+  if (metrics.suitLockers) {
+    list.push({
+      key: "suit-lockers",
+      label: t("model.suitLockers"),
+      value: metrics.suitLockers,
     });
   }
 

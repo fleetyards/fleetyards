@@ -53,7 +53,7 @@ class Api::V1::ModelsShowTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "GET /models/:slug serves the beds and weapon racks its rooms hold, and no lockers" do
+  test "GET /models/:slug serves the beds, weapon racks and suit lockers its rooms hold" do
     racks = [{"key" => "Weapon_Rack_Test", "count" => 2, "slots" => [
       {"min_size" => 0, "max_size" => 1, "types" => [{"type" => "WeaponPersonal", "sub_types" => ["Gadget"]}], "required_tags" => ["multitool"]},
       {"min_size" => 1, "max_size" => 4, "types" => [{"type" => "Cargo", "sub_types" => []}]}
@@ -66,8 +66,7 @@ class Api::V1::ModelsShowTest < ActionDispatch::IntegrationTest
         {"minSize" => 0, "maxSize" => 1, "types" => [{"type" => "WeaponPersonal", "subTypes" => ["Gadget"]}], "requiredTags" => ["multitool"]},
         {"minSize" => 1, "maxSize" => 4, "types" => [{"type" => "Cargo", "subTypes" => []}]}
       ]}], parsed_body["weaponRacks"]
-      assert_not parsed_body.key?("lockers")
-      assert_not parsed_body["metrics"].key?("lockers")
+      assert_equal 2, parsed_body.dig("metrics", "suitLockers")
     end
   end
 

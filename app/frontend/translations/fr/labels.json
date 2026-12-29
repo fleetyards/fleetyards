@@ -1836,6 +1836,10 @@
       },
       "weaponRacks": {
         "slots": "Emplacements",
+        "slotUnit": {
+          "one": "emplacement",
+          "other": "emplacements"
+        },
         "racks": "Râteliers",
         "categories": {
           "weapon": "Arme",

@@ -33,6 +33,7 @@
       "medicalBedsViaModule": "per Modul",
       "medicalBedsViaModuleTiers": "per Modul: %{beds}",
       "ejectionSeats": "Schleudersitze",
+      "suitLockers": "Anzugspinde",
       "fabricator": "Fabrikator",
       "fabricatorBonus": {
         "armor": "schnellere Rüstungsherstellung",
