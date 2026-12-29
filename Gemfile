@@ -208,4 +208,4 @@ gem "logger"
 gem "ostruct"
 gem "reline"
 
-gem "zstd-ruby", "~> 2.0"
+gem "zstd-ruby", "~> 2.1"
