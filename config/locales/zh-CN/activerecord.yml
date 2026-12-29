@@ -336,7 +336,7 @@ zh-CN:
         beacon:
           attributes:
             base:
-              nobody_to_ask: "需要你所在的小队或至少一个你的舰队"
+              nobody_to_ask: "需要你所在的小队、一位好友或至少一个你的舰队"
               too_many_fleets: "最多可发送给 %{count} 个舰队"
         enemy:
           attributes:

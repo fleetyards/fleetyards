@@ -9,6 +9,8 @@ json.note beacon.note
 json.reward beacon.reward
 json.user { json.partial! "api/v1/squads/user", user: beacon.user }
 json.squad beacon.squad_code.present?
+# Like the fleets, told to those it is true for.
+json.friends beacon.friends && (mine || friend_ids.include?(beacon.user_id))
 # Only the fleets both are in: the others are the caller's own business.
 json.fleets beacon.fleets.select { |fleet| mine || fleet_ids.include?(fleet.id) } do |fleet|
   json.partial! "api/v1/beacons/fleet", fleet:

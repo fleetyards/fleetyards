@@ -33,7 +33,8 @@ paths:
     - "$ref": "#/components/parameters/ScDataSourceParameter"
   "/beacons":
     get:
-      summary: The user's own beacon, and the open ones of their squad and fleets
+      summary: The user's own beacon, and the open ones of their squad, fleets and
+        friends
       tags:
       - Beacons
       operationId: beacons
@@ -30876,6 +30877,10 @@ components:
         squad:
           type: boolean
           description: Sent to the caller's squad
+        friends:
+          type: boolean
+          description: Sent to the caller's friends, and the user is the caller or
+            one of them
         fleets:
           type: array
           items:
@@ -30923,6 +30928,7 @@ components:
       - reward
       - user
       - squad
+      - friends
       - fleets
       - place
       - position
@@ -30946,17 +30952,22 @@ components:
           type: array
           items:
             "$ref": "#/components/schemas/Beacon"
-          description: Open beacons of the user's squad and fleets, newest first
+          description: Open beacons of the user's squad, fleets and friends, newest
+            first
         fleets:
           type: array
           items:
             "$ref": "#/components/schemas/FleetRef"
           description: The fleets the user can send a beacon to
+        friendCount:
+          type: integer
+          description: How many friends a beacon would reach
       additionalProperties: false
       required:
       - own
       - beacons
       - fleets
+      - friendCount
       title: BeaconBoard
     BeaconCloseInput:
       type: object
@@ -30989,6 +31000,9 @@ components:
         squad:
           type: boolean
           description: Send it to the squad the user is in
+        friends:
+          type: boolean
+          description: Send it to the user's friends
         fleetIds:
           type: array
           items:
@@ -64517,7 +64531,8 @@ components:
             game:live: Share your live in-game status with squads you join and with
               the squads of fleet events you are confirmed for
             game:enemies: Read and change your kill-on-sight list
-            game:beacons: Send beacons to your squad and fleets, and answer theirs
+            game:beacons: Send beacons to your squad, fleets and friends, and answer
+              theirs
             openid: Authenticate your account
     OpenId:
       type: openIdConnect

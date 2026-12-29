@@ -9,6 +9,7 @@ class CreateBeacons < ActiveRecord::Migration[8.1]
       t.bigint :reward
       t.integer :helpers_wanted, null: false, default: 1
       t.string :squad_code
+      t.boolean :friends, null: false, default: false
       t.jsonb :place
       t.jsonb :position
       t.string :shard

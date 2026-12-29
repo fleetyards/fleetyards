@@ -14,7 +14,7 @@ class Api::V1::BeaconsTest < ActionDispatch::IntegrationTest
   ].freeze
 
   api_path "/beacons" do
-    get("The user's own beacon, and the open ones of their squad and fleets") do
+    get("The user's own beacon, and the open ones of their squad, fleets and friends") do
       operationId "beacons"
       tags "Beacons"
       produces "application/json"
@@ -177,6 +177,43 @@ class Api::V1::BeaconsTest < ActionDispatch::IntegrationTest
 
     ::Squad.leave(@caller)
     assert_empty board(stranger)["beacons"]
+  end
+
+  test "a beacon to friends is for accepted friends only, and ends with the friendship" do
+    friend, asked, ignored, stranger = create_list(:user, 4)
+    friendship = create(:friendship, :accepted, requester: friend, addressee: @caller)
+    create(:friendship, requester: @caller, addressee: asked)
+    create(:friendship, :ignored, requester: @caller, addressee: ignored)
+    beacon = create(:beacon, user: @caller, friends: true, to: [@fleet])
+
+    assert board(friend)["beacons"].sole["friends"]
+    [asked, ignored, stranger].each { |user| assert_empty board(user)["beacons"] }
+    assert_equal false, board["beacons"].sole["friends"], "a fleet member isn't told that friends got it too"
+    assert_equal [true, 1], [board(@caller)["own"]["friends"], board(@caller)["friendCount"]]
+
+    post "/api/v1/beacons/#{beacon.id}/response", headers: headers(friend)
+    assert_response :ok
+    friendship.destroy!
+    assert_empty board(friend)["beacons"]
+    assert_empty beacon.reload.helpers
+  end
+
+  test "a friend doesn't see a beacon that wasn't sent to friends" do
+    friend = create(:user)
+    create(:friendship, :accepted, requester: @caller, addressee: friend)
+    create(:beacon, user: @caller, to: [@fleet])
+
+    assert_empty board(friend)["beacons"]
+  end
+
+  test "POST sends a beacon to friends alone, if there are any" do
+    post "/api/v1/beacons", headers: headers, as: :json, params: {kind: "medical", friends: true}
+    assert_response :bad_request
+
+    create(:friendship, :accepted, requester: @user, addressee: create(:user))
+    post "/api/v1/beacons", headers: headers, as: :json, params: {kind: "medical", friends: true}
+    assert_response :created
+    assert response.parsed_body["friends"]
   end
 
   test "GET leaves out what has expired or was closed" do

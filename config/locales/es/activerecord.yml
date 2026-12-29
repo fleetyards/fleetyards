@@ -336,7 +336,7 @@ es:
         beacon:
           attributes:
             base:
-              nobody_to_ask: "necesita un escuadrón en el que estés o al menos una de tus flotas"
+              nobody_to_ask: "necesita un escuadrón en el que estés, un amigo o al menos una de tus flotas"
               too_many_fleets: "puede enviarse como máximo a %{count} flotas"
         enemy:
           attributes:

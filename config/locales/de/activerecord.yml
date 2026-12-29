@@ -336,7 +336,7 @@ de:
         beacon:
           attributes:
             base:
-              nobody_to_ask: "braucht einen Squad, in dem du bist, oder mindestens eine deiner Flotten"
+              nobody_to_ask: "braucht einen Squad, in dem du bist, einen Freund oder mindestens eine deiner Flotten"
               too_many_fleets: "kann an höchstens %{count} Flotten gehen"
         enemy:
           attributes:

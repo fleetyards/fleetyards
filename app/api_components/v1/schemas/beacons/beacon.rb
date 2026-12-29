@@ -15,6 +15,7 @@ module V1
             reward: {type: [:integer, :null], description: "aUEC the caller promises; paid between the players in game"},
             user: ::V1::Schemas::UserRefWithAvatar,
             squad: {type: :boolean, description: "Sent to the caller's squad"},
+            friends: {type: :boolean, description: "Sent to the caller's friends, and the user is the caller or one of them"},
             fleets: {type: :array, items: ::V1::Schemas::FleetRef, description: "The fleets it was sent to, as far as the user is in them"},
             place: {anyOf: [BeaconPlace, {type: :null}]},
             position: {anyOf: [BeaconPosition, {type: :null}], description: "Only for the caller and whoever is on the way"},
@@ -27,7 +28,7 @@ module V1
             expiresAt: {type: :string, format: "date-time"}
           },
           additionalProperties: false,
-          required: %w[id kind note reward user squad fleets place position shard helpersWanted helpers helping declined createdAt expiresAt]
+          required: %w[id kind note reward user squad friends fleets place position shard helpersWanted helpers helping declined createdAt expiresAt]
         })
       end
     end

@@ -16,6 +16,7 @@ module Api
         @own = Beacon.active.includes(PRELOADS).find_by(user_id: current_resource_owner.id)
         @beacons = authorized_scope(Beacon.all, with: BeaconPolicy).includes(PRELOADS)
         @fleets = own_fleets.order(:name)
+        @friend_ids = current_resource_owner.friends.ids
       end
 
       def create
@@ -105,6 +106,7 @@ module Api
           reward: params[:reward],
           helpers_wanted: params[:helpers_wanted] || 1,
           squad_code: (::Squad.find(::Squad.current_code(current_resource_owner.id))&.code if params[:squad]),
+          friends: ActiveModel::Type::Boolean.new.cast(params[:friends]) || false,
           beacon_fleets: own_fleets.where(id: ids).map { |fleet| BeaconFleet.new(fleet:) },
           place: SquadStatus.location(camelized(params[:place])),
           position: BeaconPosition.sanitize(camelized(params[:position])),

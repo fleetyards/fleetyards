@@ -228,6 +228,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_100000) do
     t.bigint "reward"
     t.integer "helpers_wanted", default: 1, null: false
     t.string "squad_code"
+    t.boolean "friends", default: false, null: false
     t.jsonb "place"
     t.jsonb "position"
     t.string "shard"

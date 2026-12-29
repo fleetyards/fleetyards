@@ -89,6 +89,25 @@ class BeaconsChannelBehaviourTest < ActionCable::Channel::TestCase
     assert_empty beacon.reload.helpers
   end
 
+  test "friends hear of a beacon sent to them, and both hear when they become or stop being friends" do
+    friend = create(:user)
+    friendship = create(:friendship, requester: @user, addressee: friend)
+    stream = "beacons:user:#{friend.id}"
+
+    assert_broadcasts(stream, 1) { friendship.accept! }
+    assert_broadcasts(stream, 1) { create(:beacon, user: @user, friends: true) }
+    assert_not_empty capture_broadcasts("beacons:user:#{@user.id}") { friendship.destroy! }
+    assert_equal({"type" => "changed", "id" => nil}, JSON.parse(broadcasts(stream).last))
+  end
+
+  test "a friend request that isn't accepted is nobody's news" do
+    friend = create(:user)
+
+    assert_no_broadcasts("beacons:user:#{@user.id}") do
+      create(:friendship, requester: @user, addressee: friend).decline!
+    end
+  end
+
   test "the caller hears when a helper deletes their account" do
     beacon = create(:beacon, user: @user, to: [@fleet])
     helper = create(:user)

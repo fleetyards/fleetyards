@@ -17,7 +17,13 @@ class BeaconsChannel < ApplicationCable::Channel
       streams = beacon.told_fleet_ids.map { |id| fleet_stream(id) }
       streams << squad_stream(beacon.squad_code) if beacon.squad_code
       streams << user_stream(beacon.user_id)
-      streams.each { |stream| ActionCable.server.broadcast(stream, {type: "changed", id: beacon.id}) }
+      streams.concat(beacon.user.friends.ids.map { |id| user_stream(id) }) if beacon.friends?
+      broadcast(streams, beacon.id)
+    end
+
+    # That these users may see others than before.
+    def tell(user_ids)
+      broadcast(user_ids.map { |id| user_stream(id) }, nil)
     end
 
     def streams_for(user)
@@ -29,6 +35,10 @@ class BeaconsChannel < ApplicationCable::Channel
 
     def user_stream(user_id)
       "beacons:user:#{user_id}"
+    end
+
+    private def broadcast(streams, id)
+      streams.each { |stream| ActionCable.server.broadcast(stream, {type: "changed", id:}) }
     end
 
     private def squad_stream(code)

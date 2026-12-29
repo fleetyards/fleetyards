@@ -85,9 +85,9 @@ export const OAUTH_SCOPES: OauthScope[] = [
   },
   {
     name: "game:beacons",
-    label: "Send beacons to your squad and fleets, and answer theirs",
+    label: "Send beacons to your squad, fleets and friends, and answer theirs",
     description:
-      "Call for help with the player's place in game and an optional reward, and see and answer the beacons of their squad and fleets.",
+      "Call for help with the player's place in game and an optional reward, and see and answer the beacons of their squad, fleets and friends.",
   },
   {
     name: "openid",

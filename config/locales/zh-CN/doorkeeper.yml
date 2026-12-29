@@ -16,4 +16,4 @@ zh-CN:
       game:contract: 从游戏读取已追踪的合同
       game:live: 与你加入的小队实时共享你的游戏内状态
       game:enemies: "读取和修改你的敌对玩家名单（见即击杀）"
-      game:beacons: "向你的小队和舰队发送求助信标，并回应他们的信标"
+      game:beacons: "向你的小队、舰队和好友发送求助信标，并回应他们的信标"

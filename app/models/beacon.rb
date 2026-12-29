@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-# A call for help to the caller's squad and the fleets they picked, with or
-# without a reward. The reward is a promise: it is paid between the players in
+# A call for help to the caller's squad, their friends and the fleets they
+# picked, with or without a reward. The reward is a promise: it is paid between the players in
 # game, and nothing here moves or checks any aUEC.
 #
 # It says where somebody is, so it lives for hours at most and its row for a
@@ -57,15 +57,23 @@ class Beacon < ApplicationRecord
       [own, *answered].compact.each(&:release_helpers)
     end
 
+    # After two users have become friends, or stopped being it. Whoever lost a
+    # beacon is no longer among its audience, so both are told on their own.
+    def friendship_changed(user_ids)
+      user_ids.each { |user_id| audience_changed(user_id) }
+      BeaconsChannel.tell(user_ids)
+    end
+
     # The fleets a user can send to, and sees beacons of.
     def fleets_of(user)
       Fleet.kept.where(id: user.fleet_memberships.kept.accepted.select(:fleet_id))
     end
 
     # Open beacons of other players this one may see, newest first. Both ends
-    # have to be in the squad or fleet still, so leaving it ends what is shared.
+    # have to be friends, or in the squad or fleet, still: leaving ends what is
+    # shared.
     def for(user)
-      active.where.not(user_id: user.id).merge(to_squad_of(user).or(to_fleets_of(user))).order(created_at: :desc)
+      active.where.not(user_id: user.id).merge(to_squad_of(user).or(to_fleets_of(user)).or(to_friends_of(user))).order(created_at: :desc)
     end
 
     private def to_squad_of(user)
@@ -73,6 +81,10 @@ class Beacon < ApplicationRecord
       return none unless squad&.member?(user.id)
 
       where(squad_code: squad.code, user_id: squad.member_ids)
+    end
+
+    private def to_friends_of(user)
+      where(friends: true, user_id: Friendship.partner_ids_for(user))
     end
 
     private def to_fleets_of(user)
@@ -163,7 +175,7 @@ class Beacon < ApplicationRecord
   end
 
   private def somebody_to_ask
-    errors.add(:base, :nobody_to_ask) if squad_code.blank? && beacon_fleets.empty?
+    errors.add(:base, :nobody_to_ask) if squad_code.blank? && beacon_fleets.empty? && !(friends? && user&.friends&.exists?)
     errors.add(:base, :too_many_fleets, count: MAX_FLEETS) if beacon_fleets.size > MAX_FLEETS
   end
 end

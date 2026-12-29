@@ -336,7 +336,7 @@ it:
         beacon:
           attributes:
             base:
-              nobody_to_ask: "richiede una squadra di cui fai parte o almeno una delle tue flotte"
+              nobody_to_ask: "richiede una squadra di cui fai parte, un amico o almeno una delle tue flotte"
               too_many_fleets: "può essere inviata al massimo a %{count} flotte"
         enemy:
           attributes:
