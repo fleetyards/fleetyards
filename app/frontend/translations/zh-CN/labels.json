@@ -1836,6 +1836,10 @@
       },
       "weaponRacks": {
         "slots": "槽位",
+        "slotUnit": {
+          "one": "个槽位",
+          "other": "个槽位"
+        },
         "racks": "武器架",
         "categories": {
           "weapon": "武器",

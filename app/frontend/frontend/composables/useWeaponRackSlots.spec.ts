@@ -2,6 +2,7 @@ import type { WeaponRack, WeaponRackSlot } from "@/services/fyApi";
 import {
   RackSlotCategory,
   groupRackSlots,
+  rackSlotsFigure,
 } from "@/frontend/composables/useWeaponRackSlots";
 
 const weapon = (
@@ -102,5 +103,37 @@ describe("groupRackSlots", () => {
 
   it("gives nothing for no racks", () => {
     expect(groupRackSlots([])).toEqual([]);
+  });
+});
+
+describe("rackSlotsFigure", () => {
+  const t = (key: string, options?: Record<string, unknown>) =>
+    key.endsWith(".size") ? `S${String(options?.size)}` : "slots";
+  const sized = (minSize: number, maxSize: number): WeaponRackSlot => ({
+    minSize,
+    maxSize,
+    types: [{ type: "WeaponPersonal", subTypes: [] }],
+  });
+
+  it("counts the slots by the largest item each takes, largest first", () => {
+    expect(
+      rackSlotsFigure(
+        [
+          {
+            key: "rack",
+            count: 2,
+            slots: [sized(1, 1), sized(2, 4), sized(0, 4)],
+          },
+        ],
+        t,
+      ),
+    ).toEqual({
+      value: 6,
+      unit: "slots · 4\u00a0×\u00a0S4, 2\u00a0×\u00a0S1",
+    });
+  });
+
+  it("has nothing to show for a ship without racks", () => {
+    expect(rackSlotsFigure([], t)).toBeUndefined();
   });
 });

@@ -1836,6 +1836,10 @@
       },
       "weaponRacks": {
         "slots": "Slot",
+        "slotUnit": {
+          "one": "slot",
+          "other": "slot"
+        },
         "racks": "Rastrelliere",
         "categories": {
           "weapon": "Arma",
