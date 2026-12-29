@@ -13,6 +13,7 @@ import { useCompareHardpoints } from "@/frontend/composables/useCompareHardpoint
 import type { FittedSlot } from "@/frontend/composables/useComponentFitting";
 import { useLoadoutFitting } from "@/frontend/composables/useLoadoutFitting";
 import type { CompareShip } from "@/frontend/components/Compare/types";
+import { medicalBedsAfterSwap } from "@/frontend/utils/medicalBeds";
 import { parseCompareShip } from "@/frontend/utils/compareShip";
 import {
   type ComponentController,
@@ -52,8 +53,8 @@ const speedsOf = (
 
 /**
  * The ship as a loadout leaves it, for the figures that are the ship's own: its
- * speeds under another flight blade, and what the fitted modules carry on top
- * of the hull's hold.
+ * speeds under another flight blade, what the fitted modules carry on top of the
+ * hull's hold, and the medical beds they bring or take away.
  */
 export const shipUnderLoadout = (
   model: ModelExtended,
@@ -70,10 +71,29 @@ export const shipUnderLoadout = (
     model.metrics.cargo || 0,
   );
 
+  // A slot the loadout does not name keeps the module it is delivered with.
+  const replaced = modules.filter(
+    (mod) =>
+      mod.stock && loadout.items.some((item) => item.slotPath === mod.slot),
+  );
+
+  const medicalBeds = medicalBedsAfterSwap(
+    model.metrics.medicalBeds,
+    replaced.map((mod) => mod.metrics?.medicalBeds),
+    fitted.map((mod) => mod.metrics?.medicalBeds),
+  );
+
   return {
     ...model,
     speeds: speedsOf(model.speeds, tree),
-    metrics: { ...model.metrics, cargo, maxCargo: cargo },
+    metrics: {
+      ...model.metrics,
+      cargo,
+      maxCargo: cargo,
+      medicalBeds,
+      // The loadout has settled which modules are fitted.
+      moduleMedicalBeds: undefined,
+    },
     cargoHolds: [
       ...(model.cargoHolds ?? []),
       ...fitted.flatMap((mod) => mod.cargoHolds ?? []),

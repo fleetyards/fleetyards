@@ -816,6 +816,7 @@
         "differencesOnly": "Nur Unterschiede",
         "compareToBaseline": "Mit Referenz vergleichen",
         "fastestScraper": "Schnellstes Schabemodul",
+        "medicalBedsViaModule": "Medizinische Betten per Modul",
         "slots": {
           "guns": "Hauptwaffen"
         },

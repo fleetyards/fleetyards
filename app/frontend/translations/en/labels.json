@@ -816,6 +816,7 @@
         "differencesOnly": "Differences only",
         "compareToBaseline": "Compare to baseline",
         "fastestScraper": "Fastest Scraper",
+        "medicalBedsViaModule": "Medical beds via module",
         "slots": {
           "guns": "Main guns"
         },

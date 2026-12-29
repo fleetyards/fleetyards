@@ -816,6 +816,7 @@
         "differencesOnly": "僅顯示差異",
         "compareToBaseline": "與基準比較",
         "fastestScraper": "最快刮除模組",
+        "medicalBedsViaModule": "透過模組提供的醫療床",
         "slots": {
           "guns": "主武器"
         },
