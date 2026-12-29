@@ -449,6 +449,27 @@
             "hint": "加入一起飛行的飛行員，即可看到他們何時在線。"
           }
         }
+      },
+      "squadron42": {
+        "title": "前來報到。",
+        "releaseOnPc": "%{date} 登陸 PC",
+        "launchesOn": "%{date} 發售",
+        "outNow": "現已發售",
+        "outNowOnPc": "現已登陸 PC",
+        "days": {
+          "one": "%{count} 天",
+          "other": "%{count} 天"
+        },
+        "units": {
+          "days": "天",
+          "hours": "時",
+          "minutes": "分",
+          "seconds": "秒"
+        },
+        "timer": "距離 Squadron 42 發售的時間",
+        "wishlist": "加入 Steam 願望清單",
+        "viewOnSteam": "在 Steam 上查看",
+        "trailer": "觀看預告片"
       }
     }
   }

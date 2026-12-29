@@ -449,6 +449,27 @@
             "hint": "Füge Piloten hinzu, mit denen du fliegst, um zu sehen, wann sie online sind."
           }
         }
+      },
+      "squadron42": {
+        "title": "Melde dich zum Dienst.",
+        "releaseOnPc": "%{date} für PC",
+        "launchesOn": "Erscheint am %{date}",
+        "outNow": "Jetzt erhältlich",
+        "outNowOnPc": "Jetzt für PC erhältlich",
+        "days": {
+          "one": "%{count} Tag",
+          "other": "%{count} Tage"
+        },
+        "units": {
+          "days": "Tage",
+          "hours": "Stunden",
+          "minutes": "Minuten",
+          "seconds": "Sekunden"
+        },
+        "timer": "Zeit bis zum Start von Squadron 42",
+        "wishlist": "Auf die Steam-Wunschliste",
+        "viewOnSteam": "Auf Steam ansehen",
+        "trailer": "Trailer ansehen"
       }
     }
   }

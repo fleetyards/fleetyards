@@ -449,6 +449,27 @@
             "hint": "Add pilots you fly with to see when they are online."
           }
         }
+      },
+      "squadron42": {
+        "title": "Report for duty.",
+        "releaseOnPc": "%{date} on PC",
+        "launchesOn": "Launches %{date}",
+        "outNow": "Out now",
+        "outNowOnPc": "Out now on PC",
+        "days": {
+          "one": "%{count} day",
+          "other": "%{count} days"
+        },
+        "units": {
+          "days": "Days",
+          "hours": "Hours",
+          "minutes": "Minutes",
+          "seconds": "Seconds"
+        },
+        "timer": "Time until Squadron 42 launches",
+        "wishlist": "Wishlist on Steam",
+        "viewOnSteam": "View on Steam",
+        "trailer": "Watch the trailer"
       }
     }
   }
