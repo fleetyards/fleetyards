@@ -165,6 +165,19 @@ class Api::RateLimitTest < ActionDispatch::IntegrationTest
     assert_includes 1..1.hour.to_i, Integer(response.headers["Retry-After"])
   end
 
+  test "beacons and the answers to them are throttled whatever the format in the path" do
+    Rack::Attack.throttles["api"].stubs(:limit).returns(100)
+    {"beacon-create" => "/api/v1/beacons", "beacon-response" => "/api/v1/beacons/#{SecureRandom.uuid}/response"}.each do |throttle, path|
+      Rack::Attack.throttles[throttle].stubs(:limit).returns(1)
+
+      post path, as: :json
+      assert_not_equal 429, response.status, throttle
+
+      post "#{path}.json", as: :json
+      assert_response :too_many_requests, throttle
+    end
+  end
+
   test "joining squads is throttled per user, not per OAuth client" do
     Rack::Attack.throttles["squad-join"].stubs(:limit).returns(1)
     Rack::Attack.throttles["api"].stubs(:limit).returns(100)

@@ -113,7 +113,14 @@ end
 
 # Every beacon alerts whole fleets.
 Rack::Attack.throttle("beacon-create", limit: 20, period: 1.hour) do |req|
-  if req.post? && req.path.match?(%r{^(/api)?/v\d+/beacons/?$})
+  if req.post? && req.path.match?(%r{^(/api)?/v\d+/beacons(\.\w+)?/?$})
+    squad_user.call(req) || client_ip.call(req)
+  end
+end
+
+# Every answer, and every change of mind, makes the same fleets' clients look again.
+Rack::Attack.throttle("beacon-response", limit: 60, period: 1.hour) do |req|
+  if (req.post? || req.delete?) && req.path.match?(%r{^(/api)?/v\d+/beacons/[^/]+/response(\.\w+)?/?$})
     squad_user.call(req) || client_ip.call(req)
   end
 end

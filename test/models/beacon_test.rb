@@ -55,7 +55,7 @@ class BeaconTest < ActiveSupport::TestCase
   end
 
   test "a position keeps only its own fields, and is nothing without them" do
-    good = {"system" => "nyx", "body" => "Nyx1", "at" => "2026-12-29T10:00:00Z", "gameTime" => 32_244_422_057_991, "pos" => [1, 2.5, -3]}
+    good = {"system" => "nyx", "body" => "Nyx1", "at" => "2026-12-29T10:00:00.950Z", "gameTime" => 32_244_422_057_991, "pos" => [1, 2.5, -3]}
 
     assert_equal good.merge("pos" => [1.0, 2.5, -3.0]), BeaconPosition.sanitize(good.merge("secret" => 1))
     assert_nil BeaconPosition.sanitize(good.merge("body" => "no spaces"))["body"]

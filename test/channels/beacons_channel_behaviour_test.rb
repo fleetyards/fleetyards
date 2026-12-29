@@ -74,6 +74,21 @@ class BeaconsChannelBehaviourTest < ActionCable::Channel::TestCase
     assert_not_empty capture_broadcasts("beacons:fleet:#{@fleet.id}") { caller.destroy! }
   end
 
+  test "a helper who leaves the fleet is no longer on the way, nor is anybody once the caller leaves" do
+    caller = create(:user)
+    membership = create(:fleet_membership, :accepted, fleet: @fleet, user: caller)
+    beacon = create(:beacon, user: caller, to: [@fleet], helpers_wanted: 2)
+    other = create(:user)
+    create(:fleet_membership, :accepted, fleet: @fleet, user: other)
+    [@user, other].each { |helper| assert_nil beacon.respond(helper) }
+
+    assert_not_empty capture_broadcasts("beacons:user:#{caller.id}") { @user.fleet_memberships.sole.discard }
+    assert_equal [other.id], beacon.reload.helpers.map(&:user_id)
+
+    membership.discard
+    assert_empty beacon.reload.helpers
+  end
+
   test "the caller hears when a helper deletes their account" do
     beacon = create(:beacon, user: @user, to: [@fleet])
     helper = create(:user)

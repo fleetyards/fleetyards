@@ -107,7 +107,7 @@ class Api::V1::BeaconsTest < ActionDispatch::IntegrationTest
   end
 
   PLACE = {id: "Nyx1", displayName: "Nyx I", hierarchy: [{id: "NyxSolarSystem", displayName: "Nyx System"}, {id: "Nyx1", displayName: "Nyx I"}]}.freeze
-  POSITION = {system: "nyx", body: "Nyx1", at: "2026-12-29T10:00:00Z", gameTime: 32_244_422_057_991, pos: [-1.5, 2000.25, 3e9]}.freeze
+  POSITION = {system: "nyx", body: "Nyx1", at: "2026-12-29T10:00:00.950Z", gameTime: 32_244_422_057_991, pos: [-1.5, 2000.25, 3e9]}.freeze
 
   setup do
     ::Squad.reset!

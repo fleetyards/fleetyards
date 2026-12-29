@@ -48,9 +48,13 @@ class Beacon < ApplicationRecord
     end
 
     # After the user has joined or left a squad or fleet: who may see their open
-    # beacon has changed, though the beacon has not.
+    # beacon has changed, though the beacon has not, and so may have which ones
+    # they can still come to.
     def audience_changed(user_id)
-      active.find_by(user_id:)&.announce
+      own = active.find_by(user_id:)
+      own&.announce
+      answered = active.where(id: BeaconResponse.where(user_id:, state: "coming").select(:beacon_id))
+      [own, *answered].compact.each(&:release_helpers)
     end
 
     # The fleets a user can send to, and sees beacons of.
@@ -132,6 +136,12 @@ class Beacon < ApplicationRecord
   # after stepping back a moment earlier.
   def decline(user)
     change_response(user, from: %w[coming withdrawn], to: "declined")
+  end
+
+  # A helper who can no longer see the beacon can't step back from it either, and
+  # would keep somebody else from coming.
+  def release_helpers
+    helpers.map(&:user).reject { |helper| Beacon.for(helper).exists?(id) }.each { |helper| withdraw(helper) }
   end
 
   def announce

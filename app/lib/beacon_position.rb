@@ -15,7 +15,7 @@ module BeaconPosition
     return unless raw.is_a?(Hash) && SYSTEMS.include?(raw["system"])
 
     pos = raw["pos"]
-    at = SquadStatus.time(raw["at"])
+    at = moment(raw["at"])
     return unless at && pos.is_a?(Array) && pos.size == 3 && pos.all? { |value| coordinate?(value) }
 
     {
@@ -25,6 +25,14 @@ module BeaconPosition
       "gameTime" => (raw["gameTime"] if raw["gameTime"].is_a?(Integer) && raw["gameTime"].between?(0, MAX_GAME_TIME)),
       "pos" => pos.map(&:to_f)
     }
+  end
+
+  # To the millisecond: the ground of a planet moves hundreds of metres a second,
+  # and this is the moment the coordinates were true.
+  def moment(value)
+    Time.iso8601(value).utc.iso8601(3) if value.is_a?(String)
+  rescue ArgumentError
+    nil
   end
 
   def coordinate?(value)
