@@ -18,8 +18,8 @@ describe("fabricatorFigure", () => {
         t,
       ),
     ).toEqual({
-      value: "model.fabricatorBonus.armor",
-      unit: "model.fabricatorFaster:30",
+      value: "30%",
+      unit: "model.fabricatorBonus.armor",
       hint: "RediMake: model.fabricatorBonusHint.armor:30",
     });
   });

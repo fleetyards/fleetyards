@@ -35,10 +35,9 @@
       "ejectionSeats": "Ejection seats",
       "fabricator": "Fabricator",
       "fabricatorBonus": {
-        "armor": "Armor",
-        "weapons": "Weapons"
+        "armor": "faster armor crafting",
+        "weapons": "faster weapon crafting"
       },
-      "fabricatorFaster": "%{percent}% faster",
       "fabricatorBonusHint": {
         "armor": "%{percent}% less crafting time for personal armor",
         "weapons": "%{percent}% less crafting time for personal weapons, attachments and ammo"

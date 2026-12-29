@@ -23,8 +23,8 @@ export const fabricatorFigure = (
   const percent = String(Math.round((1 - bonus.timeMultiplier) * 100));
 
   return {
-    value: t(`model.fabricatorBonus.${bonus.category}`),
-    unit: t("model.fabricatorFaster", { percent }),
+    value: `${percent}%`,
+    unit: t(`model.fabricatorBonus.${bonus.category}`),
     hint: `${name}: ${t(`model.fabricatorBonusHint.${bonus.category}`, { percent })}`,
   };
 };

@@ -35,10 +35,9 @@
       "ejectionSeats": "彈射座椅",
       "fabricator": "製造機",
       "fabricatorBonus": {
-        "armor": "護甲",
-        "weapons": "武器"
+        "armor": "護甲製造提速",
+        "weapons": "武器製造提速"
       },
-      "fabricatorFaster": "快 %{percent}%",
       "fabricatorBonusHint": {
         "armor": "個人護甲的製造時間減少 %{percent}%",
         "weapons": "個人武器、配件和彈藥的製造時間減少 %{percent}%"

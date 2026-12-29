@@ -35,10 +35,9 @@
       "ejectionSeats": "Schleudersitze",
       "fabricator": "Fabrikator",
       "fabricatorBonus": {
-        "armor": "Rüstung",
-        "weapons": "Waffen"
+        "armor": "schnellere Rüstungsherstellung",
+        "weapons": "schnellere Waffenherstellung"
       },
-      "fabricatorFaster": "%{percent} % schneller",
       "fabricatorBonusHint": {
         "armor": "%{percent} % weniger Herstellungszeit für persönliche Rüstung",
         "weapons": "%{percent} % weniger Herstellungszeit für persönliche Waffen, Aufsätze und Munition"

@@ -35,10 +35,9 @@
       "ejectionSeats": "Sièges éjectables",
       "fabricator": "Fabricateur",
       "fabricatorBonus": {
-        "armor": "Armures",
-        "weapons": "Armes"
+        "armor": "plus rapide pour les armures",
+        "weapons": "plus rapide pour les armes"
       },
-      "fabricatorFaster": "%{percent} % plus rapide",
       "fabricatorBonusHint": {
         "armor": "%{percent} % de temps de fabrication en moins pour les armures personnelles",
         "weapons": "%{percent} % de temps de fabrication en moins pour les armes personnelles, accessoires et munitions"

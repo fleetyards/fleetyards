@@ -35,10 +35,9 @@
       "ejectionSeats": "Asientos eyectables",
       "fabricator": "Fabricador",
       "fabricatorBonus": {
-        "armor": "Armaduras",
-        "weapons": "Armas"
+        "armor": "más rápido en armaduras",
+        "weapons": "más rápido en armas"
       },
-      "fabricatorFaster": "%{percent} % más rápido",
       "fabricatorBonusHint": {
         "armor": "%{percent} % menos de tiempo de fabricación para armaduras personales",
         "weapons": "%{percent} % menos de tiempo de fabricación para armas personales, accesorios y munición"
