@@ -816,6 +816,7 @@
         "differencesOnly": "仅显示差异",
         "compareToBaseline": "与基准比较",
         "fastestScraper": "最快刮除模块",
+        "medicalBedsViaModule": "通过模块提供的医疗床",
         "slots": {
           "guns": "主炮"
         },

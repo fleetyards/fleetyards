@@ -816,6 +816,7 @@
         "differencesOnly": "Solo le differenze",
         "compareToBaseline": "Confronta con il riferimento",
         "fastestScraper": "Raschiatore più veloce",
+        "medicalBedsViaModule": "Letti medici tramite modulo",
         "slots": {
           "guns": "Armi principali"
         },

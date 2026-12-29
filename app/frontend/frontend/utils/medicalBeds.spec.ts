@@ -1,4 +1,4 @@
-import { medicalBedsFigure } from "./medicalBeds";
+import { medicalBedsAfterSwap, medicalBedsFigure } from "./medicalBeds";
 
 const NAMES: Record<number, string> = {
   1: "Hospital",
@@ -70,5 +70,24 @@ describe("medicalBedsFigure", () => {
 
   it("is nothing for a ship without any", () => {
     expect(medicalBedsFigure({}, t)).toBeUndefined();
+  });
+});
+
+describe("medicalBedsAfterSwap", () => {
+  const beds = (counts: Record<number, number>) => ({
+    tiers: tiers(counts),
+    respawnBeds: Object.values(counts).reduce((sum, count) => sum + count, 0),
+  });
+
+  it("takes the replaced module's beds off before adding the fitted one's", () => {
+    expect(
+      medicalBedsAfterSwap(beds({ 3: 6 }), [beds({ 3: 3 })], [beds({ 1: 1 })]),
+    ).toEqual(beds({ 1: 1, 3: 3 }));
+  });
+
+  it("is nothing once the last bed is taken out", () => {
+    expect(
+      medicalBedsAfterSwap(beds({ 3: 3 }), [beds({ 3: 3 })], [undefined]),
+    ).toBeUndefined();
   });
 });

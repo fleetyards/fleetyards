@@ -3,6 +3,7 @@
     "addon": {
       "fitted": "Installato",
       "cargo": "%{cargo} SCU",
+      "medicalBeds": "Letti medici: %{beds}",
       "contentsUnknown": "Nessun equipaggiamento proprio",
       "copies": "%{count} installati",
       "actions": {

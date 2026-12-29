@@ -1,4 +1,5 @@
 import { useI18n } from "@/shared/composables/useI18n";
+import { medicalBedTierList } from "@/frontend/utils/medicalBeds";
 import { HardpointCategoryEnum, type Hardpoint } from "@/services/fyApi";
 import type { ModelModule } from "@/services/fyApi";
 
@@ -10,8 +11,9 @@ export const UNINFORMATIVE: HardpointCategoryEnum[] = [
 ];
 
 /**
- * What a module brings, summarised from its own hardpoints: a torpedo bay and a
- * cargo bay fill the same slot and only their fittings tell them apart.
+ * What a module brings, summarised from its own hardpoints and medical beds: a
+ * torpedo bay and a cargo bay fill the same slot and only their fittings tell
+ * them apart.
  *
  * Undefined rather than a "nothing to show" string, because the two pickers
  * that read this fall back differently — the slot picker says so outright,
@@ -22,6 +24,14 @@ export const UNINFORMATIVE: HardpointCategoryEnum[] = [
  */
 export const useModuleContents = () => {
   const { t } = useI18n();
+
+  const medicalBeds = (mod: ModelModule): string | undefined => {
+    const tiers = mod.metrics?.medicalBeds?.tiers;
+
+    return tiers?.length
+      ? t("addon.medicalBeds", { beds: medicalBedTierList(tiers) })
+      : undefined;
+  };
 
   const contents = (mod: ModelModule): string | undefined => {
     const counts = new Map<string, number>();
@@ -36,19 +46,17 @@ export const useModuleContents = () => {
       counts.set(category, (counts.get(category) || 0) + 1);
     });
 
-    if (!counts.size) {
-      return undefined;
-    }
-
     // The count is dropped at one, because every category label is plural.
-    return [...counts.entries()]
-      .map(([category, count]) => {
-        const label = t(`labels.hardpoint.categories.${category}`);
+    const fittings = [...counts.entries()].map(([category, count]) => {
+      const label = t(`labels.hardpoint.categories.${category}`);
 
-        return count > 1 ? `${count} × ${label}` : label;
-      })
-      .join(" · ");
+      return count > 1 ? `${count} × ${label}` : label;
+    });
+
+    return (
+      [medicalBeds(mod), ...fittings].filter(Boolean).join(" · ") || undefined
+    );
   };
 
-  return { contents };
+  return { contents, medicalBeds };
 };

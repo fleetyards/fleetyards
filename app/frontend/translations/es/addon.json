@@ -3,6 +3,7 @@
     "addon": {
       "fitted": "Instalado",
       "cargo": "%{cargo} SCU",
+      "medicalBeds": "Camas médicas: %{beds}",
       "contentsUnknown": "Sin equipamiento propio",
       "copies": "%{count} instalados",
       "actions": {

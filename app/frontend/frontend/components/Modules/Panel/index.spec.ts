@@ -60,4 +60,25 @@ describe("ModulePanel", () => {
 
     expect(image).toBe("https://example.com/angled.webp");
   });
+
+  it("shows the medical beds of a module that has any", async () => {
+    const bedsOf = async (module: ModelModule) =>
+      (await mountWithDefaults(Component, { props: { module } })).find(
+        "[data-test='module-medical-beds']",
+      );
+
+    const medical = await bedsOf(
+      buildModule({
+        metrics: {
+          medicalBeds: {
+            tiers: [{ tier: 2, name: "Clinic", beds: 2 }],
+            respawnBeds: 2,
+          },
+        },
+      }),
+    );
+
+    expect(medical.text()).toContain("2\u00a0×\u00a0T2");
+    expect((await bedsOf(buildModule())).exists()).toBe(false);
+  });
 });

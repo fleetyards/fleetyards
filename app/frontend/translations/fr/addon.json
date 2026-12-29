@@ -3,6 +3,7 @@
     "addon": {
       "fitted": "Installé",
       "cargo": "%{cargo} SCU",
+      "medicalBeds": "Lits médicaux : %{beds}",
       "contentsUnknown": "Aucun équipement propre",
       "copies": "%{count} installé(s)",
       "actions": {

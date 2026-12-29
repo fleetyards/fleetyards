@@ -816,6 +816,7 @@
         "differencesOnly": "Solo diferencias",
         "compareToBaseline": "Comparar con la referencia",
         "fastestScraper": "Raspador más rápido",
+        "medicalBedsViaModule": "Camas médicas mediante módulo",
         "slots": {
           "guns": "Cañones principales"
         },

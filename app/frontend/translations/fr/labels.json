@@ -816,6 +816,7 @@
         "differencesOnly": "Différences uniquement",
         "compareToBaseline": "Comparer à la référence",
         "fastestScraper": "Grattoir le plus rapide",
+        "medicalBedsViaModule": "Lits médicaux via module",
         "slots": {
           "guns": "Canons principaux"
         },

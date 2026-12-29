@@ -77,4 +77,58 @@ describe("shipUnderLoadout", () => {
 
     expect(fitted.speeds).toEqual(ship.speeds);
   });
+
+  describe("medical beds", () => {
+    const beds = (tier: number, name: string, count: number) => ({
+      medicalBeds: {
+        tiers: [{ tier, name, beds: count }],
+        respawnBeds: count,
+      },
+    });
+
+    // Delivered with a tier 3 module on either side.
+    const apollo = {
+      ...ship,
+      metrics: {
+        ...beds(3, "Ambulance", 6),
+        moduleMedicalBeds: [{ tier: 1, name: "Hospital", beds: 2 }],
+      },
+    } as unknown as ModelExtended;
+
+    const rooms = [0, 1].flatMap((index) => [
+      {
+        id: `stock-${index}`,
+        slot: `slot_${index}`,
+        stock: true,
+        metrics: beds(3, "Ambulance", 3),
+      },
+      {
+        id: `hospital-${index}`,
+        slot: `slot_${index}`,
+        stock: false,
+        metrics: beds(1, "Hospital", 1),
+      },
+    ]) as unknown as ModelModule[];
+
+    const under = (ids: string[]) =>
+      shipUnderLoadout(apollo, loadout(ids), [], rooms).metrics;
+
+    it("swaps the beds of the module it replaces", () => {
+      expect(under(["hospital-0", "stock-1"]).medicalBeds).toEqual({
+        tiers: [
+          { tier: 1, name: "Hospital", beds: 1 },
+          { tier: 3, name: "Ambulance", beds: 3 },
+        ],
+        respawnBeds: 4,
+      });
+    });
+
+    it("keeps the beds of a slot the loadout does not name", () => {
+      expect(under([]).medicalBeds).toEqual(apollo.metrics.medicalBeds);
+    });
+
+    it("no longer offers what other modules could bring", () => {
+      expect(under(["hospital-0"]).moduleMedicalBeds).toBeUndefined();
+    });
+  });
 });

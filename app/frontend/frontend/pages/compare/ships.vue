@@ -12,6 +12,7 @@ import Alert from "@/shared/components/base/Alert/index.vue";
 import { AlertVariantsEnum } from "@/shared/components/base/Alert/types";
 import CompareActions from "@/frontend/components/Compare/Models/Actions/index.vue";
 import { useModelSections } from "@/frontend/components/Compare/sections/model";
+import { useMedicalSection } from "@/frontend/components/Compare/sections/medical";
 import { useLoadoutSections } from "@/frontend/components/Compare/sections/loadout";
 import type {
   CompareColumn,
@@ -64,6 +65,8 @@ const { views, base, crew, flight, cargo, fuel } = useModelSections(
 const { combat, defense, hull, salvage, mining, systems, utility } =
   useLoadoutSections(() => ships.value, hardpointsFor);
 
+const { medical } = useMedicalSection(ships);
+
 // Combat-forward, then what keeps you alive, then what you carry — the ship page's
 // emphasis. Sections that no compared ship has data for drop out on their own.
 const sections = computed<CompareSection[]>(() =>
@@ -77,6 +80,7 @@ const sections = computed<CompareSection[]>(() =>
     hull.value,
     salvage.value,
     mining.value,
+    medical.value,
     cargo.value,
     fuel.value,
     systems.value,
