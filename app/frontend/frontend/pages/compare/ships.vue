@@ -57,10 +57,8 @@ const {
   loading: hardpointsLoading,
 } = useCompareShips(items, models);
 
-const { views, base, crew, flight, cargo, fuel } = useModelSections(
-  () => ships.value,
-  hardpointsFor,
-);
+const { views, base, crew, flight, cargo, weaponRacks, fuel } =
+  useModelSections(() => ships.value, hardpointsFor);
 
 const { combat, defense, hull, salvage, mining, systems, utility } =
   useLoadoutSections(() => ships.value, hardpointsFor);
@@ -82,6 +80,7 @@ const sections = computed<CompareSection[]>(() =>
     mining.value,
     medical.value,
     cargo.value,
+    weaponRacks.value,
     fuel.value,
     systems.value,
     utility.value,

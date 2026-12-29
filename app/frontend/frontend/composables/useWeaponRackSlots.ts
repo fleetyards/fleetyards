@@ -72,6 +72,9 @@ const categoriesOf = (slot: WeaponRackSlot): RackSlotCategory[] => {
 const restrictionOf = (slot: WeaponRackSlot): RestrictingTag | undefined =>
   RESTRICTING_TAGS.find((tag) => slot.requiredTags?.includes(tag));
 
+export const rackSlotCount = (racks: WeaponRack[]): number =>
+  racks.reduce((sum, rack) => sum + rack.count * rack.slots.length, 0);
+
 /**
  * Every slot across a ship's racks, grouped by what it takes and how large:
  * a 19-slot armoury and a single gadget hook read alike as a rack count, but
