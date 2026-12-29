@@ -62,4 +62,23 @@ class BeaconsChannelBehaviourTest < ActionCable::Channel::TestCase
 
     assert_equal({"type" => "changed", "id" => beacon.id}, JSON.parse(broadcasts("beacons:fleet:#{@fleet.id}").last))
   end
+
+  test "whoever saw a beacon hears when its caller leaves the fleet or squad, or deletes the account" do
+    caller = create(:user)
+    membership = create(:fleet_membership, :accepted, fleet: @fleet, user: caller)
+    squad = Squad.create!(caller)
+    create(:beacon, user: caller, to: [@fleet], squad_code: squad.code)
+
+    assert_broadcasts("beacons:squad:#{squad.code}", 1) { Squad.leave(caller) }
+    assert_broadcasts("beacons:fleet:#{@fleet.id}", 1) { membership.discard }
+    assert_not_empty capture_broadcasts("beacons:fleet:#{@fleet.id}") { caller.destroy! }
+  end
+
+  test "the caller hears when a helper deletes their account" do
+    beacon = create(:beacon, user: @user, to: [@fleet])
+    helper = create(:user)
+    beacon.respond(helper)
+
+    assert_broadcasts("beacons:user:#{@user.id}", 1) { helper.destroy! }
+  end
 end

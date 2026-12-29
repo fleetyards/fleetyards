@@ -34,6 +34,8 @@ class Beacon < ApplicationRecord
 
   before_validation(on: :create) { self.expires_at ||= TTL.from_now }
 
+  # Before the fleets go with the beacon: they still have to be told.
+  before_destroy -> { @told_fleet_ids = beacon_fleets.pluck(:fleet_id) }, prepend: true
   after_commit :announce
 
   scope :active, -> { where(closed_at: nil).where("beacons.expires_at > ?", Time.current) }
@@ -43,6 +45,17 @@ class Beacon < ApplicationRecord
     # next one: only one per user can be open.
     def close_expired(user)
       where(user:, closed_at: nil, expires_at: ..Time.current).update_all("closed_at = expires_at")
+    end
+
+    # After the user has joined or left a squad or fleet: who may see their open
+    # beacon has changed, though the beacon has not.
+    def audience_changed(user_id)
+      active.find_by(user_id:)&.announce
+    end
+
+    # The fleets a user can send to, and sees beacons of.
+    def fleets_of(user)
+      Fleet.kept.where(id: user.fleet_memberships.kept.accepted.select(:fleet_id))
     end
 
     # Open beacons of other players this one may see, newest first. Both ends
@@ -62,7 +75,7 @@ class Beacon < ApplicationRecord
       shared = BeaconFleet
         .joins("INNER JOIN beacons callers_beacon ON callers_beacon.id = beacon_fleets.beacon_id")
         .joins("INNER JOIN fleet_memberships callers ON callers.fleet_id = beacon_fleets.fleet_id AND callers.user_id = callers_beacon.user_id")
-        .where(fleet_id: user.fleet_memberships.kept.accepted.select(:fleet_id))
+        .where(fleet_id: fleets_of(user).select(:id))
         .where("callers.aasm_state = 'accepted' AND callers.discarded_at IS NULL")
 
       where(id: shared.select(:beacon_id))
@@ -105,26 +118,36 @@ class Beacon < ApplicationRecord
       next :full if full?
 
       responses.find_or_initialize_by(user:).update!(state: "coming")
+      responses.reset
       touch
       nil
     end
   end
 
   def withdraw(user)
-    change_response(user, "withdrawn")
+    change_response(user, from: "coming", to: "withdrawn")
   end
 
-  # The caller sends a helper away, who cannot answer this beacon again.
+  # The caller sends a helper away, who cannot answer this beacon again, not even
+  # after stepping back a moment earlier.
   def decline(user)
-    change_response(user, "declined")
+    change_response(user, from: %w[coming withdrawn], to: "declined")
   end
 
-  private def change_response(user, state)
+  def announce
+    BeaconsChannel.announce(self)
+  end
+
+  def told_fleet_ids
+    @told_fleet_ids || beacon_fleets.map(&:fleet_id)
+  end
+
+  private def change_response(user, from:, to:)
     with_lock do
-      response = responses.find_by(user:, state: "coming")
+      response = responses.find_by(user:, state: from)
       next false if response.nil?
 
-      response.update!(state:)
+      response.update!(state: to)
       touch
     end
   end
@@ -132,9 +155,5 @@ class Beacon < ApplicationRecord
   private def somebody_to_ask
     errors.add(:base, :nobody_to_ask) if squad_code.blank? && beacon_fleets.empty?
     errors.add(:base, :too_many_fleets, count: MAX_FLEETS) if beacon_fleets.size > MAX_FLEETS
-  end
-
-  private def announce
-    BeaconsChannel.announce(self)
   end
 end

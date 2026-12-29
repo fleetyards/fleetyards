@@ -23,8 +23,9 @@ class SquadStatusChannelBehaviourTest < ActionCable::Channel::TestCase
     create(:oauth_access_token, resource_owner_id: @user.id, scopes:, **attributes)
   end
 
-  def connect_with(oauth_token: nil, user: @user)
+  def connect_with(oauth_token: nil, user: @user, present: true)
     stub_connection(current_user: user, oauth_token:)
+    connection.define_singleton_method(:counts_as_present?) { present }
     connection.define_singleton_method(:presence_token) { "overlay-1" }
   end
 
@@ -278,6 +279,15 @@ class SquadStatusChannelBehaviourTest < ActionCable::Channel::TestCase
     subscription.send(:check_access)
 
     assert_empty closed
+  end
+
+  test "a token connection that only listens is not made present" do
+    connect_with(oauth_token: token, present: false)
+    subscribe(code: @squad.code)
+
+    subscription.send(:heartbeat)
+
+    assert_not UserPresence.online?(@user.id)
   end
 
   test "a token connection keeps its presence alive" do

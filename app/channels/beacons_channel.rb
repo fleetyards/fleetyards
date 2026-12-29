@@ -14,7 +14,7 @@ class BeaconsChannel < ApplicationCable::Channel
 
   class << self
     def announce(beacon)
-      streams = beacon.beacon_fleets.map { |entry| fleet_stream(entry.fleet_id) }
+      streams = beacon.told_fleet_ids.map { |id| fleet_stream(id) }
       streams << squad_stream(beacon.squad_code) if beacon.squad_code
       streams << user_stream(beacon.user_id)
       streams.each { |stream| ActionCable.server.broadcast(stream, {type: "changed", id: beacon.id}) }
@@ -22,7 +22,7 @@ class BeaconsChannel < ApplicationCable::Channel
 
     def streams_for(user)
       code = Squad.current_code(user.id)
-      fleet_ids = user.fleet_memberships.kept.accepted.pluck(:fleet_id)
+      fleet_ids = Beacon.fleets_of(user).ids
 
       [user_stream(user.id), (squad_stream(code) if code), *fleet_ids.map { |id| fleet_stream(id) }].compact
     end

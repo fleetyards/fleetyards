@@ -79,7 +79,7 @@ module ApplicationCable
 
     # A client that only listens, as the overlay does for beacons, says so: being
     # reachable is not something its user agreed to show.
-    private def counts_as_present?
+    def counts_as_present?
       return false if current_user.blank?
       return true if oauth_token.nil?
 

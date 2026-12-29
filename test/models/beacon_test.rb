@@ -23,6 +23,17 @@ class BeaconTest < ActiveSupport::TestCase
     assert_empty BeaconFleet.all
   end
 
+  test "sends away a helper who has just stepped back" do
+    beacon = create(:beacon, to: [@fleet])
+    helper = create(:user)
+    beacon.respond(helper)
+    beacon.withdraw(helper)
+
+    assert beacon.decline(helper)
+    assert_equal :declined, beacon.respond(helper)
+    assert_not beacon.decline(create(:user))
+  end
+
   test "does not take helpers once it is over" do
     beacon = create(:beacon, to: [@fleet])
     assert beacon.close("cancelled")

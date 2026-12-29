@@ -247,6 +247,20 @@ class Api::V1::BeaconsTest < ActionDispatch::IntegrationTest
 
     post "/api/v1/beacons/#{beacon.id}/response", headers: headers
     assert_response :ok
+    again = response.parsed_body
+    assert again["helping"]
+    assert_equal [POSITION[:pos], [@user.id]], [again.dig("position", "pos"), again["helpers"].pluck("id")]
+  end
+
+  test "GET leaves out a deleted fleet and what was sent to it" do
+    create(:beacon, user: @caller, to: [@fleet])
+    @fleet.update_columns(discarded_at: Time.current)
+
+    assert_empty board["beacons"]
+    assert_empty board["fleets"]
+
+    post "/api/v1/beacons", headers: headers, as: :json, params: {kind: "medical", fleetIds: [@fleet.id]}
+    assert_response :bad_request
   end
 
   test "a full beacon takes nobody else" do

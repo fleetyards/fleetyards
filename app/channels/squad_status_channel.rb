@@ -79,7 +79,7 @@ class SquadStatusChannel < ApplicationCable::Channel
   # A token connection never subscribes to UserPresenceChannel, which is what
   # keeps a browser's presence alive.
   private def heartbeat
-    return if oauth_token.nil?
+    return if oauth_token.nil? || !connection.counts_as_present?
 
     UserPresence.heartbeat(current_user.id, connection.presence_token)
   end

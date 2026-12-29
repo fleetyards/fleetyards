@@ -84,7 +84,7 @@ module Api
       end
 
       private def own_fleets
-        Fleet.where(id: current_resource_owner.fleet_memberships.kept.accepted.select(:fleet_id))
+        Beacon.fleets_of(current_resource_owner)
       end
 
       private def saved?

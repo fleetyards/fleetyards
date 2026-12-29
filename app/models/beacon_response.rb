@@ -9,5 +9,8 @@ class BeaconResponse < ApplicationRecord
 
   validates :state, inclusion: {in: STATES}
 
+  # Its helper's account is gone; the caller must not go on waiting for them.
+  after_destroy_commit -> { beacon&.announce }
+
   STATES.each { |name| define_method(:"#{name}?") { state == name } }
 end
