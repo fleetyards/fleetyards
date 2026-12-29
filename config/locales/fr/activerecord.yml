@@ -333,6 +333,11 @@ fr:
           attributes:
             base:
               layout_limit_reached: "peut contenir au plus %{count} dispositions"
+        beacon:
+          attributes:
+            base:
+              nobody_to_ask: "nécessite une escouade dont tu fais partie, un ami ou au moins une de tes flottes"
+              too_many_fleets: "peut être envoyé à %{count} flottes au plus"
         enemy:
           attributes:
             base:

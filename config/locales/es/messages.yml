@@ -35,6 +35,10 @@ es:
     fleet_subscriptions:
       already_open: "Esta flota ya tiene una suscripción abierta."
     subscription_required: "Esta flota no tiene una suscripción para esta función."
+    beacons:
+      closed: "Esta llamada de ayuda ha terminado."
+      declined: "Quien pidió ayuda ha rechazado la tuya."
+      full: "Ya hay suficiente gente en camino."
     supporter_required: "Los demás estilos de placa son una ventaja para quienes apoyan el proyecto."
     record_not_found:
       raffle: "No se encontró el sorteo"

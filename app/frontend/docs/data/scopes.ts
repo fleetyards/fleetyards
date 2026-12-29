@@ -84,6 +84,12 @@ export const OAUTH_SCOPES: OauthScope[] = [
       "Read, add, annotate and remove the players on the user's private list.",
   },
   {
+    name: "game:beacons",
+    label: "Send beacons to your squad, fleets and friends, and answer theirs",
+    description:
+      "Call for help with the player's place in game and an optional reward, and see and answer the beacons of their squad, fleets and friends.",
+  },
+  {
     name: "openid",
     label: "Authenticate your account",
     description: "Sign in with FleetYards.net: an ID token and /userinfo.",

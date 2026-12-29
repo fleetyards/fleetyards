@@ -16,3 +16,4 @@ it:
       game:contract: Leggere il contratto seguito dal gioco
       game:live: Condividere il tuo stato di gioco in tempo reale con le squadre a cui ti unisci
       game:enemies: "Leggere e modificare la tua lista dei nemici (kill on sight)"
+      game:beacons: "Inviare richieste di aiuto alla tua squadra, alle tue flotte e ai tuoi amici, e rispondere alle loro"

@@ -118,6 +118,16 @@ class ApplicationCable::ConnectionTest < ActionCable::Connection::TestCase
     assert UserPresence.online?(@user.id)
   end
 
+  test "a token connection that only listens does not count as present" do
+    connect headers: bearer(token_for(@user)).merge("X-Fleetyards-Presence" => "off")
+
+    assert_not UserPresence.online?(@user.id)
+
+    disconnect
+
+    assert_equal 0, Presence::OfflineCheckJob.jobs.size
+  end
+
   test "an expired token is refused" do
     token = token_for(@user, created_at: 3.hours.ago, expires_in: 2.hours)
 

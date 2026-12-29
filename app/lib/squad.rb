@@ -241,7 +241,10 @@ class Squad
     touch(user.id)
     event_key = event&.dig("key")
     redis.del(self.class.left_event_key(event_key, user.id)) if event_key
-    broadcast(type: "joined", user: self.class.user_payload(user)) if added == 1
+    return true unless added == 1
+
+    broadcast(type: "joined", user: self.class.user_payload(user))
+    Beacon.audience_changed(user.id)
     true
   end
 
@@ -253,7 +256,10 @@ class Squad
     redis.del(status_key(user.id))
     redis.del(self.class.user_key(user.id)) if self.class.current_code(user.id) == code
     redis.set(self.class.left_event_key(event_key, user.id), 1, ex: EVENT_TTL) if event_key && removed == 1
-    broadcast(type: "left", user: self.class.user_payload(user)) if removed == 1
+    return unless removed == 1
+
+    broadcast(type: "left", user: self.class.user_payload(user))
+    Beacon.audience_changed(user.id)
   end
 
   def publish_status(user_id, user_payload, status)

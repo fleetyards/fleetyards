@@ -192,6 +192,9 @@ it:
     fleetchart_layouts:
       create: "Impossibile salvare la disposizione"
       update: "Impossibile aggiornare la disposizione"
+    beacons:
+      close: "Impossibile terminare la richiesta di aiuto"
+      create: "Impossibile inviare la richiesta di aiuto"
     enemies:
       update: "Impossibile salvare il giocatore"
     saved_filters:

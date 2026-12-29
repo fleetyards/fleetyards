@@ -196,6 +196,9 @@ es:
     fleetchart_layouts:
       create: "No se pudo guardar la disposición"
       update: "No se pudo actualizar la disposición"
+    beacons:
+      close: "No se pudo terminar la llamada de ayuda"
+      create: "No se pudo enviar la llamada de ayuda"
     enemies:
       update: "No se pudo guardar el jugador"
     saved_filters:

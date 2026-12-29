@@ -177,6 +177,8 @@ class FleetMembership < ApplicationRecord
   after_update_commit :schedule_update_fleet_vehicles
   after_commit :broadcast_update, unless: :quiet
   after_commit :sync_discord_roles, on: %i[create update], if: :discord_roles_affected?
+  after_commit -> { Beacon.audience_changed(user_id) },
+    if: -> { destroyed? || saved_change_to_aasm_state? || saved_change_to_discarded_at? }
   after_commit :refresh_discord_join_request, if: :join_request_closed?
   before_destroy :check_if_can_be_destroyed
   before_discard :check_if_can_be_destroyed

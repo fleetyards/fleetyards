@@ -236,6 +236,9 @@ en:
     fleetchart_layouts:
       create: "Could not save the layout"
       update: "Could not update the layout"
+    beacons:
+      close: "Could not end the beacon"
+      create: "Could not send the beacon"
     enemies:
       update: "Could not save the player"
     saved_filters:

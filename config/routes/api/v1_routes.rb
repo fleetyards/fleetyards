@@ -68,6 +68,7 @@ v1_api_routes = lambda do
   draw "api/tours_routes"
   draw "api/squads_routes"
   draw "api/enemies_routes"
+  draw "api/beacons_routes"
   draw "api/payouts_routes"
   draw "api/blueprints_routes"
   draw "api/components_routes"

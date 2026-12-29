@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_29_093000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "hstore"
   enable_extension "pg_catalog.plpgsql"
@@ -200,6 +200,47 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_093000) do
     t.index ["publish_at"], name: "index_announcements_on_publish_at", where: "((status)::text = 'scheduled'::text)"
     t.index ["published_at"], name: "index_announcements_on_published_at", order: :desc
     t.index ["status"], name: "index_announcements_on_status"
+  end
+
+  create_table "beacon_fleets", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "beacon_id", null: false
+    t.uuid "fleet_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["beacon_id", "fleet_id"], name: "index_beacon_fleets_on_beacon_id_and_fleet_id", unique: true
+    t.index ["fleet_id"], name: "index_beacon_fleets_on_fleet_id"
+  end
+
+  create_table "beacon_responses", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "beacon_id", null: false
+    t.uuid "user_id", null: false
+    t.string "state", default: "coming", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["beacon_id", "user_id"], name: "index_beacon_responses_on_beacon_id_and_user_id", unique: true
+    t.index ["user_id"], name: "index_beacon_responses_on_user_id"
+  end
+
+  create_table "beacons", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "kind", null: false
+    t.string "note", default: "", null: false
+    t.bigint "reward"
+    t.integer "helpers_wanted", default: 1, null: false
+    t.string "squad_code"
+    t.boolean "friends", default: false, null: false
+    t.jsonb "place"
+    t.jsonb "position"
+    t.string "shard"
+    t.datetime "expires_at", null: false
+    t.datetime "closed_at"
+    t.string "outcome"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["expires_at"], name: "index_beacons_on_expires_at"
+    t.index ["squad_code"], name: "index_beacons_on_squad_code", where: "(closed_at IS NULL)"
+    t.index ["user_id"], name: "index_beacons_on_user_id"
+    t.index ["user_id"], name: "index_beacons_on_user_id_while_open", unique: true, where: "(closed_at IS NULL)"
   end
 
   create_table "blueprint_builds", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -3901,6 +3942,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_093000) do
   add_foreign_key "admin_notifications", "admin_users", on_delete: :cascade
   add_foreign_key "announcement_deliveries", "announcements", on_delete: :cascade
   add_foreign_key "announcements", "admin_users"
+  add_foreign_key "beacon_fleets", "beacons", on_delete: :cascade
+  add_foreign_key "beacon_fleets", "fleets", on_delete: :cascade
+  add_foreign_key "beacon_responses", "beacons", on_delete: :cascade
+  add_foreign_key "beacon_responses", "users"
+  add_foreign_key "beacons", "users"
   add_foreign_key "blueprint_builds", "blueprints", on_delete: :cascade
   add_foreign_key "blueprint_cost_modifiers", "blueprint_cost_slots", on_delete: :cascade
   add_foreign_key "blueprint_cost_options", "blueprint_cost_slots", on_delete: :cascade

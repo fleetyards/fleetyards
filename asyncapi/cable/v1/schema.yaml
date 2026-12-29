@@ -17,6 +17,15 @@ channels:
     messages:
       AppVersionMessage:
         "$ref": "#/components/messages/AppVersionMessage"
+  Beacons:
+    address: beacons:user:{userId}
+    x-actioncable-channel: BeaconsChannel
+    parameters:
+      userId:
+        description: The connected user; clients pass nothing
+    messages:
+      BeaconsChangedMessage:
+        "$ref": "#/components/messages/BeaconsChangedMessage"
   Feedback:
     address: feedback:{user_gid}
     x-actioncable-channel: FeedbackChannel
@@ -223,6 +232,13 @@ operations:
     messages:
     - "$ref": "#/channels/AppVersion/messages/AppVersionMessage"
     summary: A new application version was deployed
+  receiveBeaconsChanged:
+    action: receive
+    channel:
+      "$ref": "#/channels/Beacons"
+    messages:
+    - "$ref": "#/channels/Beacons/messages/BeaconsChangedMessage"
+    summary: A beacon the user may see came, changed or went
   receiveFeedbackUpdate:
     action: receive
     channel:
@@ -414,6 +430,23 @@ components:
       required:
       - version
       - codename
+    BeaconsChangedMessage:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+          - changed
+        id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: Null when the user's squad or fleets changed
+      additionalProperties: false
+      required:
+      - type
+      - id
     BoughtViaEnum:
       type: string
       enum:
@@ -6548,6 +6581,9 @@ components:
     AppVersionMessage:
       payload:
         "$ref": "#/components/schemas/AppVersionMessage"
+    BeaconsChangedMessage:
+      payload:
+        "$ref": "#/components/schemas/BeaconsChangedMessage"
     Feedback:
       payload:
         "$ref": "#/components/schemas/Feedback"

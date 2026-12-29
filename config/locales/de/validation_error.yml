@@ -200,6 +200,9 @@ de:
     fleetchart_layouts:
       create: "Das Layout konnte nicht gespeichert werden"
       update: "Das Layout konnte nicht aktualisiert werden"
+    beacons:
+      close: "Der Hilferuf konnte nicht beendet werden"
+      create: "Der Hilferuf konnte nicht gesendet werden"
     enemies:
       update: "Der Spieler konnte nicht gespeichert werden"
     saved_filters:
