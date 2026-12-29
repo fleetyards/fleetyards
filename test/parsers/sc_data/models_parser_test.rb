@@ -403,6 +403,108 @@ module ScData
         assert_nil ship["hull_health"]
       end
 
+      test "adds up the mass of every part" do
+        write_variant_definition
+
+        assert_in_delta 1_500.5, parsed_ship["mass"]
+      end
+
+      test "carries no mass for a definition whose parts state none" do
+        assert_nil parsed_ship["mass"]
+      end
+
+      test "sets a variant's own values on the parts its modification names" do
+        write_ship(params: %(modification="Heavy"))
+        write_variant_definition
+
+        ship = parsed_ship
+
+        assert_in_delta 2_700.0, ship["hull_health"]
+        assert_in_delta 1_700.5, ship["mass"]
+      end
+
+      test "carries the port size a variant sets, whatever case it spells it in" do
+        write_ship(params: %(modification="Heavy"), entries: '<SItemPortLoadoutEntryParams itemPortName="hardpoint_gun" entityClassName="TEST_Gun" />')
+        write_variant_definition
+
+        port = ports.fetch("hardpoint_gun")
+
+        assert_equal ["3", "3"], port.values_at("min_size", "max_size")
+      end
+
+      test "reads a variant's parts from its patch file, with the modification's values on top" do
+        write_ship(params: %(modification="Racer"))
+        write_variant_definition
+        write_patch(<<~XML)
+          <Parts id="xmlParts">
+            <Part name="TEST_Racer" class="Animated" mass="900" id="modName">
+              <Parts>
+                <Part name="nose" class="AnimatedJoint" damageMax="100" id="modNose" />
+              </Parts>
+            </Part>
+          </Parts>
+        XML
+
+        ship = parsed_ship
+
+        assert_equal ["TEST_Racer", "nose"], ship["hull_parts"].pluck("name")
+        assert_in_delta 100.0, ship["hull_health"]
+        assert_in_delta 800.0, ship["mass"]
+      end
+
+      test "reads a variant as its base ship where the export does not ship its patch file" do
+        write_ship(params: %(modification="Racer"))
+        write_variant_definition
+
+        ship = parsed_ship
+
+        assert_in_delta 1_200.0, ship["hull_health"]
+        assert_in_delta 1_300.5, ship["mass"]
+      end
+
+      private def write_variant_definition
+        write_definition_file(DEFINITION_PATH, <<~XML)
+          <Vehicle id="modVehicle">
+            <Parts id="xmlParts">
+              <Part name="TEST_Bomber" class="Animated" mass="1000" id="modName">
+                <Parts>
+                  <Part name="nose" class="AnimatedJoint" damageMax="1000" id="modNose" />
+                  <Part name="wing" class="AnimatedJoint" damageMax="200" mass="500.5" />
+                  <Part name="hardpoint_gun" class="ItemPort">
+                    <ItemPort minSize="1" maxSize="1" id="modGun" />
+                  </Part>
+                </Parts>
+              </Part>
+            </Parts>
+            <Modifications>
+              <Modification name="Heavy" patchFile="">
+                <Elems>
+                  <Elem idRef="modName" name="mass" value="1200" />
+                  <Elem idRef="modNose" name="damageMax" value="2500" />
+                  <Elem idRef="modGun" name="minsize" value="3" />
+                  <Elem idRef="modGun" name="maxsize" value="3" />
+                  <Elem idRef="modGone" name="damageMax" value="9999" />
+                </Elems>
+              </Modification>
+              <Modification name="Racer" patchFile="Modifications/TEST_Racer">
+                <Elems>
+                  <Elem idRef="modName" name="mass" value="800" />
+                </Elems>
+              </Modification>
+            </Modifications>
+          </Vehicle>
+        XML
+      end
+
+      private def write_patch(parts)
+        write_definition_file("#{File.dirname(DEFINITION_PATH)}/Modifications/TEST_Racer.xml", "<Modifications>#{parts}</Modifications>")
+      end
+
+      private def write_definition_file(path, xml)
+        FileUtils.mkdir_p("#{@raw_path}/Data/#{File.dirname(path)}")
+        File.write("#{@raw_path}/Data/#{path}", xml)
+      end
+
       # A snub craft docks through the same vehicle attach port; only the
       # command module's port is tagged as one.
       test "carries the command module a ship docks" do

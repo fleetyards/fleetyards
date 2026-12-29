@@ -674,6 +674,44 @@ module ScData
         assert_nil record["radiation_protection"]
       end
 
+      test "rates armor by its resistance record where the description is out of date" do
+        write_damage_resistance
+        @parser.translations = {
+          "item_Name_hdh_boots_01_01_13" => "Novikov Helmet",
+          "item_Desc_novikov" => 'Item Type: Heavy Armor\nDamage Reduction: 25%\n\nA helmet.'
+        }
+        write_equipment("hdh_boots_01_01_13", name: "@item_Name_hdh_boots_01_01_13", description: "@item_Desc_novikov",
+          components_extra: suit_armor)
+
+        assert_equal "40.0", parsed.fetch("hdh_boots_01_01_13")["damage_reduction"]
+      end
+
+      test "leaves armor whose description states no damage reduction unrated" do
+        write_damage_resistance
+        @parser.translations = {"item_Name_hdh_boots_01_01_13" => "Venture Boots"}
+        write_equipment("hdh_boots_01_01_13", name: "@item_Name_hdh_boots_01_01_13", components_extra: suit_armor)
+
+        assert_nil parsed.fetch("hdh_boots_01_01_13")["damage_reduction"]
+      end
+
+      private def suit_armor
+        %(<SCItemSuitArmorParams damageResistance="00000000-0000-0000-0000-00000000da3a" />)
+      end
+
+      private def write_damage_resistance
+        folder = "#{@raw_path}/#{::ScData::Parser::BaseParser::FOUNDRY_PATH}/damage"
+
+        FileUtils.mkdir_p(folder)
+        File.write("#{folder}/heavyarmor.xml", <<~XML)
+          <DamageResistanceMacro.HeavyArmor __ref="00000000-0000-0000-0000-00000000da3a">
+            <damageResistance>
+              <PhysicalResistance Multiplier="0.6" />
+              <EnergyResistance Multiplier="0.6" />
+            </damageResistance>
+          </DamageResistanceMacro.HeavyArmor>
+        XML
+      end
+
       private def protection(min, max, capacity, dissipation)
         <<~XML
           <SCItemClothingParams>

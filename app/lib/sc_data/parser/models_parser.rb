@@ -366,18 +366,9 @@ module ScData
       # support, the relay), so both are needed: the Eclipse's torpedo rack port
       # -- the one that takes a bomb rack just as happily -- exists only here.
       private def extract_definition_port_defs(component_params)
-        definition_file_path = component_params&.dig("vehicleDefinition")
+        definition_data = vehicle_definition(component_params)
 
-        return {} if definition_file_path.blank?
-
-        definition_file = "#{definition_path}/#{definition_file_path}"
-
-        return {} unless File.exist?(definition_file)
-
-        definition_data = extract_modification_definition(
-          Hash.from_xml(keep_port_type_attributes(File.read(definition_file))),
-          component_params.dig("modification")
-        )
+        return {} if definition_data.blank?
 
         collect_item_ports(definition_data.dig("Vehicle", "Parts", "Part"))
       end
@@ -476,22 +467,24 @@ module ScData
         data
       end
 
+      # The game weighs a ship by every part that states a mass, not by the
+      # outermost one alone: the Guardian's landing gear housings weigh as much
+      # as its body, and a rover's wheels and mass box outweigh its frame.
       private def extract_mass(component_params)
-        definition_file_path = component_params.dig("vehicleDefinition")
+        masses = part_masses(vehicle_definition(component_params)&.dig("Vehicle", "Parts", "Part"))
 
-        return if definition_file_path.blank?
+        masses.sum.round(2).to_f if masses.any?
+      end
 
-        definition_file = "#{definition_path}/#{definition_file_path}"
-
-        return unless File.exist?(definition_file)
-
-        modification_key = component_params.dig("modification")
-
-        definition_data = Hash.from_xml(File.read(definition_file))
-
-        definition_data = extract_modification_definition(definition_data, modification_key)
-
-        definition_data.dig("Vehicle", "Parts", "Part", "mass")&.to_f
+      private def part_masses(node)
+        case node
+        when Array
+          node.flat_map { |value| part_masses(value) }
+        when Hash
+          [node["mass"].presence&.to_d, *part_masses(node.dig("Parts", "Part"))].compact
+        else
+          []
+        end
       end
 
       # Hull health comes from the vehicle implementation XML's part tree. Each
@@ -499,21 +492,7 @@ module ScData
       # mounts) are excluded, matching the hull HP erkul.games reports. Returns the
       # per-part breakdown and their sum.
       private def extract_hull(component_params)
-        definition_file_path = component_params.dig("vehicleDefinition")
-
-        return {} if definition_file_path.blank?
-
-        definition_file = "#{definition_path}/#{definition_file_path}"
-
-        return {} unless File.exist?(definition_file)
-
-        modification_key = component_params.dig("modification")
-
-        definition_data = Hash.from_xml(File.read(definition_file))
-
-        definition_data = extract_modification_definition(definition_data, modification_key)
-
-        parts = collect_hull_parts(definition_data.dig("Vehicle", "Parts", "Part"))
+        parts = collect_hull_parts(vehicle_definition(component_params)&.dig("Vehicle", "Parts", "Part"))
 
         return {} if parts.blank?
 
@@ -724,49 +703,71 @@ module ScData
         node["Parts"].present? ? "breakable" : "subpart"
       end
 
-      private def extract_modification_definition(definition_data, modification_key)
-        if modification_key.blank?
-          return definition_data
-        end
+      # A ship's implementation with the modification its record names applied, so
+      # a variant reads as itself rather than as the ship it is built on.
+      private def vehicle_definition(component_params)
+        path = component_params&.dig("vehicleDefinition")
 
-        modification = if definition_data.dig("Vehicle", "Modifications", "Modification").is_a?(Array)
-          definition_data.dig("Vehicle", "Modifications", "Modification").find do |modification|
-            modification.dig("name") == modification_key
-          end
-        elsif definition_data.dig("Vehicle", "Modifications", "Modification", "name") == modification_key
-          definition_data.dig("Vehicle", "Modifications", "Modification")
-        end
+        return if path.blank?
 
-        if modification.blank?
-          return definition_data
+        @vehicle_definitions ||= {}
+        @vehicle_definitions.fetch([path, component_params["modification"]]) do |cache_key|
+          @vehicle_definitions[cache_key] = load_vehicle_definition(path, component_params["modification"])
         end
+      end
 
-        vehicle_modification = if modification.dig("Elems", "Elem").is_a?(Array)
-          modification.dig("Elems", "Elem").find do |elem|
-            elem.dig("idRef") == definition_data.dig("Vehicle", "id")
-          end
-        elsif modification.dig("Elems", "Elem", "idRef") == definition_data.dig("Vehicle", "id")
-          modification.dig("Elems", "Elem")
+      private def load_vehicle_definition(path, modification_key)
+        file = "#{definition_path}/#{path}"
+
+        return unless File.exist?(file)
+
+        document = Nokogiri::XML(File.read(file))
+        apply_modification(document, modification_key, File.dirname(file))
+
+        Hash.from_xml(keep_port_type_attributes(document.to_xml))
+      end
+
+      # A modification changes its ship in two ways. The patch file replaces
+      # whole elements, and single attributes are set on top of the result: the
+      # Sentinel's patch still states a mass the attributes correct.
+      private def apply_modification(document, modification_key, folder)
+        return if modification_key.blank?
+
+        modification = document.xpath("/Vehicle/Modifications/Modification").find { |node| node["name"] == modification_key }
+
+        return if modification.blank?
+
+        apply_patch_file(document, modification["patchFile"], folder)
+
+        targets = elements_by_id(document)
+
+        modification.xpath("Elems/Elem").each do |elem|
+          targets.fetch(elem["idRef"], []).each { |target| target[attribute_name(target, elem["name"])] = elem["value"] }
         end
+      end
 
-        if vehicle_modification.present?
-          definition_data["Vehicle"][vehicle_modification.dig("name")] = vehicle_modification.dig("value")
+      # Modifications spell some attributes in another case than the part does:
+      # `minsize` for the `minSize` it overrides.
+      private def attribute_name(element, name)
+        element.keys.find { |key| key.casecmp?(name) } || name
+      end
+
+      private def apply_patch_file(document, patch_file, folder)
+        return if patch_file.blank?
+
+        file = "#{folder}/#{patch_file}.xml"
+
+        return unless File.exist?(file)
+
+        targets = elements_by_id(document)
+
+        Nokogiri::XML(File.read(file)).root.element_children.each do |replacement|
+          targets.fetch(replacement["id"], []).first&.replace(replacement.dup)
         end
+      end
 
-        main_part = definition_data.dig("Vehicle", "Parts", "Part")
-        main_part_modification = if modification.dig("Elems", "Elem").is_a?(Array)
-          modification.dig("Elems", "Elem").find do |elem|
-            elem.dig("idRef") == main_part.dig("id")
-          end
-        elsif modification.dig("Elems", "Elem", "idRef") == main_part.dig("id")
-          modification.dig("Elems", "Elem")
-        end
-
-        if main_part_modification.present?
-          definition_data["Vehicle"]["Parts"]["Part"][main_part_modification.dig("name")] = main_part_modification.dig("value")
-        end
-
-        definition_data
+      private def elements_by_id(document)
+        document.xpath("//*[@id]").group_by { |element| element["id"] }
       end
     end
   end
