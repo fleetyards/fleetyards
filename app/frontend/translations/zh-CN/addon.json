@@ -3,6 +3,7 @@
     "addon": {
       "fitted": "已装配",
       "cargo": "%{cargo} SCU",
+      "medicalBeds": "医疗床：%{beds}",
       "contentsUnknown": "无自带设备",
       "copies": "已装配 %{count} 个",
       "actions": {

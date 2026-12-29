@@ -3,6 +3,7 @@
     "addon": {
       "fitted": "Verbaut",
       "cargo": "%{cargo} SCU",
+      "medicalBeds": "Medizinische Betten: %{beds}",
       "contentsUnknown": "Keine eigene Ausstattung",
       "copies": "%{count}× verbaut",
       "actions": {

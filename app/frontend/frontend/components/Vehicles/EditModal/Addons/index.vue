@@ -32,7 +32,7 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 
-const { contents } = useModuleContents();
+const { contents, medicalBeds } = useModuleContents();
 
 // Only a module carries a slug, and with it the hardpoints, cargo figure and
 // production status that an upgrade kit has nothing to say about.
@@ -107,6 +107,13 @@ const badges = (addon: Addon): AddonBadge[] => {
 
   if (cargo) {
     list.push({ key: "cargo", label: t("addon.cargo", { cargo }) });
+  }
+
+  // Without a description the row's summary already names them.
+  const beds = addon.description ? medicalBeds(addon) : undefined;
+
+  if (beds) {
+    list.push({ key: "medical-beds", label: beds });
   }
 
   if (addon.productionStatus && addon.productionStatus !== "flight-ready") {

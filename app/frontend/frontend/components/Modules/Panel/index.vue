@@ -12,6 +12,8 @@ import PanelBody from "@/shared/components/base/Panel/Body/index.vue";
 import HardpointCategory from "@/frontend/components/Models/Hardpoints/Category/index.vue";
 import fallbackImageJpg from "@/images/fallback/store_image.jpg";
 import fallbackImage from "@/images/fallback/store_image.webp";
+import { useI18n } from "@/shared/composables/useI18n";
+import { medicalBedTierList } from "@/frontend/utils/medicalBeds";
 import { useWebpCheck } from "@/shared/composables/useWebpCheck";
 import { type ModelModule } from "@/services/fyApi";
 import { PanelRoundedEnum } from "@/shared/components/base/Panel/types";
@@ -23,6 +25,8 @@ type Props = {
 };
 
 const props = defineProps<Props>();
+
+const { t } = useI18n();
 
 const { supported: webpSupported } = useWebpCheck();
 
@@ -74,8 +78,15 @@ const categories = computed(() => {
   return availableCategories;
 });
 
+const medicalBeds = computed(() =>
+  medicalBedTierList(props.module.metrics?.medicalBeds?.tiers ?? []),
+);
+
 const hasFooter = computed(
-  () => !!props.module.description || Object.keys(categories.value).length > 0,
+  () =>
+    !!props.module.description ||
+    !!medicalBeds.value ||
+    Object.keys(categories.value).length > 0,
 );
 </script>
 
@@ -95,6 +106,14 @@ const hasFooter = computed(
         <p v-if="module.description">
           {{ module.description }}
         </p>
+        <dl
+          v-if="medicalBeds"
+          class="module-panel-figure"
+          data-test="module-medical-beds"
+        >
+          <dt>{{ t("model.medicalBeds") }}</dt>
+          <dd>{{ medicalBeds }}</dd>
+        </dl>
         <HardpointCategory
           v-for="(items, category) in categories"
           :key="category"
@@ -110,6 +129,28 @@ const hasFooter = computed(
 .module-panel {
   .module-panel-body {
     flex: 1;
+  }
+
+  .module-panel-figure {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 12px 0 0;
+
+    dt {
+      color: $gray-light;
+      font-weight: normal;
+      font-size: 0.6875rem;
+      font-family: "Orbitron", tahoma, sans-serif;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    dd {
+      margin: 0;
+    }
   }
 }
 </style>

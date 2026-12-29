@@ -3,6 +3,7 @@
     "addon": {
       "fitted": "Fitted",
       "cargo": "%{cargo} SCU",
+      "medicalBeds": "Medical beds: %{beds}",
       "contentsUnknown": "No fittings of its own",
       "copies": "%{count} fitted",
       "actions": {

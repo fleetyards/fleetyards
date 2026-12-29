@@ -56,6 +56,25 @@ describe("useModuleContents", () => {
     ).toBeUndefined();
   });
 
+  it("leads with the medical beds, fittings or not", () => {
+    const metrics = {
+      medicalBeds: {
+        tiers: [{ tier: 1, name: "Hospital", beds: 1 }],
+        respawnBeds: 1,
+      },
+    };
+
+    expect(contents({ ...modul([]), metrics })).toBe(
+      "Medical beds: 1\u00a0×\u00a0T1",
+    );
+    expect(
+      contents({
+        ...modul([hardpoint(HardpointCategoryEnum.WEAPONS)]),
+        metrics,
+      }),
+    ).toMatch(/^Medical beds: 1\u00a0×\u00a0T1 · /);
+  });
+
   // Undefined rather than a label, so each picker can pick its own fallback.
   it("is undefined for a module with no hardpoints at all", () => {
     expect(contents(modul([]))).toBeUndefined();
