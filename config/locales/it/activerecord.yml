@@ -333,6 +333,11 @@ it:
           attributes:
             base:
               layout_limit_reached: "può contenere al massimo %{count} disposizioni"
+        beacon:
+          attributes:
+            base:
+              nobody_to_ask: "richiede una squadra di cui fai parte o almeno una delle tue flotte"
+              too_many_fleets: "può essere inviata al massimo a %{count} flotte"
         enemy:
           attributes:
             base:

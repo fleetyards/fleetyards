@@ -129,6 +129,10 @@ cleanup_notifications_job:
   cron: '0 3 */1 * *' # Daily at 3:00
   class: 'Cleanup::NotificationsJob'
   queue: 'cleanup'
+cleanup_beacons_job:
+  cron: '20 * * * *' # Hourly at :20
+  class: 'Cleanup::BeaconsJob'
+  queue: 'cleanup'
 cleanup_push_subscriptions_job:
   cron: '15 3 */1 * *' # Daily at 3:15
   class: 'Cleanup::PushSubscriptionsJob'

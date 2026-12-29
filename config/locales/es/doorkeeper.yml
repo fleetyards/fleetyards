@@ -16,3 +16,4 @@ es:
       game:contract: Leer el contrato seguido del juego
       game:live: Compartir tu estado en vivo del juego con los escuadrones a los que te unes
       game:enemies: "Leer y modificar tu lista de enemigos (kill on sight)"
+      game:beacons: "Enviar llamadas de ayuda a tu escuadrón y tus flotas, y responder a las suyas"

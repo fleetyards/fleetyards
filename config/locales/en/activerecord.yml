@@ -334,6 +334,11 @@ en:
           attributes:
             base:
               layout_limit_reached: "can hold at most %{count} layouts"
+        beacon:
+          attributes:
+            base:
+              nobody_to_ask: "needs a squad you are in or at least one of your fleets"
+              too_many_fleets: "can go to at most %{count} fleets"
         enemy:
           attributes:
             base:

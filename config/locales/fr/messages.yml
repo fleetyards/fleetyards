@@ -36,6 +36,10 @@ fr:
     fleet_subscriptions:
       already_open: "Cette flotte a déjà un abonnement ouvert."
     subscription_required: "Cette flotte n'a pas d'abonnement pour cette fonctionnalité."
+    beacons:
+      closed: "Cet appel à l'aide est terminé."
+      declined: "La personne qui a appelé a décliné ton aide."
+      full: "Assez de monde est déjà en route."
     supporter_required: "Les autres styles de plaque sont un avantage réservé aux soutiens."
     record_not_found:
       raffle: "Aucun tirage au sort trouvé"

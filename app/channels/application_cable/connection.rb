@@ -62,8 +62,7 @@ module ApplicationCable
     # A token counts only when its user agreed to share being in game; any
     # other app holding a token must not mark them online.
     private def start_presence
-      return if current_user.blank?
-      return if oauth_token && !oauth_token.includes_scope?("game:live")
+      return unless counts_as_present?
       return unless UserPresence.connect(current_user.id, presence_token)
 
       begin
@@ -78,12 +77,20 @@ module ApplicationCable
       Appsignal.report_error(e)
     end
 
+    # A client that only listens, as the overlay does for beacons, says so: being
+    # reachable is not something its user agreed to show.
+    private def counts_as_present?
+      return false if current_user.blank?
+      return true if oauth_token.nil?
+
+      oauth_token.includes_scope?("game:live") && request.headers["X-Fleetyards-Presence"] != "off"
+    end
+
     # The connection is scored down to its grace tail rather than removed, so a
     # reload — a disconnect followed by a connect a second later — never leaves
     # a gap for anybody to see. The check runs once that tail has run out.
     private def stop_presence
-      return if current_user.blank?
-      return if oauth_token && !oauth_token.includes_scope?("game:live")
+      return unless counts_as_present?
 
       UserPresence.disconnect(current_user.id, presence_token)
 

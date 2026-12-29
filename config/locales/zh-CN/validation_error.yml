@@ -191,6 +191,9 @@ zh-CN:
     fleetchart_layouts:
       create: "无法保存布局"
       update: "无法更新布局"
+    beacons:
+      close: "无法结束信标"
+      create: "无法发送信标"
     enemies:
       update: "无法保存该玩家"
     saved_filters:

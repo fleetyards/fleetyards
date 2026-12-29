@@ -33,6 +33,10 @@ zh-CN:
     fleet_subscriptions:
       already_open: "该舰队已有一个开通中的订阅。"
     subscription_required: "该舰队没有此功能的订阅。"
+    beacons:
+      closed: "该信标已结束。"
+      declined: "求助者谢绝了你的帮助。"
+      full: "已有足够的人在路上。"
     supporter_required: "其他铭牌样式是支持者专属福利。"
     record_not_found:
       raffle: "未找到抽奖"

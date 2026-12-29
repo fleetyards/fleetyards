@@ -13366,6 +13366,7 @@ components:
       - AdminNotificationsChannel
       - AdminPresenceChannel
       - AppVersionChannel
+      - BeaconsChannel
       - FeedbackChannel
       - FleetInventoryChannel
       - FleetMembersChannel
@@ -13393,6 +13394,7 @@ components:
       - ADMIN_NOTIFICATIONS_CHANNEL
       - ADMIN_PRESENCE_CHANNEL
       - APP_VERSION_CHANNEL
+      - BEACONS_CHANNEL
       - FEEDBACK_CHANNEL
       - FLEET_INVENTORY_CHANNEL
       - FLEET_MEMBERS_CHANNEL
@@ -26667,6 +26669,7 @@ components:
             game:live: Share your live in-game status with squads you join and with
               the squads of fleet events you are confirmed for
             game:enemies: Read and change your kill-on-sight list
+            game:beacons: Send beacons to your squad and fleets, and answer theirs
             openid: Authenticate your account
     OpenId:
       type: openIdConnect

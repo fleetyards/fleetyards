@@ -192,6 +192,9 @@ fr:
     fleetchart_layouts:
       create: "Impossible d'enregistrer la disposition"
       update: "Impossible de mettre à jour la disposition"
+    beacons:
+      close: "Impossible de terminer l'appel à l'aide"
+      create: "Impossible d'envoyer l'appel à l'aide"
     enemies:
       update: "Impossible d'enregistrer le joueur"
     saved_filters:

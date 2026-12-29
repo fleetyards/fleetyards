@@ -111,6 +111,13 @@ Rack::Attack.throttle("squad-join", limit: 30, period: 1.hour) do |req|
   end
 end
 
+# Every beacon alerts whole fleets.
+Rack::Attack.throttle("beacon-create", limit: 20, period: 1.hour) do |req|
+  if req.post? && req.path.match?(%r{^(/api)?/v\d+/beacons/?$})
+    squad_user.call(req) || client_ip.call(req)
+  end
+end
+
 # Ko-fi posts one request per payment, which at any plausible volume is a
 # handful a day. The endpoint is unauthenticated by nature -- the token is in
 # the body, so a wrong one still costs a JSON parse -- and this caps what that

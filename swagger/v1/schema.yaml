@@ -31,6 +31,276 @@ paths:
                 "$ref": "#/components/schemas/StandardError"
     parameters:
     - "$ref": "#/components/parameters/ScDataSourceParameter"
+  "/beacons":
+    get:
+      summary: The user's own beacon, and the open ones of their squad and fleets
+      tags:
+      - Beacons
+      operationId: beacons
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - game:beacons
+      - OpenId:
+        - game:beacons
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/BeaconBoard"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: insufficient scope
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+    post:
+      summary: Call for help
+      tags:
+      - Beacons
+      operationId: createBeacon
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - game:beacons
+      - OpenId:
+        - game:beacons
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/BeaconInput"
+      responses:
+        '201':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Beacon"
+        '400':
+          description: validation error
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: insufficient scope
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+    parameters:
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+  "/beacons/{id}/close":
+    parameters:
+    - name: id
+      in: path
+      schema:
+        type: string
+        format: uuid
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    put:
+      summary: End the user's own beacon
+      tags:
+      - Beacons
+      operationId: closeBeacon
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - game:beacons
+      - OpenId:
+        - game:beacons
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/BeaconCloseInput"
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SuccessResponse"
+        '400':
+          description: validation error
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ValidationError"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: insufficient scope
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '404':
+          description: not found, or over
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+  "/beacons/{id}/helpers/{userId}":
+    parameters:
+    - name: id
+      in: path
+      schema:
+        type: string
+        format: uuid
+      required: true
+    - name: userId
+      in: path
+      schema:
+        type: string
+        format: uuid
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    delete:
+      summary: Send a helper away from the user's own beacon
+      tags:
+      - Beacons
+      operationId: declineBeaconHelper
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - game:beacons
+      - OpenId:
+        - game:beacons
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SuccessResponse"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: insufficient scope
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '404':
+          description: not found, or over
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+  "/beacons/{id}/response":
+    parameters:
+    - name: id
+      in: path
+      schema:
+        type: string
+        format: uuid
+      required: true
+    - "$ref": "#/components/parameters/ScDataSourceParameter"
+    post:
+      summary: Be on the way to a beacon
+      tags:
+      - Beacons
+      operationId: respondToBeacon
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - game:beacons
+      - OpenId:
+        - game:beacons
+      responses:
+        '200':
+          description: successful, also if the user already was
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Beacon"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: insufficient scope
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '404':
+          description: not found, or over
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '409':
+          description: enough helpers, or sent away by the caller
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
+    delete:
+      summary: No longer be on the way
+      tags:
+      - Beacons
+      operationId: withdrawFromBeacon
+      security:
+      - SessionCookie: []
+      - Oauth2:
+        - game:beacons
+      - OpenId:
+        - game:beacons
+      responses:
+        '200':
+          description: successful, also if the user was not
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SuccessResponse"
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '403':
+          description: insufficient scope
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StandardError"
+        '400':
+          "$ref": "#/components/responses/SchemaValidationError"
   "/blueprints":
     get:
       summary: Blueprints list
@@ -30586,6 +30856,254 @@ components:
       required:
       - meta
       title: BaseList
+    Beacon:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          "$ref": "#/components/schemas/BeaconKindEnum"
+        note:
+          type: string
+        reward:
+          type:
+          - integer
+          - 'null'
+          description: aUEC the caller promises; paid between the players in game
+        user:
+          "$ref": "#/components/schemas/UserRefWithAvatar"
+        squad:
+          type: boolean
+          description: Sent to the caller's squad
+        fleets:
+          type: array
+          items:
+            "$ref": "#/components/schemas/FleetRef"
+          description: The fleets it was sent to, as far as the user is in them
+        place:
+          anyOf:
+          - "$ref": "#/components/schemas/BeaconPlace"
+          - type: 'null'
+        position:
+          anyOf:
+          - "$ref": "#/components/schemas/BeaconPosition"
+          - type: 'null'
+          description: Only for the caller and whoever is on the way
+        shard:
+          type:
+          - string
+          - 'null'
+          description: The game server the caller plays on
+        helpersWanted:
+          type: integer
+          minimum: 1
+        helpers:
+          type: array
+          items:
+            "$ref": "#/components/schemas/UserRefWithAvatar"
+          description: Who is on the way, first come first
+        helping:
+          type: boolean
+          description: The user is on the way
+        declined:
+          type: boolean
+          description: The caller sent the user away, who cannot answer again
+        createdAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+      additionalProperties: false
+      required:
+      - id
+      - kind
+      - note
+      - reward
+      - user
+      - squad
+      - fleets
+      - place
+      - position
+      - shard
+      - helpersWanted
+      - helpers
+      - helping
+      - declined
+      - createdAt
+      - expiresAt
+      title: Beacon
+    BeaconBoard:
+      type: object
+      properties:
+        own:
+          anyOf:
+          - "$ref": "#/components/schemas/Beacon"
+          - type: 'null'
+          description: The user's open beacon
+        beacons:
+          type: array
+          items:
+            "$ref": "#/components/schemas/Beacon"
+          description: Open beacons of the user's squad and fleets, newest first
+        fleets:
+          type: array
+          items:
+            "$ref": "#/components/schemas/FleetRef"
+          description: The fleets the user can send a beacon to
+      additionalProperties: false
+      required:
+      - own
+      - beacons
+      - fleets
+      title: BeaconBoard
+    BeaconCloseInput:
+      type: object
+      properties:
+        outcome:
+          "$ref": "#/components/schemas/BeaconOutcomeEnum"
+      additionalProperties: false
+      required:
+      - outcome
+      title: BeaconCloseInput
+    BeaconInput:
+      type: object
+      properties:
+        kind:
+          "$ref": "#/components/schemas/BeaconKindEnum"
+        note:
+          type: string
+          maxLength: 200
+        reward:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+          maximum: 1000000000
+        helpersWanted:
+          type: integer
+          minimum: 1
+          maximum: 20
+          default: 1
+        squad:
+          type: boolean
+          description: Send it to the squad the user is in
+        fleetIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 10
+        place:
+          anyOf:
+          - "$ref": "#/components/schemas/BeaconPlace"
+          - type: 'null'
+        position:
+          anyOf:
+          - "$ref": "#/components/schemas/BeaconPosition"
+          - type: 'null'
+        shard:
+          type:
+          - string
+          - 'null'
+      additionalProperties: false
+      required:
+      - kind
+      title: BeaconInput
+    BeaconKindEnum:
+      type: string
+      enum:
+      - medical
+      - combat
+      - refuel
+      - transport
+      - cargo
+      - mining
+      - other
+      x-enumNames:
+      - MEDICAL
+      - COMBAT
+      - REFUEL
+      - TRANSPORT
+      - CARGO
+      - MINING
+      - OTHER
+      title: BeaconKindEnum
+    BeaconOutcomeEnum:
+      type: string
+      enum:
+      - done
+      - cancelled
+      x-enumNames:
+      - DONE
+      - CANCELLED
+      title: BeaconOutcomeEnum
+    BeaconPlace:
+      type: object
+      properties:
+        id:
+          type: string
+        displayName:
+          type:
+          - string
+          - 'null'
+        hierarchy:
+          type: array
+          items:
+            "$ref": "#/components/schemas/BeaconPlaceStep"
+          description: The path from the system, this place last
+      additionalProperties: false
+      required:
+      - id
+      title: BeaconPlace
+    BeaconPlaceStep:
+      type: object
+      properties:
+        id:
+          type: string
+        displayName:
+          type:
+          - string
+          - 'null'
+      additionalProperties: false
+      required:
+      - id
+      title: BeaconPlaceStep
+    BeaconPosition:
+      type: object
+      properties:
+        system:
+          type: string
+          description: stanton, pyro or nyx
+        body:
+          type:
+          - string
+          - 'null'
+          description: The planet or moon it stands on, which turns; null in space
+        at:
+          type: string
+          format: date-time
+          description: When the caller stood there
+        gameTime:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          description: The game's own clock at that moment, in milliseconds
+        pos:
+          type: array
+          items:
+            type: number
+          minItems: 3
+          maxItems: 3
+          description: Metres in the system's frame
+      additionalProperties: false
+      required:
+      - system
+      - at
+      - pos
+      title: BeaconPosition
     Blueprint:
       type: object
       properties:
@@ -31830,6 +32348,7 @@ components:
       - AdminNotificationsChannel
       - AdminPresenceChannel
       - AppVersionChannel
+      - BeaconsChannel
       - FeedbackChannel
       - FleetInventoryChannel
       - FleetMembersChannel
@@ -31857,6 +32376,7 @@ components:
       - ADMIN_NOTIFICATIONS_CHANNEL
       - ADMIN_PRESENCE_CHANNEL
       - APP_VERSION_CHANNEL
+      - BEACONS_CHANNEL
       - FEEDBACK_CHANNEL
       - FLEET_INVENTORY_CHANNEL
       - FLEET_MEMBERS_CHANNEL
@@ -63997,6 +64517,7 @@ components:
             game:live: Share your live in-game status with squads you join and with
               the squads of fleet events you are confirmed for
             game:enemies: Read and change your kill-on-sight list
+            game:beacons: Send beacons to your squad and fleets, and answer theirs
             openid: Authenticate your account
     OpenId:
       type: openIdConnect

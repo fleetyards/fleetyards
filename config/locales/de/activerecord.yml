@@ -333,6 +333,11 @@ de:
           attributes:
             base:
               layout_limit_reached: "kann höchstens %{count} Layouts enthalten"
+        beacon:
+          attributes:
+            base:
+              nobody_to_ask: "braucht einen Squad, in dem du bist, oder mindestens eine deiner Flotten"
+              too_many_fleets: "kann an höchstens %{count} Flotten gehen"
         enemy:
           attributes:
             base:

@@ -1,0 +1,140 @@
+# frozen_string_literal: true
+
+# A call for help to the caller's squad and the fleets they picked, with or
+# without a reward. The reward is a promise: it is paid between the players in
+# game, and nothing here moves or checks any aUEC.
+#
+# It says where somebody is, so it lives for hours at most and its row for a
+# day (Cleanup::BeaconsJob).
+class Beacon < ApplicationRecord
+  KINDS = %w[medical combat refuel transport cargo mining other].freeze
+  OUTCOMES = %w[done cancelled].freeze
+
+  MAX_NOTE_LENGTH = 200
+  MAX_REWARD = 1_000_000_000
+  MAX_HELPERS = 20
+  MAX_FLEETS = 10
+  TTL = 1.hour
+  KEPT_FOR = 1.day
+
+  belongs_to :user
+  has_many :beacon_fleets, dependent: :delete_all
+  has_many :fleets, through: :beacon_fleets
+  has_many :responses, class_name: "BeaconResponse", dependent: :delete_all, inverse_of: :beacon
+
+  normalizes :note, with: ->(note) { note.gsub(/[[:cntrl:]]/, " ").strip }
+
+  validates :kind, inclusion: {in: KINDS}
+  validates :outcome, inclusion: {in: OUTCOMES}, allow_nil: true
+  validates :note, length: {maximum: MAX_NOTE_LENGTH}
+  validates :reward, numericality: {only_integer: true, in: 1..MAX_REWARD}, allow_nil: true
+  validates :helpers_wanted, numericality: {only_integer: true, in: 1..MAX_HELPERS}
+  validates :user_id, uniqueness: {conditions: -> { where(closed_at: nil) }}, on: :create
+  validate :somebody_to_ask, on: :create
+
+  before_validation(on: :create) { self.expires_at ||= TTL.from_now }
+
+  after_commit :announce
+
+  scope :active, -> { where(closed_at: nil).where("beacons.expires_at > ?", Time.current) }
+
+  class << self
+    # An expired beacon nobody closed must not keep its caller from sending the
+    # next one: only one per user can be open.
+    def close_expired(user)
+      where(user:, closed_at: nil, expires_at: ..Time.current).update_all("closed_at = expires_at")
+    end
+
+    # Open beacons of other players this one may see, newest first. Both ends
+    # have to be in the squad or fleet still, so leaving it ends what is shared.
+    def for(user)
+      active.where.not(user_id: user.id).merge(to_squad_of(user).or(to_fleets_of(user))).order(created_at: :desc)
+    end
+
+    private def to_squad_of(user)
+      squad = Squad.find(Squad.current_code(user.id))
+      return none unless squad&.member?(user.id)
+
+      where(squad_code: squad.code, user_id: squad.member_ids)
+    end
+
+    private def to_fleets_of(user)
+      shared = BeaconFleet
+        .joins("INNER JOIN beacons callers_beacon ON callers_beacon.id = beacon_fleets.beacon_id")
+        .joins("INNER JOIN fleet_memberships callers ON callers.fleet_id = beacon_fleets.fleet_id AND callers.user_id = callers_beacon.user_id")
+        .where(fleet_id: user.fleet_memberships.kept.accepted.select(:fleet_id))
+        .where("callers.aasm_state = 'accepted' AND callers.discarded_at IS NULL")
+
+      where(id: shared.select(:beacon_id))
+    end
+  end
+
+  def active?
+    closed_at.nil? && expires_at.future?
+  end
+
+  def helpers
+    responses.select(&:coming?)
+  end
+
+  def helper?(user)
+    helpers.any? { |response| response.user_id == user.id }
+  end
+
+  def declined?(user)
+    responses.any? { |response| response.user_id == user.id && response.declined? }
+  end
+
+  def full?
+    helpers.size >= helpers_wanted
+  end
+
+  # True if it is over now, also when it already was.
+  def close(outcome)
+    with_lock { !active? || update(closed_at: Time.current, outcome: outcome.to_s) }
+  end
+
+  # Under the row's lock: two helpers answering at once cannot both take the
+  # last place. Returns why not, or nil.
+  def respond(user)
+    with_lock do
+      responses.reset
+      next :closed unless active?
+      next :declined if declined?(user)
+      next if helper?(user)
+      next :full if full?
+
+      responses.find_or_initialize_by(user:).update!(state: "coming")
+      touch
+      nil
+    end
+  end
+
+  def withdraw(user)
+    change_response(user, "withdrawn")
+  end
+
+  # The caller sends a helper away, who cannot answer this beacon again.
+  def decline(user)
+    change_response(user, "declined")
+  end
+
+  private def change_response(user, state)
+    with_lock do
+      response = responses.find_by(user:, state: "coming")
+      next false if response.nil?
+
+      response.update!(state:)
+      touch
+    end
+  end
+
+  private def somebody_to_ask
+    errors.add(:base, :nobody_to_ask) if squad_code.blank? && beacon_fleets.empty?
+    errors.add(:base, :too_many_fleets, count: MAX_FLEETS) if beacon_fleets.size > MAX_FLEETS
+  end
+
+  private def announce
+    BeaconsChannel.announce(self)
+  end
+end
