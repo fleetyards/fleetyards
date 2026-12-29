@@ -127,7 +127,10 @@ module Overlay
         .find_each.map do |equipment|
           payload = render("api/v1/equipment/equipment", equipment:, extended: true)
 
+          # The class name the game's log gives a worn piece, which is all the
+          # overlay has to find it by. The API's payload leaves it out.
           item("equipment", payload,
+            sc_key: equipment.sc_key,
             category: payload["equipmentType"],
             type: payload["itemType"],
             type_label: payload["itemTypeLabel"].presence || payload["equipmentTypeLabel"],
