@@ -454,6 +454,7 @@
         "title": "前来报到。",
         "releaseOnPc": "%{date} 登陆 PC",
         "launchesOn": "%{date} 发售",
+        "launchDay": "发售日",
         "outNow": "现已发售",
         "outNowOnPc": "现已登陆 PC",
         "days": {

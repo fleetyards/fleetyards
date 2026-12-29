@@ -454,6 +454,7 @@
         "title": "Melde dich zum Dienst.",
         "releaseOnPc": "%{date} für PC",
         "launchesOn": "Erscheint am %{date}",
+        "launchDay": "Release-Tag",
         "outNow": "Jetzt erhältlich",
         "outNowOnPc": "Jetzt für PC erhältlich",
         "days": {

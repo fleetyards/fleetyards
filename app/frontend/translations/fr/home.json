@@ -454,6 +454,7 @@
         "title": "Présentez-vous au rapport.",
         "releaseOnPc": "%{date} sur PC",
         "launchesOn": "Sortie le %{date}",
+        "launchDay": "Jour de sortie",
         "outNow": "Disponible",
         "outNowOnPc": "Disponible sur PC",
         "days": {

@@ -454,6 +454,7 @@
         "title": "Report for duty.",
         "releaseOnPc": "%{date} on PC",
         "launchesOn": "Launches %{date}",
+        "launchDay": "Launch day",
         "outNow": "Out now",
         "outNowOnPc": "Out now on PC",
         "days": {

@@ -4,6 +4,7 @@ import { ref } from "vue";
 import Component from "./index.vue";
 
 const isVisible = ref(true);
+const isLaunchDay = ref(false);
 const isReleased = ref(false);
 
 vi.mock("@/frontend/composables/useSquadron42Countdown", async () => ({
@@ -12,6 +13,7 @@ vi.mock("@/frontend/composables/useSquadron42Countdown", async () => ({
   )),
   useSquadron42Countdown: () => ({
     isVisible,
+    isLaunchDay,
     isReleased,
     daysLeft: ref(183),
     clock: ref({ days: 182, hours: 1, minutes: 2, seconds: 3 }),
@@ -30,6 +32,7 @@ vi.stubGlobal("matchMedia", () => ({
 describe("HomeLandingSquadron42", () => {
   beforeEach(() => {
     isVisible.value = true;
+    isLaunchDay.value = false;
     isReleased.value = false;
   });
 
@@ -41,6 +44,17 @@ describe("HomeLandingSquadron42", () => {
     );
     expect(subject.text()).toContain("June 30, 2027 on PC");
     expect(subject.text()).toContain("Wishlist on Steam");
+  });
+
+  it("stops the clock on the day without calling it out", async () => {
+    isLaunchDay.value = true;
+    const subject = await mountWithDefaults(Component);
+
+    expect(subject.find('[data-test="squadron-42-clock"]').exists()).toBe(
+      false,
+    );
+    expect(subject.text()).toContain("June 30, 2027 on PC");
+    expect(subject.text()).not.toContain("Out now");
   });
 
   it("says it is out once released", async () => {

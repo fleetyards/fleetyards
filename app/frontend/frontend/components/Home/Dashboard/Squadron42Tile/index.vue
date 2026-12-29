@@ -17,8 +17,15 @@ import hangarArt from "@/images/squadron-42/hangar-small.webp";
 
 const { t } = useI18n();
 
-const { isVisible, isReleased, daysLeft, releaseDate } =
+const { isVisible, isLaunchDay, isReleased, daysLeft, releaseDate } =
   useSquadron42Countdown();
+
+const headline = computed(() => {
+  if (isReleased.value) return t("home.squadron42.outNow");
+  if (isLaunchDay.value) return t("home.squadron42.launchDay");
+
+  return t("home.squadron42.days", { count: daysLeft.value });
+});
 </script>
 
 <template>
@@ -38,11 +45,7 @@ const { isVisible, isReleased, daysLeft, releaseDate } =
         <div class="squadron-42-tile__text">
           <span class="squadron-42-tile__label">Squadron 42</span>
           <span class="squadron-42-tile__value">
-            {{
-              isReleased
-                ? t("home.squadron42.outNow")
-                : t("home.squadron42.days", { count: daysLeft })
-            }}
+            {{ headline }}
           </span>
           <span class="squadron-42-tile__hint">
             {{

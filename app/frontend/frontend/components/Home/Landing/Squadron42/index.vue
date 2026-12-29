@@ -18,7 +18,8 @@ import hangarArt from "@/images/squadron-42/hangar.webp";
 
 const { t } = useI18n();
 
-const { isVisible, isReleased, clock, releaseDate } = useSquadron42Countdown();
+const { isVisible, isLaunchDay, isReleased, clock, releaseDate } =
+  useSquadron42Countdown();
 
 const cells = computed(() =>
   (["days", "hours", "minutes", "seconds"] as const).map((unit) => ({
@@ -84,7 +85,7 @@ const cells = computed(() =>
       </div>
 
       <div
-        v-if="!isReleased"
+        v-if="!isLaunchDay && !isReleased"
         class="squadron-42__clock"
         role="timer"
         :aria-label="t('home.squadron42.timer')"

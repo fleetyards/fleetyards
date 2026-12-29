@@ -454,6 +454,7 @@
         "title": "Preséntate al servicio.",
         "releaseOnPc": "%{date} en PC",
         "launchesOn": "Se lanza el %{date}",
+        "launchDay": "Día de lanzamiento",
         "outNow": "Ya disponible",
         "outNowOnPc": "Ya disponible en PC",
         "days": {

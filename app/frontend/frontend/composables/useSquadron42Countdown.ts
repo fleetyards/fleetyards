@@ -30,7 +30,15 @@ export function useSquadron42Countdown() {
     Math.max(0, SQUADRON_42_RELEASE - now.value.getTime()),
   );
 
-  const isReleased = computed(() => left.value === 0);
+  // The hour being unknown, the day itself can only say that it has come. It is
+  // out once that day is over.
+  const isLaunchDay = computed(
+    () => left.value === 0 && now.value.getTime() < SQUADRON_42_RELEASE + DAY,
+  );
+
+  const isReleased = computed(
+    () => now.value.getTime() >= SQUADRON_42_RELEASE + DAY,
+  );
 
   const isVisible = computed(
     () =>
@@ -57,5 +65,12 @@ export function useSquadron42Countdown() {
     }).format(SQUADRON_42_RELEASE),
   );
 
-  return { isVisible, isReleased, daysLeft, clock, releaseDate };
+  return {
+    isVisible,
+    isLaunchDay,
+    isReleased,
+    daysLeft,
+    clock,
+    releaseDate,
+  };
 }

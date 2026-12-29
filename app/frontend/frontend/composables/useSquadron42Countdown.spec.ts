@@ -76,8 +76,17 @@ describe("useSquadron42Countdown", () => {
     wrapper.unmount();
   });
 
+  it("does not call it released before the release day is over", () => {
+    const { countdown, wrapper } = countdownAt(SQUADRON_42_RELEASE);
+
+    expect(countdown.isLaunchDay.value).toBe(true);
+    expect(countdown.isReleased.value).toBe(false);
+    wrapper.unmount();
+  });
+
   it("stays for two weeks after the release and then goes", () => {
-    const released = countdownAt(SQUADRON_42_RELEASE);
+    const released = countdownAt(SQUADRON_42_RELEASE + DAY);
+    expect(released.countdown.isLaunchDay.value).toBe(false);
     expect(released.countdown.isReleased.value).toBe(true);
     expect(released.countdown.isVisible.value).toBe(true);
     released.wrapper.unmount();
