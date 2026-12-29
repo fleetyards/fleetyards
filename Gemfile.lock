@@ -868,8 +868,8 @@ GEM
       base64
       websocket-extensions (>= 0.1.0)
     websocket-extensions (0.1.5)
-    with_advisory_lock (7.6.0)
-      activerecord (>= 7.2)
+    with_advisory_lock (8.0.1)
+      activerecord (>= 8.1)
     xrpc (0.1.7.2)
       date
       httparty
@@ -1329,7 +1329,7 @@ CHECKSUMS
   websocket-client-simple (0.9.0) sha256=f9a37c5e4922b35a711e21e6d73ed1e25892efa47d183203ab2f5beb4e563109
   websocket-driver (0.8.2) sha256=97c556b019bf3410b4961002ac501621e9322d3f8a7bc02161a09301cc4c4146
   websocket-extensions (0.1.5) sha256=1c6ba63092cda343eb53fc657110c71c754c56484aad42578495227d717a8241
-  with_advisory_lock (7.6.0) sha256=638de2441fb1b50cc42752b80b74b4c0f3625fc68c7a8f24a0635ce5573b0336
+  with_advisory_lock (8.0.1) sha256=c452336ca954b473d0d54eacbf855a61b32c38b78f24d0d35400b78606e9e6a9
   xrpc (0.1.7.2) sha256=1aea2ba0fa83927e9c42ae1b4ef2225a336130032fa6f8f6820862b4b578c1f9
   zeitwerk (2.8.4) sha256=f400b6ff8361e23f594b17853d8a122a18a48666c8e7f68213db426b3b2681d2
   zstd-ruby (2.1.0) sha256=77140a8354a7e30fddb7105705cc04ecfec9de4d93ac1bcc0ac1b423e4e02e1a
