@@ -44,7 +44,12 @@ const headline = computed(() => {
       >
         <div class="squadron-42-tile__text">
           <span class="squadron-42-tile__label">Squadron 42</span>
-          <span class="squadron-42-tile__value">
+          <span
+            class="squadron-42-tile__value"
+            :class="{
+              'squadron-42-tile__value--words': isLaunchDay || isReleased,
+            }"
+          >
             {{ headline }}
           </span>
           <span class="squadron-42-tile__hint">
@@ -78,6 +83,7 @@ const headline = computed(() => {
 // The picture sits inside the frame, cut to the frame's inner radius, under a
 // scrim from the left that keeps the text readable.
 .squadron-42-tile__body {
+  container-type: inline-size;
   position: relative;
   z-index: 1;
   display: flex;
@@ -116,8 +122,13 @@ const headline = computed(() => {
 .squadron-42-tile__value {
   color: var(--color-lifted, #eee);
   font-family: "Orbitron", sans-serif;
-  font-size: 2.125rem;
+  font-size: clamp(1.5rem, 11cqi, 2.125rem);
   line-height: 1.2;
+
+  // A single long word in some languages, which cannot wrap beside the badge.
+  &--words {
+    font-size: clamp(1rem, 6.4cqi, 1.75rem);
+  }
 }
 
 .squadron-42-tile__hint {
