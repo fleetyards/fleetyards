@@ -77,6 +77,12 @@ describe("ShipDetailFigureStrip", () => {
     ]);
   });
 
+  it("has no on-board group for a ship that carries nothing", () => {
+    expect(
+      mountStrip(true).find("[data-test='ship-detail-on-board']").exists(),
+    ).toBe(false);
+  });
+
   it("shows the medical beds of a ship that has any, summary or not", () => {
     const medical = {
       ...model,
@@ -116,7 +122,7 @@ describe("ShipDetailFigureStrip", () => {
       );
 
       expect(figure.text()).toContain("model.fabricatorBonus.armor");
-      expect(figure.text()).toContain("model.fabricatorFaster");
+      expect(figure.text()).toContain("30%");
     }
   });
 

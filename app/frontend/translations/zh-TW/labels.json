@@ -2,6 +2,7 @@
   "zh-TW": {
     "labels": {
       "shipDetail": {
+        "onBoard": "艦上設施",
         "shownWithLoadout": "目前依此配置顯示",
         "shownWithModules": "目前依所選模組顯示",
         "services": "服務",

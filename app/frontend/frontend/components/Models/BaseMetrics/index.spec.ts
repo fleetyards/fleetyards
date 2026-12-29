@@ -183,7 +183,7 @@ describe("the fabricator the card shows", () => {
     }).text();
 
     expect(text).toContain("model.fabricatorBonus.weapons");
-    expect(text).toContain("model.fabricatorFaster");
+    expect(text).toContain("30%");
   });
 
   it("has no tile for a ship without one", () => {
