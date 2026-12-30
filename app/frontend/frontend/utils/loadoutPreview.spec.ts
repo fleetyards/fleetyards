@@ -463,13 +463,37 @@ describe("loadoutCargoGrids", () => {
       ],
       cargoGrids: [
         ...withGrids.cargoGrids,
-        grid("CargoGrid_Hangar_Left", "CargoGrid_Hangar_Left", null),
+        {
+          ...grid("CargoGrid_Hangar_Left", "CargoGrid_Hangar_Left", null),
+          position: [0, 2.5, 0],
+          size: [5, 5, 5],
+        },
       ],
     };
 
     expect(loadoutCargoGrids(unplaced).map((each) => each.id)).toEqual([
       "hardpoint_cargogrid_main",
       "hardpoint_cargogrid_module_04",
+    ]);
+  });
+
+  it("draws a grid placed away from its port at the origin", () => {
+    // The MFC: the port has no offset, the grid carries it all.
+    const mfc = {
+      ...preview,
+      ports: [port("hardpoint_MFC_cargo")],
+      cargoGrids: [
+        {
+          ...grid("hardpoint_MFC_cargo", "hardpoint_MFC_cargo", null),
+          position: [0, -0.305, 2.27],
+          size: [2.5, 1.25, 1.25],
+          capacity: 2,
+        },
+      ],
+    };
+
+    expect(loadoutCargoGrids(mfc).map((each) => each.id)).toEqual([
+      "hardpoint_MFC_cargo",
     ]);
   });
 });
