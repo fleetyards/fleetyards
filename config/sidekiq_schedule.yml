@@ -81,7 +81,7 @@ sc_data_loading_screens_import_job:
   queue: 'loaders'
   enabled: <%= Rails.env.production? && ScData::RawStore.configured? %>
 patreon_supporter_sync_job:
-  cron: '17 4 */1 * *' # Daily at 4:17 UTC, after Patreon's nightly settlement
+  cron: '17 * * * *' # Hourly at :17
   class: 'PatreonSupporterSyncJob'
   queue: 'loaders'
   enabled: <%= Rails.env.production? && PatreonSupporterSyncJob.configured? %>
