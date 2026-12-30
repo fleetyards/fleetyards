@@ -446,8 +446,8 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.12)(jsdom@31.3.0)(msw@3.0.13(@types/node@26.6.12)(graphql@16.14.2)(supports-color@8.1.1)(typescript@6.0.3)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))
       vue-component-type-helpers:
-        specifier: ^3.4.4
-        version: 3.4.4
+        specifier: ^3.4.5
+        version: 3.4.5
       vue-tsc:
         specifier: 3.3.13
         version: 3.3.13(typescript@6.0.3)
@@ -7147,8 +7147,8 @@ packages:
   vscode-uri@3.1.0:
     resolution: {integrity: sha512-/BpdSx+yCQGnCvecbyXdxHDkuk55/G3xwnC0GqY4gmQ3j+A+g8kzzgB4Nk/SINjqn6+waqw3EgbVF2QKExkRxQ==}
 
-  vue-component-type-helpers@3.4.4:
-    resolution: {integrity: sha512-+UnAbTiMIaUl9WftpaJo9AcoZFinI6WDFH095S/CaSlbcP/fuPtKWEfk3V62CiK07m/hz5ZwT+5GA2cn95Yn7g==}
+  vue-component-type-helpers@3.4.5:
+    resolution: {integrity: sha512-Q3SRybg6VB/BWGXDKKjoDNm0N8zyzOB7R00ctW13ePfE5FXU0OQupaNucmXFuMU4aQEzW4p7gvcsvbV1yFbX7A==}
 
   vue-demi@0.14.10:
     resolution: {integrity: sha512-nMZBOwuzabUO0nLgIcc6rycZEebF6eeUfaiQx9+WSk8e29IbLvPU9feI6tqW4kTo3hvoYAJkMh8n8D0fuISphg==}
@@ -10580,7 +10580,7 @@ snapshots:
       '@vue/compiler-dom': 3.5.48
       js-beautify: 2.0.3
       vue: 3.5.48(typescript@6.0.3)
-      vue-component-type-helpers: 3.4.4
+      vue-component-type-helpers: 3.4.5
     optionalDependencies:
       '@vue/server-renderer': 3.5.42
 
@@ -14294,7 +14294,7 @@ snapshots:
 
   vscode-uri@3.1.0: {}
 
-  vue-component-type-helpers@3.4.4: {}
+  vue-component-type-helpers@3.4.5: {}
 
   vue-demi@0.14.10(vue@3.5.48(typescript@6.0.3)):
     dependencies:
