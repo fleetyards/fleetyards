@@ -930,6 +930,8 @@
           "installBotHint": "Abre la página de instalación de Discord en una pestaña nueva — elige el servidor al que quieres reflejar los eventos.",
           "announcementChannel": "Canal de anuncios",
           "announcementChannelHint": "Aquí se publican los eventos nuevos y los recordatorios de inicio. Sin canal, se envían por el webhook. Los eventos restringidos a escuadrones se publican en los canales de esos escuadrones. El bot necesita «Ver canal» y «Enviar mensajes» ahí.",
+          "publicChannel": "Canal de eventos públicos",
+          "publicChannelHint": "Los eventos públicos y sus recordatorios se publican aquí en lugar de en el canal de anuncios, que se queda con los eventos para miembros. Sin canal, ambos van al canal de anuncios. El bot necesita «Ver canal» y «Enviar mensajes» ahí.",
           "eventThreads": "Hilo de debate en eventos nuevos",
           "eventThreadsHint": "El bot abre un hilo público con el nombre del evento en su publicación de evento nuevo. Solo en lo que publica el propio bot, nunca a través del webhook. El bot necesita «Crear hilos públicos».",
           "officersChannel": "Canal de oficiales",

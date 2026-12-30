@@ -930,6 +930,8 @@
           "installBotHint": "會在新分頁開啟 Discord 安裝頁面 — 請選擇你要同步活動的伺服器。",
           "announcementChannel": "公告頻道",
           "announcementChannelHint": "新活動與即將開始的提醒會發布在這裡。未設定時透過 Webhook 發送。僅限中隊的活動會改為發布在該中隊的頻道。機器人需要在該頻道擁有「檢視頻道」和「傳送訊息」權限。",
+          "publicChannel": "公開活動頻道",
+          "publicChannelHint": "公開活動及其提醒會發布在這裡，而不是公告頻道；公告頻道則只保留面向成員的活動。未設定時，兩者都發布在公告頻道。機器人需要在該頻道擁有「檢視頻道」和「傳送訊息」權限。",
           "eventThreads": "新活動討論串",
           "eventThreadsHint": "機器人會在其發布的新活動訊息上建立一個以活動命名的公開討論串。僅限機器人自己發布的訊息，絕不會透過 Webhook 建立。機器人需要「建立公開討論串」權限。",
           "officersChannel": "軍官頻道",

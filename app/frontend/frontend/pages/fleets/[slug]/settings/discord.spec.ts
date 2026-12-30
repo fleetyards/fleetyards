@@ -343,6 +343,7 @@ describe("FleetDiscordSettingsPage server change", () => {
     expect(data).toMatchObject({ discordGuildId: "100000000000000002" });
     expect(data).not.toHaveProperty("discordJoinRoleId");
     expect(data).not.toHaveProperty("discordAnnouncementChannelId");
+    expect(data).not.toHaveProperty("discordPublicChannelId");
     expect(data).not.toHaveProperty("discordOfficersChannelId");
   });
 });
@@ -605,5 +606,22 @@ describe("FleetDiscordSettingsPage event threads", () => {
     expect(subject.find('[data-test="posting-problem"]').text()).toContain(
       "Create Public Threads",
     );
+  });
+});
+
+describe("FleetDiscordSettingsPage public events channel", () => {
+  it("shows the saved channel and clears it with null", async () => {
+    setting.discordPublicChannelId = "200000000000000002";
+    const subject = await mount();
+    const picker = subject
+      .findAllComponents(BaseSelect)
+      .find((select) => selectProps(select).name === "discordPublicChannelId")!;
+
+    expect(selectProps(picker).modelValue).toBe("200000000000000002");
+
+    picker.vm.$emit("update:modelValue", null);
+    await flushPromises();
+
+    expect(await save(subject)).toMatchObject({ discordPublicChannelId: null });
   });
 });

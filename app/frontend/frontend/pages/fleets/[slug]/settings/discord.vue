@@ -62,6 +62,7 @@ const queryClient = useQueryClient();
 const discordGuildId = ref<string>("");
 const discordChannelId = ref<string>("");
 const discordAnnouncementChannelId = ref<string | null>(null);
+const discordPublicChannelId = ref<string | null>(null);
 const discordOfficersChannelId = ref<string | null>(null);
 const discordJoinRoleId = ref<string | null>(null);
 const discordMemberRoleId = ref<string | null>(null);
@@ -113,6 +114,7 @@ const hydrate = (s: FleetNotificationSetting) => {
   discordGuildId.value = s.discordGuildId ?? "";
   discordChannelId.value = s.discordChannelId ?? "";
   discordAnnouncementChannelId.value = s.discordAnnouncementChannelId ?? null;
+  discordPublicChannelId.value = s.discordPublicChannelId ?? null;
   discordOfficersChannelId.value = s.discordOfficersChannelId ?? null;
   discordJoinRoleId.value = s.discordJoinRoleId ?? null;
   discordMemberRoleId.value = s.discordMemberRoleId ?? null;
@@ -225,6 +227,7 @@ const save = async () => {
     if (!guildUnsaved.value) {
       payload.discordAnnouncementChannelId =
         discordAnnouncementChannelId.value || null;
+      payload.discordPublicChannelId = discordPublicChannelId.value || null;
       payload.discordOfficersChannelId = discordOfficersChannelId.value || null;
       payload.discordMemberRoleId = discordMemberRoleId.value || null;
       payload.discordPublishPingRoleId = discordPublishPingRoleId.value || null;
@@ -528,6 +531,16 @@ const joinRoleProblem = computed(() => {
           name="discordAnnouncementChannelId"
           :label="t('labels.fleet.discord.announcementChannel')"
           :info="t('labels.fleet.discord.announcementChannelHint')"
+        />
+      </div>
+      <div class="col-12 col-md-6">
+        <DiscordChannelSelect
+          v-model="discordPublicChannelId"
+          :fleet-slug="props.fleet.slug"
+          :disabled="guildUnsaved"
+          name="discordPublicChannelId"
+          :label="t('labels.fleet.discord.publicChannel')"
+          :info="t('labels.fleet.discord.publicChannelHint')"
         />
       </div>
       <div class="col-12 col-md-6">

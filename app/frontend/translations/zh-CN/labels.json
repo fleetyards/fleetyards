@@ -930,6 +930,8 @@
           "installBotHint": "在新标签页中打开 Discord 安装页面 — 选择您希望同步活动的服务器。",
           "announcementChannel": "公告频道",
           "announcementChannelHint": "新活动和即将开始的提醒会发布在这里。未设置时通过 Webhook 发送。仅限中队的活动会改为发布在对应中队的频道中。机器人需要在该频道拥有“查看频道”和“发送消息”权限。",
+          "publicChannel": "公开活动频道",
+          "publicChannelHint": "公开活动及其提醒会发布在这里，而不是公告频道；公告频道则只保留面向成员的活动。未设置时，两者都发布在公告频道。机器人需要在该频道拥有“查看频道”和“发送消息”权限。",
           "eventThreads": "新活动讨论子区",
           "eventThreadsHint": "机器人会在其发布的新活动消息上创建一个以活动命名的公开子区。仅限机器人自己发布的消息，绝不会通过 Webhook 创建。机器人需要“创建公开子区”权限。",
           "officersChannel": "军官频道",
