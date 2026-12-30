@@ -50,6 +50,13 @@ class Api::V1::FleetsNotificationsUpdateBehaviourTest < ActionDispatch::Integrat
     assert_equal true, JSON.parse(response.body)["discordEventThreads"]
   end
 
+  test "sets the channel for public events" do
+    patch "/api/v1/fleets/#{@fleet.slug}/notifications", params: {discordPublicChannelId: "345678901234567890"}, as: :json
+
+    assert_response :ok
+    assert_equal "345678901234567890", JSON.parse(response.body)["discordPublicChannelId"]
+  end
+
   test "leaves the join role to members who may hand out invites" do
     @fleet.create_fleet_notification_setting!(discord_join_role_id: "345678901234567890")
     notifier = create(:user)

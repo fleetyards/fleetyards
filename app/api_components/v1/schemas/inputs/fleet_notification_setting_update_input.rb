@@ -12,6 +12,7 @@ module V1
             discordGuildId: {type: [:string, :null]},
             discordChannelId: {type: [:string, :null]},
             discordAnnouncementChannelId: {type: [:string, :null]},
+            discordPublicChannelId: {type: [:string, :null]},
             discordOfficersChannelId: {type: [:string, :null]},
             discordDigestWeekday: {type: [:integer, :null], minimum: 0, maximum: 6},
             discordDigestTime: {type: [:string, :null]},

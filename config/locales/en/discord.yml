@@ -139,6 +139,7 @@ en:
     channel_capability:
       fleet: the fleet
       officers: the officers
+      public: public events
     direct_message:
       footer: Sent because you enabled Discord notifications on Fleetyards
     event_availability:

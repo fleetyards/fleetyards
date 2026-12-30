@@ -139,6 +139,7 @@ es:
     channel_capability:
       fleet: la flota
       officers: los oficiales
+      public: los eventos públicos
     direct_message:
       footer: Enviado porque has activado las notificaciones de Discord en Fleetyards
     event_availability:

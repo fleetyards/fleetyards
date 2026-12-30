@@ -18,6 +18,7 @@ module V1
             discordGuildId: {type: :string},
             discordChannelId: {type: :string},
             discordAnnouncementChannelId: {type: [:string, :null]},
+            discordPublicChannelId: {type: [:string, :null]},
             discordOfficersChannelId: {type: [:string, :null]},
             discordDigestWeekday: {type: [:integer, :null], minimum: 0, maximum: 6},
             discordDigestTime: {type: [:string, :null], pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$"},

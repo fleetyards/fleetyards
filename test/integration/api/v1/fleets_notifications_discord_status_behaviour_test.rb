@@ -259,6 +259,21 @@ class Api::V1::FleetsNotificationsDiscordStatusBehaviourTest < ActionDispatch::I
     assert_not JSON.parse(response.body).key?("postingOk")
   end
 
+  test "names the officers sharing the channel for public events" do
+    @fleet.create_fleet_notification_setting!(discord_guild_id: "100000000000000001",
+      discord_public_channel_id: "111111111111111111", discord_officers_channel_id: "111111111111111111")
+    Discord::ApiClient.stubs(:configured?).returns(true)
+    api = mock("Discord::ApiClient")
+    api.stubs(:get_guild).returns({"id" => "100000000000000001", "name" => "Test Server"})
+    Discord::ApiClient.stubs(:new).returns(api)
+
+    get @url, as: :json
+
+    body = JSON.parse(response.body)
+    assert_equal "channel_shared", body["postingCode"]
+    assert_equal I18n.t("discord.channel_capability.officers"), body["postingDetail"]
+  end
+
   test "names a squadron sharing the officers' channel" do
     @fleet.create_fleet_notification_setting!(discord_guild_id: "100000000000000001", discord_officers_channel_id: "111111111111111111")
     create(:fleet_squadron, fleet: @fleet, name: "Alpha", discord_channel_id: "111111111111111111")

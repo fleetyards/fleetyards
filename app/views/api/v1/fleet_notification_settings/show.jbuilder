@@ -6,6 +6,7 @@ json.enabled_in_app_events Array(@setting.enabled_in_app_events)
 json.discord_guild_id @setting.discord_guild_id
 json.discord_channel_id @setting.discord_channel_id
 json.discord_announcement_channel_id @setting.discord_announcement_channel_id
+json.discord_public_channel_id @setting.discord_public_channel_id
 json.discord_officers_channel_id @setting.discord_officers_channel_id
 json.discord_digest_weekday @setting.discord_digest_weekday
 json.discord_digest_time @setting.discord_digest_time
