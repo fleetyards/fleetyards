@@ -88,14 +88,18 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/OauthAuthorizationRedirect"
+        '400':
+          description: refused
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/OauthAuthorizationRedirect"
         '401':
           description: unauthorized
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StandardError"
-        '400':
-          "$ref": "#/components/responses/SchemaValidationError"
     delete:
       summary: Deny OAuth authorization
       tags:

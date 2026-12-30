@@ -51,6 +51,10 @@ class Oauth::AuthorizeTest < ActionDispatch::IntegrationTest
         schema ::Oauth::V1::Schemas::OauthAuthorizationRedirect
       end
 
+      response(400, "refused") do
+        schema ::Oauth::V1::Schemas::OauthAuthorizationRedirect
+      end
+
       response(401, "unauthorized") do
         schema ::Oauth::V1::Schemas::StandardError
       end
@@ -155,14 +159,16 @@ class Oauth::AuthorizeTest < ActionDispatch::IntegrationTest
     end
   end
 
-  # The gate at the point a grant would be issued. 401 rather than 200 is the
+  # The gate at the point a grant would be issued. 400 rather than 200 is the
   # whole feature: an application nobody reviewed cannot mint one.
   test "POST /authorize refuses an application still awaiting review" do
     sign_in @user
     @oauth_application.update_columns(aasm_state: "pending", approved_at: nil)
 
-    assert_api_response :post, 401, body: auth_body do
-      assert_equal "unauthorized_client", parsed_body["error"]
+    assert_api_response :post, 400, body: auth_body do
+      assert_equal "redirect", parsed_body["status"]
+      assert_includes parsed_body["redirect_uri"], "error=unauthorized_client"
+      assert_not_includes parsed_body["redirect_uri"], "code="
     end
   end
 
@@ -170,8 +176,10 @@ class Oauth::AuthorizeTest < ActionDispatch::IntegrationTest
     sign_in @user
     @oauth_application.update_columns(aasm_state: "rejected", approved_at: nil)
 
-    assert_api_response :post, 401, body: auth_body do
-      assert_equal "unauthorized_client", parsed_body["error"]
+    assert_api_response :post, 400, body: auth_body do
+      assert_equal "redirect", parsed_body["status"]
+      assert_includes parsed_body["redirect_uri"], "error=unauthorized_client"
+      assert_not_includes parsed_body["redirect_uri"], "code="
     end
   end
 

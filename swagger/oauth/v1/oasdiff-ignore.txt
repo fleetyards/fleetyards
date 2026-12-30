@@ -12,3 +12,5 @@ GET /authorize removed the optional property `codeChallengeMethod` from the resp
 GET /authorize removed the optional property `responseMode` from the response with the `200` status
 GET /authorize removed the optional property `state` from the response with the `200` status
 GET /authorize the response body was restructured into a oneOf, keeping the original schema as one of the alternatives
+POST /authorize removed the required property `details` from the response with the `400` status
+POST /authorize removed the required property `error` from the response with the `400` status
