@@ -41,11 +41,12 @@ module Discord
       [AnnouncementTarget.officers]
     end
 
-    def self.enqueue(fleet, target, content, event_id: nil, digest: false, image_url: nil, ping_role_id: nil)
-      # Appended only when there is one, so a post without a ping still fits a
-      # worker running the code from before the argument existed.
+    def self.enqueue(fleet, target, content, event_id: nil, digest: false, image_url: nil, ping_role_id: nil, thread_name: nil)
+      # Appended only when needed, so a post without a ping or a thread still
+      # fits a worker running the code from before the arguments existed.
       args = [fleet.id, *target.to_args, content, event_id, digest, image_url]
-      args << ping_role_id if ping_role_id.present?
+      args << ping_role_id if ping_role_id.present? || thread_name.present?
+      args << thread_name if thread_name.present?
 
       DeliverAnnouncementJob.perform_async(*args)
     end
@@ -56,9 +57,9 @@ module Discord
       @event = event
     end
 
-    def deliver(content, image_url: nil, ping_role_id: nil)
+    def deliver(content, image_url: nil, ping_role_id: nil, thread_name: nil)
       targets.each do |target|
-        self.class.enqueue(event.fleet, target, content, event_id: event.id, image_url: image_url, ping_role_id: ping_role_id)
+        self.class.enqueue(event.fleet, target, content, event_id: event.id, image_url: image_url, ping_role_id: ping_role_id, thread_name: thread_name)
       end
     end
 

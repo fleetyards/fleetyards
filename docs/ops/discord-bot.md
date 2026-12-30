@@ -67,7 +67,10 @@ Gateway sessions fight each other).
 5. Sidebar → **Installation** → **Install Link** → **Discord Provided
    Link**. Default Install Settings:
    - Scopes: `bot`, `applications.commands`
-   - Bot Permissions: `Manage Events` (only)
+   - Bot Permissions: `Create Events`, `Manage Events`, `View Channels`,
+     `Connect`, `Manage Roles`, `Send Messages`, `Embed Links`,
+     `Create Public Threads`. Keep them in sync with
+     `Discord::ApiClient::INSTALL_PERMISSIONS`.
 
    Save. Fleetyards renders this URL on the fleet's notification
    settings page (read from `DISCORD_BOT_CLIENT_ID`), so fleet admins

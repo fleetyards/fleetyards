@@ -20,6 +20,7 @@ module V1
             discordJoinRoleId: {type: [:string, :null]},
             discordPublishPingRoleId: {type: [:string, :null]},
             discordReminderPingRoleId: {type: [:string, :null]},
+            discordEventThreads: {type: :boolean},
             discordWebhookUrl: {type: [:string, :null]},
             enabledInAppEvents: {type: :array, items: {type: :string}}
           }

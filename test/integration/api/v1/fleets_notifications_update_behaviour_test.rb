@@ -43,6 +43,13 @@ class Api::V1::FleetsNotificationsUpdateBehaviourTest < ActionDispatch::Integrat
     assert_equal "456789012345678901", body["discordReminderPingRoleId"]
   end
 
+  test "switches discussion threads on" do
+    patch "/api/v1/fleets/#{@fleet.slug}/notifications", params: {discordEventThreads: true}, as: :json
+
+    assert_response :ok
+    assert_equal true, JSON.parse(response.body)["discordEventThreads"]
+  end
+
   test "leaves the join role to members who may hand out invites" do
     @fleet.create_fleet_notification_setting!(discord_join_role_id: "345678901234567890")
     notifier = create(:user)

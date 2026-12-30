@@ -12,6 +12,10 @@ module Discord
       assert ApiClient::INSTALL_PERMISSIONS.anybits?(1 << 44)
     end
 
+    test "an install lets the bot open discussion threads" do
+      assert ApiClient::INSTALL_PERMISSIONS.anybits?(1 << 35)
+    end
+
     test "the application id compares equal to the ids in a payload" do
       Rails.application.config.app.discord.stubs(:[]).with(:client_id).returns(200000000000000001)
 

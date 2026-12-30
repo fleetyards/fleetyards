@@ -42393,12 +42393,15 @@ components:
           type:
           - string
           - 'null'
+        discordEventThreads:
+          type: boolean
         discordWebhookConfigured:
           type: boolean
       required:
       - id
       - fleetId
       - enabledInAppEvents
+      - discordEventThreads
       - discordWebhookConfigured
       title: FleetNotificationSetting
     FleetNotificationSettingUpdateInput:
@@ -42450,6 +42453,8 @@ components:
           type:
           - string
           - 'null'
+        discordEventThreads:
+          type: boolean
         discordWebhookUrl:
           type:
           - string

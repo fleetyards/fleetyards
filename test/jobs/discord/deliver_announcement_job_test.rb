@@ -11,21 +11,27 @@ module Discord
     end
 
     test "posts to its target" do
-      AnnouncementTarget.any_instance.expects(:deliver).with(@fleet, "hello", image_url: nil, ping_role_id: nil)
+      AnnouncementTarget.any_instance.expects(:deliver).with(@fleet, "hello", image_url: nil, ping_role_id: nil, thread_name: nil)
 
       DeliverAnnouncementJob.new.perform(@fleet.id, "fleet", nil, "hello", @event.id)
     end
 
     test "posts the image it was queued with" do
-      AnnouncementTarget.any_instance.expects(:deliver).with(@fleet, "hello", image_url: "https://cdn.example/cover.jpg", ping_role_id: nil)
+      AnnouncementTarget.any_instance.expects(:deliver).with(@fleet, "hello", image_url: "https://cdn.example/cover.jpg", ping_role_id: nil, thread_name: nil)
 
       DeliverAnnouncementJob.new.perform(@fleet.id, "fleet", nil, "hello", @event.id, false, "https://cdn.example/cover.jpg")
     end
 
     test "pings the role it was queued with" do
-      AnnouncementTarget.any_instance.expects(:deliver).with(@fleet, "hello", image_url: nil, ping_role_id: "222222222222222222")
+      AnnouncementTarget.any_instance.expects(:deliver).with(@fleet, "hello", image_url: nil, ping_role_id: "222222222222222222", thread_name: nil)
 
       DeliverAnnouncementJob.new.perform(@fleet.id, "fleet", nil, "hello", @event.id, false, nil, "222222222222222222")
+    end
+
+    test "opens the thread it was queued with" do
+      AnnouncementTarget.any_instance.expects(:deliver).with(@fleet, "hello", image_url: nil, ping_role_id: nil, thread_name: "Strike Op")
+
+      DeliverAnnouncementJob.new.perform(@fleet.id, "fleet", nil, "hello", @event.id, false, nil, nil, "Strike Op")
     end
 
     test "posts no digest once the digest was switched off" do
@@ -47,7 +53,7 @@ module Discord
       @event.update_columns(title: "Strike Op", starts_at: 2.days.from_now)
       create(:fleet_event, :open, fleet: @fleet, title: "Mining Run", starts_at: 3.days.from_now)
       @event.update_column(:status, "cancelled")
-      AnnouncementTarget.any_instance.expects(:deliver).with(@fleet, all_of(includes("Mining Run"), Not(includes("Strike Op"))), image_url: nil, ping_role_id: nil)
+      AnnouncementTarget.any_instance.expects(:deliver).with(@fleet, all_of(includes("Mining Run"), Not(includes("Strike Op"))), image_url: nil, ping_role_id: nil, thread_name: nil)
 
       DeliverAnnouncementJob.new.perform(@fleet.id, "fleet", nil, nil, nil, true)
     end

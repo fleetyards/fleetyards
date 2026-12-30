@@ -113,6 +113,13 @@ module Discord
       EventPublished.new(event: @event).run
     end
 
+    test "queues a thread named after the event when the fleet wants one" do
+      @fleet.create_fleet_notification_setting!(discord_webhook_url: "https://discord.com/api/webhooks/1/token", discord_event_threads: true)
+      DeliverAnnouncementJob.expects(:perform_async).with(@fleet.id, "fleet", nil, anything, @event.id, false, anything, nil, "Strike Op")
+
+      EventPublished.new(event: @event).run
+    end
+
     test "a single event says nothing about repeating" do
       assert_not_includes content, I18n.t("discord.event_published.recurrence.weekly")
     end

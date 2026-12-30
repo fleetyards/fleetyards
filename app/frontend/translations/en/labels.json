@@ -930,6 +930,8 @@
           "installBotHint": "Opens the Discord install page in a new tab — pick the server you want events mirrored to.",
           "announcementChannel": "Announcement Channel",
           "announcementChannelHint": "New events and starting-soon reminders are posted here. Without one, they go through the webhook. Events held to squadrons are posted in the squadrons' own channels instead. The bot needs View Channel and Send Messages there.",
+          "eventThreads": "Discussion Thread on New Events",
+          "eventThreadsHint": "The bot opens a public thread, named after the event, on its new-event post. Only on posts the bot makes itself, never through the webhook. The bot needs Create Public Threads.",
           "officersChannel": "Officers Channel",
           "officersChannelHint": "Events visible only to officers are announced here and nowhere else on Discord. Without one, they are not announced on Discord at all. Join requests are posted here too, with buttons to accept or decline them. The bot needs View Channel and Send Messages there.",
           "digestWeekday": "Weekly Digest",
@@ -970,6 +972,8 @@
           },
           "postingCodes": {
             "missing_send_messages": "The bot may not send messages in this server. Use the install link to re-authorise it.",
+            "missing_create_threads": "The bot may not open threads in this server, so new events are posted without one. Allow its role Create Public Threads, or use the install link to re-authorise it.",
+            "threads_locked": "The bot cannot open threads in the channel picked for %{names}. Allow it Create Public Threads in that channel's permissions.",
             "channel_locked": "The bot cannot post in the channel picked for %{names}. Allow it View Channel and Send Messages in that channel's permissions.",
             "unknown_channel": "The channel picked for %{names} no longer exists on Discord or can no longer take posts.",
             "channel_shared": "%{names} shares a channel with readers its events are kept from. Nothing is posted there until each has a channel of its own."

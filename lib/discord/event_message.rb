@@ -18,10 +18,14 @@ module Discord
     end
 
     def run
-      EventAnnouncement.new(event).deliver(content, image_url: image_url, ping_role_id: ping_role_id)
+      EventAnnouncement.new(event).deliver(content, image_url: image_url, ping_role_id: ping_role_id, thread_name: thread_name)
     end
 
     def ping_role_id
+    end
+
+    # Named only by a message that should have a discussion thread opened on it.
+    def thread_name
     end
 
     # With an image attached the link is wrapped so Discord does not unfurl it

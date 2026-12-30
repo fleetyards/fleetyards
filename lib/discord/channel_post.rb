@@ -25,7 +25,7 @@ module Discord
     end
 
     # The message Discord created, or false when the post was dropped.
-    def deliver(content, components: nil, image_url: nil, ping_role_id: nil)
+    def deliver(content, components: nil, image_url: nil, ping_role_id: nil, thread_name: nil)
       return skip("no guild bound") if @guild_id.blank?
       return skip("channel belongs to another guild") unless api.get_channel(@channel_id)&.dig("guild_id") == @guild_id
 
@@ -37,7 +37,9 @@ module Discord
       payload[:components] = components if components.present?
       payload[:embeds] = [{image: {url: image_url}}] if image_url.present?
 
-      api.create_message(@channel_id, payload)
+      message = api.create_message(@channel_id, payload)
+      OpenThreadJob.perform_async(@channel_id, message["id"], thread_name) if thread_name.present?
+      message
     rescue ApiClient::Error => e
       raise unless UNDELIVERABLE_STATUSES.include?(e.status)
 

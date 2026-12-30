@@ -930,6 +930,8 @@
           "installBotHint": "Abre la página de instalación de Discord en una pestaña nueva — elige el servidor al que quieres reflejar los eventos.",
           "announcementChannel": "Canal de anuncios",
           "announcementChannelHint": "Aquí se publican los eventos nuevos y los recordatorios de inicio. Sin canal, se envían por el webhook. Los eventos restringidos a escuadrones se publican en los canales de esos escuadrones. El bot necesita «Ver canal» y «Enviar mensajes» ahí.",
+          "eventThreads": "Hilo de debate en eventos nuevos",
+          "eventThreadsHint": "El bot abre un hilo público con el nombre del evento en su publicación de evento nuevo. Solo en lo que publica el propio bot, nunca a través del webhook. El bot necesita «Crear hilos públicos».",
           "officersChannel": "Canal de oficiales",
           "officersChannelHint": "Los eventos visibles solo para oficiales se anuncian aquí y en ningún otro sitio de Discord. Sin canal, no se anuncian en Discord. Las solicitudes de ingreso también se publican aquí, con botones para aceptarlas o rechazarlas. El bot necesita «Ver canal» y «Enviar mensajes» ahí.",
           "digestWeekday": "Resumen semanal",
@@ -970,6 +972,8 @@
           },
           "postingCodes": {
             "missing_send_messages": "El bot no puede enviar mensajes en este servidor. Usa el enlace de instalación para volver a autorizarlo.",
+            "missing_create_threads": "El bot no puede abrir hilos en este servidor, así que los eventos nuevos se publican sin hilo. Da a su rol «Crear hilos públicos» o usa el enlace de instalación para volver a autorizarlo.",
+            "threads_locked": "El bot no puede abrir hilos en el canal elegido para %{names}. Dale «Crear hilos públicos» en los permisos de ese canal.",
             "channel_locked": "El bot no puede publicar en el canal elegido para %{names}. Dale «Ver canal» y «Enviar mensajes» en los permisos de ese canal.",
             "unknown_channel": "El canal elegido para %{names} ya no existe en Discord o ya no admite publicaciones.",
             "channel_shared": "%{names} comparte un canal con lectores a los que no se muestran sus eventos. No se publica nada allí hasta que cada uno tenga un canal propio."

@@ -173,6 +173,21 @@ module Discord
       assert AnnouncementTarget.fleet.deliver(@fleet, "hello", ping_role_id: ROLE)
     end
 
+    test "queues a thread on the message it posted" do
+      channel_in(GUILD)
+      @api.expects(:create_message).returns({"id" => "1"})
+      OpenThreadJob.expects(:perform_async).with(CHANNEL, "1", "Strike Op")
+
+      assert AnnouncementTarget.squadron(CHANNEL).deliver(@fleet, "hello", thread_name: "Strike Op")
+    end
+
+    test "queues no thread for a post that was dropped" do
+      @api.stubs(:get_channel).raises(ApiClient::Error.new(403, "missing access"))
+      OpenThreadJob.expects(:perform_async).never
+
+      assert_not AnnouncementTarget.squadron(CHANNEL).deliver(@fleet, "hello", thread_name: "Strike Op")
+    end
+
     test "the job's arguments rebuild the same target" do
       target = AnnouncementTarget.squadron(CHANNEL)
 

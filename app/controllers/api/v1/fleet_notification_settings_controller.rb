@@ -140,7 +140,7 @@ module Api
           return {postingOk: false, postingCode: "channel_shared", postingDetail: shared.join(", ")}
         end
 
-        result = ::Discord::ChannelCapability.new(@setting.discord_guild_id).check(owners.keys)
+        result = ::Discord::ChannelCapability.new(@setting.discord_guild_id).check(owners.keys, threads: @setting.discord_event_threads?)
 
         {postingOk: result.ok?, postingCode: result.code.to_s}.tap do |payload|
           affected = result.channel_ids.flat_map { |id| owners[id] }.uniq
@@ -227,6 +227,7 @@ module Api
           :discord_join_role_id,
           :discord_publish_ping_role_id,
           :discord_reminder_ping_role_id,
+          :discord_event_threads,
           :discord_guild_id,
           :discord_channel_id,
           :discord_announcement_channel_id,

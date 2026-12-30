@@ -234,7 +234,7 @@ class Api::V1::FleetsNotificationsDiscordStatusBehaviourTest < ActionDispatch::I
     api.stubs(:get_guild).returns({"id" => "100000000000000001", "name" => "Test Server"})
     Discord::ApiClient.stubs(:new).returns(api)
     capability = mock("Discord::ChannelCapability")
-    capability.expects(:check).with(["111111111111111111"])
+    capability.expects(:check).with(["111111111111111111"], threads: false)
       .returns(Discord::ChannelCapability::Result.new(:unknown_channel, ["111111111111111111"]))
     Discord::ChannelCapability.expects(:new).with(setting.discord_guild_id).returns(capability)
 

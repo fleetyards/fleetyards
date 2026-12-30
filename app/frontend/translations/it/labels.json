@@ -930,6 +930,8 @@
           "installBotHint": "Apre la pagina di installazione di Discord in una nuova scheda — scegli il server su cui vuoi rispecchiare gli eventi.",
           "announcementChannel": "Canale annunci",
           "announcementChannelHint": "Qui vengono pubblicati i nuovi eventi e i promemoria prima dell'inizio. Senza canale passano dal webhook. Gli eventi riservati a squadroni vengono pubblicati nei canali di quegli squadroni. Lì il bot ha bisogno di «Visualizzare il canale» e «Inviare messaggi».",
+          "eventThreads": "Thread di discussione sui nuovi eventi",
+          "eventThreadsHint": "Il bot apre un thread pubblico, con il nome dell’evento, sul suo post di nuovo evento. Solo dove pubblica il bot stesso, mai tramite il webhook. Il bot ha bisogno di «Creare thread pubblici».",
           "officersChannel": "Canale ufficiali",
           "officersChannelHint": "Gli eventi visibili solo agli ufficiali vengono annunciati qui e in nessun altro punto di Discord. Senza canale non vengono annunciati su Discord. Anche le richieste di adesione vengono pubblicate qui, con pulsanti per accettarle o rifiutarle. Lì il bot ha bisogno di «Visualizzare il canale» e «Inviare messaggi».",
           "digestWeekday": "Riepilogo settimanale",
@@ -970,6 +972,8 @@
           },
           "postingCodes": {
             "missing_send_messages": "Il bot non può inviare messaggi in questo server. Usa il link di installazione per autorizzarlo di nuovo.",
+            "missing_create_threads": "Il bot non può aprire thread in questo server, quindi i nuovi eventi vengono pubblicati senza thread. Concedi al suo ruolo «Creare thread pubblici» o usa il link di installazione per autorizzarlo di nuovo.",
+            "threads_locked": "Il bot non può aprire thread nel canale scelto per %{names}. Concedigli «Creare thread pubblici» nei permessi di quel canale.",
             "channel_locked": "Il bot non può pubblicare nel canale scelto per %{names}. Concedigli «Visualizzare il canale» e «Inviare messaggi» nei permessi di quel canale.",
             "unknown_channel": "Il canale scelto per %{names} non esiste più su Discord o non accetta più pubblicazioni.",
             "channel_shared": "%{names} condivide un canale con lettori a cui i suoi eventi sono nascosti. Non viene pubblicato nulla finché ognuno non ha un canale proprio."
