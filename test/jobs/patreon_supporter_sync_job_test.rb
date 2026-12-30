@@ -56,4 +56,28 @@ class PatreonSupporterSyncJobTest < ActiveJob::TestCase
 
     PatreonSupporterSyncJob.new.perform
   end
+
+  test ".perform_soon schedules one run for a burst of events" do
+    Rails.stubs(:cache).returns(ActiveSupport::Cache::MemoryStore.new)
+    PatreonSupporterSyncJob.jobs.clear
+
+    freeze_time do
+      3.times { PatreonSupporterSyncJob.perform_soon }
+
+      assert_equal 1, PatreonSupporterSyncJob.jobs.size
+      assert_in_delta 30.seconds.from_now.to_f, PatreonSupporterSyncJob.jobs.first["at"], 1
+    end
+  end
+
+  test ".perform_soon schedules another run once the first is due" do
+    Rails.stubs(:cache).returns(ActiveSupport::Cache::MemoryStore.new)
+    PatreonSupporterSyncJob.jobs.clear
+
+    PatreonSupporterSyncJob.perform_soon
+    travel 31.seconds do
+      PatreonSupporterSyncJob.perform_soon
+    end
+
+    assert_equal 2, PatreonSupporterSyncJob.jobs.size
+  end
 end

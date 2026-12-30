@@ -135,6 +135,14 @@ Rack::Attack.throttle("kofi-webhook", limit: 60, period: 1.hour) do |req|
   end
 end
 
+# Patreon sends several events per signup and one per member when it charges the
+# month, so this sits well above Ko-fi's. A delivery refused here is retried.
+Rack::Attack.throttle("patreon-webhook", limit: 600, period: 1.hour) do |req|
+  if req.path == "/patreon/webhook" && req.post?
+    client_ip.call(req)
+  end
+end
+
 # Guessing admin API tokens. The controller reports each failed token; once an
 # address has failed too often, every token it sends to the admin API is
 # refused before reaching the app, valid ones included, until the ban lapses.

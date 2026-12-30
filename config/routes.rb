@@ -22,6 +22,7 @@ Rails.application.routes.draw do
   # generated schema or the TS client.
   post "/discord/interactions" => "discord/interactions#create"
   post "/kofi/webhook" => "kofi/webhooks#create"
+  post "/patreon/webhook" => "patreon/webhooks#create"
 
   if Rails.env.production?
     match "/uploads/(*path)", to: redirect { |_params, request| "#{Rails.configuration.app.legacy_cdn_endpoint}#{request.fullpath}" }, via: [:get, :head]
