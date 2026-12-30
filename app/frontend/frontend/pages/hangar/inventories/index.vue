@@ -34,6 +34,9 @@ import { useLedgerTab } from "@/frontend/composables/useLedgerTab";
 import { useI18n } from "@/shared/composables/useI18n";
 import { useComlink } from "@/shared/composables/useComlink";
 import { useVehicleRoute } from "@/frontend/composables/useVehicleRoute";
+import { inventoryStockCsv } from "@/frontend/utils/inventoryStockCsv";
+import { downloadCsv } from "@/shared/utils/downloadCsv";
+import { format } from "date-fns";
 
 const { t } = useI18n();
 const comlink = useComlink();
@@ -89,6 +92,18 @@ const {
 } = useHangarAllInventoryStock();
 
 const { stockRecords } = useInventoryStockList(stockData);
+
+// Everything in stock, whatever the list below is filtered to.
+const exportStock = () => {
+  if (!stockData.value?.length) {
+    return;
+  }
+
+  downloadCsv(
+    `fleetyards-inventory-${format(new Date(), "yyyy-MM-dd")}.csv`,
+    inventoryStockCsv(stockData.value),
+  );
+};
 
 const {
   data: allItems,
@@ -162,6 +177,14 @@ onUnmounted(() => unbinds.forEach((unbind) => unbind()));
     <Btn :to="{ name: 'hangar-transfers' }" data-test="hangar-transfers-link">
       <i class="fa-duotone fa-right-left" />
       {{ t("nav.hangar.transfers") }}
+    </Btn>
+    <Btn
+      :disabled="!stockData?.length"
+      data-test="hangar-inventory-export"
+      @click="exportStock"
+    >
+      <i class="fa-duotone fa-file-csv" />
+      {{ t("actions.exportAllCsv") }}
     </Btn>
     <Btn data-test="hangar-inventory-create" @click="openInventoryModal()">
       <i class="fa-light fa-plus" />

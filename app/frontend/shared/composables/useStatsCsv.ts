@@ -1,7 +1,7 @@
 import { computed, toValue, type MaybeRefOrGetter } from "vue";
 import { format } from "date-fns";
-import downloadJs from "downloadjs";
 import { sectionsToCsv, type CsvSection } from "@/shared/utils/Csv";
+import { downloadCsv } from "@/shared/utils/downloadCsv";
 import { useI18n } from "@/shared/composables/useI18n";
 import type { PieChartStats, BarChartStats } from "@/services/fyApi";
 
@@ -27,10 +27,6 @@ export type StatsMetric = {
   label: string;
   value: number | string | null | undefined;
 };
-
-// Excel reads a file without one as the system codepage, which mojibakes every
-// non-ASCII manufacturer, ship and fleet-role name and empties the CJK headers.
-const BOM = "\uFEFF";
 
 const pointLabel = (point: StatsChartPoint): string =>
   "label" in point ? point.label : point.name;
@@ -74,11 +70,7 @@ export const useStatsCsv = (scope: MaybeRefOrGetter<string>) => {
       return;
     }
 
-    downloadJs(
-      new Blob([BOM + csv], { type: "text/csv;charset=utf-8" }),
-      name,
-      "text/csv",
-    );
+    downloadCsv(name, csv);
   };
 
   const exportChart = (chart: StatsChart) =>

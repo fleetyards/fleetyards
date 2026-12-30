@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { test, expect } from "../support/commands";
 import { app, appFactories, appScenario } from "../support/on-rails";
 
@@ -93,6 +94,22 @@ test.describe("Hangar Inventories", () => {
 
     await expect(page).toHaveURL(
       /\/hangar\/inventories\/test-depot\/items\/titanium/,
+    );
+
+    await page.goto("/hangar/inventories/");
+
+    const downloadStarted = page.waitForEvent("download");
+
+    await page.getByTestId("hangar-inventory-export").click();
+
+    const download = await downloadStarted;
+
+    expect(download.suggestedFilename()).toMatch(
+      /^fleetyards-inventory-\d{4}-\d{2}-\d{2}\.csv$/,
+    );
+    expect(await readFile(await download.path(), "utf8")).toBe(
+      "\uFEFFname,category,quantity,unit,quality_min,quality_max,inventory,ship\r\n" +
+        "Titanium,commodity,10,scu,500,500,Test Depot,",
     );
   });
 });
