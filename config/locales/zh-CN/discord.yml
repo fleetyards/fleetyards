@@ -139,6 +139,7 @@ zh-CN:
     channel_capability:
       fleet: 舰队
       officers: 军官
+      public: 公开活动
     direct_message:
       footer: 因为你在 Fleetyards 上启用了 Discord 通知
     event_availability:

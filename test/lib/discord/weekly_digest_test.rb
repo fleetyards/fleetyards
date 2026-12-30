@@ -51,6 +51,28 @@ module Discord
       assert_not_includes result.fetch("222222222222222222"), "Strike Op"
     end
 
+    test "public events are listed in their own channel and not the fleet's" do
+      @setting.update!(discord_public_channel_id: "666666666666666666")
+      event(title: "Strike Op", visibility: "members")
+      event(title: "Open Day", visibility: "fleet")
+
+      result = deliveries
+
+      assert_includes result.fetch("fleet"), "Strike Op"
+      assert_not_includes result.fetch("fleet"), "Open Day"
+      assert_includes result.fetch("public"), "Open Day"
+      assert_not_includes result.fetch("public"), "Strike Op"
+    end
+
+    test "public events share the fleet's list without a channel of their own" do
+      event(title: "Strike Op", visibility: "members")
+      event(title: "Open Day", visibility: "fleet")
+
+      assert_equal ["fleet"], deliveries.keys
+      assert_includes deliveries.fetch("fleet"), "Strike Op"
+      assert_includes deliveries.fetch("fleet"), "Open Day"
+    end
+
     test "an officers' event is listed in the officers' channel only" do
       @setting.update!(discord_officers_channel_id: "555555555555555555")
       event(title: "Strike Op")

@@ -149,19 +149,19 @@ module Api
       end
 
       # The restricted audiences whose channel another audience also reads:
-      # the fleet's channel reaches everybody, and the officers' channel is
+      # the fleet's channels reach everybody, and the officers' channel is
       # kept from the squadrons as theirs is kept from the officers. Squadrons
       # sharing one channel among themselves are left alone.
       private def shared_channel_owners
-        announcement = @setting.discord_announcement_channel_id.presence
+        open_channels = [@setting.discord_announcement_channel_id, @setting.discord_public_channel_id].compact_blank
         officers = @setting.discord_officers_channel_id.presence
         squadrons = @fleet.fleet_squadrons.where.not(discord_channel_id: nil).order(:rank)
         officers_label = I18n.t("discord.channel_capability.officers")
 
         shared = []
-        shared << officers_label if officers && officers == announcement
+        shared << officers_label if officers && open_channels.include?(officers)
         squadrons.each do |squadron|
-          shared << squadron.name if [announcement, officers].compact.include?(squadron.discord_channel_id)
+          shared << squadron.name if [*open_channels, officers].compact.include?(squadron.discord_channel_id)
         end
         shared << officers_label if officers && squadrons.any? { |squadron| squadron.discord_channel_id == officers }
 
@@ -173,6 +173,10 @@ module Api
 
         if @setting.discord_announcement_channel_id.present?
           owners[@setting.discord_announcement_channel_id] << I18n.t("discord.channel_capability.fleet")
+        end
+
+        if @setting.discord_public_channel_id.present?
+          owners[@setting.discord_public_channel_id] << I18n.t("discord.channel_capability.public")
         end
 
         if @setting.discord_officers_channel_id.present?
@@ -231,6 +235,7 @@ module Api
           :discord_guild_id,
           :discord_channel_id,
           :discord_announcement_channel_id,
+          :discord_public_channel_id,
           :discord_officers_channel_id,
           :discord_digest_weekday,
           :discord_digest_time,

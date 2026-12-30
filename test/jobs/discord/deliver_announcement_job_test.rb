@@ -101,6 +101,23 @@ module Discord
       DeliverAnnouncementJob.new.perform(@fleet.id, "fleet", nil, "hello", @event.id)
     end
 
+    test "follows a public event to the channel picked while the post waited" do
+      ApiClient.stubs(:configured?).returns(true)
+      @event.update_column(:visibility, "fleet")
+      @fleet.fleet_notification_setting.update!(discord_guild_id: "900000000000000000", discord_public_channel_id: "666666666666666666")
+      posted = mock("Discord::ChannelPost")
+      posted.expects(:deliver).with("hello", has_entries(thread_name: "Strike Op")).returns({"id" => "1"})
+      ChannelPost.expects(:new).with("666666666666666666", guild_id: "900000000000000000").returns(posted)
+
+      DeliverAnnouncementJob.new.perform(@fleet.id, "fleet", nil, "hello", @event.id, false, nil, nil, "Strike Op")
+    end
+
+    test "never moves a squadron's post to the fleet's channel" do
+      AnnouncementTarget.any_instance.expects(:deliver).never
+
+      DeliverAnnouncementJob.new.perform(@fleet.id, "squadron", "222222222222222222", "hello", @event.id)
+    end
+
     test "posts nothing for an event archived while the post waited" do
       @event.update_column(:archived_at, Time.current)
       AnnouncementTarget.any_instance.expects(:deliver).never

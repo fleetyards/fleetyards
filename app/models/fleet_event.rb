@@ -611,6 +611,11 @@ class FleetEvent < ApplicationRecord
       .first
   end
 
+  # Readable by anybody, not only the fleet's members.
+  def public_event?
+    visibility == "fleet"
+  end
+
   def officers_only?
     visibility == "officers"
   end

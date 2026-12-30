@@ -27,6 +27,32 @@ module Discord
       assert_equal [AnnouncementTarget.fleet], targets
     end
 
+    test "a public event goes to the channel for public events, a members' one does not" do
+      @setting.update!(discord_announcement_channel_id: "111111111111111111", discord_public_channel_id: "666666666666666666")
+
+      @event.update!(visibility: "fleet")
+      assert_equal [AnnouncementTarget.public_events], targets
+
+      @event.update!(visibility: "members")
+      assert_equal [AnnouncementTarget.fleet], targets
+    end
+
+    test "a public event goes to the fleet without a separate channel" do
+      @event.update!(visibility: "fleet")
+      @setting.update!(discord_announcement_channel_id: "111111111111111111")
+      assert_equal [AnnouncementTarget.fleet], targets
+
+      @setting.update!(discord_public_channel_id: "111111111111111111")
+      assert_equal [AnnouncementTarget.fleet], targets
+    end
+
+    test "a public channel alone announces no members' event" do
+      @setting.update!(discord_public_channel_id: "666666666666666666")
+      @event.update!(visibility: "members")
+
+      assert_empty targets
+    end
+
     test "a webhook alone is somewhere to post, without a bot or a guild" do
       ApiClient.stubs(:configured?).returns(false)
       @setting.update!(discord_guild_id: nil, discord_webhook_url: "https://discord.com/api/webhooks/1/token")

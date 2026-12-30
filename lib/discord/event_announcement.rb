@@ -12,6 +12,8 @@ module Discord
   # their own those events are simply not announced rather than announced to
   # everybody.
   #
+  # A public event goes to the channel the fleet picked for those, if any.
+  #
   # Every other event goes to the fleet's announcement channel, or through its
   # webhook when it has picked no channel -- which is all a fleet that never
   # installed the bot has.
@@ -31,6 +33,20 @@ module Discord
         setting.discord_announcement_channel_id.present?
 
       (channel || setting.discord_webhook_url.present?) ? [AnnouncementTarget.fleet] : []
+    end
+
+    # Set to the announcement channel, it is not separate, and a digest would
+    # post there twice.
+    def self.separate_public_channel?(fleet)
+      setting = fleet&.fleet_notification_setting
+      channel_id = setting&.discord_public_channel_id
+      return false if channel_id.blank? || setting.discord_guild_id.blank?
+
+      ApiClient.configured? && channel_id != setting.discord_announcement_channel_id
+    end
+
+    def self.public_targets(fleet)
+      separate_public_channel?(fleet) ? [AnnouncementTarget.public_events] : fleet_targets(fleet)
     end
 
     def self.officers_targets(fleet)
@@ -66,6 +82,7 @@ module Discord
     def targets
       return squadron_targets if event.squadron_restricted?
       return self.class.officers_targets(event.fleet) if event.officers_only?
+      return self.class.public_targets(event.fleet) if event.public_event?
 
       self.class.fleet_targets(event.fleet)
     end

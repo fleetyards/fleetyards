@@ -930,6 +930,8 @@
           "installBotHint": "Ouvre la page d'installation Discord dans un nouvel onglet — choisissez le serveur vers lequel refléter les événements.",
           "announcementChannel": "Salon d'annonces",
           "announcementChannelHint": "Les nouveaux événements et les rappels avant le début sont publiés ici. Sans salon, ils passent par le webhook. Les événements réservés à des escadrons sont publiés dans les salons de ces escadrons. Le bot y a besoin de « Voir le salon » et « Envoyer des messages ».",
+          "publicChannel": "Salon des événements publics",
+          "publicChannelHint": "Les événements publics et leurs rappels sont publiés ici plutôt que dans le salon d'annonces, qui garde alors les événements réservés aux membres. Sans salon, les deux vont dans le salon d'annonces. Le bot y a besoin de « Voir le salon » et « Envoyer des messages ».",
           "eventThreads": "Fil de discussion sur les nouveaux événements",
           "eventThreadsHint": "Le bot ouvre un fil public, au nom de l’événement, sur sa publication de nouvel événement. Uniquement là où le bot publie lui-même, jamais via le webhook. Le bot a besoin de « Créer des fils publics ».",
           "officersChannel": "Salon des officiers",

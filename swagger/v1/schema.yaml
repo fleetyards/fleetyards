@@ -42360,6 +42360,10 @@ components:
           type:
           - string
           - 'null'
+        discordPublicChannelId:
+          type:
+          - string
+          - 'null'
         discordOfficersChannelId:
           type:
           - string
@@ -42416,6 +42420,10 @@ components:
           - string
           - 'null'
         discordAnnouncementChannelId:
+          type:
+          - string
+          - 'null'
+        discordPublicChannelId:
           type:
           - string
           - 'null'

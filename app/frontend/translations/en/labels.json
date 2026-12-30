@@ -930,6 +930,8 @@
           "installBotHint": "Opens the Discord install page in a new tab — pick the server you want events mirrored to.",
           "announcementChannel": "Announcement Channel",
           "announcementChannelHint": "New events and starting-soon reminders are posted here. Without one, they go through the webhook. Events held to squadrons are posted in the squadrons' own channels instead. The bot needs View Channel and Send Messages there.",
+          "publicChannel": "Public Events Channel",
+          "publicChannelHint": "Public events and their reminders are posted here instead of in the announcement channel, which then keeps the members' events. Without one, both go to the announcement channel. The bot needs View Channel and Send Messages there.",
           "eventThreads": "Discussion Thread on New Events",
           "eventThreadsHint": "The bot opens a public thread, named after the event, on its new-event post. Only on posts the bot makes itself, never through the webhook. The bot needs Create Public Threads.",
           "officersChannel": "Officers Channel",
