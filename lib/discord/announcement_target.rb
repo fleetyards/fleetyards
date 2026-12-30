@@ -43,6 +43,11 @@ module Discord
       @channel_id = channel_id
     end
 
+    # Read by the whole fleet, so an event open to all of it may go to either.
+    def fleet_wide?
+      [FLEET, PUBLIC].include?(kind)
+    end
+
     def to_args
       [kind, channel_id]
     end
