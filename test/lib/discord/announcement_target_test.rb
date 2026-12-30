@@ -102,6 +102,32 @@ module Discord
       assert_not AnnouncementTarget.officers.deliver(@fleet, "hello")
     end
 
+    test "public events post to their own channel" do
+      @setting.update!(discord_announcement_channel_id: "222222222222222222", discord_public_channel_id: CHANNEL)
+      channel_in(GUILD)
+      @api.expects(:create_message).with(CHANNEL, anything).returns({"id" => "1"})
+
+      assert AnnouncementTarget.public_events.deliver(@fleet, "hello")
+    end
+
+    test "public events fall back to the fleet's channel" do
+      announcement = "222222222222222222"
+      @setting.update!(discord_announcement_channel_id: announcement, discord_public_channel_id: CHANNEL)
+      @api.stubs(:get_channel).with(CHANNEL).raises(ApiClient::Error.new(403, "missing access"))
+      @api.stubs(:get_channel).with(announcement).returns({"id" => announcement, "guild_id" => GUILD})
+      @api.expects(:create_message).with(announcement, anything).returns({"id" => "1"})
+
+      assert AnnouncementTarget.public_events.deliver(@fleet, "hello")
+    end
+
+    test "officers and squadrons post nothing into the channel for public events" do
+      @setting.update!(discord_public_channel_id: CHANNEL, discord_officers_channel_id: CHANNEL)
+      @api.expects(:get_channel).never
+
+      assert_not AnnouncementTarget.officers.deliver(@fleet, "hello")
+      assert_not AnnouncementTarget.squadron(CHANNEL).deliver(@fleet, "hello")
+    end
+
     # That channel is read by the whole fleet.
     test "a squadron channel that is also the fleet's channel gets no post" do
       @setting.update!(discord_announcement_channel_id: CHANNEL)

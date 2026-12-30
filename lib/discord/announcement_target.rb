@@ -9,13 +9,14 @@ module Discord
   # is posted by its own job, so a retry repeats only the post that failed and
   # never one that already landed in another channel.
   #
-  # The fleet's and the officers' targets are resolved when they are posted,
-  # not when they are queued. The fleet's is the announcement channel if the
+  # Every target but a squadron's is resolved when it is posted, not when it is
+  # queued. The fleet's is the announcement channel if the
   # bot can post there, the webhook otherwise -- including when the channel has
   # gone or been locked, so a fleet that set up both still hears about its
-  # events.
+  # events. The public one falls back to the fleet's in the same way.
   class AnnouncementTarget
     FLEET = "fleet"
+    PUBLIC = "public"
     OFFICERS = "officers"
     SQUADRON = "squadron"
 
@@ -23,6 +24,10 @@ module Discord
 
     def self.fleet
       new(FLEET)
+    end
+
+    def self.public_events
+      new(PUBLIC)
     end
 
     def self.officers
@@ -58,6 +63,7 @@ module Discord
       case kind
       when SQUADRON then squadron_post(setting, content, image_url, ping_role_id, thread_name)
       when FLEET then fleet_post(setting, content, image_url, ping_role_id, thread_name)
+      when PUBLIC then public_post(setting, content, image_url, ping_role_id, thread_name)
       when OFFICERS then officers_post(setting, content, components, image_url, ping_role_id, thread_name)
       else false
       end
@@ -74,6 +80,15 @@ module Discord
       return false if setting.discord_webhook_url.blank?
 
       WebhookPost.new(setting.discord_webhook_url).deliver(content, image_url: image_url)
+    end
+
+    # The fleet may read a public event too, so its channel is a safe fallback.
+    private def public_post(setting, content, image_url, ping_role_id, thread_name)
+      if setting.discord_public_channel_id.present?
+        return true if channel_post(setting, setting.discord_public_channel_id, content, image_url: image_url, ping_role_id: ping_role_id, thread_name: thread_name)
+      end
+
+      fleet_post(setting, content, image_url, ping_role_id, thread_name)
     end
 
     # Never the fleet's channel or webhook as a fallback: both are read by
@@ -101,7 +116,7 @@ module Discord
     # A restricted audience's channel that another audience reads is refused
     # here and named on the settings page, rather than posted to.
     private def shared_with_fleet?(setting, id)
-      id == setting.discord_announcement_channel_id
+      [setting.discord_announcement_channel_id, setting.discord_public_channel_id].include?(id)
     end
 
     private def channel_post(setting, id, content, components: nil, image_url: nil, ping_role_id: nil, thread_name: nil)

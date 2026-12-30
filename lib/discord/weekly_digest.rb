@@ -8,10 +8,12 @@ require "discord/message_length"
 module Discord
   # The coming week's events, one list per place they may be announced.
   #
-  # The fleet's channel lists what the whole fleet may see, the officers'
-  # channel what only officers may, and each squadron channel the events held
+  # The fleet's channel lists what the whole fleet may see, the public channel
+  # takes the public events where the fleet picked one, the officers' channel
+  # lists what only officers may see, and each squadron channel the events held
   # to that squadron -- the same split as every other announcement, so a digest
-  # never shows an event to people it is kept from. A channel with nothing in the week is left alone.
+  # never shows an event to people it is kept from. A channel with nothing in
+  # the week is left alone.
   class WeeklyDigest
     WINDOW = 7.days
 
@@ -67,7 +69,10 @@ module Discord
         end
 
         result = {}
-        EventAnnouncement.fleet_targets(@fleet).each { |target| result[target] = grouped[:fleet] } if grouped[:fleet].present?
+        grouped[:fleet].to_a.each do |occurrence|
+          targets = occurrence[:event].public_event? ? EventAnnouncement.public_targets(@fleet) : EventAnnouncement.fleet_targets(@fleet)
+          targets.each { |target| (result[target] ||= []) << occurrence }
+        end
         EventAnnouncement.officers_targets(@fleet).each { |target| result[target] = grouped[:officers] } if grouped[:officers].present?
 
         if ApiClient.configured? && @fleet.fleet_notification_setting&.discord_guild_id.present?
