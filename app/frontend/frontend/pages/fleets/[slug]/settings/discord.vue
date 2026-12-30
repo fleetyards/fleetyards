@@ -9,6 +9,7 @@ import { useQueryClient } from "@tanstack/vue-query";
 import Btn from "@/shared/components/base/Btn/index.vue";
 import { BtnSizesEnum } from "@/shared/components/base/Btn/types";
 import FormInput from "@/shared/components/base/FormInput/index.vue";
+import FormToggle from "@/shared/components/base/FormToggle/index.vue";
 import FormActions from "@/shared/components/base/FormActions/index.vue";
 import DiscordChannelSelect from "@/frontend/components/Fleets/DiscordChannelSelect/index.vue";
 import DiscordRoleSelect from "@/frontend/components/Fleets/DiscordRoleSelect/index.vue";
@@ -66,6 +67,7 @@ const discordJoinRoleId = ref<string | null>(null);
 const discordMemberRoleId = ref<string | null>(null);
 const discordPublishPingRoleId = ref<string | null>(null);
 const discordReminderPingRoleId = ref<string | null>(null);
+const discordEventThreads = ref(false);
 const rankRoleIds = ref<Record<string, string | null>>({});
 
 // Letting a role in without a request is handing out an invite, so the field
@@ -116,6 +118,7 @@ const hydrate = (s: FleetNotificationSetting) => {
   discordMemberRoleId.value = s.discordMemberRoleId ?? null;
   discordPublishPingRoleId.value = s.discordPublishPingRoleId ?? null;
   discordReminderPingRoleId.value = s.discordReminderPingRoleId ?? null;
+  discordEventThreads.value = s.discordEventThreads;
   discordDigestWeekday.value =
     s.discordDigestWeekday === null || s.discordDigestWeekday === undefined
       ? null
@@ -208,6 +211,7 @@ const save = async () => {
     const payload: Record<string, unknown> = {
       discordGuildId: discordGuildId.value || null,
       discordChannelId: discordChannelId.value || null,
+      discordEventThreads: discordEventThreads.value,
       discordDigestWeekday: discordDigestWeekday.value
         ? Number(discordDigestWeekday.value)
         : null,
@@ -534,6 +538,17 @@ const joinRoleProblem = computed(() => {
           name="discordOfficersChannelId"
           :label="t('labels.fleet.discord.officersChannel')"
           :info="t('labels.fleet.discord.officersChannelHint')"
+        />
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-12 col-md-6">
+        <FormToggle
+          v-model="discordEventThreads"
+          name="discordEventThreads"
+          :label="t('labels.fleet.discord.eventThreads')"
+          :description="t('labels.fleet.discord.eventThreadsHint')"
         />
       </div>
     </div>

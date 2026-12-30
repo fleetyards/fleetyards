@@ -930,6 +930,8 @@
           "installBotHint": "Ouvre la page d'installation Discord dans un nouvel onglet — choisissez le serveur vers lequel refléter les événements.",
           "announcementChannel": "Salon d'annonces",
           "announcementChannelHint": "Les nouveaux événements et les rappels avant le début sont publiés ici. Sans salon, ils passent par le webhook. Les événements réservés à des escadrons sont publiés dans les salons de ces escadrons. Le bot y a besoin de « Voir le salon » et « Envoyer des messages ».",
+          "eventThreads": "Fil de discussion sur les nouveaux événements",
+          "eventThreadsHint": "Le bot ouvre un fil public, au nom de l’événement, sur sa publication de nouvel événement. Uniquement là où le bot publie lui-même, jamais via le webhook. Le bot a besoin de « Créer des fils publics ».",
           "officersChannel": "Salon des officiers",
           "officersChannelHint": "Les événements réservés aux officiers sont annoncés ici et nulle part ailleurs sur Discord. Sans salon, ils ne sont pas annoncés sur Discord. Les demandes d'adhésion y sont aussi publiées, avec des boutons pour les accepter ou les refuser. Le bot y a besoin de « Voir le salon » et « Envoyer des messages ».",
           "digestWeekday": "Récapitulatif hebdomadaire",
@@ -970,6 +972,8 @@
           },
           "postingCodes": {
             "missing_send_messages": "Le bot ne peut pas envoyer de messages sur ce serveur. Utilisez le lien d'installation pour l'autoriser à nouveau.",
+            "missing_create_threads": "Le bot ne peut pas ouvrir de fils sur ce serveur : les nouveaux événements sont publiés sans fil. Accordez à son rôle « Créer des fils publics » ou utilisez le lien d’installation pour l’autoriser à nouveau.",
+            "threads_locked": "Le bot ne peut pas ouvrir de fils dans le salon choisi pour %{names}. Accordez-lui « Créer des fils publics » dans les permissions de ce salon.",
             "channel_locked": "Le bot ne peut pas publier dans le salon choisi pour %{names}. Accordez-lui « Voir le salon » et « Envoyer des messages » dans les permissions de ce salon.",
             "unknown_channel": "Le salon choisi pour %{names} n'existe plus sur Discord ou n'accepte plus de publications.",
             "channel_shared": "%{names} partage un salon avec des lecteurs à qui ses événements sont cachés. Rien n'y est publié tant que chacun n'a pas son propre salon."

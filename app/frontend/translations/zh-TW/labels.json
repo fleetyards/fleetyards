@@ -930,6 +930,8 @@
           "installBotHint": "會在新分頁開啟 Discord 安裝頁面 — 請選擇你要同步活動的伺服器。",
           "announcementChannel": "公告頻道",
           "announcementChannelHint": "新活動與即將開始的提醒會發布在這裡。未設定時透過 Webhook 發送。僅限中隊的活動會改為發布在該中隊的頻道。機器人需要在該頻道擁有「檢視頻道」和「傳送訊息」權限。",
+          "eventThreads": "新活動討論串",
+          "eventThreadsHint": "機器人會在其發布的新活動訊息上建立一個以活動命名的公開討論串。僅限機器人自己發布的訊息，絕不會透過 Webhook 建立。機器人需要「建立公開討論串」權限。",
           "officersChannel": "軍官頻道",
           "officersChannelHint": "僅軍官可見的活動會在這裡公告，不會出現在 Discord 的其他地方。未設定時不會在 Discord 上公告。加入申請也會發布在這裡，並附有接受或拒絕的按鈕。機器人需要在該頻道擁有「檢視頻道」和「傳送訊息」權限。",
           "digestWeekday": "每週摘要",
@@ -970,6 +972,8 @@
           },
           "postingCodes": {
             "missing_send_messages": "機器人無權在此伺服器傳送訊息。請透過安裝連結重新授權。",
+            "missing_create_threads": "機器人無權在此伺服器建立討論串，因此新活動發布時不會附帶討論串。請為其身分組授予「建立公開討論串」權限，或透過安裝連結重新授權。",
+            "threads_locked": "機器人無法在為 %{names} 選擇的頻道中建立討論串。請在該頻道的權限中允許它「建立公開討論串」。",
             "channel_locked": "機器人無法在為 %{names} 選擇的頻道中發文。請在該頻道的權限中允許它「檢視頻道」和「傳送訊息」。",
             "unknown_channel": "為 %{names} 選擇的頻道在 Discord 上已不存在或無法再發文。",
             "channel_shared": "%{names} 與看不到其活動的讀者共用一個頻道。在各自擁有專屬頻道之前，不會在那裡發布任何內容。"

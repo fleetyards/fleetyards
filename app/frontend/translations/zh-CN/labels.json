@@ -930,6 +930,8 @@
           "installBotHint": "在新标签页中打开 Discord 安装页面 — 选择您希望同步活动的服务器。",
           "announcementChannel": "公告频道",
           "announcementChannelHint": "新活动和即将开始的提醒会发布在这里。未设置时通过 Webhook 发送。仅限中队的活动会改为发布在对应中队的频道中。机器人需要在该频道拥有“查看频道”和“发送消息”权限。",
+          "eventThreads": "新活动讨论子区",
+          "eventThreadsHint": "机器人会在其发布的新活动消息上创建一个以活动命名的公开子区。仅限机器人自己发布的消息，绝不会通过 Webhook 创建。机器人需要“创建公开子区”权限。",
           "officersChannel": "军官频道",
           "officersChannelHint": "仅军官可见的活动会在这里公告，不会出现在 Discord 的其他地方。未设置时不会在 Discord 上公告。加入申请也会发布在这里，并附有接受或拒绝的按钮。机器人需要在该频道拥有“查看频道”和“发送消息”权限。",
           "digestWeekday": "每周摘要",
@@ -970,6 +972,8 @@
           },
           "postingCodes": {
             "missing_send_messages": "机器人无权在此服务器发送消息。请通过安装链接重新授权。",
+            "missing_create_threads": "机器人无权在此服务器创建子区，因此新活动发布时不会附带子区。请为其身份组授予“创建公开子区”权限，或通过安装链接重新授权。",
+            "threads_locked": "机器人无法在为 %{names} 选择的频道中创建子区。请在该频道的权限中允许它“创建公开子区”。",
             "channel_locked": "机器人无法在为 %{names} 选择的频道中发帖。请在该频道的权限中允许它“查看频道”和“发送消息”。",
             "unknown_channel": "为 %{names} 选择的频道在 Discord 上已不存在或无法再发帖。",
             "channel_shared": "%{names} 与看不到其活动的读者共用一个频道。在各自拥有独立频道之前，不会在那里发布任何内容。"

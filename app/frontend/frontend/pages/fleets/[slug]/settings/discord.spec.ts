@@ -82,6 +82,7 @@ beforeEach(() => {
     id: "setting",
     fleetId: "fleet",
     enabledInAppEvents: [],
+    discordEventThreads: false,
     discordWebhookConfigured: false,
     discordDigestWeekday: null,
     discordDigestTime: null,
@@ -568,5 +569,41 @@ describe("FleetDiscordSettingsPage scheduled events", () => {
     const subject = await mount();
 
     expect(subject.find('[data-test="events-problem"]').exists()).toBe(false);
+  });
+});
+
+describe("FleetDiscordSettingsPage event threads", () => {
+  const toggle = (subject: VueWrapper) =>
+    subject.find<HTMLInputElement>('input[name="discordEventThreads"]');
+
+  it("is off until switched on", async () => {
+    const subject = await mount();
+
+    expect(toggle(subject).element.checked).toBe(false);
+
+    await toggle(subject).setValue(true);
+
+    expect(await save(subject)).toMatchObject({ discordEventThreads: true });
+  });
+
+  it("shows and keeps the saved choice", async () => {
+    setting.discordEventThreads = true;
+    const subject = await mount();
+
+    expect(toggle(subject).element.checked).toBe(true);
+    expect(await save(subject)).toMatchObject({ discordEventThreads: true });
+  });
+
+  it("says when the bot may not open threads", async () => {
+    discordStatus.mockResolvedValue({
+      ok: true,
+      postingOk: false,
+      postingCode: "missing_create_threads",
+    });
+    const subject = await mount();
+
+    expect(subject.find('[data-test="posting-problem"]').text()).toContain(
+      "Create Public Threads",
+    );
   });
 });
