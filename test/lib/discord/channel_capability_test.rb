@@ -125,6 +125,33 @@ module Discord
       assert check("c1").ok?
     end
 
+    test "threads are only asked about when they are wanted" do
+      roles(ChannelCapability::SEND_MESSAGES)
+      channels({"id" => "c1", "type" => 0, "permission_overwrites" => []})
+
+      assert check("c1").ok?
+      assert_equal :missing_create_threads, ChannelCapability.new(GUILD, api: @api).check(["c1"], threads: true).code
+    end
+
+    test "a bot that may open threads is ok" do
+      roles(ChannelCapability::SEND_MESSAGES | ChannelCapability::CREATE_PUBLIC_THREADS)
+      channels({"id" => "c1", "type" => 0, "permission_overwrites" => []})
+
+      assert ChannelCapability.new(GUILD, api: @api).check(["c1"], threads: true).ok?
+    end
+
+    test "a channel that denies threads itself is named" do
+      roles(ChannelCapability::SEND_MESSAGES | ChannelCapability::CREATE_PUBLIC_THREADS)
+      channels({"id" => "c1", "type" => 0, "permission_overwrites" => [
+        {"id" => GUILD, "type" => 0, "allow" => "0", "deny" => ChannelCapability::CREATE_PUBLIC_THREADS.to_s}
+      ]})
+
+      result = ChannelCapability.new(GUILD, api: @api).check(["c1"], threads: true)
+
+      assert_equal :threads_locked, result.code
+      assert_equal ["c1"], result.channel_ids
+    end
+
     test "nothing to check is ok without asking Discord" do
       @api.expects(:get_guild_channels).never
 

@@ -51,22 +51,23 @@ module Discord
     end
 
     # Create Events (1 << 44), Manage Events (1 << 33), View Channel (1 << 10),
-    # Connect (1 << 20), Manage Roles (1 << 28), Send Messages (1 << 11) and
-    # Embed Links (1 << 14).
+    # Connect (1 << 20), Manage Roles (1 << 28), Send Messages (1 << 11),
+    # Embed Links (1 << 14) and Create Public Threads (1 << 35).
     #
     # Creating a scheduled event needs Create Events -- Manage Events only
     # covers editing and deleting them -- and Discord rejects a voice-channel
     # one without View Channel and Connect when a fleet sets a
     # discord_channel_id. Role assignment needs Manage Roles, and announcing an
     # event in a channel needs Send Messages -- plus Embed Links for the event
-    # link to unfurl. Must stay in sync with the app's Default Install Settings
-    # in the Discord dev portal.
+    # link to unfurl, and Create Public Threads for a discussion thread on the
+    # announcement. Must stay in sync with the app's Default Install Settings in
+    # the Discord dev portal.
     #
     # Raising this does NOT upgrade servers that installed under the old mask --
     # Discord keeps their original grant. Discord::RoleCapability,
     # Discord::ChannelCapability and Discord::EventCapability are what tell a
     # fleet it has to re-authorise.
-    INSTALL_PERMISSIONS = 17_601_045_482_496
+    INSTALL_PERMISSIONS = 17_635_405_220_864
 
     # Discord ids are 64-bit integers written as decimal strings.
     SNOWFLAKE_FORMAT = /\A\d{15,25}\z/
@@ -124,6 +125,10 @@ module Discord
 
     def edit_message(channel_id, message_id, payload)
       patch("channels/#{channel_id}/messages/#{message_id}", payload)
+    end
+
+    def create_message_thread(channel_id, message_id, payload)
+      post("channels/#{channel_id}/messages/#{message_id}/threads", payload)
     end
 
     def get_channel(channel_id)

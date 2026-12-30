@@ -19,6 +19,7 @@ module Discord
 
     VIEW_CHANNEL = 1 << 10
     SEND_MESSAGES = 1 << 11
+    CREATE_PUBLIC_THREADS = 1 << 35
     POST = VIEW_CHANNEL | SEND_MESSAGES
 
     Result = Struct.new(:code, :channel_ids) do
@@ -32,7 +33,9 @@ module Discord
       @api = api
     end
 
-    def check(channel_ids)
+    # threads: whether the bot also has to open threads there. Reported only
+    # once it can post, since nothing gets a thread until then.
+    def check(channel_ids, threads: false)
       wanted = Array(channel_ids).compact_blank.uniq
       return Result.new(:ok, []) if wanted.empty?
 
@@ -49,18 +52,26 @@ module Discord
 
       return Result.new(:ok, []) if base.anybits?(ADMINISTRATOR)
 
-      blocked = wanted.reject { |id| permissions_in(channels[id], base, member_role_ids).allbits?(POST) }
-      return Result.new(:ok, []) if blocked.empty?
+      permissions = ->(id, from) { permissions_in(channels[id], from, member_role_ids) }
 
-      # Re-authorising only adds Send Messages to the base. Where that alone
-      # would open every blocked channel, it is the fix; a channel whose own
-      # overwrites still shut the bot out needs its settings changed instead.
-      locked = blocked.reject { |id| permissions_in(channels[id], base | SEND_MESSAGES, member_role_ids).allbits?(POST) }
-      return Result.new(:channel_locked, locked) if locked.any?
-
-      Result.new(:missing_send_messages, blocked)
+      missing(wanted, base, permissions, needed: POST, grant: SEND_MESSAGES, ungranted: :missing_send_messages, locked: :channel_locked) ||
+        (threads && missing(wanted, base, permissions, needed: CREATE_PUBLIC_THREADS, grant: CREATE_PUBLIC_THREADS, ungranted: :missing_create_threads, locked: :threads_locked)) ||
+        Result.new(:ok, [])
     rescue ApiClient::Error => e
       Result.new(error_code(e.status), [])
+    end
+
+    # Re-authorising only adds `grant` to the base. Where that alone would open
+    # every blocked channel, it is the fix; a channel whose own overwrites still
+    # shut the bot out needs its settings changed instead.
+    private def missing(wanted, base, permissions, needed:, grant:, ungranted:, locked:)
+      blocked = wanted.reject { |id| permissions.call(id, base).allbits?(needed) }
+      return if blocked.empty?
+
+      still_blocked = blocked.reject { |id| permissions.call(id, base | grant).allbits?(needed) }
+      return Result.new(locked, still_blocked) if still_blocked.any?
+
+      Result.new(ungranted, blocked)
     end
 
     private def api
