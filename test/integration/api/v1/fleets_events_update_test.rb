@@ -161,6 +161,29 @@ class Api::V1::FleetsEventsUpdateTest < ActionDispatch::IntegrationTest
     assert_equal [@fleet_event.id], unrestricted.map(&:id)
   end
 
+  test "PUT /fleets/:slug/events/:slug announces an event turned public where those have their own channel" do
+    @fleet_event.update_columns(visibility: "members", status: "open", starts_at: 2.days.from_now)
+    setting = @fleet.fleet_notification_setting || @fleet.create_fleet_notification_setting!
+    setting.update!(discord_guild_id: "900000000000000000", discord_announcement_channel_id: "111111111111111111")
+    Discord::ApiClient.stubs(:configured?).returns(true)
+    sign_in @admin
+
+    change_to = ->(visibility) {
+      assert_api_response :put, 200,
+        path_params: {fleetSlug: @fleet.slug, slug: @fleet_event.slug},
+        body: {visibility: visibility}
+    }
+
+    Discord::AnnounceEventPublishedJob.expects(:perform_async).never
+    change_to.call("fleet")
+    change_to.call("members")
+
+    setting.update!(discord_public_channel_id: "666666666666666666")
+    Discord::AnnounceEventPublishedJob.expects(:perform_async).with(@fleet_event.id).twice
+    change_to.call("fleet")
+    change_to.call("members")
+  end
+
   test "PUT /fleets/:slug/events/:slug with OAuth bearer token" do
     assert_api_response :put, 200,
       path_params: {fleetSlug: @fleet.slug, slug: @fleet_event.slug},

@@ -35,19 +35,18 @@ module Discord
       (channel || setting.discord_webhook_url.present?) ? [AnnouncementTarget.fleet] : []
     end
 
-    # The fleet's own targets when it keeps no separate channel for them. Set
-    # to the announcement channel, it is not separate, and a digest would post
-    # there twice.
-    def self.public_targets(fleet)
+    # Set to the announcement channel, it is not separate, and a digest would
+    # post there twice.
+    def self.separate_public_channel?(fleet)
       setting = fleet&.fleet_notification_setting
       channel_id = setting&.discord_public_channel_id
+      return false if channel_id.blank? || setting.discord_guild_id.blank?
 
-      separate = ApiClient.configured? &&
-        setting&.discord_guild_id.present? &&
-        channel_id.present? &&
-        channel_id != setting.discord_announcement_channel_id
+      ApiClient.configured? && channel_id != setting.discord_announcement_channel_id
+    end
 
-      separate ? [AnnouncementTarget.public_events] : fleet_targets(fleet)
+    def self.public_targets(fleet)
+      separate_public_channel?(fleet) ? [AnnouncementTarget.public_events] : fleet_targets(fleet)
     end
 
     def self.officers_targets(fleet)

@@ -30,11 +30,13 @@ module Notifications
       # A message alongside the scheduled event rather than instead of it: a
       # squadron's event never becomes a scheduled event, so for those this is
       # the only word Discord gets. Narrowing or opening up an event hands it
-      # to an audience that has not heard of it yet.
+      # to an audience that has not heard of it yet, and so does turning it
+      # public or back where public events have a channel of their own.
       ANNOUNCE_EVENTS = %w[
         fleet_event.published
         fleet_event.restricted
         fleet_event.unrestricted
+        fleet_event.audience_changed
       ].freeze
 
       def self.register!

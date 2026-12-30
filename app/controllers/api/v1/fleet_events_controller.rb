@@ -104,6 +104,8 @@ module Api
               ActiveSupport::Notifications.instrument("fleet_event.restricted", event: @fleet_event)
             elsif !@fleet_event.draft? && !guild_wide_visibility?(@fleet_event.visibility_before_last_save)
               ActiveSupport::Notifications.instrument("fleet_event.unrestricted", event: @fleet_event)
+            elsif !@fleet_event.draft? && ::Discord::EventAnnouncement.separate_public_channel?(@fleet)
+              ActiveSupport::Notifications.instrument("fleet_event.audience_changed", event: @fleet_event)
             end
           end
 
