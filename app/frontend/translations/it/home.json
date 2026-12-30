@@ -449,6 +449,28 @@
             "hint": "Aggiungi i piloti con cui voli per vedere quando sono online."
           }
         }
+      },
+      "squadron42": {
+        "title": "Presentati in servizio.",
+        "releaseOnPc": "%{date} su PC",
+        "launchesOn": "Esce il %{date}",
+        "launchDay": "Giorno di lancio",
+        "outNow": "Disponibile ora",
+        "outNowOnPc": "Disponibile ora su PC",
+        "days": {
+          "one": "%{count} giorno",
+          "other": "%{count} giorni"
+        },
+        "units": {
+          "days": "Giorni",
+          "hours": "Ore",
+          "minutes": "Minuti",
+          "seconds": "Secondi"
+        },
+        "timer": "Tempo all'uscita di Squadron 42",
+        "wishlist": "Lista desideri di Steam",
+        "viewOnSteam": "Vedi su Steam",
+        "trailer": "Guarda il trailer"
       }
     }
   }

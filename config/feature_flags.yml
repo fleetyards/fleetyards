@@ -128,3 +128,6 @@ starmap:
 
 ship_detail_redesign:
   description: "Ship detail redesign — the 3D model as the hero, a to-scale blueprint of every view and a layout that fills large screens"
+
+squadron_42_countdown:
+  description: "Squadron 42 countdown — count down to the release on the start page and the dashboard, and point to it for two weeks after"

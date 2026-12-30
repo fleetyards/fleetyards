@@ -36541,6 +36541,7 @@ components:
       - oauth-twitch
       - paint_booth
       - ship_detail_redesign
+      - squadron_42_countdown
       - starmap
       x-enumNames:
       - DRESSING_ROOM
@@ -36569,6 +36570,7 @@ components:
       - OAUTH_TWITCH
       - PAINT_BOOTH
       - SHIP_DETAIL_REDESIGN
+      - SQUADRON_42_COUNTDOWN
       - STARMAP
       title: FeatureFlagName
     FeatureNamesList:

@@ -19,6 +19,7 @@ import LandingFeatures from "@/frontend/components/Home/Landing/Features/index.v
 import LandingPatch from "@/frontend/components/Home/Landing/Patch/index.vue";
 import LandingGameEvents from "@/frontend/components/Home/Landing/GameEvents/index.vue";
 import LandingLatestShips from "@/frontend/components/Home/Landing/LatestShips/index.vue";
+import LandingSquadron42 from "@/frontend/components/Home/Landing/Squadron42/index.vue";
 import LandingSignUp from "@/frontend/components/Home/Landing/SignUp/index.vue";
 import { useGameEvents, useHomepage } from "@/services/fyApi";
 import { useMediaQuery } from "@vueuse/core";
@@ -163,6 +164,8 @@ useScrollSettle(() =>
     </div>
     <LandingStats v-if="!featuredShip" class="home-landing__stats" />
   </LandingSection>
+
+  <LandingSquadron42 />
 
   <!-- What a visitor can do here comes second; a pilot already knows, so for
        them it moves down to just before the close. -->
