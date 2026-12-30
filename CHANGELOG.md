@@ -2,6 +2,50 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.101.0](https://github.com/fleetyards/fleetyards/compare/v9.100.0...v9.101.0) (2026-12-30)
+
+
+### Features
+
+* **beacons:** call squads and fleets for help from the overlay ([#7015](https://github.com/fleetyards/fleetyards/issues/7015)) ([f20064a](https://github.com/fleetyards/fleetyards/commit/f20064a3eeb1c802ef1c23d9749dbbf31e35cac5))
+* **compare:** compare the weapon racks of ships by slot size ([#7002](https://github.com/fleetyards/fleetyards/issues/7002)) ([deb1a69](https://github.com/fleetyards/fleetyards/commit/deb1a69ca8311292dfeac9f22df6065d13ec916e))
+* **discord:** open a discussion thread on new event posts ([#7030](https://github.com/fleetyards/fleetyards/issues/7030)) ([0aca587](https://github.com/fleetyards/fleetyards/commit/0aca58721b8cbd2ffaec707decbe269e6eda0717))
+* **discord:** post public events in their own channel ([#7033](https://github.com/fleetyards/fleetyards/issues/7033)) ([26b57a9](https://github.com/fleetyards/fleetyards/commit/26b57a9394fde782ccdc6d2f8add09a0047fa073))
+* **home:** count down to the Squadron 42 release ([#7028](https://github.com/fleetyards/fleetyards/issues/7028)) ([bda2299](https://github.com/fleetyards/fleetyards/commit/bda22996b230b319d346bb9265ae9666caff5077))
+* **overlay:** export the class name of equipment ([#7022](https://github.com/fleetyards/fleetyards/issues/7022)) ([520aea1](https://github.com/fleetyards/fleetyards/commit/520aea1d136cafa0a6c7b405d62fa465df2a73aa))
+* **ships:** show a ship's built-in fabricator and what it crafts faster ([#7001](https://github.com/fleetyards/fleetyards/issues/7001)) ([aa31aa4](https://github.com/fleetyards/fleetyards/commit/aa31aa40ce6f810bb5d6d26766c8b666b6ebfc59))
+* **ships:** show weapon racks with sizes and suit lockers on the ship page ([#7004](https://github.com/fleetyards/fleetyards/issues/7004)) ([d585036](https://github.com/fleetyards/fleetyards/commit/d58503676a0c84cdb2ed48eb8ac3c9337eaff11f))
+* **supporters:** sync on Patreon webhook events ([9b15c44](https://github.com/fleetyards/fleetyards/commit/9b15c449afab3d79b32e72cfac1b25cabaede7ca))
+* **supporters:** sync Patreon supporters hourly ([e93eb5a](https://github.com/fleetyards/fleetyards/commit/e93eb5a7543ff4c807dc9b67ce5cea340ef22e90))
+
+
+### Bug Fixes
+
+* **hangar-sync:** show a synced paint on ships that had no picture ([#7025](https://github.com/fleetyards/fleetyards/issues/7025)) ([c8bf81c](https://github.com/fleetyards/fleetyards/commit/c8bf81cf0ec5719ff4df5aa4b6f02c2cdb9636a1))
+* **importers:** only fetch store images from RSI's image hosts ([e3bc8c1](https://github.com/fleetyards/fleetyards/commit/e3bc8c1419bc795546080d9c4421ffe03b124526))
+* **modules:** show medical beds on modules and in the ship comparison ([#7000](https://github.com/fleetyards/fleetyards/issues/7000)) ([02d197d](https://github.com/fleetyards/fleetyards/commit/02d197d5c4e99f2db35c24828094ccd4669199f9))
+* **oauth:** serve the consent page on the frontend host only ([#7032](https://github.com/fleetyards/fleetyards/issues/7032)) ([e9cb99d](https://github.com/fleetyards/fleetyards/commit/e9cb99d8d16a322e13ecb6ee45ac865673b79a92))
+* **sc-data:** correct ship variants' hull and mass and armor's damage reduction ([#7024](https://github.com/fleetyards/fleetyards/issues/7024)) ([d6c7323](https://github.com/fleetyards/fleetyards/commit/d6c7323c3275ec52abb33c2e7b04d78b7a380121))
+
+
+### Chores
+
+* **credentials:** add the Patreon webhook secret ([2b82357](https://github.com/fleetyards/fleetyards/commit/2b8235711145e661551ab0b5f5a5671a2a544424))
+* **deps-dev:** bump @tanstack/eslint-plugin-query ([#7008](https://github.com/fleetyards/fleetyards/issues/7008)) ([176debb](https://github.com/fleetyards/fleetyards/commit/176debb47b9d49f6deebfd3f5582ca71d86ebfce))
+* **deps-dev:** bump cypress-on-rails from 1.21.0 to 1.22.0 ([#7037](https://github.com/fleetyards/fleetyards/issues/7037)) ([471f2b7](https://github.com/fleetyards/fleetyards/commit/471f2b753dc79a0f440042991c2c476cc8e6b883))
+* **deps-dev:** bump orval from 8.55.0 to 8.56.0 ([#7035](https://github.com/fleetyards/fleetyards/issues/7035)) ([66d480f](https://github.com/fleetyards/fleetyards/commit/66d480f4e0c7c41866b288eef33d9ea6c6016fa9))
+* **deps-dev:** bump simplecov from 1.3.3 to 1.4.0 ([#7006](https://github.com/fleetyards/fleetyards/issues/7006)) ([a76eba1](https://github.com/fleetyards/fleetyards/commit/a76eba196461ac1d2e64c28df55563d3dab5057d))
+* **deps:** bump @tanstack/vue-query from 5.108.9 to 5.108.10 ([#7011](https://github.com/fleetyards/fleetyards/issues/7011)) ([1b6d5e1](https://github.com/fleetyards/fleetyards/commit/1b6d5e124f836fb69575a90561ee86e69b0d3092))
+* **deps:** bump csv from 3.3.8 to 3.4.0 ([#7007](https://github.com/fleetyards/fleetyards/issues/7007)) ([dd3c178](https://github.com/fleetyards/fleetyards/commit/dd3c1783d0449bc17ba42f1c694a59f41aed2429))
+* **deps:** bump image_processing from 2.3.1 to 2.3.2 ([#7010](https://github.com/fleetyards/fleetyards/issues/7010)) ([df1176c](https://github.com/fleetyards/fleetyards/commit/df1176c4662b6cbf7c51d1b85d5ec106157b2bfa))
+* **deps:** bump image_processing from 2.3.2 to 2.3.3 ([#7034](https://github.com/fleetyards/fleetyards/issues/7034)) ([0fae1f3](https://github.com/fleetyards/fleetyards/commit/0fae1f34bcf2ee491349aad97e0be1ec3ed12598))
+* **deps:** bump postcss-selector-parser from 7.1.6 to 7.2.1 ([#7020](https://github.com/fleetyards/fleetyards/issues/7020)) ([725fb16](https://github.com/fleetyards/fleetyards/commit/725fb16853e14e1ad1b6ea825f725f01a89bbcfa))
+* **deps:** bump terser from 5.46.2 to 5.51.4 ([#7021](https://github.com/fleetyards/fleetyards/issues/7021)) ([2bdaaae](https://github.com/fleetyards/fleetyards/commit/2bdaaae6f1e8952039dc1c9ed776ecf8b4bf8cb9))
+* **deps:** bump websocket-driver from 0.8.2 to 0.9.2 ([#7018](https://github.com/fleetyards/fleetyards/issues/7018)) ([723da81](https://github.com/fleetyards/fleetyards/commit/723da81e062a3223f39aedb3d4e5515e7ae73039))
+* **deps:** bump with_advisory_lock from 7.6.0 to 8.0.1 ([#7013](https://github.com/fleetyards/fleetyards/issues/7013)) ([ad218b9](https://github.com/fleetyards/fleetyards/commit/ad218b969f9f75434a330ecb87395f66143c5cf1))
+* **deps:** bump zstd-ruby from 2.0.10 to 2.1.0 ([#7012](https://github.com/fleetyards/fleetyards/issues/7012)) ([b6b5e40](https://github.com/fleetyards/fleetyards/commit/b6b5e4019bb6f2a558b1947ade5994076e9cf44e))
+* **sc_data:** bump live to 5.0.0-live.13486822 ([#7026](https://github.com/fleetyards/fleetyards/issues/7026)) ([ab2e8f3](https://github.com/fleetyards/fleetyards/commit/ab2e8f3b820485acd0506fb4386782f5a75429ac))
+
 ## [9.100.0](https://github.com/fleetyards/fleetyards/compare/v9.99.1...v9.100.0) (2026-12-28)
 
 
