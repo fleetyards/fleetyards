@@ -10,6 +10,8 @@ class KofiWebhookTest < ActionDispatch::IntegrationTest
   TOKEN = "kofi-verification-token"
 
   setup do
+    # Models loaded lazily during a test read the storage credentials.
+    Rails.application.credentials.stubs(:dig).returns(nil)
     Rails.application.credentials.stubs(:dig).with(:kofi, :verification_token).returns(TOKEN)
   end
 
