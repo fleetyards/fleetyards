@@ -62,6 +62,10 @@ module Discord
       event.discord_ping_role_id(:publish)
     end
 
+    def thread_name
+      event_title if event.fleet.fleet_notification_setting&.discord_event_threads?
+    end
+
     private def get_title
       I18n.t("discord.event_published.title", title: event_title)
     end

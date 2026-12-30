@@ -173,6 +173,34 @@ module Discord
       assert AnnouncementTarget.fleet.deliver(@fleet, "hello", ping_role_id: ROLE)
     end
 
+    test "opens a thread on the message it posted" do
+      channel_in(GUILD)
+      @api.expects(:create_message).returns({"id" => "1"})
+      @api.expects(:create_message_thread).with(CHANNEL, "1", {name: "Strike Op", auto_archive_duration: 10_080})
+
+      assert AnnouncementTarget.squadron(CHANNEL).deliver(@fleet, "hello", thread_name: "Strike Op")
+    end
+
+    test "cuts a thread's name to what Discord takes" do
+      channel_in(GUILD)
+      @api.stubs(:create_message).returns({"id" => "1"})
+      @api.expects(:create_message_thread).with { |_, _, payload| payload[:name] == "#{"a" * 99}…" }
+
+      AnnouncementTarget.squadron(CHANNEL).deliver(@fleet, "hello", thread_name: "a" * 101)
+    end
+
+    # Raising would retry the job and announce the event twice.
+    test "a thread that cannot be opened leaves the post delivered" do
+      channel_in(GUILD)
+      @api.stubs(:create_message).returns({"id" => "1"})
+
+      [ApiClient::Error.new(403, '{"code": 50013}'), ApiClient::Error.new(500, "oops"), Faraday::TimeoutError.new].each do |error|
+        @api.stubs(:create_message_thread).raises(error)
+
+        assert AnnouncementTarget.squadron(CHANNEL).deliver(@fleet, "hello", thread_name: "Strike Op")
+      end
+    end
+
     test "the job's arguments rebuild the same target" do
       target = AnnouncementTarget.squadron(CHANNEL)
 
