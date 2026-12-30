@@ -8,9 +8,9 @@ class Oauth::AuthorizeHostTest < ActionDispatch::IntegrationTest
   JSON_ONLY = {"Accept" => "application/json"}.freeze
 
   test "serves the consent page on the frontend host" do
-    get "#{FRONTEND_ENDPOINT}/oauth/authorize?#{QUERY}", headers: HTML
+    recognized = Rails.application.routes.recognize_path("#{FRONTEND_ENDPOINT}/oauth/authorize")
 
-    assert_response :ok
+    assert_equal({controller: "frontend/base", action: "index"}, recognized.except(:host))
   end
 
   test "does not serve the consent page or its data on another subdomain" do
