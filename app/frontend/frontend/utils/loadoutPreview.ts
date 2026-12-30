@@ -411,6 +411,9 @@ export const loadoutMounts = (
   return build(portTree(preview.ports), slots);
 };
 
+const touchesOrigin = ({ position, size }: ModelLoadoutPreviewCargoGrid) =>
+  position.every((value, axis) => Math.abs(value) <= size[axis] / 2 + 0.01);
+
 /**
  * The cargo grids to draw for a fitting. A grid on a module or container
  * belongs to its stock part: emptied or swapped for another, the grid goes
@@ -427,9 +430,11 @@ export const loadoutCargoGrids = (
       .map((slot) => slot.name.toLowerCase()),
   );
 
-  // A grid whose port is a root port at the hull origin lost its interior's
-  // placement in the export: drawn, every such grid lands in one pile.
-  const unplaced = new Set(
+  // Some exports lose the placement of an interior's grids: the port sits at the
+  // hull origin and the grid stands on it, so every such grid lands in one pile.
+  // A port at the origin alone is no sign of that, as a grid can carry its whole
+  // offset itself.
+  const originPorts = new Set(
     preview.ports
       .filter((port) => !port.parent && port.position.every((v) => v === 0))
       .map((port) => port.name.toLowerCase()),
@@ -438,7 +443,11 @@ export const loadoutCargoGrids = (
   return preview.cargoGrids
     .filter(
       (grid) =>
-        !(grid.port && unplaced.has(grid.port.toLowerCase())) &&
+        !(
+          grid.port &&
+          originPorts.has(grid.port.toLowerCase()) &&
+          touchesOrigin(grid)
+        ) &&
         ![grid.port, grid.parentPort].some(
           (name) => name && changed.has(name.toLowerCase()),
         ),
