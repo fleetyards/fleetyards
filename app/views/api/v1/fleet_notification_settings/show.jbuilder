@@ -14,4 +14,5 @@ json.discord_member_role_id @setting.discord_member_role_id
 json.discord_join_role_id @setting.discord_join_role_id
 json.discord_publish_ping_role_id @setting.discord_publish_ping_role_id
 json.discord_reminder_ping_role_id @setting.discord_reminder_ping_role_id
+json.discord_event_threads @setting.discord_event_threads
 json.discord_webhook_configured @setting.discord_webhook_url.present?

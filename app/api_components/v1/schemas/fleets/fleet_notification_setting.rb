@@ -26,10 +26,11 @@ module V1
             discordJoinRoleId: {type: [:string, :null]},
             discordPublishPingRoleId: {type: [:string, :null]},
             discordReminderPingRoleId: {type: [:string, :null]},
+            discordEventThreads: {type: :boolean},
             # discord_webhook_url is encrypted; never returned, only writable.
             discordWebhookConfigured: {type: :boolean}
           },
-          required: %w[id fleetId enabledInAppEvents discordWebhookConfigured]
+          required: %w[id fleetId enabledInAppEvents discordEventThreads discordWebhookConfigured]
         })
       end
     end
