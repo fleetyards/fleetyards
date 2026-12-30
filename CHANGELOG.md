@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.102.0](https://github.com/fleetyards/fleetyards/compare/v9.101.0...v9.102.0) (2026-12-30)
+
+
+### Features
+
+* **inventories:** export all hangar inventories as CSV ([#7042](https://github.com/fleetyards/fleetyards/issues/7042)) ([c1eb57b](https://github.com/fleetyards/fleetyards/commit/c1eb57b3d4c7d2f760fcb524e26307cdfbd7a273))
+
+
+### Bug Fixes
+
+* **holo:** draw a cargo grid that carries its own offset from the hull origin ([#7044](https://github.com/fleetyards/fleetyards/issues/7044)) ([fbb4d17](https://github.com/fleetyards/fleetyards/commit/fbb4d1740912bac8b463cbbfd50987f12584f2f3))
+
+
+### Chores
+
+* **credentials:** rotate the Patreon webhook secret ([fc9d7b9](https://github.com/fleetyards/fleetyards/commit/fc9d7b93ee9c918482f214861bb03ac6955d1bdd))
+
 ## [9.101.0](https://github.com/fleetyards/fleetyards/compare/v9.100.0...v9.101.0) (2026-12-30)
 
 
