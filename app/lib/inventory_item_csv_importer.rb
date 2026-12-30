@@ -34,7 +34,9 @@ class InventoryItemCsvImporter
   private
 
   def parse_csv
-    content = file.read.force_encoding("UTF-8")
+    # Excel opens a UTF-8 file with a byte order mark, which would otherwise
+    # become part of the first header and leave every row without a name.
+    content = file.read.force_encoding("UTF-8").delete_prefix("\uFEFF")
     CSV.parse(content, headers: true, skip_blanks: true)
   rescue => e
     @errors << {row: 0, message: "Could not parse CSV: #{e.message}"}

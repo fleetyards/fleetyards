@@ -34,6 +34,18 @@ class Api::V1::HangarInventoryItemsImportTest < ActionDispatch::IntegrationTest
     assert_equal 2, @inventory.inventory_items.count
   end
 
+  test "reads a file that opens with a byte order mark" do
+    sign_in @user
+
+    post "/api/v1/hangar/inventories/#{@inventory.slug}/items/import",
+      params: {file: csv_upload("\uFEFFname,category,quantity,unit\nQuantanium,commodity,100,scu\n")}
+
+    assert_response :success
+    body = JSON.parse(response.body)
+    assert_equal 1, body["imported"]
+    assert_empty body["errors"]
+  end
+
   test "reports per-row errors without aborting valid rows" do
     sign_in @user
 
