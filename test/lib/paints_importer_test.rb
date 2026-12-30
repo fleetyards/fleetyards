@@ -314,4 +314,19 @@ class PaintsImporterTest < ActiveSupport::TestCase
     assert_equal ["Polar"], spartan.paints.pluck(:name)
     assert_equal ["Sunlight"], mpuv.paints.pluck(:name)
   end
+
+  test "#run never fetches a picture from outside RSI's image hosts" do
+    paint = create(:model_paint, model: create(:model, name: "Arrow"), name: "Twilight")
+    internal = stub_request(:get, "http://127.0.0.1:8080/health.jpg").to_return(status: 200, body: "internal")
+    create(
+      :import,
+      :hangar_sync,
+      input: [{"type" => "skin", "name" => "Arrow - Twilight Paint", "image" => "http://127.0.0.1:8080/health.jpg"}]
+    )
+
+    PaintsImporter.new.run
+
+    assert_not_requested internal
+    refute paint.reload.store_image.attached?
+  end
 end

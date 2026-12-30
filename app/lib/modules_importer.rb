@@ -210,11 +210,7 @@ class ModulesImporter
   end
 
   private def attach_store_image(model_module, image_url)
-    uri = URI.parse(image_url)
-    tempfile = uri.open # rubocop:disable Security/Open
-    filename = File.basename(uri.path)
-    content_type = Marcel::MimeType.for(name: filename)
-    model_module.store_image.attach(io: tempfile, filename: filename, content_type: content_type)
+    Rsi::StoreImage.attach(model_module, image_url)
   rescue => e
     Appsignal.report_error(e)
     Rails.logger.error "Store image could not be attached for module: #{model_module.name}"

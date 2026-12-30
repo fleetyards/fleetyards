@@ -1,5 +1,3 @@
-require "open-uri"
-
 class PaintsImporter
   # Store, hangar and game files have each spelt these paints another way, and
   # every spelling became a paint of its own. The current hangar name wins: it
@@ -254,7 +252,7 @@ class PaintsImporter
 
       if existing_paint.present?
         begin
-          attach_store_image(existing_paint, paint[:image]) unless existing_paint.store_image.attached?
+          Rsi::StoreImage.attach(existing_paint, paint[:image]) unless existing_paint.store_image.attached?
         rescue => e
           Appsignal.report_error(e)
         end
@@ -276,7 +274,7 @@ class PaintsImporter
         active: true
       )
 
-      attach_store_image(model_paint, paint[:image])
+      Rsi::StoreImage.attach(model_paint, paint[:image])
 
       {
         new: true,
@@ -298,16 +296,6 @@ class PaintsImporter
         error: true
       }
     end
-  end
-
-  private def attach_store_image(model_paint, image)
-    return if image.blank?
-
-    uri = URI.parse(image)
-    tempfile = uri.open # rubocop:disable Security/Open
-    filename = File.basename(uri.path)
-    content_type = Marcel::MimeType.for(name: filename)
-    model_paint.store_image.attach(io: tempfile, filename: filename, content_type: content_type)
   end
 
   private def paint_mapping(name)
