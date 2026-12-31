@@ -320,6 +320,10 @@ Doorkeeper.configure do
   # core_extensions/doorkeeper/confidential_client_pkce.rb.
   force_pkce
 
+  # Refused by default since Doorkeeper 6, but registered applications sign in
+  # with an out-of-band URI as their only redirect.
+  allow_oob_redirect_uris true
+
   allow_grant_flow_for_client do |_grant_flow, client|
     client.usable_as_client?
   end

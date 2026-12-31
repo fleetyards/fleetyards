@@ -4,6 +4,7 @@ require "test_helper"
 
 class Oauth::ConfidentialClientTest < ActionDispatch::IntegrationTest
   REDIRECT_URI = "https://client.example/callback"
+  OOB_REDIRECT_URI = "urn:ietf:wg:oauth:2.0:oob"
   CODE_VERIFIER = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
   CODE_CHALLENGE = Base64.urlsafe_encode64(Digest::SHA256.digest(CODE_VERIFIER), padding: false)
 
@@ -39,6 +40,15 @@ class Oauth::ConfidentialClientTest < ActionDispatch::IntegrationTest
 
   test "signs in without PKCE" do
     exchange(authorize)
+
+    assert_response :ok
+    assert_predicate response.parsed_body["access_token"], :present?
+  end
+
+  test "signs in with an out-of-band redirect" do
+    @application = create(:oauth_application, confidential: true, redirect_uri: OOB_REDIRECT_URI)
+
+    exchange(authorize(redirect_uri: OOB_REDIRECT_URI), redirect_uri: OOB_REDIRECT_URI)
 
     assert_response :ok
     assert_predicate response.parsed_body["access_token"], :present?
