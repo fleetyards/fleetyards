@@ -40,6 +40,9 @@ en:
       closed: "This beacon is over."
       declined: "The caller sent you away from this beacon."
       full: "Enough people are on their way already."
+    markers:
+      no_squad: "Join a squad first."
+      too_many: "You can share at most %{count} markers with your squad."
     supporter_required: "The other plaque styles are a supporter perk."
     record_not_found:
       raffle: "No Raffle found"

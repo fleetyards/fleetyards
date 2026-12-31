@@ -43,6 +43,16 @@
         "lastSeenHere": "Your last flight ended here",
         "synced": "Set by the game sync"
       },
+      "markers": {
+        "toggle": "Your markers and your squad's",
+        "count": {
+          "one": "%{count} marker",
+          "other": "%{count} markers"
+        },
+        "title": "Markers here",
+        "sharedBy": "from %{name}",
+        "shared": "Shared with your squad"
+      },
       "route": {
         "ship": "Ship",
         "drive": "Quantum drive",

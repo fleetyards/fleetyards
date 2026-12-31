@@ -157,6 +157,7 @@ class User < ApplicationRecord
   has_many :fleetchart_layouts, dependent: :destroy
   has_many :saved_filters, dependent: :delete_all
   has_many :enemies, dependent: :delete_all
+  has_many :markers, dependent: :destroy
   has_many :beacon_responses, dependent: :destroy
   has_many :beacons, dependent: :destroy
   has_many :feedbacks, dependent: :destroy

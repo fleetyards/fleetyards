@@ -37,6 +37,9 @@ zh-CN:
       closed: "该信标已结束。"
       declined: "求助者谢绝了你的帮助。"
       full: "已有足够的人在路上。"
+    markers:
+      no_squad: "请先加入一个小队。"
+      too_many: "你最多可以与小队共享 %{count} 个标记。"
     supporter_required: "其他铭牌样式是支持者专属福利。"
     record_not_found:
       raffle: "未找到抽奖"

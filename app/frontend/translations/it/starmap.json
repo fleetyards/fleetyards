@@ -43,6 +43,16 @@
         "lastSeenHere": "Il tuo ultimo volo è terminato qui",
         "synced": "Impostato dalla sincronizzazione del gioco"
       },
+      "markers": {
+        "toggle": "I tuoi segnalini e quelli della tua squadra",
+        "count": {
+          "one": "%{count} segnalino",
+          "other": "%{count} segnalini"
+        },
+        "title": "Segnalini qui",
+        "sharedBy": "da %{name}",
+        "shared": "Condiviso con la tua squadra"
+      },
       "route": {
         "ship": "Nave",
         "drive": "Motore quantico",

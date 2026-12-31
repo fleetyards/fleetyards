@@ -201,6 +201,8 @@ es:
       create: "No se pudo enviar la llamada de ayuda"
     enemies:
       update: "No se pudo guardar el jugador"
+    markers:
+      update: "No se pudo guardar el marcador"
     saved_filters:
       create: "No se pudo guardar el filtro"
       update: "No se pudo actualizar el filtro"

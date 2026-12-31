@@ -342,6 +342,10 @@ fr:
           attributes:
             base:
               enemy_limit_reached: "peut contenir au plus %{count} joueurs"
+        marker:
+          attributes:
+            base:
+              marker_limit_reached: "peut contenir au plus %{count} marqueurs"
         saved_filter:
           attributes:
             base:

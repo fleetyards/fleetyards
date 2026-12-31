@@ -1,15 +1,20 @@
 import {
   LocationKindEnum,
+  MarkerKindEnum,
   type HangarStarmap,
   type HangarStarmapShip,
   type LocationPerson,
 } from "@/services/fyApi";
 import {
   heldAt,
+  isAdrift,
+  markersAt,
+  markerTooltip,
   markTooltip,
   marksByPlace,
   peopleAt,
   starmapMarks,
+  type StarmapMarker,
 } from "./hangar";
 
 const location: HangarStarmapShip["location"] = {
@@ -58,6 +63,32 @@ const people = [
   person("bravo", ["ruin", "pyro"]),
 ];
 
+const marker = (
+  id: string,
+  path: string[],
+  body: string | null = "Stanton1",
+): StarmapMarker => ({
+  id,
+  name: id,
+  note: "",
+  kind: MarkerKindEnum.CAVE,
+  near: null,
+  ship: null,
+  received: false,
+  squad: false,
+  position: {
+    system: "stanton",
+    body,
+    pos: [1, 2, 3],
+    at: "2026-12-04T19:38:00Z",
+    gameTime: null,
+  },
+  location: body
+    ? location
+    : { ...location, id: "stanton", kind: LocationKindEnum.SYSTEM },
+  path,
+});
+
 const vehicleIds = (ships: HangarStarmapShip[]) =>
   ships.map((entry) => entry.vehicleId);
 
@@ -89,6 +120,22 @@ describe("starmapMarks", () => {
       "bravo",
     ]);
     expect(marks.get("pyro")!.ships).toEqual([]);
+  });
+
+  it("puts each marker on the nearest place the map draws", () => {
+    const markers = [
+      marker("loot", ["lorville", "hurston", "stanton"]),
+      marker("drift", ["stanton"], null),
+    ];
+    const names = (keys: string[], key: string) =>
+      starmapMarks(new Set(keys), null, [], markers)
+        .get(key)
+        ?.markers.map((entry) => entry.name);
+
+    expect(names(["hurston"], "hurston")).toEqual(["loot"]);
+    expect(names(["stanton"], "stanton")).toEqual(["loot", "drift"]);
+    expect(markersAt("hurston", markers)).toEqual([markers[0]]);
+    expect(markers.map(isAdrift)).toEqual([false, true]);
   });
 
   it("marks nothing without data or a place it can show", () => {
@@ -141,6 +188,21 @@ describe("markTooltip", () => {
       "starmap.people.count(1): alpha",
       "starmap.hangar.lastSeen",
     ]);
+  });
+
+  it("names the markers, and says who shares one", () => {
+    const loot = marker("loot", ["stanton"]);
+    const mark = starmapMarks(new Set(["stanton"]), null, [], [loot]).get(
+      "stanton",
+    )!;
+
+    expect(markTooltip(mark, t)).toBe("starmap.markers.count(1): loot");
+    expect(
+      markerTooltip(
+        { ...loot, note: "two boxes", user: { id: "u1", username: "alpha" } },
+        t,
+      ).split("\n"),
+    ).toEqual(["loot", "two boxes", "starmap.markers.sharedBy"]);
   });
 
   it("counts the names past the first few", () => {

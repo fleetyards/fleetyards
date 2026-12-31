@@ -43,6 +43,16 @@
         "lastSeenHere": "Tu último vuelo terminó aquí",
         "synced": "Fijado por la sincronización del juego"
       },
+      "markers": {
+        "toggle": "Tus marcadores y los de tu escuadrón",
+        "count": {
+          "one": "%{count} marcador",
+          "other": "%{count} marcadores"
+        },
+        "title": "Marcadores aquí",
+        "sharedBy": "de %{name}",
+        "shared": "Compartido con tu escuadrón"
+      },
       "route": {
         "ship": "Nave",
         "drive": "Motor cuántico",

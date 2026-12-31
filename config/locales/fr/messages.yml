@@ -40,6 +40,9 @@ fr:
       closed: "Cet appel à l'aide est terminé."
       declined: "La personne qui a appelé a décliné ton aide."
       full: "Assez de monde est déjà en route."
+    markers:
+      no_squad: "Rejoins d'abord une escouade."
+      too_many: "Tu peux partager au plus %{count} marqueurs avec ton escouade."
     supporter_required: "Les autres styles de plaque sont un avantage réservé aux soutiens."
     record_not_found:
       raffle: "Aucun tirage au sort trouvé"

@@ -43,6 +43,16 @@
         "lastSeenHere": "你上次飞行在此结束",
         "synced": "由游戏同步设置"
       },
+      "markers": {
+        "toggle": "你和小队的标记",
+        "count": {
+          "one": "%{count} 个标记",
+          "other": "%{count} 个标记"
+        },
+        "title": "此处的标记",
+        "sharedBy": "来自 %{name}",
+        "shared": "已与小队共享"
+      },
       "route": {
         "ship": "舰船",
         "drive": "量子引擎",

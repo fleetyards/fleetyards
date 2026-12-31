@@ -43,6 +43,16 @@
         "lastSeenHere": "Votre dernier vol s'est terminé ici",
         "synced": "Défini par la synchronisation du jeu"
       },
+      "markers": {
+        "toggle": "Vos marqueurs et ceux de votre escouade",
+        "count": {
+          "one": "%{count} marqueur",
+          "other": "%{count} marqueurs"
+        },
+        "title": "Marqueurs ici",
+        "sharedBy": "de %{name}",
+        "shared": "Partagé avec votre escouade"
+      },
       "route": {
         "ship": "Vaisseau",
         "drive": "Propulseur quantique",

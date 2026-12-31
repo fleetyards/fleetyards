@@ -260,6 +260,7 @@ class Squad
 
     broadcast(type: "left", user: self.class.user_payload(user))
     Beacon.audience_changed(user.id)
+    Marker.left_squad(user.id, code)
   end
 
   def publish_status(user_id, user_payload, status)

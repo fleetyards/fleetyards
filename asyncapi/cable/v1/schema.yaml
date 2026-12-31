@@ -122,6 +122,15 @@ channels:
         "$ref": "#/components/messages/HangarSyncFailedMessage"
       HangarSyncCancelledMessage:
         "$ref": "#/components/messages/HangarSyncCancelledMessage"
+  Markers:
+    address: markers:user:{userId}
+    x-actioncable-channel: MarkersChannel
+    parameters:
+      userId:
+        description: The connected user; clients pass nothing
+    messages:
+      MarkersChangedMessage:
+        "$ref": "#/components/messages/MarkersChangedMessage"
   Models:
     address: models
     x-actioncable-channel: ModelsChannel
@@ -305,6 +314,13 @@ operations:
     - "$ref": "#/channels/Hangar/messages/Vehicle"
     - "$ref": "#/channels/Hangar/messages/HangarGroupChangedMessage"
     summary: A vehicle in the user's hangar changed
+  receiveMarkersChanged:
+    action: receive
+    channel:
+      "$ref": "#/channels/Markers"
+    messages:
+    - "$ref": "#/channels/Markers/messages/MarkersChangedMessage"
+    summary: A marker the user may see came, changed or went
   receiveModelUpdate:
     action: receive
     channel:
@@ -3809,6 +3825,16 @@ components:
       - slug
       - createdAt
       - updatedAt
+    MarkersChangedMessage:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+          - changed
+      additionalProperties: false
+      required:
+      - type
     MediaFile:
       type: object
       properties:
@@ -6608,6 +6634,9 @@ components:
     HangarSyncFinishedMessage:
       payload:
         "$ref": "#/components/schemas/HangarSyncFinishedMessage"
+    MarkersChangedMessage:
+      payload:
+        "$ref": "#/components/schemas/MarkersChangedMessage"
     Model:
       payload:
         "$ref": "#/components/schemas/Model"

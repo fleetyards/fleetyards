@@ -197,6 +197,8 @@ it:
       create: "Impossibile inviare la richiesta di aiuto"
     enemies:
       update: "Impossibile salvare il giocatore"
+    markers:
+      update: "Impossibile salvare il segnalino"
     saved_filters:
       create: "Impossibile salvare il filtro"
       update: "Impossibile aggiornare il filtro"

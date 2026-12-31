@@ -27,10 +27,21 @@ import {
   useLocations,
   useHangarStarmap,
   useLocationPeopleAnywhere,
+  useMarkers,
 } from "@/services/fyApi";
 import Avatar from "@/shared/components/Avatar/index.vue";
 import { useSessionStore } from "@/frontend/stores/session";
-import { heldAt, peopleAt, starmapMarks } from "./hangar";
+import { MarkersChannel } from "@/services/fyCable/channels/MarkersChannel";
+import { useSubscription } from "@/shared/composables/useSubscription";
+import {
+  heldAt,
+  isAdrift,
+  markerIcon,
+  markersAt,
+  peopleAt,
+  starmapMarks,
+  type StarmapMarker,
+} from "./hangar";
 import StarmapScene from "./Scene.vue";
 import StarmapPanel from "./Panel.vue";
 import StarmapRoutePanel from "./RoutePanel.vue";
@@ -43,6 +54,8 @@ import {
   chainOf,
   systemScene,
   systemsScene,
+  toScene,
+  UNIT,
   type StarmapHover,
   type StarmapItem,
   type StarmapScene as Scene,
@@ -518,12 +531,67 @@ const shownPeople = computed(() =>
   peopleShown.value ? (peopleData.value?.people ?? []) : [],
 );
 
+// What the reader marked in game with the overlay, and what their squad shares.
+const markersEnabled = computed(
+  () => isAuthenticated.value && !props.fleetSlug,
+);
+
+const { data: markerBoard, refetch: refetchMarkers } = useMarkers({
+  query: { enabled: markersEnabled },
+});
+
+useSubscription({
+  channel: MarkersChannel,
+  enabled: markersEnabled,
+  received: () => void refetchMarkers(),
+  // Nothing is replayed after a gap.
+  connected: (event) => {
+    if (event.reconnect) void refetchMarkers();
+  },
+});
+
+const allMarkers = computed<StarmapMarker[]>(() =>
+  markersEnabled.value && markerBoard.value
+    ? [...markerBoard.value.markers, ...markerBoard.value.squad]
+    : [],
+);
+
+const showMarkers = ref(true);
+
+const shownMarkers = computed(() =>
+  showMarkers.value ? allMarkers.value : [],
+);
+
+const markerPins = computed(() => {
+  const opened = openedStarmap.value;
+  if (!opened || shownScene.value?.kind !== "system") return [];
+
+  const star = opened.places.find(
+    (place) => place.kind === LocationKindEnum.STAR,
+  );
+
+  return shownMarkers.value
+    .filter(
+      (marker) => isAdrift(marker) && marker.location?.id === opened.system.id,
+    )
+    .map((marker) => ({
+      marker,
+      position: toScene(marker.position.pos, star?.position ?? [0, 0, 0], UNIT),
+    }));
+});
+
+const markersHere = computed(() =>
+  markersAt(focused.value?.key, shownMarkers.value),
+);
+
 const hangarMarks = computed(() =>
-  scene.value && (hangarShown.value || peopleShown.value)
+  scene.value &&
+  (hangarShown.value || peopleShown.value || shownMarkers.value.length)
     ? starmapMarks(
         new Set(scene.value.items.map((item) => item.key)),
         hangarShown.value ? hangarStarmap.value : null,
         shownPeople.value,
+        shownMarkers.value,
       )
     : new Map(),
 );
@@ -720,6 +788,7 @@ watch(
           :route="sceneRoute"
           :covered="mobile && railOpen"
           :marks="hangarMarks"
+          :pins="markerPins"
           :people-label="peopleLabel"
           @focus="onFocus"
           @enter="enter"
@@ -938,6 +1007,19 @@ watch(
               >
                 <i class="fa-light fa-user-group" aria-hidden="true" />
               </button>
+              <button
+                v-if="allMarkers.length"
+                type="button"
+                class="starmap__icon-btn"
+                :class="{ 'starmap__icon-btn--on': showMarkers }"
+                :aria-pressed="showMarkers"
+                :aria-label="t('starmap.markers.toggle')"
+                :title="t('starmap.markers.toggle')"
+                data-test="starmap-markers-toggle"
+                @click="showMarkers = !showMarkers"
+              >
+                <i class="fa-light fa-location-dot" aria-hidden="true" />
+              </button>
             </div>
             <div
               class="starmap__group"
@@ -1064,6 +1146,49 @@ watch(
                       >
                         {{ person.currentLocation.name }}
                       </span>
+                    </li>
+                  </ul>
+                </dd>
+              </div>
+            </dl>
+            <dl
+              v-if="markersHere.length"
+              class="starmap__facts starmap__held"
+              data-test="starmap-markers"
+            >
+              <div>
+                <dt class="starmap__micro">
+                  {{ t("starmap.markers.title") }}
+                </dt>
+                <dd>
+                  <ul class="starmap__held-ships">
+                    <li v-for="marker in markersHere" :key="marker.id">
+                      <i
+                        class="fa-duotone"
+                        :class="markerIcon(marker.kind)"
+                        aria-hidden="true"
+                      />
+                      <span class="starmap__held-name">{{ marker.name }}</span>
+                      <span
+                        v-if="marker.note"
+                        class="starmap__held-place"
+                        :title="marker.note"
+                      >
+                        {{ marker.note }}
+                      </span>
+                      <span v-if="marker.user" class="starmap__held-place">
+                        {{
+                          t("starmap.markers.sharedBy", {
+                            name: marker.user.username,
+                          })
+                        }}
+                      </span>
+                      <i
+                        v-else-if="marker.squad"
+                        class="fa-duotone fa-share-nodes"
+                        :title="t('starmap.markers.shared')"
+                        :aria-label="t('starmap.markers.shared')"
+                      />
                     </li>
                   </ul>
                 </dd>
@@ -1572,6 +1697,14 @@ $bottom: var(--starmap-bottom);
     height: 18px;
     object-fit: contain;
     text-align: center;
+  }
+
+  &__held-name {
+    flex: none;
+    max-width: 60%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   &__held-place {

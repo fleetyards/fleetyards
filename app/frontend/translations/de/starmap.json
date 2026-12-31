@@ -43,6 +43,16 @@
         "lastSeenHere": "Dein letzter Flug endete hier",
         "synced": "Vom Spiel-Sync gesetzt"
       },
+      "markers": {
+        "toggle": "Deine Markierungen und die deines Squads",
+        "count": {
+          "one": "%{count} Markierung",
+          "other": "%{count} Markierungen"
+        },
+        "title": "Markierungen hier",
+        "sharedBy": "von %{name}",
+        "shared": "Mit deinem Squad geteilt"
+      },
       "route": {
         "ship": "Schiff",
         "drive": "Quantenantrieb",
