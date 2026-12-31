@@ -2,6 +2,29 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.103.0](https://github.com/fleetyards/fleetyards/compare/v9.102.0...v9.103.0) (2026-12-31)
+
+
+### Features
+
+* **markers:** keep the overlay's markers and show them on the star map ([#7057](https://github.com/fleetyards/fleetyards/issues/7057)) ([d7f9d28](https://github.com/fleetyards/fleetyards/commit/d7f9d28f564aa0d866e91df2aa5f9d8393f4fce6))
+
+
+### Chores
+
+* **deps-dev:** bump @tanstack/eslint-plugin-query ([#7053](https://github.com/fleetyards/fleetyards/issues/7053)) ([b00a7e9](https://github.com/fleetyards/fleetyards/commit/b00a7e991bff154ffa3750943e75d8657c2c26c1))
+* **deps-dev:** bump knip from 6.58.0 to 6.59.0 ([#7050](https://github.com/fleetyards/fleetyards/issues/7050)) ([2fbfca5](https://github.com/fleetyards/fleetyards/commit/2fbfca501f8f097ad10b53bf3c898b2c86d7654b))
+* **deps-dev:** bump orval from 8.56.0 to 8.57.0 ([#7052](https://github.com/fleetyards/fleetyards/issues/7052)) ([7760ca2](https://github.com/fleetyards/fleetyards/commit/7760ca24b10a11f4ff86490881fcdc7b8612628b))
+* **deps-dev:** bump stylelint-scss from 7.6.0 to 7.6.1 ([#7051](https://github.com/fleetyards/fleetyards/issues/7051)) ([f6f48d8](https://github.com/fleetyards/fleetyards/commit/f6f48d8d6f34806600140d14305477b2d218c9af))
+* **deps:** bump @event-calendar/core from 5.24.3 to 5.24.4 ([#7054](https://github.com/fleetyards/fleetyards/issues/7054)) ([3c73d05](https://github.com/fleetyards/fleetyards/commit/3c73d05ebd1a7c257c9864034c50787bc0143990))
+* **deps:** bump @tanstack/vue-query from 5.108.10 to 5.109.0 ([#7048](https://github.com/fleetyards/fleetyards/issues/7048)) ([f95283e](https://github.com/fleetyards/fleetyards/commit/f95283e3c1ab864a17aa4ab37e90c094d36a5220))
+* **deps:** bump doorkeeper from 5.9.10 to 6.0.0 ([#7009](https://github.com/fleetyards/fleetyards/issues/7009)) ([4712c87](https://github.com/fleetyards/fleetyards/commit/4712c87ec5667bc9d0787cb8155cd5a8cd9f351e))
+* **deps:** bump image_processing from 2.3.3 to 2.3.4 ([#7049](https://github.com/fleetyards/fleetyards/issues/7049)) ([65db324](https://github.com/fleetyards/fleetyards/commit/65db3243445f977d534a8bf98220b773b3b4eea7))
+* **deps:** bump mini_magick from 5.4.1 to 5.4.2 ([#7046](https://github.com/fleetyards/fleetyards/issues/7046)) ([e105d30](https://github.com/fleetyards/fleetyards/commit/e105d301581ad0ad2d87f76bf5f6cfd9bbae1951))
+* **deps:** bump nokogiri from 1.19.8 to 1.20.0 ([#7040](https://github.com/fleetyards/fleetyards/issues/7040)) ([ceb96ed](https://github.com/fleetyards/fleetyards/commit/ceb96edc6330693eaa495a914220b7b2d1ef7e23))
+* **deps:** bump omniauth_openid_connect from 0.8.2 to 0.9.0 ([#7055](https://github.com/fleetyards/fleetyards/issues/7055)) ([fad246b](https://github.com/fleetyards/fleetyards/commit/fad246b9bea16c6864a805adea5d97e9669750d0))
+* **deps:** bump paper_trail from 17.0.1 to 17.1.0 ([#7047](https://github.com/fleetyards/fleetyards/issues/7047)) ([e8b6fe6](https://github.com/fleetyards/fleetyards/commit/e8b6fe627877dd60b4bc4a7c1578546671898813))
+
 ## [9.102.0](https://github.com/fleetyards/fleetyards/compare/v9.101.0...v9.102.0) (2026-12-30)
 
 
