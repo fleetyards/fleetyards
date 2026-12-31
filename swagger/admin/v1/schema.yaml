@@ -13377,6 +13377,7 @@ components:
       - HangarInventoryChannel
       - HangarSyncChannel
       - ImportsChannel
+      - MarkersChannel
       - ModelsChannel
       - NotificationsChannel
       - PayoutLedgerChannel
@@ -13405,6 +13406,7 @@ components:
       - HANGAR_INVENTORY_CHANNEL
       - HANGAR_SYNC_CHANNEL
       - IMPORTS_CHANNEL
+      - MARKERS_CHANNEL
       - MODELS_CHANNEL
       - NOTIFICATIONS_CHANNEL
       - PAYOUT_LEDGER_CHANNEL
@@ -26671,6 +26673,8 @@ components:
             game:enemies: Read and change your kill-on-sight list
             game:beacons: Send beacons to your squad, fleets and friends, and answer
               theirs
+            game:markers: Keep the places you marked in game, and share them with
+              your squad, friends and fleets
             openid: Authenticate your account
     OpenId:
       type: openIdConnect

@@ -196,6 +196,8 @@ zh-TW:
       create: "無法發送信標"
     enemies:
       update: "無法儲存該玩家"
+    markers:
+      update: "無法儲存該標記"
     saved_filters:
       create: "無法儲存篩選條件"
       update: "無法更新篩選條件"

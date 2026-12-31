@@ -205,6 +205,8 @@ de:
       create: "Der Hilferuf konnte nicht gesendet werden"
     enemies:
       update: "Der Spieler konnte nicht gespeichert werden"
+    markers:
+      update: "Die Markierung konnte nicht gespeichert werden"
     saved_filters:
       create: "Der Filter konnte nicht gespeichert werden"
       update: "Der Filter konnte nicht aktualisiert werden"

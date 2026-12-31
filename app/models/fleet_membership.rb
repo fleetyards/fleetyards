@@ -179,6 +179,8 @@ class FleetMembership < ApplicationRecord
   after_commit :sync_discord_roles, on: %i[create update], if: :discord_roles_affected?
   after_commit -> { Beacon.audience_changed(user_id) },
     if: -> { destroyed? || saved_change_to_aasm_state? || saved_change_to_discarded_at? }
+  after_commit -> { Marker.left_fleet(user_id, fleet_id) },
+    if: -> { destroyed? || !accepted? || discarded? }
   after_commit :refresh_discord_join_request, if: :join_request_closed?
   before_destroy :check_if_can_be_destroyed
   before_discard :check_if_can_be_destroyed

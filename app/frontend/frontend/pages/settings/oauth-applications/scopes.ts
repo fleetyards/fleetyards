@@ -14,6 +14,7 @@ export const AVAILABLE_SCOPES = [
   "game:live",
   "game:enemies",
   "game:beacons",
+  "game:markers",
   "openid",
 ] as const;
 

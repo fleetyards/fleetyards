@@ -241,6 +241,8 @@ en:
       create: "Could not send the beacon"
     enemies:
       update: "Could not save the player"
+    markers:
+      update: "Could not save the marker"
     saved_filters:
       create: "Could not save the filter"
       update: "Could not update the filter"

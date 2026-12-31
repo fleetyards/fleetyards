@@ -17,3 +17,4 @@ fr:
       game:live: Partager ton statut en jeu en direct avec les escouades que tu rejoins
       game:enemies: "Lire et modifier ta liste d'ennemis (kill on sight)"
       game:beacons: "Envoyer des appels à l'aide à ton escouade, tes flottes et tes amis, et répondre aux leurs"
+      game:markers: "Conserver les lieux que tu as marqués en jeu et les partager avec ton escouade, tes amis et tes flottes"

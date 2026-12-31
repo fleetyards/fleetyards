@@ -11,11 +11,16 @@ import type { StarmapPeopleLabel } from "./hangar";
 interface Props {
   ships: number;
   people?: number;
+  markers?: number;
   lastSeen: boolean;
   peopleLabel?: StarmapPeopleLabel;
 }
 
-withDefaults(defineProps<Props>(), { people: 0, peopleLabel: "people" });
+withDefaults(defineProps<Props>(), {
+  people: 0,
+  markers: 0,
+  peopleLabel: "people",
+});
 
 const { t } = useI18n();
 </script>
@@ -40,6 +45,17 @@ const { t } = useI18n();
       {{ people }}
       <span class="sr-only">{{
         t(`starmap.${peopleLabel}.count`, { count: people })
+      }}</span>
+    </span>
+    <span
+      v-if="markers"
+      class="starmap-hangar-badge__part"
+      data-test="starmap-markers-badge"
+    >
+      <i class="fa-duotone fa-location-dot" aria-hidden="true" />
+      {{ markers }}
+      <span class="sr-only">{{
+        t("starmap.markers.count", { count: markers })
       }}</span>
     </span>
     <span

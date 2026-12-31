@@ -17,3 +17,4 @@ es:
       game:live: Compartir tu estado en vivo del juego con los escuadrones a los que te unes
       game:enemies: "Leer y modificar tu lista de enemigos (kill on sight)"
       game:beacons: "Enviar llamadas de ayuda a tu escuadrón, tus flotas y tus amigos, y responder a las suyas"
+      game:markers: "Guardar los lugares que marcaste en el juego y compartirlos con tu escuadrón, tus amigos y tus flotas"

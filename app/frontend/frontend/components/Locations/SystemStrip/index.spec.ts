@@ -111,6 +111,7 @@ describe("LocationSystemStrip", () => {
         friend: true,
         fleets: [],
       })),
+      markers: [],
       lastSeen: false,
     });
     marks.value = new Map([

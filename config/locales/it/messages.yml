@@ -39,6 +39,9 @@ it:
       closed: "Questa richiesta di aiuto è terminata."
       declined: "Chi ha chiesto aiuto ha rifiutato il tuo."
       full: "Ci sono già abbastanza persone in arrivo."
+    markers:
+      no_squad: "Unisciti prima a una squadra."
+      too_many: "Puoi condividere al massimo %{count} segnalini."
     supporter_required: "Gli altri stili della targa sono un vantaggio per chi sostiene il progetto."
     record_not_found:
       raffle: "Nessuna estrazione trovata"

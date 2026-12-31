@@ -43,6 +43,26 @@
         "lastSeenHere": "Tu último vuelo terminó aquí",
         "synced": "Fijado por la sincronización del juego"
       },
+      "markers": {
+        "toggle": "Tus marcadores y los que comparten contigo",
+        "count": {
+          "one": "%{count} marcador",
+          "other": "%{count} marcadores"
+        },
+        "title": "Marcadores aquí",
+        "sharedBy": "de %{name}",
+        "shared": "Compartido con otros",
+        "sharing": {
+          "title": "Quién lo ve",
+          "open": "Elegir quién ve %{name}",
+          "hint": "Ven su posición exacta, su nombre y su nota, y tus cambios posteriores.",
+          "squad": "Mi escuadra",
+          "noSquad": "No estás en ninguna escuadra.",
+          "friends": "Mis amigos (%{count})",
+          "saved": "Se ha guardado quién ve %{name}.",
+          "failed": "No se ha podido guardar. Inténtalo de nuevo."
+        }
+      },
       "route": {
         "ship": "Nave",
         "drive": "Motor cuántico",

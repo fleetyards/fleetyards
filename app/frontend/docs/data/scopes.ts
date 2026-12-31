@@ -90,6 +90,13 @@ export const OAUTH_SCOPES: OauthScope[] = [
       "Call for help with the player's place in game and an optional reward, and see and answer the beacons of their squad, fleets and friends.",
   },
   {
+    name: "game:markers",
+    label:
+      "Keep the places you marked in game, and share them with your squad, friends and fleets",
+    description:
+      "Read, save and remove the user's in-game markers with their exact position, share single ones with their squad, friends and fleets, and see those others share with them.",
+  },
+  {
     name: "openid",
     label: "Authenticate your account",
     description: "Sign in with FleetYards.net: an ID token and /userinfo.",

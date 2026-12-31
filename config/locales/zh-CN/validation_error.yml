@@ -196,6 +196,8 @@ zh-CN:
       create: "无法发送信标"
     enemies:
       update: "无法保存该玩家"
+    markers:
+      update: "无法保存该标记"
     saved_filters:
       create: "无法保存筛选条件"
       update: "无法更新筛选条件"

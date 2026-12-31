@@ -37,6 +37,9 @@ zh-TW:
       closed: "該信標已結束。"
       declined: "求助者謝絕了你的幫助。"
       full: "已有足夠的人在路上。"
+    markers:
+      no_squad: "請先加入一個小隊。"
+      too_many: "你最多可以分享 %{count} 個標記。"
     supporter_required: "其他銘牌樣式是支持者專屬福利。"
     record_not_found:
       raffle: "找不到抽獎"

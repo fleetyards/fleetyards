@@ -197,6 +197,8 @@ fr:
       create: "Impossible d'envoyer l'appel à l'aide"
     enemies:
       update: "Impossible d'enregistrer le joueur"
+    markers:
+      update: "Impossible d'enregistrer le marqueur"
     saved_filters:
       create: "Impossible d'enregistrer le filtre"
       update: "Impossible de mettre à jour le filtre"

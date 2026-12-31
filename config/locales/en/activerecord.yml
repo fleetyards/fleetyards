@@ -343,6 +343,10 @@ en:
           attributes:
             base:
               enemy_limit_reached: "can hold at most %{count} players"
+        marker:
+          attributes:
+            base:
+              marker_limit_reached: "can hold at most %{count} markers"
         saved_filter:
           attributes:
             base:

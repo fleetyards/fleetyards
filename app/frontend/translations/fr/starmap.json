@@ -43,6 +43,26 @@
         "lastSeenHere": "Votre dernier vol s'est terminé ici",
         "synced": "Défini par la synchronisation du jeu"
       },
+      "markers": {
+        "toggle": "Vos marqueurs et ceux partagés avec vous",
+        "count": {
+          "one": "%{count} marqueur",
+          "other": "%{count} marqueurs"
+        },
+        "title": "Marqueurs ici",
+        "sharedBy": "de %{name}",
+        "shared": "Partagé avec d'autres",
+        "sharing": {
+          "title": "Qui le voit",
+          "open": "Choisir qui voit %{name}",
+          "hint": "Ils voient sa position exacte, son nom et sa note, ainsi que vos modifications ultérieures.",
+          "squad": "Mon escouade",
+          "noSquad": "Vous n'êtes dans aucune escouade.",
+          "friends": "Mes amis (%{count})",
+          "saved": "Le choix de qui voit %{name} est enregistré.",
+          "failed": "L'enregistrement a échoué. Réessayez."
+        }
+      },
       "route": {
         "ship": "Vaisseau",
         "drive": "Propulseur quantique",

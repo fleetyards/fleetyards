@@ -40,12 +40,15 @@ import { Html } from "@tresjs/cientos";
 import StarmapLabel from "./Label.vue";
 import StarmapGroupBadge from "./GroupBadge.vue";
 import StarmapHangarBadge from "./HangarBadge.vue";
+import StarmapMarkerPin from "./MarkerPin.vue";
 // Imported rather than resolved: TresCanvas renders the scene with its own
 // renderer, outside the app the directive is registered on.
 import { vTooltip } from "@/shared/plugins/Tooltip";
 import {
+  markerTooltip,
   markTooltip,
   type StarmapMark,
+  type StarmapMarker,
   type StarmapPeopleLabel,
 } from "./hangar";
 import { sun, surfaceTexture, type StarmapSun } from "./bodies";
@@ -89,6 +92,8 @@ type Props = {
   // The reader's own ships and last flight, and the people they know, by the
   // item they are shown on.
   marks?: Map<string, StarmapMark>;
+  // What was marked in open space, at its exact position.
+  pins?: { marker: StarmapMarker; position: StarmapVector }[];
   // Whom the people in the marks are: the reader's friends and fleet mates,
   // or one fleet's members.
   peopleLabel?: StarmapPeopleLabel;
@@ -102,6 +107,7 @@ const props = withDefaults(defineProps<Props>(), {
   route: () => [],
   covered: false,
   marks: () => new Map(),
+  pins: () => [],
   peopleLabel: "people",
 });
 
@@ -116,6 +122,8 @@ const emit = defineEmits<{
   curtain: [shown: number];
   // A click on empty space let go of what was picked.
   release: [];
+  // The reader wants to choose who sees a marker of theirs.
+  share: [marker: StarmapMarker];
   // The jump of the route being flown, one past the last once all are, and
   // null while none is.
   flight: [leg: number | null];
@@ -2977,10 +2985,12 @@ const placeMarks = (perPixel: number) => {
       item,
       ships: [],
       people: [],
+      markers: [],
       lastSeen: false,
     };
     badge.ships = [...badge.ships, ...mark.ships];
     badge.people = [...badge.people, ...mark.people];
+    badge.markers = [...badge.markers, ...mark.markers];
     badge.lastSeen ||= mark.lastSeen;
     held.set(item.key, badge);
   }
@@ -2990,7 +3000,7 @@ const placeMarks = (perPixel: number) => {
     list
       .map(
         (badge) =>
-          `${badge.item.key}:${badge.ships.length}:${badge.people.length}:${badge.lastSeen}`,
+          `${badge.item.key}:${badge.ships.length}:${badge.people.length}:${badge.markers.map((marker) => `${marker.id}/${marker.name}`).join()}:${badge.lastSeen}`,
       )
       .join("|");
   if (signature(next) !== signature(hangarBadges.value)) {
@@ -3113,9 +3123,28 @@ defineExpose({
         }"
         :ships="badge.ships.length"
         :people="badge.people.length"
+        :markers="badge.markers.length"
         :last-seen="badge.lastSeen"
         :people-label="peopleLabel"
         :data-starmap-hangar="badge.item.key"
+      />
+    </Html>
+    <Html
+      v-for="pin in pins"
+      :key="`marker-${pin.marker.id}`"
+      :position="pin.position"
+      center
+      pointer-events="none"
+      :z-index-range="[1, 10]"
+    >
+      <StarmapMarkerPin
+        v-tooltip="{
+          content: markerTooltip(pin.marker, t),
+          preserveLineBreaks: true,
+          multiline: true,
+        }"
+        :marker="pin.marker"
+        @share="emit('share', pin.marker)"
       />
     </Html>
   </primitive>

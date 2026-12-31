@@ -1,20 +1,34 @@
+import { LocationKindEnum, type MarkerKindEnum } from "@/services/fyApi";
 import type {
   HangarStarmap,
   HangarStarmapLastSeen,
   HangarStarmapShip,
   LocationPerson,
+  Marker,
+  SharedMarker,
 } from "@/services/fyApi";
+
+/** A place marked in game: the reader's own, or one shared with them. */
+export type StarmapMarker = Marker & Partial<Pick<SharedMarker, "user">>;
 
 /**
  * What a place on the map holds for the reader: their ships left there,
- * whether their last flight ended there, and who of their friends and fleet
- * mates is there.
+ * whether their last flight ended there, who of their friends and fleet mates
+ * is there, and what was marked there in game.
  */
 export interface StarmapMark {
   ships: HangarStarmapShip[];
   people: LocationPerson[];
+  markers: StarmapMarker[];
   lastSeen: boolean;
 }
+
+const emptyMark = (): StarmapMark => ({
+  ships: [],
+  people: [],
+  markers: [],
+  lastSeen: false,
+});
 
 // The nearest of a place and the places it lies in that the map draws: a
 // hangar in Lorville shows on Lorville, and on Hurston from the systems' ring
@@ -26,6 +40,7 @@ export const starmapMarks = (
   keys: Set<string>,
   data: HangarStarmap | null | undefined,
   people: LocationPerson[] = [],
+  markers: StarmapMarker[] = [],
 ) => {
   const marks = new Map<string, StarmapMark>();
 
@@ -33,7 +48,7 @@ export const starmapMarks = (
     const key = drawnIn(path, keys);
     if (!key) return null;
 
-    const mark = marks.get(key) ?? { ships: [], people: [], lastSeen: false };
+    const mark = marks.get(key) ?? emptyMark();
     marks.set(key, mark);
     return mark;
   };
@@ -47,6 +62,10 @@ export const starmapMarks = (
 
   for (const person of people) {
     markOf(person.path)?.people.push(person);
+  }
+
+  for (const marker of markers) {
+    markOf(marker.path)?.markers.push(marker);
   }
 
   return marks;
@@ -71,6 +90,52 @@ export const peopleAt = (
   people: LocationPerson[] | null | undefined,
 ) =>
   key && people ? people.filter((person) => person.path.includes(key)) : [];
+
+/** Whether the reader shares this marker of theirs with anybody. */
+export const isShared = (marker: StarmapMarker) =>
+  !marker.user && (marker.squad || marker.friends || marker.fleets.length > 0);
+
+/** What was marked in game at a place or in it. */
+export const markersAt = (
+  key: string | null | undefined,
+  markers: StarmapMarker[],
+) => (key ? markers.filter((marker) => marker.path.includes(key)) : []);
+
+/**
+ * Marked in open space, where nothing on the map stands for it: only these are
+ * drawn where they are. Planets turn, and the map doesn't know how far, so a
+ * marker on the ground is shown at its place or planet instead.
+ */
+export const isAdrift = (marker: StarmapMarker) =>
+  !marker.position.body && marker.location?.kind === LocationKindEnum.SYSTEM;
+
+export const markerTooltip = (
+  marker: StarmapMarker,
+  t: (scope: string, options?: Record<string, unknown>) => string,
+) =>
+  [
+    marker.name,
+    marker.note,
+    marker.user
+      ? t("starmap.markers.sharedBy", { name: marker.user.username })
+      : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+// By the kinds the overlay offers.
+const MARKER_ICONS: Record<MarkerKindEnum, string> = {
+  spot: "fa-location-dot",
+  ship: "fa-rocket",
+  cave: "fa-mountain",
+  outpost: "fa-house",
+  wreck: "fa-box-open",
+  resource: "fa-gem",
+  danger: "fa-triangle-exclamation",
+  meeting: "fa-users",
+};
+
+export const markerIcon = (kind: MarkerKindEnum) => MARKER_ICONS[kind];
 
 export type StarmapPeopleLabel = "people" | "members";
 
@@ -106,6 +171,11 @@ export const markTooltip = (
           count: mark.people.length,
         })}: ${namesOf(mark.people.map((person) => person.username))}`
       : "",
+    mark.markers.length
+      ? `${t("starmap.markers.count", {
+          count: mark.markers.length,
+        })}: ${namesOf(mark.markers.map((marker) => marker.name))}`
+      : "",
     mark.lastSeen ? t("starmap.hangar.lastSeen") : "",
   ]
     .filter(Boolean)
@@ -122,7 +192,7 @@ export const marksByPlace = (
 ) => {
   const marks = new Map<string, StarmapMark>();
   const markOf = (key: string) => {
-    const mark = marks.get(key) ?? { ships: [], people: [], lastSeen: false };
+    const mark = marks.get(key) ?? emptyMark();
     marks.set(key, mark);
     return mark;
   };

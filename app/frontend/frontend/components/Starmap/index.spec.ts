@@ -1,6 +1,7 @@
 import { nextTick, ref } from "vue";
 import type { StarmapMark } from "./hangar";
 import type { StarmapItem } from "./layout";
+import { useComlink } from "@/shared/composables/useComlink";
 import { mountWithDefaults } from "@/shared/utils/TestUtils";
 
 const webglAvailable = vi.hoisted(() => vi.fn(() => true));
@@ -29,19 +30,29 @@ vi.mock("@tresjs/cientos", () => ({
   Html: { template: "<div />" },
 }));
 
-const { useHangarStarmap, useLocations, useLocationPeopleAnywhere } =
-  vi.hoisted(() => ({
-    useHangarStarmap: vi.fn(),
-    useLocations: vi.fn(),
-    useLocationPeopleAnywhere: vi.fn(),
-  }));
+const {
+  useHangarStarmap,
+  useLocations,
+  useLocationPeopleAnywhere,
+  useMarkers,
+  useSubscription,
+} = vi.hoisted(() => ({
+  useHangarStarmap: vi.fn(),
+  useMarkers: vi.fn(),
+  useSubscription: vi.fn(),
+  useLocations: vi.fn(),
+  useLocationPeopleAnywhere: vi.fn(),
+}));
 
 vi.mock("@/services/fyApi", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/services/fyApi")>()),
   useHangarStarmap,
   useLocations,
   useLocationPeopleAnywhere,
+  useMarkers,
 }));
+
+vi.mock("@/shared/composables/useSubscription", () => ({ useSubscription }));
 
 const { LocationKindEnum } = await import("@/services/fyApi");
 const { default: Starmap } = await import("./index.vue");
@@ -108,6 +119,8 @@ describe("Starmap", () => {
   // The map's view controls go into the app's header.
   beforeEach(() => {
     useHangarStarmap.mockReturnValue({ data: ref(undefined) });
+    useMarkers.mockReturnValue({ data: ref(undefined), refetch: vi.fn() });
+    useSubscription.mockReset();
     useLocationPeopleAnywhere.mockReturnValue({ data: ref(undefined) });
     useLocations.mockReturnValue({
       data: ref({ items: [] }),
@@ -272,6 +285,131 @@ describe("Starmap", () => {
       ]);
       expect(scene.props("peopleLabel")).toBe("members");
       expect(inHeader("[data-test='starmap-hangar-toggle']")).toBeNull();
+    });
+  });
+
+  describe("with markers saved in game", () => {
+    const refetch = vi.fn();
+
+    const saved = (id: string, extra = {}) => ({
+      id,
+      name: id,
+      note: "",
+      kind: "cave",
+      near: null,
+      ship: null,
+      received: false,
+      squad: false,
+      friends: false,
+      fleets: [],
+      position: {
+        system: "stanton",
+        body: "Stanton1",
+        pos: [1, 2, 3],
+        at: "2026-12-04T19:38:00Z",
+        gameTime: null,
+      },
+      location: { ...stanton, id: "hurston", name: "Hurston" },
+      path: ["hurston", "stanton"],
+      ...extra,
+    });
+
+    beforeEach(() => {
+      useMarkers.mockReturnValue({
+        data: ref({
+          markers: [saved("Loot cave", { note: "two boxes" })],
+          shared: [
+            saved("Ambush", {
+              user: { id: "u1", username: "alpha" },
+              fleets: [{ id: "f1", name: "Ninetails", slug: "ninetails" }],
+            }),
+          ],
+          fleets: [],
+          friendCount: 0,
+        }),
+        refetch,
+      });
+      useLocations.mockReturnValue({
+        data: ref({ items: [stanton] }),
+        isLoading: ref(false),
+      });
+    });
+
+    it("marks where they are, with a control to hide them", async () => {
+      const wrapper = await mount({ signedIn: true });
+      const scene = wrapper.findComponent(StarmapScene);
+
+      expect(marksOf(scene).get("stanton")?.markers).toHaveLength(2);
+
+      (inHeader("[data-test='starmap-markers-toggle']") as HTMLElement).click();
+      await nextTick();
+
+      expect(marksOf(scene).size).toBe(0);
+    });
+
+    it("lists them on the card, with who shares one", async () => {
+      const wrapper = await mount({ signedIn: true });
+      const scene = wrapper.findComponent(StarmapScene);
+      const { items } = scene.props("scene") as { items: StarmapItem[] };
+
+      scene.vm.$emit(
+        "focus",
+        items.find((item) => item.key === "stanton"),
+      );
+      await nextTick();
+
+      const list = wrapper.findAll("[data-test='starmap-markers'] li");
+      expect(list[0].text()).toContain("two boxes");
+      expect(list[1].text()).toContain("alpha");
+    });
+
+    it("lets the reader choose who sees their own, but not others'", async () => {
+      const opened = vi.fn();
+      const stop = useComlink().on("open-modal", opened);
+
+      const wrapper = await mount({ signedIn: true });
+      const scene = wrapper.findComponent(StarmapScene);
+      const { items } = scene.props("scene") as { items: StarmapItem[] };
+      scene.vm.$emit(
+        "focus",
+        items.find((item) => item.key === "stanton"),
+      );
+      await nextTick();
+
+      const buttons = wrapper.findAll("[data-test='starmap-marker-share']");
+      expect(buttons).toHaveLength(1);
+      await buttons[0].trigger("click");
+
+      expect(opened.mock.lastCall?.[0].props).toMatchObject({
+        marker: { name: "Loot cave" },
+        friendCount: 0,
+      });
+      stop();
+    });
+
+    it("looks again when one changes", async () => {
+      await mount({ signedIn: true });
+
+      useSubscription.mock.lastCall?.[0].received({ type: "changed" });
+
+      expect(refetch).toHaveBeenCalled();
+    });
+
+    it("shows none to a guest", async () => {
+      await mount();
+      expect(inHeader("[data-test='starmap-markers-toggle']")).toBeNull();
+    });
+
+    it("shows on a fleet's map what is shared with that fleet", async () => {
+      const namesOn = async (fleetSlug: string) => {
+        const wrapper = await mount({ signedIn: true, props: { fleetSlug } });
+        return marksOf(wrapper.findComponent(StarmapScene))
+          .get("stanton")
+          ?.markers.map((marker) => marker.name);
+      };
+
+      expect(await namesOn("ninetails")).toEqual(["Ambush"]);
+      expect(await namesOn("other")).toBeUndefined();
     });
   });
 });

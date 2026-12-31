@@ -39,6 +39,9 @@ es:
       closed: "Esta llamada de ayuda ha terminado."
       declined: "Quien pidió ayuda ha rechazado la tuya."
       full: "Ya hay suficiente gente en camino."
+    markers:
+      no_squad: "Únete primero a una escuadra."
+      too_many: "Puedes compartir como máximo %{count} marcadores."
     supporter_required: "Los demás estilos de placa son una ventaja para quienes apoyan el proyecto."
     record_not_found:
       raffle: "No se encontró el sorteo"
