@@ -315,7 +315,9 @@ Doorkeeper.configure do
   # is why the check lives here rather than in the endpoints, where one forgotten
   # guard would be a working client for a stranger.
   # Applies to public clients only: they cannot keep a secret, so the code
-  # verifier is what stops an intercepted code from being exchanged.
+  # verifier is what stops an intercepted code from being exchanged. Doorkeeper
+  # itself would require it of confidential clients too, see
+  # core_extensions/doorkeeper/confidential_client_pkce.rb.
   force_pkce
 
   allow_grant_flow_for_client do |_grant_flow, client|
