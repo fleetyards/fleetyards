@@ -8,6 +8,7 @@ import {
 import {
   heldAt,
   isAdrift,
+  isShared,
   markersAt,
   markerTooltip,
   markTooltip,
@@ -76,6 +77,8 @@ const marker = (
   ship: null,
   received: false,
   squad: false,
+  friends: false,
+  fleets: [],
   position: {
     system: "stanton",
     body,
@@ -188,6 +191,21 @@ describe("markTooltip", () => {
       "starmap.people.count(1): alpha",
       "starmap.hangar.lastSeen",
     ]);
+  });
+
+  it("tells whether the reader shares a marker, with whomever", () => {
+    const loot = marker("loot", ["stanton"]);
+    const fleets = [{ id: "f1", name: "Ninetails", slug: "ninetails" }];
+
+    expect(
+      [
+        loot,
+        { ...loot, squad: true },
+        { ...loot, friends: true },
+        { ...loot, fleets },
+        { ...loot, fleets, user: { id: "u1", username: "alpha" } },
+      ].map(isShared),
+    ).toEqual([false, true, true, true, false]);
   });
 
   it("names the markers, and says who shares one", () => {

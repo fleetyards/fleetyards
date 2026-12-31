@@ -17,8 +17,9 @@ class Friendship < ApplicationRecord
   belongs_to :requester, class_name: "User"
   belongs_to :addressee, class_name: "User"
 
-  # A pending or refused request changes nothing about who sees whose beacon.
-  after_commit -> { Beacon.friendship_changed([requester_id, addressee_id]) },
+  # A pending or refused request changes nothing about who sees whose beacon
+  # or marker.
+  after_commit -> { [Beacon, Marker].each { it.friendship_changed([requester_id, addressee_id]) } },
     if: -> { accepted? && (destroyed? || saved_change_to_aasm_state?) }
 
   DEFAULT_SORTING_PARAMS = ["created_at desc"]

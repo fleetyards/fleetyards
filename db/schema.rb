@@ -2609,6 +2609,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_120000) do
     t.index ["user_id", "created_at"], name: "index_markdown_images_on_user_id_and_created_at"
   end
 
+  create_table "marker_fleets", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "marker_id", null: false
+    t.uuid "fleet_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["fleet_id"], name: "index_marker_fleets_on_fleet_id"
+    t.index ["marker_id", "fleet_id"], name: "index_marker_fleets_on_marker_id_and_fleet_id", unique: true
+  end
+
   create_table "markers", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "user_id", null: false
     t.uuid "location_id"
@@ -2620,6 +2629,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_120000) do
     t.boolean "received", default: false, null: false
     t.jsonb "position", null: false
     t.string "squad_code"
+    t.boolean "friends", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["location_id"], name: "index_markers_on_location_id"
@@ -4183,6 +4193,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_120000) do
   add_foreign_key "locations", "locations", column: "system_id", on_delete: :nullify
   add_foreign_key "manufacturers", "locations", column: "shipyard_location_id", on_delete: :nullify
   add_foreign_key "markdown_images", "users", on_delete: :nullify
+  add_foreign_key "marker_fleets", "fleets", on_delete: :cascade
+  add_foreign_key "marker_fleets", "markers", on_delete: :cascade
   add_foreign_key "markers", "locations", on_delete: :nullify
   add_foreign_key "markers", "users"
   add_foreign_key "mission_ship_models", "mission_ships", on_delete: :cascade

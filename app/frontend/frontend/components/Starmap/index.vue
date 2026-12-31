@@ -36,6 +36,7 @@ import { useSubscription } from "@/shared/composables/useSubscription";
 import {
   heldAt,
   isAdrift,
+  isShared,
   markerIcon,
   markersAt,
   peopleAt,
@@ -531,18 +532,15 @@ const shownPeople = computed(() =>
   peopleShown.value ? (peopleData.value?.people ?? []) : [],
 );
 
-// What the reader marked in game with the overlay, and what their squad shares.
-const markersEnabled = computed(
-  () => isAuthenticated.value && !props.fleetSlug,
-);
-
+// What the reader marked in game with the overlay, and what others share with
+// them. A fleet's map has those shared with that fleet.
 const { data: markerBoard, refetch: refetchMarkers } = useMarkers({
-  query: { enabled: markersEnabled },
+  query: { enabled: isAuthenticated },
 });
 
 useSubscription({
   channel: MarkersChannel,
-  enabled: markersEnabled,
+  enabled: isAuthenticated,
   received: () => void refetchMarkers(),
   // Nothing is replayed after a gap.
   connected: (event) => {
@@ -550,11 +548,16 @@ useSubscription({
   },
 });
 
-const allMarkers = computed<StarmapMarker[]>(() =>
-  markersEnabled.value && markerBoard.value
-    ? [...markerBoard.value.markers, ...markerBoard.value.squad]
-    : [],
-);
+const allMarkers = computed<StarmapMarker[]>(() => {
+  if (!isAuthenticated.value || !markerBoard.value) return [];
+
+  const markers = [...markerBoard.value.markers, ...markerBoard.value.shared];
+  return props.fleetSlug
+    ? markers.filter((marker) =>
+        marker.fleets.some((fleet) => fleet.slug === props.fleetSlug),
+      )
+    : markers;
+});
 
 const showMarkers = ref(true);
 
@@ -1184,7 +1187,7 @@ watch(
                         }}
                       </span>
                       <i
-                        v-else-if="marker.squad"
+                        v-else-if="isShared(marker)"
                         class="fa-duotone fa-share-nodes"
                         :title="t('starmap.markers.shared')"
                         :aria-label="t('starmap.markers.shared')"

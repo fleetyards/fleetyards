@@ -91,9 +91,10 @@ export const OAUTH_SCOPES: OauthScope[] = [
   },
   {
     name: "game:markers",
-    label: "Keep the places you marked in game, and share them with your squad",
+    label:
+      "Keep the places you marked in game, and share them with your squad, friends and fleets",
     description:
-      "Read, save and remove the user's in-game markers with their exact position, share single ones with their squad, and see those the squad shares.",
+      "Read, save and remove the user's in-game markers with their exact position, share single ones with their squad, friends and fleets, and see those others share with them.",
   },
   {
     name: "openid",

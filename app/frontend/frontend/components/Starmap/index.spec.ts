@@ -299,6 +299,8 @@ describe("Starmap", () => {
       ship: null,
       received: false,
       squad: false,
+      friends: false,
+      fleets: [],
       position: {
         system: "stanton",
         body: "Stanton1",
@@ -315,7 +317,14 @@ describe("Starmap", () => {
       useMarkers.mockReturnValue({
         data: ref({
           markers: [saved("Loot cave", { note: "two boxes" })],
-          squad: [saved("Ambush", { user: { id: "u1", username: "alpha" } })],
+          shared: [
+            saved("Ambush", {
+              user: { id: "u1", username: "alpha" },
+              fleets: [{ id: "f1", name: "Ninetails", slug: "ninetails" }],
+            }),
+          ],
+          fleets: [],
+          friendCount: 0,
         }),
         refetch,
       });
@@ -361,12 +370,21 @@ describe("Starmap", () => {
       expect(refetch).toHaveBeenCalled();
     });
 
-    it("shows none to a guest or on a fleet's map", async () => {
+    it("shows none to a guest", async () => {
       await mount();
       expect(inHeader("[data-test='starmap-markers-toggle']")).toBeNull();
+    });
 
-      await mount({ signedIn: true, props: { fleetSlug: "ninetails" } });
-      expect(inHeader("[data-test='starmap-markers-toggle']")).toBeNull();
+    it("shows on a fleet's map what is shared with that fleet", async () => {
+      const namesOn = async (fleetSlug: string) => {
+        const wrapper = await mount({ signedIn: true, props: { fleetSlug } });
+        return marksOf(wrapper.findComponent(StarmapScene))
+          .get("stanton")
+          ?.markers.map((marker) => marker.name);
+      };
+
+      expect(await namesOn("ninetails")).toEqual(["Ambush"]);
+      expect(await namesOn("other")).toBeUndefined();
     });
   });
 });

@@ -14,7 +14,7 @@ class Api::V1::MarkersTest < ActionDispatch::IntegrationTest
   ].freeze
 
   api_path "/markers" do
-    get("The user's in-game markers, and those their squad shares") do
+    get("The user's in-game markers, and those others share with them") do
       operationId "markers"
       tags "Markers"
       produces "application/json"
@@ -57,31 +57,23 @@ class Api::V1::MarkersTest < ActionDispatch::IntegrationTest
     end
   end
 
-  api_path "/markers/{id}/squad" do
+  api_path "/markers/{id}/sharing" do
     parameter name: "id", in: :path, schema: {type: :string, format: :uuid}, required: true
 
-    put("Share a marker with the squad the user is in") do
+    put("Choose who sees a marker: the squad the user is in, their friends, some of their fleets, or nobody") do
       operationId "shareMarker"
       tags "Markers"
+      consumes "application/json"
       produces "application/json"
       security SECURITY
+
+      request_body required: true, schema: ::V1::Schemas::Inputs::MarkerSharingInput
 
       response(200, "successful") { schema ::V1::Schemas::Markers::Marker }
       response(401, "unauthorized") { schema ::Shared::V1::Schemas::StandardError }
       response(403, "insufficient scope") { schema ::Shared::V1::Schemas::StandardError }
       response(404, "not found") { schema ::Shared::V1::Schemas::StandardError }
       response(409, "not in a squad, or too many shared") { schema ::Shared::V1::Schemas::StandardError }
-    end
-
-    delete("Stop sharing a marker") do
-      operationId "unshareMarker"
-      tags "Markers"
-      produces "application/json"
-      security SECURITY
-
-      response(200, "successful, also if it was not shared") { schema ::V1::Schemas::SuccessResponse }
-      response(401, "unauthorized") { schema ::Shared::V1::Schemas::StandardError }
-      response(403, "insufficient scope") { schema ::Shared::V1::Schemas::StandardError }
     end
   end
 
@@ -104,26 +96,30 @@ class Api::V1::MarkersTest < ActionDispatch::IntegrationTest
     put "/api/v1/markers/#{id}", params: BODY.merge(body), headers: headers, as: :json
   end
 
+  def put_sharing(id = @id, headers: self.headers, **to)
+    put "/api/v1/markers/#{id}/sharing", params: {squad: false, friends: false, fleetIds: []}.merge(to), headers:, as: :json
+  end
+
   test "GET lists the user's own markers and what their squad shares" do
     mate, stranger = create_list(:user, 2)
     squad = Squad.create!(@user)
     Squad.join(squad.code, mate)
     mine = create(:marker, user: @user, ship: "ANVL_Carrack")
     theirs = create(:marker, user: mate, ship: "ANVL_Carrack", received: true)
-    theirs.share
+    theirs.share_with(squad: true)
     create(:marker, user: mate, name: "Private")
     create(:marker, user: stranger)
 
     assert_api_response :get, 200, headers: headers, path_params: {}
     assert_equal [mine.id], parsed_body["markers"].pluck("id")
     assert_equal "ANVL_Carrack", parsed_body.dig("markers", 0, "ship")
-    assert_equal [theirs.id], parsed_body["squad"].pluck("id")
-    assert_equal mate.username, parsed_body.dig("squad", 0, "user", "username")
-    assert_equal [nil, false], parsed_body["squad"][0].values_at("ship", "received")
+    assert_equal [theirs.id], parsed_body["shared"].pluck("id")
+    assert_equal mate.username, parsed_body.dig("shared", 0, "user", "username")
+    assert_equal [nil, false], parsed_body["shared"][0].values_at("ship", "received")
 
     Squad.leave(@user)
     get("/api/v1/markers", headers:)
-    assert_empty response.parsed_body["squad"]
+    assert_empty response.parsed_body["shared"]
   end
 
   test "GET works from a browser session, and names the way to the place" do
@@ -152,9 +148,7 @@ class Api::V1::MarkersTest < ActionDispatch::IntegrationTest
       assert_response status
       delete(path, headers:)
       assert_response status
-      put("#{path}/squad", headers:)
-      assert_response status
-      delete("#{path}/squad", headers:)
+      put_sharing(marker.id, headers:)
       assert_response status
     end
     assert_equal "", marker.reload.note
@@ -176,7 +170,7 @@ class Api::V1::MarkersTest < ActionDispatch::IntegrationTest
   test "PUT again changes the marker, and leaves it shared" do
     Squad.create!(@user)
     put_marker
-    put("/api/v1/markers/#{@id}/squad", headers:)
+    put_sharing(squad: true)
     put_marker(@id, note: "empty by now")
 
     assert_response :ok
@@ -198,34 +192,56 @@ class Api::V1::MarkersTest < ActionDispatch::IntegrationTest
     mate = create(:user)
     Squad.join(Squad.create!(@user).code, mate)
     theirs = create(:marker, user: mate, note: "theirs")
-    theirs.share
+    theirs.share_with(squad: true)
 
     put_marker(theirs.id)
     assert_response :bad_request
     delete("/api/v1/markers/#{theirs.id}", headers:)
     assert_response :ok
-    delete("/api/v1/markers/#{theirs.id}/squad", headers:)
-    assert_response :ok
-    put("/api/v1/markers/#{theirs.id}/squad", headers:)
+    put_sharing(theirs.id)
     assert_response :not_found
     assert_equal ["theirs", true], [theirs.reload.note, theirs.squad_code.present?]
   end
 
-  test "sharing needs a squad" do
+  test "sharing with the squad needs one" do
     create(:marker, user: @user, id: @id)
 
-    put("/api/v1/markers/#{@id}/squad", headers:)
+    put_sharing(squad: true)
     assert_response :conflict
     assert_equal "marker_no_squad", response.parsed_body["code"]
 
     Squad.create!(@user)
-    put("/api/v1/markers/#{@id}/squad", headers:)
+    put_sharing(squad: true)
     assert_response :ok
     assert response.parsed_body["squad"]
 
-    delete("/api/v1/markers/#{@id}/squad", headers:)
+    2.times { put_sharing }
     assert_response :ok
     assert_nil @user.markers.sole.squad_code
+  end
+
+  test "friends and fleet mates see it, and only what concerns them of whom it is shared with" do
+    friend, mate = create_list(:user, 2)
+    fleet, secret = create(:fleet, name: "Alpha"), create(:fleet, name: "Beta")
+    [@user, mate].each { create(:fleet_membership, :accepted, fleet:, user: it) }
+    create(:fleet_membership, :accepted, fleet: secret, user: @user)
+    create(:friendship, :accepted, requester: friend, addressee: @user)
+    create(:marker, user: @user, id: @id)
+
+    put_sharing(friends: true, fleetIds: [fleet.id, secret.id, create(:fleet).id])
+    assert_response :ok
+    assert_equal [false, true], response.parsed_body.values_at("squad", "friends")
+    assert_equal [fleet.id, secret.id].sort, response.parsed_body["fleets"].pluck("id").sort
+
+    get("/api/v1/markers", headers:)
+    assert_equal ["Alpha", "Beta"], response.parsed_body["fleets"].pluck("name")
+    assert_equal 1, response.parsed_body["friendCount"]
+
+    {friend => [true, []], mate => [false, [fleet.id]]}.each do |reader, (friends, fleets)|
+      get("/api/v1/markers", headers: headers(reader))
+      marker = response.parsed_body["shared"].sole
+      assert_equal [@id, friends, fleets], [marker["id"], marker["friends"], marker["fleets"].pluck("id")]
+    end
   end
 
   test "DELETE can be repeated" do

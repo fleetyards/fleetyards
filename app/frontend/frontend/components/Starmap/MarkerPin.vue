@@ -17,7 +17,7 @@ defineProps<Props>();
 <template>
   <span
     class="starmap-marker-pin"
-    :class="{ 'starmap-marker-pin--squad': marker.user }"
+    :class="{ 'starmap-marker-pin--theirs': marker.user }"
     data-test="starmap-marker-pin"
   >
     <i class="fa-duotone" :class="markerIcon(marker.kind)" aria-hidden="true" />
@@ -42,7 +42,7 @@ defineProps<Props>();
   // Html sets none on its wrapper: it is hovered for its tooltip.
   pointer-events: auto;
 
-  &--squad {
+  &--theirs {
     border-color: var(--color-primary);
     color: var(--color-primary);
   }

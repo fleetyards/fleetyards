@@ -30,7 +30,7 @@ class MarkerTest < ActiveSupport::TestCase
     create(:marker, user: owner)
     assert_empty Marker.shared_with(mate)
 
-    assert_nil marker.share
+    assert_nil marker.share_with(squad: true)
     assert_equal [marker], Marker.shared_with(mate).to_a
     assert_empty Marker.shared_with(owner)
     assert_empty Marker.shared_with(outsider)
@@ -44,12 +44,62 @@ class MarkerTest < ActiveSupport::TestCase
 
   test "needs a squad to be shared, and only so many can be" do
     marker = create(:marker)
-    assert_equal :no_squad, marker.share
+    assert_equal :no_squad, marker.share_with(squad: true)
 
     squad = Squad.create!(marker.user)
     row = marker.attributes.slice("user_id", "name", "kind", "position").merge("squad_code" => squad.code)
     Marker.insert_all!(Array.new(Marker::MAX_SHARED) { row })
-    assert_equal :too_many, marker.share
+    assert_equal :too_many, marker.share_with(friends: true)
+    assert_nil marker.share_with
+  end
+
+  test "is shared with friends while they are friends" do
+    owner, friend, outsider = create_list(:user, 3)
+    friendship = create(:friendship, :accepted, requester: friend, addressee: owner)
+    marker = create(:marker, user: owner)
+
+    assert_nil marker.share_with(friends: true)
+    assert_equal [marker], Marker.shared_with(friend).to_a
+    assert_empty Marker.shared_with(outsider)
+
+    friendship.destroy!
+    assert_empty Marker.shared_with(friend)
+  end
+
+  test "is shared with the fleets the owner is in, until either leaves" do
+    owner, mate, outsider = create_list(:user, 3)
+    fleet, other = create_list(:fleet, 2)
+    [owner, mate].each { create(:fleet_membership, :accepted, fleet:, user: it) }
+    create(:fleet_membership, :accepted, fleet: other, user: outsider)
+    invited = create(:fleet_membership, fleet:).user
+    marker = create(:marker, user: owner)
+
+    assert_nil marker.share_with(fleet_ids: [fleet.id, other.id])
+    assert_equal [fleet], marker.reload.fleets.to_a
+    assert_equal [marker], Marker.shared_with(mate).to_a
+    [outsider, invited, owner].each { assert_empty Marker.shared_with(it) }
+
+    # Joining again does not take it up again.
+    owner.fleet_memberships.find_by!(fleet:).destroy!
+    create(:fleet_membership, :accepted, fleet:, user: owner)
+    assert_empty Marker.shared_with(mate)
+    assert_empty Marker.shared_by(owner)
+  end
+
+  test "sharing replaces whom it was shared with, and lists it once" do
+    owner, mate = create_list(:user, 2)
+    fleet = create(:fleet)
+    [owner, mate].each { create(:fleet_membership, :accepted, fleet:, user: it) }
+    create(:friendship, :accepted, requester: owner, addressee: mate)
+    Squad.join(Squad.create!(owner).code, mate)
+    marker = create(:marker, user: owner)
+
+    marker.share_with(squad: true, friends: true, fleet_ids: [fleet.id])
+    assert_equal [marker], Marker.shared_with(mate).to_a
+    marker.share_with(friends: true)
+    assert_equal [nil, true, []], [marker.squad_code, marker.friends, marker.fleets.reload.to_a]
+    marker.share_with
+    assert_empty Marker.shared_with(mate)
   end
 
   test "finds the place it was saved near on its own planet" do

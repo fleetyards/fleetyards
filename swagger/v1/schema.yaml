@@ -20909,7 +20909,7 @@ paths:
           "$ref": "#/components/responses/SchemaValidationError"
   "/markers":
     get:
-      summary: The user's in-game markers, and those their squad shares
+      summary: The user's in-game markers, and those others share with them
       tags:
       - Markers
       operationId: markers
@@ -21024,7 +21024,7 @@ paths:
                 "$ref": "#/components/schemas/StandardError"
         '400':
           "$ref": "#/components/responses/SchemaValidationError"
-  "/markers/{id}/squad":
+  "/markers/{id}/sharing":
     parameters:
     - name: id
       in: path
@@ -21034,7 +21034,8 @@ paths:
       required: true
     - "$ref": "#/components/parameters/ScDataSourceParameter"
     put:
-      summary: Share a marker with the squad the user is in
+      summary: 'Choose who sees a marker: the squad the user is in, their friends,
+        some of their fleets, or nobody'
       tags:
       - Markers
       operationId: shareMarker
@@ -21044,6 +21045,12 @@ paths:
         - game:markers
       - OpenId:
         - game:markers
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/MarkerSharingInput"
       responses:
         '200':
           description: successful
@@ -21071,38 +21078,6 @@ paths:
                 "$ref": "#/components/schemas/StandardError"
         '409':
           description: not in a squad, or too many shared
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/StandardError"
-        '400':
-          "$ref": "#/components/responses/SchemaValidationError"
-    delete:
-      summary: Stop sharing a marker
-      tags:
-      - Markers
-      operationId: unshareMarker
-      security:
-      - SessionCookie: []
-      - Oauth2:
-        - game:markers
-      - OpenId:
-        - game:markers
-      responses:
-        '200':
-          description: successful, also if it was not shared
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/SuccessResponse"
-        '401':
-          description: unauthorized
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/StandardError"
-        '403':
-          description: insufficient scope
           content:
             application/json:
               schema:
@@ -53066,6 +53041,15 @@ components:
         squad:
           type: boolean
           description: Shared with the squad the reader is in
+        friends:
+          type: boolean
+          description: Shared with the owner's friends, and the reader is the owner
+            or one of them
+        fleets:
+          type: array
+          items:
+            "$ref": "#/components/schemas/FleetRef"
+          description: The fleets it is shared with, as far as the reader is in them
         location:
           anyOf:
           - "$ref": "#/components/schemas/LocationLink"
@@ -53089,6 +53073,8 @@ components:
       - received
       - position
       - squad
+      - friends
+      - fleets
       - location
       - path
       title: Marker
@@ -53100,15 +53086,27 @@ components:
           items:
             "$ref": "#/components/schemas/Marker"
           description: The user's own
-        squad:
+        shared:
           type: array
           items:
-            "$ref": "#/components/schemas/SquadMarker"
-          description: What the others in the user's squad share
+            "$ref": "#/components/schemas/SharedMarker"
+          maxItems: 500
+          description: 'What others share with the user, latest first: their squad,
+            friends and fleet mates'
+        fleets:
+          type: array
+          items:
+            "$ref": "#/components/schemas/FleetRef"
+          description: The fleets the user can share a marker with
+        friendCount:
+          type: integer
+          description: How many friends would see one
       additionalProperties: false
       required:
       - markers
-      - squad
+      - shared
+      - fleets
+      - friendCount
       title: MarkerBoard
     MarkerInput:
       type: object
@@ -53165,6 +53163,27 @@ components:
       - DANGER
       - MEETING
       title: MarkerKindEnum
+    MarkerSharingInput:
+      type: object
+      properties:
+        squad:
+          type: boolean
+          description: The squad the user is in
+        friends:
+          type: boolean
+          description: The user's friends
+        fleetIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: Those the user is not in are left out
+      additionalProperties: false
+      required:
+      - squad
+      - friends
+      - fleetIds
+      title: MarkerSharingInput
     MediaFile:
       type: object
       properties:
@@ -61505,6 +61524,76 @@ components:
       - cataloguePlacements
       - models
       title: SharedFleetchartLayout
+    SharedMarker:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        note:
+          type: string
+        kind:
+          "$ref": "#/components/schemas/MarkerKindEnum"
+        near:
+          type:
+          - string
+          - 'null'
+          description: What the game called the place, nearest first
+        ship:
+          type:
+          - string
+          - 'null'
+          description: Class name of the user's ship the marker moves with
+        received:
+          type: boolean
+          description: Came from somebody else
+        position:
+          "$ref": "#/components/schemas/BeaconPosition"
+        squad:
+          type: boolean
+          description: Shared with the squad the reader is in
+        friends:
+          type: boolean
+          description: Shared with the owner's friends, and the reader is the owner
+            or one of them
+        fleets:
+          type: array
+          items:
+            "$ref": "#/components/schemas/FleetRef"
+          description: The fleets it is shared with, as far as the reader is in them
+        location:
+          anyOf:
+          - "$ref": "#/components/schemas/LocationLink"
+          - type: 'null'
+          description: The place it was saved near, else the planet or moon it stands
+            on, else the system
+        path:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: That location and every place it lies in, nearest first
+        user:
+          "$ref": "#/components/schemas/UserRefWithAvatar"
+      additionalProperties: false
+      required:
+      - id
+      - name
+      - note
+      - kind
+      - near
+      - ship
+      - received
+      - position
+      - squad
+      - friends
+      - fleets
+      - location
+      - path
+      - user
+      title: SharedMarker
     ShipModel:
       type: object
       properties:
@@ -61843,65 +61932,6 @@ components:
       items:
         "$ref": "#/components/schemas/SquadEvent"
       title: SquadEventsList
-    SquadMarker:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        name:
-          type: string
-        note:
-          type: string
-        kind:
-          "$ref": "#/components/schemas/MarkerKindEnum"
-        near:
-          type:
-          - string
-          - 'null'
-          description: What the game called the place, nearest first
-        ship:
-          type:
-          - string
-          - 'null'
-          description: Class name of the user's ship the marker moves with
-        received:
-          type: boolean
-          description: Came from somebody else
-        position:
-          "$ref": "#/components/schemas/BeaconPosition"
-        squad:
-          type: boolean
-          description: Shared with the squad the reader is in
-        location:
-          anyOf:
-          - "$ref": "#/components/schemas/LocationLink"
-          - type: 'null'
-          description: The place it was saved near, else the planet or moon it stands
-            on, else the system
-        path:
-          type: array
-          items:
-            type: string
-            format: uuid
-          description: That location and every place it lies in, nearest first
-        user:
-          "$ref": "#/components/schemas/UserRefWithAvatar"
-      additionalProperties: false
-      required:
-      - id
-      - name
-      - note
-      - kind
-      - near
-      - ship
-      - received
-      - position
-      - squad
-      - location
-      - path
-      - user
-      title: SquadMarker
     SquadMember:
       type: object
       properties:
@@ -64948,7 +64978,7 @@ components:
             game:beacons: Send beacons to your squad, fleets and friends, and answer
               theirs
             game:markers: Keep the places you marked in game, and share them with
-              your squad
+              your squad, friends and fleets
             openid: Authenticate your account
     OpenId:
       type: openIdConnect

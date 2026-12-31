@@ -6,23 +6,27 @@
 class MarkersChannel < ApplicationCable::Channel
   accepts_oauth_scope "game:markers"
 
-  # How soon a squad joined or left after subscribing is noticed, and a revoked
+  # How soon a squad or fleet joined or left after subscribing is noticed, and a revoked
   # token.
   CHECK_INTERVAL = 30
 
   periodically :check, every: CHECK_INTERVAL
 
   class << self
-    def announce(user_id, squad_codes)
-      [user_stream(user_id), *squad_codes.map { |code| squad_stream(code) }].each do |stream|
-        ActionCable.server.broadcast(stream, {type: "changed"})
-      end
+    def announce(user_ids: [], squad_codes: [], fleet_ids: [])
+      streams = [
+        *user_ids.map { |id| user_stream(id) },
+        *squad_codes.map { |code| squad_stream(code) },
+        *fleet_ids.map { |id| fleet_stream(id) }
+      ]
+      streams.each { |stream| ActionCable.server.broadcast(stream, {type: "changed"}) }
     end
 
     def streams_for(user)
       code = Squad.current_code(user.id)
+      fleet_ids = Marker.fleets_of(user).ids
 
-      [user_stream(user.id), (squad_stream(code) if code)].compact
+      [user_stream(user.id), (squad_stream(code) if code), *fleet_ids.map { |id| fleet_stream(id) }].compact
     end
 
     private def user_stream(user_id)
@@ -31,6 +35,10 @@ class MarkersChannel < ApplicationCable::Channel
 
     private def squad_stream(code)
       "markers:squad:#{code}"
+    end
+
+    private def fleet_stream(fleet_id)
+      "markers:fleet:#{fleet_id}"
     end
   end
 
@@ -57,7 +65,7 @@ class MarkersChannel < ApplicationCable::Channel
   # Whether the streams are different ones now.
   private def follow
     streams = self.class.streams_for(current_user)
-    return false if streams == @following
+    return false if streams.sort == @following.sort
 
     (@following - streams).each { |stream| stop_stream_from(stream) }
     (streams - @following).each { |stream| stream_from(stream) }

@@ -2,23 +2,25 @@
 
 module Api
   module V1
-    # The places a user saved in game, and those their squad shares. Writing and
+    # The places a user saved in game, and those others share with them. Writing and
     # removing can be repeated, so a client that was offline can send its changes
     # again without knowing which of them arrived.
     class MarkersController < ::Api::BaseController
-      PRELOADS = {location: %i[parent build last_build]}.freeze
+      PRELOADS = [:fleets, {location: %i[parent build last_build]}].freeze
       private_constant :PRELOADS
 
       before_action :authenticate_user!, only: []
       before_action -> { doorkeeper_authorize! "game:markers" }, if: -> { doorkeeper_token.present? || !user_signed_in? }
       before_action -> { authorize! to: :index?, with: MarkerPolicy }
 
-      helper_method :squad_code, :current_resource_owner
+      helper_method :squad_code, :friend_ids, :fleet_ids, :current_resource_owner
 
       def index
-        @markers = own.includes(PRELOADS).order(created_at: :desc, id: :asc)
+        @markers = own.includes(*PRELOADS).order(created_at: :desc, id: :asc)
         @shared = Marker.shared_with(current_resource_owner)
-          .includes(PRELOADS, user: User::AVATAR_PRELOADS).order(updated_at: :desc, id: :asc)
+          .includes(*PRELOADS, user: User::AVATAR_PRELOADS)
+          .order(updated_at: :desc, id: :asc).limit(Marker::MAX_SEEN)
+        @fleets = own_fleets
         @paths = paths([*@markers, *@shared])
       end
 
@@ -44,16 +46,10 @@ module Api
         @marker = own.find_by(id: params[:id]) if uuid?
         return not_found if @marker.nil?
 
-        problem = @marker.share
+        problem = @marker.share_with(squad: flag(:squad), friends: flag(:friends), fleet_ids: Array(params[:fleet_ids]))
         return render_marker if problem.nil?
 
         render json: {code: "marker_#{problem}", message: I18n.t(:"messages.markers.#{problem}", count: Marker::MAX_SHARED)}, status: :conflict
-      end
-
-      def unshare
-        own.where(id: params[:id]).find_each(&:unshare) if uuid?
-
-        render json: {success: true}
       end
 
       private def own
@@ -78,9 +74,13 @@ module Api
           kind: params[:kind],
           near: params[:near].presence&.to_s,
           ship: params[:ship].presence&.to_s,
-          received: ActiveModel::Type::Boolean.new.cast(params[:received]) || false,
+          received: flag(:received),
           position: BeaconPosition.sanitize(position)
         }
+      end
+
+      private def flag(name)
+        ActiveModel::Type::Boolean.new.cast(params[name]) || false
       end
 
       # Request keys arrive in snake case; what is stored keeps the client's.
@@ -106,6 +106,18 @@ module Api
         return @squad_code if defined?(@squad_code)
 
         @squad_code = Marker.squad_of(current_resource_owner)&.code
+      end
+
+      private def friend_ids
+        @friend_ids ||= current_resource_owner.friends.ids
+      end
+
+      private def fleet_ids
+        @fleet_ids ||= own_fleets.map(&:id)
+      end
+
+      private def own_fleets
+        @own_fleets ||= Marker.fleets_of(current_resource_owner).order(:name).to_a
       end
     end
   end

@@ -13,10 +13,20 @@ class CreateMarkers < ActiveRecord::Migration[8.1]
       t.boolean :received, null: false, default: false
       t.jsonb :position, null: false
       t.string :squad_code
+      t.boolean :friends, null: false, default: false
 
       t.timestamps
 
       t.index :squad_code, where: "squad_code IS NOT NULL"
+    end
+
+    create_table :marker_fleets, id: :uuid do |t|
+      t.references :marker, type: :uuid, null: false, foreign_key: {on_delete: :cascade}, index: false
+      t.references :fleet, type: :uuid, null: false, foreign_key: {on_delete: :cascade}
+
+      t.timestamps
+
+      t.index %i[marker_id fleet_id], unique: true
     end
   end
 end

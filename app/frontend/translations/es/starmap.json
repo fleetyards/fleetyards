@@ -44,14 +44,14 @@
         "synced": "Fijado por la sincronización del juego"
       },
       "markers": {
-        "toggle": "Tus marcadores y los de tu escuadrón",
+        "toggle": "Tus marcadores y los que comparten contigo",
         "count": {
           "one": "%{count} marcador",
           "other": "%{count} marcadores"
         },
         "title": "Marcadores aquí",
         "sharedBy": "de %{name}",
-        "shared": "Compartido con tu escuadrón"
+        "shared": "Compartido con otros"
       },
       "route": {
         "ship": "Nave",

@@ -5,11 +5,11 @@ import type {
   HangarStarmapShip,
   LocationPerson,
   Marker,
-  SquadMarker,
+  SharedMarker,
 } from "@/services/fyApi";
 
-/** A place marked in game: the reader's own, or one their squad shares. */
-export type StarmapMarker = Marker & Partial<Pick<SquadMarker, "user">>;
+/** A place marked in game: the reader's own, or one shared with them. */
+export type StarmapMarker = Marker & Partial<Pick<SharedMarker, "user">>;
 
 /**
  * What a place on the map holds for the reader: their ships left there,
@@ -90,6 +90,10 @@ export const peopleAt = (
   people: LocationPerson[] | null | undefined,
 ) =>
   key && people ? people.filter((person) => person.path.includes(key)) : [];
+
+/** Whether the reader shares this marker of theirs with anybody. */
+export const isShared = (marker: StarmapMarker) =>
+  !marker.user && (marker.squad || marker.friends || marker.fleets.length > 0);
 
 /** What was marked in game at a place or in it. */
 export const markersAt = (

@@ -44,14 +44,14 @@
         "synced": "Set by the game sync"
       },
       "markers": {
-        "toggle": "Your markers and your squad's",
+        "toggle": "Your markers and those shared with you",
         "count": {
           "one": "%{count} marker",
           "other": "%{count} markers"
         },
         "title": "Markers here",
         "sharedBy": "from %{name}",
-        "shared": "Shared with your squad"
+        "shared": "Shared with others"
       },
       "route": {
         "ship": "Ship",

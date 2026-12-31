@@ -26674,7 +26674,7 @@ components:
             game:beacons: Send beacons to your squad, fleets and friends, and answer
               theirs
             game:markers: Keep the places you marked in game, and share them with
-              your squad
+              your squad, friends and fleets
             openid: Authenticate your account
     OpenId:
       type: openIdConnect

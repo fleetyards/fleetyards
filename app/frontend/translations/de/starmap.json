@@ -44,14 +44,14 @@
         "synced": "Vom Spiel-Sync gesetzt"
       },
       "markers": {
-        "toggle": "Deine Markierungen und die deines Squads",
+        "toggle": "Deine und mit dir geteilte Markierungen",
         "count": {
           "one": "%{count} Markierung",
           "other": "%{count} Markierungen"
         },
         "title": "Markierungen hier",
         "sharedBy": "von %{name}",
-        "shared": "Mit deinem Squad geteilt"
+        "shared": "Mit anderen geteilt"
       },
       "route": {
         "ship": "Schiff",

@@ -44,14 +44,14 @@
         "synced": "Défini par la synchronisation du jeu"
       },
       "markers": {
-        "toggle": "Vos marqueurs et ceux de votre escouade",
+        "toggle": "Vos marqueurs et ceux partagés avec vous",
         "count": {
           "one": "%{count} marqueur",
           "other": "%{count} marqueurs"
         },
         "title": "Marqueurs ici",
         "sharedBy": "de %{name}",
-        "shared": "Partagé avec votre escouade"
+        "shared": "Partagé avec d'autres"
       },
       "route": {
         "ship": "Vaisseau",
