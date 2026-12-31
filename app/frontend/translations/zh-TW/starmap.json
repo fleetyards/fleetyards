@@ -51,7 +51,17 @@
         },
         "title": "此處的標記",
         "sharedBy": "來自 %{name}",
-        "shared": "已與他人分享"
+        "shared": "已與他人分享",
+        "sharing": {
+          "title": "誰能看到",
+          "open": "選擇誰能看到 %{name}",
+          "hint": "他們能看到確切位置、名稱和備註，以及你之後的變更。",
+          "squad": "我的小隊",
+          "noSquad": "你不在任何小隊中。",
+          "friends": "我的好友（%{count}）",
+          "saved": "已儲存誰能看到 %{name}。",
+          "failed": "無法儲存，請再試一次。"
+        }
       },
       "route": {
         "ship": "艦船",

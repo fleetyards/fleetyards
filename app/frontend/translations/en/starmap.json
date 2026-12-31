@@ -51,7 +51,17 @@
         },
         "title": "Markers here",
         "sharedBy": "from %{name}",
-        "shared": "Shared with others"
+        "shared": "Shared with others",
+        "sharing": {
+          "title": "Who sees it",
+          "open": "Choose who sees %{name}",
+          "hint": "They see its exact position, name and note, and your later changes.",
+          "squad": "My squad",
+          "noSquad": "You are in no squad.",
+          "friends": "My friends (%{count})",
+          "saved": "Saved who sees %{name}.",
+          "failed": "That could not be saved. Try again."
+        }
       },
       "route": {
         "ship": "Ship",

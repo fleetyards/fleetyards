@@ -51,7 +51,17 @@
         },
         "title": "Segnalini qui",
         "sharedBy": "da %{name}",
-        "shared": "Condiviso con altri"
+        "shared": "Condiviso con altri",
+        "sharing": {
+          "title": "Chi lo vede",
+          "open": "Scegli chi vede %{name}",
+          "hint": "Vedono la posizione esatta, il nome e la nota, e le tue modifiche successive.",
+          "squad": "La mia squadra",
+          "noSquad": "Non fai parte di nessuna squadra.",
+          "friends": "I miei amici (%{count})",
+          "saved": "Salvato chi vede %{name}.",
+          "failed": "Salvataggio non riuscito. Riprova."
+        }
       },
       "route": {
         "ship": "Nave",

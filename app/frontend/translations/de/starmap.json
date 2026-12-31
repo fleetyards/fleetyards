@@ -51,7 +51,17 @@
         },
         "title": "Markierungen hier",
         "sharedBy": "von %{name}",
-        "shared": "Mit anderen geteilt"
+        "shared": "Mit anderen geteilt",
+        "sharing": {
+          "title": "Wer sie sieht",
+          "open": "Auswählen, wer %{name} sieht",
+          "hint": "Sie sehen die genaue Position, den Namen und die Notiz, auch wenn du sie später änderst.",
+          "squad": "Mein Squad",
+          "noSquad": "Du bist in keinem Squad.",
+          "friends": "Meine Freunde (%{count})",
+          "saved": "Gespeichert, wer %{name} sieht.",
+          "failed": "Das konnte nicht gespeichert werden. Versuche es noch einmal."
+        }
       },
       "route": {
         "ship": "Schiff",

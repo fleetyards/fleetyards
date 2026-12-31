@@ -12,6 +12,7 @@ import KindIcon from "@/frontend/components/Locations/KindIcon/index.vue";
 import WebglFallback from "@/shared/components/WebglFallback/index.vue";
 import { useMobile } from "@/shared/composables/useMobile";
 import { useWebglSupport } from "@/shared/composables/useWebglSupport";
+import { useComlink } from "@/shared/composables/useComlink";
 import { useI18n } from "@/shared/composables/useI18n";
 import { useQueries } from "@tanstack/vue-query";
 import { storeToRefs } from "pinia";
@@ -559,6 +560,20 @@ const allMarkers = computed<StarmapMarker[]>(() => {
     : markers;
 });
 
+const comlink = useComlink();
+
+const chooseWhoSees = (marker: StarmapMarker) => {
+  comlink.emit("open-modal", {
+    component: () =>
+      import("@/frontend/components/Starmap/MarkerSharingModal/index.vue"),
+    props: {
+      marker,
+      fleets: markerBoard.value?.fleets ?? [],
+      friendCount: markerBoard.value?.friendCount ?? 0,
+    },
+  });
+};
+
 const showMarkers = ref(true);
 
 const shownMarkers = computed(() =>
@@ -796,6 +811,7 @@ watch(
           @focus="onFocus"
           @enter="enter"
           @release="release"
+          @share="chooseWhoSees"
           @hover="hovered = $event"
           @curtain="curtain = $event"
           @flight="flight = $event"
@@ -1186,12 +1202,26 @@ watch(
                           })
                         }}
                       </span>
-                      <i
-                        v-else-if="isShared(marker)"
-                        class="fa-duotone fa-share-nodes"
-                        :title="t('starmap.markers.shared')"
-                        :aria-label="t('starmap.markers.shared')"
-                      />
+                      <button
+                        v-else
+                        type="button"
+                        class="starmap__held-share"
+                        :class="{ 'starmap__held-share--on': isShared(marker) }"
+                        :title="
+                          isShared(marker)
+                            ? t('starmap.markers.shared')
+                            : t('starmap.markers.sharing.title')
+                        "
+                        :aria-label="
+                          t('starmap.markers.sharing.open', {
+                            name: marker.name,
+                          })
+                        "
+                        data-test="starmap-marker-share"
+                        @click="chooseWhoSees(marker)"
+                      >
+                        <i class="fa-duotone fa-share-nodes" />
+                      </button>
                     </li>
                   </ul>
                 </dd>
@@ -1700,6 +1730,27 @@ $bottom: var(--starmap-bottom);
     height: 18px;
     object-fit: contain;
     text-align: center;
+  }
+
+  &__held-share {
+    flex: none;
+    width: 28px;
+    height: 24px;
+    margin-left: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+
+    &:hover i,
+    &--on i {
+      color: var(--color-primary);
+    }
+
+    @media (pointer: coarse) {
+      width: 44px;
+      height: 40px;
+    }
   }
 
   &__held-name {

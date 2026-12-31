@@ -51,7 +51,17 @@
         },
         "title": "Marqueurs ici",
         "sharedBy": "de %{name}",
-        "shared": "Partagé avec d'autres"
+        "shared": "Partagé avec d'autres",
+        "sharing": {
+          "title": "Qui le voit",
+          "open": "Choisir qui voit %{name}",
+          "hint": "Ils voient sa position exacte, son nom et sa note, ainsi que vos modifications ultérieures.",
+          "squad": "Mon escouade",
+          "noSquad": "Vous n'êtes dans aucune escouade.",
+          "friends": "Mes amis (%{count})",
+          "saved": "Le choix de qui voit %{name} est enregistré.",
+          "failed": "L'enregistrement a échoué. Réessayez."
+        }
       },
       "route": {
         "ship": "Vaisseau",

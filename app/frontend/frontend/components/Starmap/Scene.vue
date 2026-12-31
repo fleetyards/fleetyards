@@ -122,6 +122,8 @@ const emit = defineEmits<{
   curtain: [shown: number];
   // A click on empty space let go of what was picked.
   release: [];
+  // The reader wants to choose who sees a marker of theirs.
+  share: [marker: StarmapMarker];
   // The jump of the route being flown, one past the last once all are, and
   // null while none is.
   flight: [leg: number | null];
@@ -3142,6 +3144,7 @@ defineExpose({
           multiline: true,
         }"
         :marker="pin.marker"
+        @share="emit('share', pin.marker)"
       />
     </Html>
   </primitive>

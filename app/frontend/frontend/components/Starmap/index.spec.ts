@@ -1,6 +1,7 @@
 import { nextTick, ref } from "vue";
 import type { StarmapMark } from "./hangar";
 import type { StarmapItem } from "./layout";
+import { useComlink } from "@/shared/composables/useComlink";
 import { mountWithDefaults } from "@/shared/utils/TestUtils";
 
 const webglAvailable = vi.hoisted(() => vi.fn(() => true));
@@ -360,6 +361,30 @@ describe("Starmap", () => {
       const list = wrapper.findAll("[data-test='starmap-markers'] li");
       expect(list[0].text()).toContain("two boxes");
       expect(list[1].text()).toContain("alpha");
+    });
+
+    it("lets the reader choose who sees their own, but not others'", async () => {
+      const opened = vi.fn();
+      const stop = useComlink().on("open-modal", opened);
+
+      const wrapper = await mount({ signedIn: true });
+      const scene = wrapper.findComponent(StarmapScene);
+      const { items } = scene.props("scene") as { items: StarmapItem[] };
+      scene.vm.$emit(
+        "focus",
+        items.find((item) => item.key === "stanton"),
+      );
+      await nextTick();
+
+      const buttons = wrapper.findAll("[data-test='starmap-marker-share']");
+      expect(buttons).toHaveLength(1);
+      await buttons[0].trigger("click");
+
+      expect(opened.mock.lastCall?.[0].props).toMatchObject({
+        marker: { name: "Loot cave" },
+        friendCount: 0,
+      });
+      stop();
     });
 
     it("looks again when one changes", async () => {

@@ -51,7 +51,17 @@
         },
         "title": "Marcadores aquí",
         "sharedBy": "de %{name}",
-        "shared": "Compartido con otros"
+        "shared": "Compartido con otros",
+        "sharing": {
+          "title": "Quién lo ve",
+          "open": "Elegir quién ve %{name}",
+          "hint": "Ven su posición exacta, su nombre y su nota, y tus cambios posteriores.",
+          "squad": "Mi escuadra",
+          "noSquad": "No estás en ninguna escuadra.",
+          "friends": "Mis amigos (%{count})",
+          "saved": "Se ha guardado quién ve %{name}.",
+          "failed": "No se ha podido guardar. Inténtalo de nuevo."
+        }
       },
       "route": {
         "ship": "Nave",
