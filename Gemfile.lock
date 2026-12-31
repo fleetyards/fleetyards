@@ -557,7 +557,7 @@ GEM
       ffi
     orm_adapter (0.5.0)
     ostruct (0.6.3)
-    paper_trail (17.0.1)
+    paper_trail (17.1.0)
       activerecord (>= 7.1)
       request_store (~> 1.4)
     parallel (2.3.0)
@@ -1208,7 +1208,7 @@ CHECKSUMS
   opus-ruby (1.0.1) sha256=8dc808d6773a488469374cccf252808b2ad7bc7e00229a319832f0e09012ce53
   orm_adapter (0.5.0) sha256=aa5d0be5d540cbb46d3a93e88061f4ece6a25f6e97d6a47122beb84fe595e9b9
   ostruct (0.6.3) sha256=95a2ed4a4bd1d190784e666b47b2d3f078e4a9efda2fccf18f84ddc6538ed912
-  paper_trail (17.0.1) sha256=c7cec9ba3b3bfc6de8a54abd972be4197836b8fd1d5fe1b0b87892ed340956da
+  paper_trail (17.1.0) sha256=c7beca9413afacf317bb11582a9f245897971f65cd49e314132737a9e8846721
   parallel (2.3.0) sha256=f75a3e904101ce6a1ccb6b8dc800cbafd42166d83330192438dcf29395167a6f
   parser (3.3.14.0) sha256=62f8f76af7b919425ee2d811880e9dcb8011ab40bfd59970dfb583141697e58f
   pg (1.7.1) sha256=e03adf331a67554b3123289a562878089f630d434a00c6980098ef54c2a70f42
