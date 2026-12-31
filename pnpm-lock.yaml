@@ -416,8 +416,8 @@ importers:
         specifier: ^17.0.0
         version: 17.0.0(postcss@8.5.35)(stylelint@17.16.0(supports-color@8.1.1)(typescript@6.0.3))
       stylelint-scss:
-        specifier: ^7.6.0
-        version: 7.6.0(stylelint@17.16.0(supports-color@8.1.1)(typescript@6.0.3))
+        specifier: ^7.6.1
+        version: 7.6.1(stylelint@17.16.0(supports-color@8.1.1)(typescript@6.0.3))
       stylelint-selector-bem-pattern:
         specifier: ^5.0.0
         version: 5.0.0(stylelint@17.16.0(supports-color@8.1.1)(typescript@6.0.3))
@@ -6545,8 +6545,8 @@ packages:
     peerDependencies:
       stylelint: ^17.0.0
 
-  stylelint-scss@7.6.0:
-    resolution: {integrity: sha512-vrJPi/Jh3cpaGyOqc0zxdcGx0kzXzQVJI89rgLsTdgSPpN4wUL8lIHLOsvPJIKGNR+Lj2X2uoz98iRzHtjtAsQ==}
+  stylelint-scss@7.6.1:
+    resolution: {integrity: sha512-UfBVsV1/ZlkNN6aIVI57CdYwGJdLV6YKW3Yh5vaWzeB4p+fJADvjWeNQaN/p5dvRC/ofaf0u3Icz/C1ldH2prA==}
     engines: {node: '>=20.19.0'}
     peerDependencies:
       stylelint: ^16.8.2 || ^17.0.0 || ^18.0.0
@@ -13645,7 +13645,7 @@ snapshots:
       postcss-scss: 4.0.9(postcss@8.5.35)
       stylelint: 17.16.0(supports-color@8.1.1)(typescript@6.0.3)
       stylelint-config-recommended: 18.0.0(stylelint@17.16.0(supports-color@8.1.1)(typescript@6.0.3))
-      stylelint-scss: 7.6.0(stylelint@17.16.0(supports-color@8.1.1)(typescript@6.0.3))
+      stylelint-scss: 7.6.1(stylelint@17.16.0(supports-color@8.1.1)(typescript@6.0.3))
     optionalDependencies:
       postcss: 8.5.35
 
@@ -13666,7 +13666,7 @@ snapshots:
       stylelint: 17.16.0(supports-color@8.1.1)(typescript@6.0.3)
       stylelint-config-recommended: 18.0.0(stylelint@17.16.0(supports-color@8.1.1)(typescript@6.0.3))
 
-  stylelint-scss@7.6.0(stylelint@17.16.0(supports-color@8.1.1)(typescript@6.0.3)):
+  stylelint-scss@7.6.1(stylelint@17.16.0(supports-color@8.1.1)(typescript@6.0.3)):
     dependencies:
       '@csstools/css-calc': 3.4.3(@csstools/css-parser-algorithms@4.0.2(@csstools/css-tokenizer@4.0.2))(@csstools/css-tokenizer@4.0.2)
       '@csstools/css-parser-algorithms': 4.0.2(@csstools/css-tokenizer@4.0.2)
