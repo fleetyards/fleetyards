@@ -11,11 +11,14 @@ import { PanelRoundedEnum } from "@/shared/components/base/Panel/types";
 type Props = {
   image: string;
   alignment?: "left" | "right";
+  // `contain` for a render on a transparent ground, which `cover` would crop.
+  fit?: "cover" | "contain";
   rounded?: `${PanelRoundedEnum}`;
 };
 
 const props = withDefaults(defineProps<Props>(), {
   alignment: undefined,
+  fit: "cover",
   rounded: PanelRoundedEnum.ALL,
 });
 
@@ -35,6 +38,7 @@ const { isLoaded } = useLazyBackground(target, imageSrc);
       'panel-bg-rounded-right': rounded === 'right',
       'panel-bg-rounded-top': rounded === 'top',
       'panel-bg-rounded-bottom': rounded === 'bottom',
+      'panel-bg-contain': fit === 'contain',
       'panel-bg-align-left': alignment === 'left',
       'panel-bg-align-right': alignment === 'right',
     }"

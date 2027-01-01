@@ -1,5 +1,6 @@
 import { mountWithDefaults } from "@/shared/utils/TestUtils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import PanelBgImage from "@/shared/components/base/Panel/BgImage/index.vue";
 import Component from "./index.vue";
 import type { ModelPaint } from "@/services/fyApi";
 
@@ -52,7 +53,44 @@ const ownedNames = (wrapper: Awaited<ReturnType<typeof mount>>) =>
     .filter((card) => card.find('[data-test="model-paint-owned"]').exists())
     .map((card) => card.find("h3").text());
 
+const backgrounds = (wrapper: Awaited<ReturnType<typeof mount>>) =>
+  wrapper.findAllComponents(PanelBgImage).map((image) => image.props());
+
 describe("ModelPaintList", () => {
+  it("shows a paint's render, uncropped, where it has no store image", async () => {
+    const file = (name: string) => ({ largeUrl: name, mediumUrl: name });
+    const withMedia = (id: string, media: object) =>
+      ({ ...paint(id), media }) as unknown as ModelPaint;
+
+    paints.value = [
+      withMedia("Sold", {
+        storeImage: file("store"),
+        angledViewColored: file("colored"),
+      }),
+      withMedia("Earned", {
+        angledViewColored: file("colored"),
+        angledView: file("plain"),
+      }),
+      withMedia("Plain", { angledView: file("plain") }),
+      paint("Bare"),
+    ];
+
+    const images = backgrounds(await mount(false));
+
+    expect(images.map(({ image }) => image).slice(0, 3)).toEqual([
+      "store",
+      "colored",
+      "plain",
+    ]);
+    expect(images[3]?.image).toContain("store_image");
+    expect(images.map(({ fit }) => fit)).toEqual([
+      "cover",
+      "contain",
+      "contain",
+      "cover",
+    ]);
+  });
+
   it("marks the paints you own", async () => {
     paints.value = [paint("Polar"), paint("Kepler"), paint("Copernicus")];
     ownedIds.value = ["Kepler", "Copernicus"];
