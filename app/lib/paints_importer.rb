@@ -39,7 +39,27 @@ class PaintsImporter
   # The hangar sells the HM6 paints for the whole series under one name, but
   # the catalogue already held them per vehicle under the names they had
   # before Anvil's rename. A name mapped to nil is a paint that model never had.
+  # Variants whose paints came from the game files carry the game's spelling.
   MODEL_PAINT_NAMES = {
+    "Aurora Mk I SE" => {
+      "ILW Blue and Gold" => "Invictus Blue and Gold",
+      "Operation Pitchfork" => "Pitchfork",
+      "SXSW 2015" => "SXSW15 Commemorative"
+    },
+    "L-22 Alpha Wolf" => {
+      "Liberty" => "\"Liberty\""
+    },
+    "Razor EX" => {
+      "Mirai Racing" => "Racing"
+    },
+    "Razor LX" => {
+      "Mirai Racing" => "Racing"
+    },
+    "Scorpius Antares" => {
+      "Shock Force" => "Shockforce",
+      "Stormcloud" => "Storm Cloud",
+      "Sunburn" => "Sunburn White Orange"
+    },
     "HM6 Auxilia" => {
       "Beachhead" => "Beachhead Camo",
       "Ice Storm" => "Ice Storm Camo",
@@ -479,19 +499,21 @@ class PaintsImporter
 
   # The catalogue models an RSI ship name stands for: one, or a whole series.
   def self.models_mapping(name)
-    aurora = ["Aurora Mk I CL", "Aurora Mk I ES", "Aurora Mk I LN", "Aurora Mk I LX", "Aurora Mk I MR"]
+    aurora = [
+      "Aurora Mk I CL", "Aurora Mk I ES", "Aurora Mk I LN", "Aurora Mk I LX", "Aurora Mk I MR", "Aurora Mk I SE"
+    ]
     aurora_mk2 = ["Aurora Mk II"]
     avenger = ["Avenger Stalker", "Avenger Titan", "Avenger Titan Renegade", "Avenger Warlock"]
     connie = [
       "Constellation Mk IV Andromeda", "Constellation Mk IV Aquila", "Constellation Mk IV Phoenix",
       "Constellation Mk IV Taurus"
     ]
-    cyclone = %w[Cyclone Cyclone-TR Cyclone-RN Cyclone-RC Cyclone-AA]
+    cyclone = ["Cyclone", "Cyclone AA", "Cyclone MT", "Cyclone RC", "Cyclone RN", "Cyclone TR"]
     vanguard = ["Vanguard Warden", "Vanguard Sentinel", "Vanguard Hoplite", "Vanguard Harbinger"]
     freelancer = ["Freelancer", "Freelancer DUR", "Freelancer MAX", "Freelancer MIS"]
     tali = ["Retaliator"]
     hercules = ["C2 Hercules", "M2 Hercules", "A2 Hercules"]
-    gladius = ["Gladius", "Gladius Valiant", "Pirate Gladius"]
+    gladius = ["Gladius", "Gladius Valiant", "Gladius Pirate Edition"]
     series_100 = %w[100i 125a 135c]
     series_600 = ["600i Touring", "600i Explorer", "600i Executive-Edition"]
     cutlass = ["Cutlass Black", "Cutlass Blue", "Cutlass Red", "Cutlass Steel"]
@@ -502,11 +524,9 @@ class PaintsImporter
       "F7C-M Super Hornet Mk I", "F7C Hornet Wildfire Mk I", "F7C Hornet Mk I", "F7A Hornet Mk I"
     ]
     hornet_mk2 = [
-      "Hornet Mk II",
       "F7C Hornet Mk II",
       "F7A Hornet Mk II",
-      "F7C-R Hornet Tracker Mk II",
-      "F7C-S Hornet Ghost Mk II",
+      "F7C-M Super Hornet Mk II",
       "F7C-R Hornet Tracker Mk II",
       "F7C-S Hornet Ghost Mk II"
     ]
@@ -528,23 +548,36 @@ class PaintsImporter
     terrapin = ["Terrapin", "Terrapin Medic"]
     spirit = ["A1 Spirit", "C1 Spirit", "E1 Spirit"]
     arrow = ["Arrow"]
-    f8c = ["F8C Lightning", "F8C Lightning Executive Edition"]
+    lightning = ["F8A Lightning", "F8C Lightning", "F8C Lightning Executive Edition"]
     merlin = ["P-52 Merlin", "P-72 Archimedes"]
     guardian = ["Guardian", "Guardian QI", "Guardian MX"]
     reliant = ["Reliant Kore", "Reliant Mako", "Reliant Sen", "Reliant Tana"]
     idris = ["Idris-P", "Idris-M"]
-    alts = ["ATLS", "ATLS Geo"]
+    atls = ["ATLS", "ATLS GEO", "ATLS GEO IKTI", "ATLS IKTI", "ATLS IKTI Akuma"]
     apollo = ["Apollo Medivac", "Apollo Triage"]
     mtc = ["MTC"]
     mole = ["MOLE"]
+    golem = ["Golem", "Golem OX"]
+    nox = ["Nox", "Nox Kue"]
+    prowler = ["Prowler", "Prowler Utility"]
+    pulse = ["Pulse", "Pulse LX"]
+    razor = ["Razor", "Razor EX", "Razor LX"]
+    storm = ["Storm", "Storm AA"]
+    wolf = ["L-21 Wolf", "L-22 Alpha Wolf"]
     hm6 = ["HM6 Auxilia", "HM6 Ballista", "HM6 Centurion", "HM6 Spartan"]
 
     models_map = {
-      "Wolf" => ["L-21 Wolf"],
+      "Wolf" => wolf,
+      "Golem" => golem,
+      "Nox" => nox,
+      "Prowler" => prowler,
+      "Pulse" => pulse,
+      "Razor" => razor,
+      "Storm" => storm,
       "Apollo" => apollo,
-      "A.T.L.S" => alts,
-      "A.T.L.S." => alts,
-      "ATLS" => alts,
+      "A.T.L.S" => atls,
+      "A.T.L.S." => atls,
+      "ATLS" => atls,
       "Cutter" => cutter,
       "Syluen" => ["Syulen"],
       "Constellation" => connie,
@@ -597,13 +630,14 @@ class PaintsImporter
       "Freelancer - Black Paint " => freelancer,
       "2950 Invictus Freelancer Storm Surge" => freelancer,
       "Anvil Hornet" => hornet_mk1,
+      "F7C Hornet Mk I" => hornet_mk1,
       "Hornet Mk I" => hornet_mk1,
       "F7 Hornet Mk I" => hornet_mk1,
       "Hornet Mk I Invictus Blue and Gold" => hornet_mk1,
       "Hornet Mk I - Invictus Blue and Gold" => hornet_mk1,
       "Hornet Mk II" => hornet_mk2,
       "F7 Hornet Mk II" => hornet_mk2,
-      "F7A Hornet Mk II" => hornet_mk2,
+      "F7A Hornet Mk II" => ["F7A Hornet Mk II"],
       "F7C Hornet Mk II" => hornet_mk2,
       "Mole" => mole,
       "Mole Lovestruck" => mole,
@@ -627,6 +661,7 @@ class PaintsImporter
       "Hercules Invictus Blue and Gold" => hercules,
       "Drake Cutlass" => cutlass,
       "Cutlass" => cutlass,
+      "Cutlass Black" => ["Cutlass Black", "Cutlass Steel"],
       "Drake Cutlass Ghoulish Green" => cutlass,
       "Spirit" => ["A1 Spirit", "C1 Spirit", "E1 Spirit"],
       "CSV" => ["CSV-SM", "CSV-FM"],
@@ -658,13 +693,16 @@ class PaintsImporter
       "Arrow Tan and Green" => ["Arrow"],
       "Arrow Light Green and Grey" => ["Arrow"],
       "RSI Scorpius" => scorpius,
+      "Scorpius" => scorpius,
       "Scorpius Blight Green" => scorpius,
       "Scorpius Sunburn White Orange" => scorpius,
       "Scorpius Stormcloud Grey" => scorpius,
       "Khartu-al" => ["Khartu-al"],
+      "Cyclone" => cyclone,
       "Tumbril Cyclone" => cyclone,
       "Tumrbil Cyclone" => cyclone,
-      "F8C" => f8c,
+      "F8C" => lightning,
+      "F8C Lightning" => lightning,
       "Aegis Vanguard" => vanguard,
       "Vanguard Series" => vanguard,
       "Vanguard" => vanguard,
@@ -716,7 +754,7 @@ class PaintsImporter
       "Sabre Raven" => sabre_raven,
       "Ironclad" => ironclad,
       "C1 Spirit 2954 Best In Show" => spirit,
-      "F8C Lightning 2954 Best In Show" => f8c,
+      "F8C Lightning 2954 Best In Show" => lightning,
       "Guardian" => guardian,
       "Idris" => idris,
       "Aurora Mk I UEE Distinguished Service" => aurora,
