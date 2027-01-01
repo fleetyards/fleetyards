@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.104.0](https://github.com/fleetyards/fleetyards/compare/v9.103.0...v9.104.0) (2027-01-01)
+
+
+### Features
+
+* **starmap:** add and edit markers on the map ([#7065](https://github.com/fleetyards/fleetyards/issues/7065)) ([b90edec](https://github.com/fleetyards/fleetyards/commit/b90edec2fbb93d19272536764dc4dc504d68e047))
+
+
+### Bug Fixes
+
+* **starmap:** give every marker in a system its own pin ([#7062](https://github.com/fleetyards/fleetyards/issues/7062)) ([8b5a653](https://github.com/fleetyards/fleetyards/commit/8b5a653a25a3e94b423aa5c2618de63889e15e54))
+
+
+### Chores
+
+* **deps-dev:** bump @typescript-eslint/parser from 8.77.0 to 8.79.0 ([#7060](https://github.com/fleetyards/fleetyards/issues/7060)) ([f24f774](https://github.com/fleetyards/fleetyards/commit/f24f774b51598361377e906c0264afae5b7ada73))
+* **deps-dev:** bump oxfmt from 0.84.0 to 0.85.0 ([#7059](https://github.com/fleetyards/fleetyards/issues/7059)) ([6fe8b5f](https://github.com/fleetyards/fleetyards/commit/6fe8b5fd52ea8b3b97dc87dad0b424ca27395b89))
+* **deps-dev:** bump oxlint from 1.99.0 to 1.100.0 ([#7058](https://github.com/fleetyards/fleetyards/issues/7058)) ([4b6b9e8](https://github.com/fleetyards/fleetyards/commit/4b6b9e802cc7b6fff2cae02a57737a246dac9344))
+
 ## [9.103.0](https://github.com/fleetyards/fleetyards/compare/v9.102.0...v9.103.0) (2026-12-31)
 
 
