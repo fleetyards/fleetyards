@@ -16,6 +16,7 @@ import {
 type Props = {
   alignment?: `${PanelAlignmentsEnum}`;
   animated?: boolean;
+  bgFit?: "cover" | "contain";
   bgImage?: string;
   bgRounded?: `${PanelRoundedEnum}`;
   fillHeight?: boolean;
@@ -31,6 +32,7 @@ type Props = {
 const props = withDefaults(defineProps<Props>(), {
   alignment: undefined,
   animated: false,
+  bgFit: "cover",
   bgImage: undefined,
   bgRounded: PanelRoundedEnum.ALL,
   fillHeight: false,
@@ -74,7 +76,12 @@ const hasInner = computed(
           'panel__inner--right': alignment === 'right',
         }"
       >
-        <PanelBgImage v-if="bgImage" :image="bgImage" :rounded="bgRounded" />
+        <PanelBgImage
+          v-if="bgImage"
+          :image="bgImage"
+          :fit="bgFit"
+          :rounded="bgRounded"
+        />
         <slot name="default" />
       </div>
     </template>

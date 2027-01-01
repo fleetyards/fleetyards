@@ -11,6 +11,10 @@
   background-size: cover;
   transition: border-radius $transition-base-speed ease;
 
+  &-contain {
+    background-size: contain;
+  }
+
   &-rounded {
     border-radius: $panelContentBorderRadius;
   }

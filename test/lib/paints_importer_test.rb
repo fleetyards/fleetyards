@@ -315,6 +315,63 @@ class PaintsImporterTest < ActiveSupport::TestCase
     assert_equal ["Sunlight"], mpuv.paints.pluck(:name)
   end
 
+  {
+    "ATLS" => ["ATLS", "ATLS GEO", "ATLS GEO IKTI", "ATLS IKTI", "ATLS IKTI Akuma"],
+    "Aurora Mk I" => ["Aurora Mk I CL", "Aurora Mk I SE"],
+    "Cutlass Black" => ["Cutlass Black", "Cutlass Steel"],
+    "Cyclone" => ["Cyclone", "Cyclone AA", "Cyclone MT", "Cyclone RC", "Cyclone RN", "Cyclone TR"],
+    "F7C Hornet Mk I" => ["F7C Hornet Mk I", "F7A Hornet Mk I", "F7C-M Super Hornet Mk I"],
+    "F8C" => ["F8C Lightning", "F8C Lightning Executive Edition", "F8A Lightning"],
+    "F8C Lightning" => ["F8C Lightning", "F8C Lightning Executive Edition", "F8A Lightning"],
+    "Gladius" => ["Gladius", "Gladius Valiant", "Gladius Pirate Edition"],
+    "Golem" => ["Golem", "Golem OX"],
+    "Hornet Mk II" => ["F7C Hornet Mk II", "F7A Hornet Mk II", "F7C-M Super Hornet Mk II"],
+    "Nox" => ["Nox", "Nox Kue"],
+    "Prowler" => ["Prowler", "Prowler Utility"],
+    "Pulse" => ["Pulse", "Pulse LX"],
+    "Razor" => ["Razor", "Razor EX", "Razor LX"],
+    "Scorpius" => ["Scorpius", "Scorpius Antares"],
+    "Storm" => ["Storm", "Storm AA"],
+    "Wolf" => ["L-21 Wolf", "L-22 Alpha Wolf"]
+  }.each do |source_name, model_names|
+    test "#run gives every ship of the #{source_name} series the store image" do
+      paints = model_names.map { |name| create(:model_paint, model: create(:model, name:), name: "Test Stripe") }
+      hangar_sync("#{source_name} - Test Stripe Paint")
+
+      assert_no_difference("ModelPaint.count") { PaintsImporter.new.run }
+
+      paints.each { |paint| assert paint.reload.store_image.attached?, paint.name_with_model }
+    end
+  end
+
+  test "#run fills a variant's paint under the game's spelling instead of adding a second one" do
+    {
+      "Aurora Mk I SE" => ["Aurora Mk I - Operation Pitchfork Paint", "Pitchfork"],
+      "L-22 Alpha Wolf" => ["Wolf - Liberty Paint", "\"Liberty\""],
+      "Razor EX" => ["Razor - Mirai Racing Paint", "Racing"],
+      "Scorpius Antares" => ["Scorpius - Stormcloud Paint", "Storm Cloud"]
+    }.each do |model_name, (skin, paint_name)|
+      paint = create(:model_paint, model: create(:model, name: model_name), name: paint_name)
+      hangar_sync(skin)
+
+      PaintsImporter.new.run
+
+      assert_equal [paint_name], paint.model.paints.pluck(:name)
+      assert paint.reload.store_image.attached?, paint.name_with_model
+    end
+  end
+
+  test "#run keeps a paint only the F7A Mk II can wear off the other Hornets" do
+    f7a = create(:model, name: "F7A Hornet Mk II")
+    f7c = create(:model, name: "F7C Hornet Mk II")
+    hangar_sync("F7A Hornet Mk II - Simoom Paint")
+
+    PaintsImporter.new.run
+
+    assert_equal ["Simoom"], f7a.paints.pluck(:name)
+    assert_empty f7c.paints
+  end
+
   test "#run never fetches a picture from outside RSI's image hosts" do
     paint = create(:model_paint, model: create(:model, name: "Arrow"), name: "Twilight")
     internal = stub_request(:get, "http://127.0.0.1:8080/health.jpg").to_return(status: 200, body: "internal")

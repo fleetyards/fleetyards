@@ -51,13 +51,18 @@ const { supported: webpSupported } = useWebpCheck();
 
 const mobile = useMobile();
 
-const storeImage = (paint: ModelPaint) => {
-  if (mobile.value && paint.media.storeImage?.mediumUrl) {
-    return paint.media.storeImage?.mediumUrl;
+const render = ({ media }: ModelPaint) =>
+  media.storeImage ? undefined : media.angledViewColored || media.angledView;
+
+const cardImage = (paint: ModelPaint) => {
+  const file = paint.media.storeImage || render(paint);
+
+  if (mobile.value && file?.mediumUrl) {
+    return file.mediumUrl;
   }
 
-  if (paint.media.storeImage?.largeUrl) {
-    return paint.media.storeImage?.largeUrl;
+  if (file?.largeUrl) {
+    return file.largeUrl;
   }
 
   if (webpSupported.value) {
@@ -99,7 +104,8 @@ const isEmpty = computed(
             data-test="model-paint"
           >
             <Panel
-              :bg-image="storeImage(item)"
+              :bg-image="cardImage(item)"
+              :bg-fit="render(item) ? 'contain' : 'cover'"
               :variant="PanelVariantsEnum.SLIM"
               :tone="
                 owned(item) ? PanelTonesEnum.SUCCESS : PanelTonesEnum.NEUTRAL
