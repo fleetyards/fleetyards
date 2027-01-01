@@ -1,4 +1,5 @@
 import { nextTick, ref } from "vue";
+import { createMemoryHistory, createRouter } from "vue-router";
 import type { StarmapMark } from "./hangar";
 import type { StarmapItem } from "./layout";
 import { useComlink } from "@/shared/composables/useComlink";
@@ -33,6 +34,7 @@ vi.mock("@tresjs/cientos", () => ({
 const {
   useHangarStarmap,
   useLocations,
+  useLocationStarmap,
   useLocationPeopleAnywhere,
   useMarkers,
   useSubscription,
@@ -41,6 +43,7 @@ const {
   useMarkers: vi.fn(),
   useSubscription: vi.fn(),
   useLocations: vi.fn(),
+  useLocationStarmap: vi.fn(),
   useLocationPeopleAnywhere: vi.fn(),
 }));
 
@@ -48,6 +51,7 @@ vi.mock("@/services/fyApi", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/services/fyApi")>()),
   useHangarStarmap,
   useLocations,
+  useLocationStarmap,
   useLocationPeopleAnywhere,
   useMarkers,
 }));
@@ -106,14 +110,27 @@ const countsOf = (marks: Map<string, StarmapMark>) =>
     { ships: mark.ships.length, people: mark.people.length },
   ]);
 
-const mount = ({
+const mount = async ({
   signedIn = false,
   props = {},
-}: { signedIn?: boolean; props?: { fleetSlug?: string } } = {}) =>
-  mountWithDefaults<typeof Starmap>(Starmap, {
+  system,
+}: {
+  signedIn?: boolean;
+  props?: { fleetSlug?: string };
+  system?: string;
+} = {}) => {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: "/", component: { template: "<div />" } }],
+  });
+  await router.push({ path: "/", query: { system } });
+
+  return mountWithDefaults<typeof Starmap>(Starmap, {
     props,
+    plugins: [router],
     initialState: signedIn ? { session: { authenticated: true } } : {},
   });
+};
 
 describe("Starmap", () => {
   // The map's view controls go into the app's header.
@@ -122,6 +139,12 @@ describe("Starmap", () => {
     useMarkers.mockReturnValue({ data: ref(undefined), refetch: vi.fn() });
     useSubscription.mockReset();
     useLocationPeopleAnywhere.mockReturnValue({ data: ref(undefined) });
+    useLocationStarmap.mockReturnValue({
+      data: ref(undefined),
+      isLoading: ref(false),
+      isPlaceholderData: ref(false),
+      isError: ref(false),
+    });
     useLocations.mockReturnValue({
       data: ref({ items: [] }),
       isLoading: ref(false),
@@ -344,6 +367,70 @@ describe("Starmap", () => {
       (inHeader("[data-test='starmap-markers-toggle']") as HTMLElement).click();
       await nextTick();
 
+      expect(marksOf(scene).size).toBe(0);
+    });
+
+    it("gives each a pin in its system, over its place or where it drifts", async () => {
+      const place = (id: string, kind: string, x: number) => ({
+        ...stanton,
+        id,
+        name: id,
+        slug: id,
+        kind,
+        parentId: null,
+        position: [x, 0, 0],
+        radius: 1_000_000,
+        shownOnStarmap: true,
+        shownWithParentOnly: false,
+        alwaysShown: false,
+        quantumTravelDestination: true,
+        amenities: [],
+      });
+      useLocationStarmap.mockReturnValue({
+        data: ref({
+          system: stanton,
+          places: [
+            place("star", LocationKindEnum.STAR, 0),
+            place("hurston", LocationKindEnum.PLANET, 12_000_000_000),
+          ],
+        }),
+        isLoading: ref(false),
+        isPlaceholderData: ref(false),
+        isError: ref(false),
+      });
+      const position = { ...saved("").position, body: null };
+      useMarkers.mockReturnValue({
+        data: ref({
+          markers: [
+            saved("Loot cave"),
+            saved("Wreck", { position, location: stanton, path: ["stanton"] }),
+            saved("Elsewhere", { path: ["ruin", "pyro"] }),
+          ],
+          shared: [saved("Ambush", { user: { id: "u1", username: "alpha" } })],
+          fleets: [],
+          friendCount: 0,
+        }),
+        refetch,
+      });
+
+      const wrapper = await mount({ signedIn: true, system: "stanton" });
+      const scene = wrapper.findComponent(StarmapScene);
+      const { items } = scene.props("scene") as { items: StarmapItem[] };
+      const hurston = items.find((item) => item.key === "hurston")!;
+      const pins = scene.props("pins") as {
+        marker: { name: string };
+        position: number[];
+      }[];
+
+      expect(pins.map((pin) => pin.marker.name)).toEqual([
+        "Loot cave",
+        "Wreck",
+        "Ambush",
+      ]);
+      expect(pins[0].position).toEqual(hurston.position);
+      expect(pins[1].position).not.toEqual(hurston.position);
+      expect(pins[2].position).toEqual(hurston.position);
+      // The pins show them: the badges don't count them too.
       expect(marksOf(scene).size).toBe(0);
     });
 

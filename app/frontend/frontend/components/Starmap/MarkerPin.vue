@@ -5,13 +5,16 @@ export default {
 </script>
 
 <script lang="ts" setup>
-import { markerIcon, type StarmapMarker } from "./hangar";
+import { isAdrift, markerIcon, type StarmapMarker } from "./hangar";
 
 interface Props {
   marker: StarmapMarker;
 }
 
-defineProps<Props>();
+const props = defineProps<Props>();
+
+// Over its place, clear of the marker that stands for it.
+const above = computed(() => !isAdrift(props.marker));
 
 // The reader's own were clicked, to choose who sees one.
 const emit = defineEmits<{ share: [] }>();
@@ -22,7 +25,11 @@ const emit = defineEmits<{ share: [] }>();
     :is="marker.user ? 'span' : 'button'"
     :type="marker.user ? undefined : 'button'"
     class="starmap-marker-pin"
-    :class="{ 'starmap-marker-pin--theirs': marker.user }"
+    :class="{
+      'starmap-marker-pin--theirs': marker.user,
+      'starmap-marker-pin--above': above,
+    }"
+    :data-starmap-pin="above ? marker.id : undefined"
     data-test="starmap-marker-pin"
     @click="!marker.user && emit('share')"
   >
@@ -60,6 +67,44 @@ const emit = defineEmits<{ share: [] }>();
     cursor: default;
     border-color: var(--color-primary);
     color: var(--color-primary);
+  }
+
+  // Only near there: dashed, and with a stalk towards the place. What it rises
+  // by is pins.ts's to say.
+  &--above {
+    --rise: calc(6px + 26px * var(--starmap-pin-level, 1));
+
+    border-style: dashed;
+    transform: translate(
+      var(--starmap-pin-x, 0px),
+      calc(var(--starmap-pin-y, 0px) - var(--rise))
+    );
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: calc(50% - 0.5px);
+      width: 1px;
+      // The lowest's towards the place, the others' to the pin below.
+      height: clamp(6px, 42px - var(--rise), 10px);
+      background: currentcolor;
+    }
+
+    // Not onto the next in its stack.
+    &::after {
+      inset: -3px -8px;
+    }
+  }
+
+  // How many more markers are in its stack.
+  &[data-more]::after {
+    content: attr(data-more);
+    inset: auto 50% calc(100% - 4px) auto;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--color-control);
+    color: var(--color-lifted);
   }
 
   // Beside the pin, so the pin itself stays on the spot.
