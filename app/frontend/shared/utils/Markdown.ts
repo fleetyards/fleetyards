@@ -73,35 +73,33 @@ const formatText = (value: string, resolve: (text: string) => string) => {
   // entity in it resolved -- `/\/host` is `//host` once the backslash goes.
   const target = (url: string) => unescapeHtml(resolve(url));
 
-  return (
-    value
-      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-      .replace(/~~([^~]+)~~/g, "<del>$1</del>")
-      .replace(
-        /!\[((?:[^[\]]|\[[^[\]]*\])*)\]\(([^)\s]+)\)(?:\{width=(25|50|75)%\})?/g,
-        (match, alt, url: string, size: string | undefined) => {
-          if (isSafeMarkdownSrc(target(url))) {
-            const sized = size ? ` data-size="${size}"` : "";
-            return `<img src="${url}" alt="${alt}"${sized} loading="lazy">`;
-          }
+  return value
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/~~([^~]+)~~/g, "<del>$1</del>")
+    .replace(
+      /!\[((?:[^[\]]|\[[^[\]]*\])*)\]\(([^)\s]+)\)(?:\{width=(25|50|75)%\})?/g,
+      (match, alt, url: string, size: string | undefined) => {
+        if (isSafeMarkdownSrc(target(url))) {
+          const sized = size ? ` data-size="${size}"` : "";
+          return `<img src="${url}" alt="${alt}"${sized} loading="lazy">`;
+        }
 
-          // An image from a host the page may not load is still worth
-          // reaching: it becomes a link to it, named by its description.
-          return isSafeMarkdownHref(target(url))
-            ? `<a href="${url}" target="_blank" rel="noopener noreferrer">${alt || url}</a>`
-            : match;
-        },
-      )
-      // A leading `!` is an image the pass above left as text.
-      .replace(
-        /(!?)\[((?:[^[\]]|\[[^[\]]*\])+)\]\(([^)\s]+)\)/g,
-        (match, bang: string, label, url: string) =>
-          !bang && isSafeMarkdownHref(target(url))
-            ? `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`
-            : match,
-      )
-      .replace(/(^|[^*\w[])\*(?!\s)([^*]+?)\*(?![*\w])/g, "$1<em>$2</em>")
-  );
+        // An image from a host the page may not load is still worth
+        // reaching: it becomes a link to it, named by its description.
+        return isSafeMarkdownHref(target(url))
+          ? `<a href="${url}" target="_blank" rel="noopener noreferrer">${alt || url}</a>`
+          : match;
+      },
+    )
+    // A leading `!` is an image the pass above left as text.
+    .replace(
+      /(!?)\[((?:[^[\]]|\[[^[\]]*\])+)\]\(([^)\s]+)\)/g,
+      (match, bang: string, label, url: string) =>
+        !bang && isSafeMarkdownHref(target(url))
+          ? `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`
+          : match,
+    )
+    .replace(/(^|[^*\w[])\*(?!\s)([^*]+?)\*(?![*\w])/g, "$1<em>$2</em>");
 };
 
 // A catalogue token becomes an inert mark that shows the item's name. The
