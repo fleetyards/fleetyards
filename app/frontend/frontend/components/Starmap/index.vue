@@ -574,6 +574,15 @@ const chooseWhoSees = (marker: StarmapMarker) => {
   });
 };
 
+// Adds one, or edits one of the reader's own.
+const editMarker = (marker?: StarmapMarker) => {
+  comlink.emit("open-modal", {
+    component: () =>
+      import("@/frontend/components/Starmap/MarkerModal/index.vue"),
+    props: { marker, system: systemSlug.value },
+  });
+};
+
 const showMarkers = ref(true);
 
 const shownMarkers = computed(() =>
@@ -1039,6 +1048,17 @@ watch(
               >
                 <i class="fa-light fa-location-dot" aria-hidden="true" />
               </button>
+              <button
+                v-if="isAuthenticated && !fleetSlug"
+                type="button"
+                class="starmap__icon-btn"
+                :aria-label="t('starmap.markers.form.add')"
+                :title="t('starmap.markers.form.add')"
+                data-test="starmap-marker-add"
+                @click="editMarker()"
+              >
+                <i class="fa-light fa-location-plus" aria-hidden="true" />
+              </button>
             </div>
             <div
               class="starmap__group"
@@ -1203,7 +1223,22 @@ watch(
                         }}
                       </span>
                       <button
-                        v-else
+                        v-if="!marker.user"
+                        type="button"
+                        class="starmap__held-share"
+                        :title="t('starmap.markers.form.edit')"
+                        :aria-label="
+                          t('starmap.markers.form.open', {
+                            name: marker.name,
+                          })
+                        "
+                        data-test="starmap-marker-edit"
+                        @click="editMarker(marker)"
+                      >
+                        <i class="fa-duotone fa-pen" aria-hidden="true" />
+                      </button>
+                      <button
+                        v-if="!marker.user"
                         type="button"
                         class="starmap__held-share"
                         :class="{ 'starmap__held-share--on': isShared(marker) }"
@@ -1730,6 +1765,11 @@ $bottom: var(--starmap-bottom);
     height: 18px;
     object-fit: contain;
     text-align: center;
+  }
+
+  // The buttons stand together at the end.
+  &__held-share + &__held-share {
+    margin-left: 0;
   }
 
   &__held-share {

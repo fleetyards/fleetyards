@@ -387,6 +387,36 @@ describe("Starmap", () => {
       stop();
     });
 
+    it("lets the reader add one, and edit their own", async () => {
+      const opened = vi.fn();
+      const stop = useComlink().on("open-modal", opened);
+
+      const wrapper = await mount({ signedIn: true });
+      (inHeader("[data-test='starmap-marker-add']") as HTMLElement).click();
+      expect(opened.mock.lastCall?.[0].props.marker).toBeUndefined();
+
+      const scene = wrapper.findComponent(StarmapScene);
+      const { items } = scene.props("scene") as { items: StarmapItem[] };
+      scene.vm.$emit(
+        "focus",
+        items.find((item) => item.key === "stanton"),
+      );
+      await nextTick();
+
+      const buttons = wrapper.findAll("[data-test='starmap-marker-edit']");
+      expect(buttons).toHaveLength(1);
+      await buttons[0].trigger("click");
+      expect(opened.mock.lastCall?.[0].props.marker.name).toBe("Loot cave");
+      stop();
+    });
+
+    it("offers no new one to a guest or on a fleet's map", async () => {
+      await mount();
+      expect(inHeader("[data-test='starmap-marker-add']")).toBeNull();
+      await mount({ signedIn: true, props: { fleetSlug: "ninetails" } });
+      expect(inHeader("[data-test='starmap-marker-add']")).toBeNull();
+    });
+
     it("looks again when one changes", async () => {
       await mount({ signedIn: true });
 

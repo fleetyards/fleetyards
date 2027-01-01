@@ -61,6 +61,30 @@
           "friends": "我的好友（%{count}）",
           "saved": "已保存谁能看到 %{name}。",
           "failed": "无法保存，请重试。"
+        },
+        "kinds": {
+          "spot": "地点",
+          "ship": "舰船",
+          "cave": "洞穴",
+          "outpost": "前哨站",
+          "wreck": "残骸或战利品",
+          "resource": "资源",
+          "danger": "危险",
+          "meeting": "集合点"
+        },
+        "form": {
+          "add": "添加标记",
+          "edit": "编辑标记",
+          "open": "编辑 %{name}",
+          "name": "名称",
+          "kind": "类型",
+          "note": "备注",
+          "coordinates": "坐标",
+          "system": "星系",
+          "hint": "在游戏聊天中输入 /showlocation，然后粘贴到此处。请立即操作：行星和卫星会自转，地面上的旧坐标会有偏差。",
+          "coordinatesInvalid": "请粘贴 /showlocation 复制的内容，包含 x:、y: 和 z:。",
+          "saved": "已保存 %{name}。",
+          "failed": "无法保存，请重试。"
         }
       },
       "route": {
