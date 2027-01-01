@@ -61,6 +61,30 @@
           "friends": "Meine Freunde (%{count})",
           "saved": "Gespeichert, wer %{name} sieht.",
           "failed": "Das konnte nicht gespeichert werden. Versuche es noch einmal."
+        },
+        "kinds": {
+          "spot": "Ort",
+          "ship": "Schiff",
+          "cave": "Höhle",
+          "outpost": "Außenposten",
+          "wreck": "Wrack oder Beute",
+          "resource": "Ressourcen",
+          "danger": "Gefahr",
+          "meeting": "Treffpunkt"
+        },
+        "form": {
+          "add": "Markierung hinzufügen",
+          "edit": "Markierung bearbeiten",
+          "open": "%{name} bearbeiten",
+          "name": "Name",
+          "kind": "Art",
+          "note": "Notiz",
+          "coordinates": "Koordinaten",
+          "system": "System",
+          "hint": "Gib im Chat des Spiels /showlocation ein und füge das Ergebnis hier ein. Am besten sofort: Planeten und Monde drehen sich, ältere Koordinaten am Boden stimmen nicht mehr.",
+          "coordinatesInvalid": "Füge ein, was /showlocation kopiert, mit x:, y: und z:.",
+          "saved": "%{name} gespeichert.",
+          "failed": "Das konnte nicht gespeichert werden. Versuche es noch einmal."
         }
       },
       "route": {

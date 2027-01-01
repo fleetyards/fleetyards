@@ -61,6 +61,30 @@
           "friends": "Mes amis (%{count})",
           "saved": "Le choix de qui voit %{name} est enregistré.",
           "failed": "L'enregistrement a échoué. Réessayez."
+        },
+        "kinds": {
+          "spot": "Lieu",
+          "ship": "Vaisseau",
+          "cave": "Grotte",
+          "outpost": "Avant-poste",
+          "wreck": "Épave ou butin",
+          "resource": "Ressources",
+          "danger": "Danger",
+          "meeting": "Point de rendez-vous"
+        },
+        "form": {
+          "add": "Ajouter un marqueur",
+          "edit": "Modifier le marqueur",
+          "open": "Modifier %{name}",
+          "name": "Nom",
+          "kind": "Type",
+          "note": "Note",
+          "coordinates": "Coordonnées",
+          "system": "Système",
+          "hint": "Saisissez /showlocation dans le chat du jeu, puis collez le résultat ici. Faites-le aussitôt : les planètes et les lunes tournent, et d'anciennes coordonnées au sol sont décalées.",
+          "coordinatesInvalid": "Collez ce que copie /showlocation, avec x:, y: et z:.",
+          "saved": "%{name} est enregistré.",
+          "failed": "L'enregistrement a échoué. Réessayez."
         }
       },
       "route": {

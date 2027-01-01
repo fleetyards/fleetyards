@@ -61,6 +61,30 @@
           "friends": "Mis amigos (%{count})",
           "saved": "Se ha guardado quién ve %{name}.",
           "failed": "No se ha podido guardar. Inténtalo de nuevo."
+        },
+        "kinds": {
+          "spot": "Lugar",
+          "ship": "Nave",
+          "cave": "Cueva",
+          "outpost": "Puesto avanzado",
+          "wreck": "Restos o botín",
+          "resource": "Recursos",
+          "danger": "Peligro",
+          "meeting": "Punto de encuentro"
+        },
+        "form": {
+          "add": "Añadir un marcador",
+          "edit": "Editar marcador",
+          "open": "Editar %{name}",
+          "name": "Nombre",
+          "kind": "Tipo",
+          "note": "Nota",
+          "coordinates": "Coordenadas",
+          "system": "Sistema",
+          "hint": "Escribe /showlocation en el chat del juego y pega aquí el resultado. Hazlo enseguida: los planetas y lunas giran, y las coordenadas antiguas en el suelo ya no son exactas.",
+          "coordinatesInvalid": "Pega lo que copia /showlocation, con x:, y: y z:.",
+          "saved": "Se ha guardado %{name}.",
+          "failed": "No se ha podido guardar. Inténtalo de nuevo."
         }
       },
       "route": {

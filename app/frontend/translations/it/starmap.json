@@ -61,6 +61,30 @@
           "friends": "I miei amici (%{count})",
           "saved": "Salvato chi vede %{name}.",
           "failed": "Salvataggio non riuscito. Riprova."
+        },
+        "kinds": {
+          "spot": "Luogo",
+          "ship": "Nave",
+          "cave": "Grotta",
+          "outpost": "Avamposto",
+          "wreck": "Relitto o bottino",
+          "resource": "Risorse",
+          "danger": "Pericolo",
+          "meeting": "Punto d'incontro"
+        },
+        "form": {
+          "add": "Aggiungi un segnalino",
+          "edit": "Modifica segnalino",
+          "open": "Modifica %{name}",
+          "name": "Nome",
+          "kind": "Tipo",
+          "note": "Nota",
+          "coordinates": "Coordinate",
+          "system": "Sistema",
+          "hint": "Scrivi /showlocation nella chat del gioco, poi incolla qui il risultato. Fallo subito: pianeti e lune ruotano, e le vecchie coordinate al suolo non sono più esatte.",
+          "coordinatesInvalid": "Incolla ciò che copia /showlocation, con x:, y: e z:.",
+          "saved": "%{name} salvato.",
+          "failed": "Salvataggio non riuscito. Riprova."
         }
       },
       "route": {
