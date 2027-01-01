@@ -69,13 +69,16 @@ const emit = defineEmits<{ share: [] }>();
     color: var(--color-primary);
   }
 
-  // Only near there: dashed, and with a stalk down to the place. What it rises
+  // Only near there: dashed, and with a stalk towards the place. What it rises
   // by is pins.ts's to say.
   &--above {
     --rise: calc(6px + 26px * var(--starmap-pin-level, 1));
 
     border-style: dashed;
-    transform: translateY(calc(-1 * var(--rise)));
+    transform: translate(
+      var(--starmap-pin-x, 0px),
+      calc(var(--starmap-pin-y, 0px) - var(--rise))
+    );
 
     &::before {
       content: "";
@@ -83,7 +86,8 @@ const emit = defineEmits<{ share: [] }>();
       top: 100%;
       left: calc(50% - 0.5px);
       width: 1px;
-      height: calc(var(--rise) - 22px);
+      // The lowest's towards the place, the others' to the pin below.
+      height: clamp(6px, 42px - var(--rise), 10px);
       background: currentcolor;
     }
 

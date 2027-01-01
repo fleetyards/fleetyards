@@ -17,6 +17,8 @@ export interface StackedPin {
   level: number;
   // How many the topmost stands for besides itself.
   more: number;
+  // From its own place to the one its stack stands over, in pixels.
+  shift: { x: number; y: number };
 }
 
 /**
@@ -36,7 +38,8 @@ export const stackPins = (pins: ScreenPin[]): StackedPin[] => {
     }
 
     const level = stack.members.length < STACK ? stack.members.length + 1 : 0;
-    const member = { key: pin.key, level, more: 0 };
+    const shift = { x: stack.x - pin.x, y: stack.y - pin.y };
+    const member = { key: pin.key, level, more: 0, shift };
     stack.members.push(member);
     return member;
   });
@@ -52,7 +55,8 @@ export const stackPins = (pins: ScreenPin[]): StackedPin[] => {
 
 /**
  * Keeps the pins over places in `root` stacked as the view moves. The scene
- * puts each where its place is; here they only rise from there.
+ * puts each where its place is; here they rise from there, or from the place
+ * of the lowest in their stack.
  */
 export const usePinStack = (
   root: () => HTMLElement | null,
@@ -77,10 +81,12 @@ export const usePinStack = (
           : [];
       });
 
-      for (const { key, level, more } of stackPins(pins)) {
+      for (const { key, level, more, shift } of stackPins(pins)) {
         const element = elements.get(key)!;
         element.style.display = level ? "" : "none";
         element.style.setProperty("--starmap-pin-level", String(level));
+        element.style.setProperty("--starmap-pin-x", `${shift.x}px`);
+        element.style.setProperty("--starmap-pin-y", `${shift.y}px`);
         if (more) element.dataset.more = `+${more}`;
         else delete element.dataset.more;
       }

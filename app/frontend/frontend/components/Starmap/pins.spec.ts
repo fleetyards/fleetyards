@@ -21,6 +21,17 @@ describe("stackPins", () => {
     ]);
   });
 
+  it("stands a stack over the place of its lowest", () => {
+    const shifts = stackPins([pin("a", 50, 50), pin("b", 60, 35)]).map(
+      ({ shift }) => shift,
+    );
+
+    expect(shifts).toEqual([
+      { x: 0, y: 0 },
+      { x: -10, y: 15 },
+    ]);
+  });
+
   it("counts the rest of a crowd on the topmost", () => {
     expect(levels(["a", "b", "c", "d", "e"].map((key) => pin(key)))).toEqual([
       ["a", 1, 0],
