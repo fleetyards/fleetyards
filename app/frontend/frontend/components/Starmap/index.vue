@@ -35,6 +35,7 @@ import { useSessionStore } from "@/frontend/stores/session";
 import { MarkersChannel } from "@/services/fyCable/channels/MarkersChannel";
 import { useSubscription } from "@/shared/composables/useSubscription";
 import {
+  drawnIn,
   heldAt,
   isAdrift,
   isShared,
@@ -47,6 +48,7 @@ import {
 import StarmapScene from "./Scene.vue";
 import StarmapPanel from "./Panel.vue";
 import StarmapRoutePanel from "./RoutePanel.vue";
+import { usePinStack } from "./pins";
 import { legsInSystem, useStarmapRoute } from "./route";
 import Skybox from "@/shared/components/HoloViewer/Skybox/index.vue";
 import nyxSky from "@/images/skyboxes/nyx_sky_4k.webp";
@@ -580,23 +582,45 @@ const shownMarkers = computed(() =>
   showMarkers.value ? allMarkers.value : [],
 );
 
+// In a system each marker has a pin: in open space where it is, otherwise over
+// the nearest place the map draws.
 const markerPins = computed(() => {
   const opened = openedStarmap.value;
-  if (!opened || shownScene.value?.kind !== "system") return [];
+  const drawn = shownScene.value;
+  if (!opened || drawn?.kind !== "system") return [];
 
   const star = opened.places.find(
     (place) => place.kind === LocationKindEnum.STAR,
   );
+  const items = new Map(drawn.items.map((item) => [item.key, item]));
+  const keys = new Set(items.keys());
 
-  return shownMarkers.value
-    .filter(
-      (marker) => isAdrift(marker) && marker.location?.id === opened.system.id,
-    )
-    .map((marker) => ({
-      marker,
-      position: toScene(marker.position.pos, star?.position ?? [0, 0, 0], UNIT),
-    }));
+  return shownMarkers.value.flatMap((marker) => {
+    if (isAdrift(marker)) {
+      if (marker.location?.id !== opened.system.id) return [];
+      const origin = star?.position ?? [0, 0, 0];
+      return [{ marker, position: toScene(marker.position.pos, origin, UNIT) }];
+    }
+
+    const at = items.get(drawnIn(marker.path, keys) ?? "");
+    return at ? [{ marker, position: at.position }] : [];
+  });
 });
+
+const stageRef = useTemplateRef<HTMLElement>("stageRef");
+
+usePinStack(
+  () => stageRef.value,
+  () =>
+    markerPins.value
+      .filter(({ marker }) => !isAdrift(marker))
+      .map(({ marker }) => marker.id),
+);
+
+// Counted on the systems only, as a system shows their pins.
+const countedMarkers = computed(() =>
+  scene.value?.kind === "systems" ? shownMarkers.value : [],
+);
 
 const markersHere = computed(() =>
   markersAt(focused.value?.key, shownMarkers.value),
@@ -604,12 +628,12 @@ const markersHere = computed(() =>
 
 const hangarMarks = computed(() =>
   scene.value &&
-  (hangarShown.value || peopleShown.value || shownMarkers.value.length)
+  (hangarShown.value || peopleShown.value || countedMarkers.value.length)
     ? starmapMarks(
         new Set(scene.value.items.map((item) => item.key)),
         hangarShown.value ? hangarStarmap.value : null,
         shownPeople.value,
-        shownMarkers.value,
+        countedMarkers.value,
       )
     : new Map(),
 );
@@ -766,7 +790,7 @@ watch(
       'starmap--card': !!focused && focused.role !== 'star',
     }"
   >
-    <div class="starmap__stage">
+    <div ref="stageRef" class="starmap__stage">
       <TresCanvas
         v-if="webglSupported"
         :clear-alpha="0"

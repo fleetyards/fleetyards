@@ -33,7 +33,7 @@ const emptyMark = (): StarmapMark => ({
 // The nearest of a place and the places it lies in that the map draws: a
 // hangar in Lorville shows on Lorville, and on Hurston from the systems' ring
 // up to Stanton.
-const drawnIn = (path: string[], keys: Set<string>) =>
+export const drawnIn = (path: string[], keys: Set<string>) =>
   path.find((key) => keys.has(key)) ?? null;
 
 export const starmapMarks = (
@@ -103,8 +103,8 @@ export const markersAt = (
 
 /**
  * Marked in open space, where nothing on the map stands for it: only these are
- * drawn where they are. Planets turn, and the map doesn't know how far, so a
- * marker on the ground is shown at its place or planet instead.
+ * drawn where they are. Planets turn, and the map doesn't know how far, so the
+ * pin of a marker on the ground stands over its place or planet instead.
  */
 export const isAdrift = (marker: StarmapMarker) =>
   !marker.position.body && marker.location?.kind === LocationKindEnum.SYSTEM;
