@@ -93,6 +93,9 @@ class PaintsFromGameFiles
   # out. So opening words are dropped for as long as each reads as part of the
   # model's name, slug or game key, keeping at least one; a name whose first
   # word reads as no part of the model is left alone rather than guessed at.
+  #
+  # A livery named for one variant fits its siblings too, so "Ironclad Assault
+  # 2956 Best In Show" loses "Assault" on the plain Ironclad as well.
   private def paint_name(component_name, model)
     words = livery_words(component_name)
     ship_words = ship_words(model)
@@ -102,11 +105,21 @@ class PaintsFromGameFiles
 
     return if count.zero?
 
+    count = [count, named_ship_length(words)].max
+
     # "100 Series Flame Livery" names the series, not the 100i.
     rest = words.drop(count)
     rest = rest.drop(1) if rest.first.casecmp?("series") && rest.size > 1
 
     store_spelling(rest.join(" "))
+  end
+
+  # How many opening words spell out a ship in the catalogue, the longest name
+  # winning and at least one word left over for the paint.
+  private def named_ship_length(words)
+    (words.size - 1).downto(1).find { |length|
+      catalogue_names.include?(PaintComponentMatcher.normalize(words.first(length).join(" ")))
+    } || 0
   end
 
   private def livery_words(component_name)
