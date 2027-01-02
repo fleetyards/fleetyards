@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.104.2](https://github.com/fleetyards/fleetyards/compare/v9.104.1...v9.104.2) (2027-01-02)
+
+
+### Bug Fixes
+
+* **paints:** merge the Ironclad's doubled Best in Show paint ([#7070](https://github.com/fleetyards/fleetyards/issues/7070)) ([25ad616](https://github.com/fleetyards/fleetyards/commit/25ad6168c407e91fa8c497bb75ad3c7a35cf81ce))
+
 ## [9.104.1](https://github.com/fleetyards/fleetyards/compare/v9.104.0...v9.104.1) (2027-01-02)
 
 
