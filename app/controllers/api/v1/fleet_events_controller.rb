@@ -97,17 +97,10 @@ module Api
         authorize! @fleet_event
 
         if @fleet_event.update(event_params)
-          # Narrowed after the fact, so whatever announced it to the whole
-          # fleet takes it back -- and opened up again, it puts it back.
-          if @fleet_event.saved_change_to_visibility?
-            if !@fleet_event.discord_guild_wide?
-              ActiveSupport::Notifications.instrument("fleet_event.restricted", event: @fleet_event)
-            elsif !@fleet_event.draft? && !guild_wide_visibility?(@fleet_event.visibility_before_last_save)
-              ActiveSupport::Notifications.instrument("fleet_event.unrestricted", event: @fleet_event)
-            elsif !@fleet_event.draft? && ::Discord::EventAnnouncement.separate_public_channel?(@fleet)
-              ActiveSupport::Notifications.instrument("fleet_event.audience_changed", event: @fleet_event)
-            end
-          end
+          # At most one of them: each announces the event, and a save changing
+          # both the audience and the date would otherwise announce it twice.
+          change = audience_change || ("rescheduled" if @fleet_event.announcement_due_after_reschedule?)
+          ActiveSupport::Notifications.instrument("fleet_event.#{change}", event: @fleet_event) if change
 
           render :show
         else
@@ -378,6 +371,17 @@ module Api
         authorized(params, with: FleetEventPolicy, context: {fleet: @fleet}).tap do |permitted|
           permitted.delete(:auto_lock_minutes_before) if permitted[:auto_lock_minutes_before].nil?
         end
+      end
+
+      # Narrowed after the fact, so whatever announced it to the whole fleet
+      # takes it back -- and opened up again, it puts it back.
+      private def audience_change
+        return unless @fleet_event.saved_change_to_visibility?
+        return "restricted" unless @fleet_event.discord_guild_wide?
+        return if @fleet_event.draft?
+        return "unrestricted" unless guild_wide_visibility?(@fleet_event.visibility_before_last_save)
+
+        "audience_changed" if ::Discord::EventAnnouncement.separate_public_channel?(@fleet)
       end
 
       # Whoever may run the fleet's events reaches all of them -- including the

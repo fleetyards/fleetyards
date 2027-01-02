@@ -184,6 +184,62 @@ class Api::V1::FleetsEventsUpdateTest < ActionDispatch::IntegrationTest
     change_to.call("members")
   end
 
+  def discord_notifications(&)
+    names = []
+    callback = ->(name, *) { names << name }
+    ActiveSupport::Notifications.subscribed(callback, /\Afleet_event\./, &)
+    names
+  end
+
+  def update_event(body)
+    assert_api_response :put, 200,
+      path_params: {fleetSlug: @fleet.slug, slug: @fleet_event.slug},
+      body: body
+  end
+
+  test "PUT /fleets/:slug/events/:slug makes up for the announcement a past start cost the event" do
+    @fleet_event.update_columns(status: "open", published_at: 5.minutes.ago, starts_at: 10.minutes.ago)
+    sign_in @admin
+
+    names = discord_notifications do
+      update_event(description: "Still in the past")
+      update_event(startsAt: 2.days.from_now.iso8601)
+      update_event(startsAt: 3.days.from_now.iso8601)
+    end
+
+    assert_equal ["fleet_event.rescheduled"], names
+  end
+
+  test "PUT /fleets/:slug/events/:slug does not announce again an event moved after it was announced" do
+    @fleet_event.update_columns(status: "open", published_at: 2.days.ago, starts_at: 1.day.ago)
+    sign_in @admin
+
+    assert_empty(discord_notifications { update_event(startsAt: 2.days.from_now.iso8601) })
+  end
+
+  test "PUT /fleets/:slug/events/:slug does not announce a draft moved into the future" do
+    @fleet_event.update_columns(starts_at: 10.minutes.ago)
+    sign_in @admin
+
+    assert_empty(discord_notifications { update_event(startsAt: 2.days.from_now.iso8601) })
+  end
+
+  test "PUT /fleets/:slug/events/:slug does not announce again a series whose next occurrence was announced" do
+    @fleet_event.update_columns(status: "open", published_at: 5.minutes.ago, starts_at: 10.minutes.ago, recurring: true, recurrence_interval: "weekly")
+    sign_in @admin
+
+    assert_empty(discord_notifications { update_event(startsAt: 2.days.from_now.iso8601) })
+  end
+
+  test "PUT /fleets/:slug/events/:slug announces once an event both opened up and moved into the future" do
+    @fleet_event.update_columns(status: "open", visibility: "officers", published_at: 5.minutes.ago, starts_at: 10.minutes.ago)
+    sign_in @admin
+
+    names = discord_notifications { update_event(visibility: "members", startsAt: 2.days.from_now.iso8601) }
+
+    assert_equal ["fleet_event.unrestricted"], names
+  end
+
   test "PUT /fleets/:slug/events/:slug with OAuth bearer token" do
     assert_api_response :put, 200,
       path_params: {fleetSlug: @fleet.slug, slug: @fleet_event.slug},

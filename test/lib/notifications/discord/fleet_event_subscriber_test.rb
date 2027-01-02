@@ -58,6 +58,14 @@ module Notifications
           .new("fleet_event.unarchived", {event: @event}).call
       end
 
+      test "announces and pushes an event rescheduled after a publish nobody heard of" do
+        @fleet.fleet_notification_setting.update!(discord_announcement_channel_id: "111111111111111111")
+        ::Discord::AnnounceEventPublishedJob.expects(:perform_async).with(@event.id)
+        ::Discord::SyncFleetEventJob.expects(:perform_async).with(@event.id, "upsert")
+
+        ActiveSupport::Notifications.instrument("fleet_event.rescheduled", event: @event)
+      end
+
       test "skips silently when the bot token is missing" do
         ::Discord::ApiClient.stubs(:configured?).returns(false)
         ::Discord::SyncFleetEventJob.expects(:perform_async).never
