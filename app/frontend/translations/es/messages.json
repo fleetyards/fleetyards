@@ -1086,7 +1086,9 @@
           },
           "publish": {
             "success": "Evento publicado — las inscripciones ya están abiertas.",
-            "failure": "No se pudo publicar el evento."
+            "failure": "No se pudo publicar el evento.",
+            "confirmPastTitle": "La hora de inicio de este evento ya ha pasado",
+            "confirmPast": "No se anunciará en Discord hasta que lo muevas a una fecha posterior. ¿Publicarlo de todos modos?"
           },
           "lockSignups": {
             "success": "Inscripciones bloqueadas.",

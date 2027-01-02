@@ -1086,7 +1086,9 @@
           },
           "publish": {
             "success": "活动已发布 — 报名现已开放。",
-            "failure": "无法发布活动。"
+            "failure": "无法发布活动。",
+            "confirmPastTitle": "此活动的开始时间已过",
+            "confirmPast": "在你将其改到更晚的时间之前，它不会在 Discord 上公布。仍要发布吗？"
           },
           "lockSignups": {
             "success": "报名已锁定。",

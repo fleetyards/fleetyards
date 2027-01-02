@@ -12,6 +12,7 @@ module Notifications
         fleet_event.completed
         fleet_event.cancelled
         fleet_event.unrestricted
+        fleet_event.rescheduled
       ].freeze
 
       DELETE_EVENTS = %w[
@@ -31,12 +32,15 @@ module Notifications
       # squadron's event never becomes a scheduled event, so for those this is
       # the only word Discord gets. Narrowing or opening up an event hands it
       # to an audience that has not heard of it yet, and so does turning it
-      # public or back where public events have a channel of their own.
+      # public or back where public events have a channel of their own. An
+      # event published after its start went unannounced, until it is
+      # rescheduled.
       ANNOUNCE_EVENTS = %w[
         fleet_event.published
         fleet_event.restricted
         fleet_event.unrestricted
         fleet_event.audience_changed
+        fleet_event.rescheduled
       ].freeze
 
       def self.register!

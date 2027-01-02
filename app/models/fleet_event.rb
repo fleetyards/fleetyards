@@ -627,6 +627,18 @@ class FleetEvent < ApplicationRecord
     !squadron_restricted? && !officers_only?
   end
 
+  # Published once its start had already passed, a one-off was announced
+  # nowhere. True right after the save that moves such a start into the future.
+  # A series is left out: publishing it announces its next occurrence, however
+  # long ago it first started.
+  def announcement_due_after_reschedule?
+    return false unless saved_change_to_starts_at?
+    return false unless open? || locked?
+    return false if recurring_before_last_save || published_at.nil?
+
+    starts_at_before_last_save <= published_at && starts_at.future?
+  end
+
   private def admin_role_for(user)
     fleet_event_admins.find_by(user_id: user.id)&.role
   end

@@ -1092,7 +1092,9 @@
           },
           "publish": {
             "success": "Event veröffentlicht — die Anmeldung ist jetzt offen.",
-            "failure": "Event konnte nicht veröffentlicht werden."
+            "failure": "Event konnte nicht veröffentlicht werden.",
+            "confirmPastTitle": "Die Startzeit dieses Events liegt in der Vergangenheit",
+            "confirmPast": "Es wird erst auf Discord angekündigt, wenn du es auf einen späteren Zeitpunkt verschiebst. Trotzdem veröffentlichen?"
           },
           "lockSignups": {
             "success": "Anmeldungen gesperrt.",

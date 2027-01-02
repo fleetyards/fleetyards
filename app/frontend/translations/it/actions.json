@@ -549,6 +549,7 @@
           "syncToDiscord": "Sincronizza su Discord",
           "destroy": "Elimina definitivamente",
           "publish": "Pubblica",
+          "publishAnyway": "Pubblica comunque",
           "lockSignups": "Blocca le iscrizioni",
           "unlockSignups": "Sblocca le iscrizioni",
           "start": "Avvia",

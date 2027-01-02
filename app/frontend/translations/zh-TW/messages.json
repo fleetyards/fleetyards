@@ -1086,7 +1086,9 @@
           },
           "publish": {
             "success": "活動已發布 — 報名現已開放。",
-            "failure": "無法發布活動。"
+            "failure": "無法發布活動。",
+            "confirmPastTitle": "此活動的開始時間已過",
+            "confirmPast": "在你將其改到更晚的時間之前，它不會在 Discord 上公布。仍要發布嗎？"
           },
           "lockSignups": {
             "success": "報名已鎖定。",

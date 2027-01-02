@@ -134,6 +134,26 @@ const transition = async (
   }
 };
 
+const publish = () => transition("publish", publishMutation as never);
+
+// Read on click rather than computed: the start can pass while the page is
+// open. A series is announced from its next occurrence, so its own start may
+// well be over.
+const handlePublish = () => {
+  const startPassed =
+    !props.event.recurring && new Date(props.event.startsAt) <= new Date();
+
+  if (!startPassed) return publish();
+
+  displayConfirm({
+    title: t("messages.fleets.event.publish.confirmPastTitle"),
+    text: t("messages.fleets.event.publish.confirmPast"),
+    confirmText: t("actions.fleets.events.publishAnyway"),
+    tone: AppConfirmTonesEnum.WARNING,
+    onConfirm: publish,
+  });
+};
+
 const handleCancel = () => {
   displayConfirm({
     text: t("messages.fleets.event.cancel.confirm"),
@@ -212,7 +232,7 @@ const openAdminsModal = () => {
       :loading="publishMutation.isPending.value"
       data-test="publish-event"
       mobile-icon-only
-      @click="transition('publish', publishMutation as never)"
+      @click="handlePublish"
     >
       <i class="fa-duotone fa-paper-plane" />
       {{ t("actions.fleets.events.publish") }}
