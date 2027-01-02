@@ -549,6 +549,7 @@
           "syncToDiscord": "Mit Discord synchronisieren",
           "destroy": "Endgültig löschen",
           "publish": "Veröffentlichen",
+          "publishAnyway": "Trotzdem veröffentlichen",
           "lockSignups": "Anmeldungen sperren",
           "unlockSignups": "Anmeldungen freigeben",
           "start": "Starten",

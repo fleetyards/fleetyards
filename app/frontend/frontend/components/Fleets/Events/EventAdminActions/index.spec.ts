@@ -4,7 +4,9 @@ import { ref } from "vue";
 import { AxiosError, type AxiosResponse } from "axios";
 
 const syncToDiscord = vi.fn();
+const publish = vi.fn();
 const displayAlert = vi.fn();
+const displayConfirm = vi.fn();
 
 const KNOWN_KEYS = new Set([
   "messages.fleets.event.syncToDiscord.discord_missing_permissions",
@@ -14,7 +16,10 @@ vi.mock("@/services/fyApi", () => {
   const idle = () => ({ mutateAsync: vi.fn(), isPending: ref(false) });
 
   return {
-    usePublishFleetEvent: idle,
+    usePublishFleetEvent: () => ({
+      mutateAsync: publish,
+      isPending: ref(false),
+    }),
     useLockFleetEventSignups: idle,
     useUnlockFleetEventSignups: idle,
     useStartFleetEvent: idle,
@@ -40,7 +45,7 @@ vi.mock("@/shared/composables/useAppNotifications", () => ({
   useAppNotifications: () => ({
     displaySuccess: vi.fn(),
     displayAlert,
-    displayConfirm: vi.fn(),
+    displayConfirm,
   }),
 }));
 
@@ -114,5 +119,65 @@ describe("FleetEventAdminActions sync to Discord", () => {
     expect(displayAlert).toHaveBeenCalledWith({
       text: "messages.fleets.event.syncToDiscord.failure",
     });
+  });
+});
+
+describe("FleetEventAdminActions publish", () => {
+  const HOUR = 3_600_000;
+
+  const clickPublish = async (event: Record<string, unknown>) => {
+    const wrapper = mount(EventAdminActions, {
+      props: {
+        fleet: { slug: "maru" } as never,
+        event: {
+          slug: "op-night",
+          status: "draft",
+          archived: false,
+          recurring: false,
+          ...event,
+        } as never,
+        resourceAccess: ["fleet:manage"],
+      },
+      global: { stubs: { teleport: true } },
+    });
+
+    await wrapper.find('[data-test="publish-event"]').trigger("click");
+    await flushPromises();
+  };
+
+  const fromNow = (offset: number) =>
+    new Date(Date.now() + offset).toISOString();
+
+  beforeEach(() => {
+    publish.mockReset();
+    displayConfirm.mockReset();
+  });
+
+  it("publishes an upcoming event right away", async () => {
+    await clickPublish({ startsAt: fromNow(HOUR) });
+
+    expect(displayConfirm).not.toHaveBeenCalled();
+    expect(publish).toHaveBeenCalledWith({
+      fleetSlug: "maru",
+      slug: "op-night",
+    });
+  });
+
+  it("asks first when the start has passed, and publishes once confirmed", async () => {
+    await clickPublish({ startsAt: fromNow(-HOUR) });
+
+    expect(publish).not.toHaveBeenCalled();
+    expect(displayConfirm).toHaveBeenCalledOnce();
+
+    await displayConfirm.mock.calls[0][0].onConfirm();
+
+    expect(publish).toHaveBeenCalledOnce();
+  });
+
+  it("does not ask for a series that first started in the past", async () => {
+    await clickPublish({ startsAt: fromNow(-HOUR), recurring: true });
+
+    expect(displayConfirm).not.toHaveBeenCalled();
+    expect(publish).toHaveBeenCalledOnce();
   });
 });

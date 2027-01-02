@@ -1096,7 +1096,9 @@
           },
           "publish": {
             "success": "Event published — sign-ups are now open.",
-            "failure": "Could not publish event."
+            "failure": "Could not publish event.",
+            "confirmPastTitle": "This event's start time has already passed",
+            "confirmPast": "It won't be announced on Discord until you move it to a later date. Publish it anyway?"
           },
           "lockSignups": {
             "success": "Sign-ups locked.",

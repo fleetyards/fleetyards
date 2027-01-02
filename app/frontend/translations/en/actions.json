@@ -549,6 +549,7 @@
           "syncToDiscord": "Sync to Discord",
           "destroy": "Delete Permanently",
           "publish": "Publish",
+          "publishAnyway": "Publish anyway",
           "lockSignups": "Lock signups",
           "unlockSignups": "Unlock signups",
           "start": "Start",

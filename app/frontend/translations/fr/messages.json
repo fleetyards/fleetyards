@@ -1090,7 +1090,9 @@
           },
           "publish": {
             "success": "Événement publié — les inscriptions sont maintenant ouvertes.",
-            "failure": "Impossible de publier l'événement."
+            "failure": "Impossible de publier l'événement.",
+            "confirmPastTitle": "L'heure de début de cet événement est déjà passée",
+            "confirmPast": "Il ne sera pas annoncé sur Discord tant que vous ne l'aurez pas reporté à une date ultérieure. Le publier quand même ?"
           },
           "lockSignups": {
             "success": "Inscriptions verrouillées.",

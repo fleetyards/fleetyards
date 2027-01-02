@@ -549,6 +549,7 @@
           "syncToDiscord": "同步到 Discord",
           "destroy": "永久删除",
           "publish": "发布",
+          "publishAnyway": "仍然发布",
           "lockSignups": "锁定报名",
           "unlockSignups": "解锁报名",
           "start": "开始",
