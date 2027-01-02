@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [9.104.1](https://github.com/fleetyards/fleetyards/compare/v9.104.0...v9.104.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* **fleet-events:** announce events published with a start time in the past ([#7069](https://github.com/fleetyards/fleetyards/issues/7069)) ([0e56c24](https://github.com/fleetyards/fleetyards/commit/0e56c242514eb3f7c62ec9a6adb6ef01ec5a6621))
+* **paints:** fill missing paint images ([#7066](https://github.com/fleetyards/fleetyards/issues/7066)) ([9dc0e59](https://github.com/fleetyards/fleetyards/commit/9dc0e59a0dff6018e226061bb3dad5720b34da08))
+* **paints:** hide stock liveries listed as paints ([#7067](https://github.com/fleetyards/fleetyards/issues/7067)) ([b5f5057](https://github.com/fleetyards/fleetyards/commit/b5f5057d64d5021c3976cae5fe5346a348c85a80))
+
 ## [9.104.0](https://github.com/fleetyards/fleetyards/compare/v9.103.0...v9.104.0) (2027-01-01)
 
 
