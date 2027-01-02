@@ -162,6 +162,28 @@ class PaintsFromGameFilesTest < ActiveSupport::TestCase
     assert_equal ["Foundation Festival"], hundred.paints.pluck(:name)
   end
 
+  test "#run drops the variant a livery is named for on every ship it fits" do
+    ironclad = ship("Ironclad", "Paint_Ironclad")
+    assault = ship("Ironclad Assault", "Paint_Ironclad")
+    livery("Ironclad Assault 2956 Best In Show Livery", "Paint_Ironclad")
+
+    create_paints
+
+    assert_equal ["2956 Best in Show"], ironclad.paints.pluck(:name)
+    assert_equal ["2956 Best in Show"], assault.paints.pluck(:name)
+  end
+
+  test "#run adds no second paint for a livery named for a sibling variant" do
+    ironclad = ship("Ironclad", "Paint_Ironclad")
+    create(:model, name: "Ironclad Assault")
+    create(:model_paint, model: ironclad, name: "2956 Best in Show")
+    livery("Ironclad Assault 2956 Best In Show Livery", "Paint_Ironclad")
+
+    create_paints
+
+    assert_equal ["2956 Best in Show"], ironclad.paints.pluck(:name)
+  end
+
   test "#run guesses no name for a livery that does not open with the ship" do
     galaxy = ship("Galaxy", "Paint_Galaxy")
     livery("Starwalker Livery", "Paint_Galaxy")
